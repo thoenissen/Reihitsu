@@ -43,6 +43,7 @@ First batch, before the test implementer; the maintainer answered all seven as r
 | 1 | Start | The session does not know the role types of `.claude/agents/`, because the repository was attached after the session started; how are the roles spawned? | Each role is a fresh `general-purpose` agent that reads its wrapper and role file, with the wrapper's model and effort passed as arguments and its tool list stated in the prompt | The role files are agent-neutral; the wrapper adds only model, effort, and tools. The tool list is an instruction here, not enforced | Internal process | - |
 | 2 | Skeptic | Which check decides that a comment documents nothing? | The existing one, `CommentPositionUtilities`; no new check in RH8309 | It already decides SHARED-COMMENT-001 | Structure only | - |
 | 3 | Skeptic | Which tag names does RH8309-010 cover? | Those RH8309-001 covers; one clause says so | The requirement could be read to include `<Remarks>` | Spec wording; no output changes | - |
+| 4 | Spec author | May IDs that only this branch introduced be renumbered? | Yes | The ledger check compares with the base branch only; no merged text names them | Requirement IDs are internal | 875fcfe |
 
 ## Follow-up candidates
 
@@ -61,4 +62,6 @@ The first session was stopped on the maintainer's request, because it had starte
 - Done: spec author (`01-spec-author.md`), skeptic (`02-skeptic.md`, verdict `output question`).
 - Done: first batch of output questions, answered.
 
-Next: a fresh spec author carries out the answers and the internal points of `02-skeptic.md` (the tag names RH8309-010 covers, RH8309-006 for `/**`), then the test implementer.
+- Done: the answers are in the spec and the accepted change doc (`03-spec-author.md`, which has the table of renumbered IDs).
+
+Next: the test implementer (`04-test-implementer.md`), then the implementer.
