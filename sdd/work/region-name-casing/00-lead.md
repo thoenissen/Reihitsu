@@ -29,6 +29,11 @@ Second batch, answered with the recommended option A:
 
 6. RH7302, RH7306, RH7307: when `#if` excludes the whole type declaration, or its base list, a region named after its base type stays reported, as built (`D` and `E` in 07-spec-checker.md). The excluded text is not parsed for a base list. Accepted cost: in a project built both ways, such a region has no name free of diagnostics.
 
+Third batch, answered with the recommended option A for both:
+
+7. RH7302, RH7306, RH7307, RH7311 (complete list): in code the build compiles, a region that contains an excluded branch and is named after any base type or interface of the type is ignored, whatever the excluded code is; for RH7311 this means it counts as a required name in a pair that differs only in casing. Still reported: such a region without an excluded branch inside it when no compiled member asks for the name (the override is excluded elsewhere in the type), and `#region fields` around an excluded branch. RH7308 does not change.
+8. RH7302, RH7306, RH7307, RH7308, RH7311: a region that opens between the first token of the type declaration and its `{` counts as a region of that type, as it already does for RH7401-RH7412. A region in front of the whole declaration does not.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -53,19 +58,14 @@ Second batch, answered with the recommended option A:
 - `register` - RH7405 reports the implementation of an interface in the region RH7409 requires, when a base type and an interface share a simple name; from 02-skeptic.md. No damage to user code, no hit in `src/`; Scruffy not searched.
 - RH7308 (from 01-spec-author.md) is now output question 1 of the first batch.
 
-## Open output questions (third batch, asked in the chat)
-
-1. 11-auditor.md, finding 1: the region is compiled, the override inside it is excluded. A: a region that holds an excluded branch and is named after a base type or interface of the type is left out by RH7302, RH7306, RH7307, and RH7311 (casing pair); RH7308 unchanged. B: as built.
-2. 11-auditor.md, finding 2: a region that opens in the type's header. A: judged like a region inside the braces. B: as built.
-
 ## Open worklist (repair round 1, findings of 11-auditor.md; audited SHA 9f9104b)
 
-- Findings 1 and 2: follow the answers and decision 14; spec author, test implementer, implementer.
+- Findings 1 and 2: follow maintainer answers 7 and 8 and decision 14; spec author, test implementer, implementer.
 - Finding 3: spec author, the nested case (decision 12) in the change doc's *An excluded base list does not count*.
 - `origin/main` moved to cfbcf32 (overlap: `sdd/specs/requirement-ids.txt`, `sdd/specs/formatter/pipeline.md`): merge before the next audit.
 
 ## State
 
 - Finished: all roles up to the first audit (11: findings).
-- Waiting for the maintainer's answers to the third batch.
+- Third batch of output questions answered (answers 7 and 8).
 - Next: repair round 1 (spec author 12, test implementer, implementer, cleaner, spec checker, auditor on the repair), then the validator.
