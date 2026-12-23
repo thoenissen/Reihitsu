@@ -25,7 +25,13 @@ The issue and its comments state decisions attributed to the maintainer (2026-10
 
 ## Maintainer answers
 
-None yet.
+The maintainer accepted the recommendation, option A, for all three output questions:
+
+1. A file that ends in a directive: the formatter removes the final line break (not in a file with an active `#error`, which is not formatted).
+2. A file that ends in a `///` comment: the formatter removes the final line break.
+3. A file that holds no code (only directives, only a `///` comment, or wholly inside `#if … #endif`): the formatter removes the final line break.
+
+RH5603 stays as it is in all three.
 
 ## Decisions taken
 
@@ -47,4 +53,4 @@ None yet.
 
 ## Next step
 
-Waiting for the maintainer's answers to output questions 1 to 3 (texts: the change doc's `Visible output changes`; option A removes the line break, B keeps it and RH5603 stops reporting it). With A for all: spec author sets `Status: Accepted` and records the answers under `Decisions` in a status-only follow-up due before the spec checker, and the test implementer starts (`04-test-implementer.md`; skeptic findings 4 and 5 are its).
+Spec author, status-only (`04-spec-author.md`): `Status: Accepted` and the answers under `Decisions`. Then the test implementer (`05-test-implementer.md`), which also takes skeptic findings 4 and 5.
