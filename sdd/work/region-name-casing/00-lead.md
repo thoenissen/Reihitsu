@@ -17,6 +17,14 @@ Recorded before the run in thoenissen/Reihitsu#1304 (question 5) and thoenissen/
 - The formatter no longer changes the casing of region names.
 - RH7302 keeps reporting, and its fix keeps capitalizing, every other description that starts with a lower-case letter.
 
+First batch, asked in this run and answered with the recommended option A for all five:
+
+1. RH7308 does not report a member in a region whose name a member of the type requires (`Name` in `Created : Event`); a member of a type that overrides nothing of `Event` stays reported. The rules that ignore a required name are RH7302, RH7306, RH7307, RH7308, and RH7311 as answer 2 limits it; this list is complete.
+2. RH7311 does not report two required names that differ only in casing (`myBase`, `MyBase`). Still reported: an exact repeat, also of a required name, and a pair of which only one name is required.
+3. RH7302, RH7306, RH7307: in a branch the build does not compile, a region named after any base type or interface of the type is ignored, also when it holds only a field. `#region fields` there stays reported.
+4. RH7302, RH7306, RH7307: the name decides, not what the region holds or where it lies (method body, other `partial` part); an override in a generated part counts. A type that overrides nothing of `myBase` stays reported.
+5. The RH7302 rule page stays unchanged; that goal of the issue is dropped.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -34,18 +42,7 @@ Recorded before the run in thoenissen/Reihitsu#1304 (question 5) and thoenissen/
 - `register` - RH7405 reports the implementation of an interface in the region RH7409 requires, when a base type and an interface share a simple name; from 02-skeptic.md. No damage to user code, no hit in `src/`; Scruffy not searched.
 - RH7308 (from 01-spec-author.md) is now output question 1 of the first batch.
 
-## Open output questions (first batch, asked in the chat)
-
-1. RH7308 and a prescribed name (02-skeptic.md, question 1)
-2. RH7311 and two prescribed names that differ only in casing (02, question 2); neighbour: only one of the two is prescribed, still reported
-3. Region and override in an excluded branch (02, question 3)
-4. The name decides, not the region's content or place; members in a generated part count (visible change 3 of the change doc)
-5. RH7302 rule page (01, question 2)
-
-Visible changes 1, 2 and 4 of the change doc rest on the recorded answers and are not asked.
-
 ## State
 
-- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01), skeptic (02).
-- Waiting for the maintainer's answers to the first batch.
-- Next: one fresh spec-author pass with the answers and decisions 3 to 6, change doc to `Accepted`; then the test implementer.
+- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01), skeptic (02), first batch of output questions (answered).
+- Next: one fresh spec-author pass (03) with the answers and decisions 3 to 6, change doc to `Accepted`; then the test implementer (04).
