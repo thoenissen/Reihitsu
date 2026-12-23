@@ -8,7 +8,7 @@
 
 ## What
 
-The formatter removes the whitespace at the end of a preprocessor directive's line: behind the directive's last token, behind its message text, such as that of `#warning` and `#error`, behind text the compiler skips, behind a `//` comment on the line, and at the end of a token's own text, such as a string that is not closed (FMT-CLEAN-011). It does so for active directives and for directives in a branch the build does not compile, with or without a line break behind the line. The cleanup phase owns this, for whole documents and for the code a code fix formats. It replaces the part of the cleanup spec's non-goal that left directive lines alone.
+The formatter removes the whitespace at the end of a preprocessor directive's line: behind the directive's last token, behind its message text, such as that of `#warning` and `#error`, behind text the compiler skips, behind a `//` comment on the line, and at the end of a token's own text, such as a string that is not closed (FMT-CLEAN-011). A character that is part of an identifier's text is not such whitespace and stays. It does so for active directives and for directives in a branch the build does not compile, with or without a line break behind the line. The cleanup phase owns this, for whole documents and for the code a code fix formats. It replaces the part of the cleanup spec's non-goal that left directive lines alone.
 
 `#region` and `#endregion` lines do not change: the region phase already ends them at their text in a whole document (FMT-REGION-004, FMT-REGION-007), and a code fix does not remove the whitespace at their end (FMT-PIPE-028).
 
@@ -265,6 +265,7 @@ class C
 ### Taken by the author
 
 - **The rule names the end of the line, not a list of directives.** The compiler keeps the whitespace in different places — behind a token, in the message, behind a skipped token, in a comment — and a list of directives misses `#pragma foo` or an `#error` in an inactive branch.
+- **A character of an identifier's text stays as written.** The compiler reads a `U+FEFF` directly behind an identifier, as in `#pragma warning disable CS0169` followed by `U+FEFF`, as the identifier's last character, although it reads the same character as whitespace between two tokens. The identifier keeps it, as before, and only whitespace behind it is removed. The class is rare, and decision 5 does not reach it: its reason is that RH5602 reports the line, and RH5602 does not report a `U+FEFF`.
 - **The region phase keeps the end of region lines.** The cleanup phase runs for code fixes too, where FMT-PIPE-028 keeps the region phase's requirements from region lines.
 - **The whitespace at the end of a directive's line is layout for a code fix** (SHARED-FIX-003). Without this, a fix that formats such a line would change the directive's text and would have to be withheld.
 - **RH5602-001 is clarified in the same change.** RH5602 is the analyzer counterpart of the requirement, and its spec named only code tokens and `/* */` comments, although the rule reports directive lines too.
