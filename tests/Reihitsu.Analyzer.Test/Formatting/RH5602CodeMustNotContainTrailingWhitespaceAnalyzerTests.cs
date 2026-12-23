@@ -758,6 +758,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5602-001")]
+    [Requirement("SHARED-DIAG-003")]
     public async Task VerifyWhitespaceAtTheEndOfEveryDirectiveLineIsDetectedAndFixed(string endOfLine)
     {
         const string testData = """

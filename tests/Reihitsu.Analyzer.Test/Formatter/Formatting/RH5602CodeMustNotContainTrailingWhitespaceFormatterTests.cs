@@ -72,8 +72,8 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
     }
 
     /// <summary>
-    /// Verifies that the formatter removes the whitespace at the end of every directive line the rule reports, so its output raises
-    /// no diagnostic
+    /// Verifies that the formatter removes the whitespace at the end of every directive line the rule reports, also where it is
+    /// part of the text of a directive's token, so its output raises no diagnostic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -84,6 +84,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
         const string testData = """
                                 #if NEVER{|#0:···|}
                                 #error no{|#1:··|}
+                                #:package x{|#6:··|}
                                 #endif // NEVER{|#2:→|}
 
                                 class C
@@ -92,11 +93,13 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
                                     int _x; // note···
                                 #warning a  b{|#4:·|}
                                 #pragma foo bar{|#5:··|}
+                                #pragma foo "a{|#7:·→|}
                                 }
                                 """;
         const string fixedData = """
                                  #if NEVER
                                  #error no
+                                 #:package x
                                  #endif // NEVER
 
                                  class C
@@ -105,10 +108,11 @@ public class RH5602CodeMustNotContainTrailingWhitespaceFormatterTests : Formatte
                                      int _x; // note···
                                  #warning a  b
                                  #pragma foo bar
+                                 #pragma foo "a
                                  }
                                  """;
 
-        await VerifyFormatter(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 6));
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 8));
     }
 
     #endregion // Tests

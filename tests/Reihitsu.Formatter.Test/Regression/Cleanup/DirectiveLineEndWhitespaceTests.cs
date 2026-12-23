@@ -6,8 +6,9 @@ namespace Reihitsu.Formatter.Test.Regression.Cleanup;
 
 /// <summary>
 /// Tests for the whitespace at the end of a preprocessor directive's line, wherever the compiler keeps it: behind the last token,
-/// at the end of the message text, behind text the compiler skips, or at the end of a <c>//</c> comment. In every fixture,
-/// <c>·</c> marks a space and <c>→</c> a tab, so the whitespace at the end of a line is visible in the test source
+/// at the end of the message text, behind text the compiler skips, at the end of a <c>//</c> comment, or at the end of a token's
+/// own text. In every fixture, <c>·</c> marks a space and <c>→</c> a tab, so the whitespace at the end of a line is visible in
+/// the test source
 /// </summary>
 [TestClass]
 public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
@@ -137,12 +138,13 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the fourth spec example: whitespace inside the text of a directive's token stays, behind <c>#:package x</c> and
-    /// behind a string that is not closed, and the message behind <c>#!</c> loses the whitespace at its end
+    /// Verifies the fourth spec example: whitespace that is part of the text of a directive's token is removed, behind
+    /// <c>#:package x</c> and at the end of a string that is not closed, and so is the whitespace at the end of the message behind
+    /// <c>#!</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-011")]
-    public void WhitespaceInsideTheTextOfADirectivesTokenStaysAndTheMessageBehindAShebangLosesIt()
+    public void WhitespaceAtTheEndOfADirectivesTokenTextAndOfTheMessageBehindAShebangIsRemoved()
     {
         const string input = """
                              #if NEVER
@@ -158,13 +160,13 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                              """;
         const string expected = """
                                 #if NEVER
-                                #:package x···
+                                #:package x
                                 #!abc
                                 #endif
 
                                 class C
                                 {
-                                #pragma foo "a···
+                                #pragma foo "a
                                     int x;
                                 }
                                 """;
@@ -173,17 +175,34 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the whitespace inside a string that is not closed stays as written, for every form of string a pragma can hold
+    /// Verifies that the whitespace at the end of a string or character literal that is not closed is removed, for every form of
+    /// literal a pragma can hold, and that the whitespace inside the literal in front of the line's last character stays
     /// </summary>
-    /// <param name="directive">The directive line, with whitespace at its end</param>
+    /// <param name="directive">The directive line, without whitespace at its end</param>
     [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-011")]
-    [DataRow("#pragma warning disable \"a···")]
-    [DataRow("#pragma foo @\"a···")]
-    [DataRow("#pragma foo $\"a···")]
-    public void WhitespaceInsideAStringThatIsNotClosedStays(string directive)
+    [DataRow("#pragma foo \"a", DisplayName = "String")]
+    [DataRow("#pragma foo \"", DisplayName = "String without content")]
+    [DataRow("#pragma foo \"a\\", DisplayName = "String that ends in a backslash")]
+    [DataRow("#pragma foo \"a  b", DisplayName = "String with spaces between two words")]
+    [DataRow("#pragma foo \"a   // c", DisplayName = "String that holds slashes")]
+    [DataRow("#pragma foo \"a  \"  \"b", DisplayName = "String behind a closed string")]
+    [DataRow("#pragma foo 'a", DisplayName = "Character literal")]
+    [DataRow("#pragma foo @\"a", DisplayName = "Verbatim string")]
+    [DataRow("#pragma foo $\"a", DisplayName = "Interpolated string")]
+    [DataRow("#pragma foo \"\"\"a", DisplayName = "Raw string")]
+    [DataRow("#pragma warning disable \"a", DisplayName = "String behind a pragma warning")]
+    [DataRow("#pragma checksum \"a", DisplayName = "String behind a pragma checksum")]
+    public void WhitespaceAtTheEndOfALiteralThatIsNotClosedIsRemoved(string directive)
     {
-        AssertRuleResult(ShowWhitespace($"{directive}\n\nclass C\n{{\n    int x;\n}}"));
+        const string front = "class C\n{\n";
+        const string behind = "\n    int x;\n}";
+
+        foreach (var whitespace in _lineEndWhitespace)
+        {
+            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{behind}");
+        }
     }
 
     /// <summary>
@@ -209,6 +228,7 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     [DataRow("#warning", DisplayName = "Warning without a message")]
     [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
     [DataRow("#pragma foo \"a\"", DisplayName = "Closed string in skipped text")]
+    [DataRow("#pragma foo \"a  \"", DisplayName = "Closed string that ends in spaces")]
     [DataRow("#pragma warning disable CS0169 /* c */", DisplayName = "Skipped block comment")]
     [DataRow("#nullable enable   // c", DisplayName = "Comment behind several spaces")]
     [DataRow("#nullable enable //", DisplayName = "Empty comment")]
@@ -242,6 +262,10 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     [DataRow("#r \"a\"", DisplayName = "Reference")]
     [DataRow("#load \"a\"", DisplayName = "Load")]
     [DataRow("#!abc", DisplayName = "Shebang")]
+    [DataRow("#:", DisplayName = "File-based program directive without content")]
+    [DataRow("#:package x", DisplayName = "File-based program directive")]
+    [DataRow("#:package  x \"a", DisplayName = "File-based program directive with a string that is not closed")]
+    [DataRow("#pragma foo \"a", DisplayName = "String that is not closed")]
     [DataRow("#pragma foo // c", DisplayName = "Comment")]
     public void WhitespaceAtTheEndOfEveryInactiveDirectiveIsRemoved(string directive)
     {
@@ -305,7 +329,8 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that every character the compiler reads as whitespace between two tokens is removed at the end of a directive's
-    /// line: behind the last token, at the end of a message, and at the end of a comment
+    /// line: behind the last token, at the end of a message, at the end of a comment, behind text the compiler skips, and at the end
+    /// of a string that is not closed
     /// </summary>
     /// <param name="whitespace">The code point of the whitespace character</param>
     [TestMethod]
@@ -320,7 +345,7 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     {
         const string code = "\n\nclass C\n{\n    int x;\n}";
 
-        foreach (var directive in new[] { "#nullable enable", "#warning a", "#nullable enable // c", "#pragma foo bar" })
+        foreach (var directive in new[] { "#nullable enable", "#warning a", "#nullable enable // c", "#pragma foo bar", "#pragma foo \"a" })
         {
             AssertRuleResult($"{directive} {(char)whitespace}{code}", $"{directive}{code}");
         }
@@ -337,6 +362,7 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     [DataRow("#warning a", DisplayName = "Message")]
     [DataRow("#pragma foo bar", DisplayName = "Skipped text")]
     [DataRow("#pragma warning restore CS0169 // c", DisplayName = "Comment")]
+    [DataRow("#pragma foo \"a", DisplayName = "String that is not closed")]
     public void WhitespaceBehindADirectiveThatEndsTheFileWithoutALineBreakIsRemoved(string directive)
     {
         const string code = "class C\n{\n    int _x;\n}\n\n";
@@ -379,14 +405,14 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the blank lines behind the last directive of a file that holds nothing but directives are removed while the
-    /// directive keeps its line break
+    /// directive keeps its line break, and that the blank line between two directives stays
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
     public void BlankLinesBehindTheLastDirectiveOfAFileOfDirectivesOnlyAreRemoved()
     {
-        const string input = "#nullable enable\n#pragma warning restore CS0169\n\n\n";
-        const string expected = "#nullable enable\n#pragma warning restore CS0169\n";
+        const string input = "#nullable enable\n\n#pragma warning restore CS1591\n\n\n";
+        const string expected = "#nullable enable\n\n#pragma warning restore CS1591\n";
 
         AssertRuleResult(input, expected);
     }
@@ -419,12 +445,13 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the cleanup phase alone removes the whitespace at the end of a directive's line: the preparation phase turns a
-    /// tab behind the last token into four spaces and keeps a tab at the end of a message, every phase up to the cleanup phase
-    /// keeps the whitespace, and the output of the cleanup phase holds none of it
+    /// tab behind the last token into four spaces and keeps a tab at the end of a message and of a string that is not closed, every
+    /// phase up to the cleanup phase keeps the whitespace, and the output of the cleanup phase holds none of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-011")]
     [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
     public void EveryPhaseInFrontOfTheCleanupPhaseKeepsTheWhitespace()
     {
         const string input = """
@@ -434,11 +461,12 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                              #warning a→
                              #nullable enable // c···
                              #pragma foo bar···
+                             #pragma foo "a→
                                  int _x;
                              }
                              """;
-        string[] keptLines = ["#pragma warning disable CS0169····", "#warning a→", "#nullable enable // c···", "#pragma foo bar···"];
-        string[] cleanedLines = ["#pragma warning disable CS0169", "#warning a", "#nullable enable // c", "#pragma foo bar"];
+        string[] keptLines = ["#pragma warning disable CS0169····", "#warning a→", "#nullable enable // c···", "#pragma foo bar···", "#pragma foo \"a→"];
+        string[] cleanedLines = ["#pragma warning disable CS0169", "#warning a", "#nullable enable // c", "#pragma foo bar", "#pragma foo \"a"];
 
         foreach (var endOfLine in _lineEndings)
         {

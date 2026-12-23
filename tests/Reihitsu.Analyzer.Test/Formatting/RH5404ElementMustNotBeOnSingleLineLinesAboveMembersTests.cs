@@ -1920,8 +1920,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
 
     /// <summary>
     /// Verifies that conditional directives, a shebang in a branch the build does not compile, and a comment on an <c>#endif</c>
-    /// above a member lose the whitespace at the end of their lines, that whitespace inside a directive token's own text stays, and
-    /// that the directive lines above and below the declaration stay as written
+    /// above a member lose the whitespace at the end of their lines, also where it is part of a directive token's own text, and that
+    /// the directive lines above and below the declaration stay as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1931,6 +1931,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [Requirement("FMT-CLEAN-011")]
     [Requirement("FMT-PIPE-018")]
     [Requirement("FMT-PIPE-037")]
+    [Requirement("SHARED-FIX-003")]
     public async Task FixRemovesTheWhitespaceAtTheEndOfDirectiveLinesAboveMembersAndKeepsItAroundTheDeclaration(string endOfLine)
     {
         const string testData = """
@@ -1951,10 +1952,10 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                  {
                                      int _a;
                                  #if NEVER
-                                 #:x···
+                                 #:x
                                  #!y
                                  #endif // z
-                                 #pragma foo "a···
+                                 #pragma foo "a
                                      int _b;
                                  }
                                  #pragma warning restore CS0169···
