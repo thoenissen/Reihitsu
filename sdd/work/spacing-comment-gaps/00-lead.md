@@ -40,6 +40,8 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 | 5 | Skeptic | Deferred register entry `rh6003-semicolon-behind-line-starting-comment.md` | Delete it in the commit that writes the run's note | Answer 1 decides it | Answered by the maintainer | note commit, pending |
 | 6 | Implementer | 17 red cases: a fixture that does not compile, single-fix helpers on several diagnostics, a Fix All helper that applies single fixes | The test implementer corrects the fixtures and helpers and keeps every asserted output and the raw CRLF check | The implementer ran the whole focused set green with such corrections, reverted since | No asserted output changes | 3b68b5b |
 | 7 | Implementer | Do the three new public `Reihitsu.Core` methods get direct tests? | Yes, in `AdjacentTokenSpacingUtilitiesTests` | The one shared decision deserves its own tests in the project that owns it | Internal API | 3b68b5b |
+| 8 | Spec checker | SHARED-SPACING-001 does not open with its normative sentence | The spec author reorders it, same meaning | The spec format asks for it | Wording only | spec correction, pending |
+| 9 | Spec checker | No added or newly tagged test carries SHARED-WS-002 or SHARED-GAP-001 | No change | Unchanged tagged tests pin the changed examples (10-spec-checker.md), and `squad/coverage-first.md` asks for no new test then | Tests only | none |
 
 ## Follow-up candidates
 
@@ -47,6 +49,6 @@ Run on `main` (1787428) with `scripts/apply-fix.sh --diagnostics-only`, LF and C
 
 ## State
 
-Clean (09-cleaner.md, e40913d): Release build without warnings. Next: spec checker (10-spec-checker.md), auditor (11), validator (12).
+Spec check: two findings (10-spec-checker.md), decided in rows 8 and 9. Repair round 1: fresh spec author (11-spec-author.md); Markdown only, so no cleaner. Then a fresh spec checker on the repair (12) and the full audit (13), then the validator (14).
 
 thoenissen/Reihitsu#2445 is open and changes the formatter's spacing behind a comment that follows an opening bracket or `->`. Checked with that branch's formatter: no comma output changes, and `git merge-tree` shows no conflict. When it merges, merge `main` before the auditor.
