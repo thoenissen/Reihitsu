@@ -49,8 +49,10 @@ RH5603 stays as it is in all three.
 
 ## Follow-up candidates
 
-None yet.
+| Candidate | Handover | Mark |
+|---|---|---|
+| Two `///` comments separated by a blank line at the end of a file: correct text, but the tree from `BlankLinePhase` on does not parse back to itself (FMT-PIPE-021) | 05-test-implementer | `register`: damages no user code; no corpus hit (`src/`: 05; `thoenissen/Scruffy` holds no file that ends in `///`: 02-skeptic) |
 
 ## Next step
 
-Spec author, status-only (`04-spec-author.md`): `Status: Accepted` and the answers under `Decisions`. Then the test implementer (`05-test-implementer.md`), which also takes skeptic findings 4 and 5.
+Implementer (`06-implementer.md`) on b4a406b; then cleaner, spec checker, auditor, validator.
