@@ -78,10 +78,12 @@ Batch 2: the maintainer chose the recommended option for both questions.
 |---|---|---|
 | ~~RH5111 with extra whitespace in the receiver~~ | `14-auditor.md` | fixed in the run (row 15) |
 | The formatter refuses its own output for `$"{a/** d */,5}"` | `14-auditor.md` | register (comment text and order kept; no corpus hit known) |
+| RH5111 fix misplaces a wrapped link when the receiver holds a tab (`a<TAB>.B?.B`) or a line break behind an operator (`(a +⏎ a)?.B`); wrong on `main` too, by another number of columns | `17-spec-author.md` | register (damages no code; no corpus hit known); named in the PR |
 
 ## Progress
 
 - Audited SHA: aed5b48 (full audit), one finding, decided as row 14; an architecture finding uses no repair round
 - Repair of row 14 done (`15-test-implementer.md`, `16-implementer.md`, 224d290)
-- Next: spec author (`17-spec-author.md`: FMT-PIPE-017 and architecture-doc wording) and test implementer (`18-test-implementer.md`: missing shapes, stale summaries) in parallel, then cleaner (`19`), spec checker (`20`), auditor on the repair only (`21`), validator, publish
+- Follow-ups of the repair done (`17-spec-author.md`, 1a3cb0a; `18-test-implementer.md`, 2c68f92)
+- Next: cleaner (`19`), spec checker (`20`), auditor on the repair only, aed5b48..head (`21`), validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
