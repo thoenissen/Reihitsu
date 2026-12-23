@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH5111-001, RH5111-002, RH5111-003, RH5111-004, RH5111-005, RH5111-006, FMT-BREAK-016, SHARED-DIAG-010 |
+| Affected requirements | RH5111-001, RH5111-002, RH5111-003, RH5111-004, RH5111-005, RH5111-006, FMT-BREAK-016, FMT-UNSUP-020, SHARED-DIAG-010 |
 
 ## What
 
@@ -17,7 +17,7 @@ The code fix treats both as it treats every other assignment: it lays out the re
 
 The message of the rule names the assignment operator instead of the equals operator, for every report.
 
-The changes of FMT-BREAK-016 and SHARED-DIAG-010 only bring their statements about RH5111 up to date; the formatter's output does not change.
+The changes of FMT-BREAK-016, FMT-UNSUP-020, and SHARED-DIAG-010 only bring their statements about RH5111 up to date; the formatter's output does not change.
 
 ## Why
 
@@ -264,9 +264,9 @@ The maintainer decided that every wrapped compound assignment is reported, for e
 
 The maintainer decided that the message says "assignment operator" instead of "equals operator", for every report of the rule. The title of the rule and the title of the code fix fit every operator already and stay as they are.
 
-### One diagnostic per wrapped assignment
+### One diagnostic per wrapped construct
 
-An assignment inside another reported construct gets its own diagnostic, as RH5111-003 states one diagnostic per construct and as `y =⏎x⏎= 4;` was reported before.
+A wrapped construct inside another reported construct gets its own diagnostic, as RH5111-003 states one diagnostic per construct and as `y =⏎x⏎= 4;` was reported before.
 
 ### An `=` that belongs to another construct stays out
 
