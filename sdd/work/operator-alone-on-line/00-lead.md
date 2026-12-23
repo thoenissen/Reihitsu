@@ -24,4 +24,5 @@ None yet.
 - A first spec author was stopped before it wrote anything; no handover, change doc, or spec diff exists.
 - The first session was started without the repository. The run is handed over to a new session that takes over this branch and PR #2467.
 - New session: takeover done, `scripts/prepare.sh` ran, branch is not behind `origin/main` (dedcf31).
-- Next: spec author, from the start.
+- Spec author done (19708d3, handover 01): change doc `sdd/changes/2026-12/operator-alone-on-line.md` (Draft), three output questions collected for the batch before the test implementer.
+- Next: skeptic, then the output questions.
