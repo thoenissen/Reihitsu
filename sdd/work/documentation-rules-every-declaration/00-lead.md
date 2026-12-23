@@ -27,6 +27,7 @@ Run with `scripts/apply-fix.sh --diagnostics-only` on `main` at `dedcf31`, LF an
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Start | The session does not offer the role agents under `.claude/agents/`, because the repository was attached after the session started | Spawn each role as a general-purpose agent that follows its wrapper and role file, with the wrapper's model and effort passed on the spawn | Roles stay separate and keep their assigned tier; only the tool allow-list is not enforced, so the prompt states it | Process only | – |
 
 ## Follow-up candidates
 
