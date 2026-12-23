@@ -24,6 +24,10 @@ Both issues carry only agent-footer comments, which are proposals. They place th
   - `(int X, // c⏎int Y) A { get; set; }` stays refused as unsupported syntax.
 - The confirmation changes answers of batch 1. Question 1: `(int X,⏎int Y) A { get; set; }` is reported by RH5408, fix `(int X, int Y) A { get; set; }`; `(int X,⏎int Y) B => (1, 2);` is reported by RH5401, fix `(int X, int Y) B => (1, 2);`. Question 4: the example is reported as a whole declaration, fix `public (int X, int Y) A { get; set; }`, and its neighbour `B` is reported too.
 - The maintainer accepted that the formatter change is made in this run and its pull request.
+- Batch 2: the maintainer approved the recommended options, so 1A, 2A, 3A. The inputs, outputs, and neighbours are those of the handovers named here; the four test method heads of 236 to 282 columns were shown with the batch and drew no objection.
+  - 1A (03, question 1): the formatter joins the line breaks inside a function-pointer type and between an array type's brackets, wherever the type stands; brackets that hold a size (`new int[⏎3]`) stay as written. RH5408, RH5401, and RH5419 report them in a head, without a fix when a comment stands there (`int[ // c⏎] H { get; set; }`).
+  - 2A (03, question 2): RH5408 reports an auto-property whose initializer's value holds a comment or a directive, and the fix leaves the value's trivia where it is. A comment between the accessors or in front of the value keeps the rule silent.
+  - 3A (02, question 1): a tuple type that a comment keeps on several lines gets one element per line, as a tuple value does; with a comment in a nested tuple type (`new List<((int A, // c⏎int B) X, int Y)>()`) the outer elements get their own lines too.
 
 ## Decisions taken
 
@@ -39,22 +43,12 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 8 | 03 | FMT-BREAK-015, FMT-BREAK-054, FMT-BREAK-056 still describe gaps FMT-BREAK-100 now joins | The spec author corrects them | One statement per rule | No output differs | |
 | 9 | 03 | `= 1⏎+ 2 /* note */;` behind a wrapped accessor list is now reported without a fix | Follows answer 5A; the spec author adds the example to RH5408-005 | Only the wrapped value kept it silent | Answered pattern (5A); list in the PR | |
 | 10 | 03 | Cleanup `squad/deferred/joined-accessor-list-condition-three-copies.md` | Taken in as an adjacent fix; the entry is deleted | The run rewrites the RH5408 copy | The copies agree, so no output changes | |
-
-## Open output questions (batch 2, asked in the chat, before the test implementer)
-
-Numbered in the chat as follows, with the option labels of the handovers:
-
-1. 03, question 1: line breaks inside a function-pointer type or between an array type's brackets. In the chat, B states that a line break in a type argument list of or around such a type is not reported either (`delegate*<int,⏎void> F`), because the refusal by node kind of 03, *Architecture findings*, gives that.
-2. 03, question 2: a comment inside the initializer's value, RH5408.
-3. 02, question 1, with the neighbour 03 adds: a tuple type of three or more elements that a comment keeps wrapped.
-
-Told with them: the tuple rule makes four method heads of `tests/Reihitsu.Analyzer.Test/Naming/RH4115LocalVariableCasingAnalyzerTests.cs` 236 to 282 columns long.
-
-The architecture finding of 03 (SHARED-JOIN-003 makes three analyzers decide what the formatter joins) is decided with the answer to 1: with A, a plain line check; with B, the refusal by node kind. No per-gap model in either case.
+| 11 | 03 | Architecture finding: SHARED-JOIN-003 makes three analyzers decide what the formatter joins | Remove the shared decision: with 1A no line break in a head is kept, so SHARED-JOIN-003 becomes a check whether neighbouring tokens of the head stand on different lines; no per-gap model | The analyzer cannot decide by the formatter's cause | Follows 1A | |
+| 12 | 03 | `squad/deferred/function-pointer-type-head-line-breaks.md` and the `int[⏎]` candidate | Both are carried out by 1A; the register entry is deleted in this run | Nothing is left of them | Follows 1A | |
 
 ## Follow-up candidates
 
-- The formatter keeps the line break in `int[⏎]` (its tuple-type half is now in the run) (01, thoenissen/Reihitsu#2120). No damage; no corpus hit in `src/`, Scruffy not searched. `register`: passes no condition of the filter.
+_None open._ `int[⏎]` (01) is taken in by answer 1A of batch 2.
 
 ## Progress
 
@@ -63,5 +57,5 @@ The architecture finding of 03 (SHARED-JOIN-003 makes three analyzers decide wha
 - Done: spec author, `shape question` (01). `scripts/prepare.sh` ran; SDK 11.0.101.
 - Done: spec author, full draft (02), cd77d5c; change doc `sdd/changes/2026-12/tuple-types-and-wrapped-heads.md`, Draft.
 - Done: skeptic (03), `output question`.
-- Waiting: the maintainer's answers to batch 2.
-- Next: spec author amendment (fresh) with the answers and decisions 7 to 9, then the test implementer.
+- Done: batch 2 answered.
+- Next: spec author amendment (04, fresh) with the answers and decisions 7 to 9, 11, 12, setting the change doc to Accepted; then the test implementer (05).
