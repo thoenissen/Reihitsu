@@ -65,6 +65,7 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 7 | skeptic, internal choices 1 to 5 | FMT-SPACE-008 limited to a gap on one line; RH6025-004 `Why:` reworded; the bracket boundary of SHARED-TOUCH-002 stated by its cause; the empty statement behind a label also across lines; `/***` read by the parsed comment kind | All five taken | contradictions or lists in the draft | each output is given by an unchanged requirement or an answer (1, 2, 6) | 95f2a936c |
 | 8 | skeptic, issue goals | "The fix and the formatter leave the exceptions as written" | Adjusted: the exempt side is never reported, and the formatter keeps removing a space there as today | the goal misstates today's behavior | output unchanged from `main` | - |
 | 9 | spec amendment | `/***` where documentation comments are not parsed | ordinary comment there too | a recorded maintainer answer (RH5104-009) decides it | decided by that answer | 95f2a936c |
+| 10 | test implementer, finding | `$"{a,  /** c */ 5}"`: FMT-SPACE-008 asks for one space, FMT-SPACE-014 keeps two | FMT-SPACE-014 wins; FMT-SPACE-008 names it as the exception | answer 6C treats the comma like that of an argument list, where FMT-SPACE-014 keeps the whitespace | `scripts/format.sh` puts this comment on its own line behind either comma, so the output is the same either way | pending |
 
 ## Follow-up candidates
 
@@ -73,6 +74,6 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: spec amendment (`04-spec-author.md`, 95f2a936c), change doc accepted; no output question is open
-- Next: test implementer (`05-test-implementer.md`), implementer
+- Last step: tests written (`05-test-implementer.md`, dc5fa66); no output question is open
+- Next: implementer (`06-implementer.md`), then one fresh spec author (`07-spec-author.md`) for row 10, the code owners of SHARED-TOUCH in the spec and `sdd/specs/README.md`, and `sdd/formatter-architecture.md`; then cleaner, spec checker, auditor, validator
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies
