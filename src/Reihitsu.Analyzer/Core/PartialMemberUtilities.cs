@@ -165,7 +165,7 @@ internal static class PartialMemberUtilities
     /// the analysis of the chosen part reports. The chosen part is never in generated code, so a caller whose analysis
     /// runs for every declaration of a kind outside generated code, and that judges the facts bound to the defining part on
     /// <see cref="GetDefiningPartSymbol"/>, reports the member exactly once. A caller whose analysis does not reach every part
-    /// decides from the containing type instead, with <see cref="TryGetParts"/> and <see cref="SelectReportedPart"/>
+    /// decides from the containing type instead, with <see cref="TryGetParts(ISymbol, CancellationToken, out MemberDeclarationSyntax, out MemberDeclarationSyntax)"/> and <see cref="SelectReportedPart"/>
     /// </remarks>
     internal static MemberDeclarationSyntax GetReportedPart(MemberDeclarationSyntax declaration,
                                                             ISymbol symbol,
