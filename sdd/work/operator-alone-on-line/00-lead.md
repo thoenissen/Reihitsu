@@ -46,4 +46,6 @@
 - Spec author repair done (edb2ef5, handover 08): both findings repaired; its new RH5308-004 example `y` (tuple element with a nested conditional, spread) has no test, so the round also goes to the test implementer.
 - Test implementer done (0a53147, handover 09): one row added, green.
 - Cleaner done (3024c52, handover 10): nothing to change, Release build 0 warnings.
-- Next: spec checker on the repair (11), merge main if behind, auditor (12, full), validator (13).
+- Spec checker (28ab32a, handover 11): the two findings of 07 are repaired; one new low finding in the sentence the repair added to RH5308-004.
+- Repair round 2, worklist: finding 1 of handover 11 to a fresh spec author (12), with the sibling sentence in RH5302-004 checked for the same defect.
+- Next: spec author repair (12), spec checker (13), merge main if behind, auditor (14, full), validator (15). The cleaner runs again only when the repair touches more than Markdown.
