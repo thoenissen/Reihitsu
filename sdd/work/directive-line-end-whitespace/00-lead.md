@@ -41,6 +41,7 @@
 | 7 | Skeptic | #960's "message text stays" and its list of nine directives; #1579's surface | Replaced by the cause; code fixes included | `agent-filed` goals | Answers 7 and chat question 2 | amendment |
 | 8 | Spec author (03) | A seed example in RH5602-001; the token-text condition also in FMT-PIPE-037 | Both accepted | One rule, stated without contradiction | Existing RH5602 behavior; FMT-PIPE-037 follows decision 3 | amendment |
 | 9 | Audit repair | Decision 3's token-text part | Superseded by the answer to chat number 2 of the second batch: no exception for a token's own text | Maintainer answer | Decided by the maintainer | repair 2 |
+| 10 | Spec author (11) | SHARED-DIAG-003's exception covers an unclosed literal on a directive line too; an example pair in FMT-CLEAN-007 | Accepted | RH5602 reports both | Existing RH5602 output, decided by the second batch | repair 2 |
 
 ## Follow-up candidates
 
@@ -55,4 +56,4 @@ Audited SHA: da4470c (verdict: findings, 10-auditor). Repair round 2, worklist, 
 - Finding 3 (medium), spec author: SHARED-DIAG-003 needs the exception for RH5602 on a comment on a directive line, and the change doc's list of affected requirements names it.
 - Finding 4 (medium), test implementer: the cost tests let a quadratic variant pass, or catch it only by a factor of two; the `_budget` summary is wrong for the first test. The hint on a test summary in 10-auditor goes along.
 
-Answers recorded: 1A, 2A. Next: spec author (11), test implementer (12), implementer (13), then cleaner, spec checker, auditor on the repair, validator.
+Answers recorded: 1A, 2A. Spec author done (11). Next: test implementer (12), implementer (13), then cleaner, spec checker, auditor on the repair, validator.
