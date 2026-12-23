@@ -35,10 +35,22 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 4 | 02 | A block comment that itself spans the line break in the head | Follows answer 3A: reported, no fix offered | It is a comment at that line break | Answered pattern (3A); list in the PR | cd77d5c |
 | 5 | 02 | A line break in front of a wrapped initializer value, or of the `;` behind it | Follows answer 5A: RH5408 reports it, the fix joins it | Only line breaks inside the value do not count | Answered pattern (5A); list in the PR | cd77d5c |
 | 6 | 02 | `M((int A,⏎int B) p, int q)` | Follows the tuple rule: the parameter list ends on one line | The tuple is joined, so nothing keeps the list wrapped (FMT-BREAK-063) | Answered pattern (tuple rule); list in the PR | cd77d5c |
+| 7 | 03 | Effects of the tuple join that the change doc omits (base list behind a primary constructor, attributed accessor list) | The spec author adds both to the change doc; list them in the PR | A reviewer should see them | They follow unchanged requirements (FMT-BREAK-087, FMT-BREAK-024) | |
+| 8 | 03 | FMT-BREAK-015, FMT-BREAK-054, FMT-BREAK-056 still describe gaps FMT-BREAK-100 now joins | The spec author corrects them | One statement per rule | No output differs | |
+| 9 | 03 | `= 1⏎+ 2 /* note */;` behind a wrapped accessor list is now reported without a fix | Follows answer 5A; the spec author adds the example to RH5408-005 | Only the wrapped value kept it silent | Answered pattern (5A); list in the PR | |
+| 10 | 03 | Cleanup `squad/deferred/joined-accessor-list-condition-three-copies.md` | Taken in as an adjacent fix; the entry is deleted | The run rewrites the RH5408 copy | The copies agree, so no output changes | |
 
-## Open output questions (next batch, before the test implementer)
+## Open output questions (batch 2, asked in the chat, before the test implementer)
 
-- 02, question 1: a tuple type of three or more elements that a comment keeps wrapped. Tell the maintainer with it that the tuple rule makes four lines of `tests/Reihitsu.Analyzer.Test/Naming/RH4115LocalVariableCasingAnalyzerTests.cs` 236 to 282 columns long.
+Numbered in the chat as follows, with the option labels of the handovers:
+
+1. 03, question 1: line breaks inside a function-pointer type or between an array type's brackets. In the chat, B states that a line break in a type argument list of or around such a type is not reported either (`delegate*<int,⏎void> F`), because the refusal by node kind of 03, *Architecture findings*, gives that.
+2. 03, question 2: a comment inside the initializer's value, RH5408.
+3. 02, question 1, with the neighbour 03 adds: a tuple type of three or more elements that a comment keeps wrapped.
+
+Told with them: the tuple rule makes four method heads of `tests/Reihitsu.Analyzer.Test/Naming/RH4115LocalVariableCasingAnalyzerTests.cs` 236 to 282 columns long.
+
+The architecture finding of 03 (SHARED-JOIN-003 makes three analyzers decide what the formatter joins) is decided with the answer to 1: with A, a plain line check; with B, the refusal by node kind. No per-gap model in either case.
 
 ## Follow-up candidates
 
@@ -50,4 +62,6 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - The first session was started without the repository attached and was stopped at the maintainer's request. Its spec author was stopped before it wrote anything, so there is no 01 handover. A new session takes over this branch and draft PR; its lead spawns the roles by their `subagent_type`.
 - Done: spec author, `shape question` (01). `scripts/prepare.sh` ran; SDK 11.0.101.
 - Done: spec author, full draft (02), cd77d5c; change doc `sdd/changes/2026-12/tuple-types-and-wrapped-heads.md`, Draft.
-- Next: skeptic (03), then the next batch of output questions, then the test implementer.
+- Done: skeptic (03), `output question`.
+- Waiting: the maintainer's answers to batch 2.
+- Next: spec author amendment (fresh) with the answers and decisions 7 to 9, then the test implementer.
