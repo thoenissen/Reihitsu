@@ -6,7 +6,7 @@
 | Branch | `claude/determined-cerf-gthj2v` |
 | Pull request | thoenissen/Reihitsu#2443 |
 | Lane | behavior-change |
-| Next step | repair round 1 of 3, findings 1 and 2 of `09-auditor.md`: spec author (10), test implementer (11), implementer (12), cleaner (13), spec checker (14), auditor on the repair (15), validator (16) |
+| Next step | repair round 1 of 3, findings 1 and 2 of `09-auditor.md`; the spec is done (10): test implementer (11), implementer (12), cleaner (13), spec checker (14), auditor on the repair (15), validator (16) |
 | Audited | 2732875, findings; repair round 1 of 3 running |
 
 ## Lane
@@ -61,6 +61,8 @@ Third batch (finding 1 of `09-auditor.md`). The maintainer delegated the choice 
 | 9 | Tests | `/*` line break `*/ /* */` between comment lines: one single fix leaves the second comment as a paragraph break, Fix All removes both | Keep; no change; name it in the PR's review notes | `*/ //` in that place behaves this way on `main`; 2A decides that both are reported, and each single result follows from the spec | Both outputs are decided by 2A | — |
 | 11 | Audit | Decision 9 | Withdrawn: asked as an output question | A result that contradicts the unchanged SHARED-FIX-002 is not the lead's to keep | It is in question | — |
 | 12 | Audit | Finding 2, quadratic analysis | Repair in round 1, with cost tests | Introduced by this run | No output changes | — |
+| 13 | Repair 1 | `/* */`, then an empty multi-line comment, then `/* */` | The last comment is not reported, as `10-spec-author.md` recommends | Its reason is the third answer's, and reporting it breaks SHARED-FIX-002; list it in the PR's review notes | Decided on the recommendation, as the maintainer asked (third batch) | 6eb803d |
+| 14 | Repair 1 | Several empty multi-line comments in a row | Taken together; the empty comments behind the last one are not reported | Follows the third answer's reason; list it in the PR's review notes | Answered pattern | 6eb803d |
 | 10 | Implementation | A new analyzer-only type and a split of the shared `IsDocumentingComment` with other consumers | Accepted; the auditor judges the design and the size | It implements the issue's own change, runs in analysis code only, and keeps one owner for the documentation rule; the consumers' tests pass | The consumers' output does not change | 5fb66d0 |
 
 ## Follow-up candidates
