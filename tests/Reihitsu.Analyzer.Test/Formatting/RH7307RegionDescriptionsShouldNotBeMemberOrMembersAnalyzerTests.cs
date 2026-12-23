@@ -269,5 +269,263 @@ public class RH7307RegionDescriptionsShouldNotBeMemberOrMembersAnalyzerTests : A
         await Verify(testData, Diagnostics(RH7307RegionDescriptionsShouldNotBeMemberOrMembersAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a region named after the base type <c>Member</c> of an override is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    public async Task RegionNamedAfterTheBaseTypeOfAnOverrideIsNotReported()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Member
+                                {
+                                    #region Member
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // Member
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region named after the base type <c>Member</c> is reported in a type that
+    /// overrides nothing of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    public async Task RegionNamedAfterABaseTypeNoMemberComesFromIsReported()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Member
+                                {
+                                    {|RH7307:#region Member|}
+
+                                    int _a;
+
+                                    {|RH7307:#endregion // Member|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that each directive is judged on its own description: with another casing than the prescribed name it
+    /// is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task PrescribedNameIsMatchedInItsExactCasing()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Member
+                                {
+                                    #region Member
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    {|RH7307:#endregion // member|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region named after an interface <c>member</c> that a member of the type implements is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task RegionNamedAfterALowerCaseInterfaceIsNotReported()
+    {
+        const string testData = """
+                                interface member
+                                {
+                                    void N();
+                                }
+
+                                class C : member
+                                {
+                                    #region member
+
+                                    void member.N()
+                                    {
+                                    }
+
+                                    #endregion // member
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the name decides, not where the region lies or what it holds, and that a nested type is judged by
+    /// its own members
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task PrescribedNameInAMethodBodyAndInAnotherPartIsNotReported()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                partial class C : Member
+                                {
+                                    public override void M()
+                                    {
+                                        #region Member
+                                        System.Console.WriteLine();
+                                        #endregion // Member
+                                    }
+
+                                    class Nested
+                                    {
+                                        {|RH7307:#region Member|}
+
+                                        int _a;
+
+                                        {|RH7307:#endregion // Member|}
+                                    }
+                                }
+
+                                partial class C
+                                {
+                                    #region Member
+
+                                    int _b;
+
+                                    #endregion // Member
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that in a branch the build excludes, the name of a base type is enough, whatever the region holds, and
+    /// that the same name in a type without that base type is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task ExcludedRegionNamedAfterABaseTypeIsNotReported()
+    {
+        const string testData = """
+                                class Member
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Member
+                                {
+                                #if FEATURE
+                                    #region Member
+
+                                    int _a;
+
+                                    #endregion // Member
+                                #endif
+                                }
+
+                                class D
+                                {
+                                #if FEATURE
+                                    {|RH7307:#region Member|}
+
+                                    int _a;
+
+                                    {|RH7307:#endregion // Member|}
+                                #endif
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region named after the base type <c>Members</c> of an override is not reported, while
+    /// <c>Member</c> in the same type is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-003")]
+    public async Task RegionNamedAfterABaseTypeMembersIsNotReported()
+    {
+        const string testData = """
+                                class Members
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Members
+                                {
+                                    #region Members
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // Members
+
+                                    {|RH7307:#region Member|}
+
+                                    int _a;
+
+                                    {|RH7307:#endregion // Member|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }

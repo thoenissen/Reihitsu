@@ -1025,6 +1025,190 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: no member of a region named after the base type <c>Event</c> of an override
+    /// is reported, while the region is a label in a type that overrides nothing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    public async Task MembersInARegionWithAPrescribedNameAreNotReported()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Event
+
+                                    public override string Name => "";
+
+                                    int _a;
+
+                                    #endregion
+                                }
+
+                                abstract class Moved : Event
+                                {
+                                    #region Event
+
+                                    public string {|RH7308:Path|} => "";
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a label that differs from the prescribed name, in its number or only in its
+    /// casing, stays a label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    public async Task LabelThatDiffersFromThePrescribedNameIsChecked()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Events
+
+                                    public override string {|RH7308:Name|} => "";
+
+                                    #endregion
+
+                                    #region event
+
+                                    int {|RH7308:_a|};
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region named after an interface that a member of the type implements is not checked, also when
+    /// an override or implementation in another part prescribes the name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task RegionNamedAfterAnImplementedInterfaceIsNotChecked()
+    {
+        const string testData = """
+                                interface Methods
+                                {
+                                    int P { get; }
+                                }
+
+                                partial class C : Methods
+                                {
+                                    #region Methods
+
+                                    int Methods.P => 1;
+
+                                    #endregion
+                                }
+
+                                partial class C
+                                {
+                                    #region Methods
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the innermost region decides: a label nested in a region with a prescribed name is checked, and a
+    /// region with a prescribed name nested in a label is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    public async Task InnermostRegionDecidesWhetherTheNameIsPrescribed()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Event
+
+                                    public override string Name => "";
+
+                                    #region Fields
+
+                                    public string {|RH7308:Path|} => "";
+
+                                    #endregion
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    #region Event
+
+                                    int _a;
+
+                                    #endregion
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the property of a positional record parameter prescribes no name, so the region named after its
+    /// base record stays a label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task RegionNamedAfterTheBaseRecordOfAPositionalPropertyIsChecked()
+    {
+        const string testData = """
+                                abstract record Event
+                                {
+                                    public abstract string Name { get; init; }
+                                }
+
+                                record Created(string Name) : Event
+                                {
+                                    #region Event
+
+                                    int {|RH7308:_a|};
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

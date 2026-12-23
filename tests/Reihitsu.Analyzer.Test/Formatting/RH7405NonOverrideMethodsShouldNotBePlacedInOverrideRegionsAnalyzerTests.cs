@@ -877,6 +877,86 @@ public class RH7405NonOverrideMethodsShouldNotBePlacedInOverrideRegionsAnalyzerT
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the property of a positional record parameter that overrides an abstract property of the base
+    /// record makes the region named after that record an override region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task PositionalRecordPropertyMakesOverrideRegion()
+    {
+        const string testData = """
+                                abstract record B
+                                {
+                                    public abstract int P { get; init; }
+                                }
+
+                                record D(int P) : B
+                                {
+                                    #region B
+
+                                    public void {|RH7405:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region named after an interface the type implements, implicitly or explicitly, is no override
+    /// region, also when the type overrides a member of a base type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGGROUP-006")]
+    public async Task RegionNamedAfterAnImplementedInterfaceIsNoOverrideRegion()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface IFoo
+                                {
+                                    void N();
+
+                                    void O();
+                                }
+
+                                class C : B, IFoo
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #region IFoo
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    void IFoo.O()
+                                    {
+                                    }
+
+                                    public void P()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods
