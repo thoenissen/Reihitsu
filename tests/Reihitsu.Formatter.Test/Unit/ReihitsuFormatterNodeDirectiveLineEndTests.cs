@@ -113,7 +113,10 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
                              {
                                  var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
-                                 return await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, FindTarget(root), root, TestContext.CancellationToken);
+                                 return await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                                     FindTarget(root),
+                                                                                                     root,
+                                                                                                     TestContext.CancellationToken);
                              });
     }
 
@@ -127,7 +130,8 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
     public async Task FormatDocumentAsyncCleansEveryDirectiveLine()
     {
         await AssertDocument(TargetInput + "\n\n#pragma warning restore CS0169···\n#nullable enable // below···",
-                             TargetExpected.Replace("Fields···", "Fields", StringComparison.Ordinal) + "\n\n#pragma warning restore CS0169\n#nullable enable // below",
+                             TargetExpected.Replace("Fields···", "Fields", StringComparison.Ordinal)
+                             + "\n\n#pragma warning restore CS0169\n#nullable enable // below",
                              document => ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken));
     }
 
@@ -181,7 +185,8 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
     private string FormatDetached(string text)
     {
         var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
-        var result = ReihitsuFormatter.FormatNode(FindTarget(tree.GetRoot(TestContext.CancellationToken)), cancellationToken: TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatNode(FindTarget(tree.GetRoot(TestContext.CancellationToken)),
+                                                  cancellationToken: TestContext.CancellationToken);
 
         Assert.IsNull(result.Unsupported, "The formatter must not refuse the target.");
 

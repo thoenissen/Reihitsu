@@ -89,7 +89,11 @@ internal sealed class CleanupPhase : IFormattingPhase
         }
 
         return SyntaxFactory.TriviaList(triviaList.Select(static trivia => trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                                           && directive is not (RegionDirectiveTriviaSyntax or EndRegionDirectiveTriviaSyntax)
+                                                                           && directive is not
+                                                                                        (
+                                                                                            RegionDirectiveTriviaSyntax
+                                                                                            or EndRegionDirectiveTriviaSyntax
+                                                                                        )
                                                                                ? RemoveWhitespaceAtLineEnd(trivia, directive)
                                                                                : trivia));
     }

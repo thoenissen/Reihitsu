@@ -353,7 +353,13 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
         const string code = "\n\nclass C\n{\n    int x;\n}";
 
         string[] endingInAnIdentifier = ["#nullable enable", "#pragma foo bar", "#pragma warning disable CS0169", "#define FOO"];
-        string[] endingInAnotherText = ["#warning a", "#nullable enable // c", "#pragma foo \"a", "#pragma foo \"a\"", "#pragma warning disable 0169"];
+        string[] endingInAnotherText = [
+                                           "#warning a",
+                                           "#nullable enable // c",
+                                           "#pragma foo \"a",
+                                           "#pragma foo \"a\"",
+                                           "#pragma warning disable 0169"
+                                       ];
 
         foreach (var directive in endingInAnIdentifier.Concat(endingInAnotherText))
         {
@@ -573,7 +579,13 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                                  int _x;
                              }
                              """;
-        string[] keptLines = ["#pragma warning disable CS0169····", "#warning a→", "#nullable enable // c···", "#pragma foo bar···", "#pragma foo \"a→"];
+        string[] keptLines = [
+                                 "#pragma warning disable CS0169····",
+                                 "#warning a→",
+                                 "#nullable enable // c···",
+                                 "#pragma foo bar···",
+                                 "#pragma foo \"a→"
+                             ];
         string[] cleanedLines = ["#pragma warning disable CS0169", "#warning a", "#nullable enable // c", "#pragma foo bar", "#pragma foo \"a"];
 
         foreach (var endOfLine in _lineEndings)
