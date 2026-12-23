@@ -6,9 +6,41 @@ The rework holds, with one amendment before the tests: the formatter does **not*
 
 This handover adds to `02-skeptic.md`; what is not named here still holds. No prompt or handover carried an intended fix that I used.
 
+A second correction reaches the maintainer: a rule that reports the comment behind the brace **exists** — RH5104, *Comments must be on their own line*, enabled by default, with a code fix. `00-lead.md` ("no rule reports a comment behind a brace"), the question behind answer 3B, follow-up F1, and the change doc say the opposite (`Premise`, `Follow-up candidates`).
+
 ## Premise
 
-Settled (`00-lead.md`). Two claims of the rework were checked by running them:
+**RH5104 reports `{ // note` and `{ /* a */` today** (`scripts/apply-fix.sh --diagnostics-only RH5104`, LF and CRLF alike):
+
+```csharp
+class C
+{ {|RH5104:// note|}
+    int _x;
+
+    void M(int a)
+    { {|RH5104:/* a */|}
+        a--;
+    }
+}
+```
+
+Its fix moves the comment above the brace, for `{ /* a⏎b */` as well:
+
+```csharp
+class C
+// note
+{
+    int _x;
+}
+```
+
+It does not report `{ /// a` and `{ /** a */`; behind `{ /** a */ // b` it reports a comment without offering a fix. The fix leaves the blank line below the brace, `{⏎⏎#region R`, which RH5022 reports already on `main`; so the two rules do not work against each other in either order, and answers 1, 1A, and 2C stay right. What is wrong are the statements of fact:
+
+- change doc, *What*: "The comment behind the brace itself is not reported and not moved" — true only of RH5022 and the formatter;
+- change doc, *The comment behind the brace gets a rule of its own*: a rule for `//` and `/* */` is there; only `///` and `/** */` behind a brace are unreported;
+- `00-lead.md`, answers and F1.
+
+The rest is settled (`00-lead.md`). Two more claims of the rework were checked by running them:
 
 - **Wrong:** "In front of anything but a region directive it already removed it" (change doc, *What*), "The formatter removed it everywhere but in front of a region directive" (*Why*), and the matching sentence in `02-skeptic.md`, *Premise*. See `Mechanism and candidates`.
 - **Right:** RH5404 is the one type-level fix whose result changes. RH5110 on a type with the blank line or without it, and RH5404 on the type around such a type, leave the gap below the nested or untouched brace as written, exactly as for `{`.
@@ -109,7 +141,8 @@ _None._ The class of row 28 is decided twice: FMT-BLANK-007 on `main` demands th
 1. **The change doc misses the formatter change of row 28.** Correct the two sentences quoted under `Premise`, list the shape under *Visible output changes* (before: unchanged; after: blank line removed), and add it as an example to FMT-BLANK-007, whose statement already covers it. FMT-BLANK-010 needs no change: the line behind the documentation comment continues, so it does not decide the blank line.
 2. **FMT-BLANK-010 does not say on which lines "directly below an opening brace with the comment behind it" is read.** Read on the input, `{ /// a⏎#region R⏎⏎int _x;` would get no blank line; the formatter first moves the comment to its own line and then writes `{⏎/// a⏎⏎#region R` (row 35). The spec's introduction ("on the lines the output keeps") decides it. Recommendation: add half a sentence or the example of row 35, so nobody reads the exemption of SHARED-BLANK-010, example `E`, into the formatter's output. No visible output changes.
 3. **Boundaries stated by cause (question 12):** SHARED-BLANK-010 states the cause — the first line break behind the brace outside a delimited comment — and covers every shape run here. SHARED-BLANK-005, SHARED-FIX-007, RH5022-001, and RH8302-002 refer to it. The list "code, a comment, or a directive" in RH5022-001 is illustrative. No restatement needed.
-4. **Moving "directly below" into SHARED-BLANK, RH8302 staying silent in front of a region directive, unchanged rule pages:** agree with all three.
+4. **Change doc on the comment itself:** name RH5104 instead of a new rule, in the two places quoted under `Premise`.
+5. **Moving "directly below" into SHARED-BLANK, RH8302 staying silent in front of a region directive, unchanged rule pages:** agree with all three.
 
 ## Issue goals
 
@@ -121,7 +154,9 @@ Extends decision 2 of `00-lead.md`, no new finding of its own. Inside the format
 
 ## Follow-up candidates
 
-One, same mechanism in front of another token, outside the run's issue: a documentation comment with an ordinary comment behind it on the line of a **statement**, in front of a closing brace. The formatter leaves this unchanged, and RH5024 reports the blank line (LF and CRLF), against FMT-BLANK-007:
+**F1 must not be filed as recorded.** RH5104 already reports `//` and `/* */` behind an opening brace and moves them. Answer 3B was given on the wrong fact, so the lead corrects it to the maintainer; what is left of F1 is whether `///` and `/** */` behind a brace are to be reported too, and which rule would do it. This does not block the run: answer 3B limits it to the blank lines either way.
+
+A new one, same mechanism in front of another token, outside the run's issue: a documentation comment with an ordinary comment behind it on the line of a **statement**, in front of a closing brace. The formatter leaves this unchanged, and RH5024 reports the blank line (LF and CRLF), against FMT-BLANK-007:
 
 ```csharp
 class C
