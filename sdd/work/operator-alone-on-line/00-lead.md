@@ -50,4 +50,5 @@
 - Spec checker (28ab32a, handover 11): the two findings of 07 are repaired; one new low finding in the sentence the repair added to RH5308-004.
 - Repair round 2, worklist: finding 1 of handover 11 to a fresh spec author (12), with the sibling sentence in RH5302-004 checked for the same defect.
 - Spec author repair done (05f09d3, handover 12): RH5308-004, RH5302-004, and the change doc's tuple sentence reworded, no output changes. Two stated cases have no test.
-- Next: test implementer (13, those cases), cleaner (14), spec checker (15), merge main if behind, auditor (16, full), validator (17).
+- Test implementer done (7669552, handover 13): 8 rows added, green.
+- Next: cleaner (14), spec checker (15), merge main if behind, auditor (16, full), validator (17).
