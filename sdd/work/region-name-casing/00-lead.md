@@ -54,6 +54,7 @@ Third batch, answered with the recommended option A for both:
 | 14 | Auditor | Architecture finding: two owners decide which type a region directive belongs to | One owner: `PrescribedRegionNameUtilities` uses `RegionDirectiveUtilities.GetOwningTypeDeclaration` and its own loop goes; the older helper keeps its span, because rules and fixes outside the run use it. SHARED-REGGROUP-007 follows | The narrow alternative keeps a second statement of the decision | What the user then sees for a region opened in a type's header is maintainer answer 8 | pending |
 | 15 | Spec author | A region between a type's `}` or header and a trailing `;` belongs to the type too | Yes; follows the reason of maintainer answer 8 (all these rules agree on the type a region belongs to) and decision 14. List it in the PR and in the change doc | A separate span would be the second owner again | Covered by the answered pattern | e6494fb, pending |
 | 16 | Spec author | Compiled region around an empty excluded branch, or one inside a member body or nested type | Left out; follows maintainer answer 7 ("whatever the excluded code is") | The answer names no exception | Covered by the answer | e6494fb, pending |
+| 17 | Test implementer | RH7308 on a region `Event` in the header of a nested type that overrides nothing, inside a type that overrides a member of `Event`: list it as a visible change? | No: `main` reports the member already, since it knows no prescribed names; only the unpublished first version of this branch did not | The change doc compares with `main` | The output stays as on `main` | 0cb4f2a |
 
 ## Follow-up candidates
 
@@ -64,10 +65,9 @@ Third batch, answered with the recommended option A for both:
 
 ## Open worklist (repair round 1, findings of 11-auditor.md; audited SHA 9f9104b)
 
-- Spec part done (12). Open: test implementer (13), then implementer (14), for answers 7 and 8 and decisions 14 to 16.
-- `origin/main` (cfbcf32) is merged.
+- Open: implementer (15), for answers 7 and 8 and decisions 14 to 16.
 
 ## State
 
-- Finished: all roles up to the first audit (11: findings), all three batches answered, spec author of round 1 (12).
-- Next: test implementer (13), implementer (14), cleaner (15), spec checker (16), auditor on the repair (17), validator (18).
+- Finished: all roles up to the first audit (11: findings), all three batches answered; round 1: spec author (12, 14), test implementer (13). `origin/main` (cfbcf32) is merged.
+- Next: implementer (15), cleaner (16), spec checker (17), auditor on the repair (18), validator (19).
