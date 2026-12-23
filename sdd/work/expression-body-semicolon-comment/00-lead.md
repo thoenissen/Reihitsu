@@ -36,4 +36,4 @@ _None yet._
 
 ## State
 
-Last step: tests written (05, 7b1b76c). Next: cleaner (06), spec checker (07), validator (08).
+Last step: clean (06, a0c61f8). Next: spec checker (07), validator (08), then publish; no issue-manager candidates so far.
