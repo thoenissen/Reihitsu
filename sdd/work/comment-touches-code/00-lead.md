@@ -53,6 +53,10 @@ Batch 1 (questions 1 to 6 of `01-spec-author.md`, with the option labels used th
 | 2 | spec | `v[1../* c */]` | `v[1.. /* c */]`; listed in the PR | answered pattern 3A: without an operand, `..` ends its value | the answer's reason gives one output | 80fae67 |
 | 3 | spec | `-/* c */-a` | `-/* c */ -a`; listed in the PR | answered pattern 3A: a prefix operator takes no space | the answer's reason gives one output | 80fae67 |
 | 4 | spec | Where the exceptions are stated | one shared spec, SHARED-TOUCH, for the rule and the formatter | one statement of the rule | spec structure only | 80fae67 |
+| 5 | skeptic, architecture finding 1 | Which token takes no space on which side: a second copy for the analyzer, or one decision | One decision in `Reihitsu.Core`; the formatter's spacing rules read the token facts there, without an output change | a copy beside the rules would be a second statement of the rule (`findings.md`) | refactoring keeps every output | pending |
+| 6 | skeptic, architecture finding 2 | Whether a `///` or `/** */` comment documents a declaration, needed by the formatter now | The SHARED-COMMENT-001 decision moves to `Reihitsu.Core` and both surfaces read it | same reason | the requirement is unchanged | pending |
+| 7 | skeptic, internal choices 1 to 5 | FMT-SPACE-008 limited to a gap on one line; RH6025-004 `Why:` reworded; the bracket boundary of SHARED-TOUCH-002 stated by its cause; the empty statement behind a label also across lines; `/***` read by the parsed comment kind | All five taken | contradictions or lists in the draft | each output is given by an unchanged requirement or an answer (1, 2, 6) | pending |
+| 8 | skeptic, issue goals | "The fix and the formatter leave the exceptions as written" | Adjusted: the exempt side is never reported, and the formatter keeps removing a space there as today | the goal misstates today's behavior | output unchanged from `main` | - |
 
 ## Follow-up candidates
 
@@ -61,6 +65,8 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: full spec draft (`02-spec-author.md`, 80fae67)
-- Open output question for batch 2: the texts of RH6025 (`02-spec-author.md`, question 1)
-- Next: skeptic (`03-skeptic.md`), then batch 2, then test implementer
+- Last step: skeptic (`03-skeptic.md`), verdict output question; findings decided as rows 5 to 8
+- Batch 2 asked in the chat: 1 = `03-skeptic.md` question 1 (glued comment behind the code a fix changes); 2 = `02-spec-author.md` question 1 (texts and rule page)
+- Worklist for the fresh spec author after the answers: row 7, the change doc's code-fix section on answer 1, `Status: Accepted`; name `Reihitsu.sln`, `.editorconfig`, `RuleSeverityTests`, and the resources for the implementer and test implementer
+- Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies
+- Next: record the answers, spec author (`04-spec-author.md`), test implementer
