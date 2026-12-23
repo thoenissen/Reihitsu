@@ -3039,7 +3039,7 @@ class C
 
 ### 29. Formatter · operator chains, method chains, and arrays in a `for` header that cannot stand on one line
 
-An operator chain, a method chain, or an array initializer in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
+An operator chain, a method chain, or an array initializer in a `for` header is stacked completely when a line break has to stay in it — code between braces, a comment that keeps a line break, a nested `? :`, or a string over several lines —, however short its lines are. A plain string over several lines that ends the construct does not stack it, since the line break stands inside its last token: `text != @"…"` keeps its line, while the `!=` in front of an interpolated string over several lines, which consists of several tokens, starts one. A construct inside it that can stand on one line stays on one line. The same construct in the header of an `if`, a `while`, or a `foreach`, or in a statement, keeps the author's layout as before.
 
 Input:
 
@@ -3387,7 +3387,7 @@ second"
 }
 ```
 
-A line break that the wrap writes next to a comment decides the layout as an authored one does: the `or` chain fits behind the broken argument list, so it stays on its line.
+A line break next to a comment that the wrap writes, or a phase because of the wrap, decides the layout as an authored one does: the `or` chain fits behind the broken argument list, so it stays on its line.
 
 Input:
 
@@ -3538,12 +3538,12 @@ Without the rule, formatting a header twice gave two layouts: the first run stac
 
 What follows from the answer, from the earlier ones, and from unchanged requirements:
 
-- What decides is the line break that has to stay, not what keeps it. A nested `? :` and a string over several lines keep a header on several lines like code between braces and a comment (above), so a chain around one of them is stacked too.
+- What decides is the line break that has to stay, not what keeps it. A nested `? :` and a string over several lines keep a header on several lines like code between braces and a comment (above), so a chain around one of them is stacked too, apart from a chain whose last token is such a string: a plain string is one token, and a line break inside the last token is not in front of it. An interpolated string consists of several tokens, so a chain that ends with one is stacked.
 - Where one of the other constructs did not behave so, it now does: an `or` or `and` pattern chain is stacked also when the line break stands inside one of its patterns.
 - A chain is stacked only when the line break stands inside it. An operand, a row, or an element that can stand on one line stays on one line.
 - An operator directly in an index or in the size of an array and a comparison with a literal still stay on their line (questions 1, 12, and 14), since they are no break points; a chain with one call has nothing to stack. Code between braces is laid out as anywhere else.
 - A tuple in a header is part of the header, so a chain in it follows the rule. A tuple in any other statement keeps its layout.
-- A line break the wrap writes next to a comment stays in the next run like an authored one. The header is laid out again as soon as the wrap writes it, so both runs give the same layout.
+- A line break the wrap writes next to a comment, or a phase because of the wrap, stays in the next run like an authored one. The header is laid out again as soon as it is written, so both runs give the same layout.
 - A code fix gives such a construct the same layout, since the rule depends on no length.
 
 ### `case` labels — maintainer, second batch, question 3, answer B

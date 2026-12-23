@@ -3363,11 +3363,11 @@ The header of a `for` statement — from the `for` keyword through the header's 
   - a line break inside the text of a string or of a comment (FMT-PIPE-002).
 
   The other line breaks of the header are still removed.
-- **A construct that cannot stand on one line.** Every construct in the header that is a break point (FMT-BREAK-077) and holds, between its first and its last token and at any depth, one of the line breaks the bullet above names MUST get its whole multi-line form, the one the wrap by width gives it, however short its lines are and whatever the maximum line length. The line breaks between the braces of a block, an initializer, or a switch expression inside the construct count. An operator chain therefore starts a line at every operator (FMT-BREAK-089), a member-access chain in front of every link behind its first invoked link (FMT-BREAK-082), and an array initializer at every element (FMT-BREAK-095); a pattern chain starts a line at every combinator (FMT-BREAK-092), also when the line break stands inside one of its patterns, such as in a string; every other break point already gets this form from the requirement that lays it out. This holds wherever the joins of this requirement reach: in each of the three parts, in the arguments of a call, in an index, in an interpolation, where FMT-BREAK-044 allows a line break, and in a tuple (FMT-BREAK-100). It does not hold for these:
+- **A construct that cannot stand on one line.** Every construct in the header that is a break point (FMT-BREAK-077) and holds, between the start of its first token and the start of its last one and at any depth, one of the line breaks the bullet above names MUST get its whole multi-line form, the one the wrap by width gives it, however short its lines are and whatever the maximum line length. The line breaks between the braces of a block, an initializer, or a switch expression inside the construct count. A line break inside the construct's last token does not: a plain string over several lines, verbatim or raw, is one token, so a construct that ends with it is not stacked because of it, while an interpolated string consists of several tokens, so a construct that ends with one over several lines is stacked. An operator chain therefore starts a line at every operator (FMT-BREAK-089), a member-access chain in front of every link behind its first invoked link (FMT-BREAK-082), and an array initializer at every element (FMT-BREAK-095); a pattern chain starts a line at every combinator (FMT-BREAK-092), also when the line break stands inside one of its patterns, such as in a string in front of a combinator; every other break point already gets this form from the requirement that lays it out. This holds wherever the joins of this requirement reach: in each of the three parts, in the arguments of a call, in an index, in an interpolation, where FMT-BREAK-044 allows a line break, and in a tuple (FMT-BREAK-100). It does not hold for these:
   - a construct that can stand on one line inside one that cannot, such as the operand `index < limit` of a condition, a row of an array, or an element of a list: it holds none of these line breaks and is judged by the length of its line alone. A line break in front of the construct's first token or behind its last one is not inside it;
   - a construct that is no break point, such as a comparison with a literal (FMT-BREAK-090), a construct with a single element (FMT-BREAK-094), a chain with one call (FMT-BREAK-082), and an operator directly in an index or an array size (FMT-BREAK-101). It keeps the line break that has to stay, with what the requirement that lays it out writes for such a line break, such as SHARED-CHAIN-005 for a chain with one call behind a comment, and nothing else in it is broken;
   - a construct between the braces the last bullet names, which is laid out as anywhere else.
-- **A line break the wrap writes next to a comment.** When the wrap by width breaks a gap of the header that holds a comment, outside the braces the last bullet names, the line break has to stay from then on (FMT-BREAK-001), as if the author had written it, since the next run of the formatter cannot join it either. The formatter MUST then lay out the header again with that line break in it: it MUST join the other line breaks the wrap wrote in the header, and break again only what the length or the bullet above still breaks. A header therefore gets the same layout whether the author or the wrap broke the line next to the comment.
+- **A line break the wrap causes next to a comment.** When a gap of the header that holds a comment, outside the braces the last bullet names, gets a line break because of the wrap by width — the wrap breaks the gap itself, or a phase breaks it when it lays out what the wrap broke, such as the gap in front of the `{` of an array —, the line break has to stay from then on (FMT-BREAK-001), as if the author had written it, since the next run of the formatter cannot join it either. The formatter MUST then lay out the header again with that line break in it: it MUST join the other line breaks the wrap wrote in the header, and break again only what the length or the bullet above still breaks. A header therefore gets the same layout whether the author, the wrap, or a phase broke the line next to the comment.
 - **Several initializers or incrementors.** The initializers are one part, and so are the incrementors, however many there are. The gaps behind the commas between them are no gaps of a break point: they are joined like every other gap of the header and MUST NOT be broken because of the length.
 - **An empty part.** A header without an initializer, a condition, or an incrementor stands on one line like any other when it can and that line fits, such as `for (;;)` and `for (; isActive;)`. Otherwise its empty parts get their lines like the others: the first `;` stays behind the opening parenthesis when there is no initializer, the second `;` stands alone on its line when there is no condition, and the closing parenthesis stands alone on its line when there is no incrementor. Behind an incrementor, the closing parenthesis stays on the incrementor's line, and each `;` stays on the line of the part it ends.
 - **The line breaks stay in the run.** The phases that lay out the wrapped document again (FMT-PIPE-042) MUST keep the line breaks the wrap wrote in a header, behind a `;` and inside a part, although they join the same line breaks when an author wrote them, apart from the join the bullet above asks for. Where another line break moves a header the wrap has broken to columns in which it fits, the formatter MUST join it again, apart from a line break that has to stay.
@@ -3884,6 +3884,50 @@ second"
                                       {
                                           return item.Length > limit;
                                       }) && text != null)
+        {
+        }
+    }
+}
+```
+
+Example — with the maximum line length 80; a plain string over two lines that ends the `&&` chain is its last token, so the chain stays on its line; an interpolated string ends in a token of its own on a later line, so the `&&` chain and the comparison are stacked:
+
+```csharp
+class C
+{
+    void M(string text, int limit, int size)
+    {
+        for (var index = 0; index < limit && text != @"first
+second"; index++)
+        {
+        }
+
+        for (var index = 0; index < limit && text != $@"first
+{size}"; index++)
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(string text, int limit, int size)
+    {
+        for (var index = 0;
+             index < limit && text != @"first
+second";
+             index++)
+        {
+        }
+
+        for (var index = 0;
+             index < limit
+             && text
+                != $@"first
+{size}";
+             index++)
         {
         }
     }
