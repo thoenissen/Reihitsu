@@ -1806,7 +1806,7 @@ class C
     int B()
     {
         return 2;
-    }// y
+    } // y
 }
 ```
 
