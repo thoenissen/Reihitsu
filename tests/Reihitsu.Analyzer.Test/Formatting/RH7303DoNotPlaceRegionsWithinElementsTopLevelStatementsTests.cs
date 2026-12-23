@@ -177,7 +177,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
     [DataRow("System.Console.WriteLine(1);[R]System.Console.WriteLine(2);[E]System.Console.WriteLine(3);", DisplayName = "Around the second of three statements")]
     [DataRow("System.Console.WriteLine(1);\nSystem.Console.WriteLine(2);[R]System.Console.WriteLine(3);[E]", DisplayName = "Around the last of three statements")]
     [DataRow("System.Console.WriteLine(1);[R]System.Console.WriteLine(2);[E]class D\n{\n}", DisplayName = "Around the last statement in front of a type")]
-    [DataRow("System.Console.WriteLine(1);[R]// a\n[E]System.Console.WriteLine(2);", DisplayName = "Between two statements")]
+    [DataRow("System.Console.WriteLine(1);[R][E]System.Console.WriteLine(2);", DisplayName = "Between two statements")]
     [DataRow("[R]using System;\nConsole.WriteLine(1);[E]Console.WriteLine(2);", DisplayName = "Around usings and the first statement")]
     [DataRow("[R]using System;\nConsole.WriteLine(1);\nclass D\n{\n}[E]", DisplayName = "Around the whole file")]
     [DataRow("[R]using System;\nConsole[E].WriteLine(1);", DisplayName = "From above the usings into the first statement")]
@@ -423,6 +423,43 @@ public class RH7303DoNotPlaceRegionsWithinElementsTopLevelStatementsTests : Batc
                                  """;
 
         await VerifyTopLevelCodeFix(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(fixedData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment above the <c>#endregion</c> lines of two nested regions keeps both fixes when the file ends behind
+    /// them, and that the file then ends with the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7303-006")]
+    public async Task CodeFixIsOfferedForACommentAboveTheEndRegionsOfNestedRegionsAtTheEndOfTheFile(string endOfLine)
+    {
+        const string testData = """
+                                {|RH7303:#region Outer|}
+                                System.Console.WriteLine(1);
+                                {|RH7303:#region Inner|}
+                                System.Console.WriteLine(2);
+                                // The end of the setup
+                                {|RH7303:#endregion|}
+                                {|RH7303:#endregion|}
+                                """;
+
+        const string fixedData = """
+                                 System.Console.WriteLine(1);
+                                 System.Console.WriteLine(2);
+                                 // The end of the setup
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     static test =>
+                            {
+                                test.TestState.OutputKind = OutputKind.ConsoleApplication;
+                                test.NumberOfFixAllIterations = 1;
+                            });
     }
 
     /// <summary>

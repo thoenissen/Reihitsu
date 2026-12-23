@@ -1276,6 +1276,46 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies that a comment over several lines and a line that holds two comments withhold the fix like one comment on one
+    /// line, when code follows the <c>#endregion</c> directly
+    /// </summary>
+    /// <param name="comment">Text directly above the <c>#region</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n       b */", DisplayName = "Delimited comment over two lines")]
+    [DataRow("/** a\n        b */", DisplayName = "Delimited documentation comment over two lines")]
+    [DataRow("/* a */ // b", DisplayName = "Two comments on the line above")]
+    [DataRow("/* a\n       b */ // c", DisplayName = "Comment behind the end of a comment over two lines")]
+    [Requirement("RH7310-005")]
+    public async Task NoFixIsOfferedForEveryCommentFormThatStandsDirectlyAboveTheRegion(string comment)
+    {
+        var source = $"class C\n{{\n    int _a;\n\n    {comment}\n    {{|RH7310:#region Methods|}}\n    #endregion\n    int _b;\n}}";
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered, and keeps the comments, when the first comment above the <c>#region</c> starts behind code
+    /// </summary>
+    /// <param name="comment">Text behind the code above the <c>#region</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n               b */", DisplayName = "Comment over two lines")]
+    [DataRow("/* a */ // b", DisplayName = "Two comments")]
+    [DataRow("/* a\n               b */ // c", DisplayName = "Two comments, the first one over two lines")]
+    [DataRow("/** a */", DisplayName = "Documentation comment")]
+    [Requirement("RH7310-005")]
+    public async Task FixIsOfferedForEveryCommentFormThatStartsBehindCodeAboveTheRegion(string comment)
+    {
+        var source = $"class C\n{{\n    int _a; {comment}\n    {{|RH7310:#region Methods|}}\n    #endregion\n    int _b;\n}}";
+        var fixedSource = $"class C\n{{\n    int _a; {comment}\n    int _b;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+    }
+
+    /// <summary>
     /// Verifies that an empty region among the members of an extension block is reported and that the code fix removes
     /// it with the blank line after it
     /// </summary>

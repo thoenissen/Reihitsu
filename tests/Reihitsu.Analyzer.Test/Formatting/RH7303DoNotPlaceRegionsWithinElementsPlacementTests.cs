@@ -1,6 +1,9 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -58,6 +61,28 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
 
             Assert.AreEqual(RemoveMarkup(fixedData), await ApplyCodeFixAsync(RemoveMarkup(testData)));
         }
+    }
+
+    /// <summary>
+    /// Writes a method body into a class, with markup for the region directives it names by placeholders
+    /// </summary>
+    /// <param name="body">Lines of the body with the placeholders <c>[R]</c> and <c>[E]</c></param>
+    /// <returns>The source with markup for every reported directive</returns>
+    private static string WriteMethodBody(string body)
+    {
+        return $"class C\n{{\n    void M()\n    {{\n{body}    }}\n}}".Replace("[R]", "{|RH7303:#region R|}")
+                                                                     .Replace("[E]", "{|RH7303:#endregion|}");
+    }
+
+    /// <summary>
+    /// Gets the location of the only occurrence of a text
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="text">Text to find</param>
+    /// <returns>The location of the text</returns>
+    private static Location GetLocation(SyntaxNode root, string text)
+    {
+        return Location.Create(root.SyntaxTree, new TextSpan(root.ToFullString().IndexOf(text, StringComparison.Ordinal), text.Length));
     }
 
     #endregion // Methods
@@ -755,6 +780,10 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     [DataRow("        // a\n", "        // b\n        M();\n", DisplayName = "Comment below")]
     [DataRow("        // a\n", "#pragma warning disable CS0168\n        M();\n", DisplayName = "Directive below")]
     [DataRow("        // a\n        // b\n", "        M();\n", DisplayName = "Two comment lines above")]
+    [DataRow("        /* a\n           b */\n", "        M();\n", DisplayName = "Delimited comment over two lines")]
+    [DataRow("        /** a\n            b */\n", "        M();\n", DisplayName = "Delimited documentation comment over two lines")]
+    [DataRow("        /* a */ // b\n", "        M();\n", DisplayName = "Two comments on the line above")]
+    [DataRow("        /* a\n           b */ // c\n", "        M();\n", DisplayName = "Comment behind the end of a comment over two lines")]
     [Requirement("RH7303-006")]
     public async Task NoCodeFixForACommentDirectlyAboveTheEndRegionInFrontOfALineThatIsNoClosingBrace(string above, string below)
     {
@@ -773,6 +802,11 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("        M(); // a\n", "        M();\n", DisplayName = "Comment behind code")]
+    [DataRow("        M(); /* a\n                b */\n", "        M();\n", DisplayName = "Comment over two lines that starts behind code")]
+    [DataRow("        M(); /* a */ // b\n", "        M();\n", DisplayName = "Two comments behind code")]
+    [DataRow("        M(); /* a\n                b */ // c\n", "        M();\n", DisplayName = "Two comments behind code, the first one over two lines")]
+    [DataRow("        M(); /** a */\n", "        M();\n", DisplayName = "Documentation comment behind code")]
+    [DataRow("        // a\n#pragma warning disable CS0168\n", "        M();\n", DisplayName = "Another directive between the comment and the #endregion")]
     [DataRow("        // a\n\n", "        M();\n", DisplayName = "Blank line between the comment and the #endregion")]
     [DataRow("        // a\n", "\n        M();\n", DisplayName = "Blank line below the #endregion")]
     [DataRow("        // a\n", "", DisplayName = "Closing brace below the #endregion")]
@@ -890,6 +924,208 @@ public class RH7303DoNotPlaceRegionsWithinElementsPlacementTests : BatchCodeFixT
                               """;
 
         await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for any region when nothing but lines of region directives stands between a comment and
+    /// the code behind them, for regions directly inside each other and for regions directly behind each other
+    /// </summary>
+    /// <param name="body">Lines of the method body, in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("        // c\n        [R]\n        [R]\n        [E]\n        [E]\n        M();\n", DisplayName = "Comment above two nested empty regions")]
+    [DataRow("        [R]\n        M();\n        [R]\n        M();\n        // c\n        [E]\n        [E]\n        M();\n", DisplayName = "Comment above the #endregion lines of two nested regions")]
+    [DataRow("        // c\n        [R]\n        [E]\n        [R]\n        [E]\n        M();\n", DisplayName = "Comment above two empty regions behind each other")]
+    [Requirement("RH7303-006")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task NoCodeFixForRegionsWhoseDirectivesAloneSeparateACommentFromCode(string body)
+    {
+        var source = WriteMethodBody(body);
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of both of two nested regions is offered, one after the other and in one Fix All application, when a
+    /// closing brace or a blank line stands behind their directives, or a blank line between their <c>#endregion</c> lines
+    /// </summary>
+    /// <param name="body">Lines of the method body, in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("        M();\n        // c\n        [R]\n        [R]\n        [E]\n        [E]\n", DisplayName = "Empty regions in front of a closing brace")]
+    [DataRow("        // c\n        [R]\n        [R]\n        [E]\n        [E]\n\n        M();\n", DisplayName = "Empty regions in front of a blank line")]
+    [DataRow("        [R]\n        M();\n        [R]\n        M();\n        // c\n        [E]\n        [E]\n", DisplayName = "Regions with code in front of a closing brace")]
+    [DataRow("        [R]\n        M();\n        [R]\n        M();\n        // c\n        [E]\n\n        [E]\n        M();\n", DisplayName = "Blank line between the #endregion lines")]
+    [Requirement("RH7303-006")]
+    [Requirement("RH7303-004")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task CodeFixIsOfferedForNestedRegionsThatNoCodeFollowsDirectly(string body)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            var source = ConvertEndOfLine(WriteMethodBody(body), endOfLine);
+            var fixedSource = ConvertEndOfLine(WriteMethodBody(body.Replace("        [R]\n", string.Empty).Replace("        [E]\n", string.Empty)),
+                                               endOfLine);
+
+            await Verify(source, fixedSource, static test => test.NumberOfFixAllIterations = 1);
+
+            var fixedByOuter = await ApplyCodeFixAsync(RemoveMarkup(source));
+
+            Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(fixedByOuter));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a comment above a region that holds code keeps the fix of that region, while the fix of an empty region
+    /// directly below its <c>#region</c> line is withheld
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7303-006")]
+    public async Task CodeFixIsWithheldOnlyForTheEmptyRegionAtTheStartOfARegionThatHoldsCode(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      // c
+                                      {|RH7303:#region A|}
+                                      {|RH7303:#region B|}
+                                      {|RH7303:#endregion|}
+                                      M();
+                                      {|RH7303:#endregion|}
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           // c
+                                           {|RH7303:#region B|}
+                                           {|RH7303:#endregion|}
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                // The diagnostics whose fix is withheld stay and are marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                            });
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#region</c> line directly below the <c>#endregion</c> withholds the fix, since the comment would become
+    /// the heading of that region, and that the fix of the region below is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7303-006")]
+    public async Task CodeFixIsWithheldForACommentThatWouldHeadTheRegionBelow(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      {|RH7303:#region A|}
+                                      M();
+                                      // c
+                                      {|RH7303:#endregion|}
+                                      {|RH7303:#region B|}
+
+                                      M();
+                                      {|RH7303:#endregion|}
+                                  }
+                              }
+                              """;
+
+        const string fixedByLowerRegion = """
+                                          class C
+                                          {
+                                              void M()
+                                              {
+                                                  #region A
+                                                  M();
+                                                  // c
+                                                  #endregion
+
+                                                  M();
+                                              }
+                                          }
+                                          """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           M();
+                                           // c
+
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        var plainSource = RemoveMarkup(ConvertEndOfLine(source, endOfLine));
+
+        Assert.AreEqual(ConvertEndOfLine(fixedByLowerRegion, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH7303DoNotPlaceRegionsWithinElementsAnalyzer.DiagnosticId,
+                                                     static root => GetLocation(root, "#region B")));
+        Assert.IsNull(await TryApplyCodeFixAtAsync(plainSource,
+                                                   RH7303DoNotPlaceRegionsWithinElementsAnalyzer.DiagnosticId,
+                                                   static root => GetLocation(root, "#region A")));
+
+        // The fix of the lower region leaves its blank line below the #endregion of the upper one, whose fix is offered from then
+        // on, so Fix All needs a second application
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine), static test => test.NumberOfFixAllIterations = 2);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#endregion</c> line between the comment and the code counts also when it is not reported, so the region in
+    /// an expression body at the end of a group of members gets no fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7303-006")]
+    public async Task NoCodeFixWhenTheEndRegionBelowThatIsNotReportedStandsDirectlyAboveCode(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  #region Members
+
+                                  int F() =>
+                                      {|RH7303:#region Value|}
+                                      1;
+                                      // c
+                                      {|RH7303:#endregion|}
+                                  #endregion
+                                  int G() => 2;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
