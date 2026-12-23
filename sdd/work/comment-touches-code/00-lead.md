@@ -60,12 +60,14 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 2 | spec | `v[1../* c */]` | `v[1.. /* c */]`; listed in the PR | answered pattern 3A: without an operand, `..` ends its value | the answer's reason gives one output | 80fae67 |
 | 3 | spec | `-/* c */-a` | `-/* c */ -a`; listed in the PR | answered pattern 3A: a prefix operator takes no space | the answer's reason gives one output | 80fae67 |
 | 4 | spec | Where the exceptions are stated | one shared spec, SHARED-TOUCH, for the rule and the formatter | one statement of the rule | spec structure only | 80fae67 |
-| 5 | skeptic, architecture finding 1 | Which token takes no space on which side: a second copy for the analyzer, or one decision | One decision in `Reihitsu.Core`; the formatter's spacing rules read the token facts there, without an output change | a copy beside the rules would be a second statement of the rule (`findings.md`) | refactoring keeps every output | pending |
-| 6 | skeptic, architecture finding 2 | Whether a `///` or `/** */` comment documents a declaration, needed by the formatter now | The SHARED-COMMENT-001 decision moves to `Reihitsu.Core` and both surfaces read it | same reason | the requirement is unchanged | pending |
+| 5 | skeptic, architecture finding 1 | Which token takes no space on which side: a second copy for the analyzer, or one decision | One decision in `Reihitsu.Core`; the formatter's spacing rules read the token facts there, without an output change | a copy beside the rules would be a second statement of the rule (`findings.md`) | refactoring keeps every output | 8edbf27 |
+| 6 | skeptic, architecture finding 2 | Whether a `///` or `/** */` comment documents a declaration, needed by the formatter now | The SHARED-COMMENT-001 decision moves to `Reihitsu.Core` and both surfaces read it | same reason | the requirement is unchanged | 8edbf27 |
 | 7 | skeptic, internal choices 1 to 5 | FMT-SPACE-008 limited to a gap on one line; RH6025-004 `Why:` reworded; the bracket boundary of SHARED-TOUCH-002 stated by its cause; the empty statement behind a label also across lines; `/***` read by the parsed comment kind | All five taken | contradictions or lists in the draft | each output is given by an unchanged requirement or an answer (1, 2, 6) | 95f2a936c |
 | 8 | skeptic, issue goals | "The fix and the formatter leave the exceptions as written" | Adjusted: the exempt side is never reported, and the formatter keeps removing a space there as today | the goal misstates today's behavior | output unchanged from `main` | - |
 | 9 | spec amendment | `/***` where documentation comments are not parsed | ordinary comment there too | a recorded maintainer answer (RH5104-009) decides it | decided by that answer | 95f2a936c |
 | 10 | test implementer, finding | `$"{a,  /** c */ 5}"`: FMT-SPACE-008 asks for one space, FMT-SPACE-014 keeps two | FMT-SPACE-014 wins; FMT-SPACE-008 names it as the exception | answer 6C treats the comma like that of an argument list, where FMT-SPACE-014 keeps the whitespace | `scripts/format.sh` puts this comment on its own line behind either comma, so the output is the same either way | pending |
+| 11 | implementer | With `DocumentationMode.None`, the formatter would space the `/** d */` of `int _a;/** d */int _b;` | dropped | no caller passes `None` to the formatter (`sdd/policy.md`, *Supported inputs*) | no caller reaches the output | - |
+| 12 | implementer, disputed test | `CostTestCategoryTests` lacks the new cost class in its list | the list is extended | the list enumerates the cost classes, and the run adds one | internal test | pending |
 
 ## Follow-up candidates
 
@@ -74,6 +76,6 @@ None yet.
 ## Progress
 
 - Audited SHA: none
-- Last step: tests written (`05-test-implementer.md`, dc5fa66); no output question is open
-- Next: implementer (`06-implementer.md`), then one fresh spec author (`07-spec-author.md`) for row 10, the code owners of SHARED-TOUCH in the spec and `sdd/specs/README.md`, and `sdd/formatter-architecture.md`; then cleaner, spec checker, auditor, validator
-- Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies
+- Last step: implementation (`06-implementer.md`, 8edbf27); no output question is open
+- Next: test implementer for row 12 (`07-test-implementer.md`); spec author (`08-spec-author.md`) for row 10, the code owners, and `sdd/formatter-architecture.md`; then cleaner, spec checker, auditor, validator
+- Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
