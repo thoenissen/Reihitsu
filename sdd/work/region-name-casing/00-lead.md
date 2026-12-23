@@ -21,13 +21,19 @@ Recorded before the run in thoenissen/Reihitsu#1304 (question 5) and thoenissen/
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Retire FMT-REGION-001 or turn it into its opposite | Retire it and add FMT-REGION-008 | An ID keeps its meaning | Requirement IDs are internal | 35237cb |
+| 2 | Spec author | Where the prescribed name is defined | Once, in SHARED-REGGROUP-007 | One statement of the rule | Spec ownership is internal | 35237cb |
 
 ## Follow-up candidates
 
-_None._
+- `register` - RH7308 reports a member in a region named after its base type when that type is named like a member kind (`Fields`); from 01-spec-author.md. No damage to user code, no corpus hit.
+
+## Open output questions (asked before the test implementer)
+
+- 01-spec-author.md, question 1 (region and only override in an excluded branch) and question 2 (sentence on the RH7302 rule page).
+- Visible changes 1 to 4 of the change doc: 1, 2 and 4 rest on the recorded answers; 3 (the name decides, not the region's content or place) is shown next to question 1.
 
 ## State
 
-- Finished: claim, intake check. No role has completed: a spec author was started and stopped before it wrote or committed anything, so there is no `01-spec-author.md`.
-- The run moves to a new session because the first one started without the repository. That session continues this branch and PR and does not claim the issue again.
-- Next: run `scripts/prepare.sh`, then spawn the spec author.
+- Finished: claim, intake check, `scripts/prepare.sh`, spec author (01, commit 35237cb; change doc still `Draft`).
+- Next: skeptic (02), then the first batch of output questions.
