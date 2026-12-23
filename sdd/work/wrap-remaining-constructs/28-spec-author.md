@@ -8,6 +8,7 @@ Repair round 1, decisions 22 and 23, for thoenissen/Reihitsu#2229 and thoenissen
 
 - FMT-BREAK-099 — The header of a `for` statement is on one line or one part per line — clarified. Decision 22: a line break counts between the start of a construct's first token and the start of its last one, so a plain string over several lines that ends the construct does not stack it and an interpolated one does. Decision 23: the line break next to a comment can come from the wrap or from a phase that lays out what the wrap broke.
 - FMT-PIPE-042 — A document wrapped by width is laid out by the phases again — clarified with decision 23.
+- FMT-BREAK-077 — clarified with decision 23, at the lead's request after the first hand-over: the header is laid out again when a gap next to a comment gets a line break because of the wrap, not only when the wrap breaks it. `sdd/formatter-architecture.md` said the same of the marks and is corrected too; a search of the formatter specs, the architecture document, and the change doc found no other place.
 - Change doc: item 29 and the decision on question 15 state both.
 
 ## Examples for the tests
@@ -26,10 +27,6 @@ _None._
 ## Internal choices
 
 - No example for `new[] /* c */ {`: no requirement decides that layout and the lead asked only for a stable one, so the text names the gap as a cause and shows no output.
-
-## Reported, not changed
-
-- FMT-BREAK-077 (`formatter/line-breaks.md`), the paragraph on break points, still names only the wrap: "those of a `for` header in which the wrap breaks a gap next to a comment, which FMT-BREAK-099 lays out again". Decision 23 makes it incomplete. Proposed: "those of a `for` header in which a gap next to a comment gets a line break because of the wrap, which FMT-BREAK-099 lays out again". My prompt limited the edit to the two requirements and the change doc.
 
 ## Follow-up candidates
 
