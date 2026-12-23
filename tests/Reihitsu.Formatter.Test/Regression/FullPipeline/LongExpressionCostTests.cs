@@ -94,10 +94,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     private const int JoinedListLength = 1000;
 
     /// <summary>
-    /// The nesting depth of wrapped type argument lists, deep enough that a judgment whose cost grows with the square of the
-    /// depth costs many times as much as one in proportion to it
+    /// The nesting depth of wrapped type argument lists. The memory their join allocates grows with the square of the depth, while
+    /// the cost of the same lists on one line grows with the depth. At this depth the join leaves the lists below
+    /// <see cref="MaximumControlAllocationRatio"/> times the memory of the control, and a judgment that lays out every element once
+    /// more per list exceeds it; at twice the depth the join alone exceeds it
     /// </summary>
-    private const int TypeArgumentNestingDepth = 400;
+    private const int TypeArgumentNestingDepth = 100;
 
     /// <summary>
     /// The nesting depth of index lists around a lambda, deep enough that a judgment whose cost grows with the square of the
