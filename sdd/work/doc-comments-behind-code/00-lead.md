@@ -155,4 +155,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-Audit of 18663da: finding 13 closed, finding 14 new, missing tests (`55-auditor.md`); the validator is green on it (`56-validator.md`). Repair round 3 of 3, tests only (decision 39). Running: test implementer (`57`). Then, at the same time, auditor on these tests (`58`) and validator (`59`), then publishing; the drafts are in /tmp/lead-publish.
+Audit of 18663da: finding 13 closed, finding 14 new, missing tests (`55-auditor.md`); the validator is green on it (`56-validator.md`). Repair round 3 of 3, tests only (decision 39). The tests are written (`57-test-implementer.md`, 076b1844). Running at the same time: auditor on these tests (`58`) and validator (`59`), then publishing; the drafts are in /tmp/lead-publish.
