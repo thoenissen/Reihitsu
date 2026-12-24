@@ -200,6 +200,24 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
     }
 
     /// <summary>
+    /// Adds the elements of an XML content to the pending elements. Text and other nodes that are no element are left out
+    /// </summary>
+    /// <param name="pendingElements">Pending elements</param>
+    /// <param name="content">Content of the documentation comment or of an element</param>
+    /// <param name="isInNamespace">Whether the content lies in a default XML namespace</param>
+    /// <param name="unclosedNames">Names of the elements around the content that no end tag of their name closes</param>
+    private static void PushElements(Stack<(XmlNodeSyntax Element, bool IsParentInNamespace, ImmutableHashSet<string> UnclosedNames)> pendingElements,
+                                     SyntaxList<XmlNodeSyntax> content,
+                                     bool isInNamespace,
+                                     ImmutableHashSet<string> unclosedNames)
+    {
+        foreach (var node in content.Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
+        {
+            pendingElements.Push((node, isInNamespace, unclosedNames));
+        }
+    }
+
+    /// <summary>
     /// Gets the names of a documentation comment to report, one per element. The elements are visited from the outside to the
     /// inside, and what the elements around an element decide is handed down, so that no element reads its ancestors again. The
     /// pending elements are kept in a stack instead of the call stack, because their nesting depth is not limited
@@ -210,7 +228,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
     {
         var pendingElements = new Stack<(XmlNodeSyntax Element, bool IsParentInNamespace, ImmutableHashSet<string> UnclosedNames)>();
 
-        PushElements(documentationComment.Content, false, ImmutableHashSet.Create<string>(StringComparer.OrdinalIgnoreCase));
+        PushElements(pendingElements, documentationComment.Content, false, ImmutableHashSet.Create<string>(StringComparer.OrdinalIgnoreCase));
 
         while (pendingElements.Count > 0)
         {
@@ -228,17 +246,10 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
             if (node is XmlElementSyntax element
                 && (hasNoNamespace && HoldsSampleCode(name)) == false)
             {
-                PushElements(element.Content,
+                PushElements(pendingElements,
+                             element.Content,
                              isInNamespace,
                              IsClosedByItsName(element) ? unclosedNames : unclosedNames.Add(name.ToString()));
-            }
-        }
-
-        void PushElements(SyntaxList<XmlNodeSyntax> content, bool isInNamespace, ImmutableHashSet<string> unclosedNames)
-        {
-            foreach (var node in content.Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
-            {
-                pendingElements.Push((node, isInNamespace, unclosedNames));
             }
         }
     }
