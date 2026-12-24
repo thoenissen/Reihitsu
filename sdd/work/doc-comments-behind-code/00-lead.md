@@ -135,6 +135,7 @@ The message also told the maintainer about decision 14.
 | 36 | Repair round 2 | Finding 13 of `51-auditor.md`, a missing test that repeats finding 12: the join in an indented block | The class is closed by its cause: every condition the run added there is broken once, and each needs a test that turns red (`54-test-implementer.md`), in a worktree beside the validation. The mutation table is the proof; one last audit checks it | An enumeration by hand missed a member twice. Production code and specs stay as audited on a76d5a9 | None | pending |
 | 37 | Publishing | `53-issue-manager.md`: with `/// v`, the first formatter run agrees with `main`, and a second one on `main` repairs the place, on the branch it does not | Not handled in the run; the PR names it, and thoenissen/Reihitsu#2483 holds the cause | The comment stays where it stands, as answered in batch 1; the wrong place comes from `main`'s sorting | None | #2483 |
 | 38 | Repair round 2 | `54-test-implementer.md`: 49 mutants, 2 survive without an effect on any output; a condition that looks dead; a tree difference for two spaces behind `using System.IO;` in front of a namespace | No production change. The dead condition goes to the register as a cleanup, the tree difference as a rare shape | The output is right in the formatter and the fixes, and `main` has the same with a `//` comment; a code change now would reopen an audited surface for nothing a user sees | None | register |
+| 39 | Repair round 3 | Finding 14 of `55-auditor.md`: three outputs of `LeadLastDirectiveWithItsDocumentationComments` without a test on the fix path | Tests only (`57-test-implementer.md`), all three members. The auditor broke the other conditions of this method and of `RemoveComments`, so no member is left | Production code and specs stay as audited on a76d5a9 | None | pending |
 
 ## Follow-up candidates
 
@@ -154,4 +155,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-The mutation tests are in (`54-test-implementer.md`), on production code unchanged since the audit of a76d5a9. b2e1802 validated green (`52-validator.md`). Running at the same time: last audit, of the added tests only (`55`), and the validator on this tree (`56`). Then publishing; drafts of the PR body and the register script are in /tmp/lead-publish.
+Audit of 18663da: finding 13 closed, finding 14 new, missing tests (`55-auditor.md`); the validator is green on it (`56-validator.md`). Repair round 3 of 3, tests only (decision 39). Running: test implementer (`57`). Then, at the same time, auditor on these tests (`58`) and validator (`59`), then publishing; the drafts are in /tmp/lead-publish.
