@@ -58,6 +58,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 23 | 10 | Order of the spec checker on the repair and the auditor | They run at the same time on one commit | The repair changes only change-doc records; neither role changes the tree | Process | |
 | 24 | 13 | The failing tooling test uses a wrapped tuple type as a wrap the formatter keeps | Same requirement (FMT-BREAK-100); the test implementer owns it | The tuple rule removes the behavior the test's input relies on | The output is the one the maintainer answered | |
 | 25 | 14 | `src/Reihitsu.Cli/README.MD` does not say that tuple types are joined too | The spec author corrects it in repair round 2 | User documentation of the changed behavior | It follows the tuple rule the maintainer confirmed | |
+| 26 | 15 | The CLI README does not name the joins of function-pointer types and array brackets | Accepted | The paragraph names no comparable join, and nothing in it became wrong | User documentation only | 57b1d445 |
 
 ## Follow-up candidates
 
@@ -85,6 +86,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: validator (13) on f0d5556, `fail`: six cases of `TriviaFreeCommandAcceptedGapTests.ExecuteAsyncAcceptsAnAuthoredWrapOnlyWhereTheJoinedLineFitsTheLimit` in `Reihitsu.Tooling.Test`; every other project passes.
 - Repair round 2 (one test): the test implementer (14), then cleaner, spec checker, auditor on the repair, validator.
 - Done: test implementer (14), ad320137; the whole tooling project passes (629), architecture 367.
-- Running: spec author (15, README) and cleaner (16), disjoint paths.
+- Done: spec author (15, README), 57b1d445; cleaner (16), `clean`.
+- Running at the same time on one commit: spec checker (17), auditor on the repair (18), validator (19).
 - PR text and register entry are drafted in /tmp/pub (`body.md`, `implicit-creation-bracket-line-break.md`).
 - Next: publishing (`lead.md` section 8).
