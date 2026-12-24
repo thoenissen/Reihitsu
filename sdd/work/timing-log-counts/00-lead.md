@@ -24,4 +24,4 @@ None.
 
 ## State
 
-Last step finished: full audit of `cf1464f` (`05-auditor.md`, verdict findings). Repair round 1 of 3, worklist: finding 1 (missing test, PR-introduced) to the test implementer. Next after it: cleaner, spec checker, auditor on the repair, validator.
+Last step finished: repair round 1, test implementer (`4db73db`, `ffb5234`). Next: cleaner (07), spec checker (08), auditor on the repair (09), validator (10).
