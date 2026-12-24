@@ -1363,6 +1363,216 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a documentation comment placed above the new last directive gets one blank line above it where only a line of whitespace stood above the directive in the source
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    public async Task CommentPlacedAboveADirectiveBelowABlankLineGetsOneBlankLine()
+    {
+        const string whitespace = "    ";
+
+        var input = $$"""
+                      namespace N
+                      {
+                          using System;
+                      {{whitespace}}
+                          using System.Text; /// t
+                          using System.IO;
+
+                          class C
+                          {
+                              int x;
+                          }
+                      }
+                      """;
+
+        const string expected = """
+                                namespace N
+                                {
+                                    using System;
+                                    using System.IO;
+
+                                    /// t
+                                    using System.Text;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, SelectNamespace);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment placed above a directive that shared its line stands with that directive at the scope's indentation, below one blank line, and that the directive in front ends its line without a space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-003")]
+    [Requirement("FMT-CLEAN-010")]
+    public async Task CommentPlacedAboveADirectiveThatSharedItsLineStandsAtTheIndentationOfTheScope()
+    {
+        const string input = """
+                             namespace N
+                             {
+                                 using System.Linq; using System.Text; /// t
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                namespace N
+                                {
+                                    using System.IO;
+                                    using System.Linq;
+
+                                    /// t
+                                    using System.Text;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, SelectNamespace);
+    }
+
+    /// <summary>
+    /// Verifies that a header and the comment that leads the new first directive keep their indentation when they become one comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-USING-011")]
+    public async Task HeaderAndLeadThatBecomeOneCommentKeepTheirIndentation()
+    {
+        const string input = """
+                             namespace N
+                             {
+                                 /// h
+                                 using Microsoft.Win32;
+                                 /// v
+                                 using System;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                namespace N
+                                {
+                                    /// h
+                                    /// v
+                                    using System;
+
+                                    using Microsoft.Win32;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, SelectNamespace);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is written between a <c>//</c> or <c>/** */</c> comment behind a directive and the <c>///</c> comment that leads the next one
+    /// </summary>
+    /// <param name="comment">The comment behind the directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [DataRow("// l")]
+    [DataRow("/** l */")]
+    public async Task NoBlankLineIsWrittenBelowAnotherKindOfCommentBehindADirective(string comment)
+    {
+        var input = $$"""
+                      using System.Linq; {{comment}}
+                      using System.IO;
+                      /// text
+                      using System.Text;
+
+                      namespace N;
+
+                      class C
+                      {
+                          int x;
+                      }
+                      """;
+
+        var expected = $$"""
+                         using System.IO;
+                         using System.Linq; {{comment}}
+                         /// text
+                         using System.Text;
+
+                         namespace N;
+
+                         class C
+                         {
+                             int x;
+                         }
+                         """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line separates the comment behind the new last directive from the one that leads a namespace where the block ends with whitespace in front of its line break
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-007")]
+    [Requirement("FMT-USING-010")]
+    public async Task CommentsAroundABlockEndingWithWhitespaceAreSeparated()
+    {
+        const string whitespace = "  ";
+
+        var input = $$"""
+                      using System.Linq; /// linq
+                      using System.IO;{{whitespace}}
+                      /// n
+                      namespace N;
+
+                      class C
+                      {
+                          int x;
+                      }
+                      """;
+
+        var expected = $$"""
+                         using System.IO;{{whitespace}}
+                         using System.Linq; /// linq{{whitespace}}
+
+                         /// n
+                         namespace N;
+
+                         class C
+                         {
+                             int x;
+                         }
+                         """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
     /// Selects the only namespace with a body in the document's root
     /// </summary>
     /// <param name="root">The document's root</param>

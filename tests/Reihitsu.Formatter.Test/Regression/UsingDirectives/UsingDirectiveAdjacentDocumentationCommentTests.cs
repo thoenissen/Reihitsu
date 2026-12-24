@@ -558,6 +558,193 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
+    /// Verifies that an XML element that spans a header and the comment that leads the new first directive belongs to one comment in an indented block, with nothing and with another line above the header
+    /// </summary>
+    /// <param name="lineAbove">The line above the header, with its line break, or an empty string</param>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-PIPE-004")]
+    [DataRow("")]
+    [DataRow("    // c\n")]
+    public void HeaderAndLeadWithACommonElementBecomeOneCommentInAnIndentedBlock(string lineAbove)
+    {
+        // Arrange
+        var input = $$"""
+                      namespace N
+                      {
+                      {{lineAbove}}    /// <summary>h
+                          using Microsoft.Win32;
+                          /// v</summary>
+                          using System;
+
+                          class C
+                          {
+                              int x;
+                          }
+                      }
+                      """;
+        var expected = $$"""
+                         namespace N
+                         {
+                         {{lineAbove}}    /// <summary>
+                             /// h
+                             /// v
+                             /// </summary>
+                             using System;
+
+                             using Microsoft.Win32;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an XML element that spans a lead below a blank line and the comment that moves below that lead belongs to one comment in an indented block
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-PIPE-004")]
+    public void LeadBelowABlankLineAndMovedCommentWithACommonElementBecomeOneCommentInAnIndentedBlock()
+    {
+        // Arrange
+        const string input = """
+                             namespace N
+                             {
+                                 using System;
+
+                                 /// <summary>m
+                                 using Zeta; /// t</summary>
+                                 using Beta;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                {
+                                    using System;
+
+                                    using Beta;
+
+                                    /// <summary>
+                                    /// m
+                                    /// t
+                                    /// </summary>
+                                    using Zeta;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>#endregion</c> of a region in the header stays the end of that region directly below a <c>///</c> comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-012")]
+    [Requirement("FMT-PIPE-021")]
+    public void EndRegionBelowACommentInTheHeaderStaysTheEndOfItsRegion()
+    {
+        // Arrange
+        const string input = """
+                             #region R
+
+                             /// r
+                             #endregion // R
+
+                             using Beta;
+                             using Alpha;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                #region R
+
+                                /// r
+
+                                #endregion // R
+
+                                using Alpha;
+
+                                using Beta;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>#endregion</c> of a region in the header stays the end of that region directly above a <c>///</c> comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-012")]
+    [Requirement("FMT-PIPE-021")]
+    public void EndRegionAboveACommentInTheHeaderStaysTheEndOfItsRegion()
+    {
+        // Arrange
+        const string input = """
+                             #region R
+
+                             #endregion // R
+                             /// h
+                             using Beta;
+                             using Alpha;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                #region R
+
+                                #endregion // R
+
+                                /// h
+                                using Alpha;
+
+                                using Beta;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that the comment that leads the new first directive stands directly below a header whose blank line is removed
     /// </summary>
     [TestMethod]
