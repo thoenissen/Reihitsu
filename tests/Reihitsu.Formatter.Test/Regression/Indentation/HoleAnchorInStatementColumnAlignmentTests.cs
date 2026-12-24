@@ -157,6 +157,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -180,7 +181,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(delegate
                                         {
                                             return 1;
@@ -203,6 +204,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -226,7 +228,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(delegate
                                         {
                                             return 1;
@@ -249,6 +251,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -272,7 +275,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(delegate
                                         {
                                             return 1;
@@ -709,6 +712,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AsyncAnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -732,7 +736,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(async delegate
                                         {
                                             return 1;
@@ -755,6 +759,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AsyncAnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -778,7 +783,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(async delegate
                                         {
                                             return 1;
@@ -801,6 +806,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AsyncAnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -824,7 +830,7 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(async delegate
                                         {
                                             return 1;

@@ -187,6 +187,7 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-045")]
     [Requirement("FMT-SPACE-013")]
     [Requirement("FMT-SPACE-008")]
+    [Requirement("FMT-SPACE-046")]
     public void SpecExampleTokenThatTakesNoSpaceStaysTightBehindTheComment()
     {
         // Arrange
@@ -219,7 +220,7 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
 
                                         for (/* c */;;)
                                         {
-                                            var s = $"{a,/* d */3}";
+                                            var s = $"{a, /* d */ 3}";
                                             var t = typeof(int[/* c */,]);
                                             var u = typeof /* c */(int);
                                         }
@@ -232,11 +233,13 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a gap with a line break in front of or behind the comment is left as written
+    /// Verifies the specification example: the whitespace of a gap with a line break in front of or behind the comment stays,
+    /// and only the comment that touches the code behind it gets its space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-045")]
     [Requirement("FMT-SPACE-001")]
+    [Requirement("FMT-SPACE-046")]
     public void SpecExampleGapWithALineBreakIsLeftAsWritten()
     {
         // Arrange
@@ -249,12 +252,28 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
                                        /* c */a);
                                      M(/* c */
                                        a);
+                                     M(// c
+                                       a);
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        M(
+                                          /* c */ a);
+                                        M(/* c */
+                                          a);
+                                        M(// c
+                                          a);
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

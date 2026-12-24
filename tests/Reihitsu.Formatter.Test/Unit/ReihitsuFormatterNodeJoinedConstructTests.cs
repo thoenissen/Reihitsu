@@ -44,6 +44,9 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     [DataRow("for (var i = («a && b && Get(() => { return 1; })»,\n                      d);\n             j;\n             i++)\n        {\n        }", "for (var i = (a\n                      && b\n                      && Get(() =>\n                             {\n                                 return 1;\n                             }),\n                      d);\n             j;\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in a tuple in a for header")]
     [DataRow("for (var i = 0;\n             v[Get(«a + b + Get(() => { return 1; })»)];\n             i++)\n        {\n        }", "for (var i = 0;\n             v[Get(a\n                   + b\n                   + Get(() =>\n                         {\n                             return 1;\n                         }))];\n             i++)\n        {\n        }", DisplayName = "Operator chain around a block in an argument in an index in a for header")]
     [DataRow("«var x = (a, // c\n                 b, d);»", "var x = (a, // c\n                 b,\n                 d);", DisplayName = "Statement with a tuple that holds a comment")]
+    [DataRow("«(int A,\n         int B)» x = c;", "(int A, int B) x = c;", DisplayName = "Tuple type")]
+    [DataRow("(«Func<int,\n              int>» A, int B) x = c;", "(Func<int, int> A, int B) x = c;", DisplayName = "Type argument list in a tuple type")]
+    [DataRow("«var x = new List<(int A, // c\n                          int B, int D)>();»", "var x = new List<(int A, // c\n                          int B,\n                          int D)>();", DisplayName = "Statement with a tuple type that holds a comment")]
     public async Task TargetInAForHeaderOrATupleIsJoined(string input, string expected)
     {
         await AssertFormatsTarget(input, expected);

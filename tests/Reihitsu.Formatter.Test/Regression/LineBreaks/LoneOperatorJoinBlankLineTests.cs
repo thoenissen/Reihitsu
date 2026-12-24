@@ -256,5 +256,18 @@ public class LoneOperatorJoinBlankLineTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that a lone operator is joined with its right operand across the blank line between the two
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-017")]
+    public void LoneOperatorIsJoinedAcrossTheBlankLineBehindIt()
+    {
+        var input = InMethod("        var p = i\n                +\n\n                1;");
+        var expected = InMethod("        var p = i\n                + 1;\n");
+
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

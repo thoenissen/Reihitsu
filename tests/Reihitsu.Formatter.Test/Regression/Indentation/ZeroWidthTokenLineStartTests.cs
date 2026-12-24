@@ -845,13 +845,13 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the closing bracket of an array rank specifier behind an omitted array size is a continuation line,
-    /// as it is behind an array size with text
+    /// Verifies that the closing bracket of an array creation's rank specifier behind an omitted array size and a
+    /// comment is a continuation line
     /// </summary>
     [TestMethod]
     [Requirement("SHARED-BLANK-008")]
     [Requirement("FMT-INDENT-034")]
-    public void ClosingBracketBehindOmittedArraySizeIsAContinuationLine()
+    public void ClosingBracketOfArrayCreationBehindOmittedArraySizeAndCommentIsAContinuationLine()
     {
         // Arrange
         const string input = """
@@ -862,88 +862,7 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     int[,
-                             ] a = null;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System;
-                                using System.Collections.Generic;
-
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        int[,
-                                            ] a = null;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a separator of an array rank specifier behind an omitted array size is a continuation line
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-BLANK-008")]
-    [Requirement("FMT-INDENT-034")]
-    public void SeparatorBehindOmittedArraySizeIsAContinuationLine()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-                             using System.Collections.Generic;
-
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     int[
-                             ,] a = null;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System;
-                                using System.Collections.Generic;
-
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        int[
-                                            ,] a = null;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the closing bracket of an array creation's rank specifier behind an omitted array size is a
-    /// continuation line
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-BLANK-008")]
-    [Requirement("FMT-INDENT-034")]
-    public void ClosingBracketOfArrayCreationBehindOmittedArraySizeIsAContinuationLine()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-                             using System.Collections.Generic;
-
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     var a = new int[,
+                                     var a = new int[, // c
                              ] { { 1 } };
                                  }
                              }
@@ -956,7 +875,7 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var a = new int[,
+                                        var a = new int[, // c
                                             ] { { 1 } };
                                     }
                                 }
@@ -968,12 +887,12 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the closing bracket of the second rank specifier of a jagged array type behind an omitted array size
-    /// is a continuation line
+    /// and a comment is a continuation line
     /// </summary>
     [TestMethod]
     [Requirement("SHARED-BLANK-008")]
     [Requirement("FMT-INDENT-034")]
-    public void ClosingBracketOfSecondRankBehindOmittedArraySizeIsAContinuationLine()
+    public void ClosingBracketOfSecondRankBehindOmittedArraySizeAndCommentIsAContinuationLine()
     {
         // Arrange
         const string input = """
@@ -984,8 +903,8 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
                              {
                                  void M()
                                  {
-                                     int[][,
-                             ] a = null;
+                                     var a = typeof(int[][, // c
+                             ]);
                                  }
                              }
                              """;
@@ -997,8 +916,8 @@ public class ZeroWidthTokenLineStartTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        int[][,
-                                            ] a = null;
+                                        var a = typeof(int[][, // c
+                                            ]);
                                     }
                                 }
                                 """;

@@ -17,9 +17,7 @@ internal sealed partial class PrecheckPhase
     /// Finds the first comment, directive, or disabled text between the <c>{</c> of a property's or an indexer's accessor list
     /// and the token in front of it — the property's name or the <c>]</c> of the indexer's parameter list — in the trailing
     /// trivia of that token or in the leading trivia of the <c>{</c> (FMT-UNSUP-025). Only a list the line-break phase joins
-    /// onto its declaration's line counts: every accessor without a body and the list without a comment or directive between
-    /// its braces (<see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/>), and no
-    /// accessor with an attribute (<see cref="SyntaxNodeUtilities.HasAttributedAccessor"/>). The node is the declaration, which
+    /// onto its declaration's line counts (<see cref="SyntaxNodeUtilities.IsJoinedAccessorList"/>). The node is the declaration, which
     /// holds both tokens of the gap, so an input that holds only the accessor list or one of its accessors is not looked at
     /// (FMT-UNSUP-003); an event's accessor list is not this shape's
     /// </summary>
@@ -31,8 +29,7 @@ internal sealed partial class PrecheckPhase
 
         if (accessorList == null
             || accessorList.OpenBraceToken.IsMissing
-            || SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(accessorList) == false
-            || SyntaxNodeUtilities.HasAttributedAccessor(accessorList))
+            || SyntaxNodeUtilities.IsJoinedAccessorList(accessorList) == false)
         {
             return null;
         }

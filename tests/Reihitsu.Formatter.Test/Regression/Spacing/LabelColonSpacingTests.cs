@@ -19,6 +19,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
     public void SpecExampleLabelColonGetsOneSpaceInFrontOfTheStatementOnItsLine()
     {
         // Arrange
@@ -79,7 +80,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         M(x);
                                         G: /* c */ M(x);
                                         F: /* c */ M(x);
-                                        E:// c
+                                        E: // c
                                         M(x);
                                         D: C: ;
                                     }
@@ -450,6 +451,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
     public void StatementOnTheNextLineBehindALabelsColonKeepsItsLine()
     {
         // Arrange
@@ -517,7 +519,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         M(0);
                                 #endif
                                         M(x);
-                                        D:// c
+                                        D: // c
                                         M(x);
                                         B: // c
                                         M(x);
@@ -531,10 +533,12 @@ public class LabelColonSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a <c>/** */</c> comment behind a labeled statement's colon, which another phase moves onto a line of its
-    /// own, leaves a gap that holds a line break, and that gap is kept as that phase writes it
+    /// own, leaves a gap that holds a line break: the line break is kept as that phase writes it, and the comment gets only
+    /// the space it lacks in front of the empty statement
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
     public void DocumentationCommentThatAnotherPhaseMovesOffTheLabelsLineKeepsItsGap()
     {
         // Arrange
@@ -556,7 +560,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         goto J;
                                         J:
 
-                                        /** e */;
+                                        /** e */ ;
                                     }
                                 }
                                 """;

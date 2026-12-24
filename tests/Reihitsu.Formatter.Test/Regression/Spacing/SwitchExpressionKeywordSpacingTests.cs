@@ -268,17 +268,19 @@ public class SwitchExpressionKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the governing expression carries keeps its place and <c>switch</c> follows it after one space, and
-    /// that a delimited documentation comment <c>switch</c> carries keeps the whitespace in front of it and gets one space behind it
+    /// Verifies that a comment that touches the governing expression gets one space there and <c>switch</c> follows it after
+    /// one space, and that a delimited documentation comment <c>switch</c> carries keeps the whitespace in front of it and
+    /// gets one space behind it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-039")]
     [Requirement("FMT-SPACE-013")]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentInFrontOfSwitchKeepsItsPlace()
     {
         AssertRuleResult(WrapInMethod("        var a = N(i)/* c */switch { _ => 1 };\n        var b = N(i) /** d */switch { _ => 1 };"),
-                         WrapInMethod("        var a = N(i)/* c */ switch\n                {\n                    _ => 1\n                };\n        var b = N(i) /** d */ switch\n                {\n                    _ => 1\n                };"));
+                         WrapInMethod("        var a = N(i) /* c */ switch\n                {\n                    _ => 1\n                };\n        var b = N(i) /** d */ switch\n                {\n                    _ => 1\n                };"));
     }
 
     /// <summary>

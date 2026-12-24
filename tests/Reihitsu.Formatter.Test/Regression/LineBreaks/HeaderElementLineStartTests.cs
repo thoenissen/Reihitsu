@@ -462,11 +462,12 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/* */</c> comment written directly behind the directive's <c>;</c> stays on the directive's line, and the
-    /// attribute list starts the next line
+    /// Verifies that a <c>/* */</c> comment written directly behind the directive's <c>;</c> stays on the directive's line,
+    /// one space behind the <c>;</c>, and the attribute list starts the next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentDirectlyBehindDirectiveStaysOnTheDirectivesLine()
     {
         const string input = """
@@ -477,7 +478,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                using System;/* c */
+                                using System; /* c */
 
                                 [assembly: CLSCompliant(true)]
                                 class C

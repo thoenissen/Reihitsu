@@ -355,12 +355,13 @@ public class InterpolationAlignmentSpacingReproTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// A comment attached to the alignment comma's trailing trivia still loses the space between the
-    /// comment and the alignment component, because the comma's desired spacing after it is now zero
+    /// A comment behind the alignment comma makes the comma an ordinary one: one space stands between the comma and the
+    /// comment, and the space between the comment and the alignment component stays
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-SPACE-013")]
-    public void SpaceAfterCommentFollowingAlignmentCommaIsRemoved()
+    [Requirement("FMT-SPACE-008")]
+    [Requirement("FMT-SPACE-046")]
+    public void CommentFollowingAlignmentCommaGetsOneSpaceOnEachSide()
     {
         // Arrange
         const string input = """
@@ -377,7 +378,7 @@ public class InterpolationAlignmentSpacingReproTests : FormatterTestsBase
                                 {
                                     public string Format(string value)
                                     {
-                                        return $"{value,/* comment */-10}";
+                                        return $"{value, /* comment */ -10}";
                                     }
                                 }
                                 """;

@@ -157,6 +157,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void ParenthesizedLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -180,7 +181,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(() =>
                                         {
                                             return 1;
@@ -203,6 +204,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void ParenthesizedLambdaBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -226,7 +228,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(() =>
                                         {
                                             return 1;
@@ -249,6 +251,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void ParenthesizedLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -272,7 +275,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(() =>
                                         {
                                             return 1;
@@ -709,6 +712,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AsyncLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -732,7 +736,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(async () =>
                                         {
                                             return 1;
@@ -755,6 +759,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AsyncLambdaBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -778,7 +783,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(async () =>
                                         {
                                             return 1;
@@ -801,6 +806,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void AsyncLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -824,7 +830,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(async () =>
                                         {
                                             return 1;
@@ -1261,6 +1267,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void SimpleLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -1284,7 +1291,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int, int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(x =>
                                         {
                                             return x;
@@ -1307,6 +1314,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void SimpleLambdaBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -1330,7 +1338,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int, int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(x =>
                                         {
                                             return x;
@@ -1353,6 +1361,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
+    [Requirement("FMT-SPACE-046")]
     public void SimpleLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
     {
         // Arrange
@@ -1376,7 +1385,7 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int, int> f)
                                     {
                                         var a = $"""
-                                                 K {q/** one
+                                                 K {q /** one
                                 aa */.N(x =>
                                         {
                                             return x;
