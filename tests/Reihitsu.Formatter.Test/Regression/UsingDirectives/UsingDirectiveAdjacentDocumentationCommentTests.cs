@@ -465,6 +465,82 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
+    /// Verifies that the comment that leads the new first directive stands directly below a header whose blank line is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("FMT-PIPE-021")]
+    public void LeadStandsDirectlyBelowAHeaderThatLosesItsBlankLine()
+    {
+        // Arrange
+        const string input = """
+                             /// h
+
+                             using Beta;
+                             /// v
+                             using Alpha;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                /// h
+                                /// v
+                                using Alpha;
+
+                                using Beta;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a header behind a delimited documentation comment and the comment that leads the new first directive become one comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    public void HeaderBehindADelimitedCommentAndLeadBecomeOneComment()
+    {
+        // Arrange
+        const string input = """
+                             /** a */ /// b
+                             using Microsoft.Win32;
+                             /// v
+                             using System;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                /** a */ /// b
+                                /// v
+                                using System;
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies that a blank line separates the comment behind the new last directive from the one that leads an attribute list
     /// </summary>
     [TestMethod]

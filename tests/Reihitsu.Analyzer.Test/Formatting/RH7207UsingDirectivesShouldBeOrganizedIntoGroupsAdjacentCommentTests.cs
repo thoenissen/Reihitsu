@@ -578,6 +578,47 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
     }
 
     /// <summary>
+    /// Verifies that the fix writes no blank line where a header behind a delimited documentation comment and the comment that leads the new first directive become one comment
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesHeaderBehindADelimitedCommentAndLeadDirectlyBelowEachOther(string endOfLine)
+    {
+        const string testData = """
+                                /** a */ /// b
+                                using {|RH7207:Microsoft.Win32|};
+                                /// v
+                                using System;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 /** a */ /// b
+                                 /// v
+                                 using System;
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
     /// Verifies that the fix writes no blank line where an XML element that spans a header and the comment that leads the new first directive belongs to one comment
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>

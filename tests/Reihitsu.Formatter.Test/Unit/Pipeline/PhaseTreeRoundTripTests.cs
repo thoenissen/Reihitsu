@@ -470,6 +470,31 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the exception of FMT-PIPE-021 for two <c>///</c> comments of different gaps of the source: they may stay two when a
+    /// phase removed the blank line below the first one or the token between them, while without the source the same tree is not the
+    /// one its text gives
+    /// </summary>
+    /// <param name="sourceText">The text the formatter was given</param>
+    /// <param name="separatedText">The text of the phase's tree, with a blank line between the two comments, which the test removes</param>
+    /// <param name="ownerText">The start of the code the two comments lead</param>
+    [TestMethod]
+    [Requirement("FMT-PIPE-021")]
+    [DataRow("/// h\n\nusing B;\n/// v\nusing A;", "/// h\n\n/// v\nusing A;\nusing B;", "using A;", DisplayName = "Header with a blank line below it")]
+    [DataRow("class C\n{\n} /// x\n;\n/// y\nclass D\n{\n}", "class C\n{\n} /// x\n\n/// y\nclass D\n{\n}", "class D", DisplayName = "Removed semicolon")]
+    [DataRow("class C\n{\n} /// x\n;\n/// y\nclass D\n{\n};", "class C\n{\n} /// x\n\n/// y\nclass D\n{\n};", "class D", DisplayName = "Removed semicolon next to one that stays")]
+    public void CommentsBetweenWhichAPhaseRemovedWhatTheSourceHadMayStayTwo(string sourceText, string separatedText, string ownerText)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            var source = ParseRoot(sourceText, endOfLine);
+            var changed = RemoveLineBreakTrivia(ParseRoot(separatedText, endOfLine), ownerText);
+
+            Assert.IsNull(PhaseTreeRoundTrip.FindDifference(changed, CSharpParseOptions.Default, source), DescribeLineEnding(endOfLine));
+            Assert.IsNotNull(PhaseTreeRoundTrip.FindDifference(changed, CSharpParseOptions.Default), DescribeLineEnding(endOfLine));
+        }
+    }
+
+    /// <summary>
     /// Verifies that the exception of FMT-PIPE-021 covers no other tree that holds two <c>///</c> comments where its text holds one:
     /// comments the reorder puts in front of the same directive, comments that were one in the source, and comments that stood in
     /// different gaps in front of code that is no using directive
@@ -486,6 +511,9 @@ public class PhaseTreeRoundTripTests : FormatterTestsBase
     [DataRow("namespace N\n{ /// h\n    /// v\n    using A;\n}", "namespace N\n{ /// h\n\n    /// v\n    using A;\n}", "using A;", DisplayName = "One comment behind a brace in the source")]
     [DataRow("namespace N\n{\n    /// h\n    using B;\n    /// v\n    using A;\n}", "namespace N\n{\n    /// h\n\n    /// v\n    using A;\n    using B;\n}", "using A;", DisplayName = "Header below a brace")]
     [DataRow("class C\n{ /// h\n    int b;\n    /// v\n    int a;\n}", "class C\n{ /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members")]
+    [DataRow("/// h\nusing B;\n\n/// v\nusing A;", "/// h\n\n/// v\nusing A;\nusing B;", "using A;", DisplayName = "Header without a blank line above a lead with one")]
+    [DataRow("class C\n{ /// h\n\n    int b;\n    /// v\n    int a;\n}", "class C\n{ /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members below a blank line")]
+    [DataRow("class C\n{\n    class N\n    {\n    } /// h\n    ;\n    int b;\n    /// v\n    int a;\n}", "class C\n{\n    class N\n    {\n    } /// h\n\n    /// v\n    int a;\n    int b;\n}", "int a;", DisplayName = "Reordered members behind a removed semicolon")]
     public void OtherAdjacentCommentsAreNotTheSameTree(string sourceText, string separatedText, string ownerText)
     {
         foreach (var endOfLine in _lineEndings)

@@ -292,8 +292,50 @@ public class DocumentationCommentBelowTheOneBehindABraceTests : FormatterTestsBa
     }
 
     /// <summary>
-    /// Verifies the exception of FMT-PIPE-021: every phase keeps the two comments between which it removes the blank line as two
-    /// comments of the tree
+    /// Verifies that two comments around the semicolon behind a type's brace both stand in front of the next type once the semicolon is
+    /// removed, and stay as they are in a second run
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("FMT-BLANK-012")]
+    [Requirement("FMT-PIPE-021")]
+    public void CommentsAroundARemovedSemicolonStandDirectlyBelowEachOther()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int a;
+                             } /// x
+                             ;
+                             /// y
+                             class D
+                             {
+                                 int b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int a;
+                                }
+
+                                /// x
+                                /// y
+                                class D
+                                {
+                                    int b;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the exception of FMT-PIPE-021: every phase keeps the two comments between which it removes the blank line or a token
+    /// as two comments of the tree
     /// </summary>
     /// <param name="input">The input source text</param>
     [TestMethod]
@@ -303,7 +345,9 @@ public class DocumentationCommentBelowTheOneBehindABraceTests : FormatterTestsBa
     [DataRow("class C\n{ /// x\n\n    /// y\n    int a;\n}", DisplayName = "Behind the brace of a type")]
     [DataRow("namespace N\n{ /// x\n\n    /// y\n    class C\n    {\n    }\n}", DisplayName = "Behind the brace of a namespace")]
     [DataRow("namespace N\n{ /// x\n    using Microsoft.Win32;\n    /// y\n    using System.Text;\n\n    class C\n    {\n    }\n}", DisplayName = "Sorted below the brace of a namespace")]
-    public void TwoCommentsThatLoseTheBlankLineStayTwoInEveryPhase(string input)
+    [DataRow("/// h\n\nusing Beta;\n/// v\nusing Alpha;\n\nclass C\n{\n    int x;\n}", DisplayName = "Sorted below a header with a blank line")]
+    [DataRow("class C\n{\n    int a;\n} /// x\n;\n/// y\nclass D\n{\n    int b;\n}", DisplayName = "Around a removed semicolon")]
+    public void TwoCommentsThatLoseWhatStoodBetweenThemStayTwoInEveryPhase(string input)
     {
         foreach (var endOfLine in _lineEndings)
         {
