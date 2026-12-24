@@ -55,6 +55,7 @@ Third batch, answered with the recommended option A for both:
 | 15 | Spec author | A region between a type's `}` or header and a trailing `;` belongs to the type too | Yes; follows the reason of maintainer answer 8 (all these rules agree on the type a region belongs to) and decision 14. List it in the PR and in the change doc | A separate span would be the second owner again | Covered by the answered pattern | e6494fb, 0ecfe88 |
 | 16 | Spec author | Compiled region around an empty excluded branch, or one inside a member body or nested type | Left out; follows maintainer answer 7 ("whatever the excluded code is") | The answer names no exception | Covered by the answer | e6494fb, 0ecfe88 |
 | 17 | Test implementer | RH7308 on a region `Event` in the header of a nested type that overrides nothing, inside a type that overrides a member of `Event`: list it as a visible change? | No: `main` reports the member already, since it knows no prescribed names; only the unpublished first version of this branch did not | The change doc compares with `main` | The output stays as on `main` | 0cb4f2a |
+| 18 | Auditor | The two untagged tests that pin RH7305 and RH7309 on a region in a type's header (18-auditor.md, finding 4) | Remove both; the lead had asked for them | They pin output that the unchanged sentence of SHARED-TYPEREGION-006 contradicts; the mismatch stays a follow-up candidate | The behavior stays as on `main`; only the tests go | pending |
 
 ## Follow-up candidates
 
@@ -63,11 +64,12 @@ Third batch, answered with the recommended option A for both:
 - `register` - SHARED-TYPEREGION-006 says "braces" for the rules outside this run while the shared code uses the whole declaration (confirmed for RH7305); from 12-spec-author.md. No damage to user code, no corpus hit named.
 - RH7308 (from 01-spec-author.md) is now output question 1 of the first batch.
 
-## Open worklist (repair round 1, findings of 11-auditor.md; audited SHA 9f9104b)
+## Open worklist (repair round 2, findings of 18-auditor.md; audited SHA 1b27973)
 
-_All findings repaired; to be confirmed by the spec checker and the auditor._
+- Finding 4: test implementer, decision 18.
+- Finding 5: test implementer, the cost test `ManyNestedRegionsAroundOneExcludedBranchAreAnalyzedInLinearTime`.
 
 ## State
 
-- Finished: all roles up to the first audit (11: findings), all three batches answered; round 1: spec author (12, 14), test implementer (13), implementer (15), cleaner (16), spec checker (17: consistent). `origin/main` (2ad336e) is merged.
-- Next: auditor on the repair (18), validator (19).
+- Finished: round 1 (12 to 17), second audit (18: findings 4 and 5, both about tests; no production defect). `origin/main` (2ad336e) is merged.
+- Next: test implementer (19), cleaner (20), spec checker (21), auditor on the repair (22), validator (23).
