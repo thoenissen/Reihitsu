@@ -99,7 +99,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeFix
             foreach (var diagnostic in context.Diagnostics)
             {
                 // No fix is offered for a declaration with a comment, a directive, or disabled text between its closing brace
-                // and its own semicolon: once formatting removes the semicolon, that trivia lies behind the declaration, outside
+                // and its own semicolon: a fix that removed the semicolon would leave that trivia behind the declaration, outside
                 // the code the fix formats (RH5404-004).
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseTypeDeclarationSyntax>() is { } declaration
                     && EmptyTypeDeclarationSemicolonAnalysisUtilities.HasMeaningfulTriviaInFrontOfSemicolon(declaration) == false
