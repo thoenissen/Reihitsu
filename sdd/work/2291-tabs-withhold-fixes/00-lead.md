@@ -30,4 +30,6 @@ _None._
 
 ## State
 
+**`origin/main` is red at 59db1c6** (`build-and-test`, `selfhosting`, `cost`, `sonarcloud`), apart from this change: S1172 in `AnalysisCostVerifier.cs` (from thoenissen/Reihitsu#2458; fixed here in 44d0edf), and three tests about a region in a type's header (RH7308, RH7402, RH7405). SHARED-TYPEREGION-006 holds two contradicting statements since thoenissen/Reihitsu#2462 was merged in the middle of its repair. The maintainer answered the output in that run, "A as in 2464" (`sdd/work/rh7303-header-regions/00-lead.md` on `main`); no repair is on the remote. Asked in the chat: does that run repair it, or this one. The spec check, the audit, and the validator of this change do not wait for the answer; CI does.
+
 Order: conflict resolution (`01-spec-author.md`, `02-test-implementer.md`), then the merge commit; then the effects of the merge: spec author (`03-spec-author.md`), test implementer (`04-test-implementer.md`), implementer (`05-implementer.md`), cleaner (`06-cleaner.md`), spec checker (`07-spec-checker.md`), auditor (`08-auditor.md`), validator (`09-validator.md`). Then publish as `squad/lead.md` section 8 states, with the note updated and this folder deleted.
