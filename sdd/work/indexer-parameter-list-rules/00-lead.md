@@ -44,4 +44,4 @@ None yet.
 
 ## Next step
 
-Repair round 1: spec author (`09-spec-author.md`) with the merge of `main`, then the cleaner (`10-cleaner.md`) and the spec checker (`11-spec-checker.md`), then the auditor (`12-auditor.md`), full depth.
+Repair round 1 is done (09 to 11, consistent). Full audit (`12-auditor.md`), then the validator (`13-validator.md`) and section 8. Delete the register entry of decision 7 with the note.
