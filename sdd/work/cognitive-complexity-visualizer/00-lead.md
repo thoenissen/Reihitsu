@@ -95,6 +95,7 @@ Request during the run, not a change of its scope: the run's final message repor
 | 27 | auditor | Finding 5 of `38-auditor.md`: an unknown name after `?.` or behind a known namespace is not seen, so the line is missing | repair round 3: the line shows | PLAY-024 demands it | unchanged requirement | – |
 | 28 | auditor | Finding 6: `global::Kind`, an alias of an undeclared type, and `Sub.Kind` in a partly known namespace do not count as "the same undeclared type", so the line shows | as built; PLAY-024 says that the type is the same only where the compiler reports the name as the code writes it | rare forms, and an unneeded line does little harm (fifth batch) | standing answer; same reason as the fifth batch | – |
 | 29 | spec checker | The three findings of `37-spec-checker.md`, with `var f = x => x.Foo;` as another member of the second | the spec states decisions 25 and 26 by their cause, the guide's sentence is corrected, a test pins decision 25; no code | the built behavior is right | decided as 25 and 26 | – |
+| 30 | implementer | Readings of "unknown name" without a test: an override or explicit implementation without a matching member, an ambiguous call `F(null)` with two fitting `F`, a wrong name in a positional pattern, and an unknown member in `lock` or `using` | unknown, the line shows, as built; tests pin them. The two known limits of `41-implementer.md` (an unneeded line for `lock (value.Foo)` on a value without a type; none for an extension method of another receiver, whose declaration is there) stay | PLAY-022: no declaration is found, or the compiler cannot choose; in doubt the line appears | standing answer; fifth batch | – |
 
 ## Follow-up candidates
 
@@ -103,6 +104,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: spec checker (`37`, 3 text findings) and auditor (`38-auditor.md`, head def49dc: findings 5 and 6). Repair round 3 of 3 open. Worklist: decisions 27 to 29.
-- Next: spec author (`39`) and test implementer (`40`) at the same time, implementer (`41`), cleaner (`42`), spec checker (`43`) and auditor on the repair (`44`), validator (`45`), publish. A block after this round is narrowed.
+- Last step: repair round 3 built (`41-implementer.md`), 607 Playground tests pass.
+- Next: tests of decision 30 (`42`), cleaner (`43`), spec checker (`44`) and auditor on the repair (`45`), validator (`46`), publish. A block is narrowed.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
