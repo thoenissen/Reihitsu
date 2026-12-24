@@ -37,6 +37,11 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 8. A: the page follows RH2009: a marked type with several parts and a marked local function show notes; a marked type with one part and a marked method, property, or field show none.
 9. A: the loading line stays until the notes appear; the page stays usable during the download, not during the first count behind it.
 
+Third batch (both raised by `06-implementer.md`). The maintainer took both recommendations:
+
+1. A: no line about unknown types when both sides of the operator are values of the same undeclared type, written as a variable of that type or as `Type.Member`, or when the result is compared with a number. No line for `(kind & Kind.A) != 0`, `(kind & Kind.A) == Kind.A` (both with `Kind kind`), and `Kind.A | Kind.B`; the line for `strict & Settings.Enabled` (with `bool strict`) and `order.IsPaid & strict`. Reason given: this is the usual way to test enum flags, which never counts for an enum; the price is a missing line for a class that acts as a `bool`.
+2. A: the margin is one Tab stop; in it, the up and down arrow keys move from one line of notes to the next, and the current line is shown in full. From the input to "Format": 3 presses of Tab, however many lines have notes. Pointing and tapping stay as built. The maintainer was told that this is not tried yet and that the lead comes back if it does not work in the browser.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -59,6 +64,6 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: implementer (`06-implementer.md`, a39f8c3), feature complete, `test disputed` (decision 10).
-- Third batch posted to the maintainer, waiting, because both answers need tests: 1 the line about unknown types for flags of an undeclared enum; 2 how the notes are reached with the keyboard.
-- Next: fresh test implementer (the wait, and tests of the two answers), fresh implementer, cleaner, spec checker, merge of main, auditor, validator. The spec author amends the change doc and spec first if an answer changes them.
+- Last step: third batch answered (1A, 2A).
+- Next: fresh spec author amends change doc and spec, fresh test implementer (the wait of decision 10, tests of the two answers), fresh implementer; then cleaner, spec checker, merge of main, auditor, validator.
+- For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
