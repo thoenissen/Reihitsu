@@ -104,9 +104,9 @@ The message also told the maintainer how F1 and F2 of `08-spec-author.md` are re
 
 ## State
 
-F1 and F2 are reproduced and the repair tests are red as intended (`10-test-implementer.md`: formatter 52, analyzer 9). Running: implementer (`11-implementer.md`), then the cleaner.
+F1, F2, 1A, and 2B are repaired (`11-implementer.md`, code 923e534); the limit of decision 10 is deleted, so none is specified. The fourth batch, the last before the audit, is posted, and all role work waits for the answers. The lead ran every input on the branch and on `main`:
 
-Open output questions for the batch before the auditor; neither blocks the repair, and the implementer reports what the code gives for each:
+- 1: `using System.Text;    /** a */ // b`. A: the spaces in front of the moved comment go with it, so one space is left (the branch; recommended). B: the author's spaces stay. Neighbour, the same under both: `/** a */    // b` keeps the four spaces in front of `// b`.
+- 2: `{ /** a */ /* b */ /// c` behind a type's brace, a blank line, then `// d` or a directive. A: the blank line is removed (the branch and `main`; recommended). B: it stays. Neighbour, the same under both: with nothing but the member below, it is removed.
 
-- 09: `using System.Text;    /** a */ // b`, several spaces in front of a comment that moves above its directive. A one space (recommended), B the author's spaces. The reason of 2B does not decide it.
-- 10: `{ /** a */ /* b */ /// c` behind the brace of a type, a blank line, then `// d` or a directive, in front of a member: whether the blank line stays once `/// c` has moved.
+Next, with the answers: a fresh spec author states both (`12-spec-author.md`), the test implementer adds their tests, then the cleaner, the spec checker, and the auditor.
