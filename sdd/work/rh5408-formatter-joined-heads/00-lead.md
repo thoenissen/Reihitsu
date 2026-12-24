@@ -51,6 +51,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 16 | 04 | `typeof(int[ // c⏎])` | Follows answer 1A: the comment's line break stays, the other gaps are joined | The comment needs its line break | Answered pattern (1A); list in the PR | 5d44025 |
 | 17 | 04 | `= true ? // c⏎1 : 2` behind a wrapped accessor list | Follows answer 2A: reported, no fix offered | The formatter refuses the comment there | Answered pattern (2A); list in the PR | 5d44025 |
 | 18 | 04 | Who writes the sentence decision 13 needs | Continue the author of 04 although its context is large | One sentence, warm cache; a departure from the continue-or-fresh table | Process | |
+| 19 | 06 | Two new shared members in `Reihitsu.Core` (`IsHeadWrapped`, `IsJoinedAccessorList`), and `CanJoinSignatureOntoAccessorList` kept without its one-line condition | Accepted | The members carry out decisions 10 and 11; the helper has one clear job and its tests | Internal structure | bb691a1 |
 
 ## Follow-up candidates
 
@@ -67,4 +68,5 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: spec author amendment (04), 5d44025; change doc Accepted.
 - Done: `origin/main` (2ad336e) merged, daac6a0; decision 13 in the specs, 5c05175.
 - Done: test implementer (05), 4b5b0c1, `tests written`.
-- Next: implementer (06), with the cleanup of decision 10; then the cleaner (07).
+- Done: implementer (06), bb691a1, `tests pass`; +167/-61 under `src/`, no new type.
+- Next: cleaner (07), then the spec checker (08), then the auditor.
