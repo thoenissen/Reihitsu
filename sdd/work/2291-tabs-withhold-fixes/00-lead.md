@@ -26,6 +26,7 @@ The answers of the run are in `sdd/changes/2026-12/tabs-withhold-fixes.md`, *Dec
 | 31 | Who repairs the three region tests that are red on `main` | This run. The output is the maintainer's answer to batch 4 of the RH7303 run, quoted in full in `sdd/work/rh7303-header-regions/00-lead.md` ("A as in 2464") | The maintainer, asked in the chat, answered "fix it" | The maintainer decided the output | _pending_ |
 | 32 | Region repair: four rare shapes the answer does not name (a region wholly in the header, from the header into a member, and two that end between `}` and `;`) | Not counted, as on `main` at 59db1c6 | A pair with a directive inside an element does not count is the unchanged general sentence; the answer names one exception | `main`'s output stays; named in the PR | 8dfdfd8 |
 | 33 | Region repair: the change doc of thoenissen/Reihitsu#2462 is edited although it is merged | Accepted | It is corrected to the answer its own run got before the merge, not to a later change | A document | 8dfdfd8 |
+| 34 | Whole default test run on the final tree | Left to CI when no failure is expected; the focused runs, spec check, and audit stay. The PR's `Review notes` say so | The maintainer asked for it in the chat | A check, no output | _none_ |
 
 ## Follow-up candidates
 
