@@ -171,6 +171,15 @@ public class ComplexityUnknownTypeTests
     [DataRow("using System.Unknown;", DisplayName = "using behind a known namespace")]
     [DataRow("using static System.Unknown;", DisplayName = "using static")]
     [DataRow("using Alias = System.Unknown;", DisplayName = "alias")]
+    [DataRow("class A { public override void Unknown() { } }", DisplayName = "override without a member of the base type")]
+    [DataRow("class A { public override string ToString(int value) { return null; } }", DisplayName = "override of a member with other parameters")]
+    [DataRow("interface I { } class A : I { void I.Unknown() { } }", DisplayName = "explicit implementation without a member of the interface")]
+    [DataRow("interface I { void F(); } class A : I { public void F() { } void I.F(int value) { } }", DisplayName = "explicit implementation of a member with other parameters")]
+    [DataRow("class A { void F(string text) { } void F(Version version) { } void G() { F(null); } }", DisplayName = "ambiguous call")]
+    [DataRow("record A(int X, int Y) { bool F(A other) { return other is A(Unknown: 1, Y: 2); } }", DisplayName = "name in a positional pattern")]
+    [DataRow("class A { void F(string text) { lock (text.Unknown) { } } }", DisplayName = "lock")]
+    [DataRow("class A { void F(string text) { using (text.Unknown) { } } }", DisplayName = "using statement")]
+    [DataRow("class A { async Task F(string text) { await using (text.Unknown) { } } }", DisplayName = "await using statement")]
     public void OnlyUnknownNameAnywhereShowsTheLine(string code)
     {
         AssertLineBehind(code, true);
@@ -191,6 +200,13 @@ public class ComplexityUnknownTypeTests
     [DataRow("class A { object F() { return System.Collections; } }", DisplayName = "namespace as a value")]
     [DataRow("class A { int F(string text) { return F(nameof(text)); } }", DisplayName = "nameof in a wrong argument")]
     [DataRow("class A { object F(dynamic item) { return item?.Unknown() + item.Unknown; } }", DisplayName = "member of a dynamic value")]
+    [DataRow("class B { public void F() { } } class A : B { public override void F() { } }", DisplayName = "override of a member that is not virtual")]
+    [DataRow("interface I { void F(); } class A : I { void I.F() { } }", DisplayName = "explicit implementation of a member")]
+    [DataRow("class A { void F(string text) { } void F(object value) { } void G() { F(null); } }", DisplayName = "call that the compiler can choose")]
+    [DataRow("record A(int X, int Y) { bool F(A other) { return other is A(X: 1, Y: 2); } }", DisplayName = "names in a positional pattern")]
+    [DataRow("class A { void F(string text) { lock (text.Length) { } } }", DisplayName = "known member in lock")]
+    [DataRow("class A { void F(string text) { using (text.Length) { } } }", DisplayName = "known member in using")]
+    [DataRow("class A { async Task F(string text) { await using (text.Length) { } } }", DisplayName = "known member in await using")]
     public void KnownNameAtSuchAPlaceShowsNoLine(string code)
     {
         AssertLineBehind(code, false);
