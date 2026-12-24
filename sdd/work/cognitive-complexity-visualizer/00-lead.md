@@ -58,6 +58,8 @@ Sixth batch (question 1 of `32-spec-author.md`): A. No line at a call on `base`;
 
 **Standing answer for the rest of this run:** the maintainer asked not to be asked again and to have it built as recommended. Every further output question of this run is decided by the lead on its recommendation, recorded below, and listed in the PR's review notes and the final report, so that the maintainer can overrule it.
 
+Causes for the final report that show no line (`38-auditor.md`, `27-implementer.md`): another overload is chosen (`Chosen`); a member or overload in another part of a partial type; a missing declaration the code uses without writing a name (an extension `GetAwaiter`, `GetEnumerator`, `Deconstruct`, a conversion to `bool`, an indexer); two `bool` members of one undeclared class (`Settings.Enabled & Settings.Visible`); `#if` symbols; a configured limit.
+
 Request during the run, not a change of its scope: the run's final message reports to the maintainer which types (and other causes) can make a page total differ from the real RH2009 diagnostic. The maintainer holds that cognitive complexity should not depend on types at all and wants to look at that separately, after this run. Facts for it: RH2009 asks the compiler in two places, whether `&`, `|`, `^` is the operator of `bool`, and which method a call binds to (recursion). Other causes: `#if` symbols, members in another part of a partial type, ambiguous implicit usings, a configured limit.
 
 ## Decisions taken
@@ -90,6 +92,9 @@ Request during the run, not a change of its scope: the run's final message repor
 | 24 | auditor | Findings 3 and 4 of `31-auditor.md`: the line about unknown types is again wrong; all four audit findings come from modelling what the compiler would do with declarations it does not have | an architecture finding, not repair round 3: the model is dropped for a cheap check on the cause, an operator or self-call that the compiler does not bind. It shows the line in more cases, so it is an output question (fifth batch); no role runs until the answer | `findings.md`, *Refuse by the cause* (FC-044) | answered: fifth batch, A | 34f1cc2 |
 | 25 | implementer | Explicit interface implementation `I.M` that calls `_order.M(i)`: no line | as built | the call can only reach the interface's method, never the explicit implementation itself, so it is no recursion, as with `base` | standing answer; same reason as the sixth batch | 34f1cc2 |
 | 26 | implementer | `v.Len()` on `var v = null` is no unknown name | as built | the mistake is in the code itself, which the project has too | PLAY-022's definition | 34f1cc2 |
+| 27 | auditor | Finding 5 of `38-auditor.md`: an unknown name after `?.` or behind a known namespace is not seen, so the line is missing | repair round 3: the line shows | PLAY-024 demands it | unchanged requirement | – |
+| 28 | auditor | Finding 6: `global::Kind`, an alias of an undeclared type, and `Sub.Kind` in a partly known namespace do not count as "the same undeclared type", so the line shows | as built; PLAY-024 says that the type is the same only where the compiler reports the name as the code writes it | rare forms, and an unneeded line does little harm (fifth batch) | standing answer; same reason as the fifth batch | – |
+| 29 | spec checker | The three findings of `37-spec-checker.md`, with `var f = x => x.Foo;` as another member of the second | the spec states decisions 25 and 26 by their cause, the guide's sentence is corrected, a test pins decision 25; no code | the built behavior is right | decided as 25 and 26 | – |
 
 ## Follow-up candidates
 
@@ -98,6 +103,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: simple rule built (`35-implementer.md`, 34f1cc2); 514 Playground tests pass; the line's code went from 1011 to 377 lines, one class.
-- Next: cleaner (`36`), spec checker (`37`) and auditor (`38`) at the same time, validator (`39`), publish.
+- Last step: spec checker (`37`, 3 text findings) and auditor (`38-auditor.md`, head def49dc: findings 5 and 6). Repair round 3 of 3 open. Worklist: decisions 27 to 29.
+- Next: spec author (`39`) and test implementer (`40`) at the same time, implementer (`41`), cleaner (`42`), spec checker (`43`) and auditor on the repair (`44`), validator (`45`), publish. A block after this round is narrowed.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
