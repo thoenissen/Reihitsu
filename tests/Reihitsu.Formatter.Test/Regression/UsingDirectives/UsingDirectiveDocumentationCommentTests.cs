@@ -991,5 +991,116 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment placed above its directive forms one comment with the <c>///</c> comment that leads the
+    /// directive, in the tree of every phase as in its text
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-PIPE-004")]
+    [Requirement("FMT-USING-006")]
+    public void CommentPlacedBelowASingleLineDocumentationCommentFormsOneCommentWithIt()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+                             /// v9
+                             using System.Text; /// a9
+                             using System.Linq;
+                             class C { int _a; }
+                             """;
+        const string expected = """
+                                using System;
+                                using System.Linq;
+
+                                /// v9
+                                /// a9
+                                using System.Text;
+
+                                class C
+                                {
+                                    int _a;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an element whose start tag leads the directive and whose end tag stands in the comment behind it is laid out in
+    /// the run that joins the two comments
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-PIPE-004")]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-009")]
+    public void ElementSplitOverTheLeadingAndTheTrailingCommentIsLaidOutInTheSameRun()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+                             /// <summary>x
+                             using System.Text; /// y</summary>
+                             using System.Linq;
+                             class C { int _a; }
+                             """;
+        const string expected = """
+                                using System;
+                                using System.Linq;
+
+                                /// <summary>
+                                /// x
+                                /// y
+                                /// </summary>
+                                using System.Text;
+
+                                class C
+                                {
+                                    int _a;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment placed below a <c>///</c> comment that leads the directive stays a comment of its own
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-PIPE-004")]
+    [Requirement("FMT-USING-006")]
+    public void DelimitedCommentPlacedBelowASingleLineDocumentationCommentStaysACommentOfItsOwn()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+                             /// v9
+                             using System.Text; /** a9 */
+                             using System.Linq;
+                             class C { int _a; }
+                             """;
+        const string expected = """
+                                using System;
+                                using System.Linq;
+
+                                /// v9
+                                /** a9 */
+                                using System.Text;
+
+                                class C
+                                {
+                                    int _a;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }
