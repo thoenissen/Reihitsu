@@ -42,4 +42,4 @@ None yet.
 
 ## Next step
 
-Change doc accepted. Test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
+Implementer (`06-implementer.md`, with decisions 6 and 7), then the cleaner (`07-cleaner.md`).
