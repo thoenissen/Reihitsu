@@ -59,4 +59,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Carry out decision 18: spec author (13), test implementer (14), implementer (15). Then cleaner (16), spec checker (17), auditor on the repair since 59d5656c (18), validator (19). With the note: update the deferred entries of decision 13.
+Decision 18 is built (15-implementer.md, d4decda). Cleaner (16), spec checker (17), auditor on the repair since 59d5656c (18), validator (19). With the note: update the deferred entries of decision 13.
