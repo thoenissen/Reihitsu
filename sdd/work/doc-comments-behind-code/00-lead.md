@@ -115,6 +115,7 @@ The message also told the maintainer about decision 14.
 | 16 | Merge | The two output questions of `17-spec-author.md`: a comment written without a space gets one (`N(1, /** x */ 2)`, `using System.Text; // b`) | A in both, as the specs now say; not asked. The PR shows both as *Before* and *After* | Main's accepted FMT-SPACE-046 demands exactly this output, and the reason of batch 2, answer 6 ("as with `/* */`", no exception) gives it too. The answers' remark "no space is added" described what `/* */` got then. The maintainer was told about it in the chat when the merge started | An unchanged requirement and an answered pattern decide it | pending |
 | 17 | Merge | Owner of "documents a declaration" after the merge | Main's `DocumentingCommentUtilities`; the run's copy goes | Decision 1 asks for one owner, and main's callers and specs already name it | Structure only | pending |
 | 18 | Merge | `IsKeptBehindSource` and `DocumentationAnalysisUtilities` read whether a comment is documentation from the parsed tree, not from its text; it matters for a `/*** */` comment between a kept and a later documentation comment | Accept, with a test | SHARED-COMMENT-001 decides as the compiler reads it, and the compiler reads `/***` as an ordinary comment; both callers start from a parsed documentation comment | An unchanged requirement decides it | pending |
+| 19 | Before the audit | Main moved by two more commits after the cleaner (59db1c6, 31e55b9) | Merge without a second cleaner pass; the lead's Release build replaces it, and the validator runs everything | No conflict; the only file both sides change is the requirement-ID ledger | Process only | this merge |
 
 ## Follow-up candidates
 
@@ -124,4 +125,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-`origin/main` (e810b12) is merged (8a34f84, `19-test-implementer.md`), and the classes run are green. Running: cleaner (`20-cleaner.md`). Then the spec checker (`21-spec-checker.md`) and the auditor (`22-auditor.md`). Known test gaps, for the spec checker's worklist: `{a,  /** d */5}` under C# 10, and the RH7201 to RH7207 fixes leaving `using System.Text;// b`.
+`origin/main` is merged up to 59db1c6 and the tree is clean (`20-cleaner.md`). Running: spec checker (`21-spec-checker.md`). Then its worklist, and the auditor (`22-auditor.md` or later). Known test gaps, for the same worklist: `{a,  /** d */5}` under C# 10, and the RH7201 to RH7207 fixes leaving `using System.Text;// b`.
