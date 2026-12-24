@@ -27,7 +27,7 @@ Found by running `ComplexityUnknownTypeTests` and the other complexity tests aga
 
 Spec examples whose result changes: `Same`, `Text` (next to an unknown name), `Load`. `Text` in a class without any unknown name keeps no line.
 
-Cases without a test that change in the same direction: every member the auditor's tables list as failing with a missing line. I ran 24 forms of findings 3 and 4; each shows the line with the rule, and `(f[0] & f[1]) != 0` and `var a = f[0]; a & 4` show none. `base.M(…)`, and an operand of a declared class or struct, change too.
+Cases without a test that change in the same direction: the members the auditor's tables list as failing with a missing line. I ran 23 forms of findings 3 and 4, not every member: each shows the line with the rule, and `(f[0] & f[1]) != 0` and `var a = f[0]; a & 4` show none. `base.M(…)`, and an operand of a declared class or struct, change too.
 
 ## Examples checked
 - Every PLAY-024 example, whole and each method alone, in the throwaway build: total and line as the spec says (`Chosen` only whole). The build as it is today differs from the spec for `Mark`, `Same`, `Text` (next to an unknown name), `Load`, `OnLoad`, `Date`, `Based`, and `Generic`: these are the failing tests until the change is built.
