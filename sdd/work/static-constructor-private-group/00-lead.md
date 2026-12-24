@@ -38,4 +38,4 @@ _None yet._
 
 ## State
 
-Cleaner done (`06-cleaner.md`, clean). Spec checker running (`07`). Next: section 6 (merge main if behind, Release build), auditor, validator.
+Spec checker done (`07-spec-checker.md`, consistent). `main` be7b598 merged, no overlap. Full audit running (`08`). Next: validator, then publish (no follow-up candidates, no issue manager).
