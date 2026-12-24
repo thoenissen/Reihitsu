@@ -47,6 +47,8 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 | 4 | skeptic | Boundaries stated as lists (PLAY-019 to 022, 024) | restate each by its cause (`03-skeptic.md`, Internal choices 2); PLAY-022 no unconditional equality | a list misses members | answered cases keep their output | – |
 | 5 | skeptic | 176 files or one packed file | the implementer's choice, the simpler one that works on the static host | both within the size told | same page behavior | – |
 | 6 | skeptic | Issue goal 'totals match the diagnostics' | kept under the condition of PLAY-022; the test also compares with the shared counting | diagnostics exist only for nested members above the limit | the maintainer saw the condition in question 5 | – |
+| 7 | spec author | Change doc | accepted | carries both answer batches | every visible change is answered | f5486cf |
+| 8 | spec author | Seven cases the answers do not name (table under *Output questions* in `04-spec-author.md`) | as listed there | each follows the stated reason of the answer named in its row | covered by an answered pattern; list them in the PR's review notes | f5486cf |
 
 ## Follow-up candidates
 
@@ -55,5 +57,5 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: second batch answered, all recommendations.
-- Next: fresh spec author amends change doc and spec; the lead accepts the change doc; then the test implementer.
+- Last step: change doc accepted, spec complete (`04-spec-author.md`), no open question.
+- Next: test implementer (`05`), implementer (`06`).
