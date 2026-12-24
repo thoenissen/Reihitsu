@@ -81,6 +81,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                     public A this[int i, int j] => null;
                                     public int C;
 
+                                    public A E(int i)
+                                    {
+                                        return this;
+                                    }
+
                                     public static A operator +(A x, A y)
                                     {
                                         return x;
@@ -101,6 +106,11 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                                2)]?{|RH5111:.B
                                           .C =
                                             5|};
+                                        a[0,→1].E(0)
+                                               .E(1)?{|RH5111:.E(2).E(3).C =
+                                            5|};
+                                        (a +→a)?{|RH5111:.B.C =
+                                            5|};
                                     }
 
                                     int N(int x, int y)
@@ -114,7 +124,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies the spec example: tabs that indent lines, and a tab in front of an assignment without a wrapped link, keep the fix and stay as written, under LF and CRLF
+    /// Verifies the spec example: tabs that indent lines, and a tab in the assignment itself, keep the fix, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -122,18 +132,13 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     [Requirement("RH5111-007")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task SpecExampleIndentingTabsAndATabWithoutAWrappedLinkKeepTheFix(string endOfLine)
+    public async Task SpecExampleIndentingTabsAndATabInTheAssignmentKeepTheFix(string endOfLine)
     {
         const string testData = """
                                 class A
                                 {
                                     public A B;
                                     public int C;
-
-                                    public static A operator +(A x, A y)
-                                    {
-                                        return x;
-                                    }
                                 }
 
                                 class D
@@ -143,8 +148,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                 →→a?{|RH5111:.B
                                 →→  .C =
                                 →→→5|};
-                                →→(a +→a)?{|RH5111:.B.C =
-                                →→→5|};
+                                →→a?{|RH5111:.B.C
+                                →→→=→5|};
                                 →}
                                 }
                                 """;
@@ -153,11 +158,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  {
                                      public A B;
                                      public int C;
-
-                                     public static A operator +(A x, A y)
-                                     {
-                                         return x;
-                                     }
                                  }
 
                                  class D
@@ -166,7 +166,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  →{
                                  →→a?.B
                                     .C = 5;
-                                 →→(a +→a)?.B.C = 5;
+                                 →→a?.B.C = 5;
                                  →}
                                  }
                                  """;
@@ -247,7 +247,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix, wherever it stands and whether or not it moves the anchor
+    /// Verifies that a tab inside a line between the start of the chain and the assignment keeps the report and withholds the fix, wherever it stands, whether or not it moves the anchor, and whichever links of the chain start a line, including none
     /// </summary>
     /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -281,6 +281,12 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     [DataRow("a[0,→1]?{|RH5111:[0, 1]\n          .C =\n            5|};", DisplayName = "In front of a link that joins the line")]
     [DataRow("a[0,→1]?{|RH5111:.B\n          .C +=\n            5|};", DisplayName = "Compound assignment")]
     [DataRow("var v = (a +→a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Value of a declaration's initializer")]
+    [DataRow("(a +→a)?{|RH5111:.B.C =\n            5|};", DisplayName = "No wrapped link, wrapped value")]
+    [DataRow("(a +→a)?{|RH5111:.B.C\n            = 5|};", DisplayName = "No wrapped link, wrapped operator")]
+    [DataRow("a[0,→1]?.B?{|RH5111:.C =\n            5|};", DisplayName = "No wrapped link, nested conditional access")]
+    [DataRow("a[0,→1]?{|RH5111:.B!\n          .C =\n            5|};", DisplayName = "Null-forgiving operator that ends the line in front of the link")]
+    [DataRow("a[0,→1].E(0)\n               .E(1)?{|RH5111:.E(2).E(3).C =\n            5|};", DisplayName = "Wrapped link in front of the assignment only, several links behind it")]
+    [DataRow("a[0,→1].E(0)\n               .E(1)?{|RH5111:.C =\n            5|};", DisplayName = "Wrapped link in front of the assignment only, one link behind it")]
     public async Task TabInsideALineOfTheChainInFrontOfTheAssignmentWithholdsTheFix(string statement)
     {
         var source = ExpandWhitespaceMarkers(StatementDocument.Replace("$statement$", statement));
@@ -309,23 +315,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     [DataRow("a?{|RH5111:.B[0,→1]\n          .C→=→\n            5|};", "a?.B[0, 1]\n         .C = 5;", DisplayName = "In the assignment itself")]
     [DataRow("a?{|RH5111:.B\n→→→.C =\n→→→→5|};", "a?.B\n         .C = 5;", DisplayName = "In front of the wrapped link")]
     [DataRow("a[0,→1]?.F(a?{|RH5111:.B\n          .C =\n            5|});", "a[0,→1]?.F(a?.B\n                    .C = 5);", DisplayName = "In front of the chain, inside the chain around it")]
-    public async Task TabElsewhereKeepsTheFixOfAnAssignmentWithAWrappedLink(string statement, string fixedStatement)
-    {
-        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
-    }
-
-    /// <summary>
-    /// Verifies that a tab inside a line in front of an assignment whose left side has no wrapped link keeps the fix and stays as written
-    /// </summary>
-    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
-    /// <param name="fixedStatement">The fixed statement, with <c>→</c> for a tab</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5111-007")]
-    [DataRow("(a +→a)?{|RH5111:.B.C =\n            5|};", "(a +→a)?.B.C = 5;", DisplayName = "Wrapped value")]
-    [DataRow("(a +→a)?{|RH5111:.B.C\n            = 5|};", "(a +→a)?.B.C = 5;", DisplayName = "Wrapped operator")]
-    [DataRow("a[0,→1]?.B?{|RH5111:.C =\n            5|};", "a[0,→1]?.B?.C = 5;", DisplayName = "Nested conditional access")]
-    public async Task TabInFrontOfAnAssignmentWithoutAWrappedLinkKeepsTheFix(string statement, string fixedStatement)
+    public async Task TabElsewhereKeepsTheFix(string statement, string fixedStatement)
     {
         await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
     }
@@ -352,6 +342,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     [DataRow("(a + a)?{|RH5111:.B\n          .C =\n            5|};", "(a + a)?.B\n               .C = 5;", DisplayName = "Behind an operator")]
     [DataRow("a[0, /* c */ 1]?{|RH5111:.B\n          .C =\n            5|};", "a[0, /* c */ 1]?.B\n                       .C = 5;", DisplayName = "Behind a comment")]
     [DataRow("a[0, N(1,\n               2)]?{|RH5111:.B\n          .C =\n            5|};", "a[0, N(1,\n               2)]?.B\n                  .C = 5;", DisplayName = "On an earlier line than the anchor")]
+    [DataRow("(a + a)?{|RH5111:.B.C =\n            5|};", "(a + a)?.B.C = 5;", DisplayName = "No wrapped link")]
+    [DataRow("a[0, 1].E(0)\n               .E(1)?{|RH5111:.E(2).E(3).C =\n            5|};", "a[0, 1].E(0)\n               .E(1)?.E(2)\n               .E(3)\n               .C = 5;", DisplayName = "Wrapped link in front of the assignment only")]
     public async Task SpacesInFrontOfTheAssignmentKeepTheFix(string statement, string fixedStatement)
     {
         await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
@@ -397,6 +389,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                             3|};
                                         (a +→a)?{|RH5111:.B.C =
                                             4|};
+                                        a?{|RH5111:.B.C =
+                                            5|};
                                     }
 
                                     int N(int x, int y)
@@ -430,7 +424,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                          a[0,→1]?{|RH5111:.B
                                            .C =
                                              3|};
-                                         (a +→a)?.B.C = 4;
+                                         (a +→a)?{|RH5111:.B.C =
+                                             4|};
+                                         a?.B.C = 5;
                                      }
 
                                      int N(int x, int y)
@@ -572,11 +568,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                 {
                                     public A B;
                                     public int C;
-
-                                    public static A operator +(A x, A y)
-                                    {
-                                        return x;
-                                    }
                                 }
 
                                 class D
@@ -586,7 +577,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                 →→a?{|#0:.B
                                 →→  .C =
                                 →→→5|};
-                                →→(a +→a)?{|#1:.B.C =
+                                →→a?{|#1:.B.C =
                                 →→→5|};
                                 →}
                                 }
@@ -596,11 +587,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  {
                                      public A B;
                                      public int C;
-
-                                     public static A operator +(A x, A y)
-                                     {
-                                         return x;
-                                     }
                                  }
 
                                  class D
@@ -609,7 +595,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  →{
                                  →→a?.B
                                     .C = 5;
-                                 →→(a +→a)?.B.C = 5;
+                                 →→a?.B.C = 5;
                                  →}
                                  }
                                  """;
