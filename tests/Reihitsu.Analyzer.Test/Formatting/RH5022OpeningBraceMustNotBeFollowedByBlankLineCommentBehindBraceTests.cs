@@ -451,7 +451,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
     }
 
     /// <summary>
-    /// Verifies a line of spaces and a tab below a comment behind the brace is reported and deleted as a blank line
+    /// Verifies a line of spaces below a comment behind the brace is reported and deleted as a blank line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -462,7 +462,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineCommentBehindBraceTes
         const string testCode = """
                                 class C
                                 { /* a */··
-                                {|RH5022:··→
+                                {|RH5022:···
                                 |}    int _x;
                                 }
                                 """;

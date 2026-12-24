@@ -1136,7 +1136,7 @@ A rewrite of the formatter that moves, removes, or converts code MUST NOT make a
 - **Sorted using directives.** A comment behind a directive that becomes the last one of its block, in front of a type, gets a line of its own above its directive (FMT-USING-006), also when only the move of a later documentation comment would let it document the type.
 - **A get-only property or indexer converted to an expression body.** A comment in front of the closing brace of its accessor list would stand behind the member, in front of the next one, so the list stays (FMT-STRUCT-015).
 
-The one exception is a semicolon behind a declaration's closing brace: FMT-STRUCT-031 removes it, and a comment in front of it then documents the declaration that follows, as it would had the author not written the semicolon (FMT-DOC-001).
+The one exception is a semicolon behind a declaration's closing brace: where FMT-STRUCT-031 removes it, a comment in front of it then documents the declaration that follows, as it would had the author not written the semicolon (FMT-DOC-001).
 
 An accessor block with such a comment in front of its closing brace is not a case of this requirement: behind an accessor no declaration follows. It stays because the conversion would delete the brace whose trivia holds the comment (FMT-STRUCT-012).
 

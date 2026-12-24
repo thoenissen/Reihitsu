@@ -1105,41 +1105,16 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that the fix of a method indented with tabs keeps the tabs in front of the signature, which it does not
-    /// replace, and lays out the new block from the column of the method's first token, each tab counted as one column
+    /// Verifies that no fix is offered for a method in a document indented with tabs, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-006")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-BODY-003")]
-    public async Task VerifyFixKeepsTheTabsInFrontOfTheSignatureOfAMethodIndentedWithTabs()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoFixIsOfferedForAMethodIndentedWithTabs()
     {
-        const string testData = "namespace N\n{\n\tclass C\n\t{\n\t\tint Get() {|#0:=> 1|};\n\t}\n}";
-        const string fixedData = "namespace N\n{\n\tclass C\n\t{\n\t\tint Get()\n  {\n      return 1;\n  }\n\t}\n}";
+        const string testData = "namespace N\n{\n\tclass C\n\t{\n\t\tint Get() {|RH3202:=> 1|};\n\t}\n}";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that the fix of a method indented with tabs keeps the tabs in front of the signature, lays out the new block
-    /// from the column of the method's first token, each tab counted as one column, and moves the content line and the closing
-    /// marker of a raw string under its opening quotes
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-017")]
-    [Requirement("FMT-RAW-001")]
-    public async Task VerifyFixMovesRawStringOfMethodIndentedWithTabsUnderTheOpeningQuotes()
-    {
-        const string testData = "namespace N\n{\n\tclass C\n\t{\n\t\tstring Get() {|#0:=> \"\"\"\n                a\n                \"\"\"|};\n\t}\n}";
-        const string fixedData = "namespace N\n{\n\tclass C\n\t{\n\t\tstring Get()\n  {\n      return \"\"\"\n             a\n             \"\"\";\n  }\n\t}\n}";
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>

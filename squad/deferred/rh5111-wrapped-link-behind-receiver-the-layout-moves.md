@@ -35,10 +35,11 @@ The same with a receiver that is a one-line `switch` expression, with a `/** */`
             .C = 5;
 ```
 
-`.C` stands one column to the right of the `?`; in the last shape it stands three columns to its left. The fix takes the column of the `?` from a layout in which the code in front of the assignment is formatted too, while that code stays as written. Produced with `scripts/apply-fix.sh RH5111`, LF and CRLF alike. For a tab in front of the assignment the fix is withheld (RH5111-007).
+`.C` stands one column to the right of the `?`; in the last shape it stands three columns to its left. The fix takes the column of the `?` from a layout in which the code in front of the assignment is formatted too, while that code stays as written. Produced with `scripts/apply-fix.sh RH5111`, LF and CRLF alike. For a tab in front of the assignment the fix is withheld (SHARED-FIX-015). A receiver that holds a raw string literal on several lines (`a["""…"""]?.B`, with `.C =` below it) gives the same shift, with the literal indented by spaces or by tabs.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-24 | comment-touches-code | #2451 |
+| 2026-12-24 | issue #2291 | #2454 |

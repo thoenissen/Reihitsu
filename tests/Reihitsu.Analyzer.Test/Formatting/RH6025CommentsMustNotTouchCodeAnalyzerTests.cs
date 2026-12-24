@@ -234,6 +234,75 @@ public class RH6025CommentsMustNotTouchCodeAnalyzerTests : BatchCodeFixTestsBase
     }
 
     /// <summary>
+    /// Verifies that a tab in the code withholds the fix, and that a space in its place keeps it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6025-004")]
+    [Requirement("SHARED-FIX-015")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task ATabInTheCodeWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a, int b)
+                                  {
+                                      return a→{|RH6025:/* c */|}+ b;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M(int a, int b)
+                                       {
+                                           return a /* c */ + b;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+        await VerifyCodeFixWithEndOfLine(source.Replace('→', ' '), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in the text of the comment keeps the fix, which leaves the tab as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH6025-004")]
+    [Requirement("SHARED-FIX-015")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task ATabInTheCommentKeepsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a, int b)
+                                  {
+                                      return a{|RH6025:/* c→d */|} + b;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M(int a, int b)
+                                       {
+                                           return a /* c→d */ + b;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the diagnostic is reported without a fix in a document whose text another build compiles as code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

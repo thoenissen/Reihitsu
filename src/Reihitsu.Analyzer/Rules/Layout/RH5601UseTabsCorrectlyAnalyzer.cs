@@ -46,29 +46,9 @@ public class RH5601UseTabsCorrectlyAnalyzer : DiagnosticAnalyzerBase
         var root = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
 
-        foreach (var line in sourceText.Lines)
+        foreach (var position in FormattingTextAnalysisUtilities.GetReportedTabs(root, sourceText, root.FullSpan))
         {
-            for (var index = line.Start; index < line.End; index++)
-            {
-                if (sourceText[index] != '\t')
-                {
-                    continue;
-                }
-
-                var token = root.FindToken(index);
-
-                if (FormattingTextAnalysisUtilities.IsInsideLiteralText(token, index))
-                {
-                    continue;
-                }
-
-                if (SyntaxTriviaUtilities.IsInsideCommentOrDisabledText(root, index))
-                {
-                    continue;
-                }
-
-                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, new TextSpan(index, 1))));
-            }
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, new TextSpan(position, 1))));
         }
     }
 

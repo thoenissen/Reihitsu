@@ -108,8 +108,8 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// <summary>
     /// Determines whether the declaration can be converted safely to a semicolon declaration at the given language version:
     /// it is reported (<see cref="ShouldReport(TypeDeclarationSyntax, SyntaxKind, LanguageVersion, LanguageVersion)"/>),
-    /// removing its braces discards no trivia (<see cref="HasMeaningfulBodyTrivia"/>), and no other build configuration can
-    /// read a semicolon behind its closing brace (<see cref="KeepsBracesForAnotherBuild"/>, FMT-STRUCT-018)
+    /// removing its braces discards no trivia (<see cref="HasMeaningfulBodyTrivia"/>), and no semicolon stays behind its
+    /// closing brace or can be read there by another build configuration (<see cref="KeepsBracesForSemicolon"/>, FMT-STRUCT-018)
     /// </summary>
     /// <param name="typeDeclaration">Type declaration, read in its tree</param>
     /// <param name="declarationKind">Expected declaration kind</param>
@@ -129,7 +129,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     {
         return ShouldReport(typeDeclaration, declarationKind, minimumLanguageVersion, languageVersion)
                && HasMeaningfulBodyTrivia(typeDeclaration) == false
-               && KeepsBracesForAnotherBuild(typeDeclaration, isRootFollowedByDisabledText) == false;
+               && KeepsBracesForSemicolon(typeDeclaration, isRootFollowedByDisabledText) == false;
     }
 
     /// <summary>
@@ -153,7 +153,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// and the gap between that brace and that semicolon — the brace's trailing trivia and the semicolon's leading trivia —
     /// holds disabled text, or a conditional directive whose conditional group does not open and close in the gap. Another
     /// build then reads the gap differently, so the empty-type fixes are withheld for it (SHARED-EMPTY-007). The check reads
-    /// where the directives stand, never their conditions (SHARED-FIX-009). It reads the gap as
+    /// where the directives stand, never their conditions (SHARED-FIX-009). It reads the gap of a declaration in a document as
     /// <see cref="KeepsSemicolonBehindClosingBrace"/> does except in one clause: the <c>#if</c> of a group of one branch
     /// that the gap opens counts here and not there. A conditional directive inside the declaration, which keeps the
     /// semicolon there, is not read here: it keeps an empty type's braces, so the fixes are withheld for it through
@@ -169,15 +169,18 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
 
     /// <summary>
     /// Determines whether a token is a semicolon behind a closing brace (<see cref="IsSemicolonBehindClosingBrace"/>) that the
-    /// formatter keeps because another build configuration can read the brace as the end of other code, compile other code
-    /// between the brace and the semicolon, or compile other code in the semicolon's place (FMT-STRUCT-031): a conditional
-    /// directive stands inside the declaration (<see cref="HasConditionalDirectiveInsideDeclaration"/>), or the gap between
+    /// formatter keeps, for one of two reasons (FMT-STRUCT-031). Another build configuration can read the brace as the end of
+    /// other code, compile other code between the brace and the semicolon, or compile other code in the semicolon's place: a
+    /// conditional directive stands inside the declaration (<see cref="HasConditionalDirectiveInsideDeclaration"/>), or the gap between
     /// the brace and the semicolon — the brace's trailing trivia and the semicolon's leading trivia — holds disabled text, an
     /// <c>#elif</c>, <c>#else</c>, or <c>#endif</c> whose <c>#if</c> stands in front of the gap, or the <c>#if</c> of a group
     /// that has an <c>#elif</c> or <c>#else</c> and whose <c>#endif</c> stands behind the semicolon. Otherwise a group that
     /// opens and closes in the gap without disabled text, a group of one branch that the gap opens, and a directive of no
-    /// conditional group keep nothing. The check reads where the directives stand, never their conditions, and no disabled
-    /// text
+    /// conditional group keep nothing for this reason. Or the semicolon is the last token of its tree, and a comment, a
+    /// directive, or disabled text lies in the gap: a node-level entry point then formats the declaration itself, and removing
+    /// the semicolon would leave that text outside the formatted node. In a document, the end of the file follows every
+    /// semicolon, so this reason never holds there. The check reads where the directives stand, never their conditions, and no
+    /// disabled text
     /// </summary>
     /// <param name="semicolon">The token to check</param>
     /// <returns><see langword="true"/> if the token is such a semicolon and stays; otherwise, <see langword="false"/></returns>
@@ -191,7 +194,9 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
         var closeBrace = GetCloseBraceInFrontOfSemicolon(semicolon);
 
         return HasConditionalDirectiveInsideDeclaration(closeBrace)
-               || IsGapReadByAnotherBuild(closeBrace, semicolon, groupOfOneBranchCounts: false);
+               || IsGapReadByAnotherBuild(closeBrace, semicolon, groupOfOneBranchCounts: false)
+               || (semicolon.GetNextToken(includeZeroWidth: true).IsKind(SyntaxKind.None)
+                   && HasMeaningfulTriviaInGap(closeBrace, semicolon));
     }
 
     /// <summary>
@@ -267,8 +272,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     public static bool HasMeaningfulTriviaInFrontOfSemicolon(BaseTypeDeclarationSyntax declaration)
     {
         return IsSemicolonBehindClosingBrace(declaration.SemicolonToken)
-               && (ContainsNonFormattingTrivia(declaration.CloseBraceToken.TrailingTrivia)
-                   || ContainsNonFormattingTrivia(declaration.SemicolonToken.LeadingTrivia));
+               && HasMeaningfulTriviaInGap(declaration.CloseBraceToken, declaration.SemicolonToken);
     }
 
     /// <summary>
@@ -461,6 +465,19 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     }
 
     /// <summary>
+    /// Determines whether a comment, a directive, or disabled text lies in the gap between a closing brace and the semicolon
+    /// behind it: in the brace's trailing trivia or the semicolon's leading trivia
+    /// </summary>
+    /// <param name="closeBrace">The closing brace</param>
+    /// <param name="semicolon">The semicolon behind it</param>
+    /// <returns><see langword="true"/> if the gap holds such trivia; otherwise, <see langword="false"/></returns>
+    private static bool HasMeaningfulTriviaInGap(SyntaxToken closeBrace, SyntaxToken semicolon)
+    {
+        return ContainsNonFormattingTrivia(closeBrace.TrailingTrivia)
+               || ContainsNonFormattingTrivia(semicolon.LeadingTrivia);
+    }
+
+    /// <summary>
     /// Determines whether another build configuration reads the gap between a closing brace and the semicolon behind it
     /// differently: the gap holds disabled text, an <c>#elif</c>, <c>#else</c>, or <c>#endif</c> whose <c>#if</c> stands in
     /// front of the gap or outside the tree, or the <c>#if</c> of a group whose <c>#endif</c> does not stand in the gap — with
@@ -547,8 +564,8 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether another build configuration can read a semicolon behind the closing brace of an empty type, so
-    /// the braces stay (FMT-STRUCT-018): the formatter keeps the semicolon that follows the brace
+    /// Determines whether a semicolon stays behind the closing brace of an empty type, or another build configuration can read
+    /// one there, so the braces stay (FMT-STRUCT-018): the formatter keeps the semicolon that follows the brace
     /// (<see cref="KeepsSemicolonBehindClosingBrace"/>), or disabled text leads the next token that stays — the token
     /// behind the brace, or, where that token is the declaration's semicolon the formatter removes, the token behind that
     /// semicolon. The brace's own trailing trivia never holds disabled text, which always follows a directive in leading
@@ -557,7 +574,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
     /// <param name="declaration">The type declaration, read in its tree</param>
     /// <param name="isRootFollowedByDisabledText">Whether disabled text lies, in the document, in front of the token behind the last token of the declaration's tree</param>
     /// <returns><see langword="true"/> if the braces stay; otherwise, <see langword="false"/></returns>
-    private static bool KeepsBracesForAnotherBuild(TypeDeclarationSyntax declaration, bool isRootFollowedByDisabledText)
+    private static bool KeepsBracesForSemicolon(TypeDeclarationSyntax declaration, bool isRootFollowedByDisabledText)
     {
         if (KeepsSemicolonBehindClosingBrace(declaration.SemicolonToken))
         {

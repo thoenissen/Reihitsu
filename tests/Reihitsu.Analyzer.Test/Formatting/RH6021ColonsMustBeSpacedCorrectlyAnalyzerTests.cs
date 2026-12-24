@@ -503,7 +503,7 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
 
-                                class D→{|RH6021::|} B
+                                class D{|RH6021::|} B
                                 {
                                 }
 
@@ -586,7 +586,7 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
 
-                                class D→{|RH6021::|} B
+                                class D{|RH6021::|} B
                                 {
                                 }
 

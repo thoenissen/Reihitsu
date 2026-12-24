@@ -1102,5 +1102,42 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that two directives of one line are separated when the comment of the second gets a line of its own above it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-008")]
+    [Requirement("FMT-CLEAN-010")]
+    public void CommentPlacedAboveItsDirectiveStartsALineWhereTheDirectivesSharedOne()
+    {
+        // Arrange
+        const string input = """
+                             using B; using C; /** c */
+                             using A;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using A;
+
+                                using B;
+
+                                /** c */
+                                using C;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

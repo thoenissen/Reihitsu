@@ -469,5 +469,118 @@ public class TrailingCommaWhitespaceTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that the spaces on both sides of an enum's trailing comma go with it when a line break follows
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-019")]
+    [Requirement("FMT-CLEAN-001")]
+    [Requirement("FMT-PIPE-004")]
+    public void SpacesAroundTheTrailingCommaOfAnEnumInFrontOfALineBreakLeaveNoWhitespace()
+    {
+        // Arrange
+        const string input = """
+                             enum E
+                             {
+                                 A,
+                                 B ,·
+                             }
+                             """;
+        const string expected = """
+                                enum E
+                                {
+                                    A,
+                                    B
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(ReplacePlaceholders(input), expected);
+    }
+
+    /// <summary>
+    /// Verifies the same behind a documentation comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-019")]
+    [Requirement("FMT-CLEAN-001")]
+    [Requirement("FMT-PIPE-004")]
+    public void SpacesAroundTheTrailingCommaBehindADocumentationCommentInFrontOfALineBreakLeaveNoWhitespace()
+    {
+        // Arrange
+        const string input = """
+                             enum E
+                             {
+                                 A,
+                                 B /** d */ ,·
+                             }
+                             """;
+        const string expected = """
+                                enum E
+                                {
+                                    A,
+                                    B /** d */
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(ReplacePlaceholders(input), expected);
+    }
+
+    /// <summary>
+    /// Verifies the same for a wrapped array initializer
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-020")]
+    [Requirement("FMT-CLEAN-001")]
+    [Requirement("FMT-PIPE-004")]
+    public void SpacesAroundTheTrailingCommaOfAWrappedArrayInitializerInFrontOfALineBreakLeaveNoWhitespace()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     var a = new[]
+                                             {
+                                                 1,
+                                                 2 ,·
+                                             };
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var a = new[]
+                                                {
+                                                    1,
+                                                    2
+                                                };
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(ReplacePlaceholders(input), expected);
+    }
+
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Replaces the visible placeholder <c>·</c> of a fixture with the space it stands for
+    /// </summary>
+    /// <param name="text">Fixture text with placeholders</param>
+    /// <returns>The fixture text with spaces</returns>
+    private static string ReplacePlaceholders(string text)
+    {
+        return text.Replace('·', ' ');
+    }
+
+    #endregion // Methods
 }

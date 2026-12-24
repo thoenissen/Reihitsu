@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Rules.Organization;
@@ -1672,13 +1673,13 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
     }
 
     /// <summary>
-    /// Verifies that a region that starts in the header of a type and ends between two of its regions is left out as a pair, so
-    /// both are top-level regions and the second one is reported
+    /// Verifies the specification example: a region that starts in the header of a type and ends in its body encloses the first region
+    /// with the same description, which is then no top-level region, so the second one is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-TYPEREGION-006")]
-    public async Task RegionsOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    public async Task RegionNestedInARegionThatStartsInTheHeaderIsNotComparedWithTheRegionBehind()
     {
         const string testData = """
                                 class C
@@ -1694,6 +1695,38 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
 
                                     #endregion
 
+                                    #region Methods
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends in its body is a top-level region, so
+    /// the region behind it with the same description is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionThatStartsInTheHeaderIsComparedWithTheRegionBehind()
+    {
+        const string testData = """
+                                class C
+                                #region Methods
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
                                     {|RH7311:#region Methods|}
 
                                     void N()
@@ -1705,6 +1738,41 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and that nothing closes encloses no region of the type, so the second
+    /// one with the same description is reported. Only an unclosed region inside the braces encloses the regions behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task UnclosedRegionInTheHeaderDoesNotEncloseTheRegionsOfTheType()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region Methods|}
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData,
+                     static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     #endregion // Tests

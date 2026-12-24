@@ -657,6 +657,82 @@ public class RH5410FinalArrayInitializerItemsMustNotHaveTrailingCommasAnalyzerTe
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the line of the opening brace begins inside a comment, behind a tab, so the
+    /// closing brace starts behind one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-TRAIL-003")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleTheBraceCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /* a
+                              →*/ int[] _x = {
+                                      1
+                                  {|RH5410:,|} };
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /* a
+                                   →*/ int[] _x = {
+                                           1
+                                    };
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comma that starts the line of the closing brace gives way to the brace, which
+    /// takes the whitespace of the line of the opening brace, and a comma with a comment behind it is removed alone, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-TRAIL-003")]
+    public async Task SpecExampleTheBraceBehindTheCommaStartsInTheColumnOfTheOpeningLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int[] _x = {
+                                      1
+                                      {|RH5410:,|} };
+
+                                  int[] _y = {
+                                      1
+                                      {|RH5410:,|} /* c */ };
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int[] _x = {
+                                           1
+                                       };
+
+                                       int[] _y = {
+                                           1
+                                            /* c */ };
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

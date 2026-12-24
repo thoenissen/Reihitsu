@@ -138,7 +138,7 @@ public class RH5201MethodChainsShouldBeAlignedFormatterTests : FormatterTestsBas
     /// Verifies that the formatter's own output for a wrapped chain whose first invoked link is
     /// introduced by <c>!.</c> after a plain (non-invoked) property access satisfies RH5201 and stays
     /// stable on a second pass. <c>!.</c> selects a different anchor token than <c>?.</c>
-    /// (<see cref="Reihitsu.Core.FluentChainUtilities.GetInvokedLinkOperator"/> returns the <c>!</c>,
+    /// (<see cref="Reihitsu.Core.FluentChainUtilities.GetLinkOperator"/> returns the <c>!</c>,
     /// not the following <c>.</c>), so this is the arm most able to drift from the analyzer
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

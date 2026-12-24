@@ -131,6 +131,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     /// </summary>
     private const int SpinIterationsPerUnit = 10_000;
 
+    /// <summary>
+    /// The number of switch expressions behind each other, low enough that the parser
+    /// reads the document <see cref="GrowthFactor"/> times as long
+    /// </summary>
+    private const int SwitchExpressionCount = 25;
+
     #endregion // Constants
 
     #region Methods
@@ -609,6 +615,32 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that array creations nested in the arguments of each other, each with a line break in front of its opening
+    /// brace that is joined, cost at most a few times as much as the same array creations written on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    public void ArrayCreationsNestedInArgumentsCostAboutAsMuchAsOnOneLine()
+    {
+        AssertCostComparableToControl("array creations nested in arguments, each with its brace on a line of its own",
+                                      CreateNestedArrayCreations(TypeArgumentNestingDepth, "\n"),
+                                      CreateNestedArrayCreations(TypeArgumentNestingDepth, " "));
+    }
+
+    /// <summary>
+    /// Verifies that switch expressions that each switch on the one in front of them, each with a line break in front of its
+    /// <c>switch</c> that is joined, are formatted at a cost in proportion to their number
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    public void SwitchExpressionsBehindEachOtherGrowLinearly()
+    {
+        AssertCostGrowsLinearly("switch expressions behind each other",
+                                static count => CreateMethodReturning($"N(k{string.Concat(Enumerable.Repeat("\nswitch\n{\n_ => 1\n}", count))})"),
+                                SwitchExpressionCount);
+    }
+
+    /// <summary>
     /// Creates a document whose method calls itself with an argument list on one line
     /// </summary>
     /// <param name="count">The number of arguments</param>
@@ -659,6 +691,17 @@ public class LongExpressionCostTests : FormatterTestsBase
         var closing = new string('>', depth);
 
         return CreateMethodBody($"{opening}int{closing} f = null;\n\n        return f == null ? 0 : 1;");
+    }
+
+    /// <summary>
+    /// Creates a method that returns array creations nested in the arguments of each other
+    /// </summary>
+    /// <param name="depth">The nesting depth</param>
+    /// <param name="separator">The text between the <c>new[]</c> and its opening brace</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateNestedArrayCreations(int depth, string separator)
+    {
+        return CreateMethodReturning($"{string.Concat(Enumerable.Repeat($"N(new[]{separator}{{ ", depth))}k{string.Concat(Enumerable.Repeat(" })", depth))}");
     }
 
     /// <summary>

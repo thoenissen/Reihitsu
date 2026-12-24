@@ -11,7 +11,8 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests that the node-level entry points remove the semicolon behind the closing brace of a type declaration they are given
-/// as target, or of one nested in it, as whole-document formatting removes it (FMT-STRUCT-016, FMT-STRUCT-031)
+/// as target, or of one nested in it, as whole-document formatting removes it, and keep the target's own semicolon where a
+/// comment or a directive stands in front of it (FMT-STRUCT-018, FMT-STRUCT-031)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBase
@@ -182,6 +183,224 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
         await AssertFormatsTarget(input, "O", expectedDocument);
         await AssertFormatsNode(input, "O", expectedDocument);
+    }
+
+    /// <summary>
+    /// Verifies the example of FMT-STRUCT-031 for the classes <c>A</c> to <c>F</c> given as target one after another, parsed without a
+    /// symbol <c>X</c>: a comment or a directive in front of the target's own semicolon keeps both, and keeps the braces of an empty
+    /// class, while a semicolon with only whitespace in front of it, or behind a class nested in the target, goes
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-INDENT-040")]
+    [Requirement("FMT-BLANK-011")]
+    public async Task SpecificationExampleOfTextInFrontOfTheTargetsOwnSemicolon()
+    {
+        const string input = """
+                             class O
+                             {
+                                 class A { int _x; } /* c */; // d
+
+                                 class B
+                                 {
+                                     int _x;
+                                 }
+                                     // c
+                                     ;
+
+                                 class C
+                                 {
+                                     int _x;
+                                 }
+                             #if !X
+                                     ;
+                             #endif
+
+                                 class D { } /* c */;
+
+                                 class E
+                                 {
+                                     int _x;
+                                 }
+                                 ; // c
+
+                                 class F
+                                 {
+                                     class G
+                                     {
+                                         int _x;
+                                     }
+                                     // c
+                                     ;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class O
+                                {
+                                    class A
+                                    {
+                                        int _x;
+                                    } /* c */; // d
+
+                                    class B
+                                    {
+                                        int _x;
+                                    }
+
+                                    // c
+                                    ;
+
+                                    class C
+                                    {
+                                        int _x;
+                                    }
+                                #if !X
+                                    ;
+                                #endif
+
+                                    class D
+                                    {
+                                    } /* c */;
+
+                                    class E
+                                    {
+                                        int _x;
+                                    } // c
+
+                                    class F
+                                    {
+                                        class G
+                                        {
+                                            int _x;
+                                        }
+
+                                        // c
+                                    }
+                                }
+                                """;
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var expectedDocument = NormalizeLineEndings(expected, endOfLine);
+            var document = NormalizeLineEndings(input, endOfLine);
+
+            foreach (var pass in new[] { "first", "second" })
+            {
+                foreach (var className in new[] { "A", "B", "C", "D", "E", "F" })
+                {
+                    document = await FormatInDocument(document, className);
+                }
+
+                Assert.AreEqual(expectedDocument, document, $"Unexpected {pass} pass under {DescribeLineEnding(endOfLine)} line endings.");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a class given as target keeps its own semicolon behind a comment on the line of the closing brace, on that line,
+    /// through both node-level entry points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task NestedClassTargetKeepsItsSemicolonBehindACommentOnItsBraceLine()
+    {
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    } /* c */;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n        int _x;\n    } /* c */;\n}");
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    } /* c */;\n}",
+                                "I",
+                                "    class I\n    {\n        int _x;\n    } /* c */;");
+    }
+
+    /// <summary>
+    /// Verifies that a class given as target keeps its own semicolon behind a comment on a line of its own, that both get the column of
+    /// the closing brace, and that the comment gets the blank line in front of it, through both node-level entry points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-INDENT-040")]
+    [Requirement("FMT-BLANK-011")]
+    public async Task NestedClassTargetKeepsItsSemicolonBelowACommentOnItsOwnLine()
+    {
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n        // c\n;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n        int _x;\n    }\n\n    // c\n    ;\n}");
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n        int _x;\n    }\n        // c\n;\n}",
+                                "I",
+                                "    class I\n    {\n        int _x;\n    }\n\n    // c\n    ;");
+    }
+
+    /// <summary>
+    /// Verifies that a class given as target keeps its own semicolon behind a comment that begins the semicolon's line, and that this line
+    /// begins in the column of the closing brace, whether it was written deeper or shallower
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-INDENT-040")]
+    public async Task NestedClassTargetKeepsItsSemicolonBehindACommentThatBeginsItsLine()
+    {
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n        /* c */ ;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n        int _x;\n    }\n    /* c */ ;\n}");
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n/* c */ ;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n        int _x;\n    }\n    /* c */ ;\n}");
+    }
+
+    /// <summary>
+    /// Verifies that a class given as target keeps its own semicolon behind a directive, a conditional group without disabled text
+    /// included, and that the semicolon gets the column of the closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-INDENT-040")]
+    public async Task NestedClassTargetKeepsItsSemicolonBelowADirective()
+    {
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n#pragma warning disable CS0169\n        ;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n        int _x;\n    }\n#pragma warning disable CS0169\n    ;\n}");
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n        int _x;\n    }\n#if X\n#endif\n        ;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n        int _x;\n    }\n#if X\n#endif\n    ;\n}");
+    }
+
+    /// <summary>
+    /// Verifies that an empty class given as target keeps its braces and its own semicolon behind a comment, through both node-level entry
+    /// points
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task EmptyClassTargetKeepsItsBracesAndItsSemicolonBehindAComment()
+    {
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n    } /* c */;\n}",
+                                  "I",
+                                  "class O\n{\n    class I\n    {\n    } /* c */;\n}");
+        await AssertFormatsNode("class O\n{\n    class I\n    {\n    } /* c */;\n}",
+                                "I",
+                                "    class I\n    {\n    } /* c */;");
+    }
+
+    /// <summary>
+    /// Verifies the other side: an empty class given as target becomes a semicolon declaration, with one semicolon, where only whitespace
+    /// and line breaks stand in front of its own semicolon, and a comment behind that semicolon stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-018")]
+    [Requirement("FMT-STRUCT-031")]
+    public async Task EmptyClassTargetBecomesASemicolonDeclarationWithOnlyWhitespaceInFrontOfItsSemicolon()
+    {
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n    }; // c\n}", "I", "class O\n{\n    class I; // c\n}");
+        await AssertFormatsTarget("class O\n{\n    class I\n    {\n    }\n    ; // c\n}", "I", "class O\n{\n    class I; // c\n}");
     }
 
     #endregion // Tests

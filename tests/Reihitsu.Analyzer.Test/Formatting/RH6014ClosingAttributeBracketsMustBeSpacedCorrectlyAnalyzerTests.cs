@@ -62,29 +62,23 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a tab before a closing attribute bracket is detected and fixed
+    /// Verifies that a tab before a closing attribute bracket is reported, and that no fix is offered, because RH5601
+    /// reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6014-001")]
-    [Requirement("RH6014-003")]
-    [Requirement("SHARED-WS-001")]
-    public async Task VerifyTabBeforeClosingAttributeBracketIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyTabBeforeClosingAttributeBracketIsDetectedAndNotFixed()
     {
         const string testData = """
-                                [System.Obsolete{|#0:	|}]
+                                [System.Obsolete{|RH6014:	|}]
                                 internal class TestClass
                                 {
                                 }
                                 """;
-        const string fixedData = """
-                                 [System.Obsolete]
-                                 internal class TestClass
-                                 {
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -348,7 +342,7 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces and a tab before a closing attribute bracket
+    /// Verifies that the fix deletes a space and two spaces before a closing attribute bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -363,7 +357,7 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
                                 [Obsolete{|RH6014: |}]
                                 class C
                                 {
-                                    [Obsolete{|RH6014:→|}]
+                                    [Obsolete{|RH6014:··|}]
                                     int M([In{|RH6014: |}] int a)
                                     {
                                         return a;
@@ -397,7 +391,7 @@ public class RH6014ClosingAttributeBracketsMustBeSpacedCorrectlyAnalyzerTests : 
     {
         const string testData = """
                                 [System.Obsolete{|#0: |}]
-                                [System.CLSCompliant(true){|#1:	|}]
+                                [System.CLSCompliant(true){|#1:  |}]
                                 internal class TestClass
                                 {
                                 }

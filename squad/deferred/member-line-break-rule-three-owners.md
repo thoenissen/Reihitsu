@@ -11,7 +11,7 @@
 - `src/Reihitsu.Formatter/Pipeline/LineBreaks/Rewriter/MemberLineStartRewriter.cs` with `TokenGapNormalizer.NormalizeGapBeforeToken`.
 - `src/Reihitsu.Formatter/ReihitsuFormatter.cs`: `FormatSplitFieldInContext`, which reads the phases' layout.
 
-One owner that reads the phases' result would move the separated member to the declaration's depth where the line's whitespace differs (a tab stays a tab today), which is a visible change the maintainer would decide; the alternative is a test that compares the helper's break with the formatter's on every gap shape.
+One owner that reads the phases' result would move the separated member to the declaration's depth where the line's whitespace differs, which is a visible change the maintainer would decide; the alternative is a test that compares the helper's break with the formatter's on every gap shape.
 
 ## Output today
 

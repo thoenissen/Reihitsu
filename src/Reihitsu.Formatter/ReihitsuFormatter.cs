@@ -225,8 +225,8 @@ public static partial class ReihitsuFormatter
     /// piece with its first token, apart from a line that hangs from a token such a join moves, which follows that token.
     /// Whether a construct of the target stays on one line, and the columns of the lines laid out from a token behind a part,
     /// are decided on the parts as kept, and the blank lines between two parts stay as written. A part one of whose later
-    /// lines would start left of the line on which the target starts is laid out as if it were no part. The caller passes no
-    /// part that spans lines with a tab in front of one of its lines
+    /// lines would start left of the line on which the target starts is laid out as if it were no part. The caller
+    /// formats no document that holds a tab in its code (SHARED-FIX-015)
     /// </remarks>
     public static Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
                                                                              SyntaxNode targetNode,
@@ -549,8 +549,8 @@ public static partial class ReihitsuFormatter
     /// </returns>
     /// <remarks>
     /// A part whose lines above it would, by its shift, start a moving line left of the line on which the target starts keeps
-    /// its code, and its lines above are laid out as the phases lay out the gap in front of it. The caller passes no part with
-    /// a tab in front of a line above it that moves
+    /// its code, and its lines above are laid out as the phases lay out the gap in front of it. The caller formats no document
+    /// that holds a tab in its code (SHARED-FIX-015)
     /// </remarks>
     internal static async Task<FormattingResult<Document>> FormatNodeInDocumentAsync(Document document,
                                                                                      SyntaxNode targetNode,

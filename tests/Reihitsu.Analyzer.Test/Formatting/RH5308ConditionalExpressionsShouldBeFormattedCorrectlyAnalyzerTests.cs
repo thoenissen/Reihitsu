@@ -1679,7 +1679,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies the SHARED-FIX-013 example: a tab in front of a comment line above the condition, which is the leading trivia of the conditional's first token, withholds nothing, and the line keeps its tab and its text, under LF and CRLF
+    /// Verifies the SHARED-FIX-013 example: a comment line above the condition, which is the leading trivia of the
+    /// conditional's first token, keeps its text and its column, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1687,7 +1688,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("SHARED-FIX-013")]
-    public async Task SpecExampleATabInFrontOfACommentAboveTheConditionWithholdsNothing(string endOfLine)
+    public async Task SpecExampleACommentAboveTheConditionStaysAsWritten(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1695,7 +1696,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                     int M(bool a)
                                     {
                                         return
-                                →        // c
+                                         // c
                                             a {|RH5308:?|}
                                                 1 : 2;
                                     }
@@ -1708,7 +1709,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      int M(bool a)
                                      {
                                          return
-                                 →        // c
+                                          // c
                                              a
                                                  ? 1
                                                  : 2;
@@ -1716,11 +1717,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies a tab in front of a comment line above the outermost condition withholds nothing where the reported conditional is nested in the false branch and the fix lays out the outermost conditional, under LF and CRLF
+    /// Verifies a comment line above the outermost condition stays as written where the reported conditional is nested
+    /// in the false branch and the fix lays out the outermost conditional, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1728,7 +1730,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabInFrontOfACommentAboveTheOutermostConditionOfANestedConditional(string endOfLine)
+    public async Task FixKeepsACommentAboveTheOutermostConditionOfANestedConditional(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1736,7 +1738,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                     int M(bool a, bool b)
                                     {
                                         return
-                                →   // c
+                                    // c
                                             a
                                                 ? 1
                                                 : b {|RH5308:?|} 2 : 3;
@@ -1750,7 +1752,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      int M(bool a, bool b)
                                      {
                                          return
-                                 →   // c
+                                     // c
                                              a
                                                  ? 1
                                                  : b
@@ -1760,7 +1762,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1807,7 +1809,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies Fix All corrects two conditionals in one document, each with a comment line behind a tab above its condition, in one iteration, and both lines keep their tab, under LF and CRLF
+    /// Verifies Fix All corrects two conditionals in one document, each with a comment line in another column above its
+    /// condition, in one iteration, and both comment lines stay as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1815,7 +1818,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixAllCorrectsConditionalsWithATabInFrontOfACommentAboveEachCondition(string endOfLine)
+    public async Task FixAllCorrectsConditionalsWithACommentAboveEachCondition(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1823,11 +1826,11 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                     int M(bool a, bool b)
                                     {
                                         var x =
-                                →   // c
+                                    // c
                                             a {|RH5308:?|}
                                                 1 : 2;
                                         var y =
-                                →   // d
+                                    // d
                                             b {|RH5308:?|}
                                                 3 : 4;
 
@@ -1842,12 +1845,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      int M(bool a, bool b)
                                      {
                                          var x =
-                                 →   // c
+                                     // c
                                              a
                                                  ? 1
                                                  : 2;
                                          var y =
-                                 →   // d
+                                     // d
                                              b
                                                  ? 3
                                                  : 4;
@@ -1857,7 +1860,97 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a branch is laid out as formatting lays it out where the target's line starts in column 0 and the lines
+    /// of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C { static bool B;
+                              string _x = B {|RH5308:?|} "" : """
+                              →→a
+                              →→  b
+                              →→"""; }
+                              """";
+        const string fixedSource = """"
+                                   class C { static bool B;
+                                   string _x = B
+                                                   ? ""
+                                                   : """
+                                                     a
+                                                       b
+                                                     """; }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a conditional expression a <c>switch</c> inside an argument switches on joins the line break
+    /// behind <c>checked</c>, as formatting the document does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsALineBreakInFrontOfAnOpeningDelimiterInsideAnArgument(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(long a, bool f)
+                                    {
+                                        Use((f {|RH5308:?|} checked
+                                             ((int)a)
+                                             : 2) switch
+                                            {
+                                                _ => 1
+                                            });
+                                    }
+
+                                    void Use(object value)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(long a, bool f)
+                                     {
+                                         Use((f
+                                                  ? checked((int)a)
+                                                  : 2) switch
+                                             {
+                                                 _ => 1
+                                             });
+                                     }
+
+                                     void Use(object value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     #endregion // Tests

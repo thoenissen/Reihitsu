@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-008, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011, FMT-STRUCT-006 (both clarified) |
+| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-008, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-007, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011, FMT-STRUCT-006, FMT-USING-002, RH7201-004, RH7202-004, RH7203-004, RH7204-004, RH7205-004, RH7206-004, RH7207-004 (all clarified) |
 | Depends on | [Every switch section, label, and first statement starts its own line](../2026-11/switch-section-line-start.md), [A comment does not touch code](comment-touches-code.md) |
 
 ## What
@@ -915,7 +915,7 @@ After: none of the six rules reports anything there.
 
 ### 12. Code fixes that format code holding such a comment
 
-A code fix that lays out its result through the formatter gives the changed placement. These fixes format statements, expressions, lists, or members that can hold such a comment, so their results change as in entries 1, 2, 4, 5, 14, and 15: the expression-body fixes RH3202 to RH3208, the get-only-member fixes RH3209 and its siblings, the brace and construct-line fixes RH5101 to RH5109, RH5303 to RH5308, RH5403, RH5404, and RH5417, and the fixes RH5111, RH5205, RH5206, RH5301, RH5302, RH5401, RH5419, and RH7101. The fixes of RH7201 to RH7207 run only the formatter's sorting of using directives; their results change as in entries 5, 13, and 17. RH3004 keeps the lines its body has and does not change in the inputs checked.
+A code fix that lays out its result through the formatter gives the changed placement. These fixes format statements, expressions, lists, or members that can hold such a comment, so their results change as in entries 1, 2, 4, 5, 14, and 15: the expression-body fixes RH3202 to RH3208, the get-only-member fixes RH3209 and its siblings, the brace and construct-line fixes RH5101 to RH5109, RH5303 to RH5308, RH5403, RH5404, and RH5417, and the fixes RH5111, RH5205, RH5206, RH5301, RH5302, RH5401, RH5419, and RH7101. The fixes of RH7201 to RH7207 run only the formatter's sorting of using directives; their results change as in entries 5, 13, 17, and 19. RH3004 keeps the lines its body has and does not change in the inputs checked.
 
 RH5417:
 
@@ -1407,6 +1407,134 @@ class C
 
 Unchanged by this: the blank line below `{ /** a */` alone goes too, and the one below `/** a */ // b` that the author wrote on a line of its own stays. The fix of RH5404, which formats a type whose closing brace stands behind code, gives the same layout.
 
+### 19. Two `///` comments that sorting using directives brings together
+
+Sorting puts `/// linq`, which stays behind its directive (entry 5), directly above `/// text`, and a blank line keeps the two comments apart. The formatter writes one there anyway; the fixes of RH7201 to RH7207 now write it too.
+
+```csharp
+using System.Linq; /// linq
+using System.IO;
+/// text
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int _a;
+}
+```
+
+Before, for the fixes:
+
+```csharp
+/// linq
+using System.IO;
+using System.Linq; /// text
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int _a;
+}
+```
+
+Before, for the formatter:
+
+```csharp
+/// linq
+using System.IO;
+using System.Linq;
+
+/// text
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int _a;
+}
+```
+
+After, for the fixes and the formatter alike:
+
+```csharp
+using System.IO;
+using System.Linq; /// linq
+
+/// text
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int _a;
+}
+```
+
+The same holds in front of the block, behind an extern alias directive, and behind it, in front of a namespace or an attribute list:
+
+```csharp
+extern alias A; /// a
+using System.Linq;
+/// io
+using System.IO;
+
+class C
+{
+    int _a;
+}
+```
+
+Before, for the fixes:
+
+```csharp
+extern alias A; /// a
+/// io
+using System.IO;
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+Before, for the formatter:
+
+```csharp
+extern alias A;
+
+/// a
+/// io
+using System.IO;
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+After, for the fixes and the formatter alike:
+
+```csharp
+extern alias A; /// a
+
+/// io
+using System.IO;
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
 ## Decisions
 
 ### Maintainer answers
@@ -1459,6 +1587,10 @@ Answer 13 follows the `/* */` comment. In front of a `/* */` comment behind whic
 ### A comment that documents nothing does not touch code
 
 [A comment does not touch code](comment-touches-code.md) puts one space between code and every ordinary comment that touches it, a `///` or `/** */` comment that documents nothing included. Answers 13 and 18 were given without it and left a comment without a space where the author wrote none. Answer 13 gave `/* */` as its model, and a `/* */` comment gets that space now, so the formatter writes `N(1, /** x */ 2)` for `N(1,/** x */ 2)` as well; RH6025 would report the other output. The same holds for the ordinary comment that stays behind a sorted using directive (answer 18). The fixes of RH7201 to RH7207 only sort and add no space there.
+
+### Two `///` comments stay two comments when sorting brings them together
+
+The compiler reads `///` lines directly below each other as one comment. When sorting puts a directive with `/// s` behind it directly above another one that `/// v` leads, `/// v` would leave its directive without a blank line between them, against FMT-USING-008 and FMT-PIPE-021. The sorting therefore writes that blank line itself, also next to the code in front of the block and behind it (FMT-USING-007, FMT-USING-010). No answer was needed: the two unchanged requirements decide it, and the fixes of RH7201 to RH7207 now give the formatter's output (entry 19).
 
 ### An interpolation before C# 11 keeps its spaces
 

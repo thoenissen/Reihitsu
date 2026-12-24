@@ -275,7 +275,8 @@ internal static class KeptPartLayout
     /// <summary>
     /// Records a part as one that cannot keep its code when a line of a multi-line raw string literal inside it, which moves
     /// with the literal's opening quotes, would start left of the column of the line on which the target starts
-    /// (FMT-PIPE-035). A line the move does not write, an empty one or one inside nested text, does not count
+    /// (FMT-PIPE-035). The column is read without the floor at 0 the written line gets, so a line the move would cut off at
+    /// column 0 counts as well where the target's line starts there. A line the move does not write, an empty one or one inside nested text, does not count
     /// (<see cref="RawStringLineUtilities.MovesLine"/>); a line a token starts is counted where it is placed
     /// </summary>
     /// <param name="root">The root of the indentation phase</param>
@@ -315,7 +316,7 @@ internal static class KeptPartLayout
 
                 if (RawStringLineUtilities.MovesLine(root, line)
                     && model.TryGetLayout(lineNumber, out _) == false
-                    && model.GetColumnAfterRawStringShift(lineNumber, RawStringLiteralUtilities.GetLeadingWhitespaceLength(line.ToString()))
+                    && RawStringLiteralUtilities.GetLeadingWhitespaceLength(line.ToString()) + model.GetRawStringShift(lineNumber)
                        < rootLineStartColumn)
                 {
                     keptParts.MarkFailed(partIndex);

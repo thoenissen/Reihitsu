@@ -140,7 +140,6 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -149,12 +148,7 @@ public class RH5403StatementMustNotBeOnSingleLineCodeFixProvider : ReihitsuCodeF
                 if (root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BlockSyntax>() is { } block
                     && (block.Parent?.FirstAncestorOrSelf<StatementSyntax>() is not { } statement
                         || (ReihitsuFormatter.FindUnsupportedSyntax(statement) == null
-                            && SyntaxTokenPositionUtilities.HasCommentInFrontOfLabelAnchor(statement) == false
-                            && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
-                                                                                            text,
-                                                                                            statement,
-                                                                                            GetParts,
-                                                                                            keepsLinesAboveParts: true) == false)))
+                            && SyntaxTokenPositionUtilities.HasCommentInFrontOfLabelAnchor(statement) == false)))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5403Title,
                                                               token => ApplyCodeFixAsync(context.Document, block, token),

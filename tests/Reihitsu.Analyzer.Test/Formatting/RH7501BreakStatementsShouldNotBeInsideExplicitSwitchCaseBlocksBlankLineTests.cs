@@ -25,9 +25,9 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     private const string WhitespaceLinePlaceholder = "WHITESPACE_LINE";
 
     /// <summary>
-    /// Whitespace of a blank line that holds spaces and a tab
+    /// Whitespace of a blank line that holds spaces
     /// </summary>
-    private const string WhitespaceLine = "    \t  ";
+    private const string WhitespaceLine = "        ";
 
     #endregion // Constants
 
@@ -391,7 +391,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
-    /// Verifies that a blank line in front of the break that holds spaces and a tab counts as blank and is removed
+    /// Verifies that a blank line in front of the break that holds spaces counts as blank and is removed
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the fixed source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -399,7 +399,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH7501-004")]
-    public async Task VerifyCodeFixRemovesBlankLineThatHoldsSpacesAndATab(string endOfLine)
+    public async Task VerifyCodeFixRemovesBlankLineThatHoldsSpaces(string endOfLine)
     {
         var testCode = """
                        class C
@@ -451,7 +451,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksBlank
     }
 
     /// <summary>
-    /// Verifies that a blank line holding spaces and a tab in front of a comment that stays in the block is kept as
+    /// Verifies that a blank line holding spaces in front of a comment that stays in the block is kept as
     /// written, while the last blank line in front of the break is removed
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the fixed source</param>

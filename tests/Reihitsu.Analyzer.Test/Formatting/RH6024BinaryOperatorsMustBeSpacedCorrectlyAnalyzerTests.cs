@@ -994,7 +994,7 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
                                     {
                                         var x = a{|RH6024:+|}b;
                                         var z = a  {|RH6024:+|}  b;
-                                        var w = a→{|RH6024:*|} b;
+                                        var w = a··{|RH6024:*|} b;
 
                                         return a{|RH6024:-|} -b;
                                     }
@@ -1296,6 +1296,62 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
                                  """;
 
         await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All, at every scope, which merges the fixes of a document, corrects the diagnostic of the document
+    /// without a tab and leaves the one of the document that holds a tab, with its diagnostic still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesADocumentWithATabUnchanged()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a, int b)
+                                  {
+                                      return a{|RH6024:+|}b;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   class D
+                                   {
+                                   →int _x;
+
+                                       int M(int a, int b)
+                                       {
+                                           return a{|RH6024:+|}b;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+
+                         // The diagnostic in the document that holds the tab stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
     }
 
     /// <summary>
