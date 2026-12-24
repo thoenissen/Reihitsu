@@ -90,6 +90,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: test implementer (14), ad320137; the whole tooling project passes (629), architecture 367.
 - Done: spec author (15, README), 57b1d445; cleaner (16), `clean`.
 - Done: spec checker (17), `consistent`; auditor on the repair (18), `pass, text cleanup`, audited 3b5466eb: one repeated comment finding (decision 27).
-- Running: cleaner (19) on decision 27; then the validator (20) on the final tree. No second audit when the text-only proof against 3b5466eb passes.
+- Done: cleaner (19), 7fd93584; `TEXT-ONLY PROOF: PASS` against 3b5466eb, so no further audit. The audited SHA for publishing is 7fd93584.
+- Running: validator (20) on the final tree.
 - PR text and register entry are drafted in /tmp/pub (`body.md`, `implicit-creation-bracket-line-break.md`).
 - Next: publishing (`lead.md` section 8).
