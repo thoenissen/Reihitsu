@@ -21,7 +21,7 @@ SHARED-JOIN-004, SHARED-JOIN-005, and the indexer examples of RH5105-001, -003, 
 
 Existing tests that quote a changed text: none. A search of `tests/` for the four old texts found nothing.
 
-Existing test whose expected output contradicts answer 1A: the test in `RH5108ParameterListMustFollowDeclarationAnalyzerTests` (documentation comment at line 1459, `public int this[` at line 1485) lists an indexer's bracketed list among the shapes that are not reported.
+Existing test on an indexer's list: `ListsWithoutAParameterInParenthesesAreNotReported` in `RH5108ParameterListMustFollowDeclarationAnalyzerTests` holds an expression-bodied indexer that is not reported. Its expected output stays right under answer 2A; its documentation comment says that the bracketed list of an indexer is not reported, which now holds for an expression-bodied indexer only. No other test of the five rules holds an indexer.
 
 Outside my files: the `<summary>` comments of `RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer` and `RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer` (line 14 of each) quote the old titles.
 
