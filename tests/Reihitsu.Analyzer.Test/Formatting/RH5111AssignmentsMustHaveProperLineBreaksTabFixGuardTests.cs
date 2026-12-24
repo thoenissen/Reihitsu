@@ -1,6 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using System.Linq;
+using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis.Testing;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -10,7 +11,8 @@ using Reihitsu.Analyzer.Test.Base;
 namespace Reihitsu.Analyzer.Test.Formatting;
 
 /// <summary>
-/// Test methods for <see cref="RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider"/> on where a tab in front of an assignment behind a conditional access withholds the fix
+/// Test methods for <see cref="RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider"/> in documents that hold tabs. A tab in the code withholds the fix,
+/// wherever it stands in and around an assignment and its chain, and the same code with spaces in place of the tabs gets it
 /// </summary>
 [TestClass]
 public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCodeFixTestsBase<RH5111AssignmentsMustHaveProperLineBreaksAnalyzer, RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider>
@@ -64,75 +66,17 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     #region Tests
 
     /// <summary>
-    /// Verifies the spec example: a tab inside a line in front of the assignment keeps the report and withholds the fix, under LF and CRLF
+    /// Verifies that tabs that indent the document, and a tab in the assignment itself, withhold the fix, and that it is offered with four spaces in place of each tab, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("RH5111-004")]
+    [Requirement("RH5111-006")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task SpecExampleTabInsideALineInFrontOfTheAssignmentWithholdsTheFix(string endOfLine)
-    {
-        const string testData = """
-                                class A
-                                {
-                                    public A B;
-                                    public A this[int i, int j] => null;
-                                    public int C;
-
-                                    public A E(int i)
-                                    {
-                                        return this;
-                                    }
-
-                                    public static A operator +(A x, A y)
-                                    {
-                                        return x;
-                                    }
-                                }
-
-                                class D
-                                {
-                                    void M(A a)
-                                    {
-                                        (a +→a)?{|RH5111:.B
-                                          .C =
-                                            5|};
-                                        a[0, /* c */→1]?{|RH5111:.B
-                                          .C =
-                                            5|};
-                                        a[0,→N(1,
-                                               2)]?{|RH5111:.B
-                                          .C =
-                                            5|};
-                                        a[0,→1].E(0)
-                                               .E(1)?{|RH5111:.E(2).E(3).C =
-                                            5|};
-                                        (a +→a)?{|RH5111:.B.C =
-                                            5|};
-                                    }
-
-                                    int N(int x, int y)
-                                    {
-                                        return x;
-                                    }
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies the spec example: tabs that indent lines, and a tab in the assignment itself, keep the fix, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5111-007")]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task SpecExampleIndentingTabsAndATabInTheAssignmentKeepTheFix(string endOfLine)
+    public async Task IndentingTabsAndATabInTheAssignmentWithholdTheFix(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -162,28 +106,29 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
 
                                  class D
                                  {
-                                 →void M(A a)
-                                 →{
-                                 →→a?.B
-                                    .C = 5;
-                                 →→a?.B.C = 5;
-                                 →}
+                                     void M(A a)
+                                     {
+                                         a?.B
+                                          .C = 5;
+                                         a?.B.C = 5;
+                                     }
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+        await VerifyFixAllInOneIterationWithEndOfLine(testData.Replace("→", "    "), fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that a wrapped line of the receiver indented with tabs keeps the fix and stays as written, under LF and CRLF
+    /// Verifies that a wrapped line of the receiver indented with tabs withholds the fix, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task WrappedReceiverIndentedWithTabsKeepsTheFix(string endOfLine)
+    public async Task WrappedReceiverIndentedWithTabsWithholdsTheFix(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -214,36 +159,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                 →}
                                 }
                                 """;
-        const string fixedData = """
-                                 class A
-                                 {
-                                     public A B;
-                                     public int C;
-                                     public A this[int i, int j] => null;
 
-                                     public static A operator +(A x, A y)
-                                     {
-                                         return x;
-                                     }
-                                 }
-
-                                 class D
-                                 {
-                                 →void M(A a)
-                                 →{
-                                 →→a[0, N(1,
-                                 →→       2)]?.B
-                                             .C = 5;
-                                 →}
-
-                                 →int N(int x, int y)
-                                 →{
-                                 →→return x;
-                                 →}
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
     }
 
     /// <summary>
@@ -252,7 +169,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("(a→+ a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "In front of an operator")]
     [DataRow("(a +→a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind an operator")]
     [DataRow("(a + →a)?{|RH5111:.B\n          .C =\n            5|};", DisplayName = "Behind a space")]
@@ -296,70 +213,101 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a tab that starts or ends a line, stands outside the code between the start of the chain and the assignment, or is part of a text keeps the fix, which puts the wrapped link under the <c>?</c>
+    /// Verifies that a tab that starts or ends a line, or stands outside the code between the start of the chain and the assignment, withholds the fix, and that a space in its place keeps it, which puts the wrapped link under the <c>?</c>
     /// </summary>
     /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
-    /// <param name="fixedStatement">The fixed statement, with <c>→</c> for a tab</param>
+    /// <param name="fixedStatement">The fixed statement for a space in place of each tab, with <c>→</c> where that space stays</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("RH5111-006")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("var→v = a?{|RH5111:.B\n          .C =\n            5|};", "var→v = a?.B\n                 .C = 5;", DisplayName = "In front of the chain")]
     [DataRow("/* c */→a?{|RH5111:.B\n          .C =\n            5|};", "/* c */→a?.B\n                 .C = 5;", DisplayName = "Behind a comment in front of the chain")]
     [DataRow("a[0, N(1,\n→              2)]?{|RH5111:.B\n          .C =\n            5|};", "a[0, N(1,\n→              2)]?.B\n                  .C = 5;", DisplayName = "At the start of a line")]
     [DataRow("a[0, N(1,\n→              /* c */ 2)]?{|RH5111:.B\n          .C =\n            5|};", "a[0, N(1,\n→              /* c */ 2)]?.B\n                          .C = 5;", DisplayName = "At the start of a line in front of a comment")]
     [DataRow("a[0, N(1,→\n               2)]?{|RH5111:.B\n          .C =\n            5|};", "a[0, N(1,→\n               2)]?.B\n                  .C = 5;", DisplayName = "At the end of a line")]
-    [DataRow("a[0, // c→d\n          1]?{|RH5111:.B\n          .C =\n            5|};", "a[0, // c→d\n          1]?.B\n            .C = 5;", DisplayName = "In a line comment")]
-    [DataRow("a[0, /* c→d */ 1]?{|RH5111:.B\n          .C =\n            5|};", "a[0, /* c→d */ 1]?.B\n                         .C = 5;", DisplayName = "In a block comment")]
-    [DataRow("a[\"c→d\"]?{|RH5111:.B\n          .C =\n            5|};", "a[\"c→d\"]?.B\n                .C = 5;", DisplayName = "In a literal")]
     [DataRow("a[0,\n#pragma→warning disable CS0168\n          1]?{|RH5111:.B\n          .C =\n            5|};", "a[0,\n#pragma→warning disable CS0168\n          1]?.B\n            .C = 5;", DisplayName = "In a directive")]
     [DataRow("a?{|RH5111:.B[0,→1]\n          .C→=→\n            5|};", "a?.B[0, 1]\n         .C = 5;", DisplayName = "In the assignment itself")]
     [DataRow("a?{|RH5111:.B\n→→→.C =\n→→→→5|};", "a?.B\n         .C = 5;", DisplayName = "In front of the wrapped link")]
     [DataRow("a[0,→1]?.F(a?{|RH5111:.B\n          .C =\n            5|});", "a[0,→1]?.F(a?.B\n                    .C = 5);", DisplayName = "In front of the chain, inside the chain around it")]
-    public async Task TabElsewhereKeepsTheFix(string statement, string fixedStatement)
+    public async Task TabElsewhereInTheCodeWithholdsTheFix(string statement, string fixedStatement)
     {
-        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
+        await VerifyATabWithholdsTheFixAndASpaceKeepsIt(statement, fixedStatement);
     }
 
     /// <summary>
-    /// Verifies that the fix of an assignment that is not behind a conditional access is offered and lays out the tab inside it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5111-007")]
-    public async Task TabInsideAnAssignmentThatIsNotBehindAConditionalAccessKeepsTheFix()
-    {
-        await VerifyStatementUnderBothLineEndings("{|RH5111:(a +→a).B\n          .C =\n            5|};", "(a + a).B\n               .C = 5;");
-    }
-
-    /// <summary>
-    /// Verifies that the fix is offered when spaces stand where a tab withholds it
+    /// Verifies that a tab in the text of a comment or a literal in front of the assignment keeps the fix, which puts the wrapped link under the <c>?</c> and counts the tab as one column
     /// </summary>
     /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
     /// <param name="fixedStatement">The fixed statement, with <c>→</c> for a tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("RH5111-006")]
+    [Requirement("SHARED-FIX-015")]
+    [DataRow("a[0, // c→d\n          1]?{|RH5111:.B\n          .C =\n            5|};", "a[0, // c→d\n          1]?.B\n            .C = 5;", DisplayName = "In a line comment")]
+    [DataRow("a[0, /* c→d */ 1]?{|RH5111:.B\n          .C =\n            5|};", "a[0, /* c→d */ 1]?.B\n                         .C = 5;", DisplayName = "In a block comment")]
+    [DataRow("a[\"c→d\"]?{|RH5111:.B\n          .C =\n            5|};", "a[\"c→d\"]?.B\n                .C = 5;", DisplayName = "In a literal")]
+    public async Task TabInATextInFrontOfTheAssignmentKeepsTheFix(string statement, string fixedStatement)
+    {
+        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab inside an assignment that is not behind a conditional access withholds the fix, and that a space in its place keeps it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-004")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task TabInsideAnAssignmentThatIsNotBehindAConditionalAccessWithholdsTheFix()
+    {
+        await VerifyATabWithholdsTheFixAndASpaceKeepsIt("{|RH5111:(a +→a).B\n          .C =\n            5|};", "(a + a).B\n               .C = 5;");
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts the wrapped link under the <c>?</c> when spaces stand where a tab withholds it
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked</param>
+    /// <param name="fixedStatement">The fixed statement</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-006")]
     [DataRow("(a + a)?{|RH5111:.B\n          .C =\n            5|};", "(a + a)?.B\n               .C = 5;", DisplayName = "Behind an operator")]
     [DataRow("a[0, /* c */ 1]?{|RH5111:.B\n          .C =\n            5|};", "a[0, /* c */ 1]?.B\n                       .C = 5;", DisplayName = "Behind a comment")]
     [DataRow("a[0, N(1,\n               2)]?{|RH5111:.B\n          .C =\n            5|};", "a[0, N(1,\n               2)]?.B\n                  .C = 5;", DisplayName = "On an earlier line than the anchor")]
-    [DataRow("(a + a)?{|RH5111:.B.C =\n            5|};", "(a + a)?.B.C = 5;", DisplayName = "No wrapped link")]
-    [DataRow("a[0, 1].E(0)\n               .E(1)?{|RH5111:.E(2).E(3).C =\n            5|};", "a[0, 1].E(0)\n               .E(1)?.E(2)\n               .E(3)\n               .C = 5;", DisplayName = "Wrapped link in front of the assignment only")]
     public async Task SpacesInFrontOfTheAssignmentKeepTheFix(string statement, string fixedStatement)
     {
         await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
     }
 
     /// <summary>
-    /// Verifies that Fix All corrects the assignments whose fix is offered and leaves those whose fix a tab withholds reported and as written, under LF and CRLF
+    /// Verifies that the fix of an assignment whose own links share a line is offered when spaces stand where a tab withholds it
+    /// </summary>
+    /// <param name="statement">The statement, with the assignment marked</param>
+    /// <param name="fixedStatement">The fixed statement</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-004")]
+    [DataRow("(a + a)?{|RH5111:.B.C =\n            5|};", "(a + a)?.B.C = 5;", DisplayName = "No wrapped link")]
+    [DataRow("a[0, 1].E(0)\n               .E(1)?{|RH5111:.E(2).E(3).C =\n            5|};", "a[0, 1].E(0)\n               .E(1)?.E(2)\n               .E(3)\n               .C = 5;", DisplayName = "Wrapped link in front of the assignment only")]
+    public async Task SpacesInFrontOfAnAssignmentWithoutAWrappedLinkKeepTheFix(string statement, string fixedStatement)
+    {
+        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of some assignments withholds the fix of every assignment of the document, and that the single fixes and one Fix All correct all of them with a space in place of each tab, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("RH5111-004")]
+    [Requirement("RH5111-006")]
     [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task FixAllLeavesAnAssignmentBehindATabAsWritten(string endOfLine)
+    public async Task TabInFrontOfSomeAssignmentsWithholdsEveryFixOfTheDocument(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -416,16 +364,13 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  {
                                      void M(A a)
                                      {
-                                         (a +→a)?{|RH5111:.B
-                                           .C =
-                                             1|};
+                                         (a + a)?.B
+                                                .C = 1;
                                          a?.B
                                           .C = 2;
-                                         a[0,→1]?{|RH5111:.B
-                                           .C =
-                                             3|};
-                                         (a +→a)?{|RH5111:.B.C =
-                                             4|};
+                                         a[0, 1]?.B
+                                                .C = 3;
+                                         (a + a)?.B.C = 4;
                                          a?.B.C = 5;
                                      }
 
@@ -436,19 +381,22 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  }
                                  """;
 
-        await VerifyFixesLeaveWithheldDiagnostics(testData, fixedData, endOfLine, 2);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+        await VerifyFixAllInOneIterationWithEndOfLine(testData.Replace('→', ' '), fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the fix of an assignment that is the value of an assignment whose fix a tab withholds is offered, under LF and CRLF
+    /// Verifies that a tab in front of an assignment also withholds the fix of the assignment that is its value, and that with a space in its place the inner fix leaves the outer assignment as written and reported, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-007")]
+    [Requirement("RH5111-004")]
+    [Requirement("SHARED-FIX-006")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task InnerFixIsOfferedWhileATabWithholdsTheOuterFix(string endOfLine)
+    public async Task TabInFrontOfTheOuterAssignmentWithholdsTheInnerFix(string endOfLine)
     {
         const string testData = """
                                 class A
@@ -496,7 +444,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  {
                                      void M(A a, int x)
                                      {
-                                         (a +→a)?{|RH5111:.B
+                                         (a + a)?{|RH5111:.B
                                            .C =
                                              x = 5|};
                                      }
@@ -508,7 +456,17 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
                                  }
                                  """;
 
-        await VerifyFixesLeaveWithheldDiagnostics(testData, fixedData, endOfLine, 1);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
+
+        var actual = await TryApplyCodeFixAtAsync(ConvertEndOfLine(RemoveMarkup(testData.Replace('→', ' ')), endOfLine),
+                                                  RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId,
+                                                  static root => root.DescendantNodes()
+                                                                     .OfType<AssignmentExpressionSyntax>()
+                                                                     .Single(assignment => assignment.Left is IdentifierNameSyntax { Identifier.ValueText: "x" })
+                                                                     .GetLocation());
+
+        Assert.AreEqual(ConvertEndOfLine(RemoveMarkup(fixedData), endOfLine), actual);
+        await Verify(ConvertEndOfLine(fixedData, endOfLine));
     }
 
     #endregion // Tests
@@ -531,29 +489,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that the single fixes and one Fix All give the expected document, in which no fix is offered for the diagnostics that are left
+    /// Verifies that no fix is offered for a statement that holds a tab, and the exact fix result with a space in place of each tab, under LF and under CRLF
     /// </summary>
-    /// <param name="source">The document with the markup of its diagnostics and <c>→</c> for a tab</param>
-    /// <param name="fixedSource">The document after the fixes with the markup of the diagnostics that are left and <c>→</c> for a tab</param>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="fixCount">Number of single fixes that are offered</param>
+    /// <param name="statement">The statement, with the assignment marked and <c>→</c> for a tab</param>
+    /// <param name="fixedStatement">The fixed statement for a space in place of each tab, with <c>→</c> where that space stays</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyFixesLeaveWithheldDiagnostics(string source, string fixedSource, string endOfLine, int fixCount)
+    private static async Task VerifyATabWithholdsTheFixAndASpaceKeepsIt(string statement, string fixedStatement)
     {
-        var fixedSourceWithEndOfLine = ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine);
+        var source = ExpandWhitespaceMarkers(StatementDocument.Replace("$statement$", statement));
 
-        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine),
-                     fixedSourceWithEndOfLine,
-                     test =>
-                     {
-                         // The diagnostics whose fix is withheld stay and are marked in the expected source
-                         test.FixedState.MarkupHandling = MarkupMode.Allow;
-                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
-                         test.NumberOfIncrementalIterations = fixCount;
-                         test.NumberOfFixAllIterations = 1;
-                     });
-
-        await VerifyNoCodeFixIsOffered(fixedSourceWithEndOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+        await VerifyStatementUnderBothLineEndings(statement.Replace('→', ' '), fixedStatement.Replace('→', ' '));
     }
 
     #endregion // Methods
@@ -572,14 +519,14 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
 
                                 class D
                                 {
-                                →void M(A a)
-                                →{
-                                →→a?{|#0:.B
-                                →→  .C =
-                                →→→5|};
-                                →→a?{|#1:.B.C =
-                                →→→5|};
-                                →}
+                                    void M(A a)
+                                    {
+                                        a?{|#0:.B
+                                          .C =
+                                            5|};
+                                        a?{|#1:.B.C =
+                                            5|};
+                                    }
                                 }
                                 """;
         const string fixedData = """
@@ -591,18 +538,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksTabFixGuardTests : BatchCo
 
                                  class D
                                  {
-                                 →void M(A a)
-                                 →{
-                                 →→a?.B
-                                    .C = 5;
-                                 →→a?.B.C = 5;
-                                 →}
+                                     void M(A a)
+                                     {
+                                         a?.B
+                                          .C = 5;
+                                         a?.B.C = 5;
+                                     }
                                  }
                                  """;
 
-        // Verifies that Fix All converges in one application in a document indented with tabs
-        return new FixAllScenario(ExpandWhitespaceMarkers(testData),
-                                  ExpandWhitespaceMarkers(fixedData),
+        // Verifies that Fix All converges in one application for assignments behind a conditional access
+        return new FixAllScenario(testData,
+                                  fixedData,
                                   Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat, 2),
                                   static config => config.NumberOfFixAllIterations = 1);
     }
