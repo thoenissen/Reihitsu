@@ -58,6 +58,8 @@ Request during the run, not a change of its scope: the run's final message repor
 | 8 | spec author | Seven cases the answers do not name (table under *Output questions* in `04-spec-author.md`) | as listed there | each follows the stated reason of the answer named in its row | covered by an answered pattern; list them in the PR's review notes | f5486cf |
 | 9 | test implementer | Loosened box-structure assertions in nine existing Playground tests | accepted | the answered checkbox and margin need the room; no asserted output text changed | answers 1A and 3B demand the new elements | 773964a |
 | 10 | implementer | Eight tests read the notes before the asynchronous count is done | the test helper gets a wait; the asserted outputs stay | running RH2009 itself keeps one owner of what is judged; a copy of the compiler's generated-code rule is FC-044 | no asserted output changes | – |
+| 11 | spec author | Cases of the third batch's answers that they do not name (table in `07-spec-author.md`), among them `Settings.Enabled & Settings.Visible` of an undeclared class: no line | as listed there | the answered boundary, "both sides are values of the same undeclared type, written as `Type.Member`", gives it | answered; told to the maintainer in the chat, repeated in the PR's review notes and the final report | 8dc7e3d |
+| 12 | spec author | The guide says the page names every total an unknown type can change | the sentence is weakened to what PLAY-024 gives | a document must not promise more than the spec | wording follows the answer | – |
 
 ## Follow-up candidates
 
@@ -66,6 +68,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: third batch answered (1A, 2A).
-- Next: fresh spec author amends change doc and spec, fresh test implementer (the wait of decision 10, tests of the two answers), fresh implementer; then cleaner, spec checker, merge of main, auditor, validator.
+- Last step: spec amended (`07-spec-author.md`).
+- Next: fresh test implementer (`08`: the wait of decision 10, tests of the third batch), fresh implementer (`09`); then cleaner, spec checker, merge of main, auditor, validator.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
