@@ -1449,6 +1449,123 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the blank line above the comment that already leads the new last directive is kept when a documentation comment is placed below that comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-010")]
+    public async Task BlankLineAboveALeadingCommentIsKeptWhenADocumentationCommentIsPlacedBelowIt()
+    {
+        const string input = """
+                             using System.Linq;
+
+                             // About Text
+                             using System.Text; /// a
+                             using System.IO;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+
+        const string expected = """
+                                using System.IO;
+                                using System.Linq;
+
+                                // About Text
+                                /// a
+                                using System.Text;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is written above the comment that already leads the new last directive when a documentation comment is placed below that comment and none stood there in the source
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-010")]
+    public async Task NoBlankLineIsWrittenAboveALeadingCommentWhenADocumentationCommentIsPlacedBelowIt()
+    {
+        const string input = """
+                             using System.Linq;
+                             // About Text
+                             using System.Text; /// a
+                             using System.IO;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+
+        const string expected = """
+                                using System.IO;
+                                using System.Linq;
+                                // About Text
+                                /// a
+                                using System.Text;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment placed above its directive stands at that directive's indentation where the block's first directive has another one
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    public async Task CommentPlacedAboveADirectiveStandsAtTheIndentationOfThatDirective()
+    {
+        const string input = """
+                             namespace N
+                             {
+                                 using System.Linq;
+                               using System.Text; /// t
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                namespace N
+                                {
+                                    using System.IO;
+                                    using System.Linq;
+
+                                  /// t
+                                  using System.Text;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, SelectNamespace);
+    }
+
+    /// <summary>
     /// Verifies that a header and the comment that leads the new first directive keep their indentation when they become one comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
