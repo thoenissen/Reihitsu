@@ -74,6 +74,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 27 | Audit 1 | Decision 15 said that no cost test can guard RH7310. | Corrected: RH7310 is a syntax-tree action now, so the test implementer adds a cost test for it (audit finding 2) | The auditor showed that `AnalysisCostVerifier` measures it | Tests only | – |
 | 28 | Repair 2 | RH7310 is still quadratic: it looks for the content of each pair from the root of the file (also on `main`, there slower). | Repaired in this run by the implementer, with the two cost tests | The run rewrote that analyzer, and decision 15 took its cost in; cheaper here than as a run of its own | Output unchanged | – |
 | 29 | Repair 2 | Does the cleaner run after 21 and 22? | No | `scripts/format.sh` over the round's C# files, run again by the lead, changes nothing, and the Release build after the last code change has 0 warnings (`22-implementer.md`) | Process only | – |
+| 30 | Repair 2 | The test name `RegionDirectivesInsideExecutableCodeAreReported` no longer covers the parameter-list region the run added to it. | Renamed to `RegionDirectivesInsideAnElementAreReported` by the cleaner, before the audit | Same shape as audit finding 3 | A test name | – |
 
 ## Follow-up candidates
 
@@ -86,4 +87,4 @@ None yet.
 
 ## Next step
 
-Round 2 is repaired (eb92f55). Spec checker (`23`) on 9c00a35..HEAD, then the auditor on the repair (`24`).
+Cleaner (`24`, decision 30), then the auditor on the repair of round 2 (`25`), 9c00a35..HEAD.
