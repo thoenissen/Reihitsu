@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -144,6 +145,55 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
         return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(operatorToken), operatorToken);
     }
 
+    /// <summary>
+    /// Determines whether a tab in whitespace inside a line of the chain in front of the assignment withholds the fix: the
+    /// assignment is behind a conditional access's <c>?</c>, a link of its left side starts a line, also with only its dot
+    /// behind a <c>!</c>, and the tab has a token or a comment on both sides on its line (RH5111-007). The layout of the
+    /// chain counts such a tab as four columns, but the fix does not write that code back, so the wrapped link would miss
+    /// its anchor. A tab that starts or ends a line moves nothing
+    /// </summary>
+    /// <param name="sourceText">The text of the document</param>
+    /// <param name="node">The formatting node to inspect</param>
+    /// <returns><see langword="true"/> if such a tab stands in front of the assignment; otherwise, <see langword="false"/></returns>
+    private static bool HasTabInFrontOfWrappedAssignment(SourceText sourceText, SyntaxNode node)
+    {
+        if (node is not AssignmentExpressionSyntax assignment)
+        {
+            return false;
+        }
+
+        var chainNode = GetFormattingContextNode(assignment);
+        var links = FluentChain.Create(chainNode)?.Links;
+
+        if (links?.Any(link => assignment.Left.Span.Contains(link.OperatorToken.Span)
+                               && (link.StartsLine || link.HasInnerLineBreak(false))) != true)
+        {
+            return false;
+        }
+
+        var spanInFront = TextSpan.FromBounds(chainNode.SpanStart, assignment.SpanStart);
+
+        return chainNode.DescendantTrivia(spanInFront)
+                        .Any(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                                       && spanInFront.Contains(trivia.Span)
+                                       && trivia.ToString().IndexOf('\t') >= 0
+                                       && IsInsideLine(sourceText, trivia.Span));
+    }
+
+    /// <summary>
+    /// Determines whether a whitespace span has other text in front of it and behind it on its line
+    /// </summary>
+    /// <param name="sourceText">The text of the document</param>
+    /// <param name="span">The whitespace span to inspect</param>
+    /// <returns><see langword="true"/> if the span neither starts nor ends its line; otherwise, <see langword="false"/></returns>
+    private static bool IsInsideLine(SourceText sourceText, TextSpan span)
+    {
+        var line = sourceText.Lines.GetLineFromPosition(span.Start);
+
+        return FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(line.Start, span.Start)) == false
+               && FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(span.End, line.End)) == false;
+    }
+
     #endregion // Methods
 
     #region CodeFixProvider
@@ -174,6 +224,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
             return;
         }
 
+        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
             var diagnosticNode = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
@@ -181,6 +233,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
 
             if (assignmentNode == null
                 || ContainsJoinBlockingTrivia(assignmentNode)
+                || HasTabInFrontOfWrappedAssignment(sourceText, assignmentNode)
                 || ReihitsuFormatter.FindUnsupportedSyntax(GetFormattingContextNode(assignmentNode)) != null)
             {
                 continue;
