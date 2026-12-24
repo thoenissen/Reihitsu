@@ -30,11 +30,14 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 |---|---|---|---|---|---|---|
 | 1 | Intake | Ask the close question alone, or with the shape questions? | Together, before the spec author | The issue names the output questions itself, and the answers decide the draft; one stop instead of two | Every visible output is asked, none decided | - |
 | 2 | Spec author | A closed element inside one of the same kind without an end tag: its own diagnostic with a fix? | Yes, as change 4 of the change doc; list it under the PR's Review notes | Answer 3A names an element inside another of the same kind; the inner one has its own end tag, so the unchanged SHARED-DOC-017 does not withhold its fix | Decided by answer 3A and an unchanged requirement | 9e276a5 |
+| 3 | Skeptic | Fix All must remove all elements in one application, also on a shared line | Both providers meet SHARED-DOC-018; reusing the existing `DocumentOrderFixAllProvider` is accepted | SHARED-FIX-002 is unchanged and an owner for it exists | Decided by SHARED-FIX-002 and answer 4A; the change doc lists the changed RH8202 result | - |
+| 4 | Skeptic | RH8202-003 repeats the rule of SHARED-DOC-018 | It points to SHARED-DOC-018 instead | One statement of the rule | Spec wording | - |
+| 5 | Skeptic | `GetFirstDocumentingTag` loses both callers | Deleted with the change, remarks that describe the old behavior updated | Dead code | Internal helper | - |
 
 ## Follow-up candidates
 
-None.
+- `register` — RH8107 and RH8202 do not report an element in a second documentation comment of one declaration, while RH8204 does (`02-skeptic.md`). No user code is damaged; no hit in `src/`, `thoenissen/Scruffy` not checked, so no corpus file is named.
 
 ## Next step
 
-Spec author done (9e276a5). Skeptic running; then amend and accept the change doc, then the test implementer.
+Skeptic done (81d1f30, proceed). A fresh spec author amends the change doc and RH8202-003 and sets `Status: Accepted`; then the test implementer.
