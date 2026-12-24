@@ -3712,21 +3712,24 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that one space stands in front of the ordinary comment that stays behind the directive when the fix places the
-    /// documentation comment in front of it above the directive
+    /// documentation comment in front of it above the directive, whether one or several spaces stand in front of the latter
     /// </summary>
+    /// <param name="spaces">The spaces in front of the documentation comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow(" ", DisplayName = "One space")]
+    [DataRow("    ", DisplayName = "Several spaces")]
     [Requirement("FMT-USING-006")]
-    public async Task FixKeepsOneSpaceInFrontOfTheOrdinaryCommentBehindACommentThatMoves()
+    public async Task FixKeepsOneSpaceInFrontOfTheOrdinaryCommentBehindACommentThatMoves(string spaces)
     {
-        const string testData = """
-                                using {|RH7207:System.Text|}; /** a */ // b
-                                using System.Linq;
+        var testData = $$"""
+                         using {|RH7207:System.Text|};{{spaces}}/** a */ // b
+                         using System.Linq;
 
-                                class C
-                                {
-                                }
-                                """;
+                         class C
+                         {
+                         }
+                         """;
         const string fixedData = """
                                  using System.Linq;
 

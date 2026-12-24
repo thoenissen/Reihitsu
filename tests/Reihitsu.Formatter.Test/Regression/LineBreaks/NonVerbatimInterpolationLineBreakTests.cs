@@ -730,6 +730,42 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spaces next to a delimited documentation comment in the interpolation: under C# 10, those in front of the comment stay
+    /// as written and the token pair decides those behind it, while under C# 11 they are laid out as next to an ordinary comment
+    /// </summary>
+    /// <param name="arguments">The argument list in the interpolation</param>
+    /// <param name="inCSharp10">The argument list as laid out under C# 10</param>
+    /// <param name="inCSharp11">The argument list as laid out under C# 11</param>
+    [TestMethod]
+    [DataRow("(1,    /** d */ 2)", "(1,    /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Behind a comma")]
+    [DataRow("(1, /** d */    2)", "(1, /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Several spaces behind the comment")]
+    [DataRow("(1    /** d */ , 2)", "(1    /** d */, 2)", "(1 /** d */, 2)", DisplayName = "In front of a comma")]
+    [DataRow("(/** d */ 2, 1)", "(/** d */2, 1)", "(/** d */ 2, 1)", DisplayName = "Behind an opening parenthesis")]
+    [DataRow("(    /** d */2, 1)", "(    /** d */2, 1)", "( /** d */ 2, 1)", DisplayName = "Several spaces behind an opening parenthesis")]
+    [DataRow("(1,    /** c */    /** d */ 2)", "(1,    /** c */    /** d */ 2)", "(1, /** c */ /** d */ 2)", DisplayName = "Two comments")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-045")]
+    public void SpacesNextToDocumentationCommentInInterpolationDependOnTheLanguageVersion(string arguments, string inCSharp10, string inCSharp11)
+    {
+        var statement = $"var s = $\"a {{K{arguments}}} b\";";
+
+        AssertResult(statement, $"var s = $\"a {{K{inCSharp10}}} b\";");
+        AssertResult(statement, $"var s = $\"a {{K{inCSharp11}}} b\";", languageVersion: LanguageVersion.CSharp11);
+    }
+
+    /// <summary>
+    /// Verifies that the spaces on both sides of a delimited documentation comment stay as written under C# 10 where no spacing rule
+    /// decides the token pair, next to the braces of the interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void SpacesNextToDocumentationCommentAtTheBracesOfTheInterpolationStayInCSharp10()
+    {
+        AssertKept("var s = $\"a {    /** d */    x    /** e */    } b\";", parameters: "int x");
+    }
+
+    /// <summary>
     /// Verifies that a delimited documentation comment in front of a binary operator in the interpolation stays on its line
     /// under C# 10
     /// </summary>

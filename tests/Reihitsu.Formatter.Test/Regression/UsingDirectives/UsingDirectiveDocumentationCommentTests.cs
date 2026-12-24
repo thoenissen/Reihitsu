@@ -932,8 +932,9 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that one space stands in front of the ordinary comment that stays behind a directive when the documentation comment in
-    /// front of it moves above the directive
+    /// Verifies the spaces in front of the ordinary comments that stay behind a directive when the documentation comments between them
+    /// move above the directive: the spaces directly in front of an ordinary comment stay as written, those in front of a comment that
+    /// moves go with it, and where only the latter exist, one space stays
     /// </summary>
     /// <param name="comments">The text behind the directive</param>
     /// <param name="moved">The comments above the directive as laid out</param>
@@ -945,8 +946,18 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     [DataRow(" /** a */ /** c */ // b", "/** a */\n/** c */", " // b", DisplayName = "Two comments that move")]
     [DataRow(" /** a */// b", "/** a */", " // b", DisplayName = "Space in front only")]
     [DataRow("/** a */ // b", "/** a */", " // b", DisplayName = "Space behind only")]
+    [DataRow("    /** a */ // b", "/** a */", " // b", DisplayName = "Several spaces in front")]
+    [DataRow(" /** a */    // b", "/** a */", "    // b", DisplayName = "Several spaces behind")]
+    [DataRow("/** a */    // b", "/** a */", "    // b", DisplayName = "Several spaces behind only")]
+    [DataRow("    /** a */ /* b */", "/** a */", " /* b */", DisplayName = "Several spaces in front, delimited comment behind it")]
+    [DataRow("    /* x */   /** a */  // c", "/** a */", "    /* x */  // c", DisplayName = "Several spaces around ordinary comments on both sides")]
+    [DataRow("    /** a */   /** b */  // c", "/** a */\n/** b */", "  // c", DisplayName = "Several spaces around two comments that move")]
+    [DataRow("    /** a */   /* b */  /// c", "/** a */\n/// c", "   /* b */", DisplayName = "Several spaces around an ordinary comment between two that move")]
+    [DataRow("    /** a */// b", "/** a */", " // b", DisplayName = "Several spaces in front only")]
+    [DataRow("/** a */    /** b */// c", "/** a */\n/** b */", " // c", DisplayName = "Several spaces between two comments that move only")]
+    [DataRow("/** a */// b", "/** a */", "// b", DisplayName = "No space")]
     [Requirement("FMT-USING-006")]
-    public void OneSpaceStaysWhereACommentMovesAwayInFrontOfAnOrdinaryComment(string comments, string moved, string kept)
+    public void SpacesInFrontOfACommentThatMovesAwayGoWithIt(string comments, string moved, string kept)
     {
         // Arrange
         var input = $$"""

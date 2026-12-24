@@ -402,5 +402,125 @@ public class BlankLineThatDirectiveNeedsTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that the blank line goes where the <c>///</c> comment documents the first member and moves off the brace's line, also in
+    /// front of a comment, a directive, and disabled text, while a blank line further down stays and a region directive keeps one above
+    /// it
+    /// </summary>
+    /// <param name="content">Lines between the blank line and the member</param>
+    /// <param name="end">Lines below the member</param>
+    /// <param name="blankLine">The blank line that stays above the content</param>
+    [TestMethod]
+    [DataRow("    // d\n", "", "", DisplayName = "Comment")]
+    [DataRow("#pragma warning disable CS0618\n", "", "", DisplayName = "Pragma")]
+    [DataRow("#if NEVER\n    [System.Obsolete]\n#endif\n", "", "", DisplayName = "Disabled text")]
+    [DataRow("    // d\n\n", "", "", DisplayName = "Blank line below the comment")]
+    [DataRow("    #region R\n\n", "\n    #endregion // R\n", "\n", DisplayName = "Region")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("SHARED-BLANK-011")]
+    public void BlankLineBelowCommentThatMovesOffTheBraceIsRemoved(string content, string end, string blankLine)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      { /** a */ /* b */ /// c
+
+                      {{content}}    int _c;
+                      {{end}}}
+
+                      enum E
+                      { /** a */ /* b */ /// c
+
+                      {{content}}    First
+                      {{end}}}
+                      """;
+        var expected = $$"""
+                         class C
+                         { /** a */ /* b */
+                             /// c
+                         {{blankLine}}{{content}}    int _c;
+                         {{end}}}
+
+                         enum E
+                         { /** a */ /* b */
+                             /// c
+                         {{blankLine}}{{content}}    First
+                         {{end}}}
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side: in a type, the blank line stays where the <c>///</c> comment stays behind the brace, because the type
+    /// has no member or another documentation comment documents the member
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("SHARED-BLANK-011")]
+    public void BlankLineBelowCommentThatStaysBehindTheBraceOfATypeStays()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             { /** a */ /* b */ /// c
+
+                                 // d
+                             }
+
+                             class D
+                             { /** a */ /* b */ /// c
+
+                                 // d
+                                 /// e
+                                 int _c;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line below comments on a line of their own goes where the <c>///</c> comment documents the member below
+    /// and starts its own line
+    /// </summary>
+    /// <param name="content">Lines between the blank line and the member</param>
+    [TestMethod]
+    [DataRow("    // d\n", DisplayName = "Comment")]
+    [DataRow("#if NEVER\n    [System.Obsolete]\n#endif\n", DisplayName = "Disabled text")]
+    [Requirement("FMT-DOC-002")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("SHARED-BLANK-011")]
+    public void BlankLineBelowCommentThatStartsItsOwnLineAboveAMemberIsRemoved(string content)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      {
+                          int _a;
+
+                          /* b */ /// c
+
+                      {{content}}    int _c;
+                      }
+                      """;
+        var expected = $$"""
+                         class C
+                         {
+                             int _a;
+
+                             /* b */
+                             /// c
+                         {{content}}    int _c;
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }
