@@ -19,7 +19,7 @@ public partial record B<T>;
 
 ## Output today
 
-Not reported, with LF and CRLF: `scripts/apply-fix.sh --diagnostics-only RH8101 <fixture-dir>`. Without the `<param>` line, RH8101 is reported on `X`. The compiler warns CS1572 on that `<param>` and writes no description of `X` for the constructor.
+Not reported by RH8101, with LF and CRLF: `scripts/apply-fix.sh --diagnostics-only RH8101 <fixture-dir>`. Without the `<param>` line, RH8101 is reported on `X`. The compiler warns CS1572 on that `<param>` and writes no description of `X` for the constructor. RH8102 reports that `<param>` on the second part.
 
 ## Question
 

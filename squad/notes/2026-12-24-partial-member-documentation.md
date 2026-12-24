@@ -22,6 +22,7 @@
 - No repair round was caused by a validator failure.
 - Spec author seven times and test implementer six times: the answers, both rounds, a conflict with `main` in SHARED-DIAG-004, and a split of the new test class, which had passed the RH2111 limit. RH7110 had hidden that limit until the implementer fixed it.
 - The lead started one cleaner while the merge of `main` had failed on a conflict, and stopped it before it changed anything.
+- After publishing, `main` moved by five commits and conflicted in four spec files, because #2463 changed the same requirements and also took the ID SHARED-DOC-020. The run's requirement became SHARED-DOC-022. This took one spawn each of spec author, test implementer, cleaner, and spec checker, and a second CI run; their usage and time are not in the tables below.
 - Most expensive: the lead's own context, the two audits, and the spec author of round 2, for a production change of about 230 changed lines in three files.
 
 ## Usage
