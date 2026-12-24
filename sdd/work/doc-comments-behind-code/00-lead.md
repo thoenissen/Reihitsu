@@ -130,6 +130,6 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-First audit of 7252c77 (full): findings, 3 high, 1 medium, 1 low (`25-auditor.md`); the spec checker is consistent (`24-spec-checker.md`). Running: repair round 1 of 3. Order: test implementer (`26`), implementer (`27`), cleaner (`28`), spec checker on the delta (`29`), auditor on the repair only against 7252c77 (`30`). Then the validator and publishing.
+First audit of 7252c77 (full): findings, 3 high, 1 medium, 1 low (`25-auditor.md`); the spec checker is consistent (`24-spec-checker.md`). Repair round 1 of 3: 21 red tests stand (`26-test-implementer.md`, 9c90366). Running: implementer (`27`), then cleaner (`28`), spec checker on the delta (`29`), auditor on the repair only against 7252c77 (`30`). Then the validator and publishing.
 
 When thoenissen/Reihitsu#2453 lands, merging main conflicts in four files under `sdd/`: the architecture page, `indentation.md`, `line-breaks-lists-expressions.md`, and `pipeline.md`.
