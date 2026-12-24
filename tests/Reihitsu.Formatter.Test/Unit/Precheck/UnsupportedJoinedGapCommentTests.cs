@@ -86,7 +86,11 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(4, 8),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -160,7 +164,11 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(defineNet ? 6 : 8, 0),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -213,7 +221,11 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(5, 0),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -593,7 +605,7 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, text);
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(result.Unsupported, text, "// c");
@@ -626,7 +638,9 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
                 Assert.AreEqual(statement.ToFullString(), nodeResult.Output.ToFullString());
                 AssertReportsComment(nodeResult.Unsupported, text, "// c");
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, statement, TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     statement,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text, "// c");
@@ -634,12 +648,14 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
                 var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                  FindMethod(root, "N"),
                                                                                                  type,
-                                                                                                 TestContext.CancellationToken);
+                                                                                                 cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text, "// c");
 
-                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
+                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     FindMethod(root, "N"),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
                 Assert.AreNotEqual(text,
@@ -798,13 +814,13 @@ public class UnsupportedJoinedGapCommentTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                           TestContext.CancellationToken);
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
             var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken);
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

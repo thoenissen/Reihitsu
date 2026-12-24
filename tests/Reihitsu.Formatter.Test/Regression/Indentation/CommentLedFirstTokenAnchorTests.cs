@@ -871,7 +871,7 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
 
     /// <summary>
     /// Formats the only local declaration statement of the input, and then the equals-value clause of its declarator, through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> under LF and CRLF, and asserts the document's text after one and
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> under LF and CRLF, and asserts the document's text after one and
     /// after two applications of each
     /// </summary>
     /// <param name="input">Input document text</param>
@@ -900,7 +900,7 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the only node of the given kind in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the only node of the given kind in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="targetKind">Syntax type of the node to format</param>
@@ -919,7 +919,9 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
                 Assert.Fail($"Expected a {targetKind.Name} in the test document.");
             }
 
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                            target,
+                                                                            cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

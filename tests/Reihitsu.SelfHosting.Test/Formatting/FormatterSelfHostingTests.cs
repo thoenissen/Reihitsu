@@ -60,8 +60,8 @@ public sealed class FormatterSelfHostingTests
 
         foreach (var (endOfLine, syntaxTree) in ParseUnderEachLineEnding(relativePath))
         {
-            var firstPass = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, TestContext.CancellationToken).Output;
-            var secondPass = ReihitsuFormatter.FormatSyntaxTree(firstPass, TestContext.CancellationToken).Output;
+            var firstPass = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: TestContext.CancellationToken).Output;
+            var secondPass = ReihitsuFormatter.FormatSyntaxTree(firstPass, cancellationToken: TestContext.CancellationToken).Output;
             var firstResult = firstPass.GetRoot(TestContext.CancellationToken).ToFullString();
             var secondResult = secondPass.GetRoot(TestContext.CancellationToken).ToFullString();
 
@@ -95,7 +95,7 @@ public sealed class FormatterSelfHostingTests
         foreach (var (endOfLine, syntaxTree) in ParseUnderEachLineEnding(relativePath))
         {
             var normalized = syntaxTree.GetRoot(TestContext.CancellationToken).ToFullString();
-            var formatted = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, TestContext.CancellationToken).Output;
+            var formatted = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: TestContext.CancellationToken).Output;
             var result = formatted.GetRoot(TestContext.CancellationToken).ToFullString();
 
             if (normalized != result)
@@ -129,7 +129,7 @@ public sealed class FormatterSelfHostingTests
 
         foreach (var (_, syntaxTree) in ParseUnderEachLineEnding(relativePath))
         {
-            var output = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, TestContext.CancellationToken).Output;
+            var output = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: TestContext.CancellationToken).Output;
 
             if (ReferenceEquals(output, syntaxTree))
             {

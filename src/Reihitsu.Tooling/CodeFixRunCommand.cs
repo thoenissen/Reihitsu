@@ -168,19 +168,19 @@ public static class CodeFixRunCommand
                                     ? null
                                     : await File.ReadAllTextAsync(options.ConfigurationPath, cancellationToken).ConfigureAwait(false);
 
+        var projectSettings = new FixtureProjectSettings(options.LanguageVersion, configurationText);
+
         return options.DiagnosticsOnly
                    ? await ExecuteDiagnosticsAsync(diagnosticId,
                                                    fixtures,
-                                                   options.LanguageVersion,
-                                                   configurationText,
+                                                   projectSettings,
                                                    output,
                                                    error,
                                                    cancellationToken).ConfigureAwait(false)
                    : await ExecuteCodeFixAsync(diagnosticId,
                                                fixtures,
                                                options.MaximumIterations,
-                                               options.LanguageVersion,
-                                               configurationText,
+                                               projectSettings,
                                                output,
                                                error,
                                                cancellationToken).ConfigureAwait(false);
@@ -192,17 +192,15 @@ public static class CodeFixRunCommand
     /// <param name="diagnosticId">Diagnostic ID whose code fix is exercised</param>
     /// <param name="fixtures">Fixtures, each with its full path and its display path</param>
     /// <param name="maximumIterations">Maximum number of code actions per fixture arm</param>
-    /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
-    /// <param name="configurationText">Text of the Reihitsu configuration file of every fixture's project, or <see langword="null"/> for none</param>
+    /// <param name="projectSettings">The settings of the project of every parse, analysis, and compilation</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The fixture command exit code</returns>
     private static async Task<int> ExecuteCodeFixAsync(string diagnosticId,
-                                                       IReadOnlyCollection<(string FullPath, string DisplayPath)> fixtures,
+                                                       List<(string FullPath, string DisplayPath)> fixtures,
                                                        int maximumIterations,
-                                                       LanguageVersion languageVersion,
-                                                       string configurationText,
+                                                       FixtureProjectSettings projectSettings,
                                                        TextWriter output,
                                                        TextWriter error,
                                                        CancellationToken cancellationToken)
@@ -222,8 +220,7 @@ public static class CodeFixRunCommand
         var results = await RunFixturesAsync(fixtures,
                                              target,
                                              maximumIterations,
-                                             languageVersion,
-                                             configurationText,
+                                             projectSettings,
                                              output,
                                              cancellationToken).ConfigureAwait(false);
 
@@ -238,16 +235,14 @@ public static class CodeFixRunCommand
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID whose diagnostics are listed</param>
     /// <param name="fixtures">Fixtures, each with its full path and its display path</param>
-    /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
-    /// <param name="configurationText">Text of the Reihitsu configuration file of every fixture's project, or <see langword="null"/> for none</param>
+    /// <param name="projectSettings">The settings of the project of every parse, analysis, and compilation</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The fixture command exit code: 0, or 2 when a fixture did not parse or an analyzer threw</returns>
     private static async Task<int> ExecuteDiagnosticsAsync(string diagnosticId,
-                                                           IReadOnlyCollection<(string FullPath, string DisplayPath)> fixtures,
-                                                           LanguageVersion languageVersion,
-                                                           string configurationText,
+                                                           List<(string FullPath, string DisplayPath)> fixtures,
+                                                           FixtureProjectSettings projectSettings,
                                                            TextWriter output,
                                                            TextWriter error,
                                                            CancellationToken cancellationToken)
@@ -276,8 +271,7 @@ public static class CodeFixRunCommand
                                                                          source,
                                                                          lineEnding,
                                                                          displayPath,
-                                                                         languageVersion,
-                                                                         configurationText,
+                                                                         projectSettings,
                                                                          cancellationToken)
                                                 .ConfigureAwait(false);
 
@@ -376,16 +370,14 @@ public static class CodeFixRunCommand
     /// <param name="fixtures">Fixtures, each with its full path and its display path</param>
     /// <param name="target">Resolved analyzer and code fix target</param>
     /// <param name="maximumIterations">Maximum code actions per fixture arm</param>
-    /// <param name="languageVersion">Resolved C# language version of every parse and compilation</param>
-    /// <param name="configurationText">Text of the Reihitsu configuration file of every fixture's project, or <see langword="null"/> for none</param>
+    /// <param name="projectSettings">The settings of the project of every parse, analysis, and compilation</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>Outcome counters and line-ending drift count</returns>
     private static async Task<(Dictionary<FixtureOutcome, int> Counters, int LineEndingDrifts)> RunFixturesAsync(IReadOnlyCollection<(string FullPath, string DisplayPath)> fixtures,
                                                                                                                  CodeFixTarget target,
                                                                                                                  int maximumIterations,
-                                                                                                                 LanguageVersion languageVersion,
-                                                                                                                 string configurationText,
+                                                                                                                 FixtureProjectSettings projectSettings,
                                                                                                                  TextWriter output,
                                                                                                                  CancellationToken cancellationToken)
     {
@@ -403,8 +395,7 @@ public static class CodeFixRunCommand
                                                           lineEnding,
                                                           maximumIterations,
                                                           displayPath,
-                                                          languageVersion,
-                                                          configurationText,
+                                                          projectSettings,
                                                           cancellationToken)
                                                 .ConfigureAwait(false);
 

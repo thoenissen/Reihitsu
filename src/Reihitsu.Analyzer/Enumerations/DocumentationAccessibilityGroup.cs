@@ -13,12 +13,12 @@ public enum DocumentationAccessibilityGroup
     Any,
 
     /// <summary>
-    /// Match declarations that are not pure private declarations
+    /// Match declarations that do not belong to the <see cref="Private"/> group
     /// </summary>
     NonPrivate,
 
     /// <summary>
-    /// Match declarations with the pure <c>private</c> modifier only
+    /// Match static constructors and declarations whose accessibility, declared or by default, is purely <c>private</c>
     /// </summary>
     Private
 

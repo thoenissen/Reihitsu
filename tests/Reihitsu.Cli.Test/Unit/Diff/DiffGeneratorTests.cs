@@ -66,7 +66,7 @@ public class DiffGeneratorTests
         Assert.Contains("+line2", result);
 
         var lines = result.Split('\n');
-        var hasDeleteLine = lines.Any(line => line.StartsWith('-') && line.StartsWith("---", StringComparison.Ordinal) == false);
+        var hasDeleteLine = Array.Exists(lines, line => line.StartsWith('-') && line.StartsWith("---", StringComparison.Ordinal) == false);
 
         Assert.IsFalse(hasDeleteLine, "Expected no delete lines in an insertion-only diff");
     }

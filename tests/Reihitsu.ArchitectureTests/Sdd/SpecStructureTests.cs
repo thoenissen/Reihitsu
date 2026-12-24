@@ -458,7 +458,7 @@ public sealed class SpecStructureTests
     /// <param name="repositoryRoot">Repository root containing <c>sdd/specs</c></param>
     /// <param name="rules">The shipped rules by diagnostic ID</param>
     /// <returns>One message per mismatch</returns>
-    private static List<string> FindAnalyzerHeaderProblems(string repositoryRoot, IReadOnlyDictionary<string, DiscoveredRule> rules)
+    private static List<string> FindAnalyzerHeaderProblems(string repositoryRoot, Dictionary<string, DiscoveredRule> rules)
     {
         var problems = new List<string>();
 
@@ -559,7 +559,7 @@ public sealed class SpecStructureTests
             return NoCodeFix;
         }
 
-        return providers.Any(provider => provider.GetFixAllProvider() != null)
+        return providers.Exists(provider => provider.GetFixAllProvider() != null)
                    ? CodeFixWithFixAll
                    : CodeFixWithoutFixAll;
     }

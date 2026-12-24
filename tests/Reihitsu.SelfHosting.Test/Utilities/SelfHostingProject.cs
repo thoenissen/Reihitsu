@@ -18,41 +18,8 @@ internal sealed class SelfHostingProject
     /// <summary>
     /// Initializes a new instance of the <see cref="SelfHostingProject"/> class
     /// </summary>
-    /// <param name="projectFilePath">Project file path</param>
-    /// <param name="projectDirectoryPath">Project directory path</param>
-    /// <param name="projectName">Project name</param>
-    /// <param name="assemblyName">Assembly name</param>
-    /// <param name="targetFramework">Target framework</param>
-    /// <param name="outputKind">Compilation output kind</param>
-    /// <param name="sdk">The project's Sdk attribute value</param>
-    /// <param name="projectReferencePaths">Project reference paths</param>
-    /// <param name="isTestProject">Whether MSBuild marks the project as a test project</param>
-    private SelfHostingProject(string projectFilePath,
-                               string projectDirectoryPath,
-                               string projectName,
-                               string assemblyName,
-                               string targetFramework,
-                               OutputKind outputKind,
-                               string sdk,
-                               ImmutableArray<string> projectReferencePaths,
-                               bool isTestProject)
+    private SelfHostingProject()
     {
-        ArgumentNullException.ThrowIfNull(projectFilePath);
-        ArgumentNullException.ThrowIfNull(projectDirectoryPath);
-        ArgumentNullException.ThrowIfNull(projectName);
-        ArgumentNullException.ThrowIfNull(assemblyName);
-        ArgumentNullException.ThrowIfNull(targetFramework);
-        ArgumentNullException.ThrowIfNull(sdk);
-
-        ProjectFilePath = projectFilePath;
-        ProjectDirectoryPath = projectDirectoryPath;
-        ProjectName = projectName;
-        AssemblyName = assemblyName;
-        TargetFramework = targetFramework;
-        OutputKind = outputKind;
-        Sdk = sdk;
-        ProjectReferencePaths = projectReferencePaths;
-        IsTestProject = isTestProject;
     }
 
     #endregion // Constructor
@@ -62,49 +29,49 @@ internal sealed class SelfHostingProject
     /// <summary>
     /// Absolute path to the project file
     /// </summary>
-    internal string ProjectFilePath { get; }
+    internal string ProjectFilePath { get; private init; }
 
     /// <summary>
     /// Absolute path to the project directory
     /// </summary>
-    internal string ProjectDirectoryPath { get; }
+    internal string ProjectDirectoryPath { get; private init; }
 
     /// <summary>
     /// Project name
     /// </summary>
-    internal string ProjectName { get; }
+    internal string ProjectName { get; private init; }
 
     /// <summary>
     /// Assembly name
     /// </summary>
-    internal string AssemblyName { get; }
+    internal string AssemblyName { get; private init; }
 
     /// <summary>
     /// Target framework
     /// </summary>
-    internal string TargetFramework { get; }
+    internal string TargetFramework { get; private init; }
 
     /// <summary>
     /// Output kind
     /// </summary>
-    internal OutputKind OutputKind { get; }
+    internal OutputKind OutputKind { get; private init; }
 
     /// <summary>
     /// The project's Sdk attribute value
     /// </summary>
-    internal string Sdk { get; }
+    internal string Sdk { get; private init; }
 
     /// <summary>
     /// Absolute paths of the referenced projects whose output assemblies the compilation references
     /// </summary>
-    internal ImmutableArray<string> ProjectReferencePaths { get; }
+    internal ImmutableArray<string> ProjectReferencePaths { get; private init; }
 
     /// <summary>
     /// Whether MSBuild sets <c>IsTestProject</c> to <c>true</c> for the project, so the analyzers judge its code as test
     /// code: the project file sets the property itself, or it references <c>Microsoft.NET.Test.Sdk</c>, whose build
     /// files set it
     /// </summary>
-    internal bool IsTestProject { get; }
+    internal bool IsTestProject { get; private init; }
 
     /// <summary>
     /// Absolute path to the project's assets file
@@ -145,15 +112,18 @@ internal sealed class SelfHostingProject
                                                   .ToImmutableArray();
         var isTestProject = IsMarkedAsTestProject(projectElement, namespaceName);
 
-        return new SelfHostingProject(fullProjectFilePath,
-                                      projectDirectoryPath,
-                                      projectName,
-                                      assemblyName,
-                                      targetFramework,
-                                      outputKind,
-                                      sdk,
-                                      projectReferencePaths,
-                                      isTestProject);
+        return new SelfHostingProject
+               {
+                   ProjectFilePath = fullProjectFilePath,
+                   ProjectDirectoryPath = projectDirectoryPath,
+                   ProjectName = projectName,
+                   AssemblyName = assemblyName,
+                   TargetFramework = targetFramework,
+                   OutputKind = outputKind,
+                   Sdk = sdk,
+                   ProjectReferencePaths = projectReferencePaths,
+                   IsTestProject = isTestProject
+               };
     }
 
     /// <summary>

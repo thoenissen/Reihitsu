@@ -1226,7 +1226,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
             using (var workspace = new AdhocWorkspace())
             {
                 var document = CreateDocument(workspace, NormalizeLineEndings(SpecInput, endOfLine), LanguageVersion.CSharp10);
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine),
@@ -1237,7 +1237,7 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, as a code fix calls it, keeps the interpolation
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, as a code fix calls it, keeps the interpolation
     /// on one line in a C# 10 project
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1255,7 +1255,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                target,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(SpecCSharp10Expected, endOfLine),

@@ -8,7 +8,7 @@
 /// runs
 /// </summary>
 [Flags]
-internal enum RootConstruct
+internal enum RootConstructs
 {
     /// <summary>
     /// No flag: the root is decided as a construct of its own

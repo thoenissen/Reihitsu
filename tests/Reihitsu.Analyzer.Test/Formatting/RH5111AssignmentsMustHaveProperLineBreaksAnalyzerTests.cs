@@ -54,7 +54,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     {
         var cancellationToken = TestContext.CancellationToken;
         var syntaxTree = CSharpSyntaxTree.ParseText(source, cancellationToken: cancellationToken);
-        var expectedText = await ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken)
+        var expectedText = await ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: cancellationToken)
                                                   .Output
                                                   .GetTextAsync(cancellationToken);
         var expected = expectedText.ToString();

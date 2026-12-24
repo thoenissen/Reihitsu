@@ -261,7 +261,7 @@ public class ReihitsuFormatterLineEndingIndependenceTests
     {
         var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
 
-        return ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        return ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
     }
 
     /// <summary>
@@ -275,7 +275,7 @@ public class ReihitsuFormatterLineEndingIndependenceTests
         {
             var project = workspace.AddProject("TestProject", LanguageNames.CSharp);
             var document = project.AddDocument("Test.cs", SourceText.From(text));
-            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

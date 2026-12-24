@@ -324,10 +324,7 @@ public class ParameterListLayoutCodeFixCostTests
                                                                   $"{diagnosticId} {endingName}",
                                                                   $"Applying the {diagnosticId} fix to lists of {BaseLength} and {BaseLength * LinearCostVerifier.GrowthFactor} parameters under {endingName} line endings must take time in proportion to the number of parameters",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  LongRepetitions,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, LongRepetitions, true),
                                                                   () => ApplyAsync(codeFixProvider, baseInput),
                                                                   () => ApplyAsync(codeFixProvider, longInput))
                                         .ConfigureAwait(false);

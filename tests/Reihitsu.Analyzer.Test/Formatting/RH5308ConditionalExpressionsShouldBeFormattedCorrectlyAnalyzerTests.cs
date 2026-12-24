@@ -1,7 +1,5 @@
-﻿using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -303,8 +301,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     /// Verifies the spec example: a wrapped conditional whose question mark is on the line of its condition, or whose colon
     /// is on the line of its true branch, is reported, as is a conditional on one line that is the false branch of a wrapped
     /// conditional, while an outermost conditional on one line is not reported, also where a branch is itself a
-    /// conditional or holds one in parentheses, and neither is a conditional on one line in parentheses in a branch of a
-    /// wrapped conditional
+    /// conditional or holds one in parentheses
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -331,9 +328,6 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                         var u = a
                                                     ? 1
                                                     : b {|RH5308:?|} 2 : 3;
-                                        var t = a
-                                                    ? 1
-                                                    : (b ? 2 : 3);
                                         var s = a ? (b ? 1 : 2) : 3;
 
                                         return x;
@@ -1353,8 +1347,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that the fix of a conditional whose operators end their lines keeps the conditional in parentheses that is its
-    /// true branch as written, because a branch in parentheses is a part of the construct
+    /// Verifies that the fix of a conditional whose operators end their lines also spreads the conditional in parentheses that is
+    /// its true branch, because a nested conditional in parentheses belongs to the construct
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1362,8 +1356,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5308-004")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task VerifyFixKeepsAParenthesizedConditionalInTheBranchOfAReportedConditional(string endOfLine)
+    public async Task VerifyFixSpreadsAParenthesizedConditionalInTheBranchOfAReportedConditional(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -1384,7 +1377,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      int M(bool a, bool b)
                                      {
                                          var q = a
-                                                     ? (b ? 1 : 2)
+                                                     ? (b
+                                                            ? 1
+                                                            : 2)
                                                      : 3;
 
                                          return q;
@@ -1454,8 +1449,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies the RH5308-004 example: a conditional in parentheses is a branch that keeps its own code, and so does the other
-    /// branch
+    /// Verifies the RH5308-004 example: a nested conditional in parentheses is laid out with the outer one, and its condition and
+    /// the branches keep their code
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1464,7 +1459,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH5308-004")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsAConditionalInParenthesesAndTheCodeOfABranch(string endOfLine)
+    public async Task SpecExampleFixSpreadsAConditionalInParenthesesAndKeepsTheCodeOfItsParts(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1473,7 +1468,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                     {
                                         var x = a {|RH5308:?|}
                                                 c+1 :
-                                                (b ? 2 : 3);
+                                                ( b==a ? c+2 : 3 );
 
                                         return x;
                                     }
@@ -1486,7 +1481,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      {
                                          var x = a
                                                      ? c+1
-                                                     : (b ? 2 : 3);
+                                                     : (b==a
+                                                            ? c+2
+                                                            : 3);
 
                                          return x;
                                      }
@@ -1623,19 +1620,17 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that the line breaks behind the question mark and the colon of a conditional in parentheses, which is a branch
-    /// of the reported conditional and so one of its parts, are kept where they are written, although the line-break phase
-    /// moves them in front of those tokens, and that the branch moves as one piece, so the conditional in parentheses stays
-    /// reported
+    /// Verifies that the line breaks behind the operators of a conditional in parentheses, which is a branch of the reported
+    /// conditional and so belongs to the construct, are moved in front of them by the one fix of the outer operator
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5308-003")]
     [Requirement("RH5308-004")]
-    [Requirement("FMT-PIPE-035")]
-    public async Task FixKeepsTheLineBreaksBehindTheOperatorsOfAConditionalInParenthesesInABranch(string endOfLine)
+    public async Task FixMovesTheLineBreaksBehindTheOperatorsOfAConditionalInParenthesesInABranch(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -1643,39 +1638,27 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                     int N(bool a, bool b)
                                     {
                                         return a {|RH5308:?|} 1
-                                            : (b {|RH5308:?|}
+                                            : (b ?
                                                   2 :
                                                   3);
                                     }
                                 }
                                 """;
-        const string fixedByOuterData = """
-                                        class C
-                                        {
-                                            int N(bool a, bool b)
-                                            {
-                                                return a
-                                                           ? 1
-                                                           : (b {|RH5308:?|}
-                                                                 2 :
-                                                                 3);
-                                            }
-                                        }
-                                        """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int N(bool a, bool b)
+                                     {
+                                         return a
+                                                    ? 1
+                                                    : (b
+                                                           ? 2
+                                                           : 3);
+                                     }
+                                 }
+                                 """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine));
-
-        var fixedByOuter = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
-                                                        RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
-                                                        root => root.DescendantNodes()
-                                                                    .OfType<ConditionalExpressionSyntax>()
-                                                                    .First()
-                                                                    .QuestionToken
-                                                                    .GetLocation());
-
-        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedByOuterData, endOfLine)), fixedByOuter);
-
-        await Verify(ConvertEndOfLine(fixedByOuterData, endOfLine));
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

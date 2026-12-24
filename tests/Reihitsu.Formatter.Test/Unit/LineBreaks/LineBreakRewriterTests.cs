@@ -230,7 +230,7 @@ public class LineBreakRewriterTests
             {
                 var result = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(declaration,
                                                                                            cancellationToken: TestContext.CancellationToken),
-                                                                TestContext.CancellationToken);
+                                                                cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(declaration, result.Output.ToString(), "The formatter must return a refused input unchanged.");
                 Assert.AreEqual("a comment or directive in front of the ( of a parameter list", result.Unsupported?.Reason);

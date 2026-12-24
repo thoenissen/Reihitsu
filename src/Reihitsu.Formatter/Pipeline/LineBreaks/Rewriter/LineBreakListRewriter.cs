@@ -71,10 +71,10 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <param name="originalNode">The bracketed argument list as it entered this visit</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <returns><see langword="true"/> if the list holds an index</returns>
-    internal static bool IsElementAccessArgumentList(BracketedArgumentListSyntax originalNode, RootConstruct rootConstruct)
+    internal static bool IsElementAccessArgumentList(BracketedArgumentListSyntax originalNode, RootConstructs rootConstruct)
     {
         return SyntaxNodeUtilities.IsIndexArgumentList(originalNode)
-               || rootConstruct.IsRootIn(originalNode, RootConstruct.ElementAccessArguments);
+               || rootConstruct.IsRootIn(originalNode, RootConstructs.ElementAccessArguments);
     }
 
     /// <summary>
@@ -713,8 +713,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                                      index) => (PreviousToken: orderings[index].GetLastToken(), Comma: comma, NextToken: orderings[index + 1].GetFirstToken()))
                             .ToList();
         var isWrapped = WidthWrapMarks.IsMarked(node)
-                        || gaps.Any(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
-                                                  && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
+                        || gaps.Exists(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
+                                                     && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
                         || (gaps.Count > 0 && orderings.Any(SpansLinesAfterThisPass));
         var joinedGaps = gaps.Select(static gap => (gap.PreviousToken, Token: gap.Comma));
         Dictionary<SyntaxToken, SyntaxToken> lineBreaks = null;

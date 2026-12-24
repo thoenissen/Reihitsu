@@ -313,10 +313,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests
                                                                   $"{applicationName}, {endingName}",
                                                                   $"{applicationName} on lists of {baseLength} and {baseLength * LinearCostVerifier.GrowthFactor} parameters under {endingName} line endings must take time in proportion to the number of parameters",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  LongRepetitions,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, LongRepetitions, true),
                                                                   () => apply(baseInput),
                                                                   () => apply(longInput))
                                         .ConfigureAwait(false);

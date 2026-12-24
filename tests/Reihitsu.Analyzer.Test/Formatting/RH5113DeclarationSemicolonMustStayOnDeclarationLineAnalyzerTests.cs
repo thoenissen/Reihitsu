@@ -1465,7 +1465,7 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         var errors = tree.GetDiagnostics().Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ToList();
 
         Assert.IsNotEmpty(errors, "The source must hold a syntax error.");
-        Assert.IsTrue(errors.All(diagnostic => diagnostic.Location.SourceSpan.End <= identifier.SpanStart),
+        Assert.IsTrue(errors.TrueForAll(diagnostic => diagnostic.Location.SourceSpan.End <= identifier.SpanStart),
                       "Every syntax error must lie in front of the identifier.");
     }
 

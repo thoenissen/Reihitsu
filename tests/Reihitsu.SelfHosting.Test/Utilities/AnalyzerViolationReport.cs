@@ -107,7 +107,7 @@ internal static class AnalyzerViolationReport
         }
 
         return diagnosticsByAnalyzer.ToDictionary(pair => pair.Key.GetType().Name,
-                                                  pair => Render(pair.Value, pair.Key.GetType().Name, solutionRoot),
+                                                  pair => (IReadOnlyList<string>)Render(pair.Value, pair.Key.GetType().Name, solutionRoot),
                                                   StringComparer.Ordinal);
     }
 
@@ -118,7 +118,7 @@ internal static class AnalyzerViolationReport
     /// <param name="analyzerName">Name of the analyzer that reported them</param>
     /// <param name="solutionRoot">Root that the file paths are made relative to</param>
     /// <returns>The report lines</returns>
-    private static IReadOnlyList<string> Render(IEnumerable<Diagnostic> diagnostics, string analyzerName, string solutionRoot)
+    private static List<string> Render(IEnumerable<Diagnostic> diagnostics, string analyzerName, string solutionRoot)
     {
         return diagnostics.OrderBy(diagnostic => diagnostic.Location.SourceTree.FilePath, StringComparer.OrdinalIgnoreCase)
                           .ThenBy(diagnostic => diagnostic.Location.SourceSpan.Start)

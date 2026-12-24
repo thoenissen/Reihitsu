@@ -137,10 +137,10 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the chain is wrapped; otherwise, <see langword="false"/></returns>
     private static bool IsWrappedChain(List<BinaryPatternSyntax> chain)
     {
-        return chain.Any(static binary => TokenGapUtilities.HasLineBreakBetween(binary.Left.GetLastToken(), binary.OperatorToken)
-                                          || TokenGapUtilities.HasLineBreakBetween(binary.OperatorToken, binary.Right.GetFirstToken())
-                                          || IsMultiLineDelimitedPattern(RightmostLeaf(binary.Left))
-                                          || IsMultiLineDelimitedPattern(LeftmostLeaf(binary.Right)));
+        return chain.Exists(static binary => TokenGapUtilities.HasLineBreakBetween(binary.Left.GetLastToken(), binary.OperatorToken)
+                                             || TokenGapUtilities.HasLineBreakBetween(binary.OperatorToken, binary.Right.GetFirstToken())
+                                             || IsMultiLineDelimitedPattern(RightmostLeaf(binary.Left))
+                                             || IsMultiLineDelimitedPattern(LeftmostLeaf(binary.Right)));
     }
 
     /// <summary>
@@ -196,7 +196,7 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
     /// <param name="node">The outermost binary pattern of the chain, possibly rebuilt and then without a parent</param>
     /// <param name="chainConstruct">The facts captured for the chain before it was rebuilt, case-label pattern when a case label introduces it</param>
     /// <returns>The binary pattern with its chain laid out</returns>
-    private BinaryPatternSyntax NormalizePatternChain(BinaryPatternSyntax node, RootConstruct chainConstruct)
+    private BinaryPatternSyntax NormalizePatternChain(BinaryPatternSyntax node, RootConstructs chainConstruct)
     {
         var chain = new List<BinaryPatternSyntax>();
 
@@ -270,8 +270,8 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
         // Whether a case label introduces the chain is decided before the rewrite, because a rebuilt chain has no parent; the
         // walk of FMT-BREAK-022's condition from a right operand then ends at the chain and reads this fact there
         var chainConstruct = isChainRoot && PatternLineStartUtilities.IsIntroducedByCaseLabel(node, _context.RootConstruct)
-                                 ? RootConstruct.CaseLabelPattern
-                                 : RootConstruct.None;
+                                 ? RootConstructs.CaseLabelPattern
+                                 : RootConstructs.None;
 
         node = (BinaryPatternSyntax)base.VisitBinaryPattern(node);
 

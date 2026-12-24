@@ -105,11 +105,11 @@ internal readonly struct WidthConstructSurroundings
     /// </summary>
     /// <param name="rootConstruct">The facts</param>
     /// <returns>The surroundings as far as the facts name them</returns>
-    public static WidthConstructSurroundings OfRoot(RootConstruct rootConstruct)
+    public static WidthConstructSurroundings OfRoot(RootConstructs rootConstruct)
     {
         return new WidthConstructSurroundings(false,
-                                              rootConstruct.HasFlag(RootConstruct.IndexOrSize),
-                                              rootConstruct.HasFlag(RootConstruct.ForHeader),
+                                              rootConstruct.HasFlag(RootConstructs.IndexOrSize),
+                                              rootConstruct.HasFlag(RootConstructs.ForHeader),
                                               null,
                                               null,
                                               null);

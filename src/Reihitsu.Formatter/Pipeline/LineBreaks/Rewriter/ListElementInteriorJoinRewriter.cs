@@ -94,7 +94,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
     /// <param name="token">The token that would be pulled onto the previous line</param>
     /// <param name="previousToken">The previous token, whose line the token would join</param>
     /// <returns><see langword="true"/> if the token may be joined; otherwise, <see langword="false"/></returns>
-    private static bool CanJoin(SyntaxNode root, RootConstruct rootConstruct, SyntaxToken token, out SyntaxToken previousToken)
+    private static bool CanJoin(SyntaxNode root, RootConstructs rootConstruct, SyntaxToken token, out SyntaxToken previousToken)
     {
         previousToken = default;
 
@@ -139,7 +139,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <param name="token">The token</param>
     /// <returns>The innermost list element containing the token, or <see langword="null"/> if there is none</returns>
-    private static SyntaxNode FindInnermostListElement(SyntaxNode root, RootConstruct rootConstruct, SyntaxToken token)
+    private static SyntaxNode FindInnermostListElement(SyntaxNode root, RootConstructs rootConstruct, SyntaxToken token)
     {
         for (var node = token.Parent; node != null; node = node.Parent)
         {
@@ -149,7 +149,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
             }
         }
 
-        return rootConstruct.IsRootIn(root, RootConstruct.ListElement)
+        return rootConstruct.IsRootIn(root, RootConstructs.ListElement)
                    ? root
                    : null;
     }

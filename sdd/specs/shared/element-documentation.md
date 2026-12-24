@@ -66,16 +66,17 @@ public union {|RH8035:Shape|}(int, string)
 
 ### SHARED-DOC-002 — Private and non-private groups
 
-A declaration MUST belong to exactly one of two groups, decided by its own modifiers and the kind of declaration that directly contains it:
+A declaration MUST belong to exactly one of two groups, decided by its own kind and modifiers and the kind of declaration that directly contains it:
 
+- the private group, when it is a static constructor — a constructor declaration whose modifiers include `static` — whichever kind of declaration contains it and whichever other modifiers it has;
 - the private group, when its modifiers include `private` and none of `public`, `internal`, `protected`, and `file`, or when it has none of these five modifiers and is declared directly in a class, struct, record, record struct, union, or extension block;
 - the non-private group otherwise — including a `private protected` declaration, a `file` type, and a declaration without any of these five modifiers in a namespace, at file level, or in an interface.
 
 The accessibility of the containing declarations MUST NOT change the group.
 
-This requirement covers every declaration except a static constructor declared in an interface and a partial type declared in several parts.
+This requirement covers every declaration except a partial type declared in several parts.
 
-Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public; a partial type declared in several parts is the exception, because it takes the accessibility that any of its parts declares. A static constructor of a class, struct, record, or union, which takes no access modifier, is private. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
+Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public; a partial type declared in several parts is the exception, because it takes the accessibility that any of its parts declares. A static constructor cannot state an accessibility, in an interface as little as in a class, and no code can call it: it is always an implementation detail of the type that declares it, so the accessibility that other members of that type have by default says nothing about it. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
 
 Example — RH8001, which checks the non-private group:
 
@@ -192,6 +193,24 @@ public union Holder(int, string)
     public int Visible() => 0;
 
     union {|RH8036:Nested|}(int, long);
+}
+```
+
+Example — RH8018, which checks the constructors of the private group, and RH8020, which checks the methods of the non-private group. The static constructor of an interface is in the private group, while a static method without an access modifier next to it is in the non-private group:
+
+```csharp
+/// <summary>
+/// Contract
+/// </summary>
+public interface I
+{
+    static {|RH8018:I|}()
+    {
+    }
+
+    static void {|RH8020:Run|}()
+    {
+    }
 }
 ```
 

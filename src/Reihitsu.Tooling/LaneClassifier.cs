@@ -104,7 +104,7 @@ public static class LaneClassifier
             return PathCategory.Tooling;
         }
 
-        if (_textPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        if (Array.Exists(_textPrefixes, prefix => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             || _textFiles.Contains(path, StringComparer.OrdinalIgnoreCase)
             || IsRootMarkdownText(path))
         {
@@ -112,9 +112,9 @@ public static class LaneClassifier
         }
 
         // Build settings are checked before the project folders, so a test project's .csproj is tooling rather than a test
-        if (_toolingPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        if (Array.Exists(_toolingPrefixes, prefix => path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             || _toolingRootFiles.Contains(path, StringComparer.OrdinalIgnoreCase)
-            || _toolingExtensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+            || Array.Exists(_toolingExtensions, extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
         {
             return PathCategory.Tooling;
         }
