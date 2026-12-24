@@ -33,4 +33,4 @@ None yet.
 
 - Done: spec author, full draft (`02-spec-author.md`, 33172ad); skeptic (`03-skeptic.md`): the change can proceed.
 - Amended (`04-spec-author.md`, 9c9b6dc). Rule page answered: C. No output question is open.
-- Answer written, change doc `Accepted` (`05-spec-author.md`, ba70b2d). Next: test implementer, then implementer (with row 4 of *Decisions taken*).
+- Answer written, change doc `Accepted` (`05-spec-author.md`, ba70b2d). Tests written (`06-test-implementer.md`, 7d8692a): 77 of 261 `~RH5308` tests fail as intended. Next: implementer (with row 4 of *Decisions taken*), then cleaner, spec checker, auditor, validator.
