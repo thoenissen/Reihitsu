@@ -602,13 +602,13 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that regions holding a comment, a nested region, a directive, or excluded code, and a region inside executable code, are not reported
+    /// Verifies that regions holding a comment, a nested region, a directive, or excluded code, and a region inside an element, are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7310-002")]
     [Requirement("SHARED-TYPEREGION-005")]
-    public async Task RegionsWithContentOrInsideExecutableCodeAreNotReported()
+    public async Task RegionsWithContentOrInsideAnElementAreNotReported()
     {
         const string testData = """
                                 class C
