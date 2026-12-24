@@ -147,15 +147,15 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
 
     /// <summary>
     /// Determines whether a tab in whitespace inside a line of the chain in front of the assignment withholds the fix: the
-    /// assignment is behind a conditional access's <c>?</c>, a link of its left side starts a line, also with only its dot
-    /// behind a <c>!</c>, and the tab has a token or a comment on both sides on its line (RH5111-007). The layout of the
-    /// chain counts such a tab as four columns, but the fix does not write that code back, so the wrapped link would miss
-    /// its anchor. A tab that starts or ends a line moves nothing
+    /// assignment is behind a conditional access's <c>?</c>, and the tab has a token or a comment on both sides on its line
+    /// (RH5111-007). The layout of the chain counts such a tab as four columns, but the fix does not write that code back,
+    /// so a wrapped link of the assignment would miss its anchor. Whether a link is wrapped is not asked, because the layout
+    /// also wraps links the author wrote on one line. A tab that starts or ends a line moves nothing
     /// </summary>
     /// <param name="sourceText">The text of the document</param>
     /// <param name="node">The formatting node to inspect</param>
     /// <returns><see langword="true"/> if such a tab stands in front of the assignment; otherwise, <see langword="false"/></returns>
-    private static bool HasTabInFrontOfWrappedAssignment(SourceText sourceText, SyntaxNode node)
+    private static bool HasTabInsideLineInFrontOfAssignment(SourceText sourceText, SyntaxNode node)
     {
         if (node is not AssignmentExpressionSyntax assignment)
         {
@@ -163,14 +163,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
         }
 
         var chainNode = GetFormattingContextNode(assignment);
-        var links = FluentChain.Create(chainNode)?.Links;
-
-        if (links?.Any(link => assignment.Left.Span.Contains(link.OperatorToken.Span)
-                               && (link.StartsLine || link.HasInnerLineBreak(false))) != true)
-        {
-            return false;
-        }
-
         var spanInFront = TextSpan.FromBounds(chainNode.SpanStart, assignment.SpanStart);
 
         return chainNode.DescendantTrivia(spanInFront)
@@ -233,7 +225,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
 
             if (assignmentNode == null
                 || ContainsJoinBlockingTrivia(assignmentNode)
-                || HasTabInFrontOfWrappedAssignment(sourceText, assignmentNode)
+                || HasTabInsideLineInFrontOfAssignment(sourceText, assignmentNode)
                 || ReihitsuFormatter.FindUnsupportedSyntax(GetFormattingContextNode(assignmentNode)) != null)
             {
                 continue;
