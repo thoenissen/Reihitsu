@@ -142,4 +142,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-Second audit of b81a4f0: findings 1 to 5 closed; findings 6 to 9 new, 6 to 8 as an architecture finding (`34-auditor.md`); two test gaps (`33-spec-checker.md`). Decisions 27 to 29 answer them; this does not use up a repair round (1 of 3 used). The specs are written (`35-spec-author.md`, cdecb8a). Running: test implementer (`36`). Then implementer (`37`), cleaner (`38`), spec checker and auditor on this step (`39`, `40`), validator, issue manager for the two `issue` candidates, publishing.
+Second audit of b81a4f0: findings 1 to 5 closed; findings 6 to 9 new, 6 to 8 as an architecture finding (`34-auditor.md`); two test gaps (`33-spec-checker.md`). Decisions 27 to 29 answer them; this does not use up a repair round (1 of 3 used). The specs are written (`35-spec-author.md`, cdecb8a). 53 red cases stand (`36-test-implementer.md`, 920cbaf). Running: implementer (`37`). Then, cleaner (`38`), spec checker and auditor on this step (`39`, `40`), validator, issue manager for the two `issue` candidates, publishing.
