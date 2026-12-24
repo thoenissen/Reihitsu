@@ -578,7 +578,7 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
     }
 
     /// <summary>
-    /// Verifies that the fix writes no blank line where a header behind a delimited documentation comment and the comment that leads the new first directive become one comment
+    /// Verifies that the fix writes no blank line between a header behind a delimited documentation comment and the comment that leads the new first directive, which stay two comments
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -610,6 +610,56 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
                                  class C
                                  {
                                      int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts a comment that moves below a lead behind a delimited comment in the column of its directive
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPutsACommentBelowALeadBehindADelimitedCommentInTheColumnOfItsDirective(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                {
+                                    using {|RH7207:System|};
+                                    /* l */ /// m
+                                    using Zeta; /// t
+                                    using Beta;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 {
+                                     using System;
+
+                                     using Beta;
+
+                                     /* l */ /// m
+                                     /// t
+                                     using Zeta;
+
+                                     class C
+                                     {
+                                         int x;
+                                     }
                                  }
                                  """;
 

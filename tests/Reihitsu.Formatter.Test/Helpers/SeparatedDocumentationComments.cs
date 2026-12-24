@@ -9,8 +9,8 @@ namespace Reihitsu.Formatter.Test.Helpers;
 /// <summary>
 /// The one exception of FMT-PIPE-021, read on the tree the formatter was given: two <c>///</c> comments that a phase leaves
 /// directly below each other stay two comments when a phase removed what the source had between them, a blank line or tokens, or
-/// when the reorder of using directives put the second one below the first one behind an opening brace, where no blank line may
-/// stand
+/// when the reorder of using directives put them there and the first one stands behind an opening brace or another comment on its
+/// line. A comment of the phase's tree is identified by its place among the comments of the source; its text only finds the place
 /// </summary>
 internal sealed class SeparatedDocumentationComments
 {
@@ -22,20 +22,11 @@ internal sealed class SeparatedDocumentationComments
     private readonly SyntaxNode _source;
 
     /// <summary>
-    /// The content of every <c>///</c> comment of the source
+    /// Every <c>///</c> comment of the source in its order. <c>Between</c> holds the tokens between the comment and the one in front
+    /// of it, and is <see langword="null"/> when there is none or another comment or a directive stands between the two; without a
+    /// token, only a blank line keeps the two apart
     /// </summary>
-    private readonly HashSet<string> _comments = [];
-
-    /// <summary>
-    /// The content of every <c>///</c> comment of the source with a blank line directly below it
-    /// </summary>
-    private readonly HashSet<string> _commentsAboveBlankLine = [];
-
-    /// <summary>
-    /// Every two successive <c>///</c> comments of the source without another comment or a directive between them, with the tokens
-    /// between them; without a token, only a blank line keeps the two apart
-    /// </summary>
-    private readonly List<(string First, string Second, List<SyntaxToken> Between)> _pairs = [];
+    private readonly List<(string Content, List<SyntaxToken> Between, bool IsHeaderAboveBlankLine)> _comments = [];
 
     #endregion // Fields
 
@@ -49,8 +40,7 @@ internal sealed class SeparatedDocumentationComments
     {
         _source = source;
 
-        string previous = null;
-        var between = new List<SyntaxToken>();
+        List<SyntaxToken> between = null;
 
         foreach (var token in source.DescendantTokens())
         {
@@ -60,20 +50,20 @@ internal sealed class SeparatedDocumentationComments
 
                 if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
                 {
-                    previous = AddComment(token, index, previous, between);
+                    _comments.Add((GetContent(trivia), between, IsInFrontOfFirstUsingDirective(token) && IsAboveBlankLine(token, index)));
                     between = [];
                 }
                 else if (IsLayout(trivia) == false)
                 {
-                    previous = null;
+                    between = null;
                 }
             }
 
-            between.Add(token);
+            between?.Add(token);
 
             if (token.TrailingTrivia.All(IsLayout) == false)
             {
-                previous = null;
+                between = null;
             }
         }
     }
@@ -106,16 +96,23 @@ internal sealed class SeparatedDocumentationComments
             return false;
         }
 
-        var contents = (First: GetContent(first), Second: GetContent(second));
+        var places = FindPlaces(token.Parent?.AncestorsAndSelf().Last());
 
-        return _pairs.Exists(pair => pair.First == contents.First
-                                     && pair.Second == contents.Second
-                                     && AreRemoved(pair.Between, token))
-               || (_comments.Contains(contents.First)
-                   && _comments.Contains(contents.Second)
-                   && IsInFrontOfUsingDirective(token)
-                   && (_commentsAboveBlankLine.Contains(contents.First)
-                       || StandsOnTheLineOfAnOpeningBrace(token, firstIndex)));
+        if (places.TryGetValue(first, out var firstPlaces) == false
+            || places.TryGetValue(second, out var secondPlaces) == false)
+        {
+            return false;
+        }
+
+        var above = firstPlaces[^1];
+        var below = secondPlaces[0];
+
+        return (below == above + 1
+                && _comments[below].Between != null
+                && AreRemoved(_comments[below].Between, token))
+               || (IsInFrontOfUsingDirective(token)
+                   && (_comments[above].IsHeaderAboveBlankLine
+                       || StandsBehindBraceOrComment(token, firstIndex)));
     }
 
     /// <summary>
@@ -167,17 +164,33 @@ internal sealed class SeparatedDocumentationComments
     }
 
     /// <summary>
-    /// Determines whether a leading trivia of a token stands on the line of the opening brace in front of the token
+    /// Determines whether a token is the first one of a block of using directives, so its comments are the header of the block
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> when the token starts the first using directive of a compilation unit or a namespace</returns>
+    private static bool IsInFrontOfFirstUsingDirective(SyntaxToken token)
+    {
+        return IsInFrontOfUsingDirective(token)
+               && token.Parent?.FirstAncestorOrSelf<UsingDirectiveSyntax>() is { Parent: { } parent } directive
+               && parent.ChildNodes().OfType<UsingDirectiveSyntax>().First() == directive;
+    }
+
+    /// <summary>
+    /// Determines whether a leading trivia of a token does not start its line and stands there behind an opening brace or behind
+    /// comments that do not trail a token
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="index">The index of the trivia in the leading trivia of the token</param>
-    /// <returns><see langword="true"/> when no line ends between the brace and the trivia</returns>
-    private static bool StandsOnTheLineOfAnOpeningBrace(SyntaxToken token, int index)
+    /// <returns><see langword="true"/> when the trivia stands behind a brace or such a comment</returns>
+    private static bool StandsBehindBraceOrComment(SyntaxToken token, int index)
     {
         var previousToken = token.GetPreviousToken();
+        var textInFront = string.Concat(previousToken.TrailingTrivia.Concat(token.LeadingTrivia.Take(index)).Select(trivia => trivia.ToFullString()));
+        var lineStart = textInFront.LastIndexOf('\n') + 1;
 
-        return previousToken.IsKind(SyntaxKind.OpenBraceToken)
-               && previousToken.TrailingTrivia.Concat(token.LeadingTrivia.Take(index)).Any(EndsLine) == false;
+        return lineStart == 0 && previousToken.IsKind(SyntaxKind.None) == false
+                   ? previousToken.IsKind(SyntaxKind.OpenBraceToken)
+                   : string.IsNullOrWhiteSpace(textInFront[lineStart..]) == false;
     }
 
     /// <summary>
@@ -207,51 +220,71 @@ internal sealed class SeparatedDocumentationComments
     }
 
     /// <summary>
-    /// Records a <c>///</c> comment of the source
+    /// Finds the places of the <c>///</c> comments of a phase's tree among the comments of the source: each comment takes the first
+    /// free place with its text, so a repeated text is counted, and a comment that a phase joined takes the place of each of its parts
     /// </summary>
-    /// <param name="token">The token the comment leads</param>
-    /// <param name="index">The index of the comment in the leading trivia of the token</param>
-    /// <param name="previous">The content of the comment in front, or <see langword="null"/> when there is none or another comment or a directive stands between the two</param>
-    /// <param name="between">The tokens between the two comments</param>
-    /// <returns>The content of the comment</returns>
-    private string AddComment(SyntaxToken token, int index, string previous, List<SyntaxToken> between)
+    /// <param name="phaseRoot">The root of the phase's tree</param>
+    /// <returns>The places of every comment, without the comments that are not made of whole comments of the source, or nothing when a comment of the source is missing</returns>
+    private Dictionary<SyntaxTrivia, List<int>> FindPlaces(SyntaxNode phaseRoot)
     {
-        var content = GetContent(token.LeadingTrivia[index]);
+        var places = new Dictionary<SyntaxTrivia, List<int>>();
+        var free = Enumerable.Range(0, _comments.Count).ToList();
 
-        _comments.Add(content);
-
-        if (IsAboveBlankLine(token, index))
+        foreach (var comment in phaseRoot.DescendantTrivia().Where(trivia => trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)))
         {
-            _commentsAboveBlankLine.Add(content);
+            var rest = GetContent(comment);
+            var parts = new List<int>();
+
+            do
+            {
+                var place = free.Where(candidate => rest == _comments[candidate].Content
+                                                    || (_comments[candidate].Content.Length > 0
+                                                        && rest.StartsWith(_comments[candidate].Content, StringComparison.Ordinal)))
+                                .OrderByDescending(candidate => _comments[candidate].Content.Length)
+                                .Cast<int?>()
+                                .FirstOrDefault();
+
+                if (place == null)
+                {
+                    parts.Clear();
+
+                    break;
+                }
+
+                parts.Add(place.Value);
+                free.Remove(place.Value);
+                rest = rest[_comments[place.Value].Content.Length..];
+            }
+            while (rest.Length > 0);
+
+            if (parts.Count > 0)
+            {
+                places.Add(comment, parts);
+            }
         }
 
-        if (previous != null)
-        {
-            _pairs.Add((previous, content, between));
-        }
-
-        return content;
+        return free.Exists(place => _comments[place].Content.Length > 0) ? [] : places;
     }
 
     /// <summary>
-    /// Determines whether a phase's tree no longer holds tokens of the source: for every one of them, it holds fewer tokens of the
-    /// same text in the same kind of node, so tokens a phase only moved are not removed
+    /// Determines whether a phase's tree no longer holds tokens of the source between two comments: for every one of them, it holds
+    /// fewer tokens of the same text in the same kind of node, so tokens a phase only moved are not removed. A <c>;</c> may also end
+    /// the code in front of both comments, as in <c>class C;</c>, whose braces a phase removed instead
     /// </summary>
     /// <param name="tokens">The tokens of the source</param>
-    /// <param name="phaseToken">A token of the phase's tree</param>
-    /// <returns><see langword="true"/> when the tree holds none of the tokens, or when there are none</returns>
+    /// <param name="phaseToken">The token of the phase's tree that the two comments lead</param>
+    /// <returns><see langword="true"/> when the tree holds none of the tokens there, or when there are none</returns>
     private bool AreRemoved(List<SyntaxToken> tokens, SyntaxToken phaseToken)
     {
-        if (tokens.Count == 0)
-        {
-            return true;
-        }
-
         var phaseRoot = phaseToken.Parent?.AncestorsAndSelf().Last();
+        var previousToken = phaseToken.GetPreviousToken();
 
         return phaseRoot != null
                && tokens.GroupBy(token => (token.Text, token.Parent?.RawKind))
-                        .All(group => CountTokensLike(_source, group.First()) - CountTokensLike(phaseRoot, group.First()) >= group.Count());
+                        .All(group => CountTokensLike(_source, group.First()) - CountTokensLike(phaseRoot, group.First()) >= group.Count()
+                                      || (group.First().IsKind(SyntaxKind.SemicolonToken)
+                                          && previousToken.IsKind(SyntaxKind.SemicolonToken)
+                                          && previousToken.Parent?.RawKind == group.Key.RawKind));
     }
 
     #endregion // Methods

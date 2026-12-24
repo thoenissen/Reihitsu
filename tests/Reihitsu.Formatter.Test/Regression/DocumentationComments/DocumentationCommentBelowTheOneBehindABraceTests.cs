@@ -347,6 +347,7 @@ public class DocumentationCommentBelowTheOneBehindABraceTests : FormatterTestsBa
     [DataRow("namespace N\n{ /// x\n    using Microsoft.Win32;\n    /// y\n    using System.Text;\n\n    class C\n    {\n    }\n}", DisplayName = "Sorted below the brace of a namespace")]
     [DataRow("/// h\n\nusing Beta;\n/// v\nusing Alpha;\n\nclass C\n{\n    int x;\n}", DisplayName = "Sorted below a header with a blank line")]
     [DataRow("class C\n{\n    int a;\n} /// x\n;\n/// y\nclass D\n{\n    int b;\n}", DisplayName = "Around a removed semicolon")]
+    [DataRow("class C { } /// x\n;\n/// y\nstruct S\n{\n    int b;\n}", DisplayName = "Around a semicolon that replaces the braces")]
     public void TwoCommentsThatLoseWhatStoodBetweenThemStayTwoInEveryPhase(string input)
     {
         foreach (var endOfLine in _lineEndings)

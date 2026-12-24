@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Test.Helpers;
@@ -504,12 +506,12 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a header behind a delimited documentation comment and the comment that leads the new first directive become one comment
+    /// Verifies that the comment that leads the new first directive stays a comment of its own directly below a header behind a delimited documentation comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    public void HeaderBehindADelimitedCommentAndLeadBecomeOneComment()
+    public void LeadStandsDirectlyBelowAHeaderBehindADelimitedComment()
     {
         // Arrange
         const string input = """
@@ -538,6 +540,178 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
 
         // Act & Assert
         AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that moves below a lead behind a delimited comment stands in the block's column, whatever column it was written in
+    /// </summary>
+    /// <param name="lead">The comments that lead the directive</param>
+    /// <param name="writtenColumn">The column the block is written in</param>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-PIPE-021")]
+    [DataRow("/* l */ /// m", 2)]
+    [DataRow("/* l */ /// m", 6)]
+    [DataRow("/** l */ /// m", 2)]
+    [DataRow("/** l */ /// m", 6)]
+    public void CommentMovedBelowALeadBehindADelimitedCommentStandsInTheColumnOfTheBlock(string lead, int writtenColumn)
+    {
+        // Arrange
+        var indentation = new string(' ', writtenColumn);
+        var input = $$"""
+                      namespace N
+                      {
+                      {{indentation}}using System;
+                      {{indentation}}{{lead}}
+                      {{indentation}}using Zeta; /// t
+                      {{indentation}}using Beta;
+
+                          class C
+                          {
+                              int x;
+                          }
+                      }
+                      """;
+        var expected = $$"""
+                         namespace N
+                         {
+                             using System;
+
+                             using Beta;
+
+                             {{lead}}
+                             /// t
+                             using Zeta;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that both lines of the lead of the new first directive stand in the block's column below a header behind a delimited comment, whatever column they were written in
+    /// </summary>
+    /// <param name="header">The header of the block</param>
+    /// <param name="writtenColumn">The column the block is written in</param>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-PIPE-021")]
+    [DataRow("/** a */ /// b", 2)]
+    [DataRow("/** a */ /// b", 6)]
+    [DataRow("/* a */ /// b", 2)]
+    [DataRow("/* a */ /// b", 6)]
+    public void LeadOfTwoLinesBelowAHeaderBehindADelimitedCommentStandsInTheColumnOfTheBlock(string header, int writtenColumn)
+    {
+        // Arrange
+        var indentation = new string(' ', writtenColumn);
+        var input = $$"""
+                      namespace N
+                      {
+                      {{indentation}}{{header}}
+                      {{indentation}}using Microsoft.Win32;
+                      {{indentation}}/// w
+                      {{indentation}}/// v
+                      {{indentation}}using System;
+
+                          class C
+                          {
+                              int x;
+                          }
+                      }
+                      """;
+        var expected = $$"""
+                         namespace N
+                         {
+                             {{header}}
+                             /// w
+                             /// v
+                             using System;
+
+                             using Microsoft.Win32;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that both lines of the lead of the new first directive stand in column 0 below the header of a compilation unit behind a delimited comment
+    /// </summary>
+    /// <param name="header">The header of the block</param>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-PIPE-021")]
+    [DataRow("/** a */ /// b")]
+    [DataRow("/* a */ /// b")]
+    public void LeadOfTwoLinesBelowAHeaderBehindADelimitedCommentStandsInColumnZero(string header)
+    {
+        // Arrange
+        var input = $$"""
+                      {{header}}
+                      using Microsoft.Win32;
+                        /// w
+                            /// v
+                      using System;
+
+                      class C
+                      {
+                          int x;
+                      }
+                      """;
+        var expected = $$"""
+                         {{header}}
+                         /// w
+                         /// v
+                         using System;
+
+                         using Microsoft.Win32;
+
+                         class C
+                         {
+                             int x;
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the reorder does not join a comment to one behind a delimited comment, so the tree holds two comments after every phase
+    /// </summary>
+    /// <param name="input">The input source text</param>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    [DataRow("using System;\n/* l */ /// m\nusing Zeta; /// t\nusing Beta;\n\nclass C\n{\n}", DisplayName = "Moved comment below a lead")]
+    [DataRow("/** a */ /// b\nusing Microsoft.Win32;\n/// v\nusing System;", DisplayName = "Lead below a header")]
+    public void CommentBelowOneBehindADelimitedCommentStaysOnItsOwnInEveryPhase(string input)
+    {
+        foreach (var endOfLine in _lineEndings)
+        {
+            foreach (var phase in ObservedPipeline.Run(NormalizeLineEndings(input, endOfLine), endOfLine))
+            {
+                var count = phase.Output.DescendantTrivia().Count(trivia => trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia));
+
+                Assert.AreEqual(2, count, $"{phase.Name} under {DescribeLineEnding(endOfLine)} line endings");
+            }
+        }
     }
 
     /// <summary>
