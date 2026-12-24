@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8205-001, RH8205-002, RH8205-003, RH8205-004, RH8205-005, RH8205-006, RH8205-007, RH8205-008 |
 
@@ -18,7 +18,7 @@ XML names are case-sensitive. The compiler copies `<Summary>` into the documenta
 
 ## Visible output changes
 
-RH8205 is new, so nothing below is reported by it before, and no fix is offered. The diagnostic's title and message are "XML documentation tags must be written in lower case"; the code fix is titled "Write documentation tag in lower case". Each *Before* shows the reported spans, each *After* the result of the code fix.
+RH8205 is new, so nothing below is reported by it before, and no fix is offered. The diagnostic is a warning, and the rule is enabled by default. The diagnostic's title and message are "XML documentation tags must be written in lower case"; the code fix is titled "Write documentation tag in lower case". Each *Before* shows the reported spans, each *After* the result of the code fix.
 
 ### A known tag in another casing
 
@@ -62,7 +62,29 @@ class C
 }
 ```
 
-The known tags are exactly `c`, `code`, `completionlist`, `description`, `example`, `exception`, `include`, `inheritdoc`, `item`, `list`, `listheader`, `para`, `param`, `paramref`, `permission`, `remarks`, `returns`, `see`, `seealso`, `summary`, `term`, `typeparam`, `typeparamref`, and `value`.
+The known tags are exactly `a`, `b`, `br`, `c`, `code`, `completionlist`, `description`, `example`, `exception`, `i`, `include`, `inheritdoc`, `item`, `list`, `listheader`, `para`, `param`, `paramref`, `permission`, `remarks`, `returns`, `see`, `seealso`, `summary`, `term`, `typeparam`, `typeparamref`, `u`, and `value`.
+
+### Tags that format text
+
+Before:
+
+```csharp
+class C
+{
+    /// <summary>One<{|RH8205:BR|}/>two <{|RH8205:B|}>bold</B></summary>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>One<br/>two <b>bold</b></summary>
+    int A;
+}
+```
 
 ### Start tag and end tag in different casing
 
@@ -92,6 +114,58 @@ class C
 }
 ```
 
+### An element inside an element of the same name
+
+Before — the outer element has its own end tag, so the inner one is reported:
+
+```csharp
+class C
+{
+    /// <list><item>a<list><{|RH8205:Item|}>b</item></list></item></list>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <list><item>a<list><item>b</item></list></item></list>
+    int A;
+}
+```
+
+When the outer element has no end tag of its own, the inner one is not reported, as `IList<Summary>` below shows.
+
+### Inside `<code>` and `<c>`
+
+Before — the content is not reported, the tag itself is:
+
+```csharp
+class C
+{
+    /// <example>
+    /// <{|RH8205:Para|}>A file:</Para>
+    /// <{|RH8205:Code|}><List><Item>1</Item></List></Code>
+    /// </example>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <example>
+    /// <para>A file:</para>
+    /// <code><List><Item>1</Item></List></code>
+    /// </example>
+    int A;
+}
+```
+
 ### Not reported
 
 ```csharp
@@ -103,17 +177,26 @@ class C
     /// <Summary>Text</remarks>
     int B;
 
-    /// <x:Summary xmlns:x="urn:x">Text</x:Summary>
+    /// <summary>Repository for IList<Summary></summary>
     int D;
 
-    /// <code><List><Item>1</Item></List></code>
+    /// <remarks><Para>One <Para>Two</Para></remarks>
     int E;
 
-    /// <summary>A<BR/>B</summary>
+    /// <x:Summary xmlns:x="urn:x">Text</x:Summary>
     int F;
 
-    /// <custom>Text</Custom>
+    /// <Summary xmlns="urn:x">Text</Summary>
     int G;
+
+    /// <remarks>Written as <c><See cref="C"/></c></remarks>
+    int H;
+
+    /// <remarks>Foo<C> then <Para>Text</Para></remarks>
+    int I;
+
+    /// <custom>Text</Custom>
+    int J;
 }
 ```
 
@@ -125,7 +208,31 @@ Decided by the maintainer before this change: a known documentation tag in anoth
 
 ### A tag in an XML namespace is not a documentation tag
 
-The maintainer decided before this change that documentation tags are case-sensitive and have no namespace: `<x:summary>` is not a summary. `<x:Summary>` in lower case would still not be one, so it is not reported.
+The maintainer decided before this change that documentation tags are case-sensitive and have no namespace: `<x:summary>` is not a summary. `<x:Summary>` in lower case would still not be one, so the maintainer decided that an element with a prefix or in a default XML namespace is not reported. A prefix that is declared but not used by the element changes nothing.
+
+### The known tags include the tags that format text
+
+Decided by the maintainer: the 24 documentation tags and `a`, `b`, `br`, `i`, and `u`. A documentation comment is XML, not HTML, so the casing breaks `<BR/>` as it breaks `<See>`. A type argument such as `List<B>` has no end tag, so it is not reported.
+
+### Tags that do not belong together are not reported
+
+Decided by the maintainer: an element without an end tag, or with an end tag of another name, is not reported. In `List<Item>`, the author forgot to escape a type, and asking for `<item>` would be wrong advice; the compiler reports the malformed XML. Tags that differ only in casing are reported, and the fix repairs the XML.
+
+### An unclosed element of the same name leaves the inner one unreported
+
+Decided by the maintainer: in `<summary>Repository for IList<Summary></summary>`, nothing is reported. The parser gives the one end tag to the type name, so the element around it is not closed, and which start tag the end tag belongs to cannot be decided. Lower case would damage the type name and leave the XML malformed. `<remarks><Para>One <Para>Two</Para></remarks>` stays unreported for the same reason until the missing `</Para>` is written. When the outer element has its own end tag, the inner one is reported and fixed.
+
+### The content of `<code>` and `<c>` is not reported
+
+Decided by the maintainer: the content is a sample shown as written, and `<Item>` may be the sample's own name. It holds also behind a `<C>` that is never closed. The outer tag itself is judged like any other.
+
+### One diagnostic per element
+
+Decided by the maintainer: the diagnostic is located on the name in the start tag, or on the name in the end tag when only that one is wrong. It reports both tags, because they are one mistake, and one fix corrects both.
+
+### Severity and texts
+
+Decided by the maintainer: a warning, enabled by default, with the title and message "XML documentation tags must be written in lower case" and the code-fix title "Write documentation tag in lower case".
 
 ### Both comment forms are judged alike
 
@@ -140,5 +247,7 @@ RH8201 to RH8204 are about which documentation tags are used; RH8301 to RH8309 a
 - **Report the start tag and the end tag separately** — rejected: they are one mistake, and one fix corrects both.
 - **Report an element whose tags do not belong together, without a fix** — rejected: in `List<Item>`, the author forgot to escape a type, and asking for `<item>` would be wrong advice. The compiler reports the malformed XML.
 - **Report the content of `<code>` and `<c>` as well** — rejected: a sample shown as written may use `<Item>` or `<Value>` as a name of its own, and the fix would change the sample.
-- **Include the HTML tags `<a>`, `<b>`, `<br/>`, `<i>`, and `<u>`** — rejected: they format text and carry no documentation of their own, and HTML itself does not distinguish their casing.
+- **Leave out the tags that format text, `<a>`, `<b>`, `<br/>`, `<i>`, and `<u>`** — rejected: the casing breaks them exactly as it breaks the other tags.
+- **Leave every element inside an element of the same name unreported** — rejected: when the outer element has its own end tag, as in a nested list, the inner one is a tag like any other.
+- **Name the tag in the message** — rejected: the diagnostic already marks the name.
 - **Let the fix lay the element out as well** — rejected: the layout belongs to RH8304, RH8305, and RH8307.
