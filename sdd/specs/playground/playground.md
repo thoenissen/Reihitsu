@@ -1229,22 +1229,23 @@ Example — while the type information is downloading, and after the download ha
 While the page shows complexity notes, it MUST show the line "Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project." exactly when both hold:
 
 - the code uses an unknown name (PLAY-022), anywhere in it;
-- the scored part of a member that RH2009 judges holds a `&`, `|`, or `^`, or a call by the member's own name, that the compiler does not resolve and that is under none of the four exceptions below.
+- the scored part of a member that RH2009 judges holds a `&`, `|`, or `^`, or a call by the member's own name, that the compiler does not resolve and that is under none of the five exceptions below.
 
 The compiler *resolves* an operator or a call when it reports the one operator or method that is used, or leaves that choice to run time because a value is `dynamic`. A *call by the member's own name* is an invocation whose method name is that of the judged method or local function, on any receiver or none. Why the operator or call is not resolved, whether it has to do with the unknown name, and whether a declaration of that name would change the total MUST make no difference: in doubt, the line is shown.
 
-The exceptions go by the type the compiler reports for an operand and by how the operand is written:
+The exceptions go by the type the compiler reports for an operand and by how the operand or the call is written:
 
 - **An operand that cannot be a `bool`.** An operator does not cause the line when the compiler reports for one of its operands a built-in type of C# other than `bool` — a numeric type, `char`, `string`, `object`, or `dynamic` —, an enum that it knows, or the nullable form of such a type. `~` on such an operand gives such an operand again, and so does each of the three operators that has one. Any other reported type, such as a class, a struct, or a type parameter, MUST NOT count as one that cannot be a `bool`.
 - **Both operands are values of the same undeclared type**, as enum flags are. An operand is a value of the undeclared type `T` when the compiler reports the type `T` or `T?` for it, as for a variable declared with it, or when it is written as `T.Member` with an unknown name `T`, also where a variable or property of the code has the same name as its type. `~` on such a value, and one of the three operators on two of them, gives such a value again. `T` is the same type where the code writes the same name.
 - **The result is compared with a number**, by `==`, `!=`, `<`, `<=`, `>`, `>=`, or an `is` or `is not` with a constant. A `&`, `|`, or `^` that is itself an operand of the compared one, directly or through parentheses, `~`, and other such operators, belongs to the same test and does not cause the line either; one that stands elsewhere inside an operand, as in the argument of a call or in a lambda, is not excepted by it.
 - **The recursion counts already.** A call does not cause the line when the compiler resolves another call in the scored part to the member itself, because recursion gives one point however many calls there are.
+- **The call is on `base`.** A call does not cause the line when its receiver is the keyword `base` itself, as in `base.OnLoad(e)`. A call on a value that comes from `base`, as in `base.Child.Load(id)`, is not such a call.
 
 Each operator is judged on its own: one that has an excepted operator, or a comparison of its result, as an operand causes the line unless it is under an exception itself.
 
 Why: An unneeded line does little harm, and a wrong total without one misleads. Whether a declaration that the page does not have would change a total can only be guessed by predicting what the compiler would make of it, and such a guess fails for one shape after the other. What the compiler reports for the one operator or call, and how its operands are written, can be read off. Without an unknown name, an operator or call that is not resolved is a mistake in the code itself, which the project has too. The total can be too low, and, where an operator that is not resolved splits a sequence, too high.
 
-The exceptions keep the line away from common code whose total never differs, or, for the second one, hardly ever: `&` with a number and the usual ways to test and combine enum flags, whose enum often stands in another file. The page cannot tell an undeclared enum from an undeclared class with static members of type `bool`, or from one that acts as a `bool`; for such a class, the line is missing although the total can differ. That is rare, and the line at every test of a flag would not be read. A class or a struct is not under the first exception, because it can have a conversion to `bool`, also one from a base type the page does not know; a type parameter is not, because the compiler also reports it for a generic call whose type argument it could not infer.
+The exceptions keep the line away from common code whose total never differs, or, for the second one, hardly ever: `&` with a number, the usual ways to test and combine enum flags, whose enum often stands in another file, and an override that calls the method of its base class, which often comes from a package. A call on `base` never reaches the member itself, whatever the base class declares. The page cannot tell an undeclared enum from an undeclared class with static members of type `bool`, or from one that acts as a `bool`; for such a class, the line is missing although the total can differ. That is rare, and the line at every test of a flag would not be read. A class or a struct is not under the first exception, because it can have a conversion to `bool`, also one from a base type the page does not know; a type parameter is not, because the compiler also reports it for a generic call whose type argument it could not infer.
 
 Example — `Order` and `Entity` are not declared in the code; `Package` in the example of PLAY-022 shows the line, and so does each of these methods on its own:
 
@@ -1315,12 +1316,10 @@ class Node
 class NodeCollection : Collection<Node>;
 ```
 
-Example — what the simple rule costs: each of these methods on its own shows the line, although no declaration of `Order` or `Window` changes its total:
+Example — what the simple rule costs: each of these methods on its own shows the line, although no declaration of `Order` changes its total:
 
 ```csharp
-using System;
-
-class C : Window
+class C
 {
     private Order _order;
 
@@ -1338,18 +1337,12 @@ class C : Window
     {
         return _order.Load(id, true);
     }
-
-    protected override void OnLoad(EventArgs e)
-    {
-        base.OnLoad(e);
-    }
 }
 ```
 
 - `Same`: with `IsPaid` as a `bool`, both `&` are one sequence, so the total is 1 either way.
 - `Text`: the call has a wrong argument, and the unknown names stand elsewhere in the code.
 - `Load`: a call with two arguments cannot reach the method, which has one parameter.
-- `OnLoad`: a call on `base` cannot reach the method itself.
 
 Example — without an unknown name in the code, an operator or a call that is not resolved does not cause the line:
 
@@ -1488,6 +1481,49 @@ class C
     }
 }
 ```
+
+Example — a call on `base`: `Window` is not declared, and the code shows `OnLoad: total 0` and not the line:
+
+```csharp
+using System;
+
+class C : Window
+{
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+    }
+}
+```
+
+The other side: `Window` and `Order` are not declared, and each of these methods on its own shows the line, with the total 0:
+
+```csharp
+class C : Window
+{
+    private Order _order;
+
+    void Load(int id)
+    {
+        _order.Load(id);
+    }
+
+    void Open(int id)
+    {
+        base.Child.Open(id);
+    }
+
+    void Show(Order order)
+    {
+        base.Show(order);
+        Show(order.Next);
+    }
+}
+```
+
+- `Load`: the receiver is a value of unknown type, not `base`.
+- `Open`: the receiver is `base.Child`, a value of unknown type, which can be a `C`.
+- `Show`: the call on `base` causes no line, but the second call does; its argument has an unknown type.
 
 Example — enum flags: neither `Kind` nor `Order` is declared, and none of these methods shows the line. Each has the total 0, as in a project where `Kind` is an enum:
 

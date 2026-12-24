@@ -10,7 +10,7 @@
 
 The Playground gets a checkbox "Show cognitive complexity" (PLAY-016). While it is ticked, the output pane shows notes in a margin to the left of the code (PLAY-017): each structure that RH2009 counts, with its increment and its nesting level (PLAY-018), and the total of each member that RH2009 judges (PLAY-019), which also says when the total is above the default limit and whether RH2009 reports it (PLAY-020). Code has notes exactly where RH2009 judges it (PLAY-021).
 
-The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says that a total can differ when the code uses an unknown name and the compiler cannot resolve an operator or call that the count depends on, with four exceptions, among them operators that look like enum flags (PLAY-024). These lines stand below the button (PLAY-025).
+The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says that a total can differ when the code uses an unknown name and the compiler cannot resolve an operator or call that the count depends on, with five exceptions, among them operators that look like enum flags (PLAY-024). These lines stand below the button (PLAY-025).
 
 Two non-goals of the Playground spec are narrowed. The page still shows no analyzer's diagnostics, but it is no longer the formatter alone; and it builds a compilation, though not for its highlighting, which stays syntactic.
 
@@ -218,7 +218,7 @@ Some types in this code are unknown here, so a total can differ from the one RH2
 
 `using` directives that the implicit usings of a .NET console project cover may be missing from the code: without its two directives, `Framework` still shows 1. The namespaces are, completely: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, `System.Threading.Tasks`.
 
-The line is shown when the code uses an unknown name and the compiler cannot resolve a `&`, `|`, or `^`, or a call by the member's own name; in doubt, it is shown. It is not shown for an operand that cannot be a `bool`, for operators that look like a test of enum flags, for a result compared with a number, and for a recursion that counts already. Before: nothing. After; the rows show both sides of each boundary and are not complete:
+The line is shown when the code uses an unknown name and the compiler cannot resolve a `&`, `|`, or `^`, or a call by the member's own name; in doubt, it is shown. It is not shown for an operand that cannot be a `bool`, for operators that look like a test of enum flags, for a result compared with a number, for a recursion that counts already, and for a call on `base`. Before: nothing. After; the rows show both sides of each boundary and are not complete:
 
 | Code; `Order` is not declared | Line |
 |---|---|
@@ -236,7 +236,7 @@ The line is shown when the code uses an unknown name and the compiler cannot res
 | `return (a & b) & order.IsPaid;`, which is 1 either way | shown |
 | `return Text("a");` in `Text(int value)`: a wrong argument, and an unknown type elsewhere in the code | shown |
 | `return _order.Load(id, true);` in `Load(int id)`, which has one parameter; `_order` is of the type `Order` | shown |
-| `base.OnLoad(e);` in `OnLoad(EventArgs e)` of a class whose base class is not declared | shown |
+| `_order.Load(id);` in `Load(int id)`; `base.Child.Open(id);` in `Open(int id)` of a class whose base class is not declared | shown |
 | `child.Mark(strict);` in `Mark(bool strict)`, where `child` comes from a collection whose base class `Collection<Node>` lacks its `using` directive | shown |
 | `return own & order.IsPaid;` with a type parameter `T own`; `return date & order.Date;` with `DateTime date` | shown |
 | `return (kind & Kind.A) != 0;` with `Kind kind` | not shown |
@@ -246,6 +246,7 @@ The line is shown when the code uses an unknown name and the compiler cannot res
 | `return order.Lines;` | not shown |
 | `return (order.Flags & 4) != 0;`; `return mask & order.Flags;` with `int mask` | not shown |
 | `return Find(id - 1) + _order.Find(id);` in `Find(int id)`, whose point is already given | not shown |
+| `base.OnLoad(e);` in `OnLoad(EventArgs e)` of a class whose base class is not declared | not shown |
 | `return Text("a");` in `Text(int value)`: a wrong argument, and no unknown type anywhere in the code | not shown |
 | `return Get("a");` in `Get(object value)` of a `partial` type whose other part, in another file, holds `Get(string value)` | not shown |
 
@@ -308,7 +309,7 @@ A finalizer differs from a constructor, and an explicit implementation from the 
 
 ### The line about unknown types follows a simple rule, and is shown in doubt
 
-Most pasted code uses some unknown type without any effect, so an unknown type alone does not show the line. It appears when the compiler also cannot resolve a `&`, `|`, `^`, or a call by the member's own name. Four exceptions stay: an operand that cannot be a `bool`, enum flags, a result compared with a number, and a recursion that counts already. The price is a line where no declaration would change the total, as for `(a & b) & order.IsPaid`; an unneeded warning does little harm, while a wrong total without one misleads. This replaces an earlier answer of this change, the line exactly when an unknown name can change a total: that needed a model of what the compiler would do with declarations the page does not have, and the model was wrong for one shape after the other.
+Most pasted code uses some unknown type without any effect, so an unknown type alone does not show the line. It appears when the compiler also cannot resolve a `&`, `|`, `^`, or a call by the member's own name. Five exceptions stay: an operand that cannot be a `bool`, enum flags, a result compared with a number, a recursion that counts already, and a call on `base`, which never reaches the method itself and is common in overrides. The price is a line where no declaration would change the total, as for `(a & b) & order.IsPaid`; an unneeded warning does little harm, while a wrong total without one misleads. This replaces an earlier answer of this change, the line exactly when an unknown name can change a total: that needed a model of what the compiler would do with declarations the page does not have, and the model was wrong for one shape after the other.
 
 That the line is missing does not promise an equal total (*Operators that look like enum flags show no line*). The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
 
@@ -344,7 +345,7 @@ The author of the change decided the rest:
 
 ### What the compiler reports is taken as reported
 
-The exceptions of the line about unknown types go by the type the compiler reports for an operand, and an operator or call it resolves is taken as resolved. A missing declaration can make the compiler choose another overload; the page cannot see that, so the line is missing there. Only the built-in types and known enums count as operands that cannot be a `bool`: a class or a struct can have a conversion to `bool`, and the compiler reports a type parameter also where it could not infer a type argument.
+The exceptions of the line about unknown types go by the type the compiler reports for an operand and by how the code is written, and an operator or call it resolves is taken as resolved. A missing declaration can make the compiler choose another overload; the page cannot see that, so the line is missing there. Only the built-in types and known enums count as operands that cannot be a `bool`: a class or a struct can have a conversion to `bool`, and the compiler reports a type parameter also where it could not infer a type argument.
 
 ### The agreement with RH2009 has a condition
 
