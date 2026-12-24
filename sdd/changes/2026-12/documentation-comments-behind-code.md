@@ -1586,7 +1586,7 @@ namespace N
 }
 ```
 
-A header that stays at the top and the comment that leads the new first directive become one comment. Where an XML element spans both, the first run of the formatter now lays it out, as only the second did:
+A header that starts its line and has no blank line below it becomes one comment with the comment that leads the new first directive. Where an XML element spans both, the first run of the formatter now lays it out, as only the second did:
 
 ```csharp
 /// <summary>h
@@ -1687,9 +1687,9 @@ Answer 13 follows the `/* */` comment. In front of a `/* */` comment behind whic
 
 ### Only sorting joins or separates two `///` comments
 
-The compiler reads `///` lines directly below each other as one comment. When sorting puts a directive with `/// s` behind it directly above another one that `/// v` leads, `/// v` would leave its directive without a blank line between them, against FMT-USING-008. The sorting therefore writes that blank line itself, also next to the code in front of the block and behind it (FMT-USING-007, FMT-USING-010). Two comments that sorting puts in front of the same directive become one, so one run lays out their text (FMT-PIPE-004). Behind an opening brace, FMT-BLANK-007 and RH5022 allow no blank line, so none is written there. No answer was needed: unchanged requirements decide each case (entry 19).
+The compiler reads `///` lines directly below each other as one comment. When sorting puts a directive with `/// s` behind it directly above another one that `/// v` leads, `/// v` would leave its directive without a blank line between them, against FMT-USING-008. The sorting therefore writes that blank line itself, also next to the code in front of the block and behind it (FMT-USING-007, FMT-USING-010). Two comments that sorting puts in front of the same directive, without a blank line between them, become one where the first starts its line, so one run lays out their text (FMT-PIPE-004). Behind an opening brace, FMT-BLANK-007 and RH5022 allow no blank line, so none is written there. No answer was needed: unchanged requirements decide each case (entry 19).
 
-Everywhere else two comments stay two, also where a phase removes the blank line or the token between them. Joined to a comment behind a brace, the second would keep the column it was written in, although it starts its own line in the source and a `//` comment there is placed with the block. The tree then differs from the one its text parses back to, which FMT-PIPE-021 names as its one exception.
+Everywhere else two comments stay two, also where a phase removes the blank line or the token between them. Joined to a comment behind a brace or behind another comment, as in `/* l */ /// m`, the second would keep the column it was written in, although it has a line of its own and a `//` comment there is placed with the block. The tree then differs from the one its text parses back to, which FMT-PIPE-021 names as its one exception.
 
 ### An interpolation before C# 11 keeps its spaces
 
