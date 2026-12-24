@@ -91,7 +91,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8101")]
     [DataRow("RH8108")]
     [DataRow("RH8020")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifySpecificationExampleMalformedXmlIsJudgedAsInOnePart(string diagnosticId)
     {
         const string source = """
@@ -166,7 +166,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifySpecificationExampleOtherFormsOfNameAndTagAreJudgedAsInOnePart(string diagnosticId)
     {
         const string source = """
@@ -259,7 +259,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8105", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8108", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8020", "/// <remarks>First</remarks>\n\n/// <summary>Runs</summary>\n/// <typeparam name=\"T\">Element</typeparam>\n/// <param name=\"value\">Value</param>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyElementsOfLaterCommentNextToMalformedXmlDoNotCountForEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -279,7 +279,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8020", "/// <summary>Runs</summary>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8105", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8020", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyElementsOfFirstCommentNextToMalformedXmlCountForTheirOwnPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, NotReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -301,7 +301,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8108", "/// <summary>Runs</summary>\n/// <typeparam name=\"\\u0054\">Element</typeparam>\n/// <param name=\"v\\u0061lue\">Value</param>")]
     [DataRow("RH8101", "/// <summary>Runs</summary>\n/// <typeparam Name=\"T\">Element</typeparam>\n/// <param Name=\"value\">Value</param>")]
     [DataRow("RH8108", "/// <summary>Runs</summary>\n/// <typeparam Name=\"T\">Element</typeparam>\n/// <param Name=\"value\">Value</param>")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyNameAttributeInOtherFormDoesNotCountForEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -316,7 +316,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [TestMethod]
     [DataRow("RH8101", "/// <summary>Runs</summary>\n/// <typeparam name=\"&#84;\">Element</typeparam>\n/// <param name=\"v&#97;lue\">Value</param>")]
     [DataRow("RH8108", "/// <summary>Runs</summary>\n/// <typeparam name=\"&#84;\">Element</typeparam>\n/// <param name=\"v&#97;lue\">Value</param>")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyNameAttributeWithCharacterReferenceCountsForItsOwnPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, NotReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -342,7 +342,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8105", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [DataRow("RH8108", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [DataRow("RH8020", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyTagNameInOtherFormCountsForItsOwnPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, NotReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -358,7 +358,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8105")]
     [DataRow("RH8108")]
     [DataRow("RH8020")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyElementsOfMalformedIncludedFileDoNotCountForEitherPart(string diagnosticId)
     {
         const string comments = "/// <include file='docs.xml' path='doc/members/member[@name=\"Full\"]/*'/>";
@@ -387,7 +387,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8023", "RH8022", "private")]
     [DataRow("RH8025", "RH8024", "private")]
     [DataRow("RH8029", "RH8028", "private")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyMalformedXmlWithoutSummaryIsReportedOnItsOwnPartOfEachMemberKind(string diagnosticId,
                                                                                              string markedDiagnosticId,
                                                                                              string accessibility)

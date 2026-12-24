@@ -174,7 +174,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DIAG-004")]
     [Requirement("SHARED-DOC-011")]
     [Requirement("SHARED-DOC-012")]
@@ -288,7 +288,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-012")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
@@ -344,7 +344,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifySpecificationExampleGeneratedFileWithImplementingPartDoesNotChangeTheDefiningPart(string diagnosticId)
     {
@@ -399,7 +399,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifySpecificationExamplePartialMemberWithGeneratedCodeAttributeIsNotReported(string diagnosticId)
     {
@@ -454,7 +454,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8022")]
     [DataRow("RH8024")]
     [DataRow("RH8028")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DIAG-004")]
     [Requirement("SHARED-DOC-001")]
     [Requirement("SHARED-DOC-005")]
@@ -480,7 +480,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8023")]
     [DataRow("RH8025")]
     [DataRow("RH8029")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-001")]
     [Requirement("SHARED-DOC-005")]
     [Requirement("RH8018-001")]
@@ -574,7 +574,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8020")]
     [DataRow("RH8022")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-007")]
     [Requirement("RH8020-001")]
     [Requirement("RH8022-001")]
@@ -628,7 +628,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifySpecificationExampleParametersOfConstructorIndexerAndRenamedParametersAreJudgedPartByPart(string diagnosticId)
     {
@@ -706,7 +706,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8108")]
     [DataRow("RH8020")]
     [DataRow("RH8203")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
     [Requirement("RH8108-001")]
@@ -743,7 +743,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-011")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
@@ -854,7 +854,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8020")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-005")]
     [Requirement("RH8020-001")]
     public async Task VerifyRemainingCombinationsOfSummaryOnMethodParts(string diagnosticId)
@@ -958,7 +958,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifyIndexerPartsAreJudgedByTheirOwnParameterDocumentation(string diagnosticId)
     {
@@ -1011,7 +1011,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-011")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
@@ -1090,7 +1090,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8020")]
     [DataRow("RH8024")]
     [DataRow("RH8028")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-007")]
     [Requirement("RH8020-001")]
     [Requirement("RH8024-001")]
@@ -1202,7 +1202,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-011")]
     [Requirement("SHARED-DOC-012")]
     [Requirement("RH8101-001")]
@@ -1279,7 +1279,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8020")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-006")]
     [Requirement("RH8020-001")]
     public async Task VerifySummaryInLaterCommentCountsForItsOwnPart(string diagnosticId)
@@ -1353,7 +1353,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
     [Requirement("RH8108-001")]
@@ -1420,7 +1420,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
     [Requirement("RH8108-001")]
@@ -1464,7 +1464,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     [Requirement("RH8105-001")]
     [Requirement("RH8108-001")]
@@ -1506,7 +1506,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8101")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("SHARED-DOC-012")]
     [Requirement("RH8101-001")]
     [Requirement("RH8108-001")]
@@ -1611,7 +1611,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifyPartsInTwoHandWrittenFilesAreBothJudged(string diagnosticId)
     {
@@ -1668,7 +1668,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifyFileNamedAsGeneratedWithImplementingPartDoesNotChangeTheDefiningPart(string diagnosticId)
     {
@@ -1725,7 +1725,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8101-001")]
     public async Task VerifyGeneratedFileWithDefiningPartDoesNotChangeTheImplementingPart(string diagnosticId)
     {
@@ -1770,7 +1770,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8020")]
     [DataRow("RH8022")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     [Requirement("RH8020-001")]
     [Requirement("RH8022-001")]
     public async Task VerifyPartWithoutSummaryOfMemberWithGeneratedCodeAttributeIsNotReported(string diagnosticId)
@@ -1836,7 +1836,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifySpecificationExampleOrdinaryCommentBetweenDocumentationCommentsIsJudgedAsInOnePart(string diagnosticId)
     {
         const string source = """
@@ -1918,7 +1918,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(ElementRulesAndSeparators))]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyIncludedContentInFrontOfSeparatorDoesNotCountForEitherPart(string diagnosticId, string separator)
     {
         const string source = """
@@ -1997,7 +1997,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8105")]
     [DataRow("RH8108")]
     [DataRow("RH8020")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyElementsInFrontOfSeparatorDoNotCountForEitherPart(string diagnosticId)
     {
         const string source = """
@@ -2096,7 +2096,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8105")]
     [DataRow("RH8108")]
     [DataRow("RH8020")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyFurtherCommentOrSeparatorDoesNotMakeElementsInFrontOfSeparatorCount(string diagnosticId)
     {
         const string source = """
@@ -2189,7 +2189,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(ElementRulesAndSeparators))]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyDocumentationBehindSeparatorCountsForItsOwnPart(string diagnosticId, string separator)
     {
         const string source = """
@@ -2263,7 +2263,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(ElementRulesAndSeparators))]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyFurtherCommentOrSeparatorDoesNotMakeDocumentationBehindSeparatorIgnored(string diagnosticId, string separator)
     {
         const string source = """
@@ -2355,7 +2355,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8017")]
     [DataRow("RH8020")]
     [DataRow("RH8022")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfNonPrivateConstructorsMethodsAndProperties(string diagnosticId)
     {
         const string source = """
@@ -2451,7 +2451,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8024")]
     [DataRow("RH8028")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfNonPrivateIndexersAndEvents(string diagnosticId)
     {
         const string source = """
@@ -2518,7 +2518,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [DataRow("RH8018")]
     [DataRow("RH8021")]
     [DataRow("RH8023")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfPrivateConstructorsMethodsAndProperties(string diagnosticId)
     {
         const string source = """
@@ -2614,7 +2614,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8025")]
     [DataRow("RH8029")]
-    [Requirement("SHARED-DOC-020")]
+    [Requirement("SHARED-DOC-022")]
     public async Task VerifyIncludedSummaryInFrontOfSeparatorDoesNotCountForPartsOfPrivateIndexersAndEvents(string diagnosticId)
     {
         const string source = """
