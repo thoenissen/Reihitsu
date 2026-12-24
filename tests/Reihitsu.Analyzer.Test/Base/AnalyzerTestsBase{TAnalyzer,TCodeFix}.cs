@@ -226,7 +226,8 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <summary>
     /// Verifies the same as <see cref="VerifyFixAllInOneIterationWithEndOfLine(string, string, string)"/> for a source in
     /// which the fix of one diagnostic also corrects another one, such as the diagnostic of an element inside the removed
-    /// one, so that fewer single fixes than diagnostics give the expected text
+    /// one, so that fewer single fixes than diagnostics give the expected text. The single fixes are also applied to the raw
+    /// text, which is compared only after the last of them; the line endings of the results in between are not checked
     /// </summary>
     /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
     /// <param name="fixedSource">The expected fixed source text, without markup</param>
