@@ -759,6 +759,42 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spaces next to a delimited documentation comment behind a comma of the interpolation that takes no space next to
+    /// code: under C# 10, those in front of the comment stay as written and a comment that touches the code behind it gets one space
+    /// there, while under C# 11 the comma is spaced as in front of an ordinary comment
+    /// </summary>
+    /// <param name="interpolation">The interpolation</param>
+    /// <param name="inCSharp10">The interpolation as laid out under C# 10</param>
+    /// <param name="inCSharp11">The interpolation as laid out under C# 11</param>
+    [TestMethod]
+    [DataRow("{a,  /** d */5}", "{a,  /** d */ 5}", "{a, /** d */ 5}", DisplayName = "Alignment clause, comment touches the width")]
+    [DataRow("{typeof(int[,    /** d */])}", "{typeof(int[,    /** d */])}", "{typeof(int[, /** d */])}", DisplayName = "Array rank")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-008")]
+    public void SpacesNextToDocumentationCommentBehindACompactCommaInInterpolationDependOnTheLanguageVersion(string interpolation,
+                                                                                                             string inCSharp10,
+                                                                                                             string inCSharp11)
+    {
+        var statement = $"var s = $\"x {interpolation} y\";";
+
+        AssertResult(statement, $"var s = $\"x {inCSharp10} y\";", "int a");
+        AssertResult(statement, $"var s = $\"x {inCSharp11} y\";", "int a", LanguageVersion.CSharp11);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment behind a label's colon in the interpolation gets one space on each side under
+    /// C# 10 as well, instead of keeping the spaces in front of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-042")]
+    public void DocumentationCommentBehindALabelsColonInInterpolationGetsOneSpaceOnEachSideInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { goto L; L:    /** d */    ; return 1; })} b\";",
+                     "var s = $\"a {F(() => { goto L; L: /** d */ ; return 1; })} b\";");
+    }
+
+    /// <summary>
     /// Verifies that the spaces on both sides of a delimited documentation comment stay as written under C# 10 where no spacing rule
     /// decides the token pair, next to the braces of the interpolation
     /// </summary>

@@ -123,6 +123,33 @@ public class DocumentationCommentThatDocumentsADeclarationTests : FormatterTests
     }
 
     /// <summary>
+    /// Verifies that a comment behind a field stays, in both forms, when a directive stands between it and the documentation
+    /// comment of the next field
+    /// </summary>
+    /// <param name="comment">The comment behind the field</param>
+    [TestMethod]
+    [DataRow("/// a", DisplayName = "Single-line comment")]
+    [DataRow("/** a */", DisplayName = "Delimited comment")]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("FMT-DOC-003")]
+    public void CommentDetachedByADirectiveStays(string comment)
+    {
+        // Arrange
+        var input = $$"""
+                      class C
+                      {
+                          int _a; {{comment}}
+                      #pragma warning disable CS0618
+                          /// b
+                          int _b;
+                      }
+                      """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
     /// Verifies the example of FMT-DOC-002 for delimited comments behind an earlier comment, at the end of the line and with
     /// the declaration behind them
     /// </summary>

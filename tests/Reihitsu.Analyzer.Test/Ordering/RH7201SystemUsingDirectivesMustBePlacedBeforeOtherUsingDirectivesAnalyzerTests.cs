@@ -1071,6 +1071,38 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes no space in front of the ordinary comment that stays behind the directive when neither it nor the
+    /// documentation comment that moves above the directive had one in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-PIPE-030")]
+    public async Task FixLeavesTheOrdinaryCommentTouchingTheDirectiveWhenNoSpaceWasWritten()
+    {
+        const string testData = """
+                                using Microsoft.Win32;/** a */// b
+                                using {|RH7201:System.Text|};
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Text;
+
+                                 /** a */
+                                 using Microsoft.Win32;// b
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

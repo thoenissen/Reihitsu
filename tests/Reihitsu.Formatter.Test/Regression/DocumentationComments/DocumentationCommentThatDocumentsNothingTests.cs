@@ -421,6 +421,41 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a get-only indexer keeps its accessor list when a comment in front of the list's closing brace would otherwise
+    /// document the next member
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-015")]
+    [Requirement("FMT-STRUCT-015")]
+    public void GetOnlyIndexerWithTheCommentInFrontOfItsClosingBraceIsKept()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int this[int i] { get { return i; } /** s */ }
+
+                                 int _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int this[int i]
+                                    {
+                                        get => i; /** s */
+                                    }
+
+                                    int _b;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the example of FMT-BLANK-007: the blank line below several comments behind a brace, and below one <c>///</c>
     /// comment that documents nothing, is removed
     /// </summary>

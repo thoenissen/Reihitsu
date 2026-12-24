@@ -295,6 +295,42 @@ public class CommentTouchesCodeSpacingSpecExampleTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a <c>/** */</c> comment, which the token behind the comma carries, gets one space in front of it like any other
+    /// comment behind a comma that takes no space next to code, whether the author wrote none or several
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-008")]
+    [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
+    public void DocumentationCommentMakesACompactCommaAnOrdinaryOne()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(object o)
+                                 {
+                                     o = typeof(int[,/** c */]);
+                                     o = typeof(int[,   /** c */]);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(object o)
+                                    {
+                                        o = typeof(int[, /** c */]);
+                                        o = typeof(int[, /** c */]);
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the specification example: in a gap with a line break behind such a comma, the whitespace stays and only a
     /// comment that touches the comma gets its space
     /// </summary>
