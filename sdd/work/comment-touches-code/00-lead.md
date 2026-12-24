@@ -71,6 +71,7 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 13 | spec author, difference | The change doc claimed the formatter writes the lines of the bracket block that it refuses | sentence corrected | FMT-UNSUP-017, unchanged, states the refusals, and `main` behaves the same | behavior unchanged | 1e562df |
 | 14 | auditor, architecture finding (finding 1) | An RH5111 fix behind `a/* c */?.` aligns a link to a column that holds a space the fix does not write | The class is refused in the formatter: with a context, a missing space outside the target stays missing, during the layout too. RH5111 keeps its fix | refusing at the cause covers every caller and needs no modelling; FMT-PIPE-010 and FMT-SPACE-046 (*Only in the code that is formatted*) already state it | restores the output of `main`, which RH5111-006 demands | 224d290 |
 | 15 | implementer | The guard keeps all spacing in front of a context's target, not only a comment's missing space; so `a  .B?.B`, `a[0,  1]?.B`, and `(a+a)?.B` align their wrapped links too | accepted as an adjacent fix, named in the PR, with tests | the narrower guard left two members of the class wrong; same cause, smaller statement | RH5111-006, unchanged, demands the output | 224d290 |
+| 16 | spec checker, finding (repair round 1) | The change doc lists the RH5111 results of row 15 under *Visible output changes* without a maintainer answer | the section leaves *Visible output changes*; the doc names it as a bug fix, and the PR names it too | RH5111-006 as it stands on `main` (the link stands in the anchor's column, the code in front is not changed, and RH5201 must not report it) gives this one output | an unchanged requirement demands the output | pending |
 
 ## Follow-up candidates
 
@@ -86,5 +87,6 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - Repair of row 14 done (`15-test-implementer.md`, `16-implementer.md`, 224d290)
 - Follow-ups of the repair done (`17-spec-author.md`, 1a3cb0a; `18-test-implementer.md`, 2c68f92)
 - `origin/main` (2ad336e) merged, conflicts resolved (`19-spec-author.md`, `20-test-implementer.md`)
-- Next: cleaner (`21-cleaner.md`), spec checker (`22-spec-checker.md`), auditor on the repair only (`23-auditor.md`), validator, publish
+- Cleaner (05ba08f) passed; spec check `22-spec-checker.md` has one finding, row 16
+- Next: spec author (`23-spec-author.md`) for row 16, then spec checker (`24`) and auditor on the repair only (`25`), validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
