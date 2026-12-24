@@ -9,8 +9,8 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests for the fact whether the root of a node-level entry point lies inside the header of a <c>for</c> statement or a tuple, whose
-/// line breaks are joined (FMT-PIPE-024)
+/// Tests for the facts whether the root of a node-level entry point lies inside the header of a <c>for</c> statement or a tuple, whose
+/// line breaks are joined, and whether it lies inside a list element (FMT-PIPE-024)
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
@@ -115,6 +115,52 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
     [DataRow("var x = (d switch\n                 {\n                     _ => ‹a?«.B\n                              = Get(1,\n                                    c)»›\n                 },\n                 e);", "var x = (d switch\n                 {\n                     _ => a?.B = Get(1,\n                                     c)\n                 },\n                 e);", DisplayName = "Arm of a switch expression in a tuple")]
     [DataRow("Get(‹a?«.B\n                 = Get(1,\n                       c)»›);", "Get(a?.B = Get(1,\n                       c));", DisplayName = "Argument list in an argument")]
     public async Task TargetInAContextOutsideTheseConstructsKeepsItsWrap(string input, string expected)
+    {
+        await AssertFormatsTarget(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a target inside a list element is joined as whole-document formatting joins it there, unless it stands
+    /// between the delimiters of a construct inside the element: a construct whose delimiters stand behind the target, and the
+    /// target itself, do not keep the line breaks in front of them
+    /// </summary>
+    /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c></param>
+    /// <param name="expected">The statement after formatting the target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [Requirement("FMT-BREAK-015")]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("Use(«o\n            switch {\n                _ => 1 }»);", "Use(o switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use(«checked\n            ((int)o) switch {\n                _ => 1 }»);", "Use(checked((int)o) switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use((«a == 1 && checked\n                (b) == 2») switch\n            {\n                _ => 1\n            });", "Use((a == 1 && checked(b) == 2) switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use((«f ? checked\n                (a) : 2») switch\n            {\n                _ => 1\n            });", "Use((f ? checked(a) : 2) switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use(«a\n            switch {\n                _ => 1 }» switch\n            {\n                _ => 1\n            });", "Use(a switch\n            {\n                _ => 1\n            } switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use(«a switch\n            {\n                _ => 1\n            }\n            switch {\n                _ => 1 }»);", "Use(a switch\n            {\n                _ => 1\n            } switch\n            {\n                _ => 1\n            });")]
+    [DataRow("Use(«new[]\n            { 1 }»);", "Use(new[] { 1 });")]
+    [DataRow("Use(«new object[]\n            { Get(\n                a) }»);", "Use(new object[] { Get(a) });")]
+    [DataRow("Use(«o is string\n                { Length: 1 }»);", "Use(o is string { Length: 1 });")]
+    [DataRow("Use(from i in «new[]\n            { 1 }»\n            select i);", "Use(from i in new[] { 1 }\n            select i);")]
+    public async Task TargetInFrontOfTheDelimitersInsideAListElementIsJoined(string input, string expected)
+    {
+        await AssertFormatsTarget(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a target between the delimiters of a construct inside a list element, in a query clause, or
+    /// outside a list element keeps the line break in front of its own opening delimiter
+    /// </summary>
+    /// <param name="input">The statement, with the target between <c>«</c> and <c>»</c></param>
+    /// <param name="expected">The statement after formatting the target</param>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [DataRow("Use(1, new { A = «o\n            switch {\n                _ => 1 }» });", "Use(1, new { A = o\n            switch\n                         {\n                             _ => 1\n                         } });")]
+    [DataRow("Use(a switch\n            {\n                _ => «b\n                    switch {\n                _ => 1 }»\n            });", "Use(a switch\n            {\n                _ => b\n                    switch\n                     {\n                         _ => 1\n                     }\n            });")]
+    [DataRow("Use(from i in items\n            select «i\n                switch {\n                _ => 1 }»);", "Use(from i in items\n            select i\n                switch\n                   {\n                       _ => 1\n                   });")]
+    [DataRow("var x = «a\n            switch {\n                _ => 1 }»;", "var x = a\n            switch\n                {\n                    _ => 1\n                };")]
+    [DataRow("Use(new\n            {\n                A = «new[]\n                    { 1 }»\n            });", "Use(new\n            {\n                A = new[]\n                    { 1 }\n            });")]
+    public async Task TargetBetweenTheDelimitersInsideAListElementKeepsItsWrap(string input, string expected)
     {
         await AssertFormatsTarget(input, expected);
     }

@@ -216,13 +216,12 @@ public class RH5049CommentsMustNotBePlacedAfterBinaryOperatorAnalyzerTests : Ana
     }
 
     /// <summary>
-    /// Verifies that a comment after the is of a pattern match is not reported
+    /// Verifies that a comment after the is of a pattern match is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5049-001")]
-    [Requirement("SHARED-COMMENT-007")]
-    public async Task VerifyNoDiagnosticForCommentAfterPatternIsKeyword()
+    public async Task VerifyCommentAfterPatternIsKeywordIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -230,14 +229,14 @@ public class RH5049CommentsMustNotBePlacedAfterBinaryOperatorAnalyzerTests : Ana
                                     void Method(object o)
                                     {
                                         var isNull = o is
-                                            // null check
+                                            {|#0:// null check|}
                                             null;
                                         _ = isNull;
                                     }
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5049CommentsMustNotBePlacedAfterBinaryOperatorAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
