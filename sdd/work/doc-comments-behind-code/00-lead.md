@@ -78,6 +78,13 @@ Third batch: the maintainer answered 1A and 2B.
 
 The message also told the maintainer how F1 and F2 of `08-spec-author.md` are repaired, including that both `/** a */` and `/// c` of F2 go above their directive.
 
+Fourth batch: the maintainer answered "as recommended", which selects 1A and 2A.
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | `using System.Text;    /** a */ // b`, several spaces in front of the comment that moves above its directive | A: those spaces go with the comment. Spaces directly in front of `// b` stay as written |
+| 2 | `{ /** a */ /* b */ /// c` behind a type's brace, a blank line, then `// d` or a directive | A: the blank line is removed, as on `main` |
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -104,9 +111,4 @@ The message also told the maintainer how F1 and F2 of `08-spec-author.md` are re
 
 ## State
 
-F1, F2, 1A, and 2B are repaired (`11-implementer.md`, code 923e534); the limit of decision 10 is deleted, so none is specified. The fourth batch, the last before the audit, is posted, and all role work waits for the answers. The lead ran every input on the branch and on `main`:
-
-- 1: `using System.Text;    /** a */ // b`. A: the spaces in front of the moved comment go with it, so one space is left (the branch; recommended). B: the author's spaces stay. Neighbour, the same under both: `/** a */    // b` keeps the four spaces in front of `// b`.
-- 2: `{ /** a */ /* b */ /// c` behind a type's brace, a blank line, then `// d` or a directive. A: the blank line is removed (the branch and `main`; recommended). B: it stays. Neighbour, the same under both: with nothing but the member below, it is removed.
-
-Next, with the answers: a fresh spec author states both (`12-spec-author.md`), the test implementer adds their tests, then the cleaner, the spec checker, and the auditor.
+All four batches are answered, and the code already gives both answers of the fourth. Next: a fresh spec author states them (`12-spec-author.md`), a test implementer pins them (`13-test-implementer.md`), then the cleaner (`14-cleaner.md`), the spec checker (`15-spec-checker.md`), and the auditor.
