@@ -69,6 +69,8 @@ Batch 2, in repair round 1: the maintainer chose the recommended option.
 | 13 | Repair round 1, spec author | RH8203 on an `<inheritdoc/>` written directly in a later documentation comment, in front of the separator (`09-spec-author.md`): extend decision 12 to it, or leave it | Leave it as on `main`; follow-up candidate | RH8203 is not one of the issue's rules, neither the run nor the repair changes this output, and extending would rebuild how RH8203 reads later comments | The output does not change; a case outside the issue is not asked (`squad/maintainer.md`) | - |
 | 14 | Repair round 1, implementer | Decision 13 again: RH8203 on an `<inheritdoc/>` written directly in a later documentation comment, in front of the separator | Replaces decision 13. RH8203 gives a part the verdict of a declaration in one part here too: not reported, on either part (option A in `09-spec-author.md`). `GetInheritdocOfPart` and its syntax branch go away. List it in the PR as Before and After | The reason of decision 13 turned out false: the repair does change this output, and `11-implementer.md` shows that keeping it needs code of its own, which adds a report `main` does not make on malformed XML. Decision 12 has the same case from an `<include>` | Answered pattern of the recorded answer for RH8203, as in decision 12 | follows |
 | 15 | Repair round 1, implementer | `PartialMemberDocumentationTests` has 3099 lines of code, RH2111 allows 3000 | Split the class by subject; no test or expected value changes. The test implementer owns it, not the cleaner | A suppression is not allowed, and a split is structure of a test | Tests only | follows |
+| 16 | Spec check 2, finding 2 | A defining part whose comment is malformed XML, next to an implementing part with a well-formed comment: RH8101, RH8108, and the other rules of SHARED-DOC-020 | The verdict of a declaration in one part with the same comment, so the rules report what they report there; list it in the change doc, and in the PR as Before and After | Answers 1A and 2A judge a part by its own comment and never by the other part's; the verdict of the same declaration in one part is the only one that does so, and it is unchanged from `main` | Answered pattern of 1A and 2A, for the rules those questions name | follows |
+| 17 | Spec check 2, finding 1 | State the batch 2 answer for RH8203 as a requirement, or leave it in the change doc only | As a requirement, with its tests tagged | The change doc records a decision, the spec states the behavior; without it a later change could undo the answer unnoticed | The output is the maintainer's answer | follows |
 
 ## Follow-up candidates
 
@@ -80,10 +82,14 @@ Batch 2, in repair round 1: the maintainer chose the recommended option.
 
 None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are the maintainer's, no longer an answered pattern.
 
-## Open worklist — repair round 1
+## Open worklist — repair round 2
 
-None. `main` (2ad336e2) is merged; on the merged tree the Release build is clean and all 1664 tests of `Reihitsu.Analyzer.Test.Documentation` pass.
+From `20-spec-checker.md`:
+
+- Spec author (`21`): findings 1 and 2, decisions 16 and 17.
+- Test implementer (`22`): tags for the RH8203 tests, tests for decision 16.
+- Implementer only when a new test fails.
 
 ## Next step
 
-Cleaner (`19`), spec checker (`20`), auditor (`21`), validator (`22`). Spawn the roles by their `subagent_type`.
+Then cleaner (`23`), spec checker (`24`), auditor (`25`), validator (`26`). Spawn the roles by their `subagent_type`.
