@@ -31,6 +31,18 @@ internal sealed class PlaygroundUnknownNames
     /// </summary>
     private readonly Dictionary<ExpressionSyntax, (bool CanBeBoolean, HashSet<string> Unknown)> _operands = [];
 
+    /// <summary>
+    /// The result of <see cref="IsPartOfNumericTest"/> for each operator asked for, because an operator belongs to the test
+    /// of the operator around it
+    /// </summary>
+    private readonly Dictionary<BinaryExpressionSyntax, bool> _numericTests = [];
+
+    /// <summary>
+    /// The result of <see cref="GetUndeclaredType"/> for each operator asked for, because the operators of a sequence hold
+    /// each other
+    /// </summary>
+    private readonly Dictionary<BinaryExpressionSyntax, string> _undeclaredTypes = [];
+
     #endregion // Fields
 
     #region Constructor
@@ -264,11 +276,24 @@ internal sealed class PlaygroundUnknownNames
     /// <returns><see langword="true"/> when the result of the operator, or of one it is an operand of, is compared with a number; otherwise <see langword="false"/></returns>
     private bool IsPartOfNumericTest(BinaryExpressionSyntax binary)
     {
-        return binary.AncestorsAndSelf()
-                     .OfType<ExpressionSyntax>()
-                     .TakeWhile(current => current.Kind() is SyntaxKind.ParenthesizedExpression or SyntaxKind.BitwiseNotExpression
-                                           || IsUnboundBitwiseOperator(current))
-                     .Any(current => IsUnboundBitwiseOperator(current) && IsComparedWithNumber(current));
+        if (_numericTests.TryGetValue(binary, out var isPart) == false)
+        {
+            var parent = binary.Parent;
+
+            while (parent.Kind() is SyntaxKind.ParenthesizedExpression or SyntaxKind.BitwiseNotExpression)
+            {
+                parent = parent.Parent;
+            }
+
+            isPart = IsComparedWithNumber(binary)
+                     || (parent is BinaryExpressionSyntax enclosing
+                         && IsUnboundBitwiseOperator(enclosing)
+                         && IsPartOfNumericTest(enclosing));
+
+            _numericTests.Add(binary, isPart);
+        }
+
+        return isPart;
     }
 
     /// <summary>
@@ -345,13 +370,21 @@ internal sealed class PlaygroundUnknownNames
         if (expression is BinaryExpressionSyntax binary
             && IsUnboundBitwiseOperator(binary))
         {
-            var type = GetUndeclaredType(binary.Left);
+            if (_undeclaredTypes.TryGetValue(binary, out var type) == false)
+            {
+                type = GetUndeclaredType(binary.Left);
+                type = type == GetUndeclaredType(binary.Right) ? type : null;
 
-            return type == GetUndeclaredType(binary.Right) ? type : null;
+                _undeclaredTypes.Add(binary, type);
+            }
+
+            return type;
         }
 
-        // The compiler gives an expression it knows nothing about a type without a name
-        if (CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type) is IErrorTypeSymbol { Name.Length: > 0 } undeclared)
+        // The compiler gives an expression it knows nothing about a type without a name, and a variable declared with var whose
+        // type it cannot infer a type named var
+        if (CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type) is IErrorTypeSymbol undeclared
+            && undeclared.Name is not ("" or "var"))
         {
             return undeclared.ToDisplayString();
         }
