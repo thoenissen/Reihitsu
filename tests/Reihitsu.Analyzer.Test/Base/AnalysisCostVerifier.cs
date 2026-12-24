@@ -14,9 +14,10 @@ using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataRefer
 namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>
-/// Measures how the time an analyzer takes grows with its input, by the measuring policy of <see cref="LinearCostVerifier"/>.
-/// Each input is parsed before it is measured, so parsing it does not count. An analyzer that reads symbols gets a new syntax
-/// tree for every analysis, so what it keeps per tree or per symbol is collected within the measured time
+/// Measures how the time an analyzer takes grows with its input, by the measuring policy of <see cref="LinearCostVerifier"/>,
+/// for an analyzer that judges the syntax tree as a whole and for one that judges single nodes of it. Each input is parsed
+/// before it is measured, so parsing it does not count. Every run gets a tree and a compilation that no run has read, so what an
+/// analyzer or a helper keeps per tree or per symbol is computed in every measured run and not only in the first one
 /// </summary>
 internal static class AnalysisCostVerifier
 {
@@ -49,7 +50,7 @@ internal static class AnalysisCostVerifier
     }
 
     /// <summary>
-    /// Asserts, under each line ending, the number of diagnostics of the base input and of the input
+    /// Asserts, for an analyzer that registers a syntax-tree action, under each line ending, the number of diagnostics of the base input and of the input
     /// <see cref="LinearCostVerifier.GrowthFactor"/> times as large, and that the analysis of the large input takes no more than
     /// <see cref="MaximumCostRatio"/> times as long as the analysis of the base input
     /// </summary>
@@ -73,20 +74,77 @@ internal static class AnalysisCostVerifier
                                                                            bool readsSymbols = false)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
+        await AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(testContext,
+                                                          documentationMode,
+                                                          baseSize,
+                                                          createSource,
+                                                          getExpectedCount,
+                                                          readsSymbols,
+                                                          readsSymbols ? GetAllDiagnosticsAsync : GetSyntaxTreeDiagnosticsAsync).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Asserts the same as <see cref="AssertAnalysisGrowsLinearlyAsync{TAnalyzer}(TestContext, DocumentationMode, int, Func{int, string}, Func{int, int}, bool)"/>
+    /// for an analyzer that registers a syntax-node action
+    /// </summary>
+    /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
+    /// <param name="testContext">Test context the times are written to</param>
+    /// <param name="documentationMode">Whether the compiler parses documentation comments</param>
+    /// <param name="baseSize">The size of the base input</param>
+    /// <param name="createSource">Creates the source of an input of the given size, with LF line endings</param>
+    /// <param name="getExpectedCount">Gets the number of diagnostics of an input of the given size</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    internal static async Task AssertNodeAnalysisGrowsLinearlyAsync<TAnalyzer>(TestContext testContext,
+                                                                               DocumentationMode documentationMode,
+                                                                               int baseSize,
+                                                                               Func<int, string> createSource,
+                                                                               Func<int, int> getExpectedCount)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+    {
+        await AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(testContext,
+                                                          documentationMode,
+                                                          baseSize,
+                                                          createSource,
+                                                          getExpectedCount,
+                                                          false,
+                                                          GetSyntaxNodeDiagnosticsAsync).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Asserts the number of diagnostics and the growth of the time under each line ending
+    /// </summary>
+    /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
+    /// <param name="testContext">Test context the times are written to</param>
+    /// <param name="documentationMode">Whether the compiler parses documentation comments</param>
+    /// <param name="baseSize">The size of the base input</param>
+    /// <param name="createSource">Creates the source of an input of the given size, with LF line endings</param>
+    /// <param name="getExpectedCount">Gets the number of diagnostics of an input of the given size</param>
+    /// <param name="withReferences">Whether the compilation references the framework</param>
+    /// <param name="getDiagnostics">Runs the analyzer on the tree of a compilation</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(TestContext testContext,
+                                                                          DocumentationMode documentationMode,
+                                                                          int baseSize,
+                                                                          Func<int, string> createSource,
+                                                                          Func<int, int> getExpectedCount,
+                                                                          bool withReferences,
+                                                                          Func<CompilationWithAnalyzers, SyntaxTree, CancellationToken, Task<ImmutableArray<Diagnostic>>> getDiagnostics)
+        where TAnalyzer : DiagnosticAnalyzer, new()
+    {
         var largeSize = baseSize * LinearCostVerifier.GrowthFactor;
         var cancellationToken = testContext.CancellationToken;
 
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
             var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
-            var baseInput = Parse(createSource(baseSize), endOfLine, documentationMode, readsSymbols);
-            var largeInput = Parse(createSource(largeSize), endOfLine, documentationMode, readsSymbols);
+            var baseInput = Parse(createSource(baseSize), endOfLine, documentationMode);
+            var largeInput = Parse(createSource(largeSize), endOfLine, documentationMode);
 
             Assert.AreEqual(getExpectedCount(baseSize),
-                            await AnalyzeAsync<TAnalyzer>(baseInput, readsSymbols, cancellationToken).ConfigureAwait(false),
+                            await AnalyzeAsync<TAnalyzer>(baseInput, withReferences, getDiagnostics, cancellationToken).ConfigureAwait(false),
                             $"The number of diagnostics of the base input under {endingName} line endings.");
             Assert.AreEqual(getExpectedCount(largeSize),
-                            await AnalyzeAsync<TAnalyzer>(largeInput, readsSymbols, cancellationToken).ConfigureAwait(false),
+                            await AnalyzeAsync<TAnalyzer>(largeInput, withReferences, getDiagnostics, cancellationToken).ConfigureAwait(false),
                             $"The number of diagnostics of the large input under {endingName} line endings.");
 
             await LinearCostVerifier.AssertGrowsLinearlyAsync(testContext,
@@ -97,69 +155,97 @@ internal static class AnalysisCostVerifier
                                                               MaximumRounds,
                                                               1,
                                                               true,
-                                                              () => AnalyzeAsync<TAnalyzer>(baseInput, readsSymbols, cancellationToken),
-                                                              () => AnalyzeAsync<TAnalyzer>(largeInput, readsSymbols, cancellationToken))
+                                                              () => AnalyzeAsync<TAnalyzer>(baseInput, withReferences, getDiagnostics, cancellationToken),
+                                                              () => AnalyzeAsync<TAnalyzer>(largeInput, withReferences, getDiagnostics, cancellationToken))
                                     .ConfigureAwait(false);
         }
     }
 
     /// <summary>
-    /// Parses a source and creates a compilation of it
+    /// Parses a source
     /// </summary>
     /// <param name="source">Source with LF line endings</param>
     /// <param name="endOfLine">Line ending of the parsed text</param>
     /// <param name="documentationMode">Whether the compiler parses documentation comments</param>
-    /// <param name="withReferences">Whether the compilation references the framework</param>
-    /// <returns>The compilation</returns>
-    private static CSharpCompilation Parse(string source, string endOfLine, DocumentationMode documentationMode, bool withReferences)
+    /// <returns>The syntax tree</returns>
+    private static SyntaxTree Parse(string source, string endOfLine, DocumentationMode documentationMode)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(source.Replace("\n", endOfLine), new CSharpParseOptions(documentationMode: documentationMode));
 
         Assert.IsEmpty(syntaxTree.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
-        return CSharpCompilation.Create("Cost", [syntaxTree], withReferences ? HostMetadataReferences.Create() : []);
+        return syntaxTree;
     }
 
     /// <summary>
-    /// Creates a compilation with a copy of the syntax tree. The copy is another tree with other symbols, so nothing an
-    /// analyzer has stored for the original applies to it. It shares the parsed text, so creating it does not parse again
+    /// Runs the syntax-tree actions of an analyzer
     /// </summary>
-    /// <param name="compilation">Compilation with one syntax tree</param>
-    /// <returns>The compilation with the copy</returns>
-    private static CSharpCompilation ReplaceTreeWithCopy(CSharpCompilation compilation)
+    /// <param name="compilationWithAnalyzers">Compilation with the analyzer</param>
+    /// <param name="syntaxTree">Syntax tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The reported diagnostics</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetSyntaxTreeDiagnosticsAsync(CompilationWithAnalyzers compilationWithAnalyzers,
+                                                                                        SyntaxTree syntaxTree,
+                                                                                        CancellationToken cancellationToken)
     {
-        var syntaxTree = compilation.SyntaxTrees.Single();
-        var copy = syntaxTree.WithFilePath("Copy.cs");
-
-        Assert.AreNotSame(syntaxTree, copy);
-
-        return compilation.ReplaceSyntaxTree(syntaxTree, copy);
+        return await compilationWithAnalyzers.GetAnalyzerSyntaxDiagnosticsAsync(syntaxTree, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Analyzes the tree of a compilation and asserts that the analyzer reports nothing but its own diagnostic
+    /// Runs every action of an analyzer
+    /// </summary>
+    /// <param name="compilationWithAnalyzers">Compilation with the analyzer</param>
+    /// <param name="syntaxTree">Syntax tree, the only one of the compilation</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The reported diagnostics</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetAllDiagnosticsAsync(CompilationWithAnalyzers compilationWithAnalyzers,
+                                                                                 SyntaxTree syntaxTree,
+                                                                                 CancellationToken cancellationToken)
+    {
+        return await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Runs the syntax-node actions of an analyzer
+    /// </summary>
+    /// <param name="compilationWithAnalyzers">Compilation with the analyzer</param>
+    /// <param name="syntaxTree">Syntax tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The reported diagnostics</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetSyntaxNodeDiagnosticsAsync(CompilationWithAnalyzers compilationWithAnalyzers,
+                                                                                        SyntaxTree syntaxTree,
+                                                                                        CancellationToken cancellationToken)
+    {
+        return await compilationWithAnalyzers.GetAnalyzerSemanticDiagnosticsAsync(compilationWithAnalyzers.Compilation.GetSemanticModel(syntaxTree),
+                                                                                  null,
+                                                                                  cancellationToken)
+                                             .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Analyzes a new tree with the content of a parsed one and asserts that the analyzer reports nothing but its own diagnostic
     /// </summary>
     /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
-    /// <param name="compilation">Compilation with one syntax tree</param>
-    /// <param name="readsSymbols">Whether the actions on syntax nodes and symbols run as well</param>
+    /// <param name="parsedTree">Parsed syntax tree, which is not analyzed itself</param>
+    /// <param name="withReferences">Whether the compilation references the framework</param>
+    /// <param name="getDiagnostics">Runs the analyzer on the tree of a compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The number of reported diagnostics</returns>
-    private static async Task<int> AnalyzeAsync<TAnalyzer>(CSharpCompilation compilation, bool readsSymbols, CancellationToken cancellationToken)
+    private static async Task<int> AnalyzeAsync<TAnalyzer>(SyntaxTree parsedTree,
+                                                           bool withReferences,
+                                                           Func<CompilationWithAnalyzers, SyntaxTree, CancellationToken, Task<ImmutableArray<Diagnostic>>> getDiagnostics,
+                                                           CancellationToken cancellationToken)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
-        if (readsSymbols)
-        {
-            compilation = ReplaceTreeWithCopy(compilation);
-        }
-
         var analyzer = new TAnalyzer();
-        var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation,
+
+        // Unlike WithRootAndOptions, which returns the same tree for the same root and options, this always creates a new tree
+        var syntaxTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)await parsedTree.GetRootAsync(cancellationToken).ConfigureAwait(false),
+                                                 (CSharpParseOptions)parsedTree.Options);
+        var compilationWithAnalyzers = new CompilationWithAnalyzers(CSharpCompilation.Create("Cost", [syntaxTree], withReferences ? HostMetadataReferences.Create() : []),
                                                                     ImmutableArray.Create<DiagnosticAnalyzer>(analyzer),
                                                                     new CompilationWithAnalyzersOptions(null, null, false, false));
-        var diagnostics = readsSymbols
-                              ? await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken).ConfigureAwait(false)
-                              : await compilationWithAnalyzers.GetAnalyzerSyntaxDiagnosticsAsync(compilation.SyntaxTrees.Single(), cancellationToken)
-                                                              .ConfigureAwait(false);
+        var diagnostics = await getDiagnostics(compilationWithAnalyzers, syntaxTree, cancellationToken).ConfigureAwait(false);
         var expectedId = analyzer.SupportedDiagnostics.Single().Id;
 
         Assert.IsTrue(diagnostics.All(diagnostic => diagnostic.Id == expectedId), $"Only {expectedId} may be reported.");

@@ -17,16 +17,33 @@ internal static class XmlDocumentationExpander
     #region Methods
 
     /// <summary>
-    /// Parses the expanded documentation XML for the declaration
+    /// Parses the expanded documentation XML for the declaration. This is the one owner of which documentation a
+    /// declaration is judged by: a part of a partial member by its own (SHARED-DOC-022), and every other declaration by
+    /// the documentation of its symbol, which the compiler joins from all parts of a partial type
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The expanded XML documentation root, when available</returns>
+    /// <remarks>
+    /// The compiler gives the symbol of an implementing part that part's own documentation, and the symbol of a defining
+    /// part the implementing part's whenever that part has a documentation comment. A defining part that has a comment too
+    /// is therefore the one declaration whose documentation is expanded on its own, which costs a compilation of its
+    /// comments. Every other declaration, and either part when only one of them has a comment, is read from its symbol; the
+    /// symbol of a defining part without a comment then carries the implementing part's documentation
+    /// </remarks>
     internal static XElement GetExpandedDocumentation(MemberDeclarationSyntax declaration,
                                                       SemanticModel semanticModel,
                                                       CancellationToken cancellationToken)
     {
+        if (PartialMemberUtilities.TryGetParts(declaration, semanticModel, cancellationToken, out var definingPart, out var implementingPart)
+            && PartialMemberUtilities.IsSameDeclaration(declaration, definingPart)
+            && DirectDocumentationSyntaxChecker.GetDocumentationComment(definingPart) != null
+            && DirectDocumentationSyntaxChecker.GetDocumentationComment(implementingPart) != null)
+        {
+            return GetExpandedDocumentationOfDefiningPart(declaration, semanticModel, cancellationToken);
+        }
+
         var declaredSymbol = GetDeclaredSymbol(declaration, semanticModel, cancellationToken);
 
         return ParseExpandedDocumentation(declaredSymbol, cancellationToken);
@@ -73,43 +90,6 @@ internal static class XmlDocumentationExpander
         {
             return false;
         }
-    }
-
-    /// <summary>
-    /// Parses the expanded documentation XML of one part of a partial method, property, indexer, or event: the part's own
-    /// documentation comments and the content their <c>&lt;include&gt;</c> elements bring in, never the other part's
-    /// </summary>
-    /// <param name="declaration">Declaration of the part</param>
-    /// <param name="semanticModel">Semantic model</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The expanded XML documentation root, when available</returns>
-    /// <remarks>
-    /// The compiler gives the symbol of a defining part the implementing part's documentation whenever that part has any,
-    /// so the documentation is not read from the part's symbol. The part's documentation comments are compiled instead in
-    /// front of a placeholder type, with the tree's path and the compilation's options, so the compiler resolves every
-    /// <c>&lt;include&gt;</c> element as it does for the part itself
-    /// </remarks>
-    internal static XElement GetExpandedDocumentationOfPart(MemberDeclarationSyntax declaration,
-                                                            SemanticModel semanticModel,
-                                                            CancellationToken cancellationToken)
-    {
-        var documentationText = string.Concat(DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
-                                                                              .Select(obj => obj.ToFullString() + "\n"));
-
-        if (documentationText.Length == 0
-            || semanticModel.Compilation.Options is not CSharpCompilationOptions compilationOptions
-            || declaration.SyntaxTree.Options is not CSharpParseOptions parseOptions)
-        {
-            return null;
-        }
-
-        var placeholderTree = CSharpSyntaxTree.ParseText(documentationText + "class P\n{\n}\n",
-                                                         parseOptions,
-                                                         declaration.SyntaxTree.FilePath,
-                                                         cancellationToken: cancellationToken);
-        var placeholderCompilation = CSharpCompilation.Create(semanticModel.Compilation.AssemblyName, [placeholderTree], options: compilationOptions);
-
-        return ParseExpandedDocumentation(placeholderCompilation.GetTypeByMetadataName("P"), cancellationToken);
     }
 
     /// <summary>
@@ -164,6 +144,47 @@ internal static class XmlDocumentationExpander
                                     .Where(obj => string.Equals(obj.Name.LocalName, tagName, StringComparison.OrdinalIgnoreCase))
                                     .ToImmutableArray()
                    ?? [];
+    }
+
+    /// <summary>
+    /// Parses the expanded documentation XML of the defining part of a partial member: the part's own documentation
+    /// comments and the content their <c>&lt;include&gt;</c> elements bring in, never the implementing part's
+    /// </summary>
+    /// <param name="definingPart">Declaration of the defining part</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The expanded XML documentation root, when available</returns>
+    /// <remarks>
+    /// The compiler gives the symbol of a defining part the implementing part's documentation whenever that part has any,
+    /// so the documentation is not read from the part's symbol. The part's documentation comments are compiled instead in
+    /// front of a placeholder type, with the tree's path and the compilation's options, so the compiler resolves every
+    /// <c>&lt;include&gt;</c> element as it does for the part itself. An empty ordinary comment stands in for every other
+    /// trivia of the part except white space and line breaks, so the compiler also chooses the comments that count as it
+    /// does for a declaration in one part with the same leading trivia (SHARED-DOC-022)
+    /// </remarks>
+    private static XElement GetExpandedDocumentationOfDefiningPart(MemberDeclarationSyntax definingPart,
+                                                                   SemanticModel semanticModel,
+                                                                   CancellationToken cancellationToken)
+    {
+        if (semanticModel.Compilation.Options is not CSharpCompilationOptions compilationOptions
+            || definingPart.SyntaxTree.Options is not CSharpParseOptions parseOptions)
+        {
+            return null;
+        }
+
+        var documentationText = string.Concat(definingPart.GetLeadingTrivia()
+                                                          .Where(obj => obj.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                                        && obj.IsKind(SyntaxKind.EndOfLineTrivia) == false)
+                                                          .Select(obj => obj.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
+                                                                             ? documentationComment.ToFullString() + "\n"
+                                                                             : "//\n"));
+        var placeholderTree = CSharpSyntaxTree.ParseText(documentationText + "class P\n{\n}\n",
+                                                         parseOptions,
+                                                         definingPart.SyntaxTree.FilePath,
+                                                         cancellationToken: cancellationToken);
+        var placeholderCompilation = CSharpCompilation.Create(semanticModel.Compilation.AssemblyName, [placeholderTree], options: compilationOptions);
+
+        return ParseExpandedDocumentation(placeholderCompilation.GetTypeByMetadataName("P"), cancellationToken);
     }
 
     /// <summary>

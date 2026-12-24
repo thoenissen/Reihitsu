@@ -1,8 +1,8 @@
+using System.Collections.Generic;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
@@ -40,116 +40,73 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Determines whether the span between the region directives contains any code
+    /// Determines whether a trivia is content of the region around it: a comment, conditionally-excluded code, a nested
+    /// <c>#region</c>, or a directive other than a region directive
     /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="contentSpan">Span between the <c>#region</c> and <c>#endregion</c> directives</param>
-    /// <returns><see langword="true"/> if the span contains at least one code token</returns>
-    private static bool ContainsContent(SyntaxNode root, TextSpan contentSpan)
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if a region that holds the trivia is not empty</returns>
+    private static bool IsContent(SyntaxTrivia trivia)
     {
-        if (contentSpan.Length <= 0)
-        {
-            return false;
-        }
-
-        return root.DescendantTokens(contentSpan)
-                   .Any(token => token.Span.Length > 0
-                                 && contentSpan.Contains(token.Span));
+        return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
+               || trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+               || (trivia.IsDirective && trivia.IsKind(SyntaxKind.EndRegionDirectiveTrivia) == false);
     }
 
     /// <summary>
-    /// Determines whether the span between the region directives contains a nested region directive
+    /// Gets where the code tokens and the other content (<see cref="IsContent"/>) of a file start
     /// </summary>
     /// <param name="root">Syntax root</param>
-    /// <param name="contentSpan">Span between the <c>#region</c> and <c>#endregion</c> directives</param>
-    /// <returns><see langword="true"/> if a nested <c>#region</c> directive is present</returns>
-    private static bool ContainsNestedRegion(SyntaxNode root, TextSpan contentSpan)
+    /// <returns>The positions in ascending order</returns>
+    private static List<int> GetContentPositions(SyntaxNode root)
     {
-        return root.DescendantTrivia(contentSpan, descendIntoTrivia: true)
-                   .Any(trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia)
-                                  && contentSpan.Contains(trivia.SpanStart));
+        var tokenPositions = root.DescendantTokens()
+                                 .Where(static token => token.Span.Length > 0)
+                                 .Select(static token => token.SpanStart);
+        var triviaPositions = root.DescendantTrivia(descendIntoTrivia: true)
+                                  .Where(IsContent)
+                                  .Select(static trivia => trivia.SpanStart);
+
+        return tokenPositions.Concat(triviaPositions)
+                             .OrderBy(static position => position)
+                             .ToList();
     }
 
     /// <summary>
-    /// Determines whether the span between the region directives contains a comment
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="contentSpan">Span between the <c>#region</c> and <c>#endregion</c> directives</param>
-    /// <returns><see langword="true"/> if a single-line, multi-line, or documentation comment is present</returns>
-    private static bool ContainsComment(SyntaxNode root, TextSpan contentSpan)
-    {
-        return root.DescendantTrivia(contentSpan, descendIntoTrivia: true)
-                   .Any(trivia => contentSpan.Contains(trivia.SpanStart)
-                                  && SyntaxTriviaUtilities.IsCommentTrivia(trivia));
-    }
-
-    /// <summary>
-    /// Determines whether the span between the region directives contains conditionally-excluded code or a
-    /// non-region directive
-    /// </summary>
-    /// <param name="root">Syntax root</param>
-    /// <param name="contentSpan">Span between the <c>#region</c> and <c>#endregion</c> directives</param>
-    /// <returns><see langword="true"/> if disabled text or a non-region directive is present</returns>
-    private static bool ContainsDisabledCodeOrDirective(SyntaxNode root, TextSpan contentSpan)
-    {
-        foreach (var trivia in root.DescendantTrivia(contentSpan, descendIntoTrivia: true))
-        {
-            if (contentSpan.Contains(trivia.SpanStart) == false)
-            {
-                continue;
-            }
-
-            if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
-            {
-                return true;
-            }
-
-            if (trivia.IsDirective
-                && SyntaxTriviaUtilities.IsRegionDirective(trivia) == false)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Analyzes a <see cref="SyntaxKind.RegionDirectiveTrivia"/> occurrence
+    /// Analyzes the region pairs of a file. The directives are paired and the content is read once for all of them: the pairs come
+    /// in the order of their <c>#endregion</c>, so the last content in front of it is found by moving forward only, and the region is
+    /// empty when that content stands in front of its <c>#region</c>
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnRegion(SyntaxNodeAnalysisContext context)
+    private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
-        if (context.Node is not RegionDirectiveTriviaSyntax node)
+        var root = context.Tree.GetRoot(context.CancellationToken);
+        var pairs = RegionDirectiveUtilities.GetRegionPairs(root, includeDirective: null);
+
+        if (pairs.Count == 0)
         {
             return;
         }
 
-        var regionTrivia = node.ParentTrivia;
+        var insideDirectives = RegionDirectiveUtilities.GetDirectivesInsideElements(root, pairs);
+        var contentPositions = GetContentPositions(root);
+        var contentCount = 0;
 
-        if (RegionDirectiveUtilities.IsWithinElementBody(regionTrivia))
+        foreach (var (regionTrivia, endRegionTrivia) in pairs)
         {
-            return;
+            while (contentCount < contentPositions.Count
+                   && contentPositions[contentCount] < endRegionTrivia.SpanStart)
+            {
+                contentCount++;
+            }
+
+            var isEmpty = contentCount == 0
+                          || contentPositions[contentCount - 1] < regionTrivia.Span.End;
+
+            if (isEmpty && insideDirectives.Contains(regionTrivia) == false)
+            {
+                context.ReportDiagnostic(CreateDiagnostic(regionTrivia.GetLocation()));
+            }
         }
-
-        var root = context.Node.SyntaxTree.GetRoot(context.CancellationToken);
-
-        if (RegionDirectiveUtilities.TryFindMatchingDirective(root, regionTrivia, out var endRegionTrivia) == false)
-        {
-            return;
-        }
-
-        var contentSpan = TextSpan.FromBounds(regionTrivia.Span.End, endRegionTrivia.Span.Start);
-
-        if (ContainsContent(root, contentSpan)
-            || ContainsComment(root, contentSpan)
-            || ContainsNestedRegion(root, contentSpan)
-            || ContainsDisabledCodeOrDirective(root, contentSpan))
-        {
-            return;
-        }
-
-        context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
     }
 
     #endregion // Methods
@@ -161,7 +118,7 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzer : DiagnosticAnalyzerBase
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaAction(OnRegion, SyntaxKind.RegionDirectiveTrivia);
+        context.RegisterSyntaxTreeAction(OnSyntaxTree);
     }
 
     #endregion // DiagnosticAnalyzer
