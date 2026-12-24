@@ -180,6 +180,10 @@ public class ComplexityUnknownTypeTests
     [DataRow("class A { void F(string text) { lock (text.Unknown) { } } }", DisplayName = "lock")]
     [DataRow("class A { void F(string text) { using (text.Unknown) { } } }", DisplayName = "using statement")]
     [DataRow("class A { async Task F(string text) { await using (text.Unknown) { } } }", DisplayName = "await using statement")]
+    [DataRow("class A { void F(string text) { lock ((text.Unknown)) { } } }", DisplayName = "lock on a name in parentheses")]
+    [DataRow("class A { void F(string text) { lock (text.Unknown!) { } } }", DisplayName = "lock on a name with !")]
+    [DataRow("extern alias Unknown;", DisplayName = "extern alias")]
+    [DataRow("static class A { extension(string text) { public int Size => 1; } } static class B { extension(string text) { public int Size => 2; } } class D { object F(string text) { return text.Size; } }", DisplayName = "ambiguous extension property")]
     public void OnlyUnknownNameAnywhereShowsTheLine(string code)
     {
         AssertLineBehind(code, true);
@@ -306,9 +310,8 @@ public class ComplexityUnknownTypeTests
 
     /// <summary>
     /// Verifies the specification example and its further forms: two values are of the same undeclared type only where the compiler
-    /// reports its name as the code writes it. A
-    /// name behind <c>global::</c>, an alias, and a name in a namespace that the code declares cause the line, and a name with an
-    /// undeclared namespace does not
+    /// reports its name as the code writes it. A name behind <c>global::</c>, an alias, and a name in a namespace that the code
+    /// declares cause the line, and a name with an undeclared namespace does not
     /// </summary>
     /// <param name="source">The code</param>
     /// <param name="isShown">Whether the line is shown</param>
