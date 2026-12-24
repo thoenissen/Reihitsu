@@ -25,6 +25,15 @@
         <a href="." class="reload">Reload</a>
         <span class="dismiss">🗙</span>
     </div>
+    <script>
+        // The arrow keys move the current line of notes in the margin of the output; without this, they would scroll the pane
+        // too. The page cannot prevent the default action of single keys, and that of Tab has to stay
+        document.addEventListener("keydown", event => {
+            if ((event.key === "ArrowDown" || event.key === "ArrowUp") && event.target.closest(".playground-notes")) {
+                event.preventDefault();
+            }
+        });
+    </script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 

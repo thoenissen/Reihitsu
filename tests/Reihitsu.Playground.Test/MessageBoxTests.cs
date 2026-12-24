@@ -40,7 +40,7 @@ public class MessageBoxTests
             var box = page.Find(".playground-message");
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
-            Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(box);
             Assert.AreSequenceEqual(new[]
                                     {
                                         "The input contains syntax errors and was left unchanged.",
@@ -105,7 +105,7 @@ public class MessageBoxTests
             var box = page.Find(".playground-message");
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
-            Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(box);
             Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." },
                                     PlaygroundMarkup.GetMessageLines(page));
         }
@@ -127,7 +127,7 @@ public class MessageBoxTests
             var box = page.Find(".playground-message");
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
-            Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(box);
             Assert.AreSequenceEqual(new[] { "The input contains code hidden in another build configuration and was left unchanged." },
                                     PlaygroundMarkup.GetMessageLines(page));
         }
@@ -149,7 +149,7 @@ public class MessageBoxTests
             var box = page.Find(".playground-message");
 
             Assert.AreEqual("alert", box.GetAttribute("role"));
-            Assert.AreEqual("BUTTON", box.PreviousElementSibling?.TagName, "The box must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(box);
             Assert.AreSequenceEqual(new[] { "The input is marked as generated and was left unchanged." }, PlaygroundMarkup.GetMessageLines(page));
         }
     }
