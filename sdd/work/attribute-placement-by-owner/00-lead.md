@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: skeptic passed; spec amendment next; change doc accepted by the lead with it
+Verdict: tests written (69 red as intended); implementer next
 
 # Run
 
@@ -50,4 +50,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-A fresh spec author amends the spec (decisions 6 to 8) and sets the change doc to `Accepted` (03-spec-author.md); then the test implementer (04).
+Implementer (05), then cleaner (06), spec checker (07), auditor (08), validator (09).
