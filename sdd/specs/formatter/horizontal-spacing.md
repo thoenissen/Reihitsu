@@ -3242,7 +3242,7 @@ The conditions, each with both sides:
 - **A parameter list, except a lambda's.** The parameter list of a lambda stands behind a modifier or a return type, which keep their one space (`static (x) => x`, FMT-SPACE-024; `int (x) => x`, FMT-SPACE-026).
 - **An array rank specifier, not the brackets of an implicitly typed creation.** The `[` of `stackalloc [] { 1, 2 }` and of `new[] { 1 }` opens no rank specifier of an element type: `stackalloc` keeps its one space (FMT-SPACE-024), and `new[]` is tight by FMT-SPACE-012.
 - **In front of the bracket.** The space between an operator declaration's `operator` keyword and its symbol is FMT-SPACE-012's (`operator +`), and the whitespace behind the opening bracket is FMT-SPACE-004's.
-- **Written on one line or joined.** Where the line-break phase joins a line break in the gap, it writes no space there (FMT-BREAK-031), and this rule gives the gap the author wrote on one line the same output. A line break that phase does not join, such as the one in front of a calling-convention list, stays (FMT-SPACE-001).
+- **Written on one line or joined.** Where the line-break phase joins a line break in the gap, it writes no space there (FMT-BREAK-031), and this rule gives the gap the author wrote on one line the same output. A line break that phase does not join, such as the one in front of the size of a fixed-size buffer, stays (FMT-SPACE-001).
 - **A comment in the gap.** Where the formatter does not refuse a comment in the gap, FMT-SPACE-013 applies: `[Obsolete /* c */ ("x")]` becomes `[Obsolete /* c */("x")]`.
 
 This requirement specifies the outcome only for the lists it names.

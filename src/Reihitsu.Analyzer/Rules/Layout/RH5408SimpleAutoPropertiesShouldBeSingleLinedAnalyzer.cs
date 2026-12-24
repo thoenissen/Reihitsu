@@ -40,26 +40,26 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
     #region Methods
 
     /// <summary>
-    /// Determines whether the given property is a simple auto-property that can be collapsed to a single line without
-    /// losing readability: an auto-property accessor list with no comment or directive inside it, no accessor that carries an
-    /// attribute list, a signature that joins onto the opening brace, and an initializer and semicolon that join too. An
+    /// Determines whether the given property is a simple auto-property whose code around its initializer's value can be put on
+    /// one line: an accessor list the formatter joins, and no comment or directive that blocks the join in front of it, in
+    /// front of the initializer's value, or in front of the semicolon. The head and the inside of the value do not count, so
+    /// a comment there does not silence the rule; the code fix asks the formatter whether it accepts the property. An
     /// attribute on an accessor makes the property no longer simple: RH5530 and RH5531 own the accessor's attribute layout
     /// instead, and forcing the declaration onto one line would fight whichever layout those rules already produce for it.
     /// This is the one statement of the rule's eligibility; the code fix asks it again for the diagnostic it fixes
     /// </summary>
     /// <param name="propertyDeclaration">The property declaration to inspect</param>
-    /// <returns><see langword="true"/> if the declaration can be collapsed to a single line; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> if the declaration around the initializer's value can be put on one line; otherwise, <see langword="false"/></returns>
     internal static bool IsEligibleSimpleAutoProperty(PropertyDeclarationSyntax propertyDeclaration)
     {
         return propertyDeclaration.AccessorList != null
-               && SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(propertyDeclaration.AccessorList)
-               && SyntaxNodeUtilities.HasAttributedAccessor(propertyDeclaration.AccessorList) == false
+               && SyntaxNodeUtilities.IsJoinedAccessorList(propertyDeclaration.AccessorList)
                && SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(propertyDeclaration)
                && IsInitializerCollapsible(propertyDeclaration);
     }
 
     /// <summary>
-    /// Gets the portion of the property declaration that is expected to fit on a single line
+    /// Gets the portion of the property declaration without its attribute lists
     /// </summary>
     /// <param name="propertyDeclaration">The property declaration to inspect</param>
     /// <returns>The relevant property span</returns>
@@ -71,7 +71,22 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
     }
 
     /// <summary>
-    /// Determines whether the optional initializer and semicolon can be joined safely
+    /// Determines whether the property holds a line break outside its initializer's value (RH5408-001, RH5408-002)
+    /// </summary>
+    /// <param name="propertyDeclaration">The property declaration to inspect</param>
+    /// <param name="relevantSpan">The property without its attribute lists</param>
+    /// <returns><see langword="true"/> if the code in front of the value or behind it spans several lines; otherwise, <see langword="false"/></returns>
+    private static bool IsWrappedAroundValue(PropertyDeclarationSyntax propertyDeclaration, TextSpan relevantSpan)
+    {
+        var valueSpan = propertyDeclaration.Initializer?.Value.Span ?? new TextSpan(relevantSpan.End, 0);
+
+        return SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, TextSpan.FromBounds(relevantSpan.Start, valueSpan.Start)) == false
+               || SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, TextSpan.FromBounds(valueSpan.End, relevantSpan.End)) == false;
+    }
+
+    /// <summary>
+    /// Determines whether the optional initializer and semicolon can be joined safely. What stands inside the initializer's value
+    /// does not count (RH5408-002, RH5408-003)
     /// </summary>
     /// <param name="propertyDeclaration">The property declaration to inspect</param>
     /// <returns><see langword="true"/> when the initializer can be collapsed; otherwise, <see langword="false"/></returns>
@@ -87,10 +102,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
         var accessorList = propertyDeclaration.AccessorList;
         var initializerGapSpan = TextSpan.FromBounds(accessorList.CloseBraceToken.Span.End, initializer.EqualsToken.SpanStart);
 
-        return SyntaxNodeUtilities.InteriorContainsCommentOrDirective(initializer) == false
+        return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(initializer.EqualsToken, initializer.Value.GetFirstToken()) == false
                && (SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, initializerGapSpan)
                    || SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(accessorList.CloseBraceToken, initializer.EqualsToken) == false)
-               && SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, initializer.Value.Span)
                && IsSemicolonGapCollapsible(propertyDeclaration);
     }
 
@@ -139,7 +153,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer : DiagnosticA
 
         var relevantSpan = GetRelevantPropertySpan(propertyDeclaration);
 
-        if (SyntaxNodeUtilities.IsSingleLineSpan(propertyDeclaration.SyntaxTree, relevantSpan) == false)
+        if (IsWrappedAroundValue(propertyDeclaration, relevantSpan))
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(propertyDeclaration.SyntaxTree, relevantSpan)));
         }

@@ -79,6 +79,8 @@ internal sealed class JoinedConstructLineBreakRewriter : CSharpSyntaxRewriter
                                                                                                                                         ],
                    TupleExpressionSyntax tuple when LineBreakTriviaUtilities.SpansMultipleLines(tuple.OpenParenToken,
                                                                                                 tuple.CloseParenToken) => tuple.Arguments.GetSeparators(),
+                   TupleTypeSyntax tupleType when LineBreakTriviaUtilities.SpansMultipleLines(tupleType.OpenParenToken,
+                                                                                              tupleType.CloseParenToken) => tupleType.Elements.GetSeparators(),
                    ParenthesizedVariableDesignationSyntax designation when LineBreakTriviaUtilities.SpansMultipleLines(designation.OpenParenToken,
                                                                                                                        designation.CloseParenToken) => designation.Variables.GetSeparators(),
                    _ => []

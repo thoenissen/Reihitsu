@@ -356,8 +356,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
     /// <summary>
     /// Verifies the specification example: the fix is withheld, while the diagnostic stays, when the expression stays wrapped,
-    /// also behind an attribute list, when a comment in front of the arrow keeps it on a later line, and when a comment behind
-    /// the arrow, behind a modifier, or in front of the semicolon makes the formatter refuse the property
+    /// also behind an attribute list or a wrapped head, when a comment in front of the arrow keeps it on a later line, and when a comment behind
+    /// the arrow, behind a modifier, behind the type, or in front of the semicolon makes the formatter refuse the property
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -382,6 +382,13 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                     {|RH5401:public /* note */ int Commented
                                         => 1;|}
+
+                                    {|RH5401:int // note
+                                        Typed => 1;|}
+
+                                    {|RH5401:int
+                                        Wrapped => 1
+                                                   + 2;|}
 
                                     {|RH5401:int Tail
                                         => 1 /* note */;|}

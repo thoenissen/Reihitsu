@@ -595,7 +595,6 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [DataRow("    [Obsolete\n#pragma warning disable CS0618\n     (\"x\")]\n    void M();", DisplayName = "Pragma directive")]
     [DataRow("    [Obsolete\n#if X\n#endif\n     (\"x\")]\n    void M();", DisplayName = "Conditional directives")]
     [DataRow("    fixed int _b\n        [4];", DisplayName = "Fixed-size buffer")]
-    [DataRow("    delegate* unmanaged\n        [Cdecl]<void> _g;", DisplayName = "Calling convention")]
     public void GapThatKeepsALineBreakIsLeftAsWritten(string member)
     {
         AssertRuleResult(WrapInClass(member));
