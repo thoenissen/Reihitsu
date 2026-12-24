@@ -834,21 +834,6 @@ public class RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a declaration moved off a tab-indented label line keeps that line's tabs and adds four spaces, rather
-    /// than one more tab
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-STMT-007")]
-    public async Task VerifyMovedStatementKeepsTabsOfLabelLineAndAddsFourSpaces()
-    {
-        const string testCode = "internal class RH5029\n{\n\tprivate readonly Config _config = new Config\n\t{\n\t\tHandler = value =>\n\t\t{\n\t\t\tswitch (value)\n\t\t\t{\n\t\t\t\tcase 0: Method(1); {|#0:var|} y = 1;\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t};\n\n\tprivate static void Method(int value)\n\t{\n\t}\n}\ninternal sealed class Config\n{\n\tpublic System.Action<int> Handler { get; set; }\n}";
-        const string fixedCode = "internal class RH5029\n{\n\tprivate readonly Config _config = new Config\n\t{\n\t\tHandler = value =>\n\t\t{\n\t\t\tswitch (value)\n\t\t\t{\n\t\t\t\tcase 0: Method(1);\n\n\t\t\t\t    var y = 1;\n\t\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t};\n\n\tprivate static void Method(int value)\n\t{\n\t}\n}\ninternal sealed class Config\n{\n\tpublic System.Action<int> Handler { get; set; }\n}";
-
-        await Verify(testCode, fixedCode, Diagnostics(RH5029LocalDeclarationsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
     /// Verifies that Fix All moves both declarations that share the line of their section's label to the column one level
     /// below that line, as the single fixes applied in document order give: the first fix does not move the label's line, so
     /// the second declaration takes the same column

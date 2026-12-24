@@ -606,15 +606,15 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the tab indentation in front of the field and does not repeat the field
+    /// Verifies that the fix keeps the indentation in front of the field and does not repeat the field
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8304-004")]
-    public async Task VerifyFixKeepsTabIndentationInFrontOfCode()
+    public async Task VerifyFixKeepsTheIndentationInFrontOfCode()
     {
-        const string testData = "class C\n{\n\tint A; /// <summary>S</summary><remarks>R</remarks>\n\tint B;\n}";
-        const string fixedData = "class C\n{\n\tint A; /// <summary>S</summary>\n\t/// <remarks>R</remarks>\n\tint B;\n}";
+        const string testData = "class C\n{\n    int A; /// <summary>S</summary><remarks>R</remarks>\n    int B;\n}";
+        const string fixedData = "class C\n{\n    int A; /// <summary>S</summary>\n    /// <remarks>R</remarks>\n    int B;\n}";
 
         var actual = await ApplyCodeFixAsync(testData);
 
@@ -789,6 +789,82 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
                                 """;
 
         await Verify(testData, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the new documentation line keeps the tab in front of the later line of the comment that the element starts
+    /// on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8304-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                              →/// Stops</summary>{|RH8304:<remarks>Remarks</remarks>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                   →/// Stops</summary>
+                                   →/// <remarks>Remarks</remarks>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the new documentation line keeps the tab in front of the end of a delimited comment that the documentation
+    /// comment starts behind, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8304-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfADelimitedCommentEnd(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /* a
+                              →*/ /// <summary>S</summary>{|RH8304:<remarks>R</remarks>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /* a
+                                   →*/ /// <summary>S</summary>
+                                   →/// <remarks>R</remarks>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

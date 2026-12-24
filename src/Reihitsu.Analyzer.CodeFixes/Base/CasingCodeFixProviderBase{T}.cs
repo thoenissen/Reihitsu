@@ -249,7 +249,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Adds every later candidate that conflicts with one candidate's normalized target
+    /// Adds every later candidate that conflicts with one candidate's normalized target. Two candidates that are both
+    /// withheld are not compared, because neither is renamed anyway
     /// </summary>
     /// <param name="solution">Annotated solution</param>
     /// <param name="candidates">Ordered fix-all candidates</param>
@@ -271,7 +272,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
             var second = candidates[secondIndex];
 
-            if (string.Equals(first.Identifier, second.Identifier, StringComparison.Ordinal)
+            if ((first.IsWithheld == false || second.IsWithheld == false)
+                && string.Equals(first.Identifier, second.Identifier, StringComparison.Ordinal)
                 && SymbolEqualityComparer.Default.Equals(first.ContainingSymbol, second.ContainingSymbol)
                 && await CandidatesConflictAsync(solution, first, second, cancellationToken).ConfigureAwait(false))
             {
@@ -295,7 +297,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Determines whether two candidates with one normalized target conflict when composed
+    /// Determines whether two candidates with one normalized target conflict when composed. Whether their documents let a
+    /// fix be offered does not matter, so a withheld candidate conflicts like any other (SHARED-CASING-010)
     /// </summary>
     /// <param name="solution">Annotated solution</param>
     /// <param name="first">First candidate</param>
@@ -322,41 +325,14 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Re-resolves an aggregate rename candidate in the current evolving solution
-    /// </summary>
-    /// <param name="solution">Current solution</param>
-    /// <param name="candidate">Candidate to resolve</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The current declaration node and symbol, or <see langword="null"/> when either is unavailable</returns>
-    private static async Task<(T Node, ISymbol Symbol)?> ResolveFixAllCandidateAsync(Solution solution,
-                                                                                     FixAllCandidate candidate,
-                                                                                     CancellationToken cancellationToken)
-    {
-        var document = solution.GetDocument(candidate.DocumentId);
-        var root = document == null
-                       ? null
-                       : await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
-        var model = document == null
-                        ? null
-                        : await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
-        var node = root?.GetAnnotatedNodes(candidate.Annotation).OfType<T>().SingleOrDefault();
-        var symbol = model == null || node == null
-                         ? null
-                         : GetDeclaredSymbol(model, node, cancellationToken);
-
-        return node == null || symbol == null
-                   ? null
-                   : (node, symbol);
-    }
-
-    /// <summary>
-    /// Renames a declaration and every reference to it when the rename is safe, as <see cref="RenameWithoutConflictAsync"/> decides it
+    /// Renames a declaration and every reference to it when the rename is safe, as <see cref="RenameWithoutConflictAsync"/> decides it,
+    /// and changes no document that holds code another build configuration hides (SHARED-FIX-012)
     /// </summary>
     /// <param name="document">Document containing the declaration</param>
     /// <param name="node">Declaration node to rename</param>
     /// <param name="identifier">Proposed replacement identifier</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The renamed solution when the rename is safe; otherwise, <see langword="null"/></returns>
+    /// <returns>The renamed solution when the rename may be offered; otherwise, <see langword="null"/></returns>
     private static async Task<Solution> RenameDeclarationAsync(Document document, T node, string identifier, CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
@@ -369,11 +345,40 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         var annotation = new SyntaxAnnotation(nameof(RenameDeclarationAsync));
         var annotatedSolution = document.WithSyntaxRoot(root.ReplaceNode(node, node.WithAdditionalAnnotations(annotation))).Project.Solution;
 
-        return await RenameWithoutConflictAsync(annotatedSolution,
-                                                document.Id,
-                                                annotation,
-                                                identifier,
-                                                cancellationToken).ConfigureAwait(false);
+        return await RenameOutsideHiddenCodeAsync(annotatedSolution,
+                                                  document.Id,
+                                                  annotation,
+                                                  identifier,
+                                                  cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Applies a rename only when it is safe, as <see cref="RenameWithoutConflictAsync"/> decides it, and changes no document
+    /// that holds code another build configuration hides (SHARED-FIX-012)
+    /// </summary>
+    /// <param name="solution">Solution containing the declaration</param>
+    /// <param name="documentId">Declaration document</param>
+    /// <param name="annotation">Declaration tracking annotation</param>
+    /// <param name="identifier">Proposed replacement identifier</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The renamed solution when the rename may be offered; otherwise, <see langword="null"/></returns>
+    private static async Task<Solution> RenameOutsideHiddenCodeAsync(Solution solution,
+                                                                     DocumentId documentId,
+                                                                     SyntaxAnnotation annotation,
+                                                                     string identifier,
+                                                                     CancellationToken cancellationToken)
+    {
+        var renamedSolution = await RenameWithoutConflictAsync(solution,
+                                                               documentId,
+                                                               annotation,
+                                                               identifier,
+                                                               cancellationToken).ConfigureAwait(false);
+
+        return renamedSolution == null
+               || await CasingRenameSafetyUtilities.ChangesDocumentWithHidingCarrierAsync(solution, renamedSolution, cancellationToken)
+                                                   .ConfigureAwait(false)
+                   ? null
+                   : renamedSolution;
     }
 
     /// <summary>
@@ -382,9 +387,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     /// collision, no name in excluded code or in a caller-argument expression attribute, no Roslyn conflict annotation,
     /// no new name written where it is a keyword, no rewritten or rebound reference to a symbol outside the rename
     /// cascade, no reference of the cascade rewritten beyond its name, no new name that a member of an interface in the
-    /// type hierarchy of a cascade property, event, or ordinary method has, no changed native entry point, no changed
-    /// document that holds code another build configuration hides, no added compile error, and no change to the
-    /// properties the compiler declares for positional record parameters
+    /// type hierarchy of a cascade property, event, or ordinary method has, no changed native entry point, no added
+    /// compile error, and no change to the properties the compiler declares for positional record parameters
     /// </summary>
     /// <param name="solution">Solution containing the declaration</param>
     /// <param name="documentId">Declaration document</param>
@@ -400,7 +404,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     /// old name, and the excluded code of every document that can refer to one, each searched for the new name and for
     /// the old names that the cascade before and after the rename gives. The compile
     /// error and positional property checks inspect every document of every project the rename changes or that depends
-    /// on one of them
+    /// on one of them. Whether a changed document holds code another build configuration hides is not checked here, because
+    /// it says nothing about a conflict; <see cref="RenameOutsideHiddenCodeAsync"/> adds that check for a rename that is applied
     /// </remarks>
     private static async Task<Solution> RenameWithoutConflictAsync(Solution solution,
                                                                    DocumentId documentId,
@@ -613,7 +618,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Applies every safe aggregate rename while refusing candidates that share a conflicting normalized target
+    /// Applies every safe aggregate rename while refusing withheld candidates and candidates that share a conflicting
+    /// normalized target, whether or not another candidate of their group is withheld (SHARED-CASING-010)
     /// </summary>
     /// <param name="context">Fix All context</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -624,7 +630,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         var diagnostics = await GetFixAllDiagnosticsAsync(context).ConfigureAwait(false);
         var candidates = await GetFixAllCandidatesAsync(solution, diagnostics, cancellationToken).ConfigureAwait(false);
 
-        if (candidates.IsEmpty)
+        if (candidates.All(static candidate => candidate.IsWithheld))
         {
             return solution;
         }
@@ -637,12 +643,16 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (duplicateTargetCandidates.Any(duplicate => duplicate.Annotation == candidate.Annotation))
+            if (candidate.IsWithheld
+                || duplicateTargetCandidates.Any(duplicate => duplicate.Annotation == candidate.Annotation))
             {
                 continue;
             }
 
-            var resolvedCandidate = await ResolveFixAllCandidateAsync(solution, candidate, cancellationToken).ConfigureAwait(false);
+            var resolvedCandidate = await ResolveRenameDeclarationAsync(solution,
+                                                                        candidate.DocumentId,
+                                                                        candidate.Annotation,
+                                                                        cancellationToken).ConfigureAwait(false);
 
             if (resolvedCandidate == null
                 || CanRegisterCodeFix(resolvedCandidate.Value.Node) == false
@@ -652,11 +662,11 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
                 continue;
             }
 
-            var renamedSolution = await RenameWithoutConflictAsync(solution,
-                                                                   candidate.DocumentId,
-                                                                   candidate.Annotation,
-                                                                   identifier,
-                                                                   cancellationToken).ConfigureAwait(false);
+            var renamedSolution = await RenameOutsideHiddenCodeAsync(solution,
+                                                                     candidate.DocumentId,
+                                                                     candidate.Annotation,
+                                                                     identifier,
+                                                                     cancellationToken).ConfigureAwait(false);
 
             if (renamedSolution != null)
             {
@@ -668,7 +678,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Resolves aggregate diagnostics to supported declarations and their proposed identifiers
+    /// Resolves aggregate diagnostics to supported declarations and their proposed identifiers. A diagnostic whose document
+    /// lets no fix be offered, such as one that holds a tab RH5601 reports (SHARED-FIX-015), gives a withheld candidate
     /// </summary>
     /// <param name="solution">Solution containing the diagnostics</param>
     /// <param name="diagnostics">Diagnostics to resolve</param>
@@ -714,12 +725,15 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
             if (declaredSymbol != null)
             {
+                var isWithheld = await MayOfferFixesAsync(document, cancellationToken).ConfigureAwait(false) == false;
+
                 candidates.Add(new FixAllCandidate(document.Id,
                                                    location.SourceSpan,
                                                    new SyntaxAnnotation(nameof(FixAllCandidate),
                                                                         candidates.Count.ToString(CultureInfo.InvariantCulture)),
                                                    identifier,
-                                                   declaredSymbol.ContainingSymbol));
+                                                   declaredSymbol.ContainingSymbol,
+                                                   isWithheld));
             }
         }
 
@@ -744,17 +758,20 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         /// <param name="annotation">Tracking annotation</param>
         /// <param name="identifier">Proposed identifier</param>
         /// <param name="containingSymbol">Symbol containing the declaration</param>
+        /// <param name="isWithheld">Whether the declaration document lets no fix be offered</param>
         public FixAllCandidate(DocumentId documentId,
                                TextSpan originalSpan,
                                SyntaxAnnotation annotation,
                                string identifier,
-                               ISymbol containingSymbol)
+                               ISymbol containingSymbol,
+                               bool isWithheld)
         {
             DocumentId = documentId;
             OriginalSpan = originalSpan;
             Annotation = annotation;
             Identifier = identifier;
             ContainingSymbol = containingSymbol;
+            IsWithheld = isWithheld;
         }
 
         /// <summary>
@@ -782,6 +799,12 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         /// share it
         /// </summary>
         public ISymbol ContainingSymbol { get; }
+
+        /// <summary>
+        /// Does the declaration document let no fix be offered, so that the candidate is never renamed and only blocks the
+        /// candidates it conflicts with?
+        /// </summary>
+        public bool IsWithheld { get; }
     }
 #pragma warning restore RH2104
 

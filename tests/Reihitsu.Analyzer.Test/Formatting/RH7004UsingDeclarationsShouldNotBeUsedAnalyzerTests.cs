@@ -3010,11 +3010,11 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying the specification example: a tab in front of a moved line withholds the fix
+    /// Verifying that a tab in front of a moved line withholds the fix, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
+    [Requirement("SHARED-FIX-015")]
     public async Task NoCodeFixForATabInFrontOfAMovedLine()
     {
         var source = ExpandWhitespaceMarkers("""
@@ -3034,78 +3034,11 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying that a tab in front of the line of the using declaration withholds the fix, also where every moved line
-    /// is indented with spaces
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7004-007")]
-    public async Task NoCodeFixForATabInFrontOfTheLineOfTheUsingDeclaration()
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             using System.IO;
-
-                                             class C
-                                             {
-                                                 void M()
-                                                 {
-                                             ····→{|RH7004:using|} var s = new MemoryStream();
-                                                     s.Flush();
-                                                 }
-                                             }
-                                             """);
-
-        await VerifyNoCodeFixIsOffered(source);
-    }
-
-    /// <summary>
-    /// Verifying that a tab between two tokens of a moved line does not withhold the fix, and stays where it is written
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH7004-007")]
-    public async Task TabBetweenTwoTokensOfAMovedLineKeepsTheFix(string endOfLine)
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             using System.IO;
-
-                                             class C
-                                             {
-                                                 void M()
-                                                 {
-                                                     {|RH7004:using|} var s = new MemoryStream();
-                                                     s.Flush();→// flushed
-                                                 }
-                                             }
-                                             """);
-
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  using System.IO;
-
-                                                  class C
-                                                  {
-                                                      void M()
-                                                      {
-                                                          using (var s = new MemoryStream())
-                                                          {
-                                                              s.Flush();→// flushed
-                                                          }
-                                                      }
-                                                  }
-                                                  """);
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
     /// Verifying that a tab inside a string literal on a moved line does not withhold the fix, and stays in the string
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-007")]
+    [Requirement("SHARED-FIX-015")]
     public async Task TabInsideAStringOnAMovedLineKeepsTheFix()
     {
         var source = ExpandWhitespaceMarkers("""
@@ -3131,99 +3064,6 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                                           using (var s = new MemoryStream())
                                                           {
                                                               return "a→b";
-                                                          }
-                                                      }
-                                                  }
-                                                  """);
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifying that a tab on a blank line among the moved statements does not withhold the fix, and the blank line is
-    /// written empty
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH7004-007")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task TabOnABlankLineAmongTheMovedStatementsKeepsTheFix(string endOfLine)
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             using System.IO;
-
-                                             class C
-                                             {
-                                                 void M()
-                                                 {
-                                                     {|RH7004:using|} var s = new MemoryStream();
-                                                     s.Flush();
-                                             →
-                                                     s.Close();
-                                                 }
-                                             }
-                                             """);
-
-        const string fixedSource = """
-                                   using System.IO;
-
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           using (var s = new MemoryStream())
-                                           {
-                                               s.Flush();
-
-                                               s.Close();
-                                           }
-                                       }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifying that a tab in front of a directive line among the moved statements, a line that keeps its column, does
-    /// not withhold the fix, and the line keeps its tab
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7004-007")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task TabInFrontOfADirectiveLineAmongTheMovedStatementsKeepsTheFix()
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             using System.IO;
-
-                                             class C
-                                             {
-                                                 void M()
-                                                 {
-                                                     {|RH7004:using|} var s = new MemoryStream();
-                                                     s.Flush();
-                                             →#pragma warning disable CS0618
-                                                     s.Close();
-                                                 }
-                                             }
-                                             """);
-
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  using System.IO;
-
-                                                  class C
-                                                  {
-                                                      void M()
-                                                      {
-                                                          using (var s = new MemoryStream())
-                                                          {
-                                                              s.Flush();
-                                                  →#pragma warning disable CS0618
-                                                              s.Close();
                                                           }
                                                       }
                                                   }
@@ -3501,6 +3341,51 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                    """;
 
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying the specification example: the line of the declaration begins inside a comment, behind a tab, so each new
+    /// brace starts behind one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7004-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleTheNewBracesCopyATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              using System.IO;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      /* a
+                              →*/ {|RH7004:using|} var s = new MemoryStream();
+                                      s.Flush();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           /* a
+                                   →*/ using (var s = new MemoryStream())
+                                    {
+                                               s.Flush();
+                                    }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

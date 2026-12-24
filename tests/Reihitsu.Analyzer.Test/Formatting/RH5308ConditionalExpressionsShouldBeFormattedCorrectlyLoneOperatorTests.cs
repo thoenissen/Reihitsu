@@ -436,7 +436,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5308-008")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
     public async Task TabInFrontOfABranchThatSpansLinesWithholdsTheFix(string endOfLine)
@@ -466,16 +466,16 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     }
 
     /// <summary>
-    /// Verifies that the fix joins a lone operator with a branch on one line that is indented with tabs
+    /// Verifies that a lone operator in front of a branch on one line is reported without a fix when the branch is indented with tabs, and that the fix joins them with a space in place of each tab
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5308-008")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task TabInFrontOfABranchOnOneLineDoesNotWithholdTheFix(string endOfLine)
+    public async Task TabInFrontOfABranchOnOneLineWithholdsTheFix(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -505,7 +505,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
                                  }
                                  """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
+        await VerifyCodeFixWithEndOfLine(testCode.Replace('→', ' '), fixedCode, endOfLine);
     }
 
     #endregion // Tests

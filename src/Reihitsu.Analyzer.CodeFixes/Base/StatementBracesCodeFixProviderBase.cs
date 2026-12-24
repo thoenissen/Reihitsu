@@ -98,7 +98,7 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
         var anchorLine = lines.GetLineFromPosition(anchor.SpanStart);
         var indentation = text.ToString(TextSpan.FromBounds(anchorLine.Start, anchor.SpanStart));
 
-        // Other code in front of the owner, or a tab in front of it (SHARED-BRACE-003)
+        // Other code in front of the owner (SHARED-BRACE-003)
         if (indentation.Any(character => character != ' '))
         {
             return false;

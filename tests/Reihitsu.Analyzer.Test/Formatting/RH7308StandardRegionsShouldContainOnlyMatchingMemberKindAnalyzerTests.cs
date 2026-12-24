@@ -1359,6 +1359,153 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends between its members judges the
+    /// method in it, and one that ends behind the type does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MemberInARegionThatStartsInTheHeaderIsJudgedOnlyWhenTheRegionEndsInTheBody()
+    {
+        const string testData = """
+                                class C
+                                #region Fields
+                                {
+                                    void {|RH7308:M|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+
+                                class D
+                                #region Fields
+                                {
+                                    void M()
+                                    {
+                                    }
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts at any place behind the start of the type's first token and in front of its opening brace
+    /// judges the member in front of its end, and not the member behind it
+    /// </summary>
+    /// <param name="header">Header of the type, in which the region starts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [DataRow("[System.Serializable\n#region Fields\n]\nclass C", DisplayName = "in an attribute list")]
+    [DataRow("sealed\n#region Fields\nclass C", DisplayName = "between a modifier and the keyword")]
+    [DataRow("class C<T\n#region Fields\n>", DisplayName = "in the type parameters")]
+    [DataRow("class C(int value\n#region Fields\n)", DisplayName = "in the primary-constructor parameters")]
+    [DataRow("class C :\n#region Fields\nobject", DisplayName = "in the base list")]
+    [DataRow("class C<T>\n#region Fields\nwhere T : class", DisplayName = "in front of the constraints")]
+    public async Task RegionThatStartsAnywhereInTheHeaderJudgesTheMembersInFrontOfItsEnd(string header)
+    {
+        const string testData = """
+                                HEADER
+                                {
+                                    void {|RH7308:M|}()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData.Replace("HEADER", header));
+    }
+
+    /// <summary>
+    /// Verifies that a member in a region nested in one that starts in the header is judged by the nested region, and a member beside
+    /// the nested region by the one that starts in the header
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task InnermostRegionJudgesAMemberInsideARegionThatStartsInTheHeader()
+    {
+        const string testData = """
+                                class C
+                                #region Fields
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    void {|RH7308:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends among the members of its nested type is no region of the
+    /// type, and neither is one that starts in the header of the nested type and ends among the members of the type around it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionWithADirectiveInAHeaderAndOneInAnotherDeclarationJudgesNoMember()
+    {
+        const string testData = """
+                                class C
+                                #region Fields
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                    class D
+                                    {
+                                        #endregion
+
+                                        void N()
+                                        {
+                                        }
+                                    }
+                                }
+
+                                class E
+                                {
+                                    class F
+                                    #region Fields
+                                    {
+                                        void O()
+                                        {
+                                        }
+                                    }
+
+                                    void P()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

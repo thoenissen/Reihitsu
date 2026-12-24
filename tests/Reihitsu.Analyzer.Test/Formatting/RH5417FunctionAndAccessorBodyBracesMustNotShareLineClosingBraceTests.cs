@@ -234,21 +234,20 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     }
 
     /// <summary>
-    /// Verifies that the whitespace of the line on which the owner of a moved brace starts is repeated as written, a tab
-    /// included, for each brace of a chain, under LF and CRLF
+    /// Verifies that no fix is offered for a method in code indented with tabs, because RH5601 reports the tab, under
+    /// LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixRepeatsATabInFrontOfTheOwnersLineForTheMovedBrace(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForAMethodIndentedWithTabs(string endOfLine)
     {
         const string testCode = "namespace N\n{\n\tclass C\n\t{\n\t\tvoid M() {|RH5417:{|} } } }";
-        const string fixedCode = "namespace N\n{\n\tclass C\n\t{\n\t\tvoid M()\n  {\n  }\n\t}\n}";
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>

@@ -1956,7 +1956,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfALaterLineOfAParameter(string endOfLine)
     {
         const string testData = """
@@ -1970,76 +1970,6 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a parameter on one line that starts a line withholds nothing: the fix is offered and
-    /// aligns the parameter, under LF and CRLF line endings
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixAlignsAParameterOnOneLineWithATabInFrontOfIt(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M{|RH5109:(|}int a, int b,
-                                →→→int c)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a,
-                                            int b,
-                                            int c)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab between two tokens of a parameter on one line is the parameter's code: the fix is offered and
-    /// keeps it, under LF and CRLF line endings
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsATabBetweenTwoTokensOfAParameter(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M{|RH5109:(|}int a, int b = 1+→2,
-                                           int c = 0)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a,
-                                            int b = 1+→2,
-                                            int c = 0)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     /// <summary>
@@ -2379,6 +2309,45 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
                                  """;
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a parameter is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C {
+                              void F{|RH5109:(|}int a, int b,
+                                            string c = """
+                              →→a
+                              →→  b
+                              →→""") { } }
+                              """";
+        const string fixedSource = """"
+                                   class C {
+                                   void F(int a,
+                                          int b,
+                                          string c = """
+                                                     a
+                                                       b
+                                                     """) { } }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
     /// <summary>

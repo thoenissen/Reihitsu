@@ -448,9 +448,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
     /// shift of the moving lines (RH3004-008), and so does a raw string literal that spans lines and is opened on the line of
     /// the block's opening brace, whose later lines would move by another shift than its opening quotes (RH3004-006,
     /// RH3004-008), and so does a block that spans lines inside an interpolation of an interpolated string, whose later
-    /// lines start inside the string around the anonymous method (RH3004-008). A tab in front of a moving line
-    /// (RH3004-006) and a line break in the block other than the document's line ending, which the moved lines would keep
-    /// (SHARED-FIX-008), withhold it as well
+    /// lines start inside the string around the anonymous method (RH3004-008). A line break in the block other than
+    /// the document's line ending, which the moved lines would keep (SHARED-FIX-008), withholds it as well
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="text">Text of the document</param>
@@ -504,14 +503,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             return true;
         }
 
-        var firstMovingLineNumber = text.Lines.GetLineFromPosition(block.OpenBraceToken.SpanStart).LineNumber + 1;
-
-        return LineEndingUtilities.HoldsOtherLineBreak(text, block.Span, LineEndingUtilities.DetectEndOfLine(root))
-               || (firstMovingLineNumber <= text.Lines.GetLineFromPosition(block.CloseBraceToken.SpanStart).LineNumber
-                   && SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root,
-                                                                                    text,
-                                                                                    TextSpan.FromBounds(text.Lines[firstMovingLineNumber].Start,
-                                                                                                        block.CloseBraceToken.SpanStart)));
+        return LineEndingUtilities.HoldsOtherLineBreak(text, block.Span, LineEndingUtilities.DetectEndOfLine(root));
     }
 
     /// <summary>

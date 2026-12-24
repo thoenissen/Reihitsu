@@ -5,7 +5,7 @@
 | ID prefix | SHARED-TRAIL |
 | Status | Active |
 | Code owners | `TrailingCommaAnalyzerBase<TNode>`, `TrailingCommaRemovalCodeFixProviderBase`, `TrailingCommaCodeFixHelper` |
-| Uses | FMT-STRUCT-019, FMT-STRUCT-020, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-003, SHARED-FIX-009, SHARED-FIX-012 |
+| Uses | FMT-STRUCT-019, FMT-STRUCT-020, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-003, SHARED-FIX-009, SHARED-FIX-012, SHARED-FIX-016 |
 
 This spec covers the rules that report a comma after the last element of a brace-delimited list: which comma is reported, when a conditional directive withholds the fix and when it does not, and what the code fix removes. Each rule that uses this spec names the kind of list it checks. The formatter's counterparts are FMT-STRUCT-019 and FMT-STRUCT-020.
 
@@ -121,9 +121,9 @@ enum E
 
 ### SHARED-TRAIL-003 — The fix removes the comma
 
-The code fix MUST remove the reported comma and keep every element, comment, and directive next to it on the line it is on. When the comma is the only thing on its line besides whitespace, the fix MUST remove that whole line.
+The code fix MUST remove the reported comma and keep every element, comment, and directive next to it on the line it is on. When the comma is the only thing on its line besides whitespace, the fix MUST remove that whole line. When the comma is the first thing on its line and nothing but whitespace stands between it and the list's closing brace on that line, the brace MUST start the line instead, behind the whitespace at the start of the line on which the list's opening brace stands, copied as SHARED-FIX-016 states.
 
-Why: The comma is the only thing the diagnostic is about. A comment behind the comma describes the last element and stays with it. A line that held nothing but the comma would be left empty, so it goes with the comma.
+Why: The comma is the only thing the diagnostic is about. A comment behind the comma describes the last element and stays with it. A line that held nothing but the comma would be left empty, so it goes with the comma. A brace that takes the comma's place at the start of the line lines up with the line that opens the list.
 
 Example — RH5409:
 
@@ -153,6 +153,56 @@ enum F
 {
     A
     // last
+}
+```
+
+Example — RH5410, a comma that starts the line of the closing brace, and one with a comment between it and the brace:
+
+```csharp
+class C
+{
+    int[] _x = {
+        1
+        {|RH5410:,|} };
+
+    int[] _y = {
+        1
+        {|RH5410:,|} /* c */ };
+}
+```
+
+```csharp
+class C
+{
+    int[] _x = {
+        1
+    };
+
+    int[] _y = {
+        1
+         /* c */ };
+}
+```
+
+Example — `→` marks a tab. RH5410, the line of the opening brace begins inside a comment, behind a tab, which the fix copies as one space (SHARED-FIX-016):
+
+```csharp
+class C
+{
+    /* a
+→*/ int[] _x = {
+        1
+    {|RH5410:,|} };
+}
+```
+
+```csharp
+class C
+{
+    /* a
+→*/ int[] _x = {
+        1
+ };
 }
 ```
 

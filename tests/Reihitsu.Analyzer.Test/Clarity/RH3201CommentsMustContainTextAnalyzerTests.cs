@@ -820,21 +820,6 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Verifies the fix of a comment between a tab and an identifier removes the comment alone and keeps the tab
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3201-007")]
-    public async Task FixOfCommentDirectlyInFrontOfAnIdentifierKeepsTheTabInFrontOfIt()
-    {
-        const string testCode = "class C\n{\n    int M(int a)\n    {\n        return\t{|RH3201:/**/|}a;\n    }\n}";
-
-        const string fixedCode = "class C\n{\n    int M(int a)\n    {\n        return\ta;\n    }\n}";
-
-        await Verify(testCode, fixedCode);
-    }
-
-    /// <summary>
     /// Verifies the fix of a comment between a space and an operator removes the comment alone and keeps the space,
     /// so <c>+</c> and <c>+</c> do not join into <c>++</c>
     /// </summary>
@@ -1252,50 +1237,17 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
-    /// Verifies the fix of an empty comment at the start of an indented line, with a tab between it and the code,
-    /// removes the tab with the comment and keeps the indentation of the line, under LF and CRLF
+    /// Verifies the fix of an empty comment in a document indented with tabs is withheld, because RH5601 reports the
+    /// tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3201-008")]
-    public async Task FixOfCommentFollowedByATabAtTheStartOfALineKeepsTheIndentation()
-    {
-        const string testCode = "class C\n{\n    void M(int x)\n    {\n        {|RH3201:/**/|}\tx++;\n    }\n}";
-
-        const string fixedCode = "class C\n{\n    void M(int x)\n    {\n        x++;\n    }\n}";
-
-        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies the fix of an empty comment at the start of a line indented with tabs keeps the tabs, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3201-008")]
-    public async Task FixOfCommentAtTheStartOfALineIndentedWithTabsKeepsTheTabs()
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixOfCommentAtTheStartOfALineIndentedWithTabsIsWithheld()
     {
         const string testCode = "class C\n{\n\tvoid M(int x)\n\t{\n\t\t{|RH3201:/**/|}x++;\n\t}\n}";
 
-        const string fixedCode = "class C\n{\n\tvoid M(int x)\n\t{\n\t\tx++;\n\t}\n}";
-
-        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies the fix of an empty comment at the start of a line indented with spaces and a tab keeps the spaces and
-    /// the tab, and removes the space behind the comment, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3201-008")]
-    public async Task FixOfCommentAtTheStartOfALineIndentedWithSpacesAndATabKeepsTheIndentation()
-    {
-        const string testCode = "class C\n{\n    void M(int x)\n    {\n    \t{|RH3201:/**/|} x++;\n    }\n}";
-
-        const string fixedCode = "class C\n{\n    void M(int x)\n    {\n    \tx++;\n    }\n}";
-
-        await VerifyCodeFixUnderBothLineEndings(testCode, fixedCode);
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     /// <summary>

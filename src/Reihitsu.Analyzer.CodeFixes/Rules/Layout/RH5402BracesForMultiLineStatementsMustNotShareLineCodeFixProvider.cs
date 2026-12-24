@@ -6,8 +6,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -47,7 +47,7 @@ public class RH5402BracesForMultiLineStatementsMustNotShareLineCodeFixProvider :
 
         guardSpan = replacementSpan = TextSpan.FromBounds(token.GetPreviousToken().Span.End, token.SpanStart);
         replacementText = ReihitsuFormatterHelpers.DetectEndOfLine(root)
-                          + FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
+                          + BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, line);
 
         return true;
     }

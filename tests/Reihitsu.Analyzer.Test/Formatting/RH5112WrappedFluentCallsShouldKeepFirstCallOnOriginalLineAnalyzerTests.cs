@@ -1517,22 +1517,19 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that the fix of a chain in a statement indented with two tabs keeps the tabs and aligns the remaining
-    /// link from the column the chain's first token keeps, each tab counted as one column
+    /// Verifies that no fix is offered for a chain in a statement indented with tabs, because RH5601 reports the tab
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-CHAIN-009")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixOfChainBehindTabsCountsEachTabAsOneColumn(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoFixIsOfferedForAChainBehindTabs(string endOfLine)
     {
         const string testData = "class C\n{\n    object M(dynamic a)\n    {\n\t\tvar r = a\n            {|RH5112:.|}B()\n            .C();\n\n        return r;\n    }\n}";
-        const string fixedData = "class C\n{\n    object M(dynamic a)\n    {\n\t\tvar r = a.B()\n           .C();\n\n        return r;\n    }\n}";
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>

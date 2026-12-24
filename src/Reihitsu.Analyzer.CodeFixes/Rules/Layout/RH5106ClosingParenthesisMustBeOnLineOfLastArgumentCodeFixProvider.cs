@@ -67,7 +67,6 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider :
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -80,7 +79,7 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider :
             var parameterList = token.Parent as ParameterListSyntax;
 
             if (parameterList == null
-                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
+                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
             {
                 continue;
             }

@@ -772,13 +772,12 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     }
 
     /// <summary>
-    /// Verifies that a tab in front of the declaration stays in front of the first field, and the later field stands at
-    /// the type's member column, indented with spaces
+    /// Verifies that no fix is offered for a declaration behind a tab, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixKeepsTheTabInFrontOfTheFirstFieldAndIndentsTheLaterFieldWithSpaces()
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForATabInFrontOfTheDeclaration()
     {
         var source = ExpandWhitespaceMarkers("""
                                              class C
@@ -787,49 +786,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                              }
                                              """);
 
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  class C
-                                                  {
-                                                  →private int _x;
-                                                  ····private int _y;
-                                                  }
-                                                  """);
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-    }
-
-    /// <summary>
-    /// Verifies that a tab-indented declaration in a tab-indented type gets the later field at the context's depth,
-    /// with the context's tab counted as one column
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixCountsTheTabOfATabIndentedTypeAsOneColumn()
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             namespace N
-                                             {
-                                             →class C
-                                             →{
-                                             →→private int _x, {|RH7101:_y|};
-                                             →}
-                                             }
-                                             """);
-
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  namespace N
-                                                  {
-                                                  →class C
-                                                  →{
-                                                  →→private int _x;
-                                                  ·····private int _y;
-                                                  →}
-                                                  }
-                                                  """);
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -860,38 +817,6 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                                        private int _y;
                                    }
                                    """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-    }
-
-    /// <summary>
-    /// Verifies that the tabs in front of a first field that keeps the declaration's line behind a comment that spans lines
-    /// count as one column each, and that its wrapped line is laid out from that column, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixCountsEachTabInFrontOfAFirstFieldBehindACommentThatSpansLinesAsOneColumn()
-    {
-        var source = ExpandWhitespaceMarkers("""
-                                             class C
-                                             {
-                                                 private int _p; /* a
-                                                b */→→private int _x = 1 +
-                                                     2, {|RH7101:_y|};
-                                             }
-                                             """);
-
-        var fixedSource = ExpandWhitespaceMarkers("""
-                                                  class C
-                                                  {
-                                                      private int _p; /* a
-                                                     b */→→private int _x = 1
-                                                                            + 2;
-                                                      private int _y;
-                                                  }
-                                                  """);
 
         await Verify(source, fixedSource);
         await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");

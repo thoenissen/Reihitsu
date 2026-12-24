@@ -65,7 +65,6 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -77,7 +76,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
             var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
 
             if (parameterList == null
-                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
+                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
             {
                 continue;
             }

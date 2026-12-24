@@ -243,6 +243,7 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
     [TestMethod]
     [Requirement("RH5601-001")]
     [Requirement("RH5601-004")]
+    [Requirement("SHARED-FIX-015")]
     public async Task VerifyTabsBetweenTokensAndBeforeTrailingCommentAreDetectedAndFixed()
     {
         const string testData = "internal class TestClass\n{\n    int{|#0:\t|}x;{|#1:\t|}// note\n}";

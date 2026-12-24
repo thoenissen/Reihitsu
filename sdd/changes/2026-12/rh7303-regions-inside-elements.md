@@ -11,8 +11,8 @@
 - **SHARED-TYPEREGION-005**: a region directive is inside an element when it stands behind the first token of a member, a type, an extension block, a namespace, a using directive, an extern alias directive, or an attribute list of the file, up to the last token, and not between the members a type, an extension block, an enum, or a namespace holds. Before, only a block, an accessor list, a lambda, a local function, and a statement counted.
 - **SHARED-TYPEREGION-007**: a region that starts inside an element and ends directly behind it is inside the element with both directives.
 - **SHARED-TYPEREGION-008**: in a file with top-level statements, a region that holds a top-level statement or a part of one, or stands between two of them, is inside an element with both directives. Every other region of the file is judged as in any other file.
-- **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole. Before, the requirement did not decide a type in which a region crosses the start or the end of a member. A `#region` without an `#endregion` between the members still counts as enclosing everything behind it, as before.
-- **RH7303** reports every directive inside an element, and its fix removes both lines of a region whose two directives are reported. **RH7304** and **RH7310** report no region with a directive inside an element. The rules that read a type's regions — RH7305, RH7305A, RH7308, RH7309, RH7311, RH7401 to RH7412, and the ordering rules RH7102, RH7103, RH7109, and RH7110 — no longer count such a region.
+- **SHARED-TYPEREGION-006**: the top-level regions of a type are the pairs, as the compiler pairs them, whose two directives both lie between the type's own members. A pair with one directive elsewhere is left out as a whole, with one exception: RH7308, RH7311, and RH7401 to RH7412 keep counting a region that starts in the header of a type and ends between the type's members, as [the change that keeps the casing of region names](region-name-casing.md) decided. Before, the requirement did not decide a type in which a region crosses the start or the end of a member. A `#region` without an `#endregion` between the members still counts as enclosing everything behind it, as before.
+- **RH7303** reports every directive inside an element, and its fix removes both lines of a region whose two directives are reported. **RH7304** and **RH7310** report no region with a directive inside an element. The rules that read a type's regions — RH7305, RH7305A, RH7308, RH7309, RH7311, RH7401 to RH7412, and the ordering rules RH7102, RH7103, RH7109, and RH7110 — no longer count such a region, apart from the exception that SHARED-TYPEREGION-006 states.
 - **RH7303-001, RH7303-005**: an `#endregion` that no `#region` opens is reported inside an element, without a fix, like a `#region` that no `#endregion` closes.
 - **RH7303-006**: the RH7303 fix is withheld where nothing but lines of region directives, whichever regions they belong to, stands between a comment and the code behind the region, so the comment would stand directly above that code. The comment check is the one of the RH7310 fix, which is withheld for a comment above the one region it removes.
 - **RH7310-005**: a comment that starts the line directly above the `#region` withholds the fix, and a comment behind code keeps it, as before. The fix met neither statement for every comment: it missed a second comment on the line and took a `/** */` comment behind code for one that starts the line (change 22). The requirement now also says that a `/* */` comment over several lines counts, as it did for the fix already.
@@ -365,7 +365,7 @@ class C : IDisposable
 
 Before: RH7309 reports both `First` regions, and RH7311 reports the second one. After: neither rule reports anything, and the RH7309 fix no longer moves the elements of an initializer.
 
-### 13. RH7305 and RH7305A — a region that starts in the header of the type
+### 13. RH7305, RH7305A, RH7309, and the ordering rules — a region that starts in the header of the type and ends in its body
 
 ```csharp
 class C
@@ -378,6 +378,61 @@ class C
 ```
 
 Before: RH7305 does not report `C`. After: RH7305 reports `C`, because `Body` is no region of its members. RH7305A follows in the same way for a type with several kinds of member.
+
+RH7309, RH7102, RH7103, RH7109, and RH7110 no longer count such a region either:
+
+```csharp
+class C : System.IDisposable
+#region IDisposable
+{
+    public void Dispose()
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public void M()
+    {
+    }
+
+    #endregion
+}
+
+class D
+#region Members
+{
+    private int _a;
+
+    #endregion
+
+    public int B;
+}
+```
+
+Before: RH7309 reports `#region Methods`, and RH7110 does not report `B`. After: RH7309 reports nothing, because `IDisposable` does not count, and RH7110 reports `B`, because `_a` and `B` both lie outside every region. RH7102, RH7103, and RH7109 compare a constant, a static, or a `readonly` member behind such a region with the members in it in the same way.
+
+RH7308, RH7311, and RH7401 to RH7412 keep counting such a region, so their output does not change:
+
+```csharp
+abstract class Event
+{
+    public abstract string Name { get; }
+}
+
+class A : Event
+#region Event
+{
+    public override string Name => "";
+
+    public string Path => "";
+
+    #endregion
+}
+```
+
+Before and after: RH7402 does not report `Name`, and RH7406 reports `Path`. RH7303 reports `#region Event` after, without a fix (change 5).
 
 ### 14. The rules that read a type's regions — a region that starts in the header and ends behind the type
 
@@ -412,7 +467,7 @@ class C : System.IDisposable
 
 Before: the open `Body` puts every region of `C` one level deeper, so no member lies in a top-level region: RH7305 and RH7305A report `C`, and RH7309 and RH7311 report nothing. After: the three regions are the regions of `C`, so RH7305 and RH7305A do not report it, RH7309 reports both `Methods` regions, which follow `IDisposable`, and RH7311 reports the second `Methods`.
 
-The other rules follow in the same way. RH7110 no longer compares members of two different regions of such a type; RH7401 no longer reports an override of a member of `B` that lies in its region `B`; and RH7308 reports a method in its region `Fields`, which it did not. RH7309 and RH7311 also report such regions where `Body` closes between two of them; RH7305 does not report `C` there, before or after.
+The other rules follow in the same way. RH7110 no longer compares members of two different regions of such a type; RH7401 no longer reports an override of a member of `B` that lies in its region `B`; and RH7308 reports a method in its region `Fields`, which it did not. RH7309 also reports such regions where `Body` closes between two of them; RH7305 does not report `C` there, before or after. RH7311 does not report the second `Methods` there, before or after, because it counts `Body` (change 13), and the first `Methods` is nested in it.
 
 ### 15. The rules that judge a member by its region — a region that starts inside an earlier member
 
@@ -805,6 +860,10 @@ The maintainer decided in a later answer that this includes the line break of a 
 
 The maintainer decided that a region with one directive inside an element and the other between declarations is left out as a pair by the rules that read a type's regions, so the region around it ends where the compiler ends it. The compiler pairs the directives, so the one that is left belongs to no other region. Leaving out each directive on its own would let the `#endregion` that is left close the region around it. In change 17 with an expression body, `int M() =>`, `#region Work`, `1;`, RH7305 does not report `C` today; leaving out each directive on its own would add a report on a type whose members all lie in `Methods`.
 
+### A region that starts in the header of a type and ends in its body still counts for the rules that read its name
+
+The maintainer decided that RH7308, RH7311, and RH7401 to RH7412 keep counting a region that starts in the header of a type and ends between its members, as [the change that keeps the casing of region names](region-name-casing.md) decided, although RH7303 now reports its `#region`, without a fix. RH7305, RH7305A, RH7309, RH7102, RH7103, RH7109, and RH7110 do not count it. The two lists are complete. A region that starts in the header and ends directly behind the type counts for no rule, and RH7303 reports both of its directives with a fix. RH7302, RH7306, and RH7307 keep checking the region's name as that change decided. This is the one exception to the decision above.
+
 ### Changes 18, 19, and 21 to 24 were not asked
 
 The maintainer was not asked about these changes. Each is decided as follows:
@@ -817,6 +876,7 @@ The maintainer was not asked about these changes. Each is decided as follows:
 
 ## Alternatives considered
 
+- **Count a region that starts in the header of a type and ends in its body for no rule** — rejected: the maintainer chose to keep what the change to the region names decided, so RH7402 keeps accepting the region it accepted before.
 - **Add only the places that hold executable code** (expression bodies, initializers, constructor-initializer arguments, parameter defaults, attribute arguments) — rejected: a list of places misses members, and a region in a base list or a parameter list groups no member either.
 - **Report only the `#region` of a region that ends directly behind its member** — rejected: it leaves the usual form of a region in an expression body or an initializer without a fix.
 - **Report every region in a file with top-level statements** — rejected: it asks to remove the regions around the members of a type, for which RH7305 asks.

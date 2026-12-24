@@ -302,75 +302,11 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether the whitespace in front of the first character of a moving line of a span holds a tab
-    /// (SHARED-FIX-013): every line that starts in the span, holds text in front of the span's end, and does not keep its
-    /// column (<see cref="KeepsItsColumn"/>). A tab there has no single column count, so a fix that lays such a line out
-    /// in a column of its own is withheld rather than measured. A tab on a blank line, in front of a line that keeps its
-    /// column, or behind the first character of a line is not looked at
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
-    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
-    public static bool HoldsTabInFrontOfMovingLine(SyntaxNode root, SourceText text, TextSpan span)
-    {
-        return HoldsTabInFrontOfLine(root, text, span, false);
-    }
-
-    /// <summary>
-    /// Determines whether the whitespace in front of the first character of a moving line of the statements the RH7004
-    /// fix wraps into a new block, or of the block the RH3004 fix keeps as the lambda's block body, holds a tab
-    /// (RH7004-007, RH3004-006), as <see cref="HoldsTabInFrontOfMovingLine"/> decides it, except that the moving lines are
-    /// those <see cref="MovesWithWrappedCode"/> moves: a line inside a string or a comment that spans lines that keeps its
-    /// column is not looked at, and a line of a raw string literal whose opening quotes move is
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
-    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
-    public static bool HoldsTabInFrontOfWrappedMovingLine(SyntaxNode root, SourceText text, TextSpan span)
-    {
-        return HoldsTabInFrontOfLine(root, text, span, true);
-    }
-
-    /// <summary>
-    /// Gets the lines above a token (FMT-PIPE-037): the lines in front of the token's line that start inside its leading
-    /// trivia, where that trivia starts at the start of a line and holds a comment, a directive, or disabled text in front
-    /// of that line. Leading trivia that starts behind code, such as a <c>///</c> comment written behind the code in front of
-    /// the token, gives the token no lines above it, and so does a comment in front of the token on the token's own line
-    /// </summary>
-    /// <param name="token">The token, in its syntax tree</param>
-    /// <param name="text">Text of the token's syntax tree</param>
-    /// <param name="span">The lines above the token, from the start of the first through the start of the token's line</param>
-    /// <returns><see langword="true"/> if the token has lines above it</returns>
-    public static bool TryGetLinesAbove(SyntaxToken token, SourceText text, out TextSpan span)
-    {
-        var fullStart = token.FullSpan.Start;
-        var tokenLineStart = text.Lines.GetLineFromPosition(token.SpanStart).Start;
-
-        if (text.Lines.GetLineFromPosition(fullStart).Start != fullStart
-            || fullStart == tokenLineStart
-            || token.LeadingTrivia.Any(trivia => trivia.SpanStart < tokenLineStart
-                                                 && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
-                                                 && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false) == false)
-        {
-            span = default;
-
-            return false;
-        }
-
-        span = TextSpan.FromBounds(fullStart, tokenLineStart);
-
-        return true;
-    }
-
-    /// <summary>
     /// Determines whether the lines above a part stay with it (FMT-PIPE-037, SHARED-FIX-013): the part's first token is not
     /// the target's first token, whose leading trivia is the target's and stays as FMT-PIPE-017 states, it has lines above it
-    /// (<see cref="TryGetLinesAbove"/>), and the <c>///</c> comments in them line up
+    /// (<see cref="HasLinesAbove"/>), and the <c>///</c> comments in them line up
     /// (<see cref="MarkersLineUp"/>). This is the one statement of the rule: the layout-only mode keeps the lines it holds
-    /// true for, and the code fixes that lay out a construct around its parts withhold the fix for a tab only in front of
-    /// such lines
+    /// true for
     /// </summary>
     /// <param name="partFirstToken">The part's first token, in its syntax tree</param>
     /// <param name="targetFirstToken">The first token of the target the part belongs to, in the same syntax tree</param>
@@ -379,55 +315,8 @@ public static class SyntaxIndentationUtilities
     public static bool LinesAboveStayWithPart(SyntaxToken partFirstToken, SyntaxToken targetFirstToken, SourceText text)
     {
         return partFirstToken != targetFirstToken
-               && TryGetLinesAbove(partFirstToken, text, out _)
+               && HasLinesAbove(partFirstToken, text)
                && MarkersLineUp(partFirstToken, text);
-    }
-
-    /// <summary>
-    /// Determines whether the whitespace in front of the first character of a line above a token that moves with the token
-    /// holds a tab (SHARED-FIX-013, FMT-PIPE-037). The lines above are those <see cref="TryGetLinesAbove"/> gives. A line
-    /// keeps its column, and its tab withholds nothing, where it is a blank line, a line of disabled text, a later line of a
-    /// comment that spans lines other than a <c>///</c> comment, or a line <see cref="KeepsItsColumn"/> keeps; a line of a
-    /// <c>///</c> comment is decided on its own marker
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="token">The token, in <paramref name="root"/></param>
-    /// <returns><see langword="true"/> if a moving line above the token has a tab in front of its first character</returns>
-    public static bool HoldsTabInFrontOfMovingLineAbove(SyntaxNode root, SourceText text, SyntaxToken token)
-    {
-        if (TryGetLinesAbove(token, text, out var span) == false)
-        {
-            return false;
-        }
-
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber; text.Lines[lineNumber].Start < span.End; lineNumber++)
-        {
-            var line = text.Lines[lineNumber];
-            var indentationEnd = GetIndentationEnd(text, line.Start, line.End);
-
-            if (indentationEnd == line.End
-                || text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') < 0)
-            {
-                continue;
-            }
-
-            var trivia = SyntaxTriviaUtilities.FindTrivia(root, indentationEnd);
-
-            if (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
-                || (trivia.SpanStart < indentationEnd
-                    && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false))
-            {
-                continue;
-            }
-
-            if (KeepsItsColumn(root, text, line, token.SpanStart) == false)
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>
@@ -772,39 +661,6 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether the whitespace in front of the first character of a moving line of a span holds a tab, as
-    /// <see cref="HoldsTabInFrontOfMovingLine"/> and <see cref="HoldsTabInFrontOfWrappedMovingLine"/> state
-    /// </summary>
-    /// <param name="root">Root of the document</param>
-    /// <param name="text">Text of the document</param>
-    /// <param name="span">Span; its first line is looked at when the span starts at the start of that line</param>
-    /// <param name="classifiesStringsAndComments">Whether the moving lines are those <see cref="MovesWithWrappedCode"/> moves rather than those <see cref="KeepsItsColumn"/> does not keep</param>
-    /// <returns><see langword="true"/> if a moving line has a tab in front of its first character</returns>
-    private static bool HoldsTabInFrontOfLine(SyntaxNode root, SourceText text, TextSpan span, bool classifiesStringsAndComments)
-    {
-        for (var lineNumber = text.Lines.GetLineFromPosition(span.Start).LineNumber;
-             lineNumber < text.Lines.Count && text.Lines[lineNumber].Start < span.End;
-             lineNumber++)
-        {
-            var line = text.Lines[lineNumber];
-            var textEnd = System.Math.Min(line.End, span.End);
-            var indentationEnd = GetIndentationEnd(text, line.Start, textEnd);
-
-            if (line.Start >= span.Start
-                && indentationEnd < textEnd
-                && text.ToString(TextSpan.FromBounds(line.Start, indentationEnd)).IndexOf('\t') >= 0
-                && (classifiesStringsAndComments
-                        ? MovesWithWrappedCode(root, text, line, span.End) == true
-                        : KeepsItsColumn(root, text, line, span.End) == false))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Determines whether a line starts inside a string or a comment that spans lines, or in disabled text, none of which
     /// can move without changing its content
     /// </summary>
@@ -841,6 +697,28 @@ public static class SyntaxIndentationUtilities
         }
 
         return position;
+    }
+
+    /// <summary>
+    /// Determines whether a token has lines above it (FMT-PIPE-037): lines in front of the token's line that start inside its
+    /// leading trivia, where that trivia starts at the start of a line and holds a comment, a directive, or disabled text in
+    /// front of that line. Leading trivia that starts behind code, such as a <c>///</c> comment written behind the code in
+    /// front of the token, gives the token no lines above it, and so does a comment in front of the token on the token's own
+    /// line
+    /// </summary>
+    /// <param name="token">The token, in its syntax tree</param>
+    /// <param name="text">Text of the token's syntax tree</param>
+    /// <returns><see langword="true"/> if the token has lines above it</returns>
+    private static bool HasLinesAbove(SyntaxToken token, SourceText text)
+    {
+        var fullStart = token.FullSpan.Start;
+        var tokenLineStart = text.Lines.GetLineFromPosition(token.SpanStart).Start;
+
+        return text.Lines.GetLineFromPosition(fullStart).Start == fullStart
+               && fullStart != tokenLineStart
+               && token.LeadingTrivia.Any(trivia => trivia.SpanStart < tokenLineStart
+                                                    && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                    && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false);
     }
 
     /// <summary>

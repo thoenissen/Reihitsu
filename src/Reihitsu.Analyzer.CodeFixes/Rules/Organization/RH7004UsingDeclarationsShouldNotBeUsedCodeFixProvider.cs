@@ -36,17 +36,6 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     #region Methods
 
     /// <summary>
-    /// Gets the spaces and tabs a line starts with
-    /// </summary>
-    /// <param name="text">Source text</param>
-    /// <param name="line">Line</param>
-    /// <returns>The indentation of the line</returns>
-    private static string GetIndentation(SourceText text, TextLine line)
-    {
-        return new string(text.ToString(line.Span).TakeWhile(character => character is ' ' or '\t').ToArray());
-    }
-
-    /// <summary>
     /// Applies the code fix
     /// </summary>
     /// <param name="document">Document</param>
@@ -73,7 +62,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// <summary>
     /// Creates the text changes that turn the using declaration into a using statement whose block holds every statement
     /// behind it in its block. The declaration becomes the header, <c>using (</c> … <c>)</c>, with the rest of its line as
-    /// written; the braces of the new block stand on lines of their own in the column of the declaration, and the
+    /// written; the braces of the new block stand on lines of their own behind a copy of the whitespace at the start of
+    /// the declaration's line (SHARED-FIX-016), and the
     /// statements between them are moved code: every line of them moves one indentation level deeper and otherwise stays
     /// as written (SHARED-FIX-007), so no blank line is inserted or removed (SHARED-FIX-006). A line inside a string or a
     /// comment that spans lines and that the statements hold is classified by what it starts inside: a later line of a
@@ -82,7 +72,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// line stays behind the header (RH7004-004). When no statement follows the declaration and code follows it on its
     /// line, the block is empty and the text behind the semicolon stays behind the block. Every line break the fix writes
     /// is the document's line ending (SHARED-FIX-008). The changes are refused when a line of the statements cannot move,
-    /// such as a line of disabled text, a tab stands in front of the declaration or of a moving line, the first statement
+    /// such as a line of disabled text, the first statement
     /// starts on the line of the declaration, or statements follow a declaration that stands inside an interpolation of an
     /// interpolated string, where every moved line starts inside the string around it (RH7004-007), when the code the fix
     /// rewrites, from the declaration through the end of the statements and the declaration's trailing line break
@@ -123,13 +113,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
             return false;
         }
 
-        var indentation = GetIndentation(text, declarationLine);
-
-        if (indentation.IndexOf('\t') >= 0)
-        {
-            return false;
-        }
-
+        var indentation = BlankLineCodeFixUtilities.CopyLineIndentation(text, declarationLine);
         var endOfLine = LineEndingUtilities.DetectEndOfLine(root);
 
         // The fix rewrites the declaration and, on either path, everything from it through the end of the moved code,
@@ -159,7 +143,6 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         }
 
         if (lines.GetLineFromPosition(movedSpan.End).Start != movedSpan.End
-            || SyntaxIndentationUtilities.HoldsTabInFrontOfWrappedMovingLine(root, text, movedSpan)
             || SyntaxIndentationUtilities.TryShiftWrappedLines(root, text, movedSpan, IndentationSize, out var movedText) == false)
         {
             return false;
