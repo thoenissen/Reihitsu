@@ -24,4 +24,4 @@ None.
 
 ## State
 
-Last step finished: repair round 1, test implementer (`4db73db`, `ffb5234`). Next: cleaner (07), spec checker (08), auditor on the repair (09), validator (10).
+Last step finished: repair round 1 cleaner (`2c3f246`) and spec checker (`69c3145`), both without findings. Next: auditor on the repair (09), validator (10), publish.
