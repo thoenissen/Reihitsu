@@ -54,6 +54,8 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 19 | 06 | Two new shared members in `Reihitsu.Core` (`IsHeadWrapped`, `IsJoinedAccessorList`), and `CanJoinSignatureOntoAccessorList` kept without its one-line condition | Accepted | The members carry out decisions 10 and 11; the helper has one clear job and its tests | Internal structure | bb691a1 |
 | 20 | 08 | Finding 1 of 08: which answer the new rule-page texts of RH5401, RH5408, and RH5419 follow | Answers 1A and 5A of batch 1, which stated them: under 1A the pages of RH5401 and RH5419 say that line breaks in front of the name count, under 5A the page of RH5408 says that line breaks inside the initializer's value do not count; 2A of batch 1 covers the gap between `this` and `[` on the RH5419 page. The spec author records it in the change doc | The effect on the pages was part of the options the maintainer chose | Answered (1A, 2A, 5A of batch 1) | |
 | 21 | 08 | Finding 3 of 08: the table in 05 omits tags that the tests carry | No repair | The tags are in the tests; `sdd/work/` is deleted before publishing | Internal record | |
+| 22 | 09 | The RH5408 page also says that the modifiers, the type, and the name belong on the line | Follows answer 1A | 1A reports these line breaks for RH5408 too, so the page describes what the rule reports | Answered pattern (1A); list in the PR | a391bfd |
+| 23 | 10 | Order of the spec checker on the repair and the auditor | They run at the same time on one commit | The repair changes only change-doc records; neither role changes the tree | Process | |
 
 ## Follow-up candidates
 
@@ -74,4 +76,6 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: cleaner (07), e339d11, `clean`; Release build without warnings.
 - Done: spec checker (08), 0731786, three findings, all about records; no mismatch between spec and code.
 - Repair round 1 (records only): findings 1 and 2 to the spec author (09).
-- Next: spec checker on the repair (10) and the auditor (11, full audit).
+- Done: repair (09), a391bfd.
+- Running: spec checker on the repair (10) and the auditor (11, full audit), at the same time.
+- Next: validator (12), then publishing (`lead.md` section 8).
