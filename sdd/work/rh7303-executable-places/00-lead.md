@@ -76,6 +76,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 29 | Repair 2 | Does the cleaner run after 21 and 22? | No | `scripts/format.sh` over the round's C# files, run again by the lead, changes nothing, and the Release build after the last code change has 0 warnings (`22-implementer.md`) | Process only | – |
 | 30 | Repair 2 | The test name `RegionDirectivesInsideExecutableCodeAreReported` no longer covers the parameter-list region the run added to it. | Renamed to `RegionDirectivesInsideAnElementAreReported` by the cleaner, before the audit | Same shape as audit finding 3 | A test name | – |
 | 31 | Audit 2 | Finding 6 repeats the class of finding 4 (a text left behind by the rename). An architecture finding? | No, a plain correction | One stale summary in a test; the auditor's search found no other text about the predicate, so there is no structure to change or class to refuse | A comment | – |
+| 32 | Repair 3 | Do the spec checker and the cleaner run after 26? | No | The round changes only the cost verifier and one test summary: no spec, document, or requirement tag; the architecture tests, the format run, and the Release build passed (`26-test-implementer.md`), and the validator runs them again | Tests only | – |
 
 ## Follow-up candidates
 
@@ -89,4 +90,4 @@ None yet.
 
 ## Next step
 
-Round 3: test implementer (`26`, which also formats and builds), spec checker (`27`), auditor on the repair (`28`). It is the last round; a further block is resolved by narrowing.
+Auditor on the repair of round 3 (`27`), then the validator (`28`) and publishing (`squad/lead.md`, section 8).
