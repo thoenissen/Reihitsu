@@ -210,7 +210,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// count instead of raising an error, which would understate the level-fallback indentation on exactly the transient,
     /// mid-edit documents where an IDE offers "Fix all in document" most often. This is unrelated to whether the level
     /// fallback is actually taken for a given attribute list, so the guard stays unconditional rather than trying to
-    /// predict it. The scopes and their braces come from <see cref="SyntaxIndentationUtilities.TryGetEnclosingBraces"/>,
+    /// predict it. The scopes and their braces come from <see cref="ConstructDelimiterUtilities.TryGetEnclosingBraces"/>,
     /// the list the count itself uses, so a missing brace of the list's own declaration, whose braces follow the list,
     /// and a type declared with a semicolon, which has no braces, withhold nothing. Outside every initializer and anonymous
     /// object, the guard is also true when the line of the innermost enclosing opening brace is not indented four spaces
@@ -225,7 +225,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         for (var ancestor = attributeList.Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            if (SyntaxIndentationUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
+            if (ConstructDelimiterUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
             {
                 continue;
             }
