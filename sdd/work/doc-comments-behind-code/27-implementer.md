@@ -75,7 +75,7 @@ Release, on the committed code; the Release build has no warning, and `scripts/f
 
 ### Generated shapes
 
-22206 files: the 15444 of `18-implementer.md` and 6762 new ones. The new ones combine eight comments behind a directive, eight leads (six with `///`), and sixteen followers (a type, a namespace, or an attribute list, on the last directive's line or below it), and fifteen comma-separated lists with eight texts in front of the comma, up to three spacings, and eleven texts behind it. Each went through `FormatterPass.Format`, which checks the tree of every phase (FMT-PIPE-021), in LF and CRLF, twice.
+22206 files: the 15444 of `18-implementer.md` and 6762 new ones. The new ones combine eight comments behind a directive, eight leads (four with `///`), and sixteen followers (a type, a namespace, or an attribute list, on the last directive's line or below it), and fifteen comma-separated lists with eight texts in front of the comma, up to three spacings, and eleven texts behind it. Each went through `FormatterPass.Format`, which checks the tree of every phase (FMT-PIPE-021), in LF and CRLF, twice.
 
 | | 7252c77 | Now |
 |---|---|---|
@@ -84,7 +84,7 @@ Release, on the committed code; the Release build has no warning, and `scripts/f
 | Old files refused as unsupported | 1158 | 1158 |
 | Old files not stable | 27 | the same 27 |
 
-- The 27 hold a `#pragma` or a `///` comment inside an interpolation and do not compile; the formatter's entry points leave such files as they are.
+- The 27 hold a `#pragma` inside an interpolation and do not compile; the formatter's entry points leave such files as they are.
 - No comment is lost. My check matched 450 old files, all because it read `/** a *//// b` or `/** a */// b` wrongly.
 - Compiler: all 6762 new outputs compile. Of the 14286 old outputs, 87 do not: the inputs with a comment that ends an interpolation or a directive behind a comment on its line, as in `18-implementer.md`.
 - Against 7252c77: the 14286 old outputs are identical. Of the new ones, 430 differ, by whitespace at the end of a line only. The 603 files of the second row were compared through the CLI and are identical.
