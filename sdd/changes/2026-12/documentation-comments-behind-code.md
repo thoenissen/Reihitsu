@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed) |
+| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011 (clarified) |
 | Depends on | [Every switch section, label, and first statement starts its own line](../2026-11/switch-section-line-start.md) |
 
 ## What
@@ -1069,6 +1069,45 @@ class C
 }
 ```
 
+Several spaces in front of the documentation comment go with it, and those directly in front of the ordinary comment stay as written:
+
+```csharp
+using System.Text;    /** a */ // b
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+/** a */ // b
+using System.Linq;
+using System.Text;
+
+class C
+{
+    int _a;
+}
+```
+
+After: the same output as for one space. With `/** a */    // b`, the four spaces stand in front of `// b`.
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int _a;
+}
+```
+
 Where an ordinary comment stands between two documentation comments, both move:
 
 ```csharp
@@ -1335,7 +1374,7 @@ Unchanged by this: the blank line below `{ /** a */` alone goes too, and the one
 
 ### Maintainer answers
 
-The maintainer answered three batches of output questions. Answers 1 to 7 are the first batch, answers 8 to 13 the second, both "as recommended"; answers 14 and 15 are the third:
+The maintainer answered four batches of output questions. Answers 1 to 7 are the first batch, answers 8 to 13 the second, 14 and 15 the third, and 16 and 17 the fourth; the first, the second, and the fourth were answered "as recommended":
 
 1. A `///` or `/** */` comment behind code that documents nothing stays where it was written and is laid out like a `//` or `/* */` comment. Its text stays as written, and RH8301, RH8303, RH8304, RH8305, and RH8307 no longer report it.
 2. When the code behind such a comment must start a new line, the comment stays behind the code in front of it.
@@ -1352,6 +1391,8 @@ The maintainer answered three batches of output questions. Answers 1 to 7 are th
 13. Several spaces in front of a `/** */` comment that stays become one, as with a `/* */` comment; no space is added where none was written.
 14. The blank line below `{ /** a */ // b` of a type or an enum is removed once the comment has moved onto its own line. `{ /** a */` alone loses it as well; below `/** a */ // b` that the author wrote on a line of its own it stays.
 15. When a documentation comment moves above its using directive and an ordinary comment stays behind the directive, one space stands in front of the ordinary comment, not the two from either side of the moved comment.
+16. Several spaces in front of the comment that moves above its directive go with it, so `using System.Text;    /** a */ // b` leaves one space in front of `// b`. Spaces directly in front of `// b` stay as written.
+17. Behind the opening brace of a type or an enum, the blank line below `{ /** a */ /* b */ /// c` is removed, also when a comment or a directive follows it, once `/// c` has moved onto its own line. This is the output on `main`.
 
 ### The compiler's reading decides, not the position
 
@@ -1366,6 +1407,8 @@ A semicolon behind a declaration's closing brace is the exception. FMT-STRUCT-03
 ### A moved comment does not keep the blank line below the brace
 
 FMT-BLANK-007 removes the blank lines directly below an opening brace, also behind a comment there, and RH5022 reports them. Read on the lines the output keeps, the comment of answer 14 would stand on a line of its own and keep the blank line, so the requirement reads the line below the brace on the source. A region directive below that blank line keeps one above it, because SHARED-BLANK-005 asks for it wherever the directive does not stand directly below the brace's line.
+
+SHARED-BLANK-011 keeps a blank line below `/* b */ /// c` on one line, because a directive directly below would not compile. Once `/// c` stands on a line of its own, the directive does compile, so answer 17 removes the line, and the requirement now says that the formatter reads the two comments on the lines the output keeps. Where `/// c` documents nothing and stays, the blank line stays too.
 
 ### RH7207 follows the formatter's layout
 
@@ -1393,4 +1436,6 @@ The lines below a `///` comment that stays behind code are text of the same comm
 - **Treat each `///` line as a comment of its own, as with `//`.** Rejected by answer 12: it splits a comment that the parser reads as one.
 - **Keep the blank line below a comment that moved off the brace, because it then stands on a line of its own.** Rejected by answer 14: RH5022 reports that line in the source.
 - **Leave the spaces from either side of a moved comment in front of the ordinary comment behind it.** Rejected by answer 15: the author wrote one space on each side, not two in a row.
+- **Keep several spaces in front of a moved comment as written, in front of the ordinary comment behind it.** Rejected by answer 16: they set off the comment that is gone.
+- **Keep the blank line below `/** a */ /* b */ /// c` because a directive could follow it in the source.** Rejected by answer 17: in the output, `/// c` stands on its own line, and nothing depends on the blank line.
 - **Keep several spaces in front of a `/** */` comment as written.** Rejected by answer 13: it is an exception to answer 1 without a reason.

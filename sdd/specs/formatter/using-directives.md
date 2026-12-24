@@ -251,13 +251,13 @@ A documentation comment MUST NOT travel to a place where it would document a dec
 
 - **It would document the type.** In front of a namespace or an attribute list of the file, at the end of the file, or when an ordinary comment or a directive detaches it from a later documentation comment that stays in front of the type, the comment documents nothing there and stays behind its directive. A later documentation comment that itself moves above the directive detaches nothing: what decides is what the comment would document once every such comment has moved (FMT-DOC-015). It also stays there when its directive does not end up last.
 - **Only that comment.** An ordinary comment behind the directive stays behind it: `using System.Text; /* c */ /** a */` becomes `/** a */` above `using System.Text; /* c */`. Several documentation comments that would document the type each get a line of their own, in their order, also when an ordinary comment stands between them.
-- **The spaces.** Where one space stood on either side of a comment that moved and an ordinary comment follows it on the directive's line, one space stays between the two.
+- **The spaces.** These concern an ordinary comment that follows a comment that moves on the directive's line. The whitespace directly in front of the ordinary comment stays as written, and whitespace that also stands in front of the moved comment goes with that comment, so one space is left where one stood on either side. Where no whitespace stands directly in front of the ordinary comment, a single space in front of the moved comment stays: `using System.Text; /** a */// b` becomes `/** a */` above `using System.Text; // b`.
 - **The blank line.** This phase writes it, so the code fixes write it too. In front of a new group it is the group's blank line (FMT-USING-002). When comments on lines of their own already lead the directive, the comment goes below them, directly above the directive's line; this phase then adds no blank line, neither between them and the comment nor above them, and FMT-USING-010 decides the one above the first of them.
 - **The text.** This phase leaves the comment's text as written; whole-document formatting normalizes a `///` comment in the same run (FMT-DOC-004).
 
 From then on the comment leads its directive (FMT-USING-008).
 
-Why: A trailing comment describes the directive it trails, so it moves with it. A `//` comment runs to the end of its line, so it must be closed before the next directive or it would swallow that directive. A comment that documents nothing must not become the documentation of a type by being moved: that would change the documentation the compiler reads, and the next run would move the comment again (FMT-DOC-001, FMT-PIPE-004). On a line above its directive, it still belongs to the directive it was written for; in front of the directive that followed it, it would become a remark on another namespace. The blank line sets it off from the directive above, as in front of every comment that starts its line (FMT-BLANK-011).
+Why: A trailing comment describes the directive it trails, so it moves with it. A `//` comment runs to the end of its line, so it must be closed before the next directive or it would swallow that directive. A comment that documents nothing must not become the documentation of a type by being moved: that would change the documentation the compiler reads, and the next run would move the comment again (FMT-DOC-001, FMT-PIPE-004). On a line above its directive, it still belongs to the directive it was written for; in front of the directive that followed it, it would become a remark on another namespace. The blank line sets it off from the directive above, as in front of every comment that starts its line (FMT-BLANK-011). The spaces in front of the moved comment set that comment off, so they go with it; those in front of the ordinary comment are the author's choice of where that comment stands.
 
 Example:
 
@@ -388,7 +388,7 @@ class C
 }
 ```
 
-Example — an ordinary comment behind the directive stays there, a new group brings its own blank line, and a comment that already leads the directive stays above:
+Example — an ordinary comment behind the directive stays there, and a new group brings its own blank line:
 
 ```csharp
 using Microsoft.Win32; /* c */ /** a */
@@ -414,7 +414,7 @@ class C
 }
 ```
 
-an ordinary comment behind the documentation comment keeps one space in front of it:
+An ordinary comment behind the documentation comment keeps one space in front of it:
 
 ```csharp
 using System.Text; /** a */ // b
@@ -438,7 +438,55 @@ class C
 }
 ```
 
-and where `/* b */` stands between two documentation comments, both move: once `/// c` stands above the directive, `/** a */` would document `C`:
+The spaces in front of the documentation comment go with it, while those directly in front of the ordinary comment stay as written:
+
+```csharp
+using System.Text;    /** a */ // b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+and
+
+```csharp
+using System.Text; /** a */    // b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text;    // b
+
+class C
+{
+    int x;
+}
+```
+
+Where `/* b */` stands between two documentation comments, both move: once `/// c` stands above the directive, `/** a */` would document `C`:
 
 ```csharp
 using System.Text; /** a */ /* b */ /// c
@@ -463,7 +511,7 @@ class C
 }
 ```
 
-and
+A comment that already leads the directive stays above:
 
 ```csharp
 using System.Linq;
