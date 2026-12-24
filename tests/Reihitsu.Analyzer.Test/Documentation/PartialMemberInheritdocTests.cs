@@ -78,6 +78,58 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// </summary>
     private const string IncludedSummaryElement = "/// <include file='docs.xml' path='doc/members/member[@name=\"Summary\"]/*'/>";
 
+    /// <summary>
+    /// The line of a source that a test replaces with the documentation comments of the defining part of a constructor
+    /// </summary>
+    private const string DefiningElementPlaceholder = "/// <remarks>Defining</remarks>";
+
+    /// <summary>
+    /// The same documentation comments on a constructor in one part and on both parts of a partial constructor, next to a part with a
+    /// summary, next to a part without a comment, and on both parts at once. A test replaces the lines of the first element and of
+    /// the defining element with the comments
+    /// </summary>
+    private const string ConstructorParts = """
+                                            /// <summary>Service</summary>
+                                            public partial class C
+                                            {
+                                                /// <remarks>First</remarks>
+                                                public C(int first, int second)
+                                                {
+                                                }
+
+                                                /// <remarks>Defining</remarks>
+                                                public partial C(int size);
+
+                                                /// <summary>Creates</summary>
+                                                public partial C(int size)
+                                                {
+                                                }
+
+                                                /// <summary>Creates</summary>
+                                                public partial C(string name);
+
+                                                /// <remarks>First</remarks>
+                                                public partial C(string name)
+                                                {
+                                                }
+
+                                                public partial C(long count);
+
+                                                /// <remarks>First</remarks>
+                                                public partial C(long count)
+                                                {
+                                                }
+
+                                                /// <remarks>Defining</remarks>
+                                                public partial C(byte value);
+
+                                                /// <remarks>First</remarks>
+                                                public partial C(byte value)
+                                                {
+                                                }
+                                            }
+                                            """;
+
     #endregion // Constants
 
     #region Properties
@@ -129,6 +181,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    [Requirement("RH8203-004")]
     public async Task VerifyIncludedInheritdocInFrontOfSeparatorIsNotReportedOnEitherPart(string diagnosticId, string separator)
     {
         const string source = """
@@ -196,6 +249,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    [Requirement("RH8203-004")]
     public async Task VerifyIncludedInheritdocBehindSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
     {
         const string source = """
@@ -264,6 +318,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfFirstCommentInFrontOfSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
     {
         const string source = """
@@ -332,6 +387,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleSeparatorsAndElements))]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfLaterCommentInFrontOfSeparatorIsNotReportedOnEitherPart(string diagnosticId,
                                                                                                 string separator,
                                                                                                 string firstElement,
@@ -416,6 +472,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleSeparatorsAndElements))]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocBehindSeparatorIsReportedOnItsOwnPart(string diagnosticId,
                                                                             string separator,
                                                                             string firstElement,
@@ -498,6 +555,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", FirstElementPlaceholder, IncludedSummaryElement)]
     [Requirement("RH8203-001")]
     [Requirement("RH8203-002")]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfLaterCommentNextToIncludeIsReportedOnItsOwnPart(string diagnosticId, string firstElement, string lastElement)
     {
         const string source = """
@@ -579,6 +637,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [Requirement("RH8203-001")]
     [Requirement("RH8203-002")]
     [Requirement("SHARED-DOC-004")]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfLastCommentInFrontOfSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
     {
         const string source = """
@@ -649,6 +708,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8203")]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocInFrontOfSeparatorDoesNotChangeTheVerdictOnInheritdocBehindIt(string diagnosticId)
     {
         const string source = """
@@ -739,6 +799,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <inheritdoc/>\n\n/// <inheritdoc cref=\"C\"/>")]
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n/// <inheritdoc cref=\"C\"/>")]
+    [Requirement("RH8203-004")]
     public async Task VerifyFirstOfSeveralInheritdocInFirstCommentIsReportedOnEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
@@ -755,6 +816,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <inheritdoc cref=\"C\"/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n/// <inheritdoc cref=\"C\"/>")]
+    [Requirement("RH8203-004")]
     public async Task VerifyFirstOfSeveralInheritdocInLaterCommentIsReportedOnEitherPart(string diagnosticId, string comments)
     {
         const string source = """
@@ -813,6 +875,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>\n\n/// <inheritdoc cref=\"C\"/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <inheritdoc cref=\"C\"/>\n/// <inheritdoc/>")]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocBehindOneWithCrefIsNotReportedOnEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
@@ -830,6 +893,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n/// <remarks>Broken")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <remarks>Broken")]
     [DataRow("RH8203", "/// <summary>a & b</summary>\n\n/// <inheritdoc/>")]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfLaterCommentNextToMalformedXmlIsNotReportedOnEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
@@ -846,7 +910,264 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <remarks>Broken")]
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n/// <remarks>Broken\n\n/// <summary>Runs</summary>")]
     [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <remarks>Broken\n\n/// <inheritdoc cref=\"C\"/>")]
+    [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfFirstCommentNextToMalformedXmlIsReportedOnEitherPart(string diagnosticId, string comments)
+    {
+        await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies the specification example with parts of methods: each part gets the verdict of the method in one part in front of it
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203")]
+    [Requirement("RH8203-004")]
+    public async Task VerifySpecificationExamplePartsOfMethodsAreJudgedAsInOnePart(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public partial class C
+                              {
+                                  /// {|RH8203:<inheritdoc/>|}
+
+                                  /// <inheritdoc cref="object"/>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// {|RH8203:<inheritdoc/>|}
+
+                                  /// <inheritdoc cref="object"/>
+                                  public partial void Start();
+
+                                  /// {|RH8203:<inheritdoc/>|}
+
+                                  /// <inheritdoc cref="object"/>
+                                  public partial void Start()
+                                  {
+                                  }
+
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  public void Stop()
+                                  {
+                                  }
+
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <summary>
+                                  /// Pauses
+                                  /// </summary>
+                                  public partial void Pause();
+
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <summary>
+                                  /// Pauses
+                                  /// </summary>
+                                  public partial void Pause()
+                                  {
+                                  }
+
+                                  /// <remarks>
+                                  /// Remarks
+
+                                  /// <inheritdoc/>
+                                  public void Close()
+                                  {
+                                  }
+
+                                  /// <remarks>
+                                  /// Remarks
+
+                                  /// <inheritdoc/>
+                                  public partial void Open();
+
+                                  /// <remarks>
+                                  /// Remarks
+
+                                  /// <inheritdoc/>
+                                  public partial void Open()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example with a partial constructor, whose defining part is not reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203")]
+    [Requirement("RH8203-004")]
+    public async Task VerifySpecificationExampleImplementingPartOfConstructorIsJudgedAsInOnePart(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public partial class C
+                              {
+                                  /// <inheritdoc/>
+                                  public partial C(int size);
+
+                                  /// {|RH8203:<inheritdoc/>|}
+
+                                  /// <inheritdoc cref="object"/>
+                                  public partial C(int size)
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Creates
+                                  /// </summary>
+                                  public partial C(string name);
+
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+
+                                  /// <inheritdoc/>
+                                  // Note
+                                  /// <summary>
+                                  /// Creates
+                                  /// </summary>
+                                  /// <param name="name">Name</param>
+                                  public partial C(string name)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the verdict on the implementing part of a constructor is that of a constructor in one part with the same comments,
+    /// on the element or not at all, whatever the defining part carries, and the defining part is never reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the constructor in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <inheritdoc cref=\"C\"/>")]
+    [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n/// <inheritdoc cref=\"C\"/>")]
+    [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <inheritdoc/>")]
+    [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <remarks>Broken")]
+    [DataRow("RH8203", "/// {|RH8203:<inheritdoc/>|}\n\n/// <remarks>Broken\n\n/// <inheritdoc cref=\"C\"/>")]
+    [DataRow("RH8203", "/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>")]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc cref=\"C\"/>\n\n/// <inheritdoc/>")]
+    [DataRow("RH8203", "/// <remarks>Broken\n\n/// <inheritdoc/>")]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <remarks>Broken")]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n// Note\n/// <remarks>First</remarks>")]
+    [Requirement("RH8203-004")]
+    public async Task VerifyImplementingPartOfConstructorIsJudgedAsInOnePart(string diagnosticId, string comments)
+    {
+        var definingComments = comments.Replace("{|RH8203:", string.Empty, StringComparison.Ordinal)
+                                       .Replace("|}", string.Empty, StringComparison.Ordinal);
+
+        await VerifyRule(diagnosticId,
+                         ConstructorParts.Replace(DefiningElementPlaceholder, definingComments, StringComparison.Ordinal)
+                                         .Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies an inheritdoc element of a later documentation comment is reported on the name of the implementing part of a
+    /// constructor, as on a constructor in one part, whatever the defining part carries, and the defining part is never reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the constructor in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>")]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <inheritdoc cref=\"C\"/>")]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n// Note\n/// <inheritdoc/>")]
+    [Requirement("RH8203-004")]
+    public async Task VerifyInheritdocOfLaterCommentIsReportedOnNameOfImplementingPartOfConstructor(string diagnosticId, string comments)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public partial class C
+                              {
+                                  /// <remarks>First</remarks>
+                                  public {|RH8203:C|}(int first, int second)
+                                  {
+                                  }
+
+                                  /// <remarks>Defining</remarks>
+                                  public partial C(int size);
+
+                                  /// <summary>Creates</summary>
+                                  public partial C(int size)
+                                  {
+                                  }
+
+                                  /// <summary>Creates</summary>
+                                  public partial C(string name);
+
+                                  /// <remarks>First</remarks>
+                                  public partial {|RH8203:C|}(string name)
+                                  {
+                                  }
+
+                                  public partial C(long count);
+
+                                  /// <remarks>First</remarks>
+                                  public partial {|RH8203:C|}(long count)
+                                  {
+                                  }
+
+                                  /// <remarks>Defining</remarks>
+                                  public partial C(byte value);
+
+                                  /// <remarks>First</remarks>
+                                  public partial {|RH8203:C|}(byte value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace(DefiningElementPlaceholder, comments, StringComparison.Ordinal)
+                               .Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies an inheritdoc element whose tag name has another letter case, a namespace prefix, or an XML namespace is reported
+    /// on either part, as on a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8203", "/// {|RH8203:<Inheritdoc/>|}")]
+    [DataRow("RH8203", "/// {|RH8203:<x:inheritdoc xmlns:x=\"u\"/>|}")]
+    [DataRow("RH8203", "/// {|RH8203:<inheritdoc xmlns=\"u\"/>|}")]
+    [Requirement("RH8203-004")]
+    public async Task VerifyInheritdocWithTagNameInOtherFormIsReportedOnEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
     }
