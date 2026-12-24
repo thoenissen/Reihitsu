@@ -1,10 +1,10 @@
 Role: lead
 Commit: 62a95635
-Verdict: waiting for the maintainer (escalation 4 and the first output-question batch)
+Verdict: first batch answered; spec author next
 
 # Run
 
-- Issues: thoenissen/Reihitsu#1445 (`agent-filed`), thoenissen/Reihitsu#1033 (`agent-filed`). No comments on either.
+- Issue: thoenissen/Reihitsu#1445 (`agent-filed`, no comments). thoenissen/Reihitsu#1033 (`agent-filed`) left the run by answer 1A; nothing is written for it.
 - Slug: `attribute-placement-by-owner`; branch `claude/hopeful-meitner-wgobf9`; pull request thoenissen/Reihitsu#2479 (draft).
 - Lane: behavior change. #1445 asks for changed diagnostics; #1033 asks for a wider code fix. Both change the shared attribute-placement components. Roles: all of the lane; none skipped.
 
@@ -17,7 +17,12 @@ Verdict: waiting for the maintainer (escalation 4 and the first output-question 
 
 ## Maintainer answers
 
-None yet. Asked: 1 close #1033; 2 RH5530/RH5531 on a one-line accessor list with a body; 3 RH5531 on several lists of a target other than the accessor's own on an inline auto-property; 4 `param:`/`typevar:` lists on a declaration or accessor checked by the owner's rules.
+All four answered as recommended (2026-12-24). The inputs and outputs shown to the maintainer are summarized here completely.
+
+1. **1A — close #1033.** It leaves the run; its behavior and tests already exist. The run covers #1445 alone.
+2. **2A — RH5530 and RH5531 on a one-line property, indexer, or event whose accessor has a body or expression body: the same verdict as `[return: ...]` gets there.** For `int Q { [A] get => 1; }`, `int R { [A, B] get => 1; }`, `int S { [A] [B] get => 1; }`: RH5530 reports every list of `Q`, `R`, and `S`, and its fix gives the layout RH5527's fix gives today (the token behind the list on a new line, one level in, the rest unchanged). RH5531 reports `[A, B]` on `R` without offering a fix, and no longer reports `S`. A one-line event (`event Action E { [A] add { } remove { } }`) follows the same answer. `int P { [A] get; set; }` stays unreported. Reason: the same layout gets the same verdict, and RH5531 no longer asks for a merge the formatter splits again.
+3. **3A — RH5531 reports the second and further lists of one target on an accessor of a one-line auto-property, whatever the target.** `int T { [return: A] [return: B] get; set; }` reports `[return: B]`, `int U { get; [param: A] [param: B] set; }` reports `[param: B]`; the fix merges to `[return: A, B]` and `[param: A, B]`. Lists of different targets (`[A] [return: B] get;`) stay unreported. Reason: the target no longer decides whether the layout is reported.
+4. **4A — a `param:` or `typevar:` list on a declaration or a multi-line accessor is checked by the declaration's own rules.** `[typevar: A] void N<T>() { }` is reported by RH5513, `[param: A, B]` above a method by RH5514, `[param: AllowNull] set => ...` in a multi-line property by RH5530; the fixes place and split as those rules do for any list. The same holds for class, struct, enum, interface, delegate, constructor, property, field, and event; the maintainer was told that this list is complete. Unchanged: lists on parameters, type parameters, and lambdas; `int P { get; [param: A] set; }` on one line; `return:`, `field:`, and other named targets, which keep their own rules. Reason: the issue asks for it, and on a declaration the target does not matter for the layout. The new warnings on existing code are accepted.
 
 ## Decisions taken
 
@@ -36,4 +41,4 @@ None.
 
 ## Next step
 
-Record the answers, then spawn the spec author.
+Spec author writes the change doc and spec diff.
