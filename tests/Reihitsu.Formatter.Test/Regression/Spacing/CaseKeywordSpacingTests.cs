@@ -121,11 +121,13 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the comment and the line break: a comment in the gap behind <c>case</c> keeps its
-    /// place and the space is written between the comment and the literal of a label, while a gap with a line break is kept
+    /// Verifies the specification example of the comment and the line break: a comment in the gap behind <c>case</c> keeps
+    /// its place, with one space between the <c>case</c> and a comment that touches it, and the space is written between the
+    /// comment and the literal of a label, while a gap with a line break is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-033")]
+    [Requirement("FMT-SPACE-046")]
     public void SpecExampleCommentInTheGapKeepsItsPlaceAndALineBreakIsKept()
     {
         // Arrange
@@ -156,7 +158,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
                                     {
                                         switch (s)
                                         {
-                                            case/*a*/ "x":
+                                            case /*a*/ "x":
                                                 return 1;
                                             case /*b*/ "y":
                                                 return 2;
@@ -598,7 +600,7 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the line side of the one-line condition: a line break between <c>case</c> and the token behind it is kept, and the
-    /// whole gap with it, whether an end-of-line comment, a block comment in front of the line break, a block comment behind it, a
+    /// trivia in the gap with it — only a comment that touches code gets its missing space —, whether an end-of-line comment, a block comment in front of the line break, a block comment behind it, a
     /// <c>#pragma</c> directive, or an <c>#if</c> directive with disabled text stands in it
     /// </summary>
     /// <param name="gap">The gap between <c>case</c> and the literal, with a line break</param>
@@ -606,9 +608,10 @@ public class CaseKeywordSpacingTests : FormatterTestsBase
     /// <param name="behind">The text that starts the next line</param>
     [TestMethod]
     [Requirement("FMT-SPACE-033")]
+    [Requirement("FMT-SPACE-046")]
     [DataRow(" // e\n                \"y\"", "case // e", "\"y\":", DisplayName = "End-of-line comment")]
-    [DataRow("/*f*/\n                \"z\"", "case/*f*/", "\"z\":", DisplayName = "Block comment in front of the line break")]
-    [DataRow("\n                /*g*/\"w\"", "case", "/*g*/\"w\":", DisplayName = "Block comment behind the line break")]
+    [DataRow("/*f*/\n                \"z\"", "case /*f*/", "\"z\":", DisplayName = "Block comment in front of the line break")]
+    [DataRow("\n                /*g*/\"w\"", "case", "/*g*/ \"w\":", DisplayName = "Block comment behind the line break")]
     [DataRow("\n#pragma warning disable CS0162\n                \"v\"", "case", "#pragma warning disable CS0162", DisplayName = "Pragma directive")]
     [DataRow("\n#if DEBUG\n                \"u\"\n#else\n                \"t\"\n#endif\n                ", "case", "#if DEBUG", DisplayName = "If directive with disabled text")]
     public void LineBreakBehindCaseIsKeptWithTheTriviaInTheGap(string gap, string front, string behind)

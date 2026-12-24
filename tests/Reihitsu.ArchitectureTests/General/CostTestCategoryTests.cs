@@ -58,9 +58,12 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5404ElementMustNotBeOnSingleLineCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH6025CommentsMustNotTouchCodeCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH7004UsingDeclarationsShouldNotBeUsedCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RegionDirectivePlacementCostTests",
+                                                                "Reihitsu.Analyzer.Test.Shared.RegionNameAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Shared.SpacingAnalysisCostTests",
                                                                 "Reihitsu.Formatter.Test.Regression.FullPipeline.LongExpressionCostTests"
                                                             ];

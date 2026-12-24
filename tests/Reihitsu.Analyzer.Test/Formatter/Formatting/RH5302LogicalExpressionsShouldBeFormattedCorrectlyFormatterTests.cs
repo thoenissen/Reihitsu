@@ -131,5 +131,97 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyFormatterTests : 
         await VerifyFormatter(testData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins every reported operator that stands on a line without its right operand with that operand
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5302-006")]
+    [Requirement("FMT-BREAK-017")]
+    public async Task VerifyFormatterJoinsLoneOperatorsWithTheirRightOperands()
+    {
+        const string input = """
+                             class C
+                             {
+                                 bool M(bool a, bool b, bool c)
+                                 {
+                                     var x = a
+                                             {|RH5302:&&|}
+                                             b
+                                             {|RH5302:|||}
+
+                                             c;
+
+                                     return x;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     bool M(bool a, bool b, bool c)
+                                     {
+                                         var x = a
+                                                 && b
+                                                 || c;
+
+                                         return x;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that an operator whose right operand starts on its line and spans several lines is not reported and stays as the formatter writes it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5302-006")]
+    public async Task VerifyRightOperandThatSpansLinesBehindItsOperatorIsNotReported()
+    {
+        const string testData = """"
+                                class C
+                                {
+                                    bool M(bool a, bool b, bool c, int n, string s, object o)
+                                    {
+                                        var x = a
+                                                && (b
+                                                    || c);
+                                        var y = a
+                                                && N(b,
+                                                     c);
+                                        var z = a
+                                                && n switch
+                                                   {
+                                                       1 => b,
+                                                       _ => c,
+                                                   };
+                                        var w = a
+                                                && s == """
+                                                        text
+                                                        """;
+                                        var v = a
+                                                && !new C
+                                                    {
+                                                        P = 1,
+                                                    }.N(b, c);
+
+                                        return x;
+                                    }
+
+                                    int P { get; set; }
+
+                                    bool N(bool d, bool e)
+                                    {
+                                        return d;
+                                    }
+                                }
+                                """";
+
+        await VerifyFormatter(testData);
+    }
+
     #endregion // Tests
 }

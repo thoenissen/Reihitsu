@@ -1,6 +1,7 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
@@ -41,33 +42,8 @@ internal sealed class KeywordSpacingRule : ISpacingRule
 
         if (current.IsKind(SyntaxKind.NewKeyword))
         {
-            return GetNewKeywordSpacing(current, next);
-        }
-
-        return 1;
-    }
-
-    /// <summary>
-    /// Determines spacing after the <c>new</c> keyword
-    /// </summary>
-    /// <param name="current">The <c>new</c> keyword token</param>
-    /// <param name="next">The next token</param>
-    /// <returns>The required number of spaces</returns>
-    private static int GetNewKeywordSpacing(SyntaxToken current, SyntaxToken next)
-    {
-        // target-typed new() and constructor constraint new() keep parentheses adjacent.
-        if (next.IsKind(SyntaxKind.OpenParenToken)
-            && (current.Parent is ImplicitObjectCreationExpressionSyntax
-                || current.Parent is ConstructorConstraintSyntax))
-        {
-            return 0;
-        }
-
-        // new[] keeps brackets adjacent.
-        if (next.IsKind(SyntaxKind.OpenBracketToken)
-            && current.Parent is ImplicitArrayCreationExpressionSyntax)
-        {
-            return 0;
+            // target-typed new(), constructor constraint new(), and new[] keep their delimiters adjacent.
+            return TightTokenUtilities.OpensDelimiterOfNew(next) ? 0 : 1;
         }
 
         return 1;

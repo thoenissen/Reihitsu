@@ -230,7 +230,7 @@ internal sealed class CommentBlockLines
     private void AddToken(SyntaxToken token)
     {
         AddTriviaList(token.LeadingTrivia,
-                      CommentPositionUtilities.GetDocumentingCommentsStart(token, CommentPositionUtilities.IsDocumentationComment));
+                      DocumentingCommentUtilities.GetDocumentingCommentsStart(token, DocumentingCommentUtilities.IsDocumentationComment));
 
         // A missing token and the end of the file have no text, so they are no code
         if (token.Span.IsEmpty == false)
@@ -254,7 +254,7 @@ internal sealed class CommentBlockLines
             {
                 AddComment(trivia,
                            trivia.FullSpan.Start >= documentingCommentsStart
-                           && CommentPositionUtilities.IsDocumentationComment(trivia));
+                           && DocumentingCommentUtilities.IsDocumentationComment(trivia));
             }
             else if (trivia.GetStructure() is SkippedTokensTriviaSyntax skippedTokens)
             {

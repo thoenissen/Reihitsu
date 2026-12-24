@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -88,8 +87,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer : D
             context.CancellationToken.ThrowIfCancellationRequested();
 
             if (token.HasLeadingTrivia == false
-                || CommentPositionUtilities.GetDocumentingCommentsStart(token,
-                                                                        SyntaxTriviaUtilities.IsDocumentationCommentTrivia) is not int documentingCommentsStart)
+                || DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
+                                                                           SyntaxTriviaUtilities.IsDocumentationCommentTrivia) is not int documentingCommentsStart)
             {
                 continue;
             }

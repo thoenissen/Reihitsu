@@ -158,13 +158,14 @@ public class ExpressionBodySemicolonCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specified example: several spaces and no space in front of a comment behind the <c>;</c> stay as written in
-    /// front of the same comment behind the created closing brace
+    /// Verifies the specified example: several spaces in front of a comment behind the <c>;</c> stay as written in front of the
+    /// same comment behind the created closing brace, and a comment that touches the <c>;</c> gets one space there
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-006")]
     [Requirement("FMT-STRUCT-026")]
-    public void GapsInFrontOfTheCommentsBehindTheSemicolonStayAsWritten()
+    [Requirement("FMT-SPACE-046")]
+    public void SpacesInFrontOfTheCommentsBehindTheSemicolonStayAndAMissingSpaceIsInserted()
     {
         // Arrange
         const string input = """
@@ -186,7 +187,7 @@ public class ExpressionBodySemicolonCommentTests : FormatterTestsBase
                                     int B()
                                     {
                                         return 2;
-                                    }// y
+                                    } // y
                                 }
                                 """;
 

@@ -445,6 +445,7 @@ dotnet_diagnostic.RH6021.severity = warning
 dotnet_diagnostic.RH6022.severity = warning
 dotnet_diagnostic.RH6023.severity = warning
 dotnet_diagnostic.RH6024.severity = warning
+dotnet_diagnostic.RH6025.severity = warning
 dotnet_diagnostic.RH7001.severity = warning
 dotnet_diagnostic.RH7002.severity = warning
 dotnet_diagnostic.RH7003.severity = warning

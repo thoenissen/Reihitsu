@@ -2,13 +2,14 @@
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Base;
 
 /// <summary>
-/// Base class for analyzers that validate region descriptions
+/// Base class for analyzers that validate region descriptions. A name that a grouping rule prescribes is never reported
 /// </summary>
 public abstract class RegionDescriptionAnalyzerBase : DiagnosticAnalyzerBase
 {
@@ -36,15 +37,33 @@ public abstract class RegionDescriptionAnalyzerBase : DiagnosticAnalyzerBase
     protected abstract bool IsInvalidDescription(string description);
 
     /// <summary>
+    /// Reports a directive whose description violates the rule and is not a prescribed region name (SHARED-REGGROUP-007,
+    /// SHARED-REGGROUP-008)
+    /// </summary>
+    /// <param name="context">Context</param>
+    /// <param name="directive">Region or endregion directive</param>
+    /// <param name="description">Description of the directive</param>
+    private void AnalyzeDescription(SyntaxNodeAnalysisContext context, DirectiveTriviaSyntax directive, string description)
+    {
+        if (IsInvalidDescription(description)
+            && PrescribedRegionNameUtilities.IsPrescribedInAnyBranch(directive,
+                                                                     description,
+                                                                     context.SemanticModel,
+                                                                     context.CancellationToken) == false)
+        {
+            context.ReportDiagnostic(CreateDiagnostic(directive.GetLocation()));
+        }
+    }
+
+    /// <summary>
     /// Analyzes endregion directives
     /// </summary>
     /// <param name="context">Context</param>
     private void OnEndRegion(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is EndRegionDirectiveTriviaSyntax node
-            && IsInvalidDescription(RegionDirectiveUtilities.GetEndRegionDescription(node)))
+        if (context.Node is EndRegionDirectiveTriviaSyntax node)
         {
-            context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
+            AnalyzeDescription(context, node, RegionDirectiveUtilities.GetEndRegionDescription(node));
         }
     }
 
@@ -54,10 +73,9 @@ public abstract class RegionDescriptionAnalyzerBase : DiagnosticAnalyzerBase
     /// <param name="context">Context</param>
     private void OnRegion(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is RegionDirectiveTriviaSyntax node
-            && IsInvalidDescription(RegionDirectiveUtilities.GetRegionDescription(node)))
+        if (context.Node is RegionDirectiveTriviaSyntax node)
         {
-            context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
+            AnalyzeDescription(context, node, RegionDirectiveUtilities.GetRegionDescription(node));
         }
     }
 

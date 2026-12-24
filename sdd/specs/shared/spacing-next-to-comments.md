@@ -15,9 +15,9 @@ In the examples, `·` marks a space at the end of a line.
 
 - The operators of RH6023 and RH6024 — SHARED-OPSPACE-001 leaves a gap that holds a comment alone.
 - A comment or a directive on another line of the gap, which does not touch the checked whitespace — SHARED-WS-002 and SHARED-GAP-001 decide when it withholds a fix.
-- Whether a comment stands too close to the code next to it. That is a question about the comment, and no rule that uses this spec answers it.
+- Whether a comment stands too close to the code next to it. That is a question about the comment, which RH6025 answers and no rule that uses this spec does.
 - The indentation in front of a directive — RH6004. No comment can stand on the line in front of a directive.
-- What the formatter writes next to a comment — FMT-SPACE-013, FMT-SPACE-014, and FMT-SPACE-042.
+- What the formatter writes next to a comment — FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-042, and FMT-SPACE-046.
 
 ## Requirements
 
@@ -62,7 +62,7 @@ class C :/* c */ B
 }
 ```
 
-is not reported by any spacing rule. The other side of the boundary, where no comment touches the whitespace:
+is not reported by any rule that uses this spec. The other side of the boundary, where no comment touches the whitespace:
 
 ```csharp
 class C

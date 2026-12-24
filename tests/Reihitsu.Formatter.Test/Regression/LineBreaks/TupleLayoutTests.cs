@@ -154,12 +154,11 @@ public class TupleLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example: a list, an array, and a conditional expression around a joined tuple stay on one line, a collection
-    /// expression gets one element per line, and a tuple type keeps its line break
+    /// expression gets one element per line, and the tuple type of a local is joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-100")]
     [Requirement("FMT-BREAK-063")]
-    [Requirement("FMT-BREAK-097")]
     public void SpecExampleTheConstructsAroundAWrappedTuple()
     {
         // Arrange
@@ -198,8 +197,7 @@ public class TupleLayoutTests : FormatterTestsBase
                                                                 (height, width)
                                                             ];
                                         var size = isWide ? (width, height) : (height, width);
-                                        (int Width,
-                                         int Height) box = (width, height);
+                                        (int Width, int Height) box = (width, height);
                                     }
 
                                     void Register((int, int) size, bool isWide)
@@ -470,6 +468,7 @@ public class TupleLayoutTests : FormatterTestsBase
     [DataRow("(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", "(aaaaaaaaaaaaaa, bbbbbbbbbbbbbbbb) = c;", DisplayName = "Target of a deconstruction")]
     [DataRow("var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", "var x = (aaaaaaaaaaa, bbbbbbbbbb) switch\n                {\n                    _ => 1\n                };", DisplayName = "Tuple in front of switch")]
     [DataRow("var x = (aaaaaaaaaaaaa,\n                 bbbbbbbbbbbbbb);", "var x = (aaaaaaaaaaaaa, bbbbbbbbbbbbbb);", DisplayName = "Wrapped tuple whose joined line is too long")]
+    [DataRow("(Aaaaaaaaaa,\n         Bbbbbbbbbbbbb) c = d;", "(Aaaaaaaaaa, Bbbbbbbbbbbbb) c = d;", DisplayName = "Wrapped tuple type whose joined line is too long")]
     public void TupleIsNotBrokenBecauseOfItsLength(string input, string expected)
     {
         AssertRuleResult(InMethod(input), InMethod(expected), maximumLineLength: MaximumLineLength);

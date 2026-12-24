@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Enumerations;
 
 namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
@@ -25,7 +26,9 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// the <c>;</c> that ends a declaration or a directive (FMT-BREAK-009), the gaps of a <c>yield</c>'s, a <c>goto</c>'s, or a
 /// directive's head (FMT-BREAK-070), the gaps next to a range's <c>..</c> (FMT-BREAK-071), the gap behind a spread's or a
 /// slice's <c>..</c> (FMT-BREAK-072), and the gaps in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a
-/// type argument list's <c>&lt;</c> (FMT-BREAK-076), which the precheck refuses as well. Each gap lies between two neighbouring tokens and is
+/// type argument list's <c>&lt;</c> (FMT-BREAK-076), which the precheck refuses as well, and of the gaps inside a function-pointer
+/// type and between the brackets of an array rank specifier without a size (FMT-BREAK-102), whose refusal
+/// <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states. Each gap lies between two neighbouring tokens and is
 /// decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
@@ -45,6 +48,11 @@ internal static class JoinedGapUtilities
         if (gap == JoinedGap.None)
         {
             gap = GetGapInFrontOf(token);
+        }
+
+        if (gap == JoinedGap.None)
+        {
+            gap = GetTypeInteriorGap(token);
         }
 
         return gap == JoinedGap.None
@@ -421,6 +429,27 @@ internal static class JoinedGapUtilities
     }
 
     /// <summary>
+    /// Determines the joined gap in front of a token inside a function-pointer type, behind its <c>delegate</c> and through the
+    /// <c>&lt;</c> of its parameter list, or between the brackets of an array rank specifier that holds no size (FMT-BREAK-102)
+    /// </summary>
+    /// <param name="token">The token behind the gap</param>
+    /// <returns>The gap, or <see cref="JoinedGap.None"/></returns>
+    private static JoinedGap GetTypeInteriorGap(SyntaxToken token)
+    {
+        return token.Parent switch
+               {
+                   FunctionPointerTypeSyntax functionPointer when token != functionPointer.DelegateKeyword => JoinedGap.FunctionPointerType,
+                   FunctionPointerCallingConventionSyntax
+                   or FunctionPointerUnmanagedCallingConventionListSyntax
+                   or FunctionPointerUnmanagedCallingConventionSyntax => JoinedGap.FunctionPointerType,
+                   FunctionPointerParameterListSyntax parameterList when token == parameterList.LessThanToken => JoinedGap.FunctionPointerType,
+                   ArrayRankSpecifierSyntax rankSpecifier when token != rankSpecifier.OpenBracketToken
+                                                               && rankSpecifier.Sizes.All(static size => size.IsKind(SyntaxKind.OmittedArraySizeExpression)) => JoinedGap.ArrayBrackets,
+                   _ => JoinedGap.None
+               };
+    }
+
+    /// <summary>
     /// Determines the keyword of a using directive head that is the last one
     /// </summary>
     /// <param name="usingDirective">The using directive</param>
@@ -462,15 +491,8 @@ internal static class JoinedGapUtilities
     /// <returns><see cref="JoinedGap.ParameterListOpenParen"/>, or <see cref="JoinedGap.None"/> for any other <c>(</c></returns>
     private static JoinedGap GetParameterListOpenParenGap(SyntaxToken openParen)
     {
-        return openParen.Parent is ParameterListSyntax
-                                {
-                                    Parent: BaseMethodDeclarationSyntax
-                                            or DelegateDeclarationSyntax
-                                            or LocalFunctionStatementSyntax
-                                            or AnonymousMethodExpressionSyntax
-                                            or TypeDeclarationSyntax
-                                            or ParenthesizedLambdaExpressionSyntax { ReturnType: not null }
-                                }
+        return TightTokenUtilities.OpensParameterList(openParen)
+               || openParen.Parent is ParameterListSyntax { Parent: ParenthesizedLambdaExpressionSyntax { ReturnType: not null } }
                    ? JoinedGap.ParameterListOpenParen
                    : JoinedGap.None;
     }

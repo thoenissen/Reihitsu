@@ -1,6 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
@@ -11,32 +11,17 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 /// </summary>
 internal sealed class NameColonSpacingRule : ISpacingRule
 {
-    #region Methods
-
-    /// <summary>
-    /// Determines whether the token is the colon of a name colon or an expression colon
-    /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if the token is such a colon; otherwise, <see langword="false"/></returns>
-    private static bool IsNameColon(SyntaxToken token)
-    {
-        return token.IsKind(SyntaxKind.ColonToken)
-               && token.Parent is NameColonSyntax or ExpressionColonSyntax;
-    }
-
-    #endregion // Methods
-
     #region ISpacingRule
 
     /// <inheritdoc/>
     public int? DesiredSpacesAfter(SyntaxToken left, SyntaxToken right)
     {
-        if (IsNameColon(right))
+        if (TightTokenUtilities.IsNameColon(right))
         {
             return 0;
         }
 
-        if (IsNameColon(left))
+        if (TightTokenUtilities.IsNameColon(left))
         {
             return 1;
         }

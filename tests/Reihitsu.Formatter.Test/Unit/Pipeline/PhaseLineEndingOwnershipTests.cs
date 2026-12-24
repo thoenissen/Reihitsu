@@ -131,11 +131,11 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Fields
+                                    #region fields
 
                                     private int _a; // trailing
 
-                                    #endregion // Fields
+                                    #endregion // fields
 
                                     /// <summary>
                                     /// Doc

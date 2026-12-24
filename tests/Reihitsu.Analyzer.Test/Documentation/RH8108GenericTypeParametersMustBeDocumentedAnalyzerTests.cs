@@ -693,5 +693,32 @@ public class RH8108GenericTypeParametersMustBeDocumentedAnalyzerTests : Analyzer
                      DiagnosticResult.CompilerError("CS0260").WithSpan(4, 14, 4, 20).WithArguments("Result"));
     }
 
+    /// <summary>
+    /// Verifies the type parameter of an extension block without a typeparam element is not reported, unlike the type parameter of its member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8108-001")]
+    public async Task VerifyNoDiagnosticForTypeParameterOfExtensionBlock()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              public static class Extensions
+                              {
+                                  /// <summary>Lists</summary>
+                                  extension<T>(List<T> values)
+                                  {
+                                      /// <summary>Maps</summary>
+                                      public void Map<{|#0:TResult|}>()
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8108GenericTypeParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

@@ -200,9 +200,9 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the third specification example: a line break inside a parameter that the phase joins — a member-access link
-    /// or the line break behind an attribute list — does not keep the list from being joined, in one pass, while a line break
-    /// the phase keeps inside a parameter — a binary operator wrap, a tuple type, or an attribute list over several lines —
+    /// Verifies the third specification example: a line break inside a parameter that the phase joins — a member-access link,
+    /// the line break behind an attribute list, or one inside a tuple type — does not keep the list from being joined, in one pass, while a line break
+    /// the phase keeps inside a parameter — a binary operator wrap or an attribute list over several lines —
     /// keeps one parameter per line
     /// </summary>
     [TestMethod]
@@ -264,9 +264,7 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                              short b = 1
                                                        + 2] => 1;
 
-                                    int this[long a,
-                                             (int X,
-                                              int Y) b] => 1;
+                                    int this[long a, (int X, int Y) b] => 1;
 
                                     int this[uint a,
                                              [A,

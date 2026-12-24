@@ -778,12 +778,12 @@ public class RH7401OverrideMethodsShouldBeGroupedByBaseTypeRegionsAnalyzerTests 
     }
 
     /// <summary>
-    /// Characterizes a base type whose name starts with a lower-case letter: only the region with the exact name matches,
-    /// not the capitalized name the region formatting produces. This test pins today's behavior without stating it as
-    /// intended
+    /// Verifies the specification example of a base type whose name starts with a lower-case letter: only the region with the
+    /// exact name matches, not the capitalized name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-REGGROUP-002")]
     public async Task VerifyRegionNamedAfterLowerCaseTypeMatchesOnlyTheExactName()
     {
         const string testData = """
