@@ -85,5 +85,6 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - Audited SHA: aed5b48 (full audit), one finding, decided as row 14; an architecture finding uses no repair round
 - Repair of row 14 done (`15-test-implementer.md`, `16-implementer.md`, 224d290)
 - Follow-ups of the repair done (`17-spec-author.md`, 1a3cb0a; `18-test-implementer.md`, 2c68f92)
-- Next: cleaner (`19`), spec checker (`20`), auditor on the repair only, aed5b48..head (`21`), validator, publish
+- `origin/main` (2ad336e) merged, conflicts resolved (`19-spec-author.md`, `20-test-implementer.md`)
+- Next: cleaner (`21-cleaner.md`), spec checker (`22-spec-checker.md`), auditor on the repair only (`23-auditor.md`), validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
