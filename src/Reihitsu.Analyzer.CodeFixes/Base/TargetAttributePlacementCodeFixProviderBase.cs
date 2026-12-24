@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
@@ -29,19 +29,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     protected abstract string DiagnosticId { get; }
 
     /// <summary>
-    /// Analyzer that reports the diagnostics the code fix corrects
+    /// Analyzer that reports the diagnostics the code fix corrects, and the owner of which lists the rule checks and of the
+    /// placement it requires
     /// </summary>
-    protected abstract DiagnosticAnalyzer Analyzer { get; }
-
-    /// <summary>
-    /// Target handled by this provider
-    /// </summary>
-    protected abstract AttributeTargets Target { get; }
-
-    /// <summary>
-    /// Default placement mode
-    /// </summary>
-    protected abstract TargetAttributePlacementMode DefaultPlacementMode { get; }
+    protected abstract TargetAttributePlacementAnalyzerBase Analyzer { get; }
 
     /// <summary>
     /// Code-fix title
@@ -51,27 +42,6 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     #endregion // Properties
 
     #region Methods
-
-    /// <summary>
-    /// Resolves the placement mode for a specific attribute list
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns>Placement mode</returns>
-    protected virtual TargetAttributePlacementMode ResolvePlacementMode(AttributeListSyntax attributeList)
-    {
-        return DefaultPlacementMode;
-    }
-
-    /// <summary>
-    /// Determines whether the attribute list is in scope for this code-fix provider
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <param name="target">Resolved layout target (see <see cref="AttributeTargetUtilities.TryResolveLayoutTarget"/>)</param>
-    /// <returns><see langword="true"/> when the attribute list should be processed</returns>
-    protected virtual bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
-    {
-        return target == Target;
-    }
 
     /// <summary>
     /// Applies the placement fix. A member whose list is placed on a line of its own and that shares its line with another
@@ -271,23 +241,23 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="root">Root</param>
     /// <param name="diagnostic">Diagnostic</param>
     /// <param name="attributeList">Resolved attribute list</param>
-    /// <param name="placementMode">Resolved placement mode</param>
+    /// <param name="placementMode">Placement the rule requires</param>
     /// <returns><see langword="true"/> when fix can be offered</returns>
     private bool TryGetFixableAttributeList(SyntaxNode root,
                                             Diagnostic diagnostic,
                                             out AttributeListSyntax attributeList,
                                             out TargetAttributePlacementMode placementMode)
     {
+        var analyzer = Analyzer;
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 
-        placementMode = default;
+        placementMode = analyzer.PlacementMode;
         attributeList = diagnosticNode?.AncestorsAndSelf()
                                       .OfType<AttributeListSyntax>()
                                       .FirstOrDefault();
 
         if (attributeList == null
-            || AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target) == false
-            || IsAttributeListInScope(attributeList, target) == false
+            || analyzer.IsAttributeListInScope(attributeList) == false
             || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
             return false;
@@ -303,19 +273,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return false;
         }
 
-        placementMode = ResolvePlacementMode(attributeList);
-
-        // The analyzer base never enforces a separate line on an inline auto-property accessor, because the formatter
-        // keeps every attribute list there on the property's line. Such a list already sits where a single-line
-        // placement would put it, so there is nothing to offer
-        if (placementMode == TargetAttributePlacementMode.SeparateLine
-            && (AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList)
-                || HasUnusableEnclosingScope(attributeList)))
-        {
-            return false;
-        }
-
-        return true;
+        return placementMode != TargetAttributePlacementMode.SeparateLine
+               || HasUnusableEnclosingScope(attributeList) == false;
     }
 
     #endregion // Methods

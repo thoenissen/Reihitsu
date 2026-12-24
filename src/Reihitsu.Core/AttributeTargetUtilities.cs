@@ -19,23 +19,10 @@ public static class AttributeTargetUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether the attribute list is attached to an accessor of a single-line property, judged without its
-    /// attribute lists and without what follows its accessor list, such as an initializer
-    /// (<see cref="SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists"/>). Accessor attributes on a single-line
-    /// property stay on the same line, whereas all other accessor attributes follow the rule's default placement
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns><see langword="true"/> if the attribute list belongs to a single-line property accessor; otherwise, <see langword="false"/></returns>
-    public static bool IsAttributeListOnSingleLinePropertyAccessor(AttributeListSyntax attributeList)
-    {
-        return attributeList.Parent is AccessorDeclarationSyntax accessorDeclaration
-               && accessorDeclaration.Parent?.Parent is BasePropertyDeclarationSyntax basePropertyDeclaration
-               && SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists(basePropertyDeclaration);
-    }
-
-    /// <summary>
     /// Determines whether the attribute list is attached to an accessor that the formatter keeps on a single-line
-    /// property's line. That holds only when the property is single-line, no accessor has a body or an expression
+    /// property's line. That holds only when the property, judged without its attribute lists and without what follows its
+    /// accessor list, such as an initializer, is single-line
+    /// (<see cref="SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists"/>), no accessor has a body or an expression
     /// body, and the accessor list itself contains no comment or directive — otherwise the formatter expands the
     /// accessor list and lays out the attribute lists by their target's default policy. The accessor-list test is the one
     /// the formatter applies (<see cref="SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/>),
@@ -45,8 +32,8 @@ public static class AttributeTargetUtilities
     /// <returns><see langword="true"/> if the formatter keeps the attribute list inline on its property's line; otherwise, <see langword="false"/></returns>
     public static bool IsAttributeListOnInlineAutoPropertyAccessor(AttributeListSyntax attributeList)
     {
-        return IsAttributeListOnSingleLinePropertyAccessor(attributeList)
-               && attributeList.Parent?.Parent is AccessorListSyntax accessorList
+        return attributeList.Parent is AccessorDeclarationSyntax { Parent: AccessorListSyntax { Parent: BasePropertyDeclarationSyntax basePropertyDeclaration } accessorList }
+               && SyntaxNodeUtilities.IsSingleLineExcludingAttributeLists(basePropertyDeclaration)
                && SyntaxNodeUtilities.IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(accessorList);
     }
 
@@ -147,10 +134,10 @@ public static class AttributeTargetUtilities
     /// list follows its owner's layout rules instead: <see cref="AttributeTargets.Parameter"/> for a parameter and
     /// <see cref="AttributeTargets.GenericParameter"/> for a type parameter. A <c>param:</c> specifier on a parameter and a
     /// <c>typevar:</c> specifier on a type parameter name that owner's own target (SHARED-ATTR-003), and a crossed specifier
-    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A <c>param:</c> or <c>typevar:</c> list attached
-    /// to any other node resolves to no layout target: it is laid out like every other list of its owner, and no
-    /// attribute-target rule checks it (FMT-BREAK-027, SHARED-ATTR-028). Every other list keeps the target
-    /// <see cref="TryResolveTarget"/> resolves
+    /// (<c>typevar:</c> on a parameter, <c>param:</c> on a type parameter) keeps the target it names (SHARED-ATTR-028). A
+    /// <c>param:</c> or <c>typevar:</c> list attached to any other node resolves to the target that node gives a list without
+    /// a specifier, because it is laid out like every other list of its owner (FMT-BREAK-027, SHARED-ATTR-028). Every other
+    /// list keeps the target <see cref="TryResolveTarget"/> resolves
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <param name="target">Resolved layout target</param>
@@ -164,7 +151,8 @@ public static class AttributeTargetUtilities
 
         if (target is AttributeTargets.Parameter or AttributeTargets.GenericParameter)
         {
-            return attributeList.Parent is ParameterSyntax or TypeParameterSyntax;
+            return attributeList.Parent is ParameterSyntax or TypeParameterSyntax
+                   || TryResolveImplicitTarget(attributeList.Parent, out target);
         }
 
         target = attributeList.Parent switch

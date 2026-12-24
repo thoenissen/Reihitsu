@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
-using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
@@ -40,26 +39,11 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzer : TargetAt
     #region AttributeTargetRuleAnalyzerBase
 
     /// <inheritdoc/>
-    protected override bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
+    protected internal override bool IsAttributeListInScope(AttributeListSyntax attributeList)
     {
-        return base.IsAttributeListInScope(attributeList, target)
+        return base.IsAttributeListInScope(attributeList)
                && attributeList.Parent is AccessorDeclarationSyntax;
     }
 
     #endregion // AttributeTargetRuleAnalyzerBase
-
-    #region TargetAttributePlacementAnalyzerBase
-
-    /// <inheritdoc/>
-    protected override TargetAttributePlacementMode ResolvePlacementMode(AttributeListSyntax attributeList)
-    {
-        if (AttributeTargetUtilities.IsAttributeListOnSingleLinePropertyAccessor(attributeList))
-        {
-            return TargetAttributePlacementMode.SingleLine;
-        }
-
-        return base.ResolvePlacementMode(attributeList);
-    }
-
-    #endregion // TargetAttributePlacementAnalyzerBase
 }

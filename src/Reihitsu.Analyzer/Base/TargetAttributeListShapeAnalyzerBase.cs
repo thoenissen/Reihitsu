@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -43,27 +42,28 @@ public abstract class TargetAttributeListShapeAnalyzerBase : AttributeTargetRule
     #region Methods
 
     /// <summary>
-    /// Resolves the effective list-shape mode for an attribute list
+    /// Gets the lists that a rule requiring one list per target merges with an attribute list in its scope: every list of its
+    /// owner that names the same target (SHARED-ATTR-015). The scope and the required shape depend on the owner and the
+    /// target alone, so the rule checks all of them alike
     /// </summary>
+    /// <param name="owner">Owner of the attribute list, also in a rewritten form that no longer holds this list</param>
     /// <param name="attributeList">Attribute list</param>
-    /// <returns>Effective list-shape mode</returns>
-    protected virtual TargetAttributeListShapeMode ResolveListShapeMode(AttributeListSyntax attributeList)
+    /// <returns>The lists in document order, or none when the attribute list names no target</returns>
+    internal static AttributeListSyntax[] GetMergeGroup(SyntaxNode owner, AttributeListSyntax attributeList)
     {
-        return _listShapeMode;
+        return AttributeTargetUtilities.GetAttributeLists(owner)
+                                       .Where(list => AttributeTargetUtilities.HaveSameTarget(attributeList, list))
+                                       .ToArray();
     }
 
     /// <summary>
-    /// Gets all sibling attribute lists attached to the same owner
+    /// Resolves the list shape the rule requires of an attribute list in its scope, which its code fix writes
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
-    /// <returns>Sibling attribute lists</returns>
-    private static IReadOnlyList<AttributeListSyntax> GetSiblingAttributeLists(AttributeListSyntax attributeList)
+    /// <returns>Effective list-shape mode</returns>
+    protected internal virtual TargetAttributeListShapeMode ResolveListShapeMode(AttributeListSyntax attributeList)
     {
-        var owner = attributeList.Parent;
-
-        return owner != null
-                   ? AttributeTargetUtilities.GetAttributeLists(owner)
-                   : [];
+        return _listShapeMode;
     }
 
     /// <summary>
@@ -74,22 +74,16 @@ public abstract class TargetAttributeListShapeAnalyzerBase : AttributeTargetRule
     {
         var attributeList = (AttributeListSyntax)context.Node;
 
-        if (AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target) == false
-            || IsAttributeListInScope(attributeList, target) == false)
+        if (IsAttributeListInScope(attributeList) == false)
         {
             return;
         }
 
-        var listShapeMode = ResolveListShapeMode(attributeList);
-
-        if (listShapeMode == TargetAttributeListShapeMode.SplitLists)
+        if (ResolveListShapeMode(attributeList) == TargetAttributeListShapeMode.SplitLists)
         {
-            // The formatter keeps the lists of an inline auto-property accessor merged on the property's line,
-            // whatever their explicit target, so a split is never required there. The attributes are judged as the
-            // analyzed build compiles them; a conditional directive in the list does not keep it from being reported,
-            // and the fix withholds itself there (SHARED-ATTR-019, SHARED-DIAG-008)
-            if (attributeList.Attributes.Count > 1
-                && AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList) == false)
+            // The attributes are judged as the analyzed build compiles them; a conditional directive in the list does not
+            // keep it from being reported, and the fix withholds itself there (SHARED-ATTR-019, SHARED-DIAG-008)
+            if (attributeList.Attributes.Count > 1)
             {
                 context.ReportDiagnostic(CreateDiagnostic(attributeList.GetLocation()));
             }
@@ -99,24 +93,35 @@ public abstract class TargetAttributeListShapeAnalyzerBase : AttributeTargetRule
 
         // Only lists of the same target can be merged, so a sibling of another target neither makes this list a
         // duplicate nor becomes the group's first list
-        var siblings = GetSiblingAttributeLists(attributeList).Where(list => AttributeTargetUtilities.TryResolveLayoutTarget(list,
-                                                                                                                             out var siblingTarget)
-                                                                             && IsAttributeListInScope(list, siblingTarget)
-                                                                             && AttributeTargetUtilities.HaveSameTarget(attributeList, list)
-                                                                             && ResolveListShapeMode(list) == TargetAttributeListShapeMode.MergedList)
-                                                              .ToArray();
+        var mergeGroup = GetMergeGroup(attributeList.Parent, attributeList);
 
         // The lists are judged as the analyzed build compiles them; a conditional directive between the first list of the
         // target and this one does not keep it from being reported, and the fix withholds itself there (SHARED-ATTR-020,
         // SHARED-DIAG-008)
-        if (siblings.Length > 1
-            && ReferenceEquals(attributeList, siblings[0]) == false)
+        if (mergeGroup.Length > 1
+            && ReferenceEquals(attributeList, mergeGroup[0]) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(attributeList.GetLocation()));
         }
     }
 
     #endregion // Methods
+
+    #region AttributeTargetRuleAnalyzerBase
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The formatter keeps the lists of an inline auto-property accessor merged on the property's line, whatever their
+    /// explicit target, so a split is never required there (SHARED-ATTR-014)
+    /// </remarks>
+    protected internal override bool IsAttributeListInScope(AttributeListSyntax attributeList)
+    {
+        return base.IsAttributeListInScope(attributeList)
+               && (ResolveListShapeMode(attributeList) == TargetAttributeListShapeMode.MergedList
+                   || AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList) == false);
+    }
+
+    #endregion // AttributeTargetRuleAnalyzerBase
 
     #region DiagnosticAnalyzer
 
