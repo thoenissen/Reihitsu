@@ -74,11 +74,11 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     /// <param name="node">The initializer, as it entered the rewriter</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <returns><see langword="true"/> if the initializer is an assigned collection initializer</returns>
-    internal static bool IsAssignedCollectionInitializer(InitializerExpressionSyntax node, RootConstruct rootConstruct)
+    internal static bool IsAssignedCollectionInitializer(InitializerExpressionSyntax node, RootConstructs rootConstruct)
     {
         return node.IsKind(SyntaxKind.CollectionInitializerExpression)
                && (node.Parent is AssignmentExpressionSyntax
-                   || rootConstruct.IsRootIn(node, RootConstruct.AssignedCollectionInitializer));
+                   || rootConstruct.IsRootIn(node, RootConstructs.AssignedCollectionInitializer));
     }
 
     /// <summary>
@@ -91,7 +91,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
     /// <param name="node">The initializer, as it entered the rewriter</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <returns><see langword="true"/> if the initializer is the right operand of an assignment</returns>
-    private static bool IsAssignedInitializer(InitializerExpressionSyntax node, RootConstruct rootConstruct)
+    private static bool IsAssignedInitializer(InitializerExpressionSyntax node, RootConstructs rootConstruct)
     {
         return node.Parent is AssignmentExpressionSyntax
                || IsAssignedCollectionInitializer(node, rootConstruct);

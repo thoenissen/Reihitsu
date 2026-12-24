@@ -11,7 +11,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> writes back the leading trivia of its target as it
+/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> writes back the leading trivia of its target as it
 /// stands in the document — its blank lines, comments, directives, and documentation comments, also one written behind the
 /// code in front of the target — whatever the token in front of the target or the sibling in front of it in its list, both
 /// for an unchanged target and when a phase before the blank-line phase replaced the target with a detached node
@@ -618,7 +618,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
             {
                 var project = workspace.AddProject("TestProject", LanguageNames.CSharp);
                 var document = project.AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
                                 (await result.GetTextAsync(TestContext.CancellationToken)).ToString(),
@@ -3144,7 +3144,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     /// <param name="root">The root to search</param>
     /// <param name="name">The declared name</param>
     /// <returns>The type declaration</returns>
-    private static SyntaxNode FindType(SyntaxNode root, string name)
+    private static BaseTypeDeclarationSyntax FindType(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Single(type => type.Identifier.ValueText == name);
     }
@@ -3218,7 +3218,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="source">The source text</param>
     /// <param name="selectTarget">Selects the target node from the document root</param>
@@ -3233,7 +3233,9 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
 
             Assert.IsNotNull(root, "Expected a syntax root in the test document.");
 
-            var formattingResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, selectTarget(root), TestContext.CancellationToken);
+            var formattingResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     selectTarget(root),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(formattingResult.Unsupported,
                           $"The formatter must not refuse the target as unsupported: {formattingResult.Unsupported?.Reason}");

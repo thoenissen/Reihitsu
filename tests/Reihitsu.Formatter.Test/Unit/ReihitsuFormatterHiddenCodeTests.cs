@@ -353,7 +353,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
                                  .Replace("return a+b;", "return a+b");
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(input, result.Output.ToString());
         Assert.IsNull(result.Unsupported);
@@ -361,7 +361,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the node-level entry points do not check for a hiding carrier: the method that holds one is formatted when it
-    /// is the target, by <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and by <see cref="ReihitsuFormatter.FormatNode"/>
+    /// is the target, by <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> and by <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -376,7 +376,9 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
             var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
             var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
-            var documentResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken);
+            var documentResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                   method,
+                                                                                   cancellationToken: TestContext.CancellationToken);
             var nodeResult = ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken);
 
             Assert.Contains("return a + b;", (await documentResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
@@ -403,7 +405,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
                                   tree.GetDiagnostics(TestContext.CancellationToken),
                                   "The fixture must parse without an error.");
 
-            var treeResult = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var treeResult = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(text,
                             (await treeResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
@@ -421,7 +423,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
 
                 var document = project.AddDocument("Test.cs", SourceText.From(text));
 
-                var documentResult = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var documentResult = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text,
                                 (await documentResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString(),
@@ -444,7 +446,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
@@ -469,7 +471,7 @@ public class ReihitsuFormatterHiddenCodeTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
             var output = result.Output.ToString();
 
             Assert.IsNull(result.Unsupported);

@@ -592,7 +592,7 @@ public abstract class FormatterTestsBase
             var text = NormalizeLineEndings(input, endOfLine);
             var tree = CSharpSyntaxTree.ParseText(text, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(text,
                             result.Output.GetText(TestContext.CancellationToken).ToString(),
@@ -620,7 +620,7 @@ public abstract class FormatterTestsBase
                                                   parseOptions,
                                                   cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported,
                           $"The formatter must not refuse the input under {DescribeLineEnding(endOfLine)} line endings: {result.Unsupported?.Reason}");

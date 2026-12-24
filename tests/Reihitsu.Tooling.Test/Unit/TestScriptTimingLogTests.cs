@@ -434,7 +434,7 @@ public sealed class TestScriptTimingLogTests
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
 
             Assert.AreSequenceEqual(_defaultRunProjects, lines.Select(line => line.Values["project"]).ToArray());
-            Assert.IsTrue(lines.All(line => line.Values["scope"] == "full" && line.Values["result"] == "success"));
+            Assert.IsTrue(Array.TrueForAll(lines, line => line.Values["scope"] == "full" && line.Values["result"] == "success"));
         }
     }
 

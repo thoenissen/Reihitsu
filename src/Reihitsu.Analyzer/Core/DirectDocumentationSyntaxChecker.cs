@@ -18,11 +18,11 @@ internal static class DirectDocumentationSyntaxChecker
     /// <summary>
     /// Tag names whose content illustrates usage instead of documenting the member
     /// </summary>
-    private static readonly HashSet<string> _sampleTagNames = new(StringComparer.OrdinalIgnoreCase)
-                                                              {
+    private static readonly HashSet<string> _sampleTagNames = [
+                                                                  with(StringComparer.OrdinalIgnoreCase),
                                                                   "code",
                                                                   "example"
-                                                              };
+                                                              ];
 
     #endregion // Fields
 

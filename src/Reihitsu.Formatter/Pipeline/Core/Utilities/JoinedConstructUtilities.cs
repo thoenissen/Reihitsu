@@ -91,12 +91,12 @@ internal static class JoinedConstructUtilities
     /// <param name="rootConstruct">The facts about the construct the root stands in</param>
     /// <returns>The gaps, each with the opening delimiter of the innermost construct around the header or the tuple that gets one element per line because of the removed line break (FMT-BREAK-063), or <see langword="default"/></returns>
     public static IEnumerable<(SyntaxToken PreviousToken, SyntaxToken Token, SyntaxToken CountingToken)> GetJoinedGaps(SyntaxNode root,
-                                                                                                                       RootConstruct rootConstruct)
+                                                                                                                       RootConstructs rootConstruct)
     {
         var previousToken = default(SyntaxToken);
         var pending = new List<(SyntaxNodeOrToken Item, bool IsJoined, bool IsGapJoined, SyntaxToken CountingToken)>
                       {
-                          (root, rootConstruct.IsRootIn(root, RootConstruct.JoinedConstruct), false, default)
+                          (root, rootConstruct.IsRootIn(root, RootConstructs.JoinedConstruct), false, default)
                       };
 
         while (pending.Count > 0)

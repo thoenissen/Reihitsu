@@ -207,7 +207,7 @@ public class RH6001KeywordsMustBeSpacedCorrectlyFormatterTests : FormatterTestsB
     /// <returns>The formatted text</returns>
     private static string Format(string source)
     {
-        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source), CancellationToken.None)
+        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(source), cancellationToken: CancellationToken.None)
                                 .Output
                                 .GetText()
                                 .ToString();

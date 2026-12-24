@@ -163,9 +163,7 @@ internal static class PipelineTraceCommand
 
         return TracePasses(fileRead.Content,
                            fullPath,
-                           passes,
-                           languageVersion,
-                           maximumLineLength ?? FormattingContext.DefaultMaximumLineLength,
+                           (passes, languageVersion, maximumLineLength ?? FormattingContext.DefaultMaximumLineLength),
                            output,
                            error,
                            cancellationToken);
@@ -176,25 +174,21 @@ internal static class PipelineTraceCommand
     /// </summary>
     /// <param name="currentContent">Initial source text</param>
     /// <param name="fullPath">Absolute input path, which also names the file in every diff header</param>
-    /// <param name="passes">Maximum number of passes</param>
-    /// <param name="languageVersion">Resolved C# language version every pass is parsed and formatted for</param>
-    /// <param name="maximumLineLength">Maximum line length every pass is formatted with</param>
+    /// <param name="options">Maximum number of passes, and the resolved C# language version and maximum line length every pass is formatted with</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The trace command exit code</returns>
     private static int TracePasses(string currentContent,
                                    string fullPath,
-                                   int passes,
-                                   LanguageVersion languageVersion,
-                                   int maximumLineLength,
+                                   (int Passes, LanguageVersion LanguageVersion, int MaximumLineLength) options,
                                    TextWriter output,
                                    TextWriter error,
                                    CancellationToken cancellationToken)
     {
-        var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(languageVersion);
+        var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(options.LanguageVersion);
 
-        for (var pass = 1; pass <= passes; pass++)
+        for (var pass = 1; pass <= options.Passes; pass++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -210,9 +204,10 @@ internal static class PipelineTraceCommand
             output.WriteLine($"Pass {pass}");
 
             var passInput = currentContent;
-            var context = new FormattingContext(ReihitsuFormatterHelpers.DetectEndOfLine(root),
-                                                languageVersion: languageVersion,
-                                                maximumLineLength: maximumLineLength);
+            var context = new FormattingContext(ReihitsuFormatterHelpers.DetectEndOfLine(root), languageVersion: options.LanguageVersion)
+                          {
+                              MaximumLineLength = options.MaximumLineLength
+                          };
 
             var passResult = ExecuteFormattingPass(root, context, fullPath, pass, output, error, cancellationToken);
 
@@ -233,7 +228,7 @@ internal static class PipelineTraceCommand
             output.WriteLine($"Pass {pass} changed source in {passResult.ChangedPhaseCount} phase(s).");
         }
 
-        output.WriteLine($"Not stable after {passes} pass(es).");
+        output.WriteLine($"Not stable after {options.Passes} pass(es).");
 
         return ExitCodes.FormattingNeeded;
     }
@@ -503,11 +498,8 @@ internal static class PipelineTraceCommand
 
         while (argumentIndex < args.Length)
         {
-            var argument = args[argumentIndex++];
-
             if (TryParseArgument(args,
                                  ref argumentIndex,
-                                 argument,
                                  ref filePath,
                                  ref passes,
                                  ref languageVersion,
@@ -541,7 +533,6 @@ internal static class PipelineTraceCommand
     /// </summary>
     /// <param name="args">Complete argument array</param>
     /// <param name="argumentIndex">Index of the next unread argument</param>
-    /// <param name="argument">Current argument</param>
     /// <param name="filePath">Parsed input file path</param>
     /// <param name="passes">Parsed pass limit</param>
     /// <param name="languageVersion">Parsed language version</param>
@@ -550,7 +541,6 @@ internal static class PipelineTraceCommand
     /// <returns><see langword="true"/> when the argument is valid; otherwise, <see langword="false"/></returns>
     private static bool TryParseArgument(string[] args,
                                          ref int argumentIndex,
-                                         string argument,
                                          ref string filePath,
                                          ref int passes,
                                          ref (LanguageVersion Resolved, string ExceedingValue) languageVersion,
@@ -558,6 +548,8 @@ internal static class PipelineTraceCommand
                                          out string error)
     {
         error = null;
+
+        var argument = args[argumentIndex++];
 
         if (state.PathsOnly == false && (argument is "--help" or "-h"))
         {

@@ -216,7 +216,7 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     {
         return typeDeclaration.Members
                               .Select(member => (LeadingTrivia: member.GetLeadingTrivia(), Start: member.SpanStart))
-                              .Append((LeadingTrivia: typeDeclaration.CloseBraceToken.LeadingTrivia, Start: typeDeclaration.CloseBraceToken.SpanStart))
+                              .Append((typeDeclaration.CloseBraceToken.LeadingTrivia, Start: typeDeclaration.CloseBraceToken.SpanStart))
                               .Any(owner => owner.LeadingTrivia.Any(trivia => SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
                                                                               && layout.KeepsSequenceBetween(trivia.SpanStart,
                                                                                                              owner.Start) == false));

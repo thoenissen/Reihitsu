@@ -231,7 +231,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <returns>The formatted code</returns>
     protected static string Format(string code)
     {
-        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(code), CancellationToken.None)
+        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(code), cancellationToken: CancellationToken.None)
                                 .Output
                                 .GetText()
                                 .ToString();

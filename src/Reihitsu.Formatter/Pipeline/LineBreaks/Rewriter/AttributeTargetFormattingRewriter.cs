@@ -279,7 +279,7 @@ internal sealed class AttributeTargetFormattingRewriter : CSharpSyntaxRewriter
                        ? accessorList
                        : (SyntaxNode)accessorDeclaration;
 
-        return _context.RootConstruct.IsRootIn(root, RootConstruct.OneLineProperty)
+        return _context.RootConstruct.IsRootIn(root, RootConstructs.OneLineProperty)
                && LineBreakDetection.IsMultiLine(root) == false
                && root.GetLeadingTrivia().Any(SyntaxTriviaUtilities.EndsLine) == false;
     }

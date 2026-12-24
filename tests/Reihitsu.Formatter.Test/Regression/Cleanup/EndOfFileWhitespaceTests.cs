@@ -168,7 +168,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
             {
                 var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
                 var actual = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(Escape(expected), Escape(actual), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
@@ -177,7 +177,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which formats
+    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, which formats
     /// the whole file, removes the spaces behind the last token of a document without a final line break
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -195,7 +195,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
                 var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, cancellationToken: TestContext.CancellationToken);
                 var actual = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(Escape(expected), Escape(actual), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
@@ -320,7 +320,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
                                  .OfType<FieldDeclarationSyntax>()
                                  .Single(field => field.Declaration.Variables.Single().Identifier.ValueText == "b");
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken: TestContext.CancellationToken);
                 var actual = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(Escape(input), Escape(actual), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
@@ -350,7 +350,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     {
         var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.IsNull(result.Unsupported, "The formatter must not refuse the input.");
 

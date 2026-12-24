@@ -87,7 +87,11 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(4, 10),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -137,7 +141,11 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
         var tree = CSharpSyntaxTree.ParseText(input, parseOptions, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(3, 0),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -395,7 +403,11 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(8, 0),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>
@@ -586,7 +598,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
             {
                 var document = CreateDocument(workspace, text);
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(result.Unsupported, text);
@@ -618,12 +630,14 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
                 Assert.AreEqual(FindMethod(root, "M").ToFullString(), nodeResult.Output.ToFullString());
                 AssertReportsComment(nodeResult.Unsupported, text);
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "M"), TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     FindMethod(root, "M"),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(targetResult.Unsupported, text);
 
-                var typeResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, TestContext.CancellationToken);
+                var typeResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await typeResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(typeResult.Unsupported, text);
@@ -631,12 +645,14 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
                 var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                  FindMethod(root, "N"),
                                                                                                  type,
-                                                                                                 TestContext.CancellationToken);
+                                                                                                 cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsComment(contextResult.Unsupported, text);
 
-                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindMethod(root, "N"), TestContext.CancellationToken);
+                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     FindMethod(root, "N"),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
                 Assert.AreNotEqual(text,
@@ -672,7 +688,9 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
                 AssertReportsComment(ReihitsuFormatter.FindUnsupportedSyntax(root), text);
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(arrow));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(arrow, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, arrow, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 arrow,
+                                                                                 cancellationToken: TestContext.CancellationToken)).Unsupported);
             }
         }
     }
@@ -739,7 +757,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         var found = ReihitsuFormatter.FindUnsupportedSyntax(tree.GetRoot(TestContext.CancellationToken));
-        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(formatted.Unsupported?.Reason, found?.Reason);
         Assert.AreEqual(formatted.Unsupported?.Location.SourceSpan, found?.Location.SourceSpan);
@@ -787,7 +805,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
             var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
                                                                                       parseOptions,
                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                           TestContext.CancellationToken);
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
@@ -795,7 +813,7 @@ public class UnsupportedExpressionBodyArrowLeadingCommentTests : FormatterTestsB
             var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output,
                                                                                        parseOptions,
                                                                                        cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken);
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

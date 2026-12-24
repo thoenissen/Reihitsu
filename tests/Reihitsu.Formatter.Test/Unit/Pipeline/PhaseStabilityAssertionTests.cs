@@ -163,7 +163,7 @@ public class PhaseStabilityAssertionTests
             var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(BranchesMisindentedSource.Replace("\n", endOfLine),
                                                                                        parseOptions,
                                                                                        cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken).Output;
+                                                            cancellationToken: TestContext.CancellationToken).Output;
             var outputText = output.ToString();
 
             Assert.Contains($"{endOfLine}    int _value;", outputText, "The formatter should indent the active member.");

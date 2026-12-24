@@ -26,20 +26,16 @@ internal static class TargetWriteBackUtilities
     /// <param name="members">The members of the type that declares the target</param>
     /// <param name="targetIndex">The index of the target among the members</param>
     /// <param name="formattedFields">The fields the split makes of the target, as the phases lay them out</param>
-    /// <param name="sharesLineWithPrecedingMember">Whether the target shares its first line with the member in front</param>
-    /// <param name="sharesLineWithFollowingMember">Whether the target shares its last line with the member behind</param>
+    /// <param name="sharesLine">Whether the target shares its first line with the member in front, and its last line with the member behind</param>
     /// <param name="endOfLine">The line ending detected for the document</param>
-    /// <param name="targetTokenAnnotation">The annotation that marks the target's first token</param>
-    /// <param name="targetFieldAnnotation">The annotation that marks every field the split makes of the target</param>
+    /// <param name="annotations">The annotation that marks the target\'s first token, and the one that marks every field the split makes of the target</param>
     /// <returns>The members of the type with the fields in place of the target</returns>
     internal static List<MemberDeclarationSyntax> ReplaceTargetBySplitFields(SyntaxList<MemberDeclarationSyntax> members,
                                                                              int targetIndex,
                                                                              List<FieldDeclarationSyntax> formattedFields,
-                                                                             bool sharesLineWithPrecedingMember,
-                                                                             bool sharesLineWithFollowingMember,
+                                                                             (bool WithPrecedingMember, bool WithFollowingMember) sharesLine,
                                                                              string endOfLine,
-                                                                             SyntaxAnnotation targetTokenAnnotation,
-                                                                             SyntaxAnnotation targetFieldAnnotation)
+                                                                             (SyntaxAnnotation Token, SyntaxAnnotation Field) annotations)
     {
         var target = members[targetIndex];
         var memberIndentation = SyntaxFactory.Whitespace(new string(' ', SyntaxTokenPositionUtilities.GetColumn(formattedFields[1].GetFirstToken())));
@@ -47,18 +43,15 @@ internal static class TargetWriteBackUtilities
         var fields = WriteBackSplitFields(formattedFields,
                                           target.GetFirstToken(),
                                           target.GetLastToken(),
-                                          sharesLineWithPrecedingMember,
-                                          sharesLineWithFollowingMember,
+                                          sharesLine,
                                           memberIndentation,
                                           lineBreak,
-                                          targetTokenAnnotation,
-                                          targetFieldAnnotation);
+                                          annotations);
 
         return ReplaceTargetByFields(members,
                                      targetIndex,
                                      fields,
-                                     sharesLineWithPrecedingMember,
-                                     sharesLineWithFollowingMember,
+                                     sharesLine,
                                      memberIndentation,
                                      lineBreak);
     }
@@ -81,7 +74,7 @@ internal static class TargetWriteBackUtilities
                                           .ToList();
 
         return formattedFields.Count == targetField.Declaration.Variables.Count
-               && formattedFields.All(field => field.Declaration.Variables.Count == 1);
+               && formattedFields.TrueForAll(field => field.Declaration.Variables.Count == 1);
     }
 
     /// <summary>
@@ -150,45 +143,41 @@ internal static class TargetWriteBackUtilities
     /// <param name="formattedFields">The fields the split makes of the target, as the phases lay them out</param>
     /// <param name="originalFirstToken">The target's first token in the document</param>
     /// <param name="originalLastToken">The target's last token in the document</param>
-    /// <param name="sharesLineWithPrecedingMember">Whether the target shares its first line with the member in front</param>
-    /// <param name="sharesLineWithFollowingMember">Whether the target shares its last line with the member behind</param>
+    /// <param name="sharesLine">Whether the target shares its first line with the member in front, and its last line with the member behind</param>
     /// <param name="memberIndentation">The indentation the phases give a later field</param>
     /// <param name="lineBreak">The line break of the document</param>
-    /// <param name="targetTokenAnnotation">The annotation that marks the target's first token</param>
-    /// <param name="targetFieldAnnotation">The annotation that marks every field the split makes of the target</param>
+    /// <param name="annotations">The annotation that marks the target\'s first token, and the one that marks every field the split makes of the target</param>
     /// <returns>The fields to write back, in source order</returns>
     private static List<MemberDeclarationSyntax> WriteBackSplitFields(List<FieldDeclarationSyntax> formattedFields,
                                                                       SyntaxToken originalFirstToken,
                                                                       SyntaxToken originalLastToken,
-                                                                      bool sharesLineWithPrecedingMember,
-                                                                      bool sharesLineWithFollowingMember,
+                                                                      (bool WithPrecedingMember, bool WithFollowingMember) sharesLine,
                                                                       SyntaxTrivia memberIndentation,
                                                                       SyntaxTrivia lineBreak,
-                                                                      SyntaxAnnotation targetTokenAnnotation,
-                                                                      SyntaxAnnotation targetFieldAnnotation)
+                                                                      (SyntaxAnnotation Token, SyntaxAnnotation Field) annotations)
     {
         var fields = new List<MemberDeclarationSyntax>(formattedFields.Count);
 
         for (var fieldIndex = 0; fieldIndex < formattedFields.Count; fieldIndex++)
         {
-            var field = formattedFields[fieldIndex].WithoutAnnotations(targetFieldAnnotation);
+            var field = formattedFields[fieldIndex].WithoutAnnotations(annotations.Field);
 
             if (fieldIndex == 0)
             {
                 // The target's leading trivia is written back as it stands in the document (FMT-PIPE-018); behind another
                 // member, the line break in front of it puts it where the phases place a member
-                var leadingTrivia = sharesLineWithPrecedingMember
+                var leadingTrivia = sharesLine.WithPrecedingMember
                                         ? SyntaxFactory.TriviaList(memberIndentation)
                                                        .AddRange(TrimLeadingWhitespace(originalFirstToken.LeadingTrivia))
                                         : originalFirstToken.LeadingTrivia;
                 var firstToken = field.GetFirstToken();
 
-                field = field.ReplaceToken(firstToken, firstToken.WithLeadingTrivia(leadingTrivia).WithoutAnnotations(targetTokenAnnotation));
+                field = field.ReplaceToken(firstToken, firstToken.WithLeadingTrivia(leadingTrivia).WithoutAnnotations(annotations.Token));
             }
 
             if (fieldIndex == formattedFields.Count - 1)
             {
-                var trailingTrivia = sharesLineWithFollowingMember
+                var trailingTrivia = sharesLine.WithFollowingMember
                                          ? TriviaListUtilities.RemoveTrailingWhitespace(originalLastToken.TrailingTrivia).Add(lineBreak)
                                          : EndTargetLineAsFormatted(originalLastToken.TrailingTrivia, lineBreak.ToFullString());
                 var lastToken = field.GetLastToken();
@@ -210,16 +199,14 @@ internal static class TargetWriteBackUtilities
     /// <param name="members">The members of the type that declares the target</param>
     /// <param name="targetIndex">The index of the target among the members</param>
     /// <param name="fields">The fields to write back in place of the target</param>
-    /// <param name="sharesLineWithPrecedingMember">Whether the target shares its first line with the member in front</param>
-    /// <param name="sharesLineWithFollowingMember">Whether the target shares its last line with the member behind</param>
+    /// <param name="sharesLine">Whether the target shares its first line with the member in front, and its last line with the member behind</param>
     /// <param name="memberIndentation">The indentation the phases give a later field</param>
     /// <param name="lineBreak">The line break of the document</param>
     /// <returns>The members of the type with the fields in place of the target</returns>
     private static List<MemberDeclarationSyntax> ReplaceTargetByFields(SyntaxList<MemberDeclarationSyntax> members,
                                                                        int targetIndex,
                                                                        List<MemberDeclarationSyntax> fields,
-                                                                       bool sharesLineWithPrecedingMember,
-                                                                       bool sharesLineWithFollowingMember,
+                                                                       (bool WithPrecedingMember, bool WithFollowingMember) sharesLine,
                                                                        SyntaxTrivia memberIndentation,
                                                                        SyntaxTrivia lineBreak)
     {
@@ -234,7 +221,7 @@ internal static class TargetWriteBackUtilities
                 updatedMembers.AddRange(fields);
             }
             else if (memberIndex == targetIndex - 1
-                     && sharesLineWithPrecedingMember)
+                     && sharesLine.WithPrecedingMember)
             {
                 // A comment that trails the member in front stays behind it; only the whitespace behind it ends the line
                 var lastToken = member.GetLastToken();
@@ -244,7 +231,7 @@ internal static class TargetWriteBackUtilities
                                                                                                        .Add(lineBreak))));
             }
             else if (memberIndex == targetIndex + 1
-                     && sharesLineWithFollowingMember)
+                     && sharesLine.WithFollowingMember)
             {
                 // The member behind keeps its leading trivia, a documentation comment included, and starts the next line
                 var firstToken = member.GetFirstToken();

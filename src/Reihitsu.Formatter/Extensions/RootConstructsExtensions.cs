@@ -5,9 +5,9 @@ using Reihitsu.Formatter.Data.Enumerations;
 namespace Reihitsu.Formatter.Extensions;
 
 /// <summary>
-/// Reads the <see cref="RootConstruct"/> facts at the formatting root
+/// Reads the <see cref="RootConstructs"/> facts at the formatting root
 /// </summary>
-internal static class RootConstructExtensions
+internal static class RootConstructsExtensions
 {
     #region Methods
 
@@ -20,10 +20,10 @@ internal static class RootConstructExtensions
     /// <param name="node">The node, as it entered the current rewriter</param>
     /// <param name="construct">The construct flag</param>
     /// <returns><see langword="true"/> if the node has no parent and the facts hold the flag</returns>
-    public static bool IsRootIn(this RootConstruct facts, SyntaxNode node, RootConstruct construct)
+    public static bool IsRootIn(this RootConstructs facts, SyntaxNode node, RootConstructs construct)
     {
         return node.Parent == null
-               && (facts & construct) != RootConstruct.None;
+               && (facts & construct) != RootConstructs.None;
     }
 
     #endregion // Methods

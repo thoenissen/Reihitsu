@@ -335,10 +335,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
                                                               endingName,
                                                               $"Checking conditionals nested {BaseDepth} and {largeDepth} levels deep under {endingName} line endings must take time in proportion to the depth",
                                                               "check",
-                                                              MaximumCostRatio,
-                                                              MaximumRounds,
-                                                              LargeRepetitions,
-                                                              true,
+                                                              new LinearCostLimits(MaximumCostRatio, MaximumRounds, LargeRepetitions, true),
                                                               () => ReplayAsync(baseCalls),
                                                               () => ReplayAsync(largeCalls))
                                     .ConfigureAwait(false);

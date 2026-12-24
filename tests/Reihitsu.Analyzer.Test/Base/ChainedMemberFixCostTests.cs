@@ -99,10 +99,7 @@ public class ChainedMemberFixCostTests
                                                                   endingName,
                                                                   $"Applying the fix at the end of a chain of {BaseLength} and {BaseLength * LinearCostVerifier.GrowthFactor} members under {endingName} line endings must take time in proportion to the length",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  LongRepetitions,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, LongRepetitions, true),
                                                                   () => ApplyAsync(baseInput),
                                                                   () => ApplyAsync(longInput))
                                         .ConfigureAwait(false);

@@ -752,7 +752,7 @@ public sealed class PhaseOwnershipDocumentationTests
         {
             if (declarations.TryGetValue(type.Identifier.ValueText, out var members) == false)
             {
-                members = new HashSet<string>(StringComparer.Ordinal);
+                members = [with(StringComparer.Ordinal)];
                 declarations.Add(type.Identifier.ValueText, members);
             }
 
@@ -761,7 +761,7 @@ public sealed class PhaseOwnershipDocumentationTests
 
         foreach (var declaration in root.DescendantNodes().OfType<DelegateDeclarationSyntax>())
         {
-            declarations.TryAdd(declaration.Identifier.ValueText, new HashSet<string>(StringComparer.Ordinal));
+            declarations.TryAdd(declaration.Identifier.ValueText, [with(StringComparer.Ordinal)]);
         }
     }
 

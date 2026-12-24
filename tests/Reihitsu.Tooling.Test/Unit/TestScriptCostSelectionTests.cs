@@ -225,7 +225,7 @@ public sealed class TestScriptCostSelectionTests
             var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
 
             Assert.AreSequenceEqual(_costProjects, lines.Select(line => line.Values["project"]).ToArray());
-            Assert.IsTrue(lines.All(line => line.Values["scope"] == "full" && line.Values["result"] == "success"));
+            Assert.IsTrue(Array.TrueForAll(lines, line => line.Values["scope"] == "full" && line.Values["result"] == "success"));
         }
     }
 
@@ -289,7 +289,7 @@ public sealed class TestScriptCostSelectionTests
 
             var invocations = await TimingLogFixture.ReadDotnetInvocationsAsync(recorded, TestContext.CancellationToken);
 
-            Assert.IsTrue(invocations.All(invocation => invocation.Length > 0 && invocation[0] == "test"),
+            Assert.IsTrue(Array.TrueForAll(invocations, invocation => invocation.Length > 0 && invocation[0] == "test"),
                           "The script made a call other than dotnet test.");
 
             return invocations;

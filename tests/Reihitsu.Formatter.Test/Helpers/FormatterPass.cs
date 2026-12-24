@@ -114,8 +114,7 @@ public static class FormatterPass
     /// <returns><see langword="true"/> when a line is longer</returns>
     private static bool HoldsLineLongerThan(string text, int length)
     {
-        return text.Split('\n')
-                   .Any(line => line.TrimEnd('\r').Length > length);
+        return Array.Exists(text.Split('\n'), line => line.TrimEnd('\r').Length > length);
     }
 
     /// <summary>

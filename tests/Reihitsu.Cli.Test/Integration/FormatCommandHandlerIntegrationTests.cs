@@ -924,15 +924,16 @@ public class FormatCommandHandlerIntegrationTests
 
         // Above one, so every integration test also holds when files are processed in parallel (CLI-022)
         return new FormatCommandHandler(paths,
-                                        checkOnly,
-                                        dryRun,
-                                        verbose,
-                                        force: false,
-                                        utf8Bom,
-                                        LanguageVersionResolver.MaxSupportedLanguageVersion,
-                                        dependencies,
-                                        suppressUnsupported: false,
-                                        maxParallelism: 4);
+                                        new FormatCommandOptions(checkOnly,
+                                                                 dryRun,
+                                                                 verbose,
+                                                                 Force: false,
+                                                                 utf8Bom,
+                                                                 LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                                                 SuppressUnsupported: false,
+                                                                 MaxParallelism: 4,
+                                                                 MaxLineLength: null),
+                                        dependencies);
     }
 
     /// <summary>
