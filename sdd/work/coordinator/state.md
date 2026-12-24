@@ -9,6 +9,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Decisions
 
+- 2026-12-24 · triage 1A: #2483 and #2482 → 1.10.0, own runs, start now. Comments posted.
 - 2026-12-24 · triage 1A: #2447 → 1.10.0 (start now), #2469 → 1.10.0 after #1265, #2470 → 1.10.0 after #2290 (R17), #2446 → vNext. Comments posted.
 - 2026-12-23 · 1A: runs from 1.11.0/1.12.0/Backlog start beside 1.10.0 and merge when green; each issue moves to 1.10.0 when its run is given (plan: inventory/plan-parallel.md, P runs). Answers list each batch grouped under its source milestone (headings), so the maintainer can prioritize.
 - 2026-12-23 · maintainer: plan for maximum parallel work over the next ~22 h (budget); runs may start on the failing main and rebase onto the fix.
@@ -44,6 +45,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-24 (g): triage answered 1A, applied; given #2483, #2482.
 Status 2026-12-24 (f): triage asked — #2483 (using-block comment, RH7201/RH7207 fixes and formatter) → 1.10.0 own run, start now; #2482 (RH5405 brace fixes, comment behind body) → 1.10.0 own run, start now. 1A apply / 1B change; recommended 1A.
 Status 2026-12-24 (e): batch — merged #2471 (#2135), #2472 (#1448), #2473 (#2469), #2453 (R4), #2475 #2476 (CI); open #2474 (#1650), #2452 (R1). Given `#1445 #1033` (from 1.12.0, moved; one run: TargetAttributePlacementCodeFixProviderBase, attribute-targets.md). #1661 waits for #2452 (comment-placement.md, CommentPositionUtilities). Offered: #1356 now with the spec index / package README as a merge-time one-line conflict (exception, maintainer to say). #1709, #2439 given, no PR yet.
 Status 2026-12-24 (d): batch — #2462 #2458 #2454 merged; given #1448 #2135 #1650 (moved to 1.10.0) and #2469; #2290 waits for #2452 (RH5104 report set). SDK still 11.0.101.
@@ -58,4 +60,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-Apply the triage answer (Status 2026-12-24 f). Then On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. #2452 frees R12 #1148, R13 #961, R15 #1563, R18 #1077 (after R11 merged), #2447, #1157, #2449; #2454 frees R17 #2290, #2135, #1650, #1445; #2453 frees R16 #1661 (R6 merged); #2458 frees #1448; #2462 frees #2469; all three of #2452 #2453 #2454 free #1356. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. #2452 frees R12 #1148, R13 #961, R15 #1563, R18 #1077 (after R11 merged), #2447, #1157, #2449; #2454 frees R17 #2290, #2135, #1650, #1445; #2453 frees R16 #1661 (R6 merged); #2458 frees #1448; #2462 frees #2469; all three of #2452 #2453 #2454 free #1356. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
