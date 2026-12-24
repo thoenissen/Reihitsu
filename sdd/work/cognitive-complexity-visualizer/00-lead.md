@@ -28,4 +28,5 @@ _None yet._
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: claim. Next: spec author.
+- Last step: spec author handed over `shape question` (`01-spec-author.md`). Output questions 1 to 8 of that handover were posted to the maintainer with their labels unchanged; waiting for the answers.
+- Next: record the answers above, then continue or replace the spec author for the full draft (fresh when its cache is cold and it is large), then the skeptic, who checks loading reference assemblies in the browser if 5A or 5B is chosen.
