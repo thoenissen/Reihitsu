@@ -1,0 +1,35 @@
+name: ToolingTests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+# The tests of the repository tooling, which the SonarCloud workflow leaves out: many of them build and
+# run the repository scripts one after another, and the coverage of the tooling is not measured
+# (scripts/README.md, "The tooling tests in CI").
+jobs:
+  tooling:
+    runs-on: ubuntu-latest
+    # A backstop; a hung test already fails within the hang timeout scripts/test.sh passes
+    # (scripts/README.md, "Hang timeout").
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Build
+        run: scripts/build.sh --no-install
+
+      - name: Test (Tooling)
+        run: scripts/test.sh --no-install --no-build --project tooling
