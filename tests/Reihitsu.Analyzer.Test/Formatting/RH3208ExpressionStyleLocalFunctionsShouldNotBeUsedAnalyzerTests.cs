@@ -829,6 +829,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-BODY-003")]
     public async Task VerifyCommentTrailingTheSemicolonSurvivesFix()
     {
         const string testData = """

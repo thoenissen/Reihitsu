@@ -380,7 +380,8 @@ internal static class DocumentationAnalysisUtilities
 
         return declaredSymbol switch
                {
-                   IMethodSymbol { MethodKind: MethodKind.Constructor } constructorSymbol => HasMatchingBaseConstructor(constructorSymbol),
+                   IMethodSymbol { MethodKind: MethodKind.Constructor } constructorSymbol => HasMatchingBaseConstructor(constructorSymbol,
+                                                                                                                        semanticModel.Compilation),
                    _ => OverridesOrImplementsMember(declaredSymbol)
                };
     }
@@ -684,46 +685,20 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether a constructor matches a base constructor signature
+    /// Determines whether the base type has an instance constructor that is accessible within the constructor's type and has
+    /// the constructor's signature
     /// </summary>
     /// <param name="constructorSymbol">Constructor symbol</param>
+    /// <param name="compilation">Compilation, which decides the accessibility</param>
     /// <returns><see langword="true"/> if a matching base constructor exists</returns>
-    private static bool HasMatchingBaseConstructor(IMethodSymbol constructorSymbol)
+    private static bool HasMatchingBaseConstructor(IMethodSymbol constructorSymbol, Compilation compilation)
     {
-        var baseType = constructorSymbol.ContainingType?.BaseType;
+        var declaringType = constructorSymbol.ContainingType;
 
-        if (baseType == null)
-        {
-            return false;
-        }
-
-        foreach (var baseParameters in baseType.Constructors.Select(baseConstructor => baseConstructor.Parameters))
-        {
-            if (baseParameters.Length != constructorSymbol.Parameters.Length)
-            {
-                continue;
-            }
-
-            var allParametersMatch = true;
-
-            for (var parameterIndex = 0; parameterIndex < constructorSymbol.Parameters.Length; parameterIndex++)
-            {
-                if (SymbolEqualityComparer.Default.Equals(constructorSymbol.Parameters[parameterIndex].Type,
-                                                          baseParameters[parameterIndex].Type) == false)
-                {
-                    allParametersMatch = false;
-
-                    break;
-                }
-            }
-
-            if (allParametersMatch)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return declaringType?.BaseType?.InstanceConstructors.Any(baseConstructor => ConstructorSignatureUtilities.HaveSameSignature(constructorSymbol,
+                                                                                                                                    baseConstructor)
+                                                                                    && compilation.IsSymbolAccessibleWithin(baseConstructor,
+                                                                                                                            declaringType)) == true;
     }
 
     /// <summary>

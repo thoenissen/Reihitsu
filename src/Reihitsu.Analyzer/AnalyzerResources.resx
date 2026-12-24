@@ -1066,10 +1066,10 @@
     <value>Summary element must span at least three lines</value>
   </data>
   <data name="RH8306MessageFormat" xml:space="preserve">
-    <value>Property summary must use a noun phrase instead of a sentence</value>
+    <value>Property or indexer summary must use a noun phrase instead of a sentence</value>
   </data>
   <data name="RH8306Title" xml:space="preserve">
-    <value>Property summary must use a noun phrase instead of a sentence</value>
+    <value>Property or indexer summary must use a noun phrase instead of a sentence</value>
   </data>
   <data name="RH8307MessageFormat" xml:space="preserve">
     <value>Content after opening XML tag must be on same line as closing tag</value>
@@ -1561,7 +1561,7 @@
     <value>Assignments must have proper line breaks</value>
   </data>
   <data name="RH5111MessageFormat" xml:space="preserve">
-    <value>Assignment target and equals operator must be on the same line, and the equals operator and the start of the value must be on the same line.</value>
+    <value>Assignment target and assignment operator must be on the same line, and the assignment operator and the start of the value must be on the same line.</value>
   </data>
   <data name="RH5205Title" xml:space="preserve">
     <value>Statement lambda opening braces should be aligned</value>
