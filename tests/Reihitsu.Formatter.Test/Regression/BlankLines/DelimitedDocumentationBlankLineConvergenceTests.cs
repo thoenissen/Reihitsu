@@ -6,11 +6,11 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Regression.BlankLines;
 
 /// <summary>
-/// Regression tests for the blank line the formatter puts in front of a delimited documentation comment that the
-/// author wrote behind code. Roslyn files such a comment as the leading trivia of the following construct's first
-/// token, so the boundary is short of two line breaks rather than one: the first ends the line the author filled
-/// and the second is the blank line itself. Inserting only one of them spreads the layout over two passes, which
-/// is what made <c>--check</c> report a file the formatter had just written
+/// Regression tests for the line and the blank line of a delimited documentation comment that the author wrote behind
+/// code. Roslyn files such a comment as the leading trivia of the following construct's first token. In front of a
+/// declaration the boundary is short of two line breaks: the first ends the line the author filled and the second is
+/// the blank line itself, and inserting only one of them would spread the layout over two passes. Everywhere else the
+/// comment documents nothing and stays behind the code, without a blank line above it
 /// </summary>
 [TestClass]
 public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBase
@@ -18,10 +18,13 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
     #region Methods
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a local declaration is separated from it in one pass
+    /// Verifies that a delimited documentation comment behind a local declaration stays on that line and gets no blank line
+    /// above it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationFromPrecedingStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-012")]
+    public void KeepsDelimitedDocumentationBehindPrecedingStatement()
     {
         const string input = """
                              internal class TestClass
@@ -33,20 +36,8 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                internal class TestClass
-                                {
-                                    public void Method()
-                                    {
-                                        var x = 1;
 
-                                        /** doc */
-                                        var y = 2;
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -111,10 +102,13 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a using directive is separated from it in one pass
+    /// Verifies that a delimited documentation comment behind a using directive stays on that line and gets no blank line
+    /// above it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationFromPrecedingUsingDirectiveInOnePass()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-012")]
+    public void KeepsDelimitedDocumentationBehindPrecedingUsingDirective()
     {
         const string input = """
                              using System; /** doc */
@@ -125,26 +119,17 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
                                  private int _x;
                              }
                              """;
-        const string expected = """
-                                using System;
 
-                                /** doc */
-                                using System.Text;
-
-                                internal class TestClass
-                                {
-                                    private int _x;
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a parameter is separated from it in one pass
+    /// Verifies that a delimited documentation comment behind a parameter stays on that line and gets no blank line above it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationFromPrecedingParameterInOnePass()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-012")]
+    public void KeepsDelimitedDocumentationBehindPrecedingParameter()
     {
         const string input = """
                              internal class TestClass
@@ -155,26 +140,17 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                internal class TestClass
-                                {
-                                    public void Method(int first,
 
-                                                       /** doc */
-                                                       int second)
-                                    {
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind an argument is separated from it in one pass
+    /// Verifies that a delimited documentation comment behind an argument stays on that line and gets no blank line above it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationFromPrecedingArgumentInOnePass()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-012")]
+    public void KeepsDelimitedDocumentationBehindPrecedingArgument()
     {
         const string input = """
                              internal class TestClass
@@ -190,31 +166,18 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                internal class TestClass
-                                {
-                                    public void Method()
-                                    {
-                                        Other(1,
 
-                                              /** doc */
-                                              2);
-                                    }
-
-                                    public void Other(int first, int second)
-                                    {
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a collection element is separated from it in one pass
+    /// Verifies that a delimited documentation comment behind a collection element stays on that line and gets no blank line
+    /// above it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationFromPrecedingCollectionElementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-012")]
+    public void KeepsDelimitedDocumentationBehindPrecedingCollectionElement()
     {
         const string input = """
                              internal class TestClass
@@ -230,9 +193,7 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
                                 internal class TestClass
                                 {
                                     private int[] _values = [
-                                                                1,
-
-                                                                /** doc */
+                                                                1, /** doc */
                                                                 2
                                                             ];
                                 }
@@ -242,11 +203,13 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a statement inside a switch section is separated from
-    /// it in one pass
+    /// Verifies that a delimited documentation comment behind a statement inside a switch section stays on that line and gets
+    /// no blank line above it
     /// </summary>
     [TestMethod]
-    public void SeparatesDelimitedDocumentationFromPrecedingSwitchSectionStatementInOnePass()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-012")]
+    public void KeepsDelimitedDocumentationBehindPrecedingSwitchSectionStatement()
     {
         const string input = """
                              internal class TestClass
@@ -266,28 +229,8 @@ public class DelimitedDocumentationBlankLineConvergenceTests : FormatterTestsBas
                                  }
                              }
                              """;
-        const string expected = """
-                                internal class TestClass
-                                {
-                                    public void Method(int value)
-                                    {
-                                        switch (value)
-                                        {
-                                            case 1:
-                                                Other();
 
-                                                /** doc */
-                                                break;
-                                        }
-                                    }
-
-                                    public void Other()
-                                    {
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>

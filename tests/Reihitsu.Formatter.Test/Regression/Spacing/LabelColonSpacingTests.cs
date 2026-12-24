@@ -532,14 +532,12 @@ public class LabelColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment behind a labeled statement's colon, which another phase moves onto a line of its
-    /// own, leaves a gap that holds a line break: the line break is kept as that phase writes it, and the comment gets only
-    /// the space it lacks in front of the empty statement
+    /// Verifies that a <c>/** */</c> comment between a labeled statement's colon and an empty statement stays on the label's
+    /// line, with one space inserted on each side of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
-    [Requirement("FMT-SPACE-046")]
-    public void DocumentationCommentThatAnotherPhaseMovesOffTheLabelsLineKeepsItsGap()
+    public void DocumentationCommentBehindTheColonGetsOneSpaceOnEachSide()
     {
         // Arrange
         const string input = """
@@ -549,6 +547,81 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                  {
                                      goto J;
                                      J:/** e */;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        goto J;
+                                        J: /** e */ ;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that touches a labeled statement's colon gets the space it lacks, as a <c>//</c> comment
+    /// does, stays on the label's line, and leaves the statement on the next line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
+    public void SingleLineDocumentationCommentThatTouchesTheColonGetsItsSpace()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int x)
+                                 {
+                                     goto H;
+                                     H:/// c
+                                     M(x);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        goto H;
+                                        H: /// c
+                                        M(x);
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment on the line below a labeled statement's colon leaves a gap that holds a line
+    /// break: the comment stays off the label's line, a blank line goes above it, and it gets only the space it lacks in front of
+    /// the empty statement
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
+    [Requirement("FMT-BLANK-011")]
+    public void DocumentationCommentOnTheLineBelowTheLabelKeepsItsLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     goto J;
+                                     J:
+                                     /** e */;
                                  }
                              }
                              """;

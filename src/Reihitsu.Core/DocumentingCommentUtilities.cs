@@ -8,8 +8,8 @@ namespace Reihitsu.Core;
 
 /// <summary>
 /// The one statement of which comment documents a declaration and which is an ordinary comment (SHARED-COMMENT-001). The
-/// analyzers and their code fixes read it for the rules about comments, and the formatter reads it for the space a comment
-/// lacks next to code (<see cref="CommentTouchUtilities"/>)
+/// analyzers and their code fixes read it for the rules about comments, and the formatter reads it for the line a comment
+/// stands on and for the space it lacks next to code (<see cref="CommentTouchUtilities"/>)
 /// </summary>
 public static class DocumentingCommentUtilities
 {
@@ -86,25 +86,41 @@ public static class DocumentingCommentUtilities
             return null;
         }
 
-        int? start = null;
-        var leadingTrivia = token.LeadingTrivia;
+        var documentingIndex = GetFirstDocumentingIndex(token.LeadingTrivia, isDocumentationComment);
 
-        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
+        return documentingIndex < 0
+                   ? null
+                   : token.LeadingTrivia[documentingIndex].FullSpan.Start;
+    }
+
+    /// <summary>
+    /// Gets the index of the first documentation comment that documents a declaration directly behind the given trivia: no
+    /// later documentation comment follows it with an ordinary comment or a directive between the two (SHARED-COMMENT-001).
+    /// The trivia may be the leading trivia of the declaration, or the trivia a rewrite would leave in front of it
+    /// </summary>
+    /// <param name="triviaInFrontOfDeclaration">The trivia in front of the declaration</param>
+    /// <param name="isDocumentationComment">Determines whether a trivia is a documentation comment</param>
+    /// <returns>The index, or <c>-1</c> if the trivia holds no documentation comment</returns>
+    public static int GetFirstDocumentingIndex(SyntaxTriviaList triviaInFrontOfDeclaration, Func<SyntaxTrivia, bool> isDocumentationComment)
+    {
+        var firstDocumentingIndex = -1;
+
+        for (var triviaIndex = triviaInFrontOfDeclaration.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
-            var trivia = leadingTrivia[triviaIndex];
+            var trivia = triviaInFrontOfDeclaration[triviaIndex];
 
             if (isDocumentationComment(trivia))
             {
-                start = trivia.FullSpan.Start;
+                firstDocumentingIndex = triviaIndex;
             }
-            else if (start != null
+            else if (firstDocumentingIndex >= 0
                      && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || trivia.IsDirective))
             {
                 break;
             }
         }
 
-        return start;
+        return firstDocumentingIndex;
     }
 
     /// <summary>

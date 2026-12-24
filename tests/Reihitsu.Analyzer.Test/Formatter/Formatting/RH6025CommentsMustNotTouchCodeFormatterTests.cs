@@ -98,6 +98,71 @@ public class RH6025CommentsMustNotTouchCodeFormatterTests : FormatterTestsBase<R
         await VerifyFormatter(source, formatted);
     }
 
+    /// <summary>
+    /// Verifies that the formatter puts the space the rule asks for next to a <c>///</c> or <c>/** */</c> comment that documents
+    /// nothing, behind a statement, in an argument list, next to a brace, and behind a using directive, so that its output raises
+    /// no diagnostic
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-SPACE-046")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterFixesCommentOfDocumentationStyleThatDocumentsNothing()
+    {
+        const string source = """
+                              using System;{|RH6025:/// a|}
+                              using System.IO;{|RH6025:/** b */|}
+
+                              namespace N;
+
+                              class C
+                              {
+                                  int M(int a, int b)
+                                  {{|RH6025:/// c|}
+                                      a++;{|RH6025:/// d|}
+                                      a--;{|RH6025:/** e */|}
+                                      M(1{|RH6025:/** f */|}, 2);
+                                      M(1,{|RH6025:/** g */|} 2);
+                                      M({|RH6025:/** h */|}a, b);
+
+                                      if (a > 0)
+                                      {{|RH6025:/** i */|}a++;
+                                      }
+
+                                      return a;
+                                  }{|RH6025:/** j */|}
+                              }
+                              """;
+        const string formatted = """
+                                 using System; /// a
+                                 using System.IO; /** b */
+
+                                 namespace N;
+
+                                 class C
+                                 {
+                                     int M(int a, int b)
+                                     { /// c
+                                         a++; /// d
+                                         a--; /** e */
+                                         M(1 /** f */, 2);
+                                         M(1, /** g */ 2);
+                                         M(/** h */ a, b);
+
+                                         if (a > 0)
+                                         { /** i */
+                                             a++;
+                                         }
+
+                                         return a;
+                                     } /** j */
+                                 }
+                                 """;
+
+        await VerifyFormatter(source, formatted);
+    }
+
     #endregion // Tests
 
     #region Methods

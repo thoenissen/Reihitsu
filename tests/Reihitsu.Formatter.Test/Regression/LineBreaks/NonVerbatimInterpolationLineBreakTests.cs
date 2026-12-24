@@ -730,6 +730,82 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spaces next to a delimited documentation comment in the interpolation: under C# 10, those in front of the comment stay
+    /// as written and the token pair decides those behind it, while under C# 11 they are laid out as next to an ordinary comment. A
+    /// comment that touches code gets one space there in both
+    /// </summary>
+    /// <param name="arguments">The argument list in the interpolation</param>
+    /// <param name="inCSharp10">The argument list as laid out under C# 10</param>
+    /// <param name="inCSharp11">The argument list as laid out under C# 11</param>
+    [TestMethod]
+    [DataRow("(1,    /** d */ 2)", "(1,    /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Behind a comma")]
+    [DataRow("(1, /** d */    2)", "(1, /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Several spaces behind the comment")]
+    [DataRow("(1    /** d */ , 2)", "(1    /** d */, 2)", "(1 /** d */, 2)", DisplayName = "In front of a comma")]
+    [DataRow("(/** d */ 2, 1)", "(/** d */ 2, 1)", "(/** d */ 2, 1)", DisplayName = "Behind an opening parenthesis")]
+    [DataRow("(    /** d */2, 1)", "(    /** d */ 2, 1)", "( /** d */ 2, 1)", DisplayName = "Several spaces behind an opening parenthesis")]
+    [DataRow("(1,    /** c */    /** d */ 2)", "(1,    /** c */    /** d */ 2)", "(1, /** c */ /** d */ 2)", DisplayName = "Two comments")]
+    [DataRow("(1/** d */, 2)", "(1 /** d */, 2)", "(1 /** d */, 2)", DisplayName = "No space in front of the comment")]
+    [DataRow("(/** d */2, 1)", "(/** d */ 2, 1)", "(/** d */ 2, 1)", DisplayName = "No space behind the comment")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-045")]
+    [Requirement("FMT-SPACE-046")]
+    public void SpacesNextToDocumentationCommentInInterpolationDependOnTheLanguageVersion(string arguments, string inCSharp10, string inCSharp11)
+    {
+        var statement = $"var s = $\"a {{K{arguments}}} b\";";
+
+        AssertResult(statement, $"var s = $\"a {{K{inCSharp10}}} b\";");
+        AssertResult(statement, $"var s = $\"a {{K{inCSharp11}}} b\";", languageVersion: LanguageVersion.CSharp11);
+    }
+
+    /// <summary>
+    /// Verifies the spaces next to a delimited documentation comment behind a comma of the interpolation that takes no space next to
+    /// code: under C# 10, those in front of the comment stay as written and a comment that touches the code behind it gets one space
+    /// there, while under C# 11 the comma is spaced as in front of an ordinary comment
+    /// </summary>
+    /// <param name="interpolation">The interpolation</param>
+    /// <param name="inCSharp10">The interpolation as laid out under C# 10</param>
+    /// <param name="inCSharp11">The interpolation as laid out under C# 11</param>
+    [TestMethod]
+    [DataRow("{a,  /** d */5}", "{a,  /** d */ 5}", "{a, /** d */ 5}", DisplayName = "Alignment clause, comment touches the width")]
+    [DataRow("{typeof(int[,    /** d */])}", "{typeof(int[,    /** d */])}", "{typeof(int[, /** d */])}", DisplayName = "Array rank")]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-008")]
+    public void SpacesNextToDocumentationCommentBehindACompactCommaInInterpolationDependOnTheLanguageVersion(string interpolation,
+                                                                                                             string inCSharp10,
+                                                                                                             string inCSharp11)
+    {
+        var statement = $"var s = $\"x {interpolation} y\";";
+
+        AssertResult(statement, $"var s = $\"x {inCSharp10} y\";", "int a");
+        AssertResult(statement, $"var s = $\"x {inCSharp11} y\";", "int a", LanguageVersion.CSharp11);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment behind a label's colon in the interpolation gets one space on each side under
+    /// C# 10 as well, instead of keeping the spaces in front of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    [Requirement("FMT-SPACE-042")]
+    public void DocumentationCommentBehindALabelsColonInInterpolationGetsOneSpaceOnEachSideInCSharp10()
+    {
+        AssertResult("var s = $\"a {F(() => { goto L; L:    /** d */    ; return 1; })} b\";",
+                     "var s = $\"a {F(() => { goto L; L: /** d */ ; return 1; })} b\";");
+    }
+
+    /// <summary>
+    /// Verifies that the spaces on both sides of a delimited documentation comment stay as written under C# 10 where no spacing rule
+    /// decides the token pair, next to the braces of the interpolation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-044")]
+    public void SpacesNextToDocumentationCommentAtTheBracesOfTheInterpolationStayInCSharp10()
+    {
+        AssertKept("var s = $\"a {    /** d */    x    /** e */    } b\";", parameters: "int x");
+    }
+
+    /// <summary>
     /// Verifies that a delimited documentation comment in front of a binary operator in the interpolation stays on its line
     /// under C# 10
     /// </summary>
@@ -977,12 +1053,13 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment in front of a statement that follows another statement in an
-    /// interpolation of a non-verbatim interpolated string starts a new line under C# 11
+    /// Verifies that a delimited documentation comment between two statements in an interpolation of a non-verbatim
+    /// interpolated string stays behind the first, and the second starts a new line under C# 11
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
-    public void DocumentationCommentInFrontOfStatementInInterpolationIsBrokenInCSharp11()
+    public void StatementBehindDocumentationCommentInInterpolationIsBrokenInCSharp11()
     {
         const string expected = """
                                 using System;
@@ -998,9 +1075,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     {
                                         var s = $"a {F(() =>
                                                        {
-                                                           var a = 1;
+                                                           var a = 1; /** d */
 
-                                                           /** d */ return a;
+                                                           return a;
                                                        })} b";
 
                                         return s;
@@ -1014,12 +1091,13 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>if</c> body led by a delimited documentation comment in an interpolation of a non-verbatim
-    /// interpolated string gets its braces on lines of their own under C# 11
+    /// Verifies that an <c>if</c> body behind a delimited documentation comment in an interpolation of a non-verbatim
+    /// interpolated string gets its braces on lines of their own under C# 11, while the comment stays behind the header
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
-    public void IfBodyLedByDocumentationCommentInInterpolationIsBracedInCSharp11()
+    public void IfBodyBehindDocumentationCommentInInterpolationIsBracedInCSharp11()
     {
         const string expected = """
                                 using System;
@@ -1035,9 +1113,9 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                     {
                                         var s = $"a {F(() =>
                                                        {
-                                                           if (b)
+                                                           if (b) /** d */
                                                            {
-                                                               /** d */ return 1;
+                                                               return 1;
                                                            }
 
                                                            return 2;
@@ -1054,10 +1132,11 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that nested <c>if</c> bodies followed by a statement led by a delimited documentation comment in an
-    /// interpolation of a non-verbatim interpolated string get their braces on lines of their own under C# 11
+    /// Verifies that nested <c>if</c> bodies in an interpolation of a non-verbatim interpolated string get their braces on
+    /// lines of their own under C# 11, and a delimited documentation comment behind the inner body stays behind it
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-044")]
     public void NestedIfBodyFollowedByDocumentationCommentInInterpolationIsBracedInCSharp11()
     {
@@ -1079,11 +1158,11 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
                                                            {
                                                                if (b)
                                                                {
-                                                                   return 1;
+                                                                   return 1; /** d */
                                                                }
                                                            }
 
-                                                           /** d */ return 2;
+                                                           return 2;
                                                        })} b";
 
                                         return s;

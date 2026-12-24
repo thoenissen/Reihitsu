@@ -144,12 +144,14 @@ public class CommentTouchesCodeSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment that documents no declaration gets its spaces on both sides of an operator, and
-    /// behind it where it starts a line, also in front of a local function
+    /// Verifies that a <c>/** */</c> comment that documents no declaration gets its spaces in front of an operator, in an
+    /// argument list, and behind a statement, where it stays on its line, and behind it where it starts a line in front of a local
+    /// function
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-046")]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-DOC-014")]
     public void CommentOfDocumentationStyleInsideCodeGetsItsSpaces()
     {
         // Arrange
@@ -176,12 +178,9 @@ public class CommentTouchesCodeSpacingTests : FormatterTestsBase
                                     void M(int a, int b)
                                     {
                                         a = a /** c */ + b;
-                                        M(
-                                          /** c */ a,
-                                          b);
-                                        M(a, b);
-
-                                        /** c */ a = b;
+                                        M(/** c */ a, b);
+                                        M(a, b); /** c */
+                                        a = b;
 
                                         /** c */ void L()
                                         {

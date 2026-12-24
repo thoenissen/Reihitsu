@@ -479,14 +479,15 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a documentation comment behind an ordinary one starts its own line, so the ordinary comment ends its line without
-    /// a space behind it
+    /// Verifies that a documentation comment behind an ordinary one in front of an argument documents nothing and stays
+    /// behind it, with one space between the two
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-SPACE-045")]
-    public void DocumentationCommentBehindTheCommentStartsItsOwnLine()
+    public void DocumentationCommentBehindTheCommentStaysBehindItWithOneSpace()
     {
-        AssertRuleResult(WrapInMethod("Use(/* c */ /** d */ a);"), WrapInMethod("Use(/* c */\n            /** d */ a);"));
+        AssertRuleResult(WrapInMethod("Use(/* c */ /** d */ a);"));
     }
 
     /// <summary>

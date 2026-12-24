@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007 |
+| Uses | FMT-SPACE-046, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-004, FMT-DOC-015 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -26,7 +26,7 @@ Why: The formatter and the RH72xx code fixes must produce the order the analyzer
 
 ### FMT-USING-002 — Exactly one blank line between groups
 
-In a block it reorders, the formatter MUST separate two adjacent groups (SHARED-USING-004) by exactly one blank line and MUST remove every blank line between two directives of the same group, except the blank line FMT-USING-010 keeps above a comment that leads the second directive. This applies whether or not the order changed.
+In a block it reorders, the formatter MUST separate two adjacent groups (SHARED-USING-004) by exactly one blank line and MUST remove every blank line between two directives of the same group, except the blank line above a comment that leads the second directive, as FMT-USING-010 states. This applies whether or not the order changed.
 
 Why: The block's layout is derived from its groups alone, which is what SHARED-USING-008 and RH7207 require. Rebuilding it from scratch also means stray blank lines inside a group and extra blank lines between groups disappear in one pass.
 
@@ -215,7 +215,7 @@ class C
 
 ### FMT-USING-005 — A line break inside a comment already separates
 
-The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, only a block comment trailing the first directive or a documentation comment leading the second that spans lines counts, because the rest of the gap was written for other neighbors.
+The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, only a comment that spans lines counts, either a block or documentation comment trailing the first directive (FMT-USING-006) or a documentation comment leading the second, because the rest of the gap was written for other neighbors.
 
 Why: The second directive already starts on a later line than the first, so the layout is one directive per line in the sense RH5114 checks. Breaking the line again would split the comment's closing line from the directive the user wrote it in front of.
 
@@ -231,13 +231,33 @@ class C
 }
 ```
 
-is left unchanged.
+is left unchanged, and so is
+
+```csharp
+using System; /** first
+   second */ using System.Linq;
+
+class C
+{
+    int x;
+}
+```
 
 ### FMT-USING-006 — Trailing comments travel with their directive
 
-A comment that trails a directive on its line MUST stay on that directive's line when the directive moves. When the moved directive is no longer the last of the block, a single-line comment it carries MUST be followed by a line break, and when it shares a line with a following directive, a block comment it carries MUST stay on its line and the line break MUST come after the comment.
+A comment that trails a directive on its line MUST stay on that directive's line when the directive moves. When the moved directive is no longer the last of the block, a single-line comment it carries MUST be followed by a line break, and when it shares a line with a following directive, a block comment it carries MUST stay on its line and the line break MUST come after the comment. A documentation comment that trails a directive documents nothing in front of another directive, an attribute list, or a namespace, so it is such a comment: a `///` comment, the later lines of its run included (FMT-DOC-003), travels like a `//` comment and a `/** */` comment like a `/* */` comment (FMT-DOC-014). This holds behind the block's last directive as well, although the parser gives the comment there to the token behind the block: `using System; /// s` in front of a namespace moves up as a whole. A comment behind the last directive in front of a type is no such comment: it documents the type, so this phase leaves it in front of the type, and FMT-DOC-001 gives it a line of its own.
 
-Why: A trailing comment describes the directive it trails, so it moves with it. A `//` comment runs to the end of its line, so it must be closed before the next directive or it would swallow that directive.
+A documentation comment MUST NOT travel to a place where it would document a declaration (FMT-DOC-015). When the reorder makes its directive the last of the block and the comment, behind the directive, would document the type below the block (SHARED-COMMENT-001), the comment MUST get a line of its own directly above the line of its own directive, at the directive's indentation, with exactly one blank line above it when no other comment leads the directive. The conditions and the details:
+
+- **It would document the type.** In front of a namespace or an attribute list of the file, at the end of the file, or when an ordinary comment or a directive detaches it from a later documentation comment that stays in front of the type, the comment documents nothing there and stays behind its directive. A later documentation comment that itself moves above the directive detaches nothing: what decides is what the comment would document once every such comment has moved (FMT-DOC-015). It also stays there when its directive does not end up last.
+- **Only that comment.** An ordinary comment behind the directive stays behind it: `using System.Text; /* c */ /** a */` becomes `/** a */` above `using System.Text; /* c */`. Several documentation comments that would document the type each get a line of their own, in their order, also when an ordinary comment stands between them.
+- **The spaces.** These concern an ordinary comment that stays behind the directive with one or more moving comments directly in front of it. The whitespace directly in front of the ordinary comment stays as written, and the whitespace in front of the moving comments goes with them. Where none stands directly in front of the ordinary comment, exactly one space MUST be left there when whitespace stands in front of at least one of those moving comments, however much it is, and this phase MUST write none otherwise: `using System.Text; /** a */// b`, with one space or with several, becomes `/** a */` above `using System.Text; // b`, and `using System.Text;/** a */// b` becomes `/** a */` above `using System.Text;// b`. The code fixes, which run no other phase (FMT-PIPE-030), leave that `// b` touching the directive; whole-document formatting then inserts the space it lacks, as for every comment that touches code (FMT-SPACE-046).
+- **The blank line.** This phase writes it, so the code fixes write it too. In front of a new group it is the group's blank line (FMT-USING-002). When comments on lines of their own already lead the directive, the comment goes below them, directly above the directive's line; this phase then adds no blank line, neither between them and the comment nor above them, and FMT-USING-010 decides the one above the first of them.
+- **The text.** This phase leaves the comment's text as written; whole-document formatting normalizes a `///` comment in the same run (FMT-DOC-004).
+
+From then on the comment leads its directive (FMT-USING-008).
+
+Why: A trailing comment describes the directive it trails, so it moves with it. A `//` comment runs to the end of its line, so it must be closed before the next directive or it would swallow that directive. A comment that documents nothing must not become the documentation of a type by being moved: that would change the documentation the compiler reads, and the next run would move the comment again (FMT-DOC-001, FMT-PIPE-004). On a line above its directive, it still belongs to the directive it was written for; in front of the directive that followed it, it would become a remark on another namespace. The blank line sets it off from the directive above, as in front of every comment that starts its line (FMT-BLANK-011). The spaces in front of the moved comment set that comment off, so they go with it; those in front of the ordinary comment are the author's choice of where that comment stands. One space is left where only the moved comment had some, because the ordinary comment was set off from the directive and must not end up glued to it; how wide the gap was concerned the comment that is gone.
 
 Example:
 
@@ -285,11 +305,322 @@ class C
 }
 ```
 
+Example — documentation comments that trail directives:
+
+```csharp
+using System.Text; /// text
+using System.Linq; /** linq */
+using System; /** sys */ using System.IO;
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System; /** sys */
+using System.IO;
+using System.Linq; /** linq */
+using System.Text; /// text
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+Example — sorting makes `using System.Text;` the last directive, where its comment would document `C`, so the comment gets a line of its own above that directive:
+
+```csharp
+using System.Text; /// text
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/// text
+using System.Text;
+
+class C
+{
+    int x;
+}
+```
+
+The other side — `// note` detaches the comment from the documentation of `C`, so it documents nothing behind the last directive and stays there:
+
+```csharp
+using System.Text; /// text
+using System.Linq;
+
+// note
+/// <summary>
+/// S
+/// </summary>
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+using System.Text; /// text
+
+// note
+/// <summary>
+/// S
+/// </summary>
+class C
+{
+    int x;
+}
+```
+
+Example — an ordinary comment behind the directive stays there, and a new group brings its own blank line:
+
+```csharp
+using Microsoft.Win32; /* c */ /** a */
+using System.Text;
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+using System.Text;
+
+/** a */
+using Microsoft.Win32; /* c */
+
+class C
+{
+    int x;
+}
+```
+
+An ordinary comment behind the documentation comment keeps one space in front of it:
+
+```csharp
+using System.Text; /** a */ // b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+The spaces in front of the documentation comment go with it, while those directly in front of the ordinary comment stay as written:
+
+```csharp
+using System.Text;    /** a */ // b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+and
+
+```csharp
+using System.Text; /** a */    // b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text;    // b
+
+class C
+{
+    int x;
+}
+```
+
+Where no space stands directly in front of the ordinary comment, the spaces in front of the documentation comment leave one:
+
+```csharp
+using System.Text;    /** a */// b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+Where no space stands in either place, whole-document formatting gives the ordinary comment the space it lacks (FMT-SPACE-046):
+
+```csharp
+using System.Text;/** a */// b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+Where `/* b */` stands between two documentation comments, both move: once `/// c` stands above the directive, `/** a */` would document `C`:
+
+```csharp
+using System.Text; /** a */ /* b */ /// c
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+/// c
+using System.Text; /* b */
+
+class C
+{
+    int x;
+}
+```
+
+A comment that already leads the directive stays above:
+
+```csharp
+using System.Linq;
+
+// About Text
+using System.Text; /// a
+using System.IO;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.IO;
+using System.Linq;
+
+// About Text
+/// a
+using System.Text;
+
+class C
+{
+    int x;
+}
+```
+
+Example — a comment behind the last directive, in front of a namespace, moves with its directive:
+
+```csharp
+using System.Text;
+using System; /// s
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System; /// s
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
 ### FMT-USING-007 — The block keeps its ending
 
 The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none.
 
-Why: What follows the block (a blank line, a namespace, the end of the file, a closing brace) was laid out for the end of the block, not for one particular directive. Moving the ending with the directive would leave the rest of the file with a layout it never had.
+The one exception is the blank line of FMT-USING-010 (*Two `///` comments directly below each other*): where the last comment behind the directive that becomes the last one is a `///` comment, and the first comment that leads the token behind the block is a `///` comment on the next line, the formatter MUST write one blank line between the two, behind the ending. The other side: where the first comment behind the block is a `//` or `/** */` comment, where the block's last directive stays the last one, or where the ending already holds a blank line, the ending stays as it is.
+
+Why: What follows the block (a blank line, a namespace, the end of the file, a closing brace) was laid out for the end of the block, not for one particular directive. Moving the ending with the directive would leave the rest of the file with a layout it never had. The blank line of the exception keeps the comment behind the block a comment of its own, for the reason FMT-USING-010 gives.
 
 Example — `using System;` moves up with its `// core` comment, which gets a line break of its own, while the block's ending stays after `using System.Text;`:
 
@@ -329,6 +660,33 @@ class C
 using System;
 using System.Linq;
 using System.Text;
+class C
+{
+    int x;
+}
+```
+
+Example — `using System.Linq; /// linq` becomes the last directive, directly above `/// n`, so a blank line keeps the two comments apart; the output is that of the formatter and of the RH7201–RH7207 code fixes:
+
+```csharp
+using System.Linq; /// linq
+using System.IO;
+/// n
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.IO;
+using System.Linq; /// linq
+
+/// n
+namespace N;
+
 class C
 {
     int x;
@@ -509,9 +867,17 @@ class C
 
 ### FMT-USING-010 — The blank line above a comment that leads a directive of the same group is kept
 
-In a block it reorders, the formatter MUST place exactly one blank line above the first comment that leads a directive continuing the group of its predecessor when, in the source, a blank line stood directly above that comment, and MUST place none when no blank line stood there. Every comment counts, on a line of its own or on the directive's line (SHARED-USING-011). This applies whether the directive moves or stays, and whether or not the order changed. When the directive is the block's original first directive and the comment is the first that moves with it (FMT-USING-009), the blank line that ends the header kept at the top stood directly above the comment and counts. The trivia from that comment to the directive is kept as written (FMT-USING-008).
+In a block it reorders, the formatter MUST place exactly one blank line above the first comment that leads a directive continuing the group of its predecessor when, in the source, a blank line stood directly above that comment, and MUST place none when no blank line stood there. There are two exceptions: a comment that FMT-USING-006 puts on a line of its own as the first comment of its directive, which has no line in the source and gets the blank line, and a `///` comment that the reorder puts below another one behind a token, as stated below. Every comment counts, on a line of its own or on the directive's line (SHARED-USING-011); a documentation comment behind the previous directive trails that directive and does not lead this one (SHARED-USING-008). This applies whether the directive moves or stays, and whether or not the order changed. When the directive is the block's original first directive and the comment is the first that moves with it (FMT-USING-009), the blank line that ends the header kept at the top stood directly above the comment and counts. The trivia from that comment to the directive is kept as written (FMT-USING-008).
 
-Why: SHARED-USING-011 accepts this blank line; removing it would make this phase undo the blank-line phase (FMT-BLANK-011) in every pass and leave the RH7201–RH7207 code fixes with an output that RH5020 reports for an ordinary comment. The phase keeps what the author wrote instead of inserting the blank line itself, so the blank line above a comment keeps one owner, the blank-line phase, which inserts it where none stood. Where none stood, the code fixes therefore leave the comment without one, and formatting their result may add it: that blank line lies between the comment and the code above, which is not what the using rules report, so SHARED-FIX-006 and the *Blank lines* bullet of SHARED-FIX-007 keep it as the author wrote it. Several blank lines become one, as at a group boundary (FMT-USING-002).
+**Two `///` comments directly below each other.** The compiler reads `///` lines directly below each other as one comment, also when the first of them stands behind code. Where the reorder puts two `///` comments below each other that did not stand so in the source, the place of the first one decides, with only whitespace and line breaks between the two:
+
+- **Both lead the same directive, and the first starts its line: they become one comment.** Where nothing but the reorder's own layout stands between them, the formatter MUST treat them as one comment from then on, in the tree (FMT-PIPE-021) and when it lays out their text (FMT-DOC-004). This is a comment that FMT-USING-006 moves below the comments that lead its directive, and a header without a blank line at its end (FMT-USING-009, FMT-USING-012) above the comment that leads the new first directive. A header whose blank line the reorder keeps stays a comment of its own, also when the blank-line phase removes that line (FMT-PIPE-021).
+- **The first trails another token: a blank line keeps them apart.** The formatter MUST write exactly one blank line between the two, although none stood above the second in the source. The token is the directive in front or, for the directive that takes the block's first position, the token in front of the block, such as the `;` of an extern alias directive. FMT-USING-007 states the same for the line behind the block.
+- **That token is an opening brace, or both lead the same directive and the first stands behind a comment on its line, as in `/* l */ /// m`: neither.** No blank line may stand below the brace (FMT-BLANK-007, RH5022), and two comments of one directive need none, so the formatter MUST write none, and the two stay two comments, each laid out by its own line (FMT-USING-006, FMT-DOC-003, FMT-PIPE-021).
+
+A `//`, `/* */`, or `/** */` comment on either side is always a comment of its own, so no blank line is written for it. `///` lines that already stand directly below a `///` comment behind a directive in the source are part of that comment and move with it (FMT-USING-006, FMT-DOC-003). No other phase joins or separates two `///` comments for this reason.
+
+Why: SHARED-USING-011 accepts this blank line; removing it would make this phase undo the blank-line phase (FMT-BLANK-011) in every pass and leave the RH7201–RH7207 code fixes with an output that RH5020 reports for an ordinary comment. The phase keeps what the author wrote instead of inserting the blank line itself, so the blank line above a comment keeps one owner, the blank-line phase, which inserts it where none stood. Where none stood, the code fixes therefore leave the comment without one, and formatting their result may add it: that blank line lies between the comment and the code above, which is not what the using rules report, so SHARED-FIX-006 and the *Blank lines* bullet of SHARED-FIX-007 keep it as the author wrote it. Several blank lines become one, as at a group boundary (FMT-USING-002). Below a `///` comment behind a token, the phase cannot leave the blank line to the blank-line phase: without it, the text reads as one comment that trails that token, so the second comment would leave its directive (FMT-USING-008). Behind an opening brace that is accepted, because the line would be removed again (FMT-BLANK-007), and the code fixes would write what RH5022 reports. Two comments in front of the same directive lead it either way; as one comment, an XML element that spans both is laid out in the first run and not only in the second (FMT-PIPE-004). Joined to a comment that does not start its line, the second would keep its written column (FMT-DOC-003).
 
 Example — the blank line stays, also when the block is reordered around it:
 
@@ -677,6 +1043,152 @@ using System;
 using System.Linq;
 
 using Microsoft.CodeAnalysis;
+
+class C
+{
+    int x;
+}
+```
+
+Example — the reorder puts `/// text` directly below `/// linq`, and `/// a`, which stands behind the extern alias directive, directly above `/// io`; each pair gets a blank line. The output is that of the formatter and of the RH7201–RH7207 code fixes:
+
+```csharp
+using System.Linq; /// linq
+using System.IO;
+/// text
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.IO;
+using System.Linq; /// linq
+
+/// text
+using System.Text;
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+extern alias A; /// a
+using System.Linq;
+/// io
+using System.IO;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+extern alias A; /// a
+
+/// io
+using System.IO;
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+Example — behind the opening brace of a namespace, no blank line is written, and `/// v` is placed like the directive it leads; the output is that of the formatter and of the RH7201–RH7207 code fixes:
+
+```csharp
+namespace N
+{ /// t
+    using Microsoft.Win32;
+    /// v
+    using System.Text;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{ /// t
+    /// v
+    using System.Text;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+Example — the header stays at the top, above the comment that leads `using System;`, and the two become one comment, whose element the formatter lays out. The code fixes leave the text of the two lines as written:
+
+```csharp
+/// <summary>h
+using Microsoft.Win32;
+/// v</summary>
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/// <summary>
+/// h
+/// v
+/// </summary>
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+The other side — `/// text` stands directly below `/// linq` in the source, so both lines are one comment, which trails `using System.Linq;` and moves with it:
+
+```csharp
+using System.Linq; /// linq
+/// text
+using System.Text;
+using System.IO;
+
+namespace N;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.IO;
+using System.Linq; /// linq
+/// text
+using System.Text;
+
+namespace N;
 
 class C
 {

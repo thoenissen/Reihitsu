@@ -5,7 +5,7 @@
 | ID prefix | FMT-BLANK |
 | Status | Active |
 | Code owners | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
-| Uses | FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-019, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-BREAK-064, FMT-BREAK-099, FMT-BREAK-100, FMT-DOC-001, FMT-DOC-003, FMT-INDENT-025, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-025, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030, FMT-UNSUP-020, FMT-UNSUP-023, RH5011-002, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-COMMENT-012, SHARED-USING-011 |
+| Uses | FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-019, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-BREAK-064, FMT-BREAK-099, FMT-BREAK-100, FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-025, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-025, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030, FMT-UNSUP-020, FMT-UNSUP-023, RH5011-002, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-COMMENT-012, SHARED-USING-011 |
 
 This spec covers `BlankLinePhase`: where the formatter inserts a blank line (before statements and comments, after closing braces and `break`, around region directives, between members, behind the using block and the head of a file-scoped namespace), where it removes one (next to braces, closing brackets, chained keywords, and documentation comments, between a comment and the brace or bracket behind it, and between two fields of one group), and how it collapses runs of blank lines. The phase runs after the line-break and switch-brace phases (FMT-PIPE-001), so it decides every blank line on the lines the output keeps. What counts as a blank line, the closing-brace and terminal-`break` rules, and the region-directive rules are shared with the analyzer and specified in SHARED-BLANK.
 
@@ -505,7 +505,9 @@ class C
 
 The formatter MUST remove every blank line directly after an opening brace, also one below a comment that stands behind the brace on its line (SHARED-BLANK-010), directly before a closing brace, and before the first line of the file. A blank line that SHARED-BLANK-011 keeps stays.
 
-Why: Braces already delimit their content; a blank line next to them adds height without separating anything. The formatter mirrors RH5022, RH5024, and RH5028.
+Which line stands directly below an opening brace is read on the source, before FMT-DOC-001 moves a documentation comment from behind the brace onto a line of its own: the blank lines below the brace's line go with that move too, also where an ordinary comment stands behind the documentation comment on its line and moves with it. The one exception is an active `#region` or `#endregion` directive below those blank lines: once the comment has moved, the directive no longer stands directly below the brace's line, so one blank line stays above it (SHARED-BLANK-005, FMT-BLANK-010). Whether SHARED-BLANK-011 keeps a blank line is read on the lines the output keeps, so it keeps none below a `///` comment that moves off the brace.
+
+Why: Braces already delimit their content; a blank line next to them adds height without separating anything. The formatter mirrors RH5022, RH5024, and RH5028. RH5022 reports the blank line below a comment behind the brace, so the formatter removes it whether the comment stays there or moves.
 
 Example:
 
@@ -618,16 +620,22 @@ class C
 }
 ```
 
-Several comments behind the brace are no exception, also when an ordinary comment follows a documentation comment:
+Several comments behind the brace are no exception, also when an ordinary comment follows a documentation comment, and neither is a `///` comment that documents nothing (FMT-DOC-003):
 
 ```csharp
 class C
-{ /** a */ // b
+{ /* a */ // b
 
     int _x;
 
     void M(int a)
     { /** a */ /* b */
+
+        a++;
+    }
+
+    void N(int a)
+    { /// a
 
         a++;
     }
@@ -636,13 +644,83 @@ class C
 
 ```csharp
 class C
-{ /** a */ // b
+{ /* a */ // b
     int _x;
 
     void M(int a)
     { /** a */ /* b */
         a++;
     }
+
+    void N(int a)
+    { /// a
+        a++;
+    }
+}
+```
+
+Below a documentation comment that moves off the brace, whatever comment follows it on its line; the blank line below such comments on a line of their own in the source stays (`D`), and so does the one in front of a region directive (`F`):
+
+```csharp
+class C
+{ /** a */ // b
+
+    int _a;
+}
+
+enum E
+{ /* x */ /** a */ /* b */
+
+    First
+}
+
+class D
+{
+    /** a */ // b
+
+    int _a;
+}
+
+class F
+{ /** a */ // b
+
+    #region R
+
+    int _a;
+
+    #endregion // R
+}
+```
+
+```csharp
+class C
+{
+    /** a */ // b
+    int _a;
+}
+
+enum E
+{ /* x */
+    /** a */ /* b */
+    First
+}
+
+class D
+{
+    /** a */ // b
+
+    int _a;
+}
+
+class F
+{
+    /** a */ // b
+
+    #region R
+
+    int _a;
+
+    #endregion // R
 }
 ```
 
@@ -901,9 +979,9 @@ class D
 
 ### FMT-BLANK-010 — No blank line after a documentation comment
 
-The formatter MUST remove the blank lines between a documentation comment and the next line of its token's leading trivia, whether that line holds the documented code or another comment. When that next line is an active `#region` or `#endregion` directive, the formatted output MUST have exactly one blank line between the documentation comment and the directive, the line SHARED-BLANK-005 requires above the directive (FMT-BLANK-013), whether the input has none, one, or several there. The exception is a directive that stands directly below an opening brace with the comment behind it (SHARED-BLANK-010): SHARED-BLANK-005 requires no blank line there, so the blank lines go, as everywhere else directly after an opening brace (FMT-BLANK-007). Whether the comment stands behind the brace is read on the lines the output keeps: a `///` comment that FMT-DOC-001 moves from behind the brace onto a line of its own has the blank line between it and the directive. A blank line that SHARED-BLANK-011 keeps stays.
+The formatter MUST remove the blank lines between a documentation comment and the next line of its token's leading trivia, whether that line holds the documented code or another comment. A documentation comment that FMT-DOC-003 keeps behind other source text is not covered: the blank lines behind it are decided as behind an ordinary comment (FMT-DOC-014). When that next line is an active `#region` or `#endregion` directive, the formatted output MUST have exactly one blank line between the documentation comment and the directive, the line SHARED-BLANK-005 requires above the directive (FMT-BLANK-013), whether the input has none, one, or several there. The exception is a directive that stands directly below an opening brace with the comment behind it (SHARED-BLANK-010): SHARED-BLANK-005 requires no blank line there, so the blank lines go, as everywhere else directly after an opening brace (FMT-BLANK-007). Whether the comment stands behind the brace is read on the lines the output keeps: a comment that FMT-DOC-001 moves from behind the brace onto a line of its own has the blank line between it and the directive. A blank line that SHARED-BLANK-011 keeps stays.
 
-Why: A documentation comment belongs to the code below it; a blank line would visually detach it. The formatter mirrors RH8302. The blank line above a region directive belongs to the directive, not to the comment, and RH8302 does not report it either; without it, the output would carry the shape RH5031 reports.
+Why: A documentation comment belongs to the code below it; a blank line would visually detach it. A comment that documents nothing belongs to the code it was written behind, so a blank line below it detaches nothing. The formatter mirrors RH8302. The blank line above a region directive belongs to the directive, not to the comment, and RH8302 does not report it either; without it, the output would carry the shape RH5031 reports.
 
 Example:
 
@@ -986,7 +1064,7 @@ class C
 }
 ```
 
-Example — a delimited documentation comment behind the opening brace stays on the brace's line, so the directive below it needs no blank line:
+Example — a documentation comment that documents nothing, behind the opening brace of a type without members, stays on the brace's line, so the directive below it needs no blank line; behind a statement and inside a chain, the author's blank line below such a comment stays, collapsed to one (FMT-BLANK-014):
 
 ```csharp
 class C
@@ -994,9 +1072,22 @@ class C
 
     #region A
 
-    int _a;
-
     #endregion // A
+}
+
+class D
+{
+    object M(string s, int a)
+    {
+        a++; /// x
+
+
+        a--;
+
+        return s.Trim() /// y
+
+                .Trim();
+    }
 }
 ```
 
@@ -1005,13 +1096,25 @@ class C
 { /** Doc */
     #region A
 
-    int _a;
-
     #endregion // A
+}
+
+class D
+{
+    object M(string s, int a)
+    {
+        a++; /// x
+
+        a--;
+
+        return s.Trim() /// y
+
+                .Trim();
+    }
 }
 ```
 
-Example — a `///` comment behind the opening brace moves onto a line of its own (FMT-DOC-001), so the directive below it has the blank line:
+Example — a comment behind the opening brace that documents the member below it, `///` or `/** */`, moves onto a line of its own (FMT-DOC-001), so the directive below it has the blank line:
 
 ```csharp
 class C
@@ -1346,7 +1449,7 @@ class C
 
 ### FMT-BLANK-012 — Documentation moved off code is separated from it
 
-The formatter MUST give a documentation comment that FMT-DOC-001 moved onto a new line, single-line or delimited, the blank line of FMT-BLANK-011 in the same run, like a comment the author wrote on its own line: one blank line above it, none when it is the first content of a block, a type body, or a switch section. A documentation comment that FMT-DOC-003 keeps behind code does not start its line and gets no blank line; once the author put it on its own line, FMT-BLANK-011 applies.
+The formatter MUST give a documentation comment that FMT-DOC-001 moved onto a new line, single-line or delimited, the blank line of FMT-BLANK-011 in the same run, like a comment the author wrote on its own line: one blank line above it, none when it is the first content of a type, enum, or namespace body or stands behind another comment that starts its line (FMT-DOC-002). A documentation comment that FMT-DOC-003 keeps behind code does not start its line and gets no blank line; once the author put it on its own line, FMT-BLANK-011 applies.
 
 Why: Once a documentation comment stands at the start of its line it is a comment like any other and needs the separation of FMT-BLANK-011. FMT-DOC-001 moves it before this phase runs, so this phase only adds the blank line and never decides where the comment starts its line. A stranded comment sits on a line the author already filled; it is not separated from code it shares a line with.
 
@@ -1411,19 +1514,42 @@ class C
 }
 ```
 
-A stranded documentation comment:
+A comment that documents nothing gets no blank line above it, also where another statement follows; the blank line in front of `return` is FMT-BLANK-001's:
 
 ```csharp
 class C
 {
-    void M()
+    void M(int a)
     {
-        var x = 1; /** stray */
+        a++; /** stray */
+        a--;
+        a++; /// stray
+
+        a--;
+        a++; /// stray
+        return;
     }
 }
 ```
 
-is left unchanged, while the same comment on its own line is separated:
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /** stray */
+        a--;
+        a++; /// stray
+
+        a--;
+        a++; /// stray
+
+        return;
+    }
+}
+```
+
+The same comment on its own line is separated:
 
 ```csharp
 class C
@@ -2003,7 +2129,7 @@ class C
 
 ### FMT-BLANK-018 — A comment glued to a token belongs to the token's line
 
-Every comment in the leading trivia of a token stands in exactly one of two positions relative to that token:
+A documentation comment that FMT-DOC-003 keeps behind the code of the previous token's line trails that code, and so does every comment behind it on that line, although the parser puts them into the leading trivia of the token behind them; they are outside the gap this requirement classifies (FMT-DOC-014). Every other comment in the leading trivia of a token stands in exactly one of two positions relative to that token:
 
 - **On the token's line** when no line break stands between the comment and the token other than one inside the text of a comment. A delimited comment that spans several lines belongs to the line it starts on, and the token behind its closing `*/` continues that line (SHARED-BLANK-002, SHARED-COMMENT-012), so a comment that starts on an earlier line and ends on the token's line is on the token's line, and so is every comment in front of it on the line it starts on: in `/* a */ /* x⏎ */ }` both comments are on the line of `}`. Any part of such a comment shares the token's line, counted this way.
 - **On its own line** when a line break outside the text of a comment stands between the comment and the token. Such a comment shares its line with no token: the leading trivia starts behind the line break that ends the previous token's line, and a comment that trails the previous token is in that token's trailing trivia, not in this gap.

@@ -9,7 +9,7 @@
 
 This spec covers the rules that report a comment placed in a position inside a declaration or a statement: which comments they check, where the diagnostic is, and, for the rules that report every comment inside a delimited region such as an argument list or a statement header, which gaps of the region count and which comment positions inside it stay valid. Each rule that uses this spec states the positions it reports, or the regions it checks, and any exception of its own.
 
-It also states, for the rules that list them under `Uses`, which comments are ordinary comments, every kind alike (SHARED-COMMENT-001), how a rule that checks where a line starts treats a line that starts with a comment (SHARED-COMMENT-011), and, for these rules and the formatter alike, which line a comment that spans several lines belongs to (SHARED-COMMENT-012).
+It also states, for the rules that list them under `Uses`, which comments are ordinary comments, every kind alike (SHARED-COMMENT-001) — the formatter reads the same statement of which comments document a declaration —, how a rule that checks where a line starts treats a line that starts with a comment (SHARED-COMMENT-011), and, for these rules and the formatter alike, which line a comment that spans several lines belongs to (SHARED-COMMENT-012).
 
 ## Non-goals
 

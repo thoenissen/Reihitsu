@@ -36,7 +36,7 @@ class C
         }
 ```
 
-Observed on `main` at `3073d74`. In front of any other first statement, such as `case 1: /** a */ A();`, the comment moves with the statement (FMT-BREAK-035). FMT-BREAK-035 says that this holds for every kind of statement, then leaves the block's braces to FMT-BREAK-008, which names no comment. No code is damaged. No file of `src/` holds the shape; `thoenissen/Scruffy` was not searched.
+In front of any other first statement, such as `case 1: /** a */ A();`, the comment stays on the label's line too, because it documents nothing (FMT-DOC-014). No code is damaged. No file of `src/` holds the shape; `thoenissen/Scruffy` was not searched.
 
 ## Question
 
@@ -68,3 +68,4 @@ Why A: the block's braces stand on their own lines, and the comment stays where 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | switch-doc-mode | #2435 |
+| 2026-12-24 | doc-comments-behind-code | #2452 |

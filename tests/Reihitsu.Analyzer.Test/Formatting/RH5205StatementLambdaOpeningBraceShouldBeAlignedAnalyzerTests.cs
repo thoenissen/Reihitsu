@@ -893,6 +893,57 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix places a <c>///</c> comment below a blank line behind <c>{ /// one</c> with the code of the lambda
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesADocumentationCommentBelowTheOneBehindTheBraceWithTheCode(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> a = x =>
+                                        {|RH5205:{|} /// one
+
+                                            /// lead
+                                            var y = x;
+
+                                            return y;
+                                        };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> a = x =>
+                                                            { /// one
+                                                                /// lead
+                                                                var y = x;
+
+                                                                return y;
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

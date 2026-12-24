@@ -1,0 +1,20 @@
+# Thousands of separate comments in front of one token are formatted in quadratic time
+
+| | |
+|---|---|
+| Kind | rare shape |
+| Component | formatter, the trivia list of one token across the phases (FC-046) |
+
+## Input
+
+One using directive, or one statement, with N pairs of a `/// m` line and a `// n` line in front of it.
+
+## Output today
+
+The output is right. 2,000 pairs in front of a using directive take 7.1 s, and 4,000 pairs in a method body 23 s, measured once each. Before a documentation comment that documents nothing was laid out as an ordinary one, the same inputs took 2.4 s and 7 s, and grew quadratically too. No code is damaged; no corpus file is near that size.
+
+## Sightings
+
+| Date | Run | Pull request |
+|---|---|---|
+| 2026-12-24 | doc-comments-behind-code | #2452 |

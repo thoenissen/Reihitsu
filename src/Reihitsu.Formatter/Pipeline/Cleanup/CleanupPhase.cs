@@ -239,7 +239,7 @@ internal sealed class CleanupPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Removes whitespace trivia that immediately precedes end-of-line trivia,
+    /// Removes every whitespace trivia of a run that immediately precedes end-of-line trivia,
     /// eliminating trailing whitespace and whitespace on blank lines. The parser reads a byte order mark at the start
     /// of the text as whitespace, so when the list starts the text, a byte order mark that starts its first trivia is
     /// kept and only the whitespace after it is removed
@@ -256,12 +256,13 @@ internal sealed class CleanupPhase : IFormattingPhase
 
         var result = new List<SyntaxTrivia>(triviaList.Count);
         var changed = false;
+        var isInFrontOfLineBreak = false;
 
-        for (var triviaIndex = 0; triviaIndex < triviaList.Count; triviaIndex++)
+        // Walking from the end, one flag tells what stands behind a run of whitespace, so the cost stays linear
+        for (var triviaIndex = triviaList.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
-            if (triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia)
-                && triviaIndex + 1 < triviaList.Count
-                && triviaList[triviaIndex + 1].IsKind(SyntaxKind.EndOfLineTrivia))
+            if (isInFrontOfLineBreak
+                && triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia))
             {
                 if (startsText
                     && triviaIndex == 0
@@ -284,8 +285,11 @@ internal sealed class CleanupPhase : IFormattingPhase
                 continue;
             }
 
+            isInFrontOfLineBreak = triviaList[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia);
             result.Add(triviaList[triviaIndex]);
         }
+
+        result.Reverse();
 
         return changed
                    ? SyntaxFactory.TriviaList(result)

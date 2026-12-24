@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5302-001, RH5302-002, RH5302-006, RH5308-001, RH5308-008, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-JOIN-004 |
+| Uses | FMT-BLANK-001, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5302-001, RH5302-002, RH5302-006, RH5308-001, RH5308-008, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-JOIN-004 |
 
 This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, the orderings of an `orderby` clause, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -201,7 +201,7 @@ An argument list, a parameter list — the bracketed parameter list of an indexe
 - A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, unless the line is longer than the maximum line length and the wrap by width breaks the list (FMT-BREAK-077), and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
 - A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
-In a multi-line argument list and a multi-line attribute argument list, every comma MUST end the line of the element in front of it, as in a parameter list (FMT-BREAK-011): a comma that starts a line moves behind the element in front of it, and the element behind it starts its own line. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in a parameter list: `Foo(1⏎, /* c */ 2, 3)` becomes `Foo(1, /* c */⏎2,⏎3)`, and a `//` comment behind the comma keeps ending the line. This covers every comment the parser lets trail the comma: each `//` and `/* */` comment. A documentation comment (`/** */`, `///`) behind the comma is not covered: it is a documentation comment written behind code, which the documentation-comment phase places before the comma moves (FMT-PIPE-001; FMT-DOC-001 states that phase's relocation, and does not yet decide this position). It goes onto a line of its own in front of the element behind the comma, as it does for the same code written comma-last (`Foo(1, /** c */ 2,⏎3)`): `Foo(1⏎, /** c */ 2)` becomes `Foo(1,⏎⏎/** c */ 2)`, with the blank line in front of the comment that FMT-BLANK-012 gives a relocated documentation comment, and `Foo(1⏎, /// c⏎2)` becomes `Foo(1,⏎⏎/// c⏎2)`.
+In a multi-line argument list and a multi-line attribute argument list, every comma MUST end the line of the element in front of it, as in a parameter list (FMT-BREAK-011): a comma that starts a line moves behind the element in front of it, and the element behind it starts its own line. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in a parameter list: `Foo(1⏎, /* c */ 2, 3)` becomes `Foo(1, /* c */⏎2,⏎3)`, and a `//` comment behind the comma keeps ending the line. This covers a comment of every kind: a documentation comment (`/** */`, `///`) behind the comma documents nothing, so it stays behind the comma as well (FMT-DOC-003, FMT-DOC-014): `Foo(1⏎, /** c */ 2)` becomes `Foo(1, /** c */⏎2)`, and in `Foo(1, /** c */ 2)` on one line it wraps nothing.
 
 No comment, directive, or disabled text stands between an element and a comma on a later line: the formatter refuses an input that holds one there (FMT-UNSUP-009), so every comma that starts a line can move behind the element in front of it. A comment in front of a comma on the element's own line, such as `/* one */` in `Foo(1 /* one */, 2,⏎3)`, stays where it is.
 
@@ -401,6 +401,44 @@ class C
              int c] => a;
 
     int this[string a, string b] => 0;
+}
+```
+
+Example — a documentation comment behind a comma, for a comma that starts a line, a list on several lines, and a list on one line:
+
+```csharp
+class C
+{
+    void Foo(int a, int b, int c)
+    {
+        Foo(1
+            , /** a */ 2, 3);
+        Foo(1
+            , /// b
+            2, 3);
+        Foo(1, /** c */ 2,
+            3);
+        Foo(1, /** d */ 2, 3);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void Foo(int a, int b, int c)
+    {
+        Foo(1, /** a */
+            2,
+            3);
+        Foo(1, /// b
+            2,
+            3);
+        Foo(1, /** c */
+            2,
+            3);
+        Foo(1, /** d */ 2, 3);
+    }
 }
 ```
 
@@ -2300,9 +2338,9 @@ class C
 
 This requirement covers the commas of an object, collection, anonymous-object, or `with` initializer and of a collection initializer assigned to a member (FMT-BREAK-021), of an array initializer (`new int[] { … }`, `new[] { … }`, `int[] a = { … }`, `stackalloc int[] { … }`), of a collection expression, a list pattern, a property pattern clause, a positional pattern clause, and a complex element initializer (FMT-BREAK-022), of the arms of a switch expression (FMT-BREAK-060), of the base list of a type, and of the members of an enum (FMT-BREAK-065) — the commas between two elements and a trailing comma behind the last element, which in an enum stays only where FMT-STRUCT-019 keeps it; an arm of a switch expression and an enum member are elements here. A comma **starts a line** when it stands on a later line of the text than the line on which the token in front of it ends: every line break in the text between the two counts, as FMT-UNSUP-009 counts them. `X = 3⏎, Y = 4` starts a line; `X = 3, Y = 4` and `X = 3,⏎Y = 4` do not. No comment, directive, or disabled text stands in that gap: the formatter refuses an input that holds one there (FMT-UNSUP-009), so no line break inside the text of a comment is ever counted, and the count is the one SHARED-BLANK-008 gives as well.
 
-A comma that starts a line MUST move to the end of the line of the token in front of it, and the line break that stood in front of it then stands behind it: the element behind the comma starts its own line, also in an array initializer, whose other line breaks stay as written (FMT-BREAK-021). A comma alone on its line leaves no line behind. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in an argument list (FMT-BREAK-012): a block comment followed by an element puts the line break behind the comment, and a `//` comment keeps ending the line. As in an argument list, this covers every comment the parser lets trail the comma — each `//` and `/* */` comment — and not a documentation comment, which the documentation-comment phase places first (FMT-PIPE-001, FMT-DOC-001), as for the same code written comma-last: `X = 3⏎, /** c */ Y = 4` becomes `X = 3,⏎⏎/** c */ Y = 4`, the comment in front of the element on a line of its own. A comma that does not start a line is not changed by this requirement.
+A comma that starts a line MUST move to the end of the line of the token in front of it, and the line break that stood in front of it then stands behind it: the element behind the comma starts its own line, also in an array initializer, whose other line breaks stay as written (FMT-BREAK-021). A comma alone on its line leaves no line behind. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in an argument list (FMT-BREAK-012): a block comment followed by an element puts the line break behind the comment, and a `//` comment keeps ending the line. As in an argument list, this covers a documentation comment that documents nothing (FMT-DOC-003), as one behind a comma does in every construct of this requirement but an enum: `X = 3⏎, /** c */ Y = 4` becomes `X = 3, /** c */⏎Y = 4`. Behind the comma of an enum, a documentation comment that documents the member behind it does not stay behind the comma: FMT-DOC-001 gives it a line of its own, as for the same code written comma-last (FMT-BREAK-065), and `A⏎, /** x */ B` becomes `A,⏎⏎/** x */ B`. A comma that does not start a line is not changed by this requirement.
 
-Why: A comma at the end of a line shows that the list continues, as it does in a parameter, argument, or attribute argument list (FMT-BREAK-011, FMT-BREAK-012), and an element behind it then starts its line like every other element of the construct. A comma left alone between two element lines belongs to neither. In an array initializer the move keeps the number of lines and only changes which side of the comma the line break stands on, so the array keeps its author's line count (FMT-BREAK-021). A comment behind a comma goes where the comma goes, as in every other list. A documentation comment behind a comma is the exception: the documentation-comment phase runs first and moves it onto a line of its own, and keeping it behind the comma would only last until the next run, which moves it again (FMT-PIPE-004); so the comma-first form gives what the comma-last form gives. A comma that a comment or a directive kept off the element's line could not move without crossing it (FMT-BREAK-001); the formatter refuses that shape (FMT-UNSUP-009) rather than giving such a comma a line and a column of its own. Comma-first code is a style people write and no rule reports it in most of these constructs, so it gets a decided layout; only a comma that a comment or a directive holds is refused.
+Why: A comma at the end of a line shows that the list continues, as it does in a parameter, argument, or attribute argument list (FMT-BREAK-011, FMT-BREAK-012), and an element behind it then starts its line like every other element of the construct. A comma left alone between two element lines belongs to neither. In an array initializer the move keeps the number of lines and only changes which side of the comma the line break stands on, so the array keeps its author's line count (FMT-BREAK-021). A comment behind a comma goes where the comma goes, as in every other list; the documentation of an enum member belongs to the member and not to the comma. A comma that a comment or a directive kept off the element's line could not move without crossing it (FMT-BREAK-001); the formatter refuses that shape (FMT-UNSUP-009) rather than giving such a comma a line and a column of its own. Comma-first code is a style people write and no rule reports it in most of these constructs, so it gets a decided layout; only a comma that a comment or a directive holds is refused.
 
 Example — a comma that starts a line ends the line of the element in front of it, a comment behind it goes with it, and a comma alone on its line leaves no line behind:
 
@@ -2503,6 +2541,75 @@ class C
 
         return s;
     }
+}
+```
+
+Example — a documentation comment behind a comma stays behind it:
+
+```csharp
+class D
+{
+    public int X;
+    public int Y;
+    public int Z;
+}
+
+class C
+{
+    object M()
+    {
+        return new D
+               {
+                   X = 3
+                   , /** c */ Y = 4, /** d */ Z = 5
+               };
+    }
+}
+```
+
+```csharp
+class D
+{
+    public int X;
+    public int Y;
+    public int Z;
+}
+
+class C
+{
+    object M()
+    {
+        return new D
+               {
+                   X = 3, /** c */
+                   Y = 4, /** d */
+                   Z = 5
+               };
+    }
+}
+```
+
+The other side — in an enum, the comments document the members behind the commas:
+
+```csharp
+enum E
+{
+    A
+    , /** x */ B
+    , /// y
+    D
+}
+```
+
+```csharp
+enum E
+{
+    A,
+
+    /** x */ B,
+
+    /// y
+    D
 }
 ```
 
@@ -4269,7 +4376,7 @@ In both cases the line breaks in front of a comma MUST be removed, so that the c
 The conditions, each with both sides:
 
 - **An ordering spans several lines.** An ordering, its `ascending` or `descending` included, spans several lines when its last token ends on a later line of the text than the one its first token starts on, judged as this phase leaves the ordering, as for an element of an argument list (FMT-BREAK-013). A line break that a join of this phase removes inside it does not count (FMT-BREAK-063): `orderby -⏎y,⏎y + 2` becomes `orderby -y, y + 2`. One the phase keeps counts (`y⏎+ 1`), and so does one the phase writes, also in a clause written on one line, such as the block of a lambda or the branches of a nested conditional expression. In a part that the layout-only mode keeps, the phase writes none, so such an ordering stays on one line and does not wrap the clause, apart from the exception FMT-PIPE-035 (*Joins inside a part*) states. A line break inside a multi-line literal or a multi-line comment between two tokens of the ordering counts as well.
-- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, `orderby y⏎, /* c */ -y` becomes that line, and in `orderby y, /* a⏎ b */ -y` the line break is part of the comment's text. A documentation comment (`/** */`) there is the exception: the documentation-comment phase, which runs first, starts a new line in front of it (FMT-PIPE-001; FMT-DOC-001 does not yet decide this position), so its gap holds a line break and a comment and the clause is wrapped, as an argument list is (FMT-BREAK-012). A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
+- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, `orderby y⏎, /* c */ -y` becomes that line, and in `orderby y, /* a⏎ b */ -y` the line break is part of the comment's text. A documentation comment there documents nothing and is a comment like any other (FMT-DOC-014), so `orderby y, /** c */ -y` stays on one line as well. A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
 - **The clause's own orderings.** In a query nested inside an ordering, an `orderby` clause is decided on its own; whether it is wrapped reaches the outer clause only through the lines the ordering that holds it spans.
 
 The first ordering stands on the line of the `orderby` (FMT-BREAK-048), and the later orderings of a wrapped clause align under it (FMT-INDENT-041). A join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE spaces the comma.
@@ -4434,7 +4541,7 @@ class C
 }
 ```
 
-Example — a documentation comment behind a comma on one line is moved onto a new line first, with the blank line of FMT-BLANK-012, and so wraps the clause:
+Example — a `/** */` comment behind a comma wraps nothing, whether the comma ends or starts its line:
 
 ```csharp
 using System.Linq;
@@ -4445,6 +4552,10 @@ class C
     {
         var q = from y in xs
                 orderby y, /** c */ -y, y + 2
+                select y;
+        var r = from y in xs
+                orderby y
+                        , /** c */ -y
                 select y;
     }
 }
@@ -4458,10 +4569,10 @@ class C
     void M(int[] xs)
     {
         var q = from y in xs
-                orderby y,
-
-                        /** c */ -y,
-                        y + 2
+                orderby y, /** c */ -y, y + 2
+                select y;
+        var r = from y in xs
+                orderby y, /** c */ -y
                 select y;
     }
 }

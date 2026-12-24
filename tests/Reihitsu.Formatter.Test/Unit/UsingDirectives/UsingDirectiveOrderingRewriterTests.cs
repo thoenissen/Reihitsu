@@ -401,30 +401,33 @@ public class UsingDirectiveOrderingRewriterTests : FormatterPhaseTestsBase
     }
 
     /// <summary>
-    /// Verifies that a same-group directive behind a single-line delimited documentation comment that does
-    /// not span lines is still split in front of the comment
+    /// Verifies that a same-group directive behind a delimited documentation comment on one line is split behind the comment,
+    /// which stays with the directive in front of it
     /// </summary>
     [TestMethod]
-    public void SameGroupDirectiveBehindSingleLineDelimitedDocumentationCommentIsSplit()
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-005")]
+    public void SameGroupDirectiveBehindSingleLineDelimitedDocumentationCommentIsSplitBehindTheComment()
     {
         // Arrange
         const string input = "using System; /** core */ using System.Linq;";
-        var expected = $"using System;{Environment.NewLine}/** core */ using System.Linq;";
+        var expected = $"using System; /** core */{Environment.NewLine}using System.Linq;";
 
         // Assert
         Assert.AreEqual(expected, ApplyPhase(input));
     }
 
     /// <summary>
-    /// Verifies that a cross-group directive behind a delimited documentation comment spanning lines is split
-    /// in front of the comment so that its group separator forms a blank line
+    /// Verifies that a cross-group directive behind a delimited documentation comment spanning lines is split behind the
+    /// comment, so that its group separator forms a blank line and the comment stays with the directive in front of it
     /// </summary>
     [TestMethod]
-    public void CrossGroupDirectiveBehindMultiLineDelimitedDocumentationCommentIsSplitWithBlankLine()
+    [Requirement("FMT-USING-006")]
+    public void CrossGroupDirectiveBehindMultiLineDelimitedDocumentationCommentIsSplitWithBlankLineBehindTheComment()
     {
         // Arrange
         const string input = "using System; /** first\n   second */ using Microsoft.Win32;";
-        var expected = $"using System;{Environment.NewLine}{Environment.NewLine}/** first\n   second */ using Microsoft.Win32;";
+        var expected = $"using System; /** first\n   second */{Environment.NewLine}{Environment.NewLine}using Microsoft.Win32;";
 
         // Assert
         Assert.AreEqual(expected, ApplyPhase(input));

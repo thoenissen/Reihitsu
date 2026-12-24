@@ -262,13 +262,13 @@ public class SwitchSectionBehindMultiLineCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line documentation comment behind a label starts a line of its own, and the label behind
-    /// its closing line stays there
+    /// Verifies that a multi-line documentation comment behind a label starts on that label's line, and the label behind its
+    /// closing line starts the next line, as behind a multi-line block comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-034")]
     [Requirement("SHARED-COMMENT-012")]
-    public void LabelBehindTailOfDocumentationCommentBehindLabelStaysBehindTheComment()
+    public void LabelBehindTailOfDocumentationCommentBehindLabelStartsTheNextLine()
     {
         // Arrange
         const string input = """
@@ -293,9 +293,9 @@ public class SwitchSectionBehindMultiLineCommentTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1:
-                                            /** l
-                                            */ case 2:
+                                            case 1: /** l
+                                            */
+                                            case 2:
                                                 A();
                                                 break;
                                         }

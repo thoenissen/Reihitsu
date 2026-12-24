@@ -822,6 +822,42 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a blank line below a comment of either form that documents nothing is not reported behind a using
+    /// directive, a statement, and a field whose comment an ordinary comment detaches
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8302-002")]
+    public async Task SpecExampleBlankLineBelowACommentThatDocumentsNothingIsNotReported()
+    {
+        const string testData = """
+                                using System.Text; /// text
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                    int _a; /// detached
+
+                                    // note
+                                    /// <summary>B</summary>
+                                    int _b;
+
+                                    void M(int a)
+                                    {
+                                        a++; /// one
+
+                                        a--; /** two */
+
+                                        return;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

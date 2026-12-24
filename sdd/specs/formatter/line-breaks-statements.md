@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakBlockRewriter`, `LineBreakContainedBlockRewriter`, `SwitchCaseWhenLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-012, FMT-BLANK-018, FMT-DOC-001, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-017, FMT-SWITCH-001, FMT-SWITCH-003, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-COMMENT-012, SHARED-STMT-001 |
+| Uses | FMT-BLANK-001, FMT-BLANK-002, FMT-BLANK-003, FMT-BLANK-004, FMT-BLANK-005, FMT-BLANK-018, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-003, FMT-INDENT-004, FMT-PIPE-010, FMT-PIPE-025, FMT-PIPE-026, FMT-STRUCT-001, FMT-STRUCT-017, FMT-SWITCH-001, FMT-SWITCH-003, SHARED-BLANK-008, SHARED-BLANK-009, SHARED-COMMENT-012, SHARED-STMT-001 |
 
 This spec covers the line breaks of blocks, statements, and switch statements: brace placement, chained keywords, one statement per line, switch braces, the lines that switch sections, their labels, and their first statements start, comments behind a block statement's head, and `case … when` guards. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -144,9 +144,9 @@ static class E
 
 ### FMT-BREAK-003 — A comment behind an opening brace stays there
 
-When a comment follows an opening brace on the same line, the formatter MUST keep it on the brace's line and break the line behind it. A comment between a declaration and its opening brace MUST stay where it is and the brace MUST start the next line.
+When a comment follows an opening brace on the same line, the formatter MUST keep it on the brace's line and break the line behind it. This holds for an ordinary comment and for a documentation comment that documents nothing (FMT-DOC-003). A documentation comment that documents the declaration behind the brace does not stay: FMT-DOC-001 moves it onto a line of its own before this phase runs. A comment between a declaration and its opening brace MUST stay where it is and the brace MUST start the next line.
 
-Why: Moving the brace onto its own line is a layout decision; moving the comment would be a content decision the formatter cannot make (FMT-BREAK-001).
+Why: Moving the brace onto its own line is a layout decision; moving the comment would be a content decision the formatter cannot make (FMT-BREAK-001). A comment that documents the first member of a type belongs to that member and not to the brace.
 
 Example:
 
@@ -158,6 +158,12 @@ class C
     }
 
     void O() { /* c */ }
+
+    void P() { /** d */ Foo(); }
+
+    void Foo()
+    {
+    }
 }
 ```
 
@@ -172,6 +178,39 @@ class C
     void O()
     { /* c */
     }
+
+    void P()
+    { /** d */
+        Foo();
+    }
+
+    void Foo()
+    {
+    }
+}
+```
+
+The other side — both comments document the member behind the brace:
+
+```csharp
+class C
+{ /** a */
+    int _a;
+}
+
+class D { /** b */ int _b; }
+```
+
+```csharp
+class C
+{
+    /** a */
+    int _a;
+}
+
+class D
+{
+    /** b */ int _b;
 }
 ```
 
@@ -258,7 +297,7 @@ A statement that stands behind the closing `*/` of a delimited comment (`/* */` 
 - the statement follows another statement, a requirement of FMT-BLANK asks for a blank line between the two (FMT-BLANK-001 to FMT-BLANK-005), and the comment starts on the previous statement's line, behind its code;
 - the statement is the first statement of a block or a switch section, and the comment starts on the line of the opening brace or of the section's last label, behind it.
 
-The condition on the comment is where it starts: a comment that starts on a line of its own leaves the statement behind its `*/` in every case, also where a blank-line requirement applies — the blank line then goes above the comment (FMT-BLANK-018). A `/** */` comment written behind code is such a comment: behind the previous statement or an opening brace, FMT-DOC-001 puts it on a line of its own before this phase runs, and behind a section's last label it moves with the first statement as FMT-BREAK-035 states, so the statement stays behind its `*/` and neither exception applies. The condition on the pair is the blank-line requirement: behind a comment that starts on the previous statement's line, a statement no requirement of FMT-BLANK separates from that statement stays behind the `*/`.
+The condition on the comment is where it starts: a comment that starts on a line of its own leaves the statement behind its `*/` in every case, also where a blank-line requirement applies — the blank line then goes above the comment (FMT-BLANK-018). A `/** */` comment written behind code is no such comment: in front of a statement it documents nothing and stays behind that code (FMT-DOC-003), so both exceptions apply to it as to a `/* */` comment (FMT-DOC-014). The condition on the pair is the blank-line requirement: behind a comment that starts on the previous statement's line, a statement no requirement of FMT-BLANK separates from that statement stays behind the `*/`.
 
 Why: One statement per line keeps every statement visible at the left margin and gives each its own line in diffs and stack traces. Empty statements are left alone because splitting them off only moves a stray `;` around; they are rare and usually deliberate. Where a statement rule asks for a blank line next to one, the pair is separated anyway — the analyzer rules that use SHARED-STMT-001 report a statement on its predecessor's line too, and a blank line can stand only between two lines — and the line break is this phase's, so the blank-line phase writes no line break that ends a statement's line and the switch-brace phase measures the section on the lines it keeps (FMT-SWITCH-003, FMT-PIPE-025). Which pairs a statement rule separates is read from the one statement of that rule that the blank-line phase applies, not from a copy of it. A statement behind a multi-line comment's closing line stays where the author put it, as the formatter leaves code behind a comment on its line in many places; the maintainer accepted this placement (change doc *Line breaks are decided before switch braces and blank lines*, maintainer answer 2). It moves only where a line must end anyway: where a blank line is required and the comment's first line belongs to the previous statement, a blank line can stand only below that line, and a first statement behind a comment that starts behind the brace or the label would continue the line that FMT-BREAK-002 and FMT-BREAK-035 keep free of statements.
 
@@ -473,6 +512,56 @@ class C
 }
 ```
 
+Example — a `/** */` comment behind a statement or a brace is placed as a `/* */` comment there:
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        A(); /** x */ B();
+        A(); /** y
+        */ B();
+        a++; /** z
+        */ return a;
+    }
+
+    void A() { /** p
+        */ B(); }
+
+    void B()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(int a)
+    {
+        A(); /** x */
+        B();
+        A(); /** y
+        */ B();
+        a++; /** z
+        */
+
+        return a;
+    }
+
+    void A()
+    { /** p
+        */
+        B();
+    }
+
+    void B()
+    {
+    }
+}
+```
+
 ### FMT-BREAK-008 — Switch braces start their own line
 
 The braces of a switch statement and of a switch expression MUST each start their own line, and a block that forms a switch section's body MUST have its braces on their own lines. Every arm of a switch expression starts its own line (FMT-BREAK-060).
@@ -590,18 +679,18 @@ class C
 
 ### FMT-BREAK-033 — Every switch section starts its own line
 
-The first token of every switch section that follows another section of the same switch statement MUST start its own line, whatever statement ends the section before it. Whether the token starts its line is decided by SHARED-BLANK-008: a section behind a `//` comment or a directive starts its line and is kept; a section on the line of the previous section's last token, or behind the last line of a multi-line comment there, does not, and the phase MUST insert a line break in front of it, so a comment that trailed the previous section stays on that section's last line (FMT-BREAK-001). Comments in front of a token that moves move with it when they are the token's own leading trivia and stand on the token's line; a delimited comment stands on the line it starts on. On the line of the previous token, the C# parser ends the previous token's trailing trivia in front of the first documentation comment (`/** */`), so these are the comments from that first `/** */` comment up to the token, of any kind and however many: they MUST move with the token as written, in their order. An ordinary comment in front of that first `/** */` comment trails the previous token and MUST stay on its line (FMT-BREAK-001). The token starts its line when the first of the comments that move with it starts its line; where the phase inserts the line break, it MUST insert it in front of that comment, so the comments and the token start the new line together. FMT-BREAK-034 and FMT-BREAK-035 apply this rule to a label and a first statement. The first section of a switch statement starts its line behind the opening brace (FMT-BREAK-002). The phase inserts no blank line in front of a section (FMT-BREAK-030); the blank line behind a section that ends in `break` is FMT-BLANK-004's.
+The first token of every switch section that follows another section of the same switch statement MUST start its own line, whatever statement ends the section before it. Whether the token starts its line is decided by SHARED-BLANK-008: a section behind a `//` comment or a directive starts its line and is kept; a section on the line of the previous section's last token, or behind the last line of a multi-line comment there, does not, and the phase MUST insert a line break in front of it, so a comment that trailed the previous section stays on that section's last line (FMT-BREAK-001). Every comment that starts on the line of the previous token, behind it, stays on that line, of any kind and however many: a `/** */` comment there documents nothing, since it stands in front of a section, a label, or a statement, so it stays behind the previous token like a `/* */` comment (FMT-DOC-003, FMT-DOC-014). A comment that starts its own line and has the token behind it on that line keeps the token there. FMT-BREAK-034 and FMT-BREAK-035 apply this rule to a label and a first statement. The first section of a switch statement starts its line behind the opening brace (FMT-BREAK-002). The phase inserts no blank line in front of a section (FMT-BREAK-030); the blank line behind a section that ends in `break` is FMT-BLANK-004's.
 
 A section whose first token stands behind the closing `*/` of a delimited comment (`/* */` or `/** */`) that spans several lines, on that comment's last line, does not start its line (SHARED-COMMENT-012). Where the comment starts decides whether it moves:
 
 - when the comment starts on the line of the token in front of it, behind that token — the last token of the previous section, or, for the first section, the switch statement's opening brace — the phase MUST insert the line break in front of the section, directly below the comment's last line, whatever statement ends the previous section;
 - when the comment starts on a line of its own, the phase MUST leave the section behind the `*/`.
 
-A `/** */` comment behind the previous token is among the comments that move with the token, as stated above, so it starts a line of its own and the section stays behind its `*/`. FMT-BREAK-034 applies the same placement to a label. The blank line that FMT-BLANK-004 asks for in front of a section behind a `break` statement goes below the comment's last line where the line breaks, and above the comment where the section stays behind it (FMT-BLANK-018).
+FMT-BREAK-034 applies the same placement to a label. The blank line that FMT-BLANK-004 asks for in front of a section behind a `break` statement goes below the comment's last line where the line breaks, and above the comment where the section stays behind it (FMT-BLANK-018).
 
 This requirement, FMT-BREAK-034, and FMT-BREAK-035 decide the lines inside the node that a node-level entry point formats; the gap in front of the target itself is kept as FMT-PIPE-010 states.
 
-Why: A switch is read by its labels: each section is one path, and its first label at the label column (FMT-INDENT-003) is where a reader finds it. A section that shares a line with the section before it hides its label in the middle of that line. Until now only a section behind a `break` statement got a line of its own, as a side effect of its blank line; behind `return`, `throw`, `goto`, or `continue` the sections stayed on one line. A `/** */` comment in front of a token is part of that token's leading trivia, and the formatter already keeps it in front of that token when it moves documentation off code (FMT-DOC-001); separating the two would leave the comment on a line above, away from what it documents. The comments behind it on the same line stand between the documentation and its token, so they move along and the comments keep their order; an ordinary comment in front of the documentation comment trails the previous token, as any trailing comment does. A section or a label behind a multi-line comment's closing line stays where the author put it, as a statement does (FMT-BREAK-006): the formatter leaves code behind a comment on its line in many places, and the maintainer accepted this placement for sections and labels as for statements (change doc *Line breaks are decided before switch braces and blank lines*, maintainer answer 3). It moves only where the comment starts behind the previous token: there the comment's first line belongs to that token's line, and a section or a label behind it would continue the line of the previous section, label, or brace.
+Why: A switch is read by its labels: each section is one path, and its first label at the label column (FMT-INDENT-003) is where a reader finds it. A section that shares a line with the section before it hides its label in the middle of that line. Until now only a section behind a `break` statement got a line of its own, as a side effect of its blank line; behind `return`, `throw`, `goto`, or `continue` the sections stayed on one line. A comment behind the previous token trails it, and a `/** */` comment there documents nothing, so it is a remark like any other and one rule places every kind. A section or a label behind a multi-line comment's closing line stays where the author put it, as a statement does (FMT-BREAK-006): the formatter leaves code behind a comment on its line in many places, and the maintainer accepted this placement for sections and labels as for statements (change doc *Line breaks are decided before switch braces and blank lines*, maintainer answer 3). It moves only where the comment starts behind the previous token: there the comment's first line belongs to that token's line, and a section or a label behind it would continue the line of the previous section, label, or brace.
 
 Example:
 
@@ -731,7 +820,7 @@ class C
 }
 ```
 
-Example — a `/** */` comment in front of a section keeps its place in front of the label. Behind a statement, FMT-DOC-001 already moves it onto a line of its own before this phase runs, so the section starts its line behind the comment and is kept; the blank line of FMT-BLANK-012 in front of the comment is added after this phase:
+Example — a `/** */` or `///` comment behind the brace or the previous section's last statement stays there, and the section starts the next line:
 
 ```csharp
 class C
@@ -739,14 +828,51 @@ class C
     int M(int x)
     {
         switch (x)
-        {
-            case 1:
-                return 1; /** d */ case 2:
-                return 2;
+        { /** a */ case 1:
+                return 1; /** b */ case 2:
+                return 2; /* c */ /** d */ case 3:
+                return 3; /** e
+                */ case 4:
+                return 4; /// f
+            default:
+                break; /** g */ case 5:
+                break;
         }
+
+        return 0;
     }
 }
 ```
+
+```csharp
+class C
+{
+    int M(int x)
+    {
+        switch (x)
+        { /** a */
+            case 1:
+                return 1; /** b */
+            case 2:
+                return 2; /* c */ /** d */
+            case 3:
+                return 3; /** e
+                */
+            case 4:
+                return 4; /// f
+            default:
+                break; /** g */
+
+            case 5:
+                break;
+        }
+
+        return 0;
+    }
+}
+```
+
+The other side — a `/** */` comment that starts its own line keeps the section behind it:
 
 ```csharp
 class C
@@ -761,13 +887,17 @@ class C
             /** d */ case 2:
                 return 2;
         }
+
+        return 0;
     }
 }
 ```
 
+is left unchanged.
+
 ### FMT-BREAK-034 — Each label of a switch section starts its own line
 
-Every label of a switch section that follows another label of the same section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the label before it stays on that label's line (FMT-BREAK-001). The comments in front of the label move with it as FMT-BREAK-033 states: from the first `/** */` comment on the previous label's line up to the label, the line break goes in front of them, and an ordinary comment in front of them stays on the previous label's line. This holds for `case` labels, pattern labels with or without a `when` guard, and `default` labels alike. A label behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-033 places a section there: the line break goes in front of it when the comment starts on the previous label's line, behind that label, and the label stays behind the `*/` when the comment starts on a line of its own.
+Every label of a switch section that follows another label of the same section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the label before it stays on that label's line (FMT-BREAK-001). Every comment behind the previous label on its line stays there, a `/** */` comment included, as FMT-BREAK-033 states. This holds for `case` labels, pattern labels with or without a `when` guard, and `default` labels alike. A label behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-033 places a section there: the line break goes in front of it when the comment starts on the previous label's line, behind that label, and the label stays behind the `*/` when the comment starts on a line of its own.
 
 Why: Stacked labels select one shared body, and each of them names a value the section handles. One label per line puts every value at the label column, where FMT-BREAK-033 puts the first label of every section, and gives each label its own line in diffs.
 
@@ -819,8 +949,8 @@ class C
                 B();
                 break;
 
-            case 4:
-            /** f */ case 5:
+            case 4: /** f */
+            case 5:
                 B();
                 break;
         }
@@ -836,7 +966,7 @@ class C
 }
 ```
 
-Example — two `/** */` comments in front of a label move with it together; an ordinary comment in front of the first `/** */` comment stays on the previous label's line:
+Example — several comments behind a label stay on its line, whatever their kinds and order, a comment that spans lines included:
 
 ```csharp
 class C
@@ -852,6 +982,12 @@ class C
             case 3: /** a */ /** b */ case 4:
                 A();
                 break;
+
+            case 5: /** a
+                b */ case 6: /// c
+            case 7:
+                A();
+                break;
         }
     }
 
@@ -868,13 +1004,20 @@ class C
     {
         switch (x)
         {
-            case 1: /* c */
-            /** d */ case 2:
+            case 1: /* c */ /** d */
+            case 2:
                 A();
                 break;
 
-            case 3:
-            /** a */ /** b */ case 4:
+            case 3: /** a */ /** b */
+            case 4:
+                A();
+                break;
+
+            case 5: /** a
+                b */
+            case 6: /// c
+            case 7:
                 A();
                 break;
         }
@@ -888,7 +1031,7 @@ class C
 
 ### FMT-BREAK-035 — The first statement of a switch section starts its own line
 
-The first statement of a switch section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the section's last label stays on the label's line (FMT-BREAK-001). The comments in front of the statement move with it as FMT-BREAK-033 states: from the first `/** */` comment on the label's line up to the statement, the line break goes in front of them and the first of them starts the statement's line, and an ordinary comment in front of them stays on the label's line. This holds for every kind of statement, a `break` statement included; a block that forms the section's body has its braces placed by FMT-BREAK-008. An empty statement (`;`) that is the first statement of a section MUST be left as written, as FMT-BREAK-006 leaves it between statements, and a first statement behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-006 states.
+The first statement of a switch section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the section's last label stays on the label's line (FMT-BREAK-001). Every comment behind the label on its line stays there, a `/** */` comment included, as FMT-BREAK-033 states. This holds for every kind of statement, a `break` statement included; a block that forms the section's body has its braces placed by FMT-BREAK-008. An empty statement (`;`) that is the first statement of a section MUST be left as written, as FMT-BREAK-006 leaves it between statements, and a first statement behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-006 states.
 
 Why: The label introduces the section's statements and is not one of them. A statement on the label's line stands at the label column instead of the statement column (FMT-INDENT-003), so the section's statements do not line up, and the first one is easily overlooked when another is added below it. Every later statement of a section already starts its own line (FMT-BREAK-006); the first one now does too. An empty statement is left alone for FMT-BREAK-006's reason: moving it only moves a stray `;` around.
 
@@ -931,8 +1074,8 @@ class C
                 A();
                 break;
 
-            case 2:
-                /** d */ A();
+            case 2: /** d */
+                A();
                 break;
 
             default:
@@ -953,7 +1096,7 @@ class C
 }
 ```
 
-Example — which comments move with the first statement: everything from the first `/** */` comment on, as written and in order, including the whole of a `/** */` comment that spans lines; an ordinary comment in front of the first `/** */` comment stays on the label's line:
+Example — several comments behind a label stay on its line, whatever their kinds and order, a `/** */` comment that spans lines and a `///` comment included:
 
 ```csharp
 class C
@@ -971,6 +1114,9 @@ class C
             case 3: /** a
                 b */ A();
                 break;
+
+            case 4: /// e
+                break;
         }
     }
 
@@ -987,17 +1133,20 @@ class C
     {
         switch (x)
         {
-            case 1: /* c */
-                /** d */ A();
+            case 1: /* c */ /** d */
+                A();
                 break;
 
-            case 2:
-                /** d */ /* c */ A();
+            case 2: /** d */ /* c */
+                A();
                 break;
 
-            case 3:
-                /** a
-                b */ A();
+            case 3: /** a
+                b */
+                A();
+                break;
+
+            case 4: /// e
                 break;
         }
     }
@@ -1085,7 +1234,7 @@ class C
 
 ### FMT-BREAK-073 — The unbraced embedded statement of a loop, `using`, `lock`, or `fixed` starts its own line
 
-The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement MUST start its own line when it is not a block and stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). The gap is judged as the phases before the line-break phase leave it: a `/** */` comment in it is a documentation comment, which the documentation-comment phase has already moved onto a line of its own in front of the embedded statement, so the gap holds a line break and this requirement adds none. FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label. The line break is one that FMT-SWITCH-003 counts: a switch section that holds such a statement is multi-line once it is added, and FMT-SWITCH-001 braces every section of that switch.
+The embedded statement of a `while`, `for`, `foreach`, `using`, `lock`, `fixed`, or `do` statement MUST start its own line when it is not a block and stands on the line on which its owner's header ends: the line of the closing parenthesis of the header, or of the `do` keyword. The line break MUST go in front of the embedded statement's first token, so a comment between the header and the embedded statement stays behind the header, on its line (FMT-BREAK-001). A `/** */` comment there documents nothing and stays behind the header as well (FMT-DOC-003). FMT-INDENT-004 places the embedded statement one level deeper than its owner, and a label in front of the owner does not change that: the embedded statement stands one level deeper than the label. The line break is one that FMT-SWITCH-003 counts: a switch section that holds such a statement is multi-line once it is added, and FMT-SWITCH-001 braces every section of that switch.
 
 The conditions, each with both sides:
 
@@ -1290,6 +1439,34 @@ class C
         {
             a--;
         }
+    }
+}
+```
+
+Example — a `/** */` comment behind a header, and behind the embedded statement of a `do` (FMT-BREAK-074), stays on its line:
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+        while (a) /** c */ a = false;
+        do a = false; /** d */ while (a);
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(bool a)
+    {
+        while (a) /** c */
+            a = false;
+
+        do
+            a = false; /** d */
+        while (a);
     }
 }
 ```

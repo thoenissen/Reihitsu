@@ -383,18 +383,14 @@ public static partial class ReihitsuFormatter
             return document;
         }
 
-        var usingDirectives = UsingDirectiveOrderingUtilities.GetUsings(scope);
         var context = new FormattingContext(ReihitsuFormatterHelpers.DetectEndOfLine(root),
                                             languageVersion: LanguageVersionResolver.Resolve(document.Project.ParseOptions));
-        var organizedScope = new UsingDirectiveOrderingPhase().Execute(scope, context, cancellationToken);
-        var organizedUsings = UsingDirectiveOrderingUtilities.GetUsings(organizedScope);
 
-        if (organizedUsings.SequenceEqual(usingDirectives))
-        {
-            return document;
-        }
+        var organizedRoot = UsingDirectiveOrderingPhase.OrganizeScope(root, scope, context, cancellationToken);
 
-        return document.WithSyntaxRoot(root.ReplaceNode(scope, UsingDirectiveOrderingUtilities.WithUsings(scope, organizedUsings)));
+        return ReferenceEquals(organizedRoot, root)
+                   ? document
+                   : document.WithSyntaxRoot(organizedRoot);
     }
 
     /// <summary>

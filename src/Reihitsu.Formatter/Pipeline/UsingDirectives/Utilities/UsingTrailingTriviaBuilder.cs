@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -63,6 +65,40 @@ internal static class UsingTrailingTriviaBuilder
     }
 
     /// <summary>
+    /// Removes comments that leave the line of their directive. The whitespace in front of such a comment goes with it: only the
+    /// whitespace behind it stays, or one space where none stood there (FMT-USING-006)
+    /// </summary>
+    /// <param name="trailingTrivia">Trailing trivia of the directive</param>
+    /// <param name="comments">The comments to remove</param>
+    /// <returns>The trailing trivia without the comments</returns>
+    public static SyntaxTriviaList RemoveComments(SyntaxTriviaList trailingTrivia, IReadOnlyCollection<SyntaxTrivia> comments)
+    {
+        var result = SyntaxFactory.TriviaList();
+
+        foreach (var trivia in trailingTrivia)
+        {
+            var isRemoved = comments.Contains(trivia);
+            var isBehindWhitespace = result.Count > 0 && result[result.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia);
+
+            if (isBehindWhitespace && (isRemoved || trivia.IsKind(SyntaxKind.WhitespaceTrivia)))
+            {
+                result = result.RemoveAt(result.Count - 1);
+            }
+
+            if (isRemoved == false)
+            {
+                result = result.Add(trivia);
+            }
+            else if (isBehindWhitespace)
+            {
+                result = result.Add(SyntaxFactory.Space);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// Extracts the trailing run of whitespace and end-of-line trivia from a trivia list — the layout
     /// shape that trailed whatever content, if any, came before it
     /// </summary>
@@ -79,11 +115,14 @@ internal static class UsingTrailingTriviaBuilder
     /// otherwise swallow whatever follows it, and when its trailing trivia contains no end-of-line trivia
     /// while the successor would otherwise not start a line of its own. A successor that starts a new group
     /// always needs the line break, because its blank-line separator only forms a blank line after trailing
-    /// trivia that ends in an end-of-line trivia. For a successor of the same group, a line break inside a
+    /// trivia that ends in an end-of-line trivia. So does a successor whose first comment got a line of its own
+    /// from the rebuild (<see cref="UsingLeadingTriviaBuilder.InsertDocumentationLines"/>), which its leading trivia
+    /// shows by a line break in front of that comment: in the source, that line break ends the directive's
+    /// trailing trivia. For any other successor of the same group, a line break inside a
     /// comment already places it on a later line: when both directives were neighbors in the source, any
     /// line break in the gap between them does — the same rule the analyzer applies — and when the rebuild
     /// made them neighbors, the gap was written for other neighbors, so only a block comment in the
-    /// trailing trivia or a documentation comment leading the successor that spans lines does
+    /// trailing trivia that spans lines does
     /// </summary>
     /// <param name="trailingTrivia">Trailing trivia of the directive</param>
     /// <param name="successorLeadingTrivia">Leading trivia of the directive that follows it</param>
@@ -105,7 +144,8 @@ internal static class UsingTrailingTriviaBuilder
             return false;
         }
 
-        if (successorStartsNewGroup)
+        if (successorStartsNewGroup
+            || UsingLeadingTriviaBuilder.HasLineBreakBeforeSignificantTrivia(successorLeadingTrivia))
         {
             return true;
         }
@@ -115,9 +155,8 @@ internal static class UsingTrailingTriviaBuilder
             return false;
         }
 
-        return wereSourceNeighbors
-                   ? SpansLine(successorLeadingTrivia) == false
-                   : LeadingDocumentationCommentSpansLine(successorLeadingTrivia) == false;
+        return wereSourceNeighbors == false
+               || SpansLine(successorLeadingTrivia) == false;
     }
 
     /// <summary>
@@ -153,7 +192,7 @@ internal static class UsingTrailingTriviaBuilder
 
         var lastTrivia = trivia[trivia.Count - 1];
 
-        return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia);
+        return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
     }
 
     /// <summary>
@@ -165,44 +204,6 @@ internal static class UsingTrailingTriviaBuilder
     private static bool SpansLine(SyntaxTriviaList trivia)
     {
         return LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
-    }
-
-    /// <summary>
-    /// Determines whether the documentation comments at the start of a successor's leading trivia already
-    /// end the line they start on. Whitespace and documentation comments are walked from the first
-    /// significant trivia on: a single-line documentation comment, or a delimited documentation comment
-    /// whose text spans lines, separates the successor from the line; any other trivia — an ordinary
-    /// comment or an end-of-line trivia that a reorder carried in front of the successor — or the end of
-    /// the list does not
-    /// </summary>
-    /// <param name="leadingTrivia">Leading trivia to inspect</param>
-    /// <returns><see langword="true"/> if a leading documentation comment spans a line; otherwise, <see langword="false"/></returns>
-    private static bool LeadingDocumentationCommentSpansLine(SyntaxTriviaList leadingTrivia)
-    {
-        foreach (var trivia in leadingTrivia)
-        {
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                continue;
-            }
-
-            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
-            {
-                return true;
-            }
-
-            if (trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) == false)
-            {
-                return false;
-            }
-
-            if (SpansLine(SyntaxFactory.TriviaList(trivia)))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>

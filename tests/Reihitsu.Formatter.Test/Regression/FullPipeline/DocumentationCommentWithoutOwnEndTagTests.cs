@@ -502,5 +502,43 @@ public class DocumentationCommentWithoutOwnEndTagTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that a comment with an element without an end tag of its own behind a using directive that is sorted to the end in
+    /// front of a type is moved onto a line of its own above the directive, and that its text is left as written
+    /// </summary>
+    /// <param name="comment">The comment behind the directive</param>
+    [TestMethod]
+    [DataRow("/// <summary>a", DisplayName = "Summary without an end tag")]
+    [DataRow("/// <summary>a</summary><remarks>b", DisplayName = "Remarks without an end tag behind a complete summary")]
+    [Requirement("FMT-DOC-013")]
+    [Requirement("FMT-USING-006")]
+    public void CommentWithoutEndTagMovedAboveItsUsingDirectiveIsLeftAsWritten(string comment)
+    {
+        // Arrange
+        var input = $$"""
+                      using System.Text; {{comment}}
+                      using System.Linq;
+
+                      class C
+                      {
+                          int _a;
+                      }
+                      """;
+        var expected = $$"""
+                         using System.Linq;
+
+                         {{comment}}
+                         using System.Text;
+
+                         class C
+                         {
+                             int _a;
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }

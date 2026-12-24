@@ -220,11 +220,12 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that of two delimited documentation comments behind a field, with the documented field behind them,
-    /// only the first starts a new line, and the second stays behind it
+    /// Verifies that each of two delimited documentation comments behind a field starts its own line without a blank line
+    /// between them, and that the documented field stays behind the second
     /// </summary>
     [TestMethod]
-    public void MovesFirstOfTwoDelimitedDocumentationCommentsAndKeepsSecondBehindIt()
+    [Requirement("FMT-DOC-002")]
+    public void MovesEachOfTwoDelimitedDocumentationCommentsAndKeepsTheFieldBehindTheSecond()
     {
         // Arrange
         const string input = """
@@ -238,7 +239,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                 {
                                     int A;
 
-                                    /** a */ /** b */ int B;
+                                    /** a */
+                                    /** b */ int B;
                                 }
                                 """;
 
@@ -247,11 +249,12 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that of two delimited documentation comments that end the line of a field, only the first starts a new
-    /// line, and the second stays behind it
+    /// Verifies that each of two delimited documentation comments that end the line of a field starts its own line, without a
+    /// blank line between them
     /// </summary>
     [TestMethod]
-    public void MovesFirstOfTwoDelimitedDocumentationCommentsEndingFieldLine()
+    [Requirement("FMT-DOC-002")]
+    public void MovesEachOfTwoDelimitedDocumentationCommentsEndingFieldLine()
     {
         // Arrange
         const string input = """
@@ -266,7 +269,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                 {
                                     int A;
 
-                                    /** a */ /** b */
+                                    /** a */
+                                    /** b */
                                     int B;
                                 }
                                 """;
@@ -520,12 +524,13 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment that ends the line of the opening brace of a type stays where it
-    /// is
+    /// Verifies that a delimited documentation comment that ends the line of the opening brace of a type and documents the
+    /// member below it starts its own line without a blank line above it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-006")]
-    public void KeepsDelimitedDocumentationEndingOpeningBraceLine()
+    [Requirement("FMT-BREAK-003")]
+    [Requirement("FMT-DOC-001")]
+    public void MovesDelimitedDocumentationEndingOpeningBraceLine()
     {
         // Arrange
         const string input = """
@@ -536,9 +541,18 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                  }
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    /** doc */
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -592,10 +606,12 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a delimited documentation comment behind the opening brace of a block, with a statement behind it,
-    /// goes onto the next line together with that statement
+    /// documents nothing and stays behind the brace, while the statement starts the next line
     /// </summary>
     [TestMethod]
-    public void CarriesDelimitedDocumentationWithCodeBehindOpeningBraceOfBlock()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BREAK-003")]
+    public void KeepsDelimitedDocumentationBehindOpeningBraceOfBlockAndMovesTheCode()
     {
         // Arrange
         const string input = """
@@ -613,8 +629,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                     void M(int a)
                                     {
                                         if (a > 0)
-                                        {
-                                            /** d */ a++;
+                                        { /** d */
+                                            a++;
                                         }
                                     }
                                 }
@@ -625,11 +641,12 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a block comment on a line of its own stays behind that
-    /// comment
+    /// Verifies that a delimited documentation comment behind a block comment on a line of its own, in front of the member it
+    /// documents, starts the next line without a blank line above it
     /// </summary>
     [TestMethod]
-    public void KeepsDelimitedDocumentationBehindBlockCommentOnItsOwnLine()
+    [Requirement("FMT-DOC-002")]
+    public void MovesDelimitedDocumentationBehindBlockCommentOnItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -641,16 +658,28 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                  int B;
                              }
                              """;
+        const string expected = """
+                                class C
+                                {
+                                    int A;
+
+                                    /* c */
+                                    /** d */
+                                    int B;
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a banner comment at the start of the file stays behind it
+    /// Verifies that a delimited documentation comment behind a banner comment at the start of the file, in front of the type
+    /// it documents, starts the next line without a blank line above it
     /// </summary>
     [TestMethod]
-    public void KeepsDelimitedDocumentationBehindBannerCommentAtFileStart()
+    [Requirement("FMT-DOC-002")]
+    public void MovesDelimitedDocumentationBehindBannerCommentAtFileStart()
     {
         // Arrange
         const string input = """
@@ -660,18 +689,26 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                  int A;
                              }
                              """;
+        const string expected = """
+                                /* banner */
+                                /** doc */
+                                class C
+                                {
+                                    int A;
+                                }
+                                """;
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a case label, with a statement behind it on the label's
-    /// line, moves with the statement: the label stays alone on its line, and the comment starts the statement's line
+    /// Verifies that a delimited documentation comment behind a case label, with a statement behind it on the label's line,
+    /// stays behind the label, while the statement starts the next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-035")]
-    public void MovesDelimitedDocumentationWithStatementBehindCaseLabel()
+    public void KeepsDelimitedDocumentationBehindCaseLabelBeforeStatement()
     {
         // Arrange
         const string input = """
@@ -694,8 +731,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                     {
                                         switch (v)
                                         {
-                                            case 1:
-                                                /** d */ M(2);
+                                            case 1: /** d */
+                                                M(2);
                                                 break;
                                         }
                                     }
@@ -707,11 +744,13 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a statement, with the next statement behind it, starts a
-    /// new line below a blank line, as it does today; no requirement decides this position yet
+    /// Verifies that a delimited documentation comment behind a statement, with the next statement behind it, stays behind
+    /// the first statement, while the next statement starts the next line without a blank line
     /// </summary>
     [TestMethod]
-    public void MovesDelimitedDocumentationBehindStatementBeforeNextStatement()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void KeepsDelimitedDocumentationBehindStatementBeforeNextStatement()
     {
         // Arrange
         const string input = """
@@ -728,9 +767,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                 {
                                     void M(int a)
                                     {
-                                        a = 1;
-
-                                        /** d */ a = 2;
+                                        a = 1; /** d */
+                                        a = 2;
                                     }
                                 }
                                 """;
@@ -740,11 +778,13 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment inside an argument list, before an argument, starts a new line
-    /// below a blank line, as it does today; no requirement decides this position yet
+    /// Verifies that a delimited documentation comment inside an argument list, before an argument, stays where it was
+    /// written and wraps nothing
     /// </summary>
     [TestMethod]
-    public void MovesDelimitedDocumentationInsideArgumentList()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void KeepsDelimitedDocumentationInsideArgumentList()
     {
         // Arrange
         const string input = """
@@ -756,28 +796,19 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    void N(int a, int b)
-                                    {
-                                        N(1,
-
-                                          /** d */ 2);
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind the closing brace of an if statement, before its else
-    /// clause, starts a new line below a blank line, as it does today; no requirement decides this position yet
+    /// Verifies that a delimited documentation comment behind the closing brace of an if statement, before its else clause,
+    /// stays behind the brace, while the else clause starts the next line
     /// </summary>
     [TestMethod]
-    public void MovesDelimitedDocumentationBeforeElseClause()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
+    public void KeepsDelimitedDocumentationBehindIfBodyBeforeElseClause()
     {
         // Arrange
         const string input = """
@@ -803,9 +834,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                         if (a)
                                         {
                                             M(a);
-                                        }
-
-                                        /** d */ else
+                                        } /** d */
+                                        else
                                         {
                                             M(a);
                                         }

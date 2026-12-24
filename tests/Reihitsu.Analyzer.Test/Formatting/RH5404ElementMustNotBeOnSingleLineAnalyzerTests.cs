@@ -3654,6 +3654,35 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
+    /// Verifies that the fix leaves no blank line below a documentation comment that it moves off the opening brace together with the
+    /// ordinary comment behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5404-003")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-DOC-001")]
+    public async Task VerifyFixRemovesTheBlankLineBelowCommentsMovedOffTheBrace()
+    {
+        const string testData = """
+                                class {|RH5404:C|}
+                                { /** a */ // b
+
+                                    int _a; }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /** a */ // b
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
     /// Verifies that a member is laid out as formatting lays it out where the target's line starts in column 0 and the lines
     /// of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
     /// spaces and with tabs, under LF and CRLF

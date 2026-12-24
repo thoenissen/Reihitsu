@@ -1002,6 +1002,107 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which runs the sorting of the formatter alone, moves the documentation comments behind the
+    /// directives with them, the one behind the last directive in front of a namespace included
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-PIPE-030")]
+    public async Task FixMovesTrailingDocumentationCommentsWithTheirDirectives()
+    {
+        const string testData = """
+                                using Microsoft.Win32; /// m
+                                using {|RH7201:System.Text|}; /** t */
+
+                                namespace N
+                                {
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Text; /** t */
+
+                                 using Microsoft.Win32; /// m
+
+                                 namespace N
+                                 {
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix puts a documentation comment that would document the type behind the block on a line of its own
+    /// above its directive, with its text as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-DOC-015")]
+    public async Task FixPlacesADocumentationCommentAboveTheDirectiveThatBecomesTheLastOneInFrontOfAType()
+    {
+        const string testData = """
+                                using Microsoft.Win32; ///<summary>m</summary>
+                                using {|RH7201:System.Text|};
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Text;
+
+                                 ///<summary>m</summary>
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no space in front of the ordinary comment that stays behind the directive when neither it nor the
+    /// documentation comment that moves above the directive had one in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-PIPE-030")]
+    public async Task FixLeavesTheOrdinaryCommentTouchingTheDirectiveWhenNoSpaceWasWritten()
+    {
+        const string testData = """
+                                using Microsoft.Win32;/** a */// b
+                                using {|RH7201:System.Text|};
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.Text;
+
+                                 /** a */
+                                 using Microsoft.Win32;// b
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

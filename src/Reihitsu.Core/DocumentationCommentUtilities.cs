@@ -11,7 +11,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Provides shared helpers for working with XML documentation comment lines
+/// Provides shared helpers for working with XML documentation comments: which of them stay where they were written,
+/// and the text of their lines. Which of them document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
 public static class DocumentationCommentUtilities
 {
@@ -304,42 +305,24 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Determines whether a documentation comment in the leading trivia of a token documents the code that follows it.
-    /// That holds only when the token opens the syntax node it belongs to; a comment in front of a <c>;</c>, a closing
-    /// <c>)</c> or <c>}</c>, a binary operator or the <c>.</c> of a member access documents nothing
+    /// Determines whether a documentation comment stays where it was written (FMT-DOC-003): it starts behind other source
+    /// text on its line and documents nothing (<see cref="DocumentingCommentUtilities.IsDocumentingComment"/>), so it is a
+    /// remark on the code in front of it like an ordinary comment there
     /// </summary>
-    /// <param name="owningToken">Token whose leading trivia holds the documentation comment</param>
-    /// <returns><see langword="true"/> when the token is the first token of its parent node</returns>
-    /// <remarks>
-    /// Roslyn files a documentation comment as the leading trivia of the next token whatever that token is, so the
-    /// owning token decides whether the comment documents anything. When it opens the node it belongs to - the
-    /// <c>public</c> of a property, the identifier of a declarator - the comment documents that node. When it does
-    /// not, the comment is stranded, and the compiler reports CS1587
-    /// </remarks>
-    public static bool DocumentsFollowingCode(SyntaxToken owningToken)
-    {
-        return owningToken.Parent != null
-               && owningToken.Parent.GetFirstToken() == owningToken;
-    }
-
-    /// <summary>
-    /// Determines whether a documentation comment is stranded behind code: it starts behind other source text on its
-    /// line and the token that follows it does not open the node it belongs to, so the compiler does not read it as
-    /// documentation and the formatter neither moves it nor lays it out
-    /// </summary>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
+    /// <param name="documentationCommentTrivia">Documentation comment trivia of a tree whose documentation comments are parsed</param>
     /// <param name="sourceText">Source text the trivia belongs to</param>
-    /// <returns><see langword="true"/> when the documentation comment is stranded behind code</returns>
-    public static bool IsStrandedBehindCode(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
+    /// <returns><see langword="true"/> when the documentation comment stays behind the source text in front of it</returns>
+    public static bool IsKeptBehindSource(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
     {
         return IsWrittenBehindSource(documentationCommentTrivia, sourceText)
-               && DocumentsFollowingCode(documentationCommentTrivia.Token) == false;
+               && DocumentingCommentUtilities.IsDocumentingComment(documentationCommentTrivia,
+                                                                   SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == false;
     }
 
     /// <summary>
     /// Determines whether the formatter leaves the text of a single-line documentation comment as written: the comment
-    /// holds an element without an end tag of its own, or it is stranded behind code (see
-    /// <see cref="IsStrandedBehindCode"/>). Layout rules and the formatter share this decision, so a rule does not ask
+    /// holds an element without an end tag of its own, or it stays behind code because it documents nothing (see
+    /// <see cref="IsKeptBehindSource"/>). Layout rules and the formatter share this decision, so a rule does not ask
     /// for a layout the formatter has decided against
     /// </summary>
     /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
@@ -352,7 +335,7 @@ public static class DocumentationCommentUtilities
             return false;
         }
 
-        return IsStrandedBehindCode(documentationCommentTrivia, sourceText)
+        return IsKeptBehindSource(documentationCommentTrivia, sourceText)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
     }
