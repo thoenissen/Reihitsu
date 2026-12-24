@@ -476,6 +476,45 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Gets the conditional expression that is nested in a conditional as one of its branches (FMT-BREAK-018): the branch
+    /// itself, once the parenthesized expressions that wrap it are taken away, when that is a conditional expression. A
+    /// conditional anywhere else inside the branch — in an operand, an argument, or a lambda body — is not nested.
+    /// <see cref="GetOuterConditional"/> answers the same question from the nested conditional
+    /// </summary>
+    /// <param name="branch">The true or the false branch of a conditional expression</param>
+    /// <returns>The nested conditional, or <see langword="null"/> when the branch holds none</returns>
+    public static ConditionalExpressionSyntax GetNestedConditional(ExpressionSyntax branch)
+    {
+        while (branch is ParenthesizedExpressionSyntax parenthesized)
+        {
+            branch = parenthesized.Expression;
+        }
+
+        return branch as ConditionalExpressionSyntax;
+    }
+
+    /// <summary>
+    /// Gets the conditional expression a conditional is directly nested in, the inverse of <see cref="GetNestedConditional"/>.
+    /// A conditional in the condition of another one is not nested in it
+    /// </summary>
+    /// <param name="conditional">The conditional expression</param>
+    /// <returns>The conditional that has it as a branch, or <see langword="null"/> when it is an outermost conditional</returns>
+    public static ConditionalExpressionSyntax GetOuterConditional(ConditionalExpressionSyntax conditional)
+    {
+        ExpressionSyntax expression = conditional;
+
+        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized;
+        }
+
+        return expression.Parent is ConditionalExpressionSyntax outer
+               && expression != outer.Condition
+                   ? outer
+                   : null;
+    }
+
+    /// <summary>
     /// Determines whether a line span starts and ends on the same source line
     /// </summary>
     /// <param name="lineSpan">Line span</param>
