@@ -69,5 +69,5 @@ _All findings repaired; to be confirmed by the spec checker and the auditor._
 
 ## State
 
-- Finished: all roles up to the first audit (11: findings), all three batches answered; round 1: spec author (12, 14), test implementer (13), implementer (15). `origin/main` (cfbcf32) is merged.
-- Next: cleaner (16), spec checker (17), auditor on the repair (18), validator (19).
+- Finished: all roles up to the first audit (11: findings), all three batches answered; round 1: spec author (12, 14), test implementer (13), implementer (15), cleaner (16), spec checker (17: consistent). `origin/main` (cfbcf32) is merged.
+- Next: auditor on the repair (18), validator (19).
