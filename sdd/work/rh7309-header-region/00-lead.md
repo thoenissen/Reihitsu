@@ -43,4 +43,4 @@ None.
 
 ## State
 
-Last step: skeptic (proceed). Next: test implementer, then cleaner, spec checker, validator.
+Last step: test implementer (tests written, 788e0f5). Next: cleaner, spec checker, validator.
