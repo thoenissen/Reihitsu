@@ -46,6 +46,9 @@ Batch 2 (questions 1 to 3 of *Open output questions* below), answered "as recomm
 | 14 | Spec author | 2A's "anywhere in a pattern" also covers a relational pattern's value and a name inside an expression of the pattern | Reported, as on `main` | Answered pattern of 2A: a dotted name in a pattern is a name | Covered by answer 2A, and no change against `main`; listed in the PR | fd3dcd1 |
 | 15 | Lead | Accept the change doc | Accepted | Skeptic ran, amendments and answers are in | Every listed output is decided | fd3dcd1 |
 | 16 | Test implementer | A 17th existing test (`IsOwnedByNestedConstructReturnsTheOwnershipOfEachConstruct`) asserts the old boundary, and its assertion on `ListElementInteriorUtilities.FindOwningConstruct` is dropped | Accept both | The visible behavior of both boundaries is pinned by formatter tests | Its verdicts follow #1098 and 3A | 0186fec |
+| 17 | Lead | `origin/main` moved during the run | Merged 2ad336e before the cleaner instead of only before the auditor | The cleaner runs once, on the merged tree | Main's changes and this run's touch different outputs (`08-spec-author.md`) | 18d171b |
+| 18 | Implementer | `FluentChainUtilities.GetInvokedLinkOperator` now also serves links that are not calls | Rename in this run (adjacent cleanup, few references, existing tests cover it) | The run's change made the name wrong | Internal | - |
+| 19 | Spec author (merge) | Release build fails: RH2111 on `SyntaxIndentationUtilities`, 517 lines, limit 500 | The implementer reduces or splits the class; a new type for it is part of the issues' own fix, no escalation 9 | The run's own lines exceed the limit; suppressions are ruled out | Internal | - |
 
 ## Open output questions
 
@@ -62,4 +65,4 @@ None open. Batch 2, answered above, was: `04-spec-author.md` names the places ea
 
 ## State
 
-Tests written (06). Implementer (07) running, then the cleaner (08). `origin/main` moved; merge before the auditor.
+Implemented (07), main merged (08). Implementer follow-up (09) for rows 18 and 19, then the cleaner (10), spec checker (11), auditor (12), validator (13).
