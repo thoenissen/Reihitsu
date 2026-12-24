@@ -7,7 +7,7 @@
 - Related, open, not part of the run: thoenissen/Reihitsu#1091, thoenissen/Reihitsu#1355.
 - Maintainer clarifications: none beyond the issue text (no comments).
 - Audited SHA: none yet
-- Last step: skeptic done; output question batch 1 posted (questions 1 to 7), waiting for the maintainer.
+- Last step: skeptic done; output question batch 1 answered.
 - Next: one spec-author follow-up with the answers, decisions 2 and 3, and the boundary of RH8205-004 stated by its cause (02-skeptic.md, *Internal choices*); then the test implementer.
 - Batch 1 (A recommended unless noted): 1 tags that do not belong together; 2 unescaped type named like the unclosed tag around it; 3 inside `<code>`/`<c>`; 4 known tags (B recommended: with `a`, `b`, `br`, `i`, `u`); 5 one diagnostic per element; 6 namespaced tags not reported; 7 severity and texts. Outputs: 01-spec-author.md and 02-skeptic.md, *Output questions*.
 
@@ -15,6 +15,14 @@
 
 | # | Question | Answer |
 |---|---|---|
+| | Batch 1: the maintainer chose every recommended option (1A, 2A, 3A, 4B, 5A, 6A, 7A) | |
+| 1 | Tags that do not belong together (no end tag, or an end tag of another name) | A: not reported; tags that differ only in casing are reported and fixed |
+| 2 | Unescaped type named like the unclosed tag around it, `<summary>Repository for IList<Summary></summary>` | A: not reported, also `<remarks><Para>One <Para>Two</Para></remarks>`; reported and fixed when the outer tag has its own end tag |
+| 3 | Inside `<code>` and `<c>` | A: not reported, also behind a `<C>` that is never closed; the outer tag itself is reported |
+| 4 | Known tags, complete list | B: the 24 documentation tags and `a`, `b`, `br`, `i`, `u` |
+| 5 | Location | A: one diagnostic per element, on the start tag's name, or on the end tag's name when only that is wrong |
+| 6 | Tags with a prefix or in a default XML namespace | A: not reported; a declared but unused prefix changes nothing |
+| 7 | Severity and texts | A: warning, on by default; title and message "XML documentation tags must be written in lower case"; code fix "Write documentation tag in lower case" |
 
 ## Decisions taken
 
