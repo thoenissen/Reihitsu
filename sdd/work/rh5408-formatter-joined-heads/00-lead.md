@@ -59,6 +59,8 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 24 | 13 | The failing tooling test uses a wrapped tuple type as a wrap the formatter keeps | Same requirement (FMT-BREAK-100); the test implementer owns it | The tuple rule removes the behavior the test's input relies on | The output is the one the maintainer answered | |
 | 25 | 14 | `src/Reihitsu.Cli/README.MD` does not say that tuple types are joined too | The spec author corrects it in repair round 2 | User documentation of the changed behavior | It follows the tuple rule the maintainer confirmed | |
 | 26 | 15 | The CLI README does not name the joins of function-pointer types and array brackets | Accepted | The paragraph names no comparable join, and nothing in it became wrong | User documentation only | 57b1d445 |
+| 27 | 18 | Architecture finding: five summaries restate which requirements refuse a comment in the gaps of FMT-BREAK-102 | Remove the copies: the summary of `PrecheckPhase.GetJoinedGapReason` is the one statement; the summaries of `JoinedGap`, `JoinedGapUtilities`, and `ContinuationJoinRewriter` point to it and name no condition of their own | The finding repeats finding 1; correcting the copies would leave them free to drift again | Comments only | |
+| 28 | 18 | The validator run on 3b5466eb | Stopped; repeated on the final tree | A changed C# file needs a new run anyway | Process | |
 
 ## Follow-up candidates
 
@@ -87,6 +89,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Repair round 2 (one test): the test implementer (14), then cleaner, spec checker, auditor on the repair, validator.
 - Done: test implementer (14), ad320137; the whole tooling project passes (629), architecture 367.
 - Done: spec author (15, README), 57b1d445; cleaner (16), `clean`.
-- Running at the same time on one commit: spec checker (17), auditor on the repair (18), validator (19).
+- Done: spec checker (17), `consistent`; auditor on the repair (18), `pass, text cleanup`, audited 3b5466eb: one repeated comment finding (decision 27).
+- Running: cleaner (19) on decision 27; then the validator (20) on the final tree. No second audit when the text-only proof against 3b5466eb passes.
 - PR text and register entry are drafted in /tmp/pub (`body.md`, `implicit-creation-bracket-line-break.md`).
 - Next: publishing (`lead.md` section 8).
