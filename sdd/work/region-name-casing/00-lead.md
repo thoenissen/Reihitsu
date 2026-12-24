@@ -55,7 +55,7 @@ Third batch, answered with the recommended option A for both:
 | 15 | Spec author | A region between a type's `}` or header and a trailing `;` belongs to the type too | Yes; follows the reason of maintainer answer 8 (all these rules agree on the type a region belongs to) and decision 14. List it in the PR and in the change doc | A separate span would be the second owner again | Covered by the answered pattern | e6494fb, 0ecfe88 |
 | 16 | Spec author | Compiled region around an empty excluded branch, or one inside a member body or nested type | Left out; follows maintainer answer 7 ("whatever the excluded code is") | The answer names no exception | Covered by the answer | e6494fb, 0ecfe88 |
 | 17 | Test implementer | RH7308 on a region `Event` in the header of a nested type that overrides nothing, inside a type that overrides a member of `Event`: list it as a visible change? | No: `main` reports the member already, since it knows no prescribed names; only the unpublished first version of this branch did not | The change doc compares with `main` | The output stays as on `main` | 0cb4f2a |
-| 18 | Auditor | The two untagged tests that pin RH7305 and RH7309 on a region in a type's header (18-auditor.md, finding 4) | Remove both; the lead had asked for them | They pin output that the unchanged sentence of SHARED-TYPEREGION-006 contradicts; the mismatch stays a follow-up candidate | The behavior stays as on `main`; only the tests go | pending |
+| 18 | Auditor | The two untagged tests that pin RH7305 and RH7309 on a region in a type's header (18-auditor.md, finding 4) | Remove both; the lead had asked for them | They pin output that the unchanged sentence of SHARED-TYPEREGION-006 contradicts; the mismatch stays a follow-up candidate | The behavior stays as on `main`; only the tests go | 280b7dc |
 
 ## Follow-up candidates
 
@@ -66,10 +66,9 @@ Third batch, answered with the recommended option A for both:
 
 ## Open worklist (repair round 2, findings of 18-auditor.md; audited SHA 1b27973)
 
-- Finding 4: test implementer, decision 18.
-- Finding 5: test implementer, the cost test `ManyNestedRegionsAroundOneExcludedBranchAreAnalyzedInLinearTime`.
+_Both findings repaired in 280b7dc; to be confirmed by the spec checker and the auditor._
 
 ## State
 
-- Finished: round 1 (12 to 17), second audit (18: findings 4 and 5, both about tests; no production defect). `origin/main` (2ad336e) is merged.
-- Next: test implementer (19), cleaner (20), spec checker (21), auditor on the repair (22), validator (23).
+- Finished: round 1 (12 to 17), second audit (18), round 2: test implementer (19). `origin/main` (2ad336e) is merged.
+- Next: cleaner (20), spec checker (21), auditor on the repair (22), validator (23).
