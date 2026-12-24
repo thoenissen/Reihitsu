@@ -16,20 +16,21 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 22 on milestone 18 (2026-12-23).
+Open issues: 22 on milestone 18 (2026-12-24, after moving #1709).
 
-Merged (early runs, after the v1.9.0 tag): #2440 (R2 #1078), #2445 (R3 #2040 #1556), #2443 (R8 #1280), #2442 (R9 #1080).
+Merged 2026-12-23 18:00 – 2026-12-24 10:15: #2450 (main fix), #2455 (R6 #2107), #2456 (R14 #1082), #2451 (R11 #1160), #2441 (R7), #2444 (R5); P runs #2459 (`#1349 #1710`), #2461 (#1294), #2460 (#1293), #2457 (#1352), #2463 (#1292), #2464 (#1354), #2466 (`#1158 #1843`), #2468 (`#1155 #1649`), #2467 (#1273), #2465 (`#2120 #2124`). Main green at e810b121.
 
-Merged since: #2444 (R5 `#960 #1579`), #2441 (R7 #1433). Runs in progress: none with a PR (R1, R11 given 2026-12-23 (a)).
+Runs in progress: #2452 (R1 `#962 #1533 #2111`), #2453 (R4 `#1097 #1098`), #2454 (R10 #2291), #2462 (#1265), #2458 (#1711). Given, no PR yet: #2439.
 
-Start-now set (given 2026-12-23 (a), origin/main 4d58ae3a): R1 `#962 #1533 #2111` (documentation-comments.md, blank-lines.md, indentation.md, line-breaks-statements.md, DocumentationCommentFormattingPhase, Core doc utilities) · R11 #1160 (new rule; registries resx/Designer/package README/spec index, horizontal-spacing.md, SpacingPolicy).
+Start-now set (given 2026-12-24 (c)): #1709 (from 1.11.0; RH8107, RH8202) · #2439 (from Backlog; scripts/lib/timing.sh).
+
+Waiting on open PRs (concrete files): #2447 after #2452 (RH8302 analyzer+spec); #1448 after #2458 (element-documentation.md, RH8017/18 specs); #2135 after #2454 (RH5308 fix); #1356 (new-rule chain head) after #2452 #2453 #2454 (spec index sdd/specs/README.md); #2469 after #2462 (RH7309 fix, type-regions); #2470 after R17 #2290 (and #2452 touches the RH7501 fix).
 
 Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124; Backlog — 2439.
 
 P runs (inventory/plan-parallel.md) next: after #1293 + #1292 → #1709; after #1292 → #1448; after #1273 → #2135; after R10 → #1650, #1445; after R1 → #1157, #2449; after R1 + R12 → #1272; after R20 → #1355; after R6 R20 R21 → #1585; after R10 R21 → `#1154 #1844`; after R17 R21 → `#1864 #2074`; new-rule chain after R11, one at a time: #1356 → `#2145 #2144` → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; doc chain #1091 (after #1294 #1293 #1711 #1352 #1292 #1349, #1709, #1448, R13) → #1449 → #1092 → #1341; #1444 (after #1354, R10, R11, R18) → #1083 (also R14, R20); #2254 alone, last.
 
 After-merge list (1.10.0 R runs):
-- #1265 → #2469 (RH7309); R17 #2290 → #2470 (RH7501)
 - #2441 (R7) → R4 `#1097 #1098` (CommentPositionUtilities, comment-placement.md); → R10 #2291 (R2 R8 merged)
 - #2444 (R5) → R6 #2107 (pipeline.md); → R14 #1082 (cleanup.md, CleanupPhase)
 - R1 → R12 #1148, R13 #961, R15 #1563
@@ -43,6 +44,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-24 (c): batch — 16 PRs merged since (b), main green; start-now #1709 (moved from 1.11.0) and #2439; #2447 corrected to after #2452 (comment posted). SDK still 11.0.101 (#2340 blocked).
 Status 2026-12-24 (b): triage answered 1A, applied; given #2447.
 Status 2026-12-24 (a): triage asked — #2447 (RH8302 fix vs. directive) → 1.10.0 own run, start now; #2469 (RH7309 fix, region in header) → 1.10.0 after #1265 (type-regions, RH7309); #2470 (RH7501 fix, comment before `}`) → 1.10.0 after R17 #2290 (comment gate may already withhold it); #2446 (new rule: data rows per test method, OQ) → vNext. 1A apply / 1B change; recommended 1A.
 Status 2026-12-23 (e): 1A applied; given and moved to 1.10.0 — from 1.11.0: `#1349 #1710` #1294 #1293 #1711 #1352 #1292 #1354 #1265; from 1.12.0: `#1158 #1843` `#1155 #1649` #1273 `#2120 #2124`; from Backlog: #2439.
@@ -53,4 +55,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. On merges `/coordinator batch`. `/coordinator triage` for #2446 #2447. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. #2452 frees R12 #1148, R13 #961, R15 #1563, R18 #1077 (after R11 merged), #2447, #1157, #2449; #2454 frees R17 #2290, #2135, #1650, #1445; #2453 frees R16 #1661 (R6 merged); #2458 frees #1448; #2462 frees #2469; all three of #2452 #2453 #2454 free #1356. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
