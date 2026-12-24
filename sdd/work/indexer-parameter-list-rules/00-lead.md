@@ -35,6 +35,7 @@ First batch (shape questions 1 to 4 of `01-spec-author.md`, same labels), asked 
 | 5 | Skeptic | The issue's own example has an expression body, so RH5106 and RH5107 still do not report it | Keep `Closes`; state the difference in the PR | The issue asks a question, and it is answered | Decided by 2A | PR text |
 | 6 | Skeptic | One shared check for which indexer lists the five rules check, or a copy per rule | One shared check | Five copies of one rule can drift apart | Structure only | implementer |
 | 7 | Skeptic | Take the deferred cleanup `parameter-list-parent-policy-names-every-owner` into the run | Yes, as an adjacent fix; the lead deletes the register entry with the run's note | Small, in a component the run changes, and it changes no diagnostic; existing tests of RH5105 and RH5106 cover the owners | No diagnostic changes | implementer |
+| 8 | Implementer | Two private formatter helpers moved unchanged to `Reihitsu.Core` (`SyntaxNodeUtilities.GetOpeningToken`, `GetClosingToken`), so the diff touches Core and `LineBreakListRewriter` | Accept, without a new Core test | The alternative is a second copy; the analyzer, code-fix, and formatter tests pin both list kinds (`squad/coverage-first.md`) | The formatter's code and output are unchanged | a4fb0be |
 
 ## Follow-up candidates
 
@@ -42,4 +43,4 @@ None yet.
 
 ## Next step
 
-Implementer (`06-implementer.md`, with decisions 6 and 7), then the cleaner (`07-cleaner.md`).
+Cleaner (`07-cleaner.md`), spec checker (`08-spec-checker.md`), then section 6 and the auditor.
