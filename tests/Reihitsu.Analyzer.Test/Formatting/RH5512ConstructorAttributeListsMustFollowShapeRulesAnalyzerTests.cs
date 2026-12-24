@@ -350,6 +350,19 @@ public class RH5512ConstructorAttributeListsMustFollowShapeRulesAnalyzerTests : 
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every constructor, static ones
+    /// included with several attributes is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5512-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5512"));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

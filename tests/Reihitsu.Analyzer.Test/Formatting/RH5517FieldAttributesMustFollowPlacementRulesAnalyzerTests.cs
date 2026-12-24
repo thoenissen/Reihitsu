@@ -456,6 +456,67 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every field, constant, and enum
+    /// member that shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5517-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5517"));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All places the <c>param:</c> lists of two fields on one line on lines of their own and separates the
+    /// fields, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSeparatesTwoFieldsWithParamListsOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5517:[param: A]|} int F2; {|RH5517:[param: B]|} int F3;
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [param: A]
+                                     int F2;
+                                     [param: B]
+                                     int F3;
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

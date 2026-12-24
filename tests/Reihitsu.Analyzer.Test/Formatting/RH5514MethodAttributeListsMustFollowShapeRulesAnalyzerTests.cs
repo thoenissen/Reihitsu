@@ -2714,76 +2714,110 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
-    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
-    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every method, local function,
+    /// finalizer, and operator with several attributes is reported, and that no other list is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5514-001")]
     [Requirement("SHARED-ATTR-028")]
-    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5514"));
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: Fix All splits the <c>param:</c> and <c>typevar:</c> lists of methods and
+    /// writes the specifier on each list, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5514-001")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsParamAndTypevarListsAndKeepsTheirSpecifiers(string endOfLine)
     {
         const string testData = """
-                                using System;
-
-                                class A : Attribute;
-                                class B : Attribute;
-                                class F : Attribute;
-
-                                [typevar: A] [typevar: B] class D<T>;
-
-                                [typevar: A, B]
-                                [typevar: F]
-                                interface I<T>;
-
-                                [param: A, B]
-                                [param: F]
-                                delegate void E(int x);
-
-                                enum G
-                                {
-                                    [param: A] [param: B] X,
-                                    [param: A]
-                                    Y
-                                }
-
                                 class C
                                 {
-                                    private int _v;
-
-                                    [param: A] [param: B] C()
+                                    {|RH5514:[param: A, B]|}
+                                    void M()
                                     {
                                     }
 
-                                    [param: A]
-                                    [param: B]
-                                    private int _f;
-
-                                    [typevar: A, B] [typevar: F] void M<T>()
+                                    {|RH5514:[typevar: A, B]|}
+                                    void N<T>()
                                     {
-                                        [param: A]
-                                        [param: B] void L()
-                                        {
-                                        }
                                     }
+                                }
 
-                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
-                                        remove { } }
+                                sealed class A : System.Attribute
+                                {
+                                }
 
-                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [param: A]
+                                     [param: B]
+                                     void M()
+                                     {
+                                     }
 
-                                    int P { get; [param: A] [param: B] set; }
+                                     [typevar: A]
+                                     [typevar: B]
+                                     void N<T>()
+                                     {
+                                     }
+                                 }
 
-                                    int Q
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list with a comment between its attributes is reported without a code fix, as a list
+    /// without a specifier is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticWithoutCodeFixForAParamListWithACommentInside()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[param: A, /* c */ B]|}
+                                    void M()
                                     {
-                                        get => _v;
-                                        [param: A]
-                                        [param: B] set => _v = value;
                                     }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
                                 }
                                 """;
 
-        await Verify(testData);
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     #endregion // Tests
