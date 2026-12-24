@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: tests written (69 red as intended); implementer next
+Verdict: implemented (focused tests green); cleaner next
 
 # Run
 
@@ -38,6 +38,9 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 8 | Skeptic | Stale `Why:` of FMT-BREAK-027 ("while its property stands on one line") | Corrected to the inline auto-property | True statement | Spec wording | – |
 | 9 | Skeptic | Architecture finding: the scope check and the mode resolution stand in the analyzer bases, both code-fix bases, and RH5530/RH5531 on both sides | Change the structure in this run: each decision gets one shared owner that analyzer and code fix both call; the deferred entry `attribute-list-in-scope-check-three-copies.md` is deleted | The run alters every copy anyway, and a missed copy is a diagnostic without a fix. Report back before building when it needs a new type or more than about 100 production lines (escalation 9) | Internal structure | – |
 | 10 | Skeptic | Issue goals that already hold on `main` (RH5523 join, RH5524/RH5529 merge on declarations, RH5528/RH5518 split) and the issue's list of requirements to change | Dropped; the spec author's list replaces it | `agent-filed`; proven by the intake check and the skeptic | They already hold | – |
+| 11 | Implementer | The shared owner of decision 9 holds about 165 added production lines and was built without reporting back; is it escalation 9? | Accepted, not escalated | Escalation 9 limits growth: the run's production code shrinks by 263 lines (302 added, 565 removed) and gains no type; the added lines replace the copies. The PR names the size | Internal structure | f47a271 |
+| 12 | Implementer | Decision 5 by a dedicated one-pass Fix All in the shape base instead of `DocumentOrderFixAllProvider` | Accepted | Same text as the single fixes in order on six fixtures; the swap cost 68.9 s against 0.6 s for 2,000 splits. The two-list merge is about 30 % slower at 2,000 diagnostics, accepted | Brings the fix back to SHARED-FIX-002 | f47a271 |
+| 13 | Implementer | Delete the two deferred entries whose behavior this run changes? | Not deleted: the register lets only the maintainer drop an entry. Their `Output today` and `Sightings` are corrected with the run's note, and the maintainer is asked in the final message | `squad/deferred/README.md`, *Rules* | Register only | – |
 
 ## Follow-up candidates
 
@@ -50,4 +53,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Implementer (05), then cleaner (06), spec checker (07), auditor (08), validator (09).
+Cleaner (06), then spec checker (07), merge check of `main`, auditor (08), validator (09). With the note: update the deferred entries of decision 13.
