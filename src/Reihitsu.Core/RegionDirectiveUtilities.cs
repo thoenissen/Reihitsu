@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -13,6 +14,16 @@ namespace Reihitsu.Core;
 /// </summary>
 public static class RegionDirectiveUtilities
 {
+    #region Fields
+
+    /// <summary>
+    /// The region pairs of each file whose types were asked for their regions (<see cref="ReadFileRegions"/>), collected once per
+    /// file, so a file with many types is not read again for each of them
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, Dictionary<int, (int EndRegionStart, bool IsAmongStatements)>> _fileRegions = new();
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -22,7 +33,7 @@ public static class RegionDirectiveUtilities
     /// </summary>
     /// <param name="directiveTrivia">Directive trivia</param>
     /// <returns><see langword="true"/> if the directive is inside an element or a top-level statement</returns>
-    public static bool IsWithinElementBody(SyntaxTrivia directiveTrivia)
+    public static bool IsInsideElementOrTopLevelStatement(SyntaxTrivia directiveTrivia)
     {
         return IsInsideElement(directiveTrivia.Token)
                || directiveTrivia.Token.Parent?.FirstAncestorOrSelf<GlobalStatementSyntax>() != null;
@@ -33,7 +44,8 @@ public static class RegionDirectiveUtilities
     /// (SHARED-TYPEREGION-005): the token is the end of the file, the closing brace of a type, an extension block, an enum, or
     /// a namespace, or the first token of an element. The comma behind a member of an enum and the tokens of a top-level
     /// statement are left to the caller, since the formatter and the rules decide them differently. The node a token begins or
-    /// closes contains the token, so the decision reads only the token's ancestors
+    /// closes contains the token, so the decision reads only the token's ancestors. An ancestor that starts where the one below it
+    /// starts has the same first token, which is therefore not looked up again for each of many nested nodes
     /// </summary>
     /// <param name="token">The token</param>
     /// <returns><see langword="true"/> if the token's leading trivia stands between declarations</returns>
@@ -49,8 +61,20 @@ public static class RegionDirectiveUtilities
             return token.Parent is BaseTypeDeclarationSyntax or NamespaceDeclarationSyntax;
         }
 
-        for (var ancestor = token.Parent; ancestor != null && ancestor.GetFirstToken() == token; ancestor = ancestor.Parent)
+        var start = -1;
+
+        for (var ancestor = token.Parent; ancestor != null; ancestor = ancestor.Parent)
         {
+            if (ancestor.FullSpan.Start != start)
+            {
+                if (ancestor.GetFirstToken() != token)
+                {
+                    return false;
+                }
+
+                start = ancestor.FullSpan.Start;
+            }
+
             if (ancestor is GlobalStatementSyntax)
             {
                 return false;
@@ -104,7 +128,7 @@ public static class RegionDirectiveUtilities
         insideDirectives.UnionWith(syntaxRoot.DescendantTrivia(descendIntoTrivia: true)
                                              .Where(trivia => (SyntaxTriviaUtilities.IsRegionDirective(trivia) || IsUnopenedEndRegion(trivia))
                                                               && pairedDirectives.Contains(trivia) == false
-                                                              && IsWithinElementBody(trivia)));
+                                                              && IsInsideElementOrTopLevelStatement(trivia)));
 
         return insideDirectives;
     }
@@ -211,33 +235,25 @@ public static class RegionDirectiveUtilities
             return [];
         }
 
-        var syntaxRoot = typeDeclaration.SyntaxTree.GetRoot();
-        var statementRange = GetTopLevelStatementRange(syntaxRoot);
-        var includedDirectives = new HashSet<SyntaxTrivia>();
-        var unclosedRegions = new HashSet<SyntaxTrivia>(ownDirectives.Where(static trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia)));
-        var ownDirectiveSet = new HashSet<SyntaxTrivia>(ownDirectives);
+        var fileRegions = _fileRegions.GetValue(typeDeclaration.SyntaxTree, static syntaxTree => ReadFileRegions(syntaxTree.GetRoot()));
+        var ownPositions = new HashSet<int>(ownDirectives.Select(static trivia => trivia.SpanStart));
+        var includedPositions = new HashSet<int>();
 
-        foreach (var pair in GetRegionPairs(typeDeclaration, includeDirective: null))
+        foreach (var regionStart in ownDirectives.Where(static trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia))
+                                                 .Select(static trivia => trivia.SpanStart))
         {
-            unclosedRegions.Remove(pair.Region);
-
-            if (ownDirectiveSet.Contains(pair.Region)
-                && ownDirectiveSet.Contains(pair.EndRegion)
-                && IsAmongTopLevelStatements(pair, statementRange) == false)
+            if (fileRegions.TryGetValue(regionStart, out var fileRegion) == false)
             {
-                includedDirectives.Add(pair.Region);
-                includedDirectives.Add(pair.EndRegion);
+                includedPositions.Add(regionStart);
+            }
+            else if (fileRegion.IsAmongStatements == false && ownPositions.Contains(fileRegion.EndRegionStart))
+            {
+                includedPositions.Add(regionStart);
+                includedPositions.Add(fileRegion.EndRegionStart);
             }
         }
 
-        // Whether a region that the type itself does not close is closed behind the type takes the directives of the whole file
-        if (unclosedRegions.Count > 0)
-        {
-            unclosedRegions.ExceptWith(GetRegionPairs(syntaxRoot, includeDirective: null).Select(static pair => pair.Region));
-            includedDirectives.UnionWith(unclosedRegions);
-        }
-
-        return GetRegionPairsWithDepth(typeDeclaration, includedDirectives.Contains);
+        return GetRegionPairsWithDepth(typeDeclaration, trivia => includedPositions.Contains(trivia.SpanStart));
     }
 
     /// <summary>
@@ -453,6 +469,20 @@ public static class RegionDirectiveUtilities
         return statements is { Count: > 0 }
                    ? (statements[0].SpanStart, statements[statements.Count - 1].GetLastToken().SpanStart)
                    : null;
+    }
+
+    /// <summary>
+    /// Reads every region pair of a file for the types in it: where its <c>#endregion</c> starts, and whether the pair is inside
+    /// the top-level statements (<see cref="IsAmongTopLevelStatements"/>)
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root of the file</param>
+    /// <returns>The pairs by the start of their <c>#region</c></returns>
+    private static Dictionary<int, (int EndRegionStart, bool IsAmongStatements)> ReadFileRegions(SyntaxNode syntaxRoot)
+    {
+        var statementRange = GetTopLevelStatementRange(syntaxRoot);
+
+        return GetRegionPairs(syntaxRoot, includeDirective: null).ToDictionary(static pair => pair.Region.SpanStart,
+                                                                               pair => (pair.EndRegion.SpanStart, IsAmongTopLevelStatements(pair, statementRange)));
     }
 
     /// <summary>

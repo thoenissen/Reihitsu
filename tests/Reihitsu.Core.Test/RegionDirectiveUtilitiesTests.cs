@@ -74,13 +74,13 @@ public class RegionDirectiveUtilitiesTests
     /// Verifies that only method-body regions are treated as element-body directives
     /// </summary>
     [TestMethod]
-    public void IsWithinElementBodyDistinguishesTypeAndMethodBodyRegions()
+    public void IsInsideElementOrTopLevelStatementDistinguishesTypeAndMethodBodyRegions()
     {
         var typeRegion = GetDirectiveTrivia(RegionSource, SyntaxKind.RegionDirectiveTrivia, "Outer");
         var bodyRegion = GetDirectiveTrivia(RegionSource, SyntaxKind.RegionDirectiveTrivia, "InBody");
 
-        Assert.IsFalse(RegionDirectiveUtilities.IsWithinElementBody(typeRegion));
-        Assert.IsTrue(RegionDirectiveUtilities.IsWithinElementBody(bodyRegion));
+        Assert.IsFalse(RegionDirectiveUtilities.IsInsideElementOrTopLevelStatement(typeRegion));
+        Assert.IsTrue(RegionDirectiveUtilities.IsInsideElementOrTopLevelStatement(bodyRegion));
     }
 
     /// <summary>
