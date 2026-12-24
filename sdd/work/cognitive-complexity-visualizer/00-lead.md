@@ -96,6 +96,9 @@ Request during the run, not a change of its scope: the run's final message repor
 | 28 | auditor | Finding 6: `global::Kind`, an alias of an undeclared type, and `Sub.Kind` in a partly known namespace do not count as "the same undeclared type", so the line shows | as built; PLAY-024 says that the type is the same only where the compiler reports the name as the code writes it | rare forms, and an unneeded line does little harm (fifth batch) | standing answer; same reason as the fifth batch | – |
 | 29 | spec checker | The three findings of `37-spec-checker.md`, with `var f = x => x.Foo;` as another member of the second | the spec states decisions 25 and 26 by their cause, the guide's sentence is corrected, a test pins decision 25; no code | the built behavior is right | decided as 25 and 26 | – |
 | 30 | implementer | Readings of "unknown name" without a test: an override or explicit implementation without a matching member, an ambiguous call `F(null)` with two fitting `F`, a wrong name in a positional pattern, and an unknown member in `lock` or `using` | unknown, the line shows, as built; tests pin them. The two known limits of `41-implementer.md` (an unneeded line for `lock (value.Foo)` on a value without a type; none for an extension method of another receiver, whose declaration is there) stay | PLAY-022: no declaration is found, or the compiler cannot choose; in doubt the line appears | standing answer; fifth batch | – |
+| 31 | auditor | Finding 7 of `45-auditor.md`: the compiler rejects some lambdas only as a whole (right side of `??=` or `??`, in a tuple argument, in a `?:` or `switch` argument) and reports no error for a name in them. When that is the only unknown name of the code, the total can be wrong without the line | narrowed: a limit that PLAY-022 states by its cause, corrected in its reason; no code. Listed in the PR and the final report | no repair round is left; repeats the class of finding 5; the forms are rare | standing answer | – |
+| 32 | spec checker, auditor | The two findings of `44-spec-checker.md` and the hints of `45-auditor.md`: the line also shows for some mistakes in the code itself, such as a declared name that does not fit | as built; PLAY-022 states it | in doubt the line appears | standing answer; fifth batch | – |
+| 33 | auditor | Findings 8 to 10 of `45-auditor.md` | 8: tests; 9: the two dead arms are deleted; 10: comments corrected | no visible output changes | internal | – |
 
 ## Follow-up candidates
 
@@ -104,6 +107,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: repair round 3 built (`41-implementer.md`), 607 Playground tests pass.
-- Next: tests of decision 30 (`42`), cleaner (`43`), spec checker (`44`) and auditor on the repair (`45`), validator (`46`), publish. A block is narrowed.
+- Last step: spec checker (`44`) and auditor (`45-auditor.md`, head f9aeb96): no high finding; three repair rounds used, so the rest is one final narrowing round. Worklist: decisions 31 to 33.
+- Next: spec author (`46`) and implementer (`47`) at the same time, test implementer (`48`), cleaner (`49`), spec checker (`50`) and auditor on the round (`51`), validator (`52`), publish.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
