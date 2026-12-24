@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-JOIN-004 (added), SHARED-JOIN-005 (added); RH5105-001, RH5105-003, RH5106-001, RH5106-003, RH5107-001, RH5107-003, RH5108-001, RH5108-003, RH5109-001, RH5109-003 (changed: they include an indexer's list); FMT-BREAK-011 (clarified: *Why*) |
 | Depends on | [An indexer's wrapped parameter list is joined onto one line](indexer-parameter-list-join.md) |
@@ -163,7 +163,49 @@ They change wherever the rules report, for every kind of parameter list.
 
 ### 4. Rule pages
 
-The pages of the five rules say that an indexer with accessors is checked and that the code fix puts its list on one line. The titles of the pages of RH5105 and RH5106 follow the texts in 3.
+The pages of the five rules say that an indexer with accessors is checked and that the code fix puts its list on one line, or each parameter on its own line when a parameter still spans several lines. The titles of the pages of RH5105 and RH5106 follow the texts in 3.
+
+### 5. A parameter that spans lines from the line of the opening bracket
+
+```csharp
+// input
+interface I
+{
+    int this
+        [int a = 1 +
+                 2] { get; set; }
+
+    int this
+        [byte a, byte b = byte
+             .MaxValue] { get; set; }
+}
+```
+
+Before: none of the five rules reports it.
+
+```csharp
+// after: the diagnostics
+interface I
+{
+    int this
+        {|RH5105:[|}int a = 1 +
+                 2] { get; set; }
+
+    int this
+        {|RH5105:{|RH5109:[|}|}byte a, byte b = byte
+             .MaxValue] { get; set; }
+}
+```
+
+RH5105 offers no fix for either list, as for a method (RH5105-005), also for the second one, whose line break inside the parameter the formatter joins. The RH5109 fix for the second list makes that join and gives the code below, on which RH5105 then offers its fix.
+
+```csharp
+interface I
+{
+    int this
+        [byte a, byte b = byte.MaxValue] { get; set; }
+}
+```
 
 ## Decisions
 
