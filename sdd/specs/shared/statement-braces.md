@@ -487,10 +487,9 @@ A code fix that uses this requirement MUST NOT be offered for a reported body in
 - **Other code in front of the `if` or `else` on its line.** Something other than whitespace stands in front of the `if` or `else` that owns the body on the line on which it starts, and it is not an `else` whose clause holds that `if` (an `else if`), nor a closing brace that ends the other body of the same `if` statement and stands directly in front of that `else`, with only whitespace between them. Such code is a statement, a `case` label, an opening brace, the header of an `if` or loop whose body the `if` is, the body in front of an `else`, or a comment.
 - **A directive or disabled text between the header and the body.** A preprocessor directive or disabled text stands between the token that ends the header of the `if` or `else` that owns the body — the closing parenthesis of the condition, or the `else` — and the body's first token. A directive behind the body, in front of the next statement, is not this case; it and a directive inside the body are decided by the next case.
 - **A directive inside the body whose partner stands outside it.** The new braces — the opening brace in front of the body's first token and the closing brace behind its last token — would split a pair of directives across a brace, as SHARED-FIX-003 (*Comments and directives in place*) defines the split and the partners: one directive of the pair stands inside the body — between two of its tokens, in the leading trivia of a token of the body other than its first — and its partner stands outside it, in front of the body's first token or behind its last token. A pair that lies wholly inside the body, a pair that lies wholly outside it, and a directive inside the body that has no partner, such as a `#pragma warning disable` that no later directive ends, do not withhold the fix. Whether a directive outside the body is the partner of one inside it is decided by SHARED-FIX-003 alone: a `#pragma warning restore CS0618` behind the body ends the effect of a `#pragma warning disable CS0618` inside it and withholds the fix, while a `#pragma warning restore CS0219` there ends no effect of it and keeps the fix.
-- **A tab in front of the `if` or `else`.** The whitespace in front of the first token of the line on which the `if` or `else` that owns the body starts holds a tab. A tab elsewhere — between two tokens of a line, or inside a comment or a string — does not withhold the fix.
 - **Another line ending in the code the fix moves.** The code from the end of the token that ends the header through the line break that ends the body's last line, that line break included, holds a line break other than the line ending SHARED-FIX-008 detects for the document, also one inside a literal or inside the text of a comment (SHARED-FIX-008, second paragraph). In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so the fix is withheld for every body that a line break ends. A line break in another line ending outside that code, such as behind the other body, does not withhold the fix, and a document whose line breaks are all LF, or all CRLF, keeps it.
 
-Why: Each case is a rare input that the fix could only correct with more than a cheap check (`sdd/policy.md`, *Special cases do not grow the source*). The continuation lines of a body that moves off the line of its `if` have no column that keeps both common continuation styles as written, and the formatter's columns would need a formatting mode that lays out only columns. Code in front of the `if` or `else` is something the formatter moves onto another line, so the braces cannot be laid out as the formatter lays them out without moving the header, which SHARED-FIX-006 forbids. A directive between the header and the body governs code that the braces would enclose or leave out, and the formatter does not brace such a body either. A directive inside the body whose partner stands outside it would have one new brace between the two, which SHARED-FIX-003 forbids, and a conditional group split that way leaves the closing brace in one branch only, so a build that compiles the other branch fails. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing. A tab in front of the header has no column the braces could copy as spaces, and the layout rules report it. The body moves as written, without the formatter, as SHARED-FIX-008 states for such moves.
+Why: Each case is a rare input that the fix could only correct with more than a cheap check (`sdd/policy.md`, *Special cases do not grow the source*). The continuation lines of a body that moves off the line of its `if` have no column that keeps both common continuation styles as written, and the formatter's columns would need a formatting mode that lays out only columns. Code in front of the `if` or `else` is something the formatter moves onto another line, so the braces cannot be laid out as the formatter lays them out without moving the header, which SHARED-FIX-006 forbids. A directive between the header and the body governs code that the braces would enclose or leave out, and the formatter does not brace such a body either. A directive inside the body whose partner stands outside it would have one new brace between the two, which SHARED-FIX-003 forbids, and a conditional group split that way leaves the closing brace in one branch only, so a build that compiles the other branch fails. Which directives are partners is SHARED-FIX-003's definition, the one every fix that adds braces uses, so this requirement states no rule of its own for it; a directive without a partner forms no pair, so braces around it split nothing. The body moves as written, without the formatter, as SHARED-FIX-008 states for such moves.
 
 Example — RH5406, a body on the line of its `if` that spans several lines:
 
@@ -661,21 +660,6 @@ class C
 ```
 
 A `#region` inside the body whose `#endregion` stands behind it withholds the fix in the same way; RH7303 reports such a region as well.
-
-Example — RH5405, a tab in front of the `if`: in the input below, `→` stands for a tab.
-
-```csharp
-class C
-{
-→void M(bool a, int b)
-→{
-→→if (a)
-→→→{|RH5405:M(a, b);|}
-→}
-}
-```
-
-The diagnostic is reported, and no code fix is offered.
 
 Example — line endings: in a document whose line breaks are CRLF, except the line break behind `if (a)`, which is LF, the RH5405 fix for
 

@@ -67,7 +67,6 @@ public class RH5108ParameterListMustFollowDeclarationCodeFixProvider : ReihitsuC
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -80,7 +79,7 @@ public class RH5108ParameterListMustFollowDeclarationCodeFixProvider : ReihitsuC
             var parameterList = token.Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
 
             if (parameterList == null
-                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
+                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
             {
                 continue;
             }

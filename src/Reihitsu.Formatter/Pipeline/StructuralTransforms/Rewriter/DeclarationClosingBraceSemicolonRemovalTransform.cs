@@ -10,7 +10,8 @@ namespace Reihitsu.Formatter.Pipeline.StructuralTransforms.Rewriter;
 /// <summary>
 /// Removes the semicolon behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped
 /// namespace, so the result reads as the same code written without the semicolon, and keeps it where another build
-/// configuration can read it differently (FMT-STRUCT-031)
+/// configuration can read it differently, or where it ends the formatted node behind a comment, a directive, or disabled text
+/// (FMT-STRUCT-031)
 /// </summary>
 /// <remarks>
 /// The rewriter visits the tokens in text order: at the closing brace it removes the whitespace and line breaks directly in
@@ -53,7 +54,8 @@ internal sealed class DeclarationClosingBraceSemicolonRemovalTransform : KeptPar
 
     /// <summary>
     /// Determines whether a token is a semicolon behind a closing brace that this transform removes: every such semicolon
-    /// except one that another build configuration can read differently
+    /// except one that another build configuration can read differently or that ends the formatted node behind a comment, a
+    /// directive, or disabled text
     /// (<see cref="EmptyTypeDeclarationSemicolonAnalysisUtilities.KeepsSemicolonBehindClosingBrace"/>), and one that belongs
     /// to a part that keeps its code in the layout-only mode (FMT-PIPE-035)
     /// </summary>

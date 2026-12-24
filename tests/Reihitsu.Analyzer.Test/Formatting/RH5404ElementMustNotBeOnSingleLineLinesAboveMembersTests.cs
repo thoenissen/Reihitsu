@@ -1270,8 +1270,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that a pragma line above a member that moves keeps its column and the tab between its tokens; the tab is not in
-    /// front of the line, so it withholds nothing
+    /// Verifies that a pragma line above a member that moves keeps its column and the spaces between its tokens
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1281,18 +1280,18 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsTheColumnAndTheTabBetweenTheTokensOfAPragmaLineAboveAMember(string endOfLine)
+    public async Task FixKeepsTheColumnAndTheSpacesBetweenTheTokensOfAPragmaLineAboveAMember(string endOfLine)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
-                                          #pragma→warning disable CS0169
+                                          #pragma··warning disable CS0169
                                           int _b; }
                                 """;
         const string fixedData = """
                                  class K
                                  {
                                      int _a;
-                                           #pragma→warning disable CS0169
+                                           #pragma··warning disable CS0169
                                      int _b;
                                  }
                                  """;
@@ -1468,15 +1467,15 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies the SHARED-FIX-013 example: a tab in front of a comment line above a member withholds the fix, also where the
-    /// member does not move; the class is reported, and no code fix is offered
+    /// Verifies that a tab in front of a comment line above a member withholds the fix, because RH5601 reports the tab:
+    /// the class is reported, and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task NoFixIsOfferedForATabInFrontOfACommentAboveAMember(string endOfLine)
     {
         const string testData = """
@@ -1490,37 +1489,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies the other side of the SHARED-FIX-013 example: a tab in front of a pragma line above a member, which keeps its
-    /// column, withholds nothing, and the line keeps its tab
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    [Requirement("FMT-PIPE-037")]
-    public async Task FixIsOfferedForATabInFrontOfAPragmaLineAboveAMemberAndKeepsTheTab(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:K|}
-                                {
-                                →#pragma warning disable CS0169
-                                    int _a; }
-                                """;
-        const string fixedData = """
-                                 class K
-                                 {
-                                 →#pragma warning disable CS0169
-                                     int _a;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a documentation comment line above a member withholds the fix: the class is reported,
+    /// Verifies that a tab in front of the first line of a documentation comment above a member withholds the fix,
+    /// because RH5601 reports a tab there, unlike one in front of a later line of the comment: the class is reported,
     /// and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -1528,7 +1498,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task NoFixIsOfferedForATabInFrontOfADocumentationCommentAboveAMember(string endOfLine)
     {
         const string testData = """
@@ -1555,12 +1525,12 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("SHARED-FIX-013")]
     [Requirement("FMT-PIPE-037")]
-    public async Task FixIsOfferedForATabInFrontOfTheFirstLineOfADocumentationCommentAboveAMemberWhoseMarkersDoNotLineUp(string endOfLine,
-                                                                                                                         DocumentationMode documentationMode)
+    public async Task FixLaysOutADocumentationCommentAboveAMemberWhoseFirstMarkerDoesNotLineUp(string endOfLine,
+                                                                                               DocumentationMode documentationMode)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
-                                →           /// <summary>
+                                ·           /// <summary>
                                           /// x
                                               /// </summary>
                                           int _b = 1+2; }
@@ -1580,9 +1550,9 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that a tab in front of a later line of a documentation comment above a member whose markers do not line up
-    /// withholds nothing: the lines above that member are laid out as the phases lay them out, the tab included, and the member
-    /// keeps its code, whether the documentation comment is parsed or not
+    /// Verifies that a tab in front of a later line of a documentation comment above a member whose markers do not line
+    /// up withholds nothing: the lines above that member are laid out as the phases lay them out, the tab included, and
+    /// the member keeps its code
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
@@ -1590,9 +1560,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     [TestMethod]
     [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
     [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
-    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
-    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
     [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     [Requirement("FMT-PIPE-037")]
     public async Task FixIsOfferedForATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberWhoseMarkersDoNotLineUp(string endOfLine,
                                                                                                                        DocumentationMode documentationMode)
@@ -1619,126 +1588,74 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies the other side of the markers condition: a tab in front of the first line of a documentation comment that spans
-    /// lines above a member, whose markers line up with the tab counted as one column, withholds the fix, whether the
-    /// documentation comment is parsed or not; the class is reported, and no code fix is offered
+    /// Verifies the SHARED-FIX-013 example of a tab in front of a later line of a documentation comment above a member: the
+    /// tab counts as one column, so the markers line up, and the fix writes the whitespace in front of each marker as spaces,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
-    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
-    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
-    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfTheFirstLineOfADocumentationCommentAboveAMemberWhoseMarkersLineUp(string endOfLine,
-                                                                                                                      DocumentationMode documentationMode)
+    [Requirement("SHARED-FIX-015")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task SpecExampleATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberCountsAsOneColumn(string endOfLine)
     {
-        const string testData = """
-                                class {|RH5404:K|} { int _a;
-                                →           /// <summary>
-                                            /// x
-                                            /// </summary>
-                                          int _b; }
-                                """;
+        const string source = """
+                              class {|RH5404:K|} { int _a;
+                               /// <summary>
+                              →/// x
+                               /// </summary>
+                               int _b; }
+                              """;
+        const string fixedSource = """
+                                   class K
+                                   {
+                                       int _a;
+                                       /// <summary>
+                                       /// x
+                                       /// </summary>
+                                       int _b;
+                                   }
+                                   """;
 
-        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(testData, endOfLine)), documentationMode);
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies the other side of the markers condition: a tab in front of a later line of a documentation comment above a
-    /// member, whose markers line up with the tab counted as one column, withholds the fix, whether the documentation comment
-    /// is parsed or not; the class is reported, and no code fix is offered
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DocumentationMode.Diagnose, DisplayName = "LF, parsed")]
-    [DataRow("\r\n", DocumentationMode.Diagnose, DisplayName = "CRLF, parsed")]
-    [DataRow("\n", DocumentationMode.None, DisplayName = "LF, not parsed")]
-    [DataRow("\r\n", DocumentationMode.None, DisplayName = "CRLF, not parsed")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfALaterLineOfADocumentationCommentAboveAMemberWhoseMarkersLineUp(string endOfLine,
-                                                                                                                    DocumentationMode documentationMode)
-    {
-        const string testData = """
-                                class {|RH5404:K|} { int _a;
-                                            /// <summary>
-                                →           /// x
-                                            /// </summary>
-                                          int _b; }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(testData, endOfLine)), documentationMode);
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of the first line of a comment that spans lines above a member withholds the fix: the class
-    /// is reported, and no code fix is offered
+    /// Verifies that the comment above a member moves with the member where its markers line up with the tab in front of a
+    /// later marker counted as one column, and that the tab is written as a space, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfTheFirstLineOfACommentThatSpansLinesAboveAMember(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task FixWritesTheTabInFrontOfALaterLineOfADocumentationCommentThatMovesAsASpace(string endOfLine)
     {
-        const string testData = """
-                                class {|RH5404:K|} { int _a;
-                                →/* c
-                                       d */
-                                          int _b; }
-                                """;
+        const string source = """
+                              class {|RH5404:K|} { int _a;
+                                          /// <summary>
+                              →           /// x
+                                          /// </summary>
+                                        int _b; }
+                              """;
+        const string fixedSource = """
+                                   class K
+                                   {
+                                       int _a;
+                                         /// <summary>
+                                         /// x
+                                         /// </summary>
+                                       int _b;
+                                   }
+                                   """;
 
-        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(testData, endOfLine)));
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a region directive above a member, which moves with the member, withholds the fix: the
-    /// class is reported, and no code fix is offered
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfARegionDirectiveAboveAMember(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:K|} { int _a;
-                                →#region R
-                                          int _b;
-                                          #endregion
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(testData, endOfLine)));
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a comment line above a member that spans lines withholds the fix, although no line of
-    /// the member itself has a tab in front of it: the class is reported, and no code fix is offered
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task NoFixIsOfferedForATabInFrontOfACommentAboveAMemberThatSpansLines(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:K|} { int _a;
-                                →// c
-                                          int M(int a,
-                                                int b) => a; }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(testData, endOfLine)));
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -1808,95 +1725,6 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that a tab on a blank line above a member withholds nothing; the blank line between the two members stays, and
-    /// the comment above the member moves with it
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabOnABlankLineAboveAMember(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:K|} { int _a;
-                                →
-                                          // c
-                                          int _b; }
-                                """;
-        const string fixedData = """
-                                 class K
-                                 {
-                                     int _a;
-
-                                     // c
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab behind a documentation comment written behind the code of the member in front withholds nothing,
-    /// because that comment and the trivia behind it are above no member, and the fix lays them out as before
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    [Requirement("FMT-PIPE-037")]
-    public async Task FixIsOfferedForATabInFrontOfAMemberBehindADocumentationCommentWrittenBehindCode(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:K|} { int _a; /// <summary>x</summary>
-                                →int _b; }
-                                """;
-        const string fixedData = """
-                                 class K
-                                 {
-                                     int _a;
-                                     /// <summary>
-                                     /// x
-                                     /// </summary>
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a comment above the reported declaration, which is the declaration's own leading trivia
-    /// and above no member, withholds nothing, and the comment keeps its tab
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixIsOfferedForATabInFrontOfACommentAboveTheReportedDeclaration(string endOfLine)
-    {
-        const string testData = """
-                                →// c
-                                class {|RH5404:K|} { int _a; }
-                                """;
-        const string fixedData = """
-                                 →// c
-                                 class K
-                                 {
-                                     int _a;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
-    }
-
-    /// <summary>
     /// Verifies the FMT-CLEAN-011 example of a code fix: the pragma lines above the members lose the whitespace at their end as the
     /// line of the field does, the region directive keeps it, and the fix is offered although it changes that whitespace
     /// </summary>
@@ -1916,7 +1744,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                     #region R···
                                 #pragma warning disable CS0169···
                                     int _b;···
-                                #pragma warning restore CS0169→
+                                #pragma warning restore CS0169·
                                     int _c;
                                     #endregion
                                 }
@@ -2006,7 +1834,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                 #warning a  b···
                                 #if NEVER // c···
                                         int y;···
-                                #endif→
+                                #endif·
                                     }
                                 }
                                 """;
@@ -2062,6 +1890,56 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                    """;
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later <c>///</c> line withholds the fix where the project does not parse documentation
+    /// comments: the line is an ordinary comment there, so RH5601 reports the tab in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForATabInFrontOfALaterDocumentationCommentLineThatIsNotParsed()
+    {
+        const string source = """
+                              class {|RH5404:K|} { int _a;
+                               /// <summary>
+                              →/// x
+                               /// </summary>
+                               int _b; }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(source), DocumentationMode.None);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later line of a comment that spans lines, inside a member that moves, withholds
+    /// nothing, and that the line stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInsideACommentThatSpansLinesInsideAMemberStays(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:K|} { void M(int a) { a++; /* a
+                              →b */ a--; }
+                                        int _b; }
+                              """;
+        const string fixedSource = """
+                                   class K
+                                   {
+                                       void M(int a) { a++; /* a
+                                   →b */ a--; }
+                                       int _b;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

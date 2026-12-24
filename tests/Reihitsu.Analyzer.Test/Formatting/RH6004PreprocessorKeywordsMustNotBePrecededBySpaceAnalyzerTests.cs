@@ -147,7 +147,7 @@ public class RH6004PreprocessorKeywordsMustNotBePrecededBySpaceAnalyzerTests : B
 
     /// <summary>
     /// Verifies that indented conditional directives inside a method, including the active <c>#else</c> after an
-    /// inactive branch, and a directive indented with a tab are each reported once and moved to column 0
+    /// inactive branch, and a directive indented with four spaces are each reported once and moved to column 0
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -155,7 +155,7 @@ public class RH6004PreprocessorKeywordsMustNotBePrecededBySpaceAnalyzerTests : B
     [Requirement("RH6004-003")]
     [Requirement("RH6004-004")]
     [Requirement("SHARED-WS-001")]
-    public async Task VerifyIndentedConditionalDirectivesAndTabIndentationAreDetectedAndFixed()
+    public async Task VerifyIndentedConditionalDirectivesAndPragmaDirectiveAreDetectedAndFixed()
     {
         const string testData = "internal class TestClass\n"
                                 + "{\n"
@@ -166,7 +166,7 @@ public class RH6004PreprocessorKeywordsMustNotBePrecededBySpaceAnalyzerTests : B
                                 + "{|#1:        |}#else\n"
                                 + "        x--;\n"
                                 + "{|#2:        |}#endif\n"
-                                + "{|#3:\t|}#pragma warning disable CS0168\n"
+                                + "{|#3:    |}#pragma warning disable CS0168\n"
                                 + "    }\n"
                                 + "}";
         const string fixedData = "internal class TestClass\n"

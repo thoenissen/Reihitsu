@@ -258,20 +258,16 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix always emits spaces for the computed indentation of the attribute list and the member,
-    /// even when another declaration on the same line is itself tab-indented, and leaves that declaration's tab as written
+    /// Verifies that no fix is offered for an attribute list on a tab-indented line, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyCodeFixUsesSpacesRegardlessOfSurroundingTabIndentation()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoCodeFixIsOfferedOnATabIndentedLine()
     {
-        const string testData = "internal class Example\n{\n\tprivate int _pad; {|#0:[First]|} internal Example() { }\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
-        const string fixedData = "internal class Example\n{\n\tprivate int _pad;\n    [First]\n    internal Example() { }\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
+        const string testData = "internal class Example\n{\n\tprivate int _pad; {|RH5511:[First]|} internal Example() { }\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -322,57 +318,6 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
                                  {
                                  }
                                  """;
-
-        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the specification example: on tab-indented lines, the fix starts every line it writes between the
-    /// constructor and a member on its line with spaces at the depth of the class body, in front of the list and behind the
-    /// declaration, and the lines it does not start keep their tab, one fix at a time and with Fix All, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-ATTR-026")]
-    public async Task VerifySpecificationExampleOfMembersOnATabIndentedLine(string endOfLine)
-    {
-        var testData = ExpandWhitespaceMarkers("""
-                                               class C
-                                               {
-                                               →int _x; {|RH5511:[A]|} C() { }
-                                               }
-
-                                               class D
-                                               {
-                                               →{|RH5511:[A]|} D() { } int _y;
-                                               }
-
-                                               class AAttribute : System.Attribute
-                                               {
-                                               }
-                                               """);
-        var fixedData = ExpandWhitespaceMarkers("""
-                                                class C
-                                                {
-                                                →int _x;
-                                                    [A]
-                                                    C() { }
-                                                }
-
-                                                class D
-                                                {
-                                                →[A]
-                                                    D() { }
-                                                    int _y;
-                                                }
-
-                                                class AAttribute : System.Attribute
-                                                {
-                                                }
-                                                """);
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
@@ -595,24 +540,6 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
                                  {
                                  }
                                  """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that the member behind the declaration, on a tab-indented line on which nothing stands in front of the list,
-    /// starts its line with spaces at the depth of the class body, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-ATTR-026")]
-    public async Task VerifyCodeFixIndentsTheMemberBehindTheDeclarationWithSpacesOnATabIndentedLine(string endOfLine)
-    {
-        const string testData = "internal class Example\n{\n\t{|RH5511:[First]|} internal Example() { } private int _pad;\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
-        const string fixedData = "internal class Example\n{\n\t[First]\n    internal Example() { }\n    private int _pad;\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }

@@ -930,21 +930,119 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the fix in tab-indented code: the tabs in front of the attribute list stay, and the declaration is
-    /// indented with four spaces for each enclosing brace, under LF and CRLF
+    /// Verifies the SHARED-ATTR-021 example: the line of the enclosing brace begins inside a comment, behind three spaces and
+    /// a tab, four characters, which is the column of its depth, so the fix is offered, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5513-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("SHARED-ATTR-008")]
     [Requirement("SHARED-ATTR-021")]
-    public async Task FixInTabIndentedCodeIndentsTheDeclarationWithSpacesToTheAttributeListsColumn()
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInACommentInFrontOfTheEnclosingBraceCountsAsOneColumn(string endOfLine)
     {
-        const string testCode = "using System;\n\nnamespace N\n{\n\tclass C\n\t{\n\t\tvoid M()\n\t\t{\n\t\t\t[Obsolete] void L()\n\t\t\t{\n\t\t\t}\n\t\t}\n\t}\n}";
-        const string fixedCode = "using System;\n\nnamespace N\n{\n\tclass C\n\t{\n\t\tvoid M()\n\t\t{\n\t\t\t[Obsolete]\n            void L()\n\t\t\t{\n\t\t\t}\n\t\t}\n\t}\n}";
+        const string source = """
+                              using System;
 
-        Assert.AreEqual(fixedCode, await ApplyCodeFixAsync(testCode));
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedCode), await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testCode)));
+                              class C
+                              {
+                                  void M()
+                                  /* a
+                                 →*/ {
+                                      {|RH5513:[A]|} void L()
+                                      {
+                                      }
+                                  }
+                              }
+
+                              class AAttribute : Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       /* a
+                                      →*/ {
+                                           [A]
+                                           void L()
+                                           {
+                                           }
+                                       }
+                                   }
+
+                                   class AAttribute : Attribute
+                                   {
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the SHARED-ATTR-021 example: the line of the enclosing brace begins behind a single tab,
+    /// one character and not the four columns of its depth, so no fix is offered, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-021")]
+    public async Task SpecExampleASingleTabInACommentInFrontOfTheEnclosingBraceIsOffTheDepth(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  /* a
+                              →*/ {
+                                      {|RH5513:[A]|} void L()
+                                      {
+                                      }
+                                  }
+                              }
+
+                              class AAttribute : Attribute
+                              {
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for an attribute list in a document indented with tabs, because RH5601 reports the
+    /// tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedInCodeIndentedWithTabs(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              →void M()
+                              →{
+                              →→{|RH5513:[System.Obsolete]|} void L()
+                              →→{
+                              →→}
+                              →}
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
     }
 
     /// <summary>
@@ -987,15 +1085,13 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the member behind the method, on a line indented with a tab or with spaces off the depth, starts its
-    /// line with spaces at the depth of the class body, as the method and its list do, under LF and CRLF
+    /// Verifies that the member behind the method, on a line indented with spaces off the depth, starts its line with
+    /// spaces at the depth of the class body, as the method and its list do, under LF and CRLF
     /// </summary>
     /// <param name="indentation">Whitespace at the start of the line of the list</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\t", "\n")]
-    [DataRow("\t", "\r\n")]
     [DataRow("        ", "\n")]
     [DataRow("        ", "\r\n")]
     [Requirement("SHARED-ATTR-026")]
@@ -1008,16 +1104,14 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the attribute list and the method behind a field, on a line indented with a tab or with spaces off the
-    /// depth, start their lines with spaces at the depth of the class body, and the field keeps its whitespace, under LF and
+    /// Verifies that the attribute list and the method behind a field, on a line indented with spaces off the depth,
+    /// start their lines with spaces at the depth of the class body, and the field keeps its whitespace, under LF and
     /// CRLF
     /// </summary>
     /// <param name="indentation">Whitespace at the start of the line of the field</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\t", "\n")]
-    [DataRow("\t", "\r\n")]
     [DataRow("        ", "\n")]
     [DataRow("        ", "\r\n")]
     [Requirement("SHARED-ATTR-026")]

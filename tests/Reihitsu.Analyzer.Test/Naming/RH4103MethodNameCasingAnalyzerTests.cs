@@ -1855,6 +1855,281 @@ public class RH4103MethodNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4103M
                      });
     }
 
+    /// <summary>
+    /// Verifies that a Fix All, at every scope, renames the method of the document without a tab, also where a document that
+    /// holds a tab uses it, keeps that document's tabs, and leaves the method declared there as it is, with its diagnostic
+    /// still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesTheDiagnosticsOfADocumentWithATabAndRenamesUsesThere()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int {|RH4103:compute|}(int value)
+                                  {
+                                      return value;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       public int Compute(int value)
+                                       {
+                                           return value;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   public class D
+                                   {
+                                   →public int {|RH4103:use|}(C c)
+                                   →{
+                                   →→return c.compute(1);
+                                   →}
+                                   }
+                                   """;
+        const string fixedOtherSource = """
+                                        public class D
+                                        {
+                                        →public int {|RH4103:use|}(C c)
+                                        →{
+                                        →→return c.Compute(1);
+                                        →}
+                                        }
+                                        """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(fixedOtherSource)));
+
+                         // The diagnostic in the document that holds the tab stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All renames a method whose overload would receive the same name and stands in a document that holds
+    /// a tab RH5601 reports: the two renames do not conflict, so the methods are no group, and only the overload is left as it is
+    /// </summary>
+    /// <param name="otherPath">Path of the document that lets no fix be offered, which sorts in front of or behind the other document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-015")]
+    [DataRow("/0/Other.cs", DisplayName = "Withheld document first")]
+    [DataRow("/0/Test1.cs", DisplayName = "Withheld document last")]
+    public async Task FixAllRenamesAMethodWhoseOverloadStandsInADocumentWithATab(string otherPath)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public partial class C
+                                   {
+                                       public int Compute()
+                                       {
+                                           return 1;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   public partial class C
+                                   {
+                                   →public int {|RH4103:compute|}(int value)
+                                   →{
+                                   →→return value;
+                                   →}
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add((otherPath, ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add((otherPath, ExpandWhitespaceMarkers(otherSource)));
+
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All renames a method whose overload would receive the same name and stands in a document that holds
+    /// a hiding carrier: the two renames do not conflict, so the methods are no group, and only the overload is left as it is
+    /// </summary>
+    /// <param name="otherPath">Path of the document that lets no fix be offered, which sorts in front of or behind the other document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-012")]
+    [DataRow("/0/Other.cs", DisplayName = "Withheld document first")]
+    [DataRow("/0/Test1.cs", DisplayName = "Withheld document last")]
+    public async Task FixAllRenamesAMethodWhoseOverloadStandsInADocumentWithAHidingCarrier(string otherPath)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public partial class C
+                                   {
+                                       public int Compute()
+                                       {
+                                           return 1;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   public partial class C
+                                   {
+                                       public int {|RH4103:compute|}(int value)
+                                       {
+                                   #if !X
+                                           /*
+                                   #else
+                                           var s = @"
+                                           */
+                                           int c = 1; //";
+                                   #endif
+                                           return value;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add((otherPath, otherSource));
+                         test.FixedState.Sources.Add((otherPath, otherSource));
+
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All renames one of two overloads that would receive the same name when a third document that uses
+    /// the other one holds a hiding carrier: the two renames do not conflict, so the methods are no group, and only the
+    /// overload whose rename would change the third document is left as it is
+    /// </summary>
+    /// <param name="call">Call in the document with the hiding carrier</param>
+    /// <param name="firstName">Name of the overload without a parameter after the fix</param>
+    /// <param name="secondName">Name of the overload with a parameter after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-012")]
+    [DataRow("compute()", "{|RH4103:compute|}", "Compute", DisplayName = "First overload used next to the carrier")]
+    [DataRow("compute(1)", "Compute", "{|RH4103:compute|}", DisplayName = "Second overload used next to the carrier")]
+    public async Task FixAllRenamesAMethodWhoseOverloadIsUsedInADocumentWithAHidingCarrier(string call, string firstName, string secondName)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+        var fixedSource = $$"""
+                            public partial class C
+                            {
+                                public int {{firstName}}()
+                                {
+                                    return 1;
+                                }
+                            }
+                            """;
+        const string secondSource = """
+                                    public partial class C
+                                    {
+                                        public int {|RH4103:compute|}(int value)
+                                        {
+                                            return value;
+                                        }
+                                    }
+                                    """;
+        var fixedSecondSource = $$"""
+                                  public partial class C
+                                  {
+                                      public int {{secondName}}(int value)
+                                      {
+                                          return value;
+                                      }
+                                  }
+                                  """;
+        var otherSource = $$"""
+                            public partial class C
+                            {
+                                private int M()
+                                {
+                            #if !X
+                                    /*
+                            #else
+                                    var s = @"
+                                    */
+                                    int c = 1; //";
+                            #endif
+                                    return {{call}};
+                                }
+                            }
+                            """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(secondSource);
+                         test.TestState.Sources.Add(otherSource);
+                         test.FixedState.Sources.Add(fixedSecondSource);
+                         test.FixedState.Sources.Add(otherSource);
+
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

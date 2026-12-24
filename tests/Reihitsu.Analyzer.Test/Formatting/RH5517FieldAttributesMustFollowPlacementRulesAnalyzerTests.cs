@@ -349,15 +349,13 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the field behind the declaration, on a line indented with a tab or with spaces off the depth, starts its
-    /// line with spaces at the depth of the class body, as the declaration does, under LF and CRLF
+    /// Verifies that the field behind the declaration, on a line indented with spaces off the depth, starts its line
+    /// with spaces at the depth of the class body, as the declaration does, under LF and CRLF
     /// </summary>
     /// <param name="indentation">Whitespace at the start of the line of the list</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\t", "\n")]
-    [DataRow("\t", "\r\n")]
     [DataRow("        ", "\n")]
     [DataRow("        ", "\r\n")]
     [Requirement("SHARED-ATTR-026")]
@@ -370,16 +368,14 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the list and the declaration behind a field, on a line indented with a tab or with spaces off the depth,
-    /// start their lines with spaces at the depth of the class body, and the field in front keeps its whitespace, under LF
+    /// Verifies that the list and the declaration behind a field, on a line indented with spaces off the depth, start
+    /// their lines with spaces at the depth of the class body, and the field in front keeps its whitespace, under LF
     /// and CRLF
     /// </summary>
     /// <param name="indentation">Whitespace at the start of the line of the field in front</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\t", "\n")]
-    [DataRow("\t", "\r\n")]
     [DataRow("        ", "\n")]
     [DataRow("        ", "\r\n")]
     [Requirement("SHARED-ATTR-026")]

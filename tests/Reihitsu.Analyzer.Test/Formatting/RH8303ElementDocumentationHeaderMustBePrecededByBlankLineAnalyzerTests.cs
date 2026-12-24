@@ -1166,7 +1166,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that the fix removes every white-space character between the code and the moved comment, tabs included
+    /// Verifies that the fix removes every white-space character between the code and the moved comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1176,7 +1176,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
         var testData = ExpandWhitespaceMarkers("""
                                                class C
                                                {
-                                                   int A;··→ {|RH8303:///|} <summary>B</summary>
+                                                   int A;····{|RH8303:///|} <summary>B</summary>
                                                    int B;
                                                }
                                                """);
@@ -1562,6 +1562,41 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the line of the declaration begins inside a comment, behind a tab, so the moved
+    /// documentation comment starts behind one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8303-006")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleTheMovedCommentCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _x; {|RH8303:///|} <summary>S</summary>
+                                  /* a
+                              →*/ int _y;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _x;
+
+                                    /// <summary>S</summary>
+                                       /* a
+                                   →*/ int _y;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

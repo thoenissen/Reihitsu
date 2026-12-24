@@ -347,21 +347,17 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies a same-line split keeps the tabs in front of the line of the block's opening brace, adds four spaces behind
-    /// them, and converges
+    /// Verifies that no fix is offered for a <c>break</c> that shares its line with the next statement in a document
+    /// indented with tabs, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5011-005")]
-    [Requirement("SHARED-STMT-007")]
-    public async Task SameLineFixKeepsTabsOfOpeningBraceLineAndAddsFourSpacesAndConverges()
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoSameLineFixIsOfferedInCodeIndentedWithTabs()
     {
-        const string testCode = "internal class RH5011\n{\n\tpublic void Execute()\n\t{\n\t\twhile (true)\n\t\t{\n\t\t\t{|#0:break|}; Consume();\n\t\t}\n\t}\n\n\tprivate void Consume()\n\t{\n\t}\n}";
-        const string fixedCode = "internal class RH5011\n{\n\tpublic void Execute()\n\t{\n\t\twhile (true)\n\t\t{\n\t\t\tbreak;\n\n\t\t    Consume();\n\t\t}\n\t}\n\n\tprivate void Consume()\n\t{\n\t}\n}";
+        const string testCode = "internal class RH5011\n{\n\tpublic void Execute()\n\t{\n\t\twhile (true)\n\t\t{\n\t\t\t{|RH5011:break|}; Consume();\n\t\t}\n\t}\n\n\tprivate void Consume()\n\t{\n\t}\n}";
 
-        await Verify(testCode,
-                     fixedCode,
-                     Diagnostics(RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     /// <summary>
@@ -2548,6 +2544,52 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the statement the fix moves off the line of the <c>break</c> starts behind one space for the tab and
+    /// four spaces where the line of the opening brace begins inside a comment, behind a tab, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5011-005")]
+    [Requirement("SHARED-STMT-007")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SameLineFixCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      while (true)
+                                      /* a
+                              →*/ {
+                                          {|RH5011:break|}; a++;
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           while (true)
+                                           /* a
+                                   →*/ {
+                                               break;
+
+                                        a++;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

@@ -612,24 +612,6 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that the column of the first label on the line counts each tab in front of the label as one column: two tabs put
-    /// the braces behind two spaces and the body behind six
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-PIPE-041")]
-    public async Task FixOfAnIfBehindALabelIndentedWithTabsCountsEachTabInFrontOfTheLabelAsOneColumn(string endOfLine)
-    {
-        const string testData = "class C\n{\n\tvoid M(bool a, int c)\n\t{\n\t\tL: if (a) {|RH5403:{|} c++; }\n\t}\n}";
-        const string fixedData = "class C\n{\n\tvoid M(bool a, int c)\n\t{\n\t\tL: if (a)\n  {\n      c++;\n  }\n\t}\n}";
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that the statement behind a label is laid out from the label whatever its kind: the braces of a <c>while</c>, a
     /// <c>lock</c>, and a <c>for</c> behind labels stand under their labels
     /// </summary>

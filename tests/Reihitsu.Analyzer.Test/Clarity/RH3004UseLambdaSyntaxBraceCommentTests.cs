@@ -572,8 +572,8 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
     }
 
     /// <summary>
-    /// Verifies the whitespace in front of a comment behind the closing brace is written as written: four spaces, a tab,
-    /// or none
+    /// Verifies the whitespace in front of a comment behind the closing brace is written as written: four spaces, two
+    /// spaces, or none
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -591,7 +591,7 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
                                                    void M(Func<int> p, Func<int> q, Func<int> r)
                                                    {
                                                        p = {|RH3004:delegate|} () { return 1; }····/* c */;
-                                                       q = {|RH3004:delegate|} () { return 2; }→/* d */;
+                                                       q = {|RH3004:delegate|} () { return 2; }··/* d */;
                                                        r = {|RH3004:delegate|} () { return 3; }/* e */;
                                                    }
                                                }
@@ -605,7 +605,7 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
                                                     void M(Func<int> p, Func<int> q, Func<int> r)
                                                     {
                                                         p = () => 1····/* c */;
-                                                        q = () => 2→/* d */;
+                                                        q = () => 2··/* d */;
                                                         r = () => 3/* e */;
                                                     }
                                                 }
@@ -960,50 +960,6 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
                                      {
                                          N(() => 1
                                            /* c */);
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the change doc's example: a tab in front of a line a block body would move withholds the fix only on the
-    /// block-body path, so a block that only returns a value with a comment behind its closing brace is fixed to an
-    /// expression body with the comment behind it
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH3004-003")]
-    [Requirement("RH3004-006")]
-    public async Task TabInFrontOfALineOfABlockThatOnlyReturnsAValueWithACommentBehindTheClosingBraceIsFixed(string endOfLine)
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M(Func<int> p)
-                                                   {
-                                                       p = {|RH3004:delegate|} ()
-                                               →{
-                                               →····return 1;
-                                               →} /* c */;
-                                                   }
-                                               }
-                                               """);
-
-        const string fixedCode = """
-                                 using System;
-
-                                 class C
-                                 {
-                                     void M(Func<int> p)
-                                     {
-                                         p = () => 1 /* c */;
                                      }
                                  }
                                  """;

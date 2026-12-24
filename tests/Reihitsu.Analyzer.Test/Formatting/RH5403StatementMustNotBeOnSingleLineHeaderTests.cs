@@ -526,35 +526,6 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the change doc's example of a rare class: a header that spans lines with a tab in front of one of its lines
-    /// withholds the fix, while the diagnostic stays
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5403-003")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task VerifyNoFixIsOfferedForAHeaderThatSpansLinesWithATabInFrontOfALine(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(int a)
-                                    {
-                                        if (N(1,
-                                →→→→2)) {|RH5403:{|} a--; }
-                                    }
-
-                                    bool N(int x, int y) => x > y;
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
-    }
-
-    /// <summary>
     /// Verifies the change example: the fix joins the orderings of an <c>orderby</c> clause in the header of its statement onto one
     /// line
     /// </summary>

@@ -189,7 +189,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     private static string GetDeclarationIndentation(AttributeListSyntax attributeList)
     {
         // The indentation is normally the declaration's nesting depth, which is canonical: it self-corrects a stray
-        // extra space or tab on the attribute list's own line instead of propagating it. That canonical value does not
+        // extra space on the attribute list's own line instead of propagating it. That canonical value does not
         // exist when an object initializer or anonymous object sits between the declaration and its nearest brace
         // scope, because neither is a level - SyntaxIndentationUtilities' nesting-depth model has no way to turn "one
         // more initializer" into the anchor-derived column the formatter's own alignment contributors would place it
@@ -214,7 +214,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// the list the count itself uses, so a missing brace of the list's own declaration, whose braces follow the list,
     /// and a type declared with a semicolon, which has no braces, withhold nothing. Outside every initializer and anonymous
     /// object, the guard is also true when the line of the innermost enclosing opening brace is not indented four spaces
-    /// per enclosing scope, a tab counted as four spaces: the nesting depth matches the formatter's column only where that
+    /// per enclosing scope, every whitespace character counted as one column: the nesting depth matches the formatter's column only where that
     /// brace sits at its own depth (SHARED-ATTR-021)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
@@ -251,8 +251,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Determines whether the line of a scope's opening brace is not indented four spaces per enclosing scope, a tab
-    /// counted as four spaces
+    /// Determines whether the line of a scope's opening brace is not indented four spaces per enclosing scope, every
+    /// whitespace character counted as one column
     /// </summary>
     /// <param name="openBrace">Opening brace of the scope</param>
     /// <param name="scope">The scope</param>
@@ -261,7 +261,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     {
         var line = openBrace.SyntaxTree.GetText().Lines.GetLineFromPosition(openBrace.SpanStart).ToString();
 
-        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Sum(obj => obj == '\t' ? SyntaxIndentationUtilities.IndentSize : 1)
+        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Length
                != SyntaxIndentationUtilities.ComputeBaseIndentLevel(scope) * SyntaxIndentationUtilities.IndentSize;
     }
 

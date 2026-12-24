@@ -1434,21 +1434,20 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a tab in front of a comment of the gap stays a tab, although formatting the document writes spaces,
+    /// Verifies that no fix is offered for an empty class in code indented with tabs, because RH5601 reports the tab,
     /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-EMPTY-006")]
+    [Requirement("SHARED-FIX-015")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyTabInFrontOfACommentOfTheGapStays(string endOfLine)
+    public async Task VerifyNoFixIsOfferedForAClassIndentedWithATab(string endOfLine)
     {
         const string testData = "namespace N\n{\n\tclass {|RH5412:B|}\n\t{\n\t}\n\t// c\n\t;\n}";
-        const string fixedData = "namespace N\n{\n\tclass B;\n\t// c\n}";
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>

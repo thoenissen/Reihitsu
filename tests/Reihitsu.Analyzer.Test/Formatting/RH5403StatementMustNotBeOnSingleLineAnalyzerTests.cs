@@ -798,22 +798,19 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that the fix of a statement indented with two tabs keeps the tabs in front of it and lays out the block
-    /// from column 2, each tab counted as one column
+    /// Verifies that no fix is offered for a statement indented with tabs, because RH5601 reports the tab
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-006")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixOfAStatementIndentedWithTabsKeepsTheTabsAndCountsEachAsOneColumn(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoFixIsOfferedForAStatementIndentedWithTabs(string endOfLine)
     {
         const string testData = "class C\n{\n    void M(int a)\n    {\n\t\tif (a > 0) {|RH5403:{|} a++; }\n    }\n}";
-        const string fixedData = "class C\n{\n    void M(int a)\n    {\n\t\tif (a > 0)\n  {\n      a++;\n  }\n    }\n}";
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
@@ -1936,60 +1933,6 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a directive line inside a statement that moves does not withhold the fix, because the
-    /// directive line keeps its column, and that the line keeps its tab
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    [Requirement("RH5403-003")]
-    [Requirement("FMT-PIPE-035")]
-    public async Task FixIsOfferedForATabInFrontOfADirectiveLineInsideAStatementThatMovesAndKeepsTheTab(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M(int a, bool b)
-                                    {
-                                        if (a > 0) {|RH5403:{|} a++; }
-                                        else {
-                                          if (b)
-                                          {
-                                →#pragma warning disable CS0168
-                                              a += 2;
-                                          }
-                                        }
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a, bool b)
-                                     {
-                                         if (a > 0)
-                                         {
-                                             a++;
-                                         }
-                                         else
-                                         {
-                                             if (b)
-                                             {
-                                 →#pragma warning disable CS0168
-                                                 a += 2;
-                                             }
-                                         }
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     /// <summary>
@@ -3128,24 +3071,6 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                      }
                                  }
                                  """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that the line-start column of an <c>else if</c> counts each tab in front of the <c>else</c> as one column: two
-    /// tabs put the braces behind two spaces and the body behind six
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("FMT-PIPE-036")]
-    public async Task FixOfAnElseIfIndentedWithTabsCountsEachTabInFrontOfTheElseAsOneColumn(string endOfLine)
-    {
-        const string testData = "class C\n{\n\tvoid M(bool x, bool y)\n\t{\n\t\tif (x)\n\t\t{\n\t\t\tM(x, y);\n\t\t}\n\t\telse if (y) {|RH5403:{|} M(y, x); }\n\t}\n}";
-        const string fixedData = "class C\n{\n\tvoid M(bool x, bool y)\n\t{\n\t\tif (x)\n\t\t{\n\t\t\tM(x, y);\n\t\t}\n\t\telse if (y)\n  {\n      M(y, x);\n  }\n\t}\n}";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }

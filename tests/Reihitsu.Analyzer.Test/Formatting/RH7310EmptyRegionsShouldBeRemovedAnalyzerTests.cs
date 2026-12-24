@@ -1781,6 +1781,148 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
                      static test => test.NumberOfFixAllIterations = 1);
     }
 
+    /// <summary>
+    /// Verifies that a tab in the code, which RH5601 reports, withholds the fix, also on a line the fix does not remove and on the
+    /// line of a region directive, whose name and comment are code for RH5601
+    /// </summary>
+    /// <param name="written">Text of the document that the row changes</param>
+    /// <param name="withTab">The same text with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    int _y;", "→int _y;", DisplayName = "In another member")]
+    [DataRow("S|}\n\n", "S|}\n→\n", DisplayName = "On the blank line in the region")]
+    [DataRow("    {|RH7310:#region", "→{|RH7310:#region", DisplayName = "In front of the region directive")]
+    [DataRow("#region R", "#region→R", DisplayName = "Behind the region keyword")]
+    [DataRow("#region R S", "#region R→S", DisplayName = "In the region name")]
+    [DataRow("// R S", "// R→S", DisplayName = "In the comment of the end-region directive")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInTheCodeWithholdsTheFix(string written, string withTab)
+    {
+        const string source = """
+                              class C
+                              {
+                                  string _x = "a b"; // c d
+
+                                  {|RH7310:#region R S|}
+
+                                  #endregion // R S
+
+                                  int _y;
+                              }
+                              """;
+
+        var sourceWithTab = ExpandWhitespaceMarkers(source.Replace("\r\n", "\n").Replace(written, withTab));
+
+        Assert.Contains("\t", sourceWithTab, "The row must put a tab into the document.");
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithTab, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithTab, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in a literal or in a comment that is on no directive's line, which RH5601 does not report, does not
+    /// withhold the single fix or Fix All, and that both keep the tab
+    /// </summary>
+    /// <param name="written">Text of the document that the row changes</param>
+    /// <param name="withTab">The same text with <c>→</c> for the tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("a b", "a→b", DisplayName = "In a literal")]
+    [DataRow("c d", "c→d", DisplayName = "In a comment")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInALiteralOrACommentKeepsTheFix(string written, string withTab)
+    {
+        const string source = """
+                              class C
+                              {
+                                  string _x = "a b"; // c d
+
+                                  {|RH7310:#region R S|}
+
+                                  #endregion // R S
+
+                                  int _y;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       string _x = "a b"; // c d
+
+                                       int _y;
+                                   }
+                                   """;
+
+        var sourceWithTab = ExpandWhitespaceMarkers(source.Replace(written, withTab));
+        var fixedSourceWithTab = ExpandWhitespaceMarkers(fixedSource.Replace(written, withTab));
+
+        Assert.Contains("\t", sourceWithTab, "The row must put a tab into the document.");
+
+        await VerifyCodeFixWithEndOfLine(sourceWithTab, fixedSourceWithTab, "\n");
+        await VerifyCodeFixWithEndOfLine(sourceWithTab, fixedSourceWithTab, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All over several documents corrects the document without a tab and leaves the one that holds a tab
+    /// in the code unchanged, with its diagnostics still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesADocumentWithATabInTheCodeUnchanged()
+    {
+        const string source = """
+                              class C
+                              {
+                                  string _x = "a b"; // c d
+
+                                  {|RH7310:#region R S|}
+
+                                  #endregion // R S
+
+                                  int _y;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       string _x = "a b"; // c d
+
+                                       int _y;
+                                   }
+                                   """;
+        const string otherSource = """
+                                   class D
+                                   {
+                                       string _x = "a b"; // c d
+
+                                       {|RH7310:#region R S|}
+
+                                       #endregion // R S
+
+                                   →int _y;
+                                   }
+                                   """;
+
+        var otherSourceWithTab = ExpandWhitespaceMarkers(otherSource);
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", otherSourceWithTab));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", otherSourceWithTab));
+
+                         // The diagnostics in the document that holds the tab stay and are marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

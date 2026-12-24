@@ -1763,7 +1763,7 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfTheFirstLineOfAnArgumentThatSpansLines(string endOfLine)
     {
         const string testData = """
@@ -1784,53 +1784,6 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies the other side of the tab withholding: a tab between two tokens of an argument that spans lines is the
-    /// argument's code, so the fix is offered and keeps it
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsATabBetweenTwoTokensOfAnArgumentThatSpansLines(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void N(int a, int b, int c)
-                                    {
-                                        M(
-                                            {|RH5101:a+→b
-                                                + c|},
-                                            3);
-                                    }
-
-                                    void M(int x, int y)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void N(int a, int b, int c)
-                                     {
-                                         M(a+→b
-                                               + c,
-                                           3);
-                                     }
-
-                                     void M(int x, int y)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
     }
 
     /// <summary>
@@ -2589,6 +2542,44 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                      Diagnostic(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId).WithSpan(7, 3, 10, 8).WithMessage(MessageFormat));
 
         Assert.AreEqual(expected, await ApplyCodeFixAsync(source));
+    }
+
+    /// <summary>
+    /// Verifies that an argument is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C { static string F(string a, int b) => a;
+                              string _x = F(
+                                                  {|RH5101:"""
+                              →→a
+                              →→  b
+                              →→"""|}, 1); }
+                              """";
+        const string fixedSource = """"
+                                   class C { static string F(string a, int b) => a;
+                                   string _x = F("""
+                                                 a
+                                                   b
+                                                 """,
+                                                 1); }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
     #endregion // Tests

@@ -1061,6 +1061,54 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the line of the reported list begins inside a comment, behind a tab, so the
+    /// further list starts behind one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleTheFurtherListCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              /* a
+                              →*/ {|RH5506:[A, B]|}
+                              class C
+                              {
+                              }
+
+                              class AAttribute : System.Attribute
+                              {
+                              }
+
+                              class BAttribute : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   /* a
+                                   →*/ [A]
+                                    [B]
+                                   class C
+                                   {
+                                   }
+
+                                   class AAttribute : System.Attribute
+                                   {
+                                   }
+
+                                   class BAttribute : System.Attribute
+                                   {
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
