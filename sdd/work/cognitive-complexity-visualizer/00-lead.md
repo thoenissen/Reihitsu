@@ -49,6 +49,7 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 | 6 | skeptic | Issue goal 'totals match the diagnostics' | kept under the condition of PLAY-022; the test also compares with the shared counting | diagnostics exist only for nested members above the limit | the maintainer saw the condition in question 5 | – |
 | 7 | spec author | Change doc | accepted | carries both answer batches | every visible change is answered | f5486cf |
 | 8 | spec author | Seven cases the answers do not name (table under *Output questions* in `04-spec-author.md`) | as listed there | each follows the stated reason of the answer named in its row | covered by an answered pattern; list them in the PR's review notes | f5486cf |
+| 9 | test implementer | Loosened box-structure assertions in nine existing Playground tests | accepted | the answered checkbox and margin need the room; no asserted output text changed | answers 1A and 3B demand the new elements | 773964a |
 
 ## Follow-up candidates
 
@@ -57,5 +58,5 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: change doc accepted, spec complete (`04-spec-author.md`), no open question.
-- Next: test implementer (`05`), implementer (`06`).
+- Last step: tests written (`05-test-implementer.md`, 773964a).
+- Next: implementer (`06`), who also checks the browser-only points in Chromium; then cleaner, spec checker, merge of main, auditor, validator.
