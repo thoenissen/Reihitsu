@@ -5,14 +5,14 @@
 | ID prefix | PLAY |
 | Status | Active |
 | Code owners | `Home`, `MainLayout`, `PlaygroundFormatter`, `PlaygroundFormatResult`, `PlaygroundHighlighter`, `PlaygroundHighlighting`, `PlaygroundHighlightedLine`, `PlaygroundVersion` |
-| Uses | CLI-008, CLI-021, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-007, FMT-PIPE-033, FMT-UNSUP-001, FMT-UNSUP-002, RH2009-001, RH2009-002, RH2009-003, RH2009-004, RH2009-005, RH2009-006, RH2009-007, SHARED-DIAG-001 |
+| Uses | CLI-008, CLI-021, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-007, FMT-PIPE-033, FMT-UNSUP-001, FMT-UNSUP-002, RH2009-001, RH2009-002, RH2009-003, RH2009-004, RH2009-005, RH2009-006, RH2009-007 |
 
 This spec covers the user-visible behavior of the Reihitsu Playground, a Blazor WebAssembly page that formats pasted C# with the Reihitsu formatter: what it shows, when it formats, what it does with input it cannot format, and how it shows the cognitive complexity that RH2009 computes for the code.
 
 ## Non-goals
 
 - The formatting itself — FMT-PIPE and the phase specs.
-- Analyzer diagnostics. The Playground shows the cognitive complexity that RH2009 computes, and whether it is above the default limit (PLAY-020), but runs no analyzer and shows no other rule's result.
+- Analyzer diagnostics. The Playground shows the cognitive complexity that RH2009 computes, and whether RH2009 reports it at the default limit (PLAY-020), but no rule's diagnostics and no other rule's result.
 - What counts toward the cognitive complexity, and how much — RH2009.
 - Setting a limit of the cognitive complexity, or reading a `reihitsu.json` — the Playground has neither.
 - The cognitive complexity of the input as typed; the notes belong to the output (PLAY-017).
@@ -365,17 +365,19 @@ The output is the same text, the message of this requirement is shown, not PLAY-
 
 ### PLAY-016 — A checkbox shows the cognitive complexity
 
-The page MUST show a checkbox "Show cognitive complexity" next to the "Format" button. It MUST be unticked whenever the page loads. Ticking it MUST show the complexity notes of PLAY-017 for the code the output pane shows, and unticking it MUST remove them, at once and without a press of "Format". Neither MUST change the text of the input or of the output, the message box (PLAY-013), or the marks in the input (PLAY-014).
+The page MUST show a checkbox "Show cognitive complexity" next to the "Format" button. It MUST be unticked whenever the page loads. Ticking it MUST show the complexity notes of PLAY-017 for the code the output pane shows, and unticking it MUST remove them, at once and without a press of "Format"; only the first download of PLAY-023 delays the notes. Neither MUST change the text of the input or of the output, the message box (PLAY-013), or the marks in the input (PLAY-014).
 
 Why: RH2009 reports one number for a member; the notes show where it comes from. A user who only formats sees the page as before, and one who wants the notes for the code on the screen need not format it again.
 
-Example — on load, the checkbox is unticked, and the output shows the example of PLAY-003 without notes. Ticking it shows the note `Add: total 0` left of the line `    public int Add(int a, int b)`; unticking it removes the note.
+Example — on load, the checkbox is unticked, and the output shows the example of PLAY-003 without notes. Ticking it shows, once the download of PLAY-023 is done, the note `Add: total 0` left of the line `    public int Add(int a, int b)`; unticking it removes the note.
 
 ### PLAY-017 — The notes stand left of the output's code
 
-While the checkbox of PLAY-016 is ticked, the output pane MUST show the complexity notes in a margin to the left of the code, each on the line of the code it belongs to; notes that belong to one line MUST be shown in source order, separated by a comma and a space. The notes MUST always be those of the code the output pane shows: a change of the input MUST NOT change them, and the next "Format" MUST replace them together with the output. A note MUST NOT become part of the output's text: selecting and copying the output MUST still give exactly the code (PLAY-002).
+While the checkbox of PLAY-016 is ticked, the output pane MUST show the complexity notes in a margin to the left of the code, each on the line of the token it belongs to (PLAY-018, PLAY-019); notes that belong to one line MUST be shown in the order of their tokens in the source, separated by a comma and a space. The notes MUST always be those of the code the output pane shows: a change of the input MUST NOT change them, and the next "Format" MUST replace them together with the output. A note MUST NOT become part of the output's text: selecting and copying the output MUST still give exactly the code (PLAY-002).
 
-Why: The points stand on the code they come from, so nobody counts lines, and they can never describe another text than the one next to them. The user copies the output into a file, where a note would be a syntax error.
+The margin MUST be as wide as its widest line of notes, and at most 40 % of the output pane. Notes of a line that are wider than the margin MUST be cut off with `…`, and MUST be shown in full, without widening the margin, when they are pointed at, tapped, or reached with the keyboard. When the pane is scrolled sideways (PLAY-012), the margin MUST stay in place and only the code MUST move; when it is scrolled up or down, both MUST move together. When no line has a note, the page MUST show no margin, and the code MUST start at the left edge of the pane.
+
+Why: The points stand on the code they come from, so nobody counts lines, and they can never describe another text than the one next to them. The user copies the output into a file, where a note would be a syntax error. One long name would otherwise push all code out of a narrow pane, and a note that scrolls away no longer explains the code; a cut note stays readable for a user with a mouse, a touch screen, or only a keyboard.
 
 Example — input, with the checkbox ticked, after "Format"; the output is the same text:
 
@@ -415,7 +417,7 @@ class C
 }
 ```
 
-The lines of the output that carry notes, with the margin on the left:
+The lines of the output that carry notes, with the margin on the left. This block and those of the requirements below give the notes in full, also where the margin cuts them off:
 
 ```text
 _step: total 0           |     private readonly int _step = 2;
@@ -429,20 +431,24 @@ Sum: total 10            |     int Sum(List<int> values, bool strict)
 
 Every other line has no note. Selecting the whole output and copying it gives the code above. Typing `int x;` into the input leaves the notes as they are until the next "Format".
 
+Example — the order on one line: `return Fib(n - 1) > 0 ? 1 : 0;` in a method `Fib` shows `+1 recursion, +1 ?:`, because `Fib` stands in front of the `?`; `return (first || second) && third;` shows `+1 ||, +1 &&`.
+
+Example — the output pane is 570 pixels wide, so the margin takes at most 228. The note `Validate: total 17, not reported: nothing is nested` (PLAY-020) needs about 430: the margin shows its start, followed by `…`, and the whole note when the user points at it, taps it, or reaches it with the keyboard. The note `+1 if` in the same margin is not cut off. Scrolled to the right, the code moves, and the notes stay.
+
 ### PLAY-018 — One note per counted structure names its increment
 
-Each increment that RH2009-003 counts toward a member's cognitive complexity MUST have one note, `+<increment> <structure>`, on the line where the structure starts. When the increment holds nesting points, the note MUST end in ` (nesting <level>)`, with the nesting level of RH2009-003; a structure at nesting level 0, and an increment without nesting points, MUST NOT name a level. `<structure>` MUST be:
+Each increment that RH2009-003 counts toward a member's cognitive complexity MUST have one note, `+<increment> <structure>`, on the line of the token that the increment is for. When the increment holds nesting points, the note MUST end in ` (nesting <level>)`, with the nesting level of RH2009-003; a structure at nesting level 0, and an increment without nesting points, MUST NOT name a level. `<structure>` MUST be:
 
-- the keyword of an `if`, `switch`, `for`, `foreach`, `while`, `do`, or `catch`, for a `switch` statement and a `switch` expression alike;
-- `else if` or `else` for an `else` clause;
-- `?:` for a conditional expression, also one that continues a chain;
-- the operator that is counted, for a sequence of logical operators or of pattern combinators, such as `&&`, `||`, `&`, or `or`;
-- `goto`, in each form of the statement;
-- `recursion` for a member that calls itself; the structure is the first such call in source order.
+- the keyword of an `if`, `switch`, `for`, `foreach`, `while`, `do`, or `catch`, for a `switch` statement and a `switch` expression alike; the token is that keyword;
+- `else if` or `else` for an `else` clause; the token is the `else`;
+- `?:` for a conditional expression, also one that continues a chain; the token is its `?`;
+- the operator that is counted, for a sequence of logical operators or of pattern combinators, such as `&&`, `||`, `&`, or `or`; the token is the operator that starts the sequence;
+- `goto`, in each form of the statement; the token is the `goto`;
+- `recursion` for a member that calls itself; the token is the name of the called method in the first such call, the one whose name comes first in the source.
 
-A structure starts at its first token: an `else if` and an `else` at the `else`, a conditional expression at its condition, a `switch` expression at the expression in front of `switch`, and a call at its receiver. A lambda expression and an anonymous method, which add no increment (RH2009-005), MUST NOT have a note.
+A lambda expression and an anonymous method, which add no increment (RH2009-005), MUST NOT have a note.
 
-Why: One line can hold several structures, so a bare number would not say which one costs what. The nesting level explains an increment above 1, and shows what a lambda costs at the code inside it; a note at every short lambda would hide the notes that carry points.
+Why: One line can hold several structures, so a bare number would not say which one costs what. The nesting level explains an increment above 1, and shows what a lambda costs at the code inside it; a note at every short lambda would hide the notes that carry points. In wrapped code, the point stands next to the operator or word it is for, not where a long expression happens to begin.
 
 Example — the code the output shows:
 
@@ -490,18 +496,106 @@ M: total 15              |     int M(int value, bool first, bool second, bool th
 +1 goto                  |                     goto done;
 +1 else if, +1 &&, +1 || |                 else if (first && second || third)
 +1 else                  |                 else
-+1 ?:                    |         return value == 1
-+1 ?:                    |                    : value == 2
++1 ?:                    |                    ? 10
++1 ?:                    |                        ? 20
 +1 recursion             |                        : M(value - 1, first, second, third);
 ```
+
+Example — structures that start on another line than their token; the code the output shows:
+
+```csharp
+class Node
+{
+    public Node Parent;
+
+    public Node Next()
+    {
+        return this;
+    }
+
+    public int Depth(int start)
+    {
+        return Parent.Next()
+                     .Next()
+                     .Depth(start + 1);
+    }
+
+    public int Kind(bool first, bool second, bool third)
+    {
+        return first
+               && second
+               || third
+                   ? 1
+                   : 0;
+    }
+
+    public int Choose(int value)
+    {
+        return Parent.Next()
+                     .Next()
+                     .Kind(true, false, true) switch
+               {
+                   1 => value,
+                   _ => 0
+               };
+    }
+
+    public int Fib(int n)
+    {
+        return Fib(n - 1) > 0 ? 1 : 0;
+    }
+
+    public bool Any(bool first, bool second, bool third)
+    {
+        return (first || second) && third;
+    }
+
+    public Node Walk(int steps)
+    {
+        return Parent.Walk(1)
+                     .Walk(steps);
+    }
+}
+```
+
+The lines that carry notes:
+
+```text
+Next: total 0       |     public Node Next()
+Depth: total 1      |     public int Depth(int start)
++1 recursion        |                      .Depth(start + 1);
+Kind: total 3       |     public int Kind(bool first, bool second, bool third)
++1 &&               |                && second
++1 ||               |                || third
++1 ?:               |                    ? 1
+Choose: total 1     |     public int Choose(int value)
++1 switch           |                      .Kind(true, false, true) switch
+Fib: total 2        |     public int Fib(int n)
++1 recursion, +1 ?: |         return Fib(n - 1) > 0 ? 1 : 0;
+Any: total 2        |     public bool Any(bool first, bool second, bool third)
++1 ||, +1 &&        |         return (first || second) && third;
+Walk: total 1       |     public Node Walk(int steps)
++1 recursion        |         return Parent.Walk(1)
+```
+
+`Walk` calls itself twice; the one point stands at the call whose name comes first.
 
 In the example of PLAY-017, the lambda passed to `ForEach` has no note, and the `if` inside it shows `+2 if (nesting 1)`.
 
 ### PLAY-019 — Every scored member shows its total
 
-Every member that RH2009 judges (RH2009-002, RH2009-005, RH2009-007) MUST have a note `<name>: total <total>` on the line of the token where RH2009-006 locates its diagnostic, where `<total>` is its cognitive complexity, also when that is 0. `<name>` MUST be the member's name — of a method, a constructor, a local function, a property, or a variable of a field or event declaration — and, for a member without a name, its keyword or operator: `this` for an indexer, `get`, `set`, `init`, `add`, or `remove` for an accessor, and the operator for an operator. A member that RH2009 does not judge MUST NOT have a total.
+Every member that RH2009 judges (RH2009-002, RH2009-005, RH2009-007) MUST have a note `<name>: total <total>` on the line of the token where RH2009-006 locates its diagnostic, where `<total>` is its cognitive complexity, also when that is 0. A member that RH2009 does not judge MUST NOT have a total. Which members are judged, and by which body or initializer, MUST be what RH2009 decides, not a definition of the page's own.
 
-Why: A total of 0 says that the member was scored; without it, simple code such as the page's own example would show nothing, as if the checkbox did not work. The name tells several totals on one line apart.
+`<name>` MUST be the text of that token as the code writes it: the name of a member that has one, an `@` in front of it included, and otherwise its keyword or operator, such as `this`, `get`, or `+`. Where the code next to the token tells the member from another one with the same token, `<name>` MUST include it:
+
+- the `~` of a finalizer, in front of the name;
+- the type of a conversion operator, behind the `operator` that is its token;
+- the `checked` of an operator, in front of the operator, or in front of the type of a conversion operator;
+- the interface that a member implements explicitly, with its type arguments and a period, in front of all of these.
+
+Type parameters of the member itself MUST NOT be part of `<name>`.
+
+Why: A total of 0 says that the member was scored; without it, simple code such as the page's own example would show nothing, as if the checkbox did not work. The total names the member as the code next to it does, so several totals on one line, a finalizer and a constructor, or a method and its explicit implementation stay apart; type parameters would only add length.
 
 Example — the code the output shows:
 
@@ -569,15 +663,130 @@ Twice: total 1       |         int Twice(int value)
 
 `_count`, `Total`, its accessors, `Value` itself, and `Run` have no total. The points of the local function `Twice` do not count toward `Add`.
 
+Example — the names; the code the output shows:
+
+```csharp
+interface I
+{
+    int Get();
+}
+
+interface I<T>
+{
+    int Count { get; }
+
+    int this[int index] { get; }
+
+    int Get();
+}
+
+class C : I, I<int>
+{
+    ~C()
+    {
+    }
+
+    public static implicit operator int(C value)
+    {
+        return 0;
+    }
+
+    public static explicit operator byte(C value)
+    {
+        return 0;
+    }
+
+    public static explicit operator checked byte(C value)
+    {
+        return 0;
+    }
+
+    public static C operator +(C left, C right)
+    {
+        return left;
+    }
+
+    public static C operator checked +(C left, C right)
+    {
+        return left;
+    }
+
+    int I.Get()
+    {
+        return 0;
+    }
+
+    int I<int>.Get()
+    {
+        return 0;
+    }
+
+    int I<int>.Count => 0;
+
+    int I<int>.this[int index] => index;
+
+    int @default()
+    {
+        return 0;
+    }
+
+    TItem Same<TItem>(TItem item)
+    {
+        return item;
+    }
+}
+```
+
+The totals, in the order of the code; no other line carries a note:
+
+```text
+~C: total 0
+operator int: total 0
+operator byte: total 0
+operator checked byte: total 0
++: total 0
+checked +: total 0
+I.Get: total 0
+I<int>.Get: total 0
+I<int>.Count: total 0
+I<int>.this: total 0
+@default: total 0
+Same: total 0
+```
+
+Example — an operator that implements an interface explicitly:
+
+```csharp
+interface IAdd<TSelf>
+    where TSelf : IAdd<TSelf>
+{
+    static abstract TSelf operator +(TSelf left, TSelf right);
+}
+
+class C : IAdd<C>
+{
+    static C IAdd<C>.operator +(C left, C right)
+    {
+        return left;
+    }
+}
+```
+
+The only note is `IAdd<C>.+: total 0`, on the line of `static C IAdd<C>.operator +(C left, C right)`.
+
 ### PLAY-020 — A total above the limit says whether RH2009 reports it
 
 A total MUST be compared with the default limit of RH2009-001, 15:
 
 - the total of a member that RH2009 reports at that limit MUST read `<name>: total <total>, above the limit of 15`, and the note MUST be shown in red;
-- the total of a member that is above the limit and that RH2009 does not report, because none of its structures lies inside another structure or a lambda expression or anonymous method (RH2009-004), MUST read `<name>: total <total>, not reported: nothing is nested`, and MUST NOT be shown in red;
+- the total of a member that is above the limit and that RH2009 does not report (RH2009-004) MUST NOT be shown in red, and MUST read
+  - `<name>: total <total>, not reported: only lambdas nest` when one of its increments holds nesting points, which then come from lambda expressions or anonymous methods alone;
+  - `<name>: total <total>, not reported: nothing is nested` when none of its increments holds nesting points;
 - a total that is not above the limit MUST read as PLAY-019 states.
 
-Why: The number alone does not say whether the rule objects, and a total above the limit without a report looks like a mistake. The Playground reads no configuration file, so the limit is the default.
+Whether RH2009 reports the member, and the default limit, MUST be what RH2009 decides, not a definition of the page's own.
+
+Why: The number alone does not say whether the rule objects, and a total above the limit without a report looks like a mistake. The Playground reads no configuration file, so the limit is the default. The reason for a missing report agrees with the notes next to it: "nothing is nested" would contradict a `(nesting 1)` a few lines below, and holds where no note names a level.
 
 Example — the code the output shows:
 
@@ -700,19 +909,91 @@ class C
 
 The total is `Validate: total 17, not reported: nothing is nested`, and it is not red.
 
-### PLAY-021 — Code that RH2009 does not judge has no notes
+Example — the code the output shows; the structures of `Load` are nested in a lambda alone, and `Mark` has points inside an `if`, but none that nesting makes higher:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+class C
+{
+    void Load(List<int> values)
+    {
+        values.ForEach(value =>
+                       {
+                           if (value > 0 && value < 10)
+                           {
+                               Console.WriteLine(1);
+                           }
+
+                           if (value > 10 && value < 20)
+                           {
+                               Console.WriteLine(2);
+                           }
+
+                           if (value > 20 && value < 30)
+                           {
+                               Console.WriteLine(3);
+                           }
+
+                           if (value > 30 && value < 40)
+                           {
+                               Console.WriteLine(4);
+                           }
+
+                           if (value > 40 && value < 50)
+                           {
+                               Console.WriteLine(5);
+                           }
+
+                           if (value > 50)
+                           {
+                               Console.WriteLine(6);
+                           }
+                       });
+    }
+
+    bool Mark(bool active, bool a, bool b, bool c)
+    {
+        var last = false;
+
+        if (active)
+        {
+            last = a && b || a && c || b && c;
+            last = a && c || b && a || last && c;
+            last = b && c || a && c || last && b;
+            last = last && a;
+        }
+
+        return last;
+    }
+}
+```
+
+The totals, neither of them red:
+
+```text
+Load: total 17, not reported: only lambdas nest |     void Load(List<int> values)
+Mark: total 17, not reported: nothing is nested |     bool Mark(bool active, bool a, bool b, bool c)
+```
+
+The `if` statements of `Load` show `+2 if (nesting 1)`. With the lambda written as an anonymous method, `delegate (int value) { … }`, the notes are the same.
+
+### PLAY-021 — Code has notes exactly where RH2009 judges it
 
 While the checkbox of PLAY-016 is ticked, the output pane MUST show no notes:
 
 - for input with a syntax error (PLAY-006);
 - for input marked as generated (PLAY-015);
-- on a type or member marked with `[GeneratedCode]`, and on everything inside it (SHARED-DIAG-001).
+- on code that RH2009 does not judge because the compiler treats it as generated for its `[GeneratedCode]` attribute.
+
+Code marked with `[GeneratedCode]` that RH2009 judges all the same MUST show its notes. The page MUST take this from what RH2009 does, not from a definition of its own.
 
 For input that the formatter leaves unchanged because it holds unsupported syntax (PLAY-008) or code hidden in another build configuration (PLAY-009), the output pane MUST show the notes of the unchanged code. The message box MUST be the same as without the checkbox.
 
-When the input has no syntax error and is not marked as generated, and the code holds no member that RH2009 judges, the page MUST show the line "This code has no member that RH2009 scores."
+When the input has no syntax error and is not marked as generated, and the code holds no member that RH2009 judges, the page MUST show the line "This code has no member that RH2009 scores." Input with a syntax error or marked as generated MUST show only its message box, and none of the lines of this requirement, PLAY-023, and PLAY-024.
 
-Why: Notes appear where RH2009 would compute a reliable score. Code that does not parse has none, and RH2009 never analyzes generated code; code the formatter refuses is valid C# that RH2009 judges like any other. Where the notes are missing, the message box or the line says why.
+Why: Notes appear where RH2009 would compute a reliable score. Code that does not parse has none, and RH2009 computes none for generated code; code the formatter refuses is valid C# that RH2009 judges like any other. Where the notes are missing, the message box or the line says why.
 
 Example — the code the output shows:
 
@@ -741,6 +1022,56 @@ Second: total 1 |     int Second(int value)
 +1 ?:           |         return value > 0 ? 1 : 0;
 ```
 
+A marked property or field has no notes either.
+
+Example — marked code that RH2009 judges, `A` in a type with several parts and the local function `L`, and marked code that it does not judge, `B` in a type with one part:
+
+```csharp
+using System.CodeDom.Compiler;
+
+[GeneratedCode("tool", "1.0")]
+partial class C
+{
+    int A(int value)
+    {
+        return value > 0 ? 1 : 0;
+    }
+}
+
+partial class C
+{
+    int M(int value)
+    {
+        return L(value);
+
+        [GeneratedCode("tool", "1.0")]
+        int L(int other)
+        {
+            return other > 0 ? 1 : 0;
+        }
+    }
+}
+
+[GeneratedCode("tool", "1.0")]
+class D
+{
+    int B(int value)
+    {
+        return value > 0 ? 1 : 0;
+    }
+}
+```
+
+The lines that carry notes:
+
+```text
+A: total 1 |     int A(int value)
++1 ?:      |         return value > 0 ? 1 : 0;
+M: total 0 |     int M(int value)
+L: total 1 |         int L(int other)
++1 ?:      |             return other > 0 ? 1 : 0;
+```
+
 Example — input that PLAY-008 leaves unchanged:
 
 ```csharp
@@ -757,7 +1088,7 @@ class C
 
 The message of PLAY-008 is shown, and the output shows the unchanged code with `M: total 1` on the line of `M` and `+1 ?:` on the line of the `return`.
 
-Example — the first inputs of PLAY-006 and of PLAY-015 show their message, no notes, and no line.
+Example — the first inputs of PLAY-006 and of PLAY-015 show their message, no notes, and no line, also while the .NET types are downloading and after that download has failed (PLAY-023).
 
 Example — the code
 
@@ -775,11 +1106,17 @@ class C
 
 shows no notes, and the line "This code has no member that RH2009 scores."
 
-### PLAY-022 — The totals equal those of RH2009 for code that uses only .NET types
+### PLAY-022 — The totals are those RH2009 computes for the code alone
 
-The increments and totals MUST be those that RH2009 computes (RH2009-003) for the code the output shows, compiled with the options of PLAY-005 against the .NET base class library that the page brings along. For code whose types are all declared in the code itself or in that library, the totals MUST therefore equal the ones RH2009 computes in a project. A type from anywhere else, such as a NuGet package, another file, or another .NET framework such as ASP.NET Core, is unknown to the page: `&`, `|`, and `^` on an operand of such a type are not counted, and neither is a call that cannot be resolved because of one.
+The increments and totals MUST be those that RH2009 computes (RH2009-003) for the code the output shows, compiled as a file of its own:
 
-Why: The visualizer explains RH2009's number, so it has to show that number. RH2009 needs the types of the code to tell a logical `&` from a bit operation and to recognize a call of the member itself; the page can know the types of .NET, but not those of code it was not given.
+- with the options of PLAY-005;
+- against the .NET base class library that the page brings along;
+- with the implicit usings of a .NET console project, and no others: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, and `System.Threading.Tasks`.
+
+The count depends on this compilation in two places: whether a `&`, `|`, or `^` is the logical operator of `bool`, and whether a call reaches the member itself. Where the compiler binds such an operator or call as it does in the user's project, it MUST count as it does there; where it cannot bind it, it MUST NOT count. A name is *unknown* to the page when the compiler finds no declaration for it in the code or the library, or more than one that it cannot choose between; the type of an expression is unknown when it depends on an unknown name.
+
+Why: The visualizer explains RH2009's number, so it has to show that number. RH2009 needs the types of the code to tell a logical `&` from a bit operation and to recognize a call of the member itself; the page can know the types of .NET, but not what stands outside the code it was given: the types of a package, of another framework such as ASP.NET Core, or of another file, the other part of a partial type, the project's own global usings, and its preprocessor symbols. Most projects have the implicit usings, so pasted code often lacks those `using` directives.
 
 Example — the code the output shows; `Order` is declared nowhere in it:
 
@@ -818,54 +1155,173 @@ class C
 
 `Simple`, `Framework`, `Own`, and `OwnFramework` have the total 1, as in a project. `Package` has the total 0, while RH2009 counts 1 in a project whose `Order.IsPaid` is a `bool`; PLAY-024 says so on the page.
 
-### PLAY-023 — The .NET types are downloaded when they are first needed
-
-The page MUST NOT download the .NET type information of PLAY-022 before the checkbox of PLAY-016 is ticked for the first time, and MUST NOT download it again after it has been loaded, until the page is loaded anew. It MUST come from the site that serves the page, not from another origin.
-
-While it is downloading, the page MUST show the line "Loading .NET type information…" and no notes, and MUST stay usable; the notes MUST appear when the download is done, without a further action. When the download fails, the page MUST show the line "The .NET type information could not be loaded, so the complexity is not shown." and no notes, and ticking the checkbox again MUST start the download again.
-
-Why: The type information is a few megabytes that a visitor who only formats never needs. Notes without it would show wrong totals, so none are shown until it is there, and the line says why. Fetching it from the page's own site tells no third party that the page is used (PLAY-001).
-
-Example — ticking the checkbox for the first time shows the line "Loading .NET type information…" below the button. While it is shown, the user can edit the input and press "Format", which replaces the output as usual. When the download is done, the line disappears, and the notes of the code the output shows then appear. Unticking and ticking the checkbox afterwards shows the notes at once.
-
-Example — the download fails: the line "The .NET type information could not be loaded, so the complexity is not shown." replaces the first one. Unticking the checkbox removes it; ticking it again shows "Loading .NET type information…" again.
-
-### PLAY-024 — A line says that a total can be too low
-
-While the page shows complexity notes, it MUST show the line "Some types in this code are unknown here, so a total can be lower than the one RH2009 computes in your project." when an unknown type (PLAY-022) can change one of the totals: at a `&`, `|`, or `^` with an operand of unknown type, or at a call by the member's own name that cannot be resolved. Using an unknown type anywhere else MUST NOT cause the line.
-
-Why: The user learns that a number is uncertain when it is. Most pasted code uses some unknown type without any effect on the totals, and a line that is nearly always there is not read.
-
-Example — `Order` is not declared in the code: `Package` in the example of PLAY-022 shows the line, and so does a call of the member's own name on an object of unknown type:
+Example — `Framework` also has the total 1 without any `using` directive, because of the implicit usings:
 
 ```csharp
 class C
 {
+    bool Framework(List<int> values, bool strict)
+    {
+        return values.Any() & strict;
+    }
+}
+```
+
+Example — `Timer` is a type of `System.Timers` and of the implicit using `System.Threading`, so the name is ambiguous and unknown:
+
+```csharp
+using System.Timers;
+
+class C
+{
+    bool Tick(Timer timer, bool strict)
+    {
+        return timer.Enabled & strict;
+    }
+}
+```
+
+shows `Tick: total 0` and the line of PLAY-024; RH2009 counts 1 in a project without implicit usings.
+
+### PLAY-023 — The .NET types are downloaded when they are first needed
+
+The page MUST NOT download the .NET type information of PLAY-022 before the checkbox of PLAY-016 is ticked for the first time, and MUST NOT download it again while it is downloading or after it has been loaded, until the page is loaded anew. It MUST come from the site that serves the page, not from another origin.
+
+From the tick that starts the download until the notes are shown or the download fails, the page MUST show the line "Loading .NET type information…" and no notes; the notes MUST appear without a further action. The page MUST stay usable during the download; the first count behind it may block the page, as formatting does. When the download fails, the page MUST show the line "The .NET type information could not be loaded, so the complexity is not shown." and no notes, and ticking the checkbox again MUST start the download again.
+
+The page MUST NOT show either line where no notes would follow: input with a syntax error or marked as generated shows its message box alone (PLAY-021), and code without any member that has a body or an initializer to score (RH2009-002, RH2009-005, RH2009-007) shows only the line "This code has no member that RH2009 scores." Whether `[GeneratedCode]` keeps a member from being scored is known only with the type information, so code whose members are all marked MUST show the line of this requirement first, and that of PLAY-021 once the type information is there.
+
+Why: The type information is a few megabytes that a visitor who only formats never needs. Notes without it would show wrong totals, so none are shown until it is there, and the line says why, also while the first count runs. A line about the download is of no use where no notes would follow it. Fetching it from the page's own site tells no third party that the page is used (PLAY-001).
+
+Example — ticking the checkbox for the first time shows the line "Loading .NET type information…" below the button. While it is shown, the user can edit the input and press "Format", which replaces the output as usual. When the download is done, the line stays until the notes of the code the output then shows appear. Unticking and ticking the checkbox afterwards shows the notes at once.
+
+Example — the download fails: the line "The .NET type information could not be loaded, so the complexity is not shown." replaces the first one. Unticking the checkbox removes it; ticking it again shows "Loading .NET type information…" again.
+
+Example — while the type information is downloading, and after the download has failed:
+
+| Input | Shown below the button |
+|---|---|
+| the first input of PLAY-006 or of PLAY-015 | the message box only |
+| the last example of PLAY-021, without a member to score | only "This code has no member that RH2009 scores." |
+| the first example of PLAY-021 without `Second`, so that every member is marked | the line of this requirement; once the type information is there, "This code has no member that RH2009 scores." |
+| the input of PLAY-008's example | the message box, and the line of this requirement below it |
+
+### PLAY-024 — A line says that a total can differ
+
+While the page shows complexity notes, it MUST show the line "Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project." exactly when an unknown name (PLAY-022) can change one of the totals: when a `&`, `|`, or `^`, or a call by the member's own name, does not bind because of an unknown name, and a declaration of that name could make it bind so that the member's total is another one. An unknown name anywhere else, and an operator or call that does not bind for another reason, MUST NOT cause the line.
+
+Why: The user learns that a number is uncertain when it is. Most pasted code uses some unknown type without any effect on the totals, and a line that is nearly always there is not read. The total can be too low, and, where an operator that does not bind splits a sequence, too high.
+
+Example — `Order` and `Entity` are not declared in the code; `Package` in the example of PLAY-022 shows the line, and so does each of these methods on its own:
+
+```csharp
+using System.Collections.Generic;
+
+class C : Entity
+{
+    private Order _order;
+
     int Find(Order order)
     {
         return order.Find(1);
     }
+
+    void Visit(Order order)
+    {
+        Visit(order.Next);
+    }
+
+    bool Extended(List<int> values, bool strict)
+    {
+        return values.IsSorted() & strict;
+    }
+
+    bool Inherited(bool strict)
+    {
+        return IsPaid & strict;
+    }
+
+    bool Higher(Order order, bool a, bool b, bool c, bool d)
+    {
+        return (a & b) & order.IsPaid & (c & d);
+    }
 }
 ```
+
+- `Find`: a call by the member's own name on an object of unknown type.
+- `Visit`: the argument has an unknown type, so the call does not bind; the total is 0, while RH2009 counts 1 in the project.
+- `Extended`: `IsSorted` is an extension method that the code does not declare.
+- `Inherited`: `IsPaid` comes from the unknown base class.
+- `Higher`: the total is 2, while RH2009 counts 1 in a project whose `Order.IsPaid` is a `bool`, because there all `&` are one sequence.
 
 Example — the code
 
 ```csharp
 class C
 {
+    private Order _order;
+
     int Count(Order order)
     {
         return order.Lines;
     }
+
+    bool Flag(Order order)
+    {
+        return (order.Flags & 4) != 0;
+    }
+
+    int Find(int id)
+    {
+        return Find(id - 1) + _order.Find(id);
+    }
+
+    int Text(int value)
+    {
+        return Text("a");
+    }
+
+    bool Same(Order order, bool a, bool b)
+    {
+        return (a & b) & order.IsPaid;
+    }
+
+    int Load(int id)
+    {
+        return _order.Load(id, true);
+    }
 }
 ```
 
-shows `Count: total 0` and not the line: it uses an unknown type, but nothing whose count depends on it.
+does not show the line:
+
+- `Count` uses an unknown type, but nothing whose count depends on it.
+- `Flag`: a `&` with a number is never the logical operator of `bool`, whatever `Flags` is.
+- `Find`: its first call already gives the one point for recursion.
+- `Text`: the call has a wrong argument, and no name in it is unknown.
+- `Same`: with `IsPaid` as a `bool`, both `&` are one sequence, so the total is 1 either way.
+- `Load`: a call with two arguments cannot reach the method, which has one parameter.
+
+Example — a total that differs without an unknown name does not cause the line: another file holds the other part of `C`, with `int Get(string value)`.
+
+```csharp
+partial class C
+{
+    int Get(object value)
+    {
+        return Get("a");
+    }
+}
+```
+
+shows `Get: total 1` and not the line, although RH2009 counts 0 in the project; the page cannot see that anything is missing. The same holds for code that `#if NET` excludes on the page and not in the project.
 
 ### PLAY-025 — The lines about the complexity stand below the button
 
-The lines of PLAY-021, PLAY-023, and PLAY-024 MUST be shown below the "Format" button, only while the checkbox of PLAY-016 is ticked, and outside the message box of PLAY-013. They MUST be announced to assistive technology as a status, not as an alert, and the notes MUST be readable by assistive technology.
+The lines of PLAY-021, PLAY-023, and PLAY-024 MUST be shown below the "Format" button, only while the checkbox of PLAY-016 is ticked, and outside the message box of PLAY-013; when the message box is shown too, the line MUST stand below it. The lines MUST be announced to assistive technology as a status, not as an alert, and assistive technology MUST be able to read every note in full, also one that the margin cuts off (PLAY-017).
 
-Why: The message box says that the input was left unchanged, which these lines do not; they explain what the notes show or why there are none. Such a line answers something the user just did and need not interrupt a screen reader.
+Why: The message box says that the input was left unchanged, which these lines do not; they explain what the notes show or why there are none. Such a line answers something the user just did and need not interrupt a screen reader. That the input was left unchanged matters most, so the message box comes first.
 
 Example — with the checkbox ticked, the code of PLAY-024's first example shows the line below the button and no message box. Unticking the checkbox removes the line.
+
+Example — with the checkbox ticked, the input of PLAY-008's example with a further method `bool Package(Order order, bool strict) { return order.IsPaid & strict; }` shows the message box, and the line of PLAY-024 below it.

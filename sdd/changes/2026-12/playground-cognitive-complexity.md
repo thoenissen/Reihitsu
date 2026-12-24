@@ -2,17 +2,17 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | PLAY-016, PLAY-017, PLAY-018, PLAY-019, PLAY-020, PLAY-021, PLAY-022, PLAY-023, PLAY-024, PLAY-025 (added) |
 
 ## What
 
-The Playground gets a checkbox "Show cognitive complexity" (PLAY-016). While it is ticked, the output pane shows notes in a margin to the left of the code (PLAY-017): each structure that RH2009 counts, with its increment and its nesting level (PLAY-018), and the total of each member that RH2009 judges (PLAY-019), which also says when the total is above the default limit and whether RH2009 reports it (PLAY-020). Code that RH2009 does not judge has no notes (PLAY-021).
+The Playground gets a checkbox "Show cognitive complexity" (PLAY-016). While it is ticked, the output pane shows notes in a margin to the left of the code (PLAY-017): each structure that RH2009 counts, with its increment and its nesting level (PLAY-018), and the total of each member that RH2009 judges (PLAY-019), which also says when the total is above the default limit and whether RH2009 reports it (PLAY-020). Code has notes exactly where RH2009 judges it (PLAY-021).
 
-The totals are RH2009's own for code that uses only .NET types and types it declares itself (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says when an unknown type can make a total too low (PLAY-024). These lines stand below the button (PLAY-025).
+The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says when an unknown type can change a total (PLAY-024). These lines stand below the button (PLAY-025).
 
-Two non-goals of the Playground spec are narrowed. The page still runs no analyzer, but it is no longer the formatter alone; and it builds a compilation, though not for its highlighting, which stays syntactic.
+Two non-goals of the Playground spec are narrowed. The page still shows no analyzer's diagnostics, but it is no longer the formatter alone; and it builds a compilation, though not for its highlighting, which stays syntactic.
 
 ## Why
 
@@ -20,7 +20,7 @@ RH2009 reports one number for a member. The user cannot see which structures it 
 
 ## Visible output changes
 
-All changes are on the Playground page and in one paragraph of `documentation/cognitive-complexity.md`, which names the checkbox. With the checkbox unticked, the page shows nothing new but the checkbox. The formatter, the analyzers, the code fixes, the rule pages, and `reihitsu-format` do not change.
+All changes are on the Playground page and in one paragraph of `documentation/cognitive-complexity.md`, which names the checkbox and the limits of the page's type knowledge. With the checkbox unticked, the page shows nothing new but the checkbox. The formatter, the analyzers, the code fixes, the rule pages, and `reihitsu-format` do not change.
 
 ### 1. The checkbox and the margin
 
@@ -78,6 +78,17 @@ Sum: total 10            |     int Sum(List<int> values, bool strict)
 
 Ticking and unticking takes effect at once. The notes belong to the code the output shows, so editing the input does not change them. Copying the output gives only the code.
 
+The margin, on a pane of 570 pixels. Before: there is no margin, and the code starts at the left edge. After, the complete list:
+
+| Case | After |
+|---|---|
+| A note that fits into 40 % of the pane, `+1 if` | shown in full; the margin is only as wide as its longest line of notes |
+| A longer note, `Validate: total 17, not reported: nothing is nested`, about 430 pixels | cut off with `…`; shown in full when it is pointed at, tapped, or reached with the keyboard |
+| The user scrolls the output to the right | the margin stays in place, and only the code scrolls |
+| No line has a note | no margin; the code starts at the left edge |
+
+The blocks in this document give every note in full.
+
 ### 2. The text of the notes
 
 Before: nothing. After, the complete list:
@@ -94,6 +105,18 @@ Before: nothing. After, the complete list:
 | a lambda or an anonymous method | no note; the code inside it shows its nesting level |
 | the member's total, on the line of its name | `Sum: total 10`; without a name, its keyword or operator: `get: total 3`, `this: total 1`, `+: total 3` |
 
+A note stands on the line of the operator or word it is for, and notes on one line follow the order of these positions. In wrapped code, before: nothing; after:
+
+```text
++1 if               |         if (first > 0
++1 &&               |             && second > 0
++1 ||               |             || third > 0)
++1 ?:               |                    ? 1
++1 switch           |                      .Kind(true, false) switch
++1 recursion        |                      .Depth(start + 1);
++1 recursion, +1 ?: |         return Fib(n - 1) > 0 ? 1 : 0;
+```
+
 ### 3. Which members show a total
 
 Before: nothing. After, the complete list:
@@ -106,6 +129,21 @@ Before: nothing. After, the complete list:
 | a field, property, or event whose initializer has points | `Factorial: total 5` |
 | a field without initializer, an abstract method, `{ get; set; }` | nothing |
 
+The names that are more than one word of the code. Before: nothing. After:
+
+| Member | Note |
+|---|---|
+| finalizer `~C()` | `~C: total 0` |
+| `implicit operator int(C value)` | `operator int: total 0` |
+| `explicit operator checked byte(C value)` | `operator checked byte: total 0` |
+| `operator checked +`, next to `operator +` | `checked +: total 0` |
+| `int I.Get()`; `int I<int>.Get()` | `I.Get: total 0`; `I<int>.Get: total 0` |
+| `int I<int>.Count => 0;` | `I<int>.Count: total 0` |
+| `int I<int>.this[int index] => index;` | `I<int>.this: total 0` |
+| `static C IAdd<C>.operator +(C left, C right)` | `IAdd<C>.+: total 0` |
+| `int @default()` | `@default: total 0` |
+| `TItem Same<TItem>(TItem item)` | `Same: total 0`, without its type parameters |
+
 ### 4. A total above the limit
 
 Before: nothing. After, the complete list:
@@ -115,6 +153,8 @@ Before: nothing. After, the complete list:
 | total 15, nested | `Score: total 15` |
 | total 16, nested | `Score: total 16, above the limit of 15`, in red |
 | total 17, nothing nested | `Validate: total 17, not reported: nothing is nested` |
+| total 17, points such as `&&` inside an `if`, but no nested structure | `Mark: total 17, not reported: nothing is nested` |
+| total 17, structures nested only in a lambda or an anonymous method | `Load: total 17, not reported: only lambdas nest` |
 
 ### 5. Unknown types
 
@@ -158,10 +198,27 @@ Before: nothing.
 After: `Package: total 0`, although RH2009 counts 1 in a project that has `Order`, and a total of 1 for each other member, as in a project. Below the "Format" button stands the line:
 
 ```text
-Some types in this code are unknown here, so a total can be lower than the one RH2009 computes in your project.
+Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project.
 ```
 
-The line is shown only when an unknown type can change a total. Code that only uses one, such as `return order.Lines;`, does not show it.
+`using` directives that the implicit usings of a .NET console project cover may be missing from the code: without its two directives, `Framework` still shows 1. The namespaces are, completely: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, `System.Threading.Tasks`.
+
+The line is shown only when an unknown type can change a total. Before: nothing. After:
+
+| Code; `Order` is not declared | Line |
+|---|---|
+| `return order.IsPaid & strict;` | shown |
+| `return IsPaid & strict;` in a class whose base class is not declared | shown |
+| `return values.IsSorted() & strict;` with an extension method that is not declared | shown |
+| `return order.Find(1);` in `Find`; `Visit(order.Next);` in `Visit(Order order)` | shown |
+| `return (a & b) & order.IsPaid & (c & d);`, which shows 2 where RH2009 counts 1 in the project | shown |
+| `return timer.Enabled & strict;` with `using System.Timers;`, where the implicit usings make `Timer` ambiguous; the total is 0 | shown |
+| `return order.Lines;` | not shown |
+| `return (order.Flags & 4) != 0;` | not shown |
+| `return (a & b) & order.IsPaid;`, which is 1 either way | not shown |
+| `return Find(id - 1) + _order.Find(id);` in `Find(int id)`, whose point is already given | not shown |
+| `return Text("a");` in `Text(int value)`: a wrong argument, no unknown type | not shown |
+| `return Get("a");` in `Get(object value)` of a `partial` type whose other part, in another file, holds `Get(string value)` | not shown |
 
 ### 6. When there is nothing to show
 
@@ -169,13 +226,16 @@ The checkbox is ticked in every row. The rows are complete.
 
 | Case | Before | After |
 |---|---|---|
-| The input has syntax errors | message box | message box as before, no notes |
+| The input has syntax errors | message box | message box only, no notes; also while the .NET types are downloading or after that failed |
 | The input holds unsupported syntax, or code hidden in another build | message box | message box as before, notes on the unchanged code |
-| The input is marked as generated | message box | message box as before, no notes |
-| A type or member marked `[GeneratedCode]` | nothing | no notes on it |
-| No member of the code is scored | nothing | below the button: `This code has no member that RH2009 scores.` |
-| The .NET types are still downloading | nothing | below the button: `Loading .NET type information…`; the notes appear when it is done; the page stays usable |
+| The input is marked as generated | message box | message box only, no notes; also while the .NET types are downloading or after that failed |
+| A type with one part, a method, a property, or a field marked `[GeneratedCode]`; RH2009 does not judge it | nothing | no notes on it |
+| A type with several parts, or a local function, marked `[GeneratedCode]`; RH2009 judges it all the same | nothing | its notes |
+| No member of the code could be scored | nothing | below the button: `This code has no member that RH2009 scores.`, and nothing about the download |
+| Every member is marked `[GeneratedCode]` | nothing | below the button: the line about the download; once that is done, `This code has no member that RH2009 scores.` |
+| The .NET types are still downloading | nothing | below the button: `Loading .NET type information…`; the line stays until the notes appear; the page stays usable during the download, not during the first count behind it |
 | That download fails | nothing | below the button: `The .NET type information could not be loaded, so the complexity is not shown.`; ticking the checkbox again retries |
+| The message box and one of these lines are both shown | message box | the message box, and the line below it |
 
 ## Decisions
 
@@ -201,27 +261,47 @@ It says that the member was scored; the page's own example would otherwise show 
 
 Without them the totals would differ from RH2009's for ordinary code. They add about 2.9 MB, compressed, to a page of 12.6 MB, and are downloaded only when the checkbox is first ticked. "All" means the reference assemblies of the base class library; ASP.NET Core and Windows desktop types are as unknown as those of a package.
 
+### The implicit usings of a console project count as present
+
+Most projects have them, so pasted code often lacks these directives. A name they make ambiguous is unknown; that is far rarer than a missing directive, and the line about unknown types says that the number is uncertain.
+
+### A note stands at the operator or word it is for
+
+So in wrapped code the point is next to what it counts, and notes on one line follow the same order.
+
+### The margin takes at most 40 % of the pane and stays in place
+
+The notes exist to stand next to their code; a margin as wide as the longest note would push all code out of the pane for one long name. A cut note can be read in full with a mouse, a touch screen, or a keyboard.
+
+### A total names its member as the code does
+
+A finalizer differs from a constructor, and an explicit implementation from the method next to it. Type parameters add length and tell nothing apart that the line does not.
+
 ### The line about unknown types is shown only when one can change a total
 
-Most pasted code uses some unknown type without any effect.
+Most pasted code uses some unknown type without any effect. The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
 
 ### A total says what RH2009 reports at the default limit
 
-The number alone does not tell whether the rule objects, and a 17 without a report looks like a mistake.
+The number alone does not tell whether the rule objects, and a 17 without a report looks like a mistake. "Nothing is nested" would contradict a nesting level shown at the code in a lambda, so that case has a text of its own.
 
 ### Notes appear where RH2009 computes a reliable score
 
-Where they are missing, the page says why.
+Where they are missing, the page says why. The page therefore follows RH2009 also for `[GeneratedCode]`: it has notes on marked code that RH2009 judges.
+
+### One explanation at a time, the message box first
+
+A line about the download is of no use where no notes would follow it, and the message about the unchanged input matters most. The loading line stays until the notes are there, because the first count takes a moment too.
 
 The author of the change decided the rest:
 
 ### The agreement with RH2009 has a condition
 
-The totals are promised to equal RH2009's only for code whose types the page knows. An unconditional promise would be false for `Package` above.
+The totals are RH2009's for the code compiled on its own. An unconditional promise that they equal those in the user's project would be false for `Package` above, for the other part of a partial type, and for code that depends on the project's preprocessor symbols or global usings.
 
 ### The spec refers to RH2009 for what counts
 
-The Playground spec states what the page shows; the counting stays specified in RH2009 alone, so the two cannot drift apart.
+The Playground spec states what the page shows; which members are judged, the counting, the default limit, and the condition for a report stay decided by RH2009 alone, so the two cannot drift apart.
 
 ## Alternatives considered
 
@@ -232,3 +312,7 @@ The Playground spec states what the page shows; the counting stays specified in 
 - **Only the core .NET types, or none** — rejected: `values.Any() & strict` would not be counted, and without any types not even `&` on two `bool` parameters or a plain self-call.
 - **The line about unknown types whenever the code uses one** — rejected: it would nearly always be there.
 - **Notes without type information when the download fails** — rejected: they would show totals that RH2009 does not compute.
+- **A note where the structure starts, or all notes of a wrapped condition on its first line** — rejected: the point would stand lines away from its operator.
+- **A margin as wide as the longest note, which scrolls with the code** — rejected: one long name would hide the code, and scrolling to it would hide the notes.
+- **No implicit usings** — rejected: `values.Any() & strict` in code pasted without its directives would show 0.
+- **No notes on any code marked `[GeneratedCode]`** — rejected: the page would hide a number that RH2009 computes and can report.

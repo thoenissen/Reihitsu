@@ -2,7 +2,7 @@
 
 Rule [RH2009](rules/RH2009.md) reports a method whose body is harder to follow than its limit allows. It measures how hard a body is to follow as its *cognitive complexity*: a score that adds points for every break in the straight flow of the code, and more points the deeper that break is nested. This page explains how the score is computed, construct by construct, with examples.
 
-To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code.
+To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code. The Playground knows the types of .NET, but not those of your other files or packages; where that can change a total, it says so.
 
 ## What is scored
 
