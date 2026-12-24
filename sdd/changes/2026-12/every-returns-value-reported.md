@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8107-001 (changed), RH8107-003 (changed), RH8107-005 (changed), RH8107-007 (examples and scope extended), RH8202-001 (changed), RH8202-002 (changed), RH8202-003 (changed), RH8202-004 (examples and scope extended), SHARED-DOC-018 (extended) |
 | Depends on | [RH8107 alone judges the `<returns>` elements of a `void` member](rh8107-owns-void-members.md) |
@@ -13,7 +13,7 @@ RH8107 reports a `<returns>` element on a `void` member, and RH8202 a `<value>` 
 
 - **Each element gets a diagnostic of its own** (RH8107-001, RH8107-005, RH8202-001, RH8202-002), wherever it stands in the comment. This reverses the decision *Only the first of several `<returns>` elements on a `void` member is reported* of [RH8107 alone judges the `<returns>` elements of a `void` member](rh8107-owns-void-members.md). The other decisions of that change stay: RH8107 owns `void` members, and RH8106 reports none of their `<returns>` elements.
 - **A nested element is reported next to a top-level one** (RH8107-003, RH8202-001), also when it lies inside another element of the same kind. An element inside `<code>` or `<example>` is sample text and stays unreported.
-- **The RH8202 fix removes only the element its diagnostic marks** (RH8202-003), as the RH8107 fix does. Fix All removes all of them in one application (SHARED-DOC-018).
+- **The RH8202 fix removes only the element its diagnostic marks** (RH8202-003, SHARED-DOC-018), as the RH8107 fix does. Fix All removes all of them in one application (SHARED-DOC-018).
 
 What the two rules report on a comment that holds one such element, and what the fix makes of it, does not change.
 
@@ -144,7 +144,7 @@ public class C
 }
 ```
 
-Fix All gives, before and after, the comment without any `<value>` element.
+Fix All gives, before and after, the comment without any `<value>` element when each stands on lines of its own, as here. Change 5 shows elements that share a line.
 
 ### 3. RH8107 and RH8202 — a nested element next to a top-level one
 
@@ -245,6 +245,90 @@ public class C
 
 RH8202 does the same for `<value>`.
 
+### 5. RH8202 — Fix All on elements that share a line
+
+Input, without marks (which elements are reported changes as in change 2):
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <value>A</value> <value>B</value>
+    public void Run()
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    /// <value>A</value><value>B</value>
+    public void Stop()
+    {
+    }
+}
+```
+
+The line of `Run` has a space between the elements, the line of `Stop` has none.
+
+One application of Fix All, before:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8202:<value>B</value>|}
+    public void Run()
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    /// 
+    public void Stop()
+    {
+    }
+}
+```
+
+The second element of `Run` was left, and `Stop` kept an empty documentation line, `///` with a space behind it.
+
+After:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public void Run()
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public void Stop()
+    {
+    }
+}
+```
+
+The same holds for every line that holds nothing but reported elements, also when one of them starts on an earlier line or ends on a later one. A line that holds other content keeps it.
+
 ## Decisions
 
 ### RH8107 reports each `<returns>` element of a `void` member
@@ -261,7 +345,7 @@ Maintainer answer, batch 1 (question 3, option A, for thoenissen/Reihitsu#1709),
 
 ### The RH8202 fix removes only its own element
 
-Maintainer answer, batch 1 (question 4, option A, for thoenissen/Reihitsu#1709); Fix All removes all of them.
+Maintainer answer, batch 1 (question 4, option A, for thoenissen/Reihitsu#1709); Fix All removes all of them. Change 5 follows from it: Fix All removes all of them also when they share a line, with the result SHARED-FIX-002 already requires, that of the single fixes applied one after another.
 
 ### What several fixes in one comment give is stated once
 
