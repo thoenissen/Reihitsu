@@ -239,6 +239,7 @@ The line is shown when the code uses an unknown name and the compiler cannot res
 | `_order.Load(id);` in `Load(int id)`; `base.Child.Open(id);` in `Open(int id)` of a class whose base class is not declared | shown |
 | `child.Mark(strict);` in `Mark(bool strict)`, where `child` comes from a collection whose base class `Collection<Node>` lacks its `using` directive | shown |
 | `return own & order.IsPaid;` with a type parameter `T own`; `return date & order.Date;` with `DateTime date` | shown |
+| `return (kind & global::Kind.A) == global::Kind.A;` with `Kind kind`: two names for one undeclared type | shown |
 | `return (kind & Kind.A) != 0;` with `Kind kind` | not shown |
 | `return (kind & Kind.A) == Kind.A;` with `Kind kind`, also when a property `Kind Kind` stands in place of `kind` | not shown |
 | `return Kind.A \| Kind.B;`; `return kind & ~Kind.A;` with `Kind kind` | not shown |
@@ -247,6 +248,8 @@ The line is shown when the code uses an unknown name and the compiler cannot res
 | `return (order.Flags & 4) != 0;`; `return mask & order.Flags;` with `int mask` | not shown |
 | `return Find(id - 1) + _order.Find(id);` in `Find(int id)`, whose point is already given | not shown |
 | `base.OnLoad(e);` in `OnLoad(EventArgs e)` of a class whose base class is not declared | not shown |
+| `return _order.Find(id);` in the explicit implementation `int IOrders.Find(int id)`, which no call reaches by its name | not shown |
+| `var value = null; value.Refresh(); return value & strict;`: the error is where `value` is declared, and no name is unknown | not shown |
 | `return Text("a");` in `Text(int value)`: a wrong argument, and no unknown type anywhere in the code | not shown |
 | `return Get("a");` in `Get(object value)` of a `partial` type whose other part, in another file, holds `Get(string value)` | not shown |
 
@@ -346,6 +349,12 @@ The author of the change decided the rest:
 ### What the compiler reports is taken as reported
 
 The exceptions of the line about unknown types go by the type the compiler reports for an operand and by how the code is written, and an operator or call it resolves is taken as resolved. A missing declaration can make the compiler choose another overload; the page cannot see that, so the line is missing there. Only the built-in types and known enums count as operands that cannot be a `bool`: a class or a struct can have a conversion to `bool`, and the compiler reports a type parameter also where it could not infer a type argument.
+
+Three limits follow from the same reading:
+
+- A name is unknown only where the compiler reports an error for it. A member of a value whose type it cannot infer has none; the mistake is in the code itself, which the project has too.
+- An explicit interface implementation has no name by which a call reaches it, so no call in it can be a recursion.
+- An undeclared type goes by its name, as reported or written. Two names for one type, as with `global::` or an alias, show the line; an unneeded line does little harm.
 
 ### The agreement with RH2009 has a condition
 

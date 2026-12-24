@@ -1132,7 +1132,7 @@ The increments and totals MUST be those that RH2009 computes (RH2009-003) for th
 - against the .NET base class library that the page brings along;
 - with the implicit usings of a .NET console project, and no others: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, and `System.Threading.Tasks`.
 
-The count depends on this compilation in two places: whether a `&`, `|`, or `^` is the logical operator of `bool`, and whether a call reaches the member itself. Where the compiler binds such an operator or call as it does in the user's project, it MUST count as it does there; where it cannot bind it, it MUST NOT count. A name is *unknown* to the page when the compiler finds no declaration for it in the code or the library, or more than one that it cannot choose between.
+The count depends on this compilation in two places: whether a `&`, `|`, or `^` is the logical operator of `bool`, and whether a call reaches the member itself. Where the compiler binds such an operator or call as it does in the user's project, it MUST count as it does there; where it cannot bind it, it MUST NOT count. A name is *unknown* to the page when the compiler reports an error for it because it finds no declaration for it in the code or the library, or more than one that it cannot choose between. Where the compiler reports no error for a name, the name is not unknown, also when nothing says what it stands for: a member of a value whose type the compiler cannot infer has no error of its own, because the mistake is where the value is declared.
 
 Why: The visualizer explains RH2009's number, so it has to show that number. RH2009 needs the types of the code to tell a logical `&` from a bit operation and to recognize a call of the member itself; the page can know the types of .NET, but not what stands outside the code it was given: the types of a package, of another framework such as ASP.NET Core, or of another file, the other part of a partial type, the project's own global usings, and its preprocessor symbols. Most projects have the implicit usings, so pasted code often lacks those `using` directives.
 
@@ -1231,12 +1231,12 @@ While the page shows complexity notes, it MUST show the line "Some types in this
 - the code uses an unknown name (PLAY-022), anywhere in it;
 - the scored part of a member that RH2009 judges holds a `&`, `|`, or `^`, or a call by the member's own name, that the compiler does not resolve and that is under none of the five exceptions below.
 
-The compiler *resolves* an operator or a call when it reports the one operator or method that is used, or leaves that choice to run time because a value is `dynamic`. A *call by the member's own name* is an invocation whose method name is that of the judged method or local function, on any receiver or none. Why the operator or call is not resolved, whether it has to do with the unknown name, and whether a declaration of that name would change the total MUST make no difference: in doubt, the line is shown.
+The compiler *resolves* an operator or a call when it reports the one operator or method that is used, or leaves that choice to run time because a value is `dynamic`. A *call by the member's own name* is an invocation whose method name is the one by which a call reaches the judged method or local function, on any receiver or none. An explicit interface implementation has no such name: a call reaches only the method of the interface, so no call in it is one by its own name. Why the operator or call is not resolved, whether it has to do with the unknown name, and whether a declaration of that name would change the total MUST make no difference: in doubt, the line is shown.
 
 The exceptions go by the type the compiler reports for an operand and by how the operand or the call is written:
 
 - **An operand that cannot be a `bool`.** An operator does not cause the line when the compiler reports for one of its operands a built-in type of C# other than `bool` — a numeric type, `char`, `string`, `object`, or `dynamic` —, an enum that it knows, or the nullable form of such a type. `~` on such an operand gives such an operand again, and so does each of the three operators that has one. Any other reported type, such as a class, a struct, or a type parameter, MUST NOT count as one that cannot be a `bool`.
-- **Both operands are values of the same undeclared type**, as enum flags are. An operand is a value of the undeclared type `T` when the compiler reports the type `T` or `T?` for it, as for a variable declared with it, or when it is written as `T.Member` with an unknown name `T`, also where a variable or property of the code has the same name as its type. `~` on such a value, and one of the three operators on two of them, gives such a value again. `T` is the same type where the code writes the same name.
+- **Both operands are values of the same undeclared type**, as enum flags are. An operand is a value of the undeclared type `T` when the compiler reports the type `T` or `T?` for it, as for a variable declared with it, or when it is written as `T.Member` with an unknown name `T`, also where a variable or property of the code has the same name as its type. `~` on such a value, and one of the three operators on two of them, gives such a value again. The type goes by its name: the name the compiler reports for a variable's type, and the name the code writes in front of the `.` in `T.Member`. Two operands have the same undeclared type only where these names are equal; where they differ, the line is shown in doubt, also when both names mean one type.
 - **The result is compared with a number**, by `==`, `!=`, `<`, `<=`, `>`, `>=`, or an `is` or `is not` with a constant. A `&`, `|`, or `^` that is itself an operand of the compared one, directly or through parentheses, `~`, and other such operators, belongs to the same test and does not cause the line either; one that stands elsewhere inside an operand, as in the argument of a call or in a lambda, is not excepted by it.
 - **The recursion counts already.** A call does not cause the line when the compiler resolves another call in the scored part to the member itself, because recursion gives one point however many calls there are.
 - **The call is on `base`.** A call does not cause the line when its receiver is the keyword `base` itself, as in `base.OnLoad(e)`. A call on a value that comes from `base`, as in `base.Child.Load(id)`, is not such a call.
@@ -1364,6 +1364,24 @@ class C
 ```
 
 The compiler cannot infer the type of `value`, but it finds its declaration, so the name is not unknown.
+
+The same holds for a member of such a value. This code does not show the line, because the compiler reports its error where `value` is declared and none for `Refresh`:
+
+```csharp
+class C
+{
+    object Read(bool strict)
+    {
+        var value = null;
+
+        value.Refresh();
+
+        return value & strict;
+    }
+}
+```
+
+With `"a".Refresh();` in place of `value.Refresh();`, the code shows the line: the compiler knows the type `string` and reports that it finds no `Refresh`.
 
 Example — the code
 
@@ -1525,6 +1543,27 @@ class C : Window
 - `Open`: the receiver is `base.Child`, a value of unknown type, which can be a `C`.
 - `Show`: the call on `base` causes no line, but the second call does; its argument has an unknown type.
 
+Example — an explicit interface implementation: `Order` is not declared, and the code shows `IOrders.Find: total 0` and not the line:
+
+```csharp
+interface IOrders
+{
+    int Find(int id);
+}
+
+class C : IOrders
+{
+    private Order _order;
+
+    int IOrders.Find(int id)
+    {
+        return _order.Find(id);
+    }
+}
+```
+
+The other side: with `public int Find(int id)` in place of `int IOrders.Find(int id)`, the code shows the line, because a call by the name `Find` can reach the method.
+
 Example — enum flags: neither `Kind` nor `Order` is declared, and none of these methods shows the line. Each has the total 0, as in a project where `Kind` is an enum:
 
 ```csharp
@@ -1631,6 +1670,20 @@ class C
 - `Checked`: the first `&` is compared with a number, but the second combines that comparison with a `bool`; RH2009 counts 1 for it in the project.
 - `Nested`: the `|` alone causes no line, but the `&` has a `bool` as its other operand; RH2009 counts 2 where both settings are a `bool`.
 - `Argument`: the second `&` is compared with a number, but the first stands in the argument of a call and is not its operand; RH2009 counts 1 where `IsPaid` is a `bool`.
+
+Example — two names for one undeclared type: `Kind` is not declared, and this code shows the line, although the total is 0 where `Kind` is an enum. The compiler reports the type of `kind` as `Kind`, and the code writes `global::Kind`:
+
+```csharp
+class C
+{
+    bool IsA(Kind kind)
+    {
+        return (kind & global::Kind.A) == global::Kind.A;
+    }
+}
+```
+
+With `Kind.A` in place of `global::Kind.A`, the code does not show the line. An alias of the undeclared type, and a namespace that the code writes only in part, also give two names.
 
 Example — what the exception for values of the same undeclared type costs: with `Settings` in another file, this code shows `Settled: total 0` and not the line, although RH2009 counts 1 where both members are a `bool`:
 
