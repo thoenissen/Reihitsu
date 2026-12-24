@@ -70,5 +70,5 @@ _Both findings repaired in 280b7dc; to be confirmed by the spec checker and the 
 
 ## State
 
-- Finished: round 1 (12 to 17), second audit (18), round 2: test implementer (19). `origin/main` (2ad336e) is merged.
-- Next: cleaner (20), spec checker (21), auditor on the repair (22), validator (23).
+- Finished: round 1 (12 to 17), second audit (18), round 2: test implementer (19), cleaner (20), spec checker (21: consistent). `origin/main` (2ad336e) is merged.
+- Next: auditor on the repair (22), validator (23).
