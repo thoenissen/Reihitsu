@@ -73,6 +73,7 @@ Request during the run, not a change of its scope: the run's final message repor
 | 18 | auditor | Finding 1: two `var` variables whose type cannot be inferred lose the line about unknown types | repair round 1: the line shows; `var` is no name of an undeclared type | PLAY-024 demands it, and `07-spec-author.md` lists a `var` variable from an unknown value as showing the line | unchanged requirement and answer | – |
 | 19 | auditor | Hint: `PlaygroundUnknownNames` grows faster than quadratically with the unbound operators of one expression (200 flags: 6.4 s) | taken into repair round 1 as an adjacent fix, when a small change does it | the page freezes meanwhile, and the code is new in this run | same output, sooner | – |
 | 20 | auditor | Hint: `_order.IsPaid & _order.IsOpen`, `_order` from an undeclared base class or another part of a partial type: no line | as built, as decision 11 | the text has the same form as `Kind.A` and `Kind.B`; the page cannot tell them apart | same reason as decision 11; named in the PR and the final report | – |
+| 21 | auditor | Finding 2 of `25-auditor.md`: a generic call whose type argument cannot be inferred loses the line. Repeat of finding 1's class? | repair round 2, treated by its cause: findings 1 and 2 both take a type the compiler invents for something it could not bind for a real type. One place decides whether a type is such a stand-in, for every reader of a type in the class; the tests cover each stand-in at each reader | the predicates differ, but the mechanism is related; a repair of one predicate would leave the next | PLAY-024 demands the line | – |
 
 ## Follow-up candidates
 
@@ -81,6 +82,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: full audit of e9b7ab3 (`20-auditor.md`): one high finding, repair round 1 of 3 open. Worklist: decisions 18 and 19.
-- Next: test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the repair (`25`), validator (`26`).
+- Last step: audit of repair 1 (`25-auditor.md`, head 4924a6e): finding 1 closed, one new high finding. Repair round 2 of 3 open. Worklist: decision 21.
+- Next: test implementer (`26`), implementer (`27`), cleaner (`28`), spec checker (`29`), auditor on the repair (`30`), validator (`31`).
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
