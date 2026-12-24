@@ -13,6 +13,7 @@ Questions as worded in `01-spec-author.md`, *Output questions*.
 
 - **Question 1: A.** A branch that is a one-line conditional in parentheses, one pair or several, at any depth of nesting, is reported inside a conditional that spans several lines, and the fix spreads it. A conditional that is only a piece of the branch, and a conditional written on one line as a whole, stay unreported.
 - **Question 2: A.** One diagnostic for the whole conditional, on the first misplaced operator, and one fix that lays out all of it, the parts in parentheses included; it is offered in a tuple and in a `for` header too. This replaces the earlier decision that the outer fix keeps the part in parentheses on one line (`2026-12/layout-fix-parts-keep-their-code.md`, change 7).
+- **Rule page, last sentence of *Description*: C**, the skeptic's text (option A in `03-skeptic.md`): "A conditional that fits on a single line is not reported, unless it is a branch of a conditional that spans multiple lines, with or without parentheses around it."
 
 ## Decisions taken
 
@@ -31,5 +32,5 @@ None yet.
 ## State
 
 - Done: spec author, full draft (`02-spec-author.md`, 33172ad); skeptic (`03-skeptic.md`): the change can proceed.
-- Open for the next batch: the rule page's *Description* sentence. Labels stay as the spec author drafted them: A = the drafted text, B = the page unchanged; the skeptic's text is C and is recommended.
-- Amended (`04-spec-author.md`, 9c9b6dc). Waiting for the maintainer: the rule page's sentence, options A, B, C, asked in the chat. Next: a spec author writes the answer and sets `Status: Accepted`; then the test implementer.
+- Amended (`04-spec-author.md`, 9c9b6dc). Rule page answered: C. No output question is open.
+- Next: a spec author writes the answer and sets `Status: Accepted`; then the test implementer.
