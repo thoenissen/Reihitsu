@@ -68,6 +68,8 @@ Request during the run, not a change of its scope: the run's final message repor
 | 13 | implementer | An operator inside a call or lambda within an operand that is compared with a number, `(order.Get(a & order.IsPaid) & order.Mask) != 0` | the line shows; only the compared operator and the operators that are, through parentheses and `~`, themselves its operands are excused | its own result is not compared with a number, and the total can differ | answer 6 ("only where the page can tell that a number is uncertain") and third batch 1A ("the result is compared") give this one output | – |
 | 14 | implementer | A test for a `&` of an unknown name and a number without a comparison, `return o.Flags & 4;` | added; it shows no line, as built | PLAY-024 demands it and no test pins it | answer 6, second row | – |
 | 15 | implementer | Which line of notes is current after a tap, a return, a new tick | withdrawn as a lead decision: `14-spec-checker.md` shows two readings the answers do not decide, so it is an output question (fourth batch) | `maintainer.md`, *Ask unless an example decides it* | it is in question | – |
+| 16 | spec checker | "Format" with an unchanged input: which line of notes is current | the first, as built; PLAY-017 says so and one test pins it | the fourth batch said that new notes after "Format" always start at the first line, and "Format" always replaces the notes | answered | – |
+| 17 | spec checker | A third cleaner run and spec check for one sentence and one test | skipped: the test implementer formats its file, the auditor reads the sentence, the validator builds Release | no production code changes | nothing visible changes | – |
 
 ## Follow-up candidates
 
@@ -76,6 +78,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: fourth batch answered (1A, 2A), as built.
-- Next: spec author (`15`) and test implementer (`16`) at the same time; implementer only if a new test fails; cleaner (`17`), spec checker (`18`), auditor (`19`, full), validator (`20`).
+- Last step: cleaner clean (`17`), spec checker (`18`) one low finding, routed as decision 16.
+- Next: auditor (full, `20`), validator (`21`).
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
