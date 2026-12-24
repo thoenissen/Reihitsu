@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-015 (new), SHARED-FIX-016 (new), SHARED-FIX-007, SHARED-FIX-013, SHARED-STMT-007, SHARED-BRACE-003, SHARED-ATTR-009, SHARED-ATTR-017, SHARED-ATTR-021, SHARED-ATTR-026, RH3004-006, RH3005-009, RH5110-003, RH5402-003, RH7004-004, RH7004-007, RH8303-006, SHARED-TRAIL-003, FMT-PIPE-035, FMT-PIPE-037; wording or examples only: FMT-USING-011, RH5202-008, SHARED-ATTR-008, SHARED-OPSPACE-004, RH3201-005, RH3201-007, RH3201-008, RH5011-006, RH5103-004, RH5104-004, RH5202-009, RH5602-004, and the fix examples of RH6003, RH6004, RH6006 to RH6008, RH6011 to RH6015, RH6017 to RH6022 |
+| Affected requirements | SHARED-FIX-015 (new), SHARED-FIX-016 (new), SHARED-FIX-007, SHARED-FIX-013, SHARED-STMT-007, SHARED-BRACE-003, SHARED-ATTR-009, SHARED-ATTR-017, SHARED-ATTR-021, SHARED-ATTR-026, RH3004-006, RH3005-009, RH5110-003, RH5402-003, RH7004-004, RH7004-007, RH8303-006, SHARED-TRAIL-003, FMT-PIPE-035, FMT-PIPE-037, FMT-STRUCT-018, FMT-STRUCT-031, FMT-INDENT-040; wording or examples only: FMT-USING-011, RH5404-004, RH5202-008, SHARED-ATTR-008, SHARED-OPSPACE-004, RH3201-005, RH3201-007, RH3201-008, RH5011-006, RH5103-004, RH5104-004, RH5202-009, RH5602-004, and the fix examples of RH6003, RH6004, RH6006 to RH6008, RH6011 to RH6015, RH6017 to RH6022 |
 
 ## What
 
@@ -14,6 +14,7 @@
 - **Any other tab withholds nothing.** A tab that RH5601 does not report — in a string, in disabled text, or in a comment that is not on the line of a preprocessor directive — no longer withholds a fix, also where a line behind it moves. It counts as one column, as every character does. The one exception is the RH5202 fix for a raw string literal that holds a tab-indented one in an interpolation hole (RH5202-008), which is not changed.
 - **A copied line start brings no tab into the code.** A fix that starts a new line with a copy of the whitespace of a line that begins inside a comment or a string writes one space for each tab in it, so it writes no tab into the code (SHARED-FIX-016). A tab copied in front of a later line of a `///` comment, where RH5601 does not report it, stays a tab.
 - **The tab conditions of the single fixes go.** No requirement of a fix states any longer how it counts, copies, or refuses a tab in the code.
+- **A code fix keeps a type's semicolon behind a comment or a directive.** Where a code fix lays out a whole type declaration and a comment, a directive, or disabled text stands between the type's closing brace and the semicolon behind it, the semicolon and that text stay (FMT-STRUCT-031). Only the RH5110 fix reaches such a declaration.
 
 The formatter's output for a whole document, the diagnostics, and the CLI do not change.
 
@@ -434,7 +435,129 @@ class E
 
 With tabs in place of the two spaces, no code fix was offered before; after, the result is the same.
 
-### 10. The general notes of the rule documentation
+### 10. RH5110 · a comment or a directive between a type's closing brace and its semicolon
+
+The RH5110 fix keeps the body of a type, unless one of its later lines would start left of the declaration's line; it then lays out the whole declaration. The fixes that section 4 newly offers reach this place with a tab-indented raw string literal:
+
+```csharp
+class C
+{
+    class K<T> where T : class
+    {
+        const string S = """
+→→a
+→→""";
+    } /* c */;
+}
+```
+
+Before: no code fix is offered. After, the comment and the semicolon stay:
+
+```csharp
+class C
+{
+    class K<T>
+        where T : class
+    {
+        const string S = """
+                         a
+                         """;
+    } /* c */;
+}
+```
+
+With a wrapped line of code in place of the literal, the fix was offered and deleted the text together with the semicolon; parsed without a symbol `X`:
+
+```csharp
+class C
+{
+    class K<T> where T : class
+    {
+        int _x = 1 +
+  2;
+    }
+    // c
+    ;
+
+    class L<T> where T : class
+    {
+        int _x = 1 +
+  2;
+    }
+#if !X
+    ;
+#endif
+}
+```
+
+Before, the comment is gone, and so is the `#if`, so the result does not compile:
+
+```text
+class C
+{
+    class K<T>
+        where T : class
+    {
+        int _x = 1
+                 + 2;
+    }
+
+    class L<T>
+        where T : class
+    {
+        int _x = 1
+                 + 2;
+    }
+#endif
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    class K<T>
+        where T : class
+    {
+        int _x = 1
+                 + 2;
+    }
+
+    // c
+    ;
+
+    class L<T>
+        where T : class
+    {
+        int _x = 1
+                 + 2;
+    }
+#if !X
+    ;
+#endif
+}
+```
+
+The other cases, each with a body that does not keep its lines:
+
+| Behind the closing brace | Before | After |
+|---|---|---|
+| `// c`, with `;` on the next line | `// c` and `;` deleted | both stay, `;` in the column of the brace |
+| `#pragma warning disable CS0169`, with `;` on the next line | the directive and `;` deleted | both stay |
+| disabled text in front of `;` | both stay | both stay |
+| `/* c */;` behind an empty body | the comment deleted, `class K<T>` ends in `;` | the braces, the comment, and `;` stay |
+| only whitespace in front of `;` | `;` removed | `;` removed |
+| `/* c */;` behind a type nested in the body | `;` removed, the comment stays | the same |
+
+A body that keeps its lines keeps its semicolon and the text in front of it, as before. The results of the other fixes that format a type declaration do not change:
+
+| Rule | Text in front of the semicolon |
+|---|---|
+| RH5404 (Element must not be on a single line) | no code fix is offered |
+| RH5412 to RH5416 and RH5418 (empty types should use a semicolon declaration) | the fix removes the semicolon, writes the semicolon declaration, and keeps the text behind it, or is withheld, as SHARED-EMPTY-006 to SHARED-EMPTY-012 state |
+
+### 11. The general notes of the rule documentation
 
 `documentation/rules/general-notes.md` gets a section in front of "Turning a rule off":
 
@@ -490,9 +613,15 @@ The maintainer decided this (section 7).
 
 FMT-PIPE-035 (*The later lines of a part*) already decides this output (section 9), and this change does not alter that decision: every line of the literal moves by the same number of columns, so the content keeps its columns behind the closing quotes and the value stays. The code removed columns of the content instead. It is repaired in this change, because the fixes that section 4 newly offers reach the same place with tabs, and the fix would damage the string.
 
+### A code fix leaves a type's semicolon where text stands in front of it
+
+Decided by the lead as a rare shape (section 10; `sdd/policy.md`, *Special cases do not grow the source*). A code fix formats only its declaration. Removing the semicolon there puts the comment, the directive, or the disabled text in front of it outside the formatted code, so the fix deleted it, or left an `#endif` without its `#if`. Keeping it without the semicolon would need the fix to predict the layout formatting the document gives outside the declaration: the column and the blank line of an own-line comment, and of what stood behind the semicolon. The semicolon declares nothing and stays as written, and formatting the document removes it as before. A kept semicolon is laid out as one that another build configuration reads differently already is (FMT-INDENT-040).
+
+The maintainer's earlier decision, that the semicolon goes whatever comment or directive stands in front of it, is about formatting a document and is not changed. Neither is the decision that RH5404 offers no fix for such a declaration.
+
 ### The general notes name the directive lines and the way out where RH5601 is off
 
-The maintainer decided the text in section 10.
+The maintainer decided the text in section 11.
 
 ### This change replaces earlier decisions about tabs
 
@@ -510,3 +639,5 @@ The moved statement that repeats a tab as written (SHARED-STMT-007), the refusal
 - **Writing a tab copied in front of a later line of a `///` comment as one space too** — rejected by the maintainer: the new line would no longer line up with the line above it, and no rule reports the tab.
 - **Writing four spaces for a copied tab** — rejected: it counts this tab differently from every other tab RH5601 does not report.
 - **Leaving a raw string literal that does not move as written, or withholding the fix for it** — rejected by the maintainer: the first needs a special case in the formatter, and the second a tab check in the fixes.
+- **Removing the semicolon in the RH5110 fix and keeping the text in front of it** — rejected: the fix would have to predict the layout of the text outside the declaration it formats, for a rare shape.
+- **Withholding the RH5110 fix where text stands in front of a type's semicolon** — rejected: it would take the fix from every declaration whose body keeps its lines, where the text and the semicolon already stay as written.
