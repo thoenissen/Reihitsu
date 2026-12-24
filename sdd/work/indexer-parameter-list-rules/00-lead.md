@@ -44,4 +44,4 @@ None yet.
 
 ## Next step
 
-Repair round 1 is done (09 to 11, consistent). Full audit (`12-auditor.md`), then the validator (`13-validator.md`) and section 8. Delete the register entry of decision 7 with the note.
+Full audit passed on f2a1b7a405d3d0f2c7fe703d33a0467c280f0ae8 (12). Validator (`13-validator.md`), then section 8. Delete the register entry of decision 7 with the note. No issue manager: no follow-up candidate.
