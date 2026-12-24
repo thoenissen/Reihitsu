@@ -85,6 +85,14 @@ Fourth batch: the maintainer answered "as recommended", which selects 1A and 2A.
 | 1 | `using System.Text;    /** a */ // b`, several spaces in front of the comment that moves above its directive | A: those spaces go with the comment. Spaces directly in front of `// b` stay as written |
 | 2 | `{ /** a */ /* b */ /// c` behind a type's brace, a blank line, then `// d` or a directive | A: the blank line is removed, as on `main` |
 
+Fifth batch, one question: the maintainer answered "Option A" (a first "ok" named no option and was asked back).
+
+| # | Question | Answer |
+|---|---|---|
+| 1 | `using System.Text;    /** a */// b`, several spaces in front of the comment that moves and none behind it | A: one space stays in front of `// b`. One space in front of the moved comment also gives one; no space at all gives none |
+
+The message also told the maintainer about decision 14.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -112,6 +120,4 @@ Fourth batch: the maintainer answered "as recommended", which selects 1A and 2A.
 
 ## State
 
-The specs carry batch 4 (`12-spec-author.md`). The fifth batch is posted, one question, and all role work waits for the answer: `using System.Text;    /** a */// b`, several spaces in front of the comment that moves and none behind it. A one space (recommended), B the four spaces (the branch today), C none. It is asked because answer 1A of batch 4, read word for word, gives C, while a single space in the same place stays one space.
-
-Next, with the answer: a spec author states it and decision 14, the test implementer pins batch 4 and this case (`12-spec-author.md`, *Examples for the tests*), the implementer changes the code if A or C is chosen, then the cleaner, the spec checker, and the auditor.
+All five batches are answered. Running at the same time: a spec author states the fifth answer and decision 14 (`13-spec-author.md`), the test implementer pins batches 4 and 5 (`14-test-implementer.md`). Then the implementer builds the fifth answer (`15-implementer.md`), then the cleaner (`16-cleaner.md`), the spec checker (`17-spec-checker.md`), and the auditor (`18-auditor.md`).
