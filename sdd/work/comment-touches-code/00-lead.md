@@ -72,6 +72,7 @@ Batch 2: the maintainer chose the recommended option for both questions.
 | 14 | auditor, architecture finding (finding 1) | An RH5111 fix behind `a/* c */?.` aligns a link to a column that holds a space the fix does not write | The class is refused in the formatter: with a context, a missing space outside the target stays missing, during the layout too. RH5111 keeps its fix | refusing at the cause covers every caller and needs no modelling; FMT-PIPE-010 and FMT-SPACE-046 (*Only in the code that is formatted*) already state it | restores the output of `main`, which RH5111-006 demands | 224d290 |
 | 15 | implementer | The guard keeps all spacing in front of a context's target, not only a comment's missing space; so `a  .B?.B`, `a[0,  1]?.B`, and `(a+a)?.B` align their wrapped links too | accepted as an adjacent fix, named in the PR, with tests | the narrower guard left two members of the class wrong; same cause, smaller statement | RH5111-006, unchanged, demands the output | 224d290 |
 | 16 | spec checker, finding (repair round 1) | The change doc lists the RH5111 results of row 15 under *Visible output changes* without a maintainer answer | the section leaves *Visible output changes*; the doc names it as a bug fix, and the PR names it too | RH5111-006 as it stands on `main` (the link stands in the anchor's column, the code in front is not changed, and RH5201 must not report it) gives this one output | an unchanged requirement demands the output | ed6ea65 |
+| 17 | auditor, finding 2, repeats the class of finding 1 | Behind a receiver that holds a tab, the RH5111 fix misplaces a wrapped link: the preparation phase widens the tab in the discarded layout | The class is refused by its cause: the RH5111 fix is withheld when a tab stands in the chain in front of the assignment, between two tokens on the anchor's line. A tab that indents a line does not withhold it. Named in the PR | a tab inside a line of code is rare and has its own rule; computing its width would model another phase | withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | pending |
 
 ## Follow-up candidates
 
@@ -79,7 +80,7 @@ Batch 2: the maintainer chose the recommended option for both questions.
 |---|---|---|
 | ~~RH5111 with extra whitespace in the receiver~~ | `14-auditor.md` | fixed in the run (row 15) |
 | The formatter refuses its own output for `$"{a/** d */,5}"` | `14-auditor.md` | register (comment text and order kept; no corpus hit known) |
-| RH5111 fix misplaces a wrapped link when the receiver holds a tab (`a<TAB>.B?.B`) or a line break behind an operator (`(a +⏎ a)?.B`); wrong on `main` too, by another number of columns | `17-spec-author.md` | register (damages no code; no corpus hit known); named in the PR |
+| RH5111 fix misplaces a wrapped link when the receiver holds a line break that the layout joins (`(a +⏎ a)?.B`, `a[0, /** d */1]?.B`, a one-line `switch` expression as receiver); wrong on `main` too, by the same or a larger amount | `17-spec-author.md`, `25-auditor.md` | register (damages no code; no corpus hit known) |
 
 ## Progress
 
@@ -89,5 +90,6 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - `origin/main` (2ad336e) merged, conflicts resolved (`19-spec-author.md`, `20-test-implementer.md`)
 - Cleaner (05ba08f) passed; spec check `22-spec-checker.md` has one finding, row 16
 - Row 16 done (`23-spec-author.md`)
-- Next: spec checker (`24-spec-checker.md`) and auditor on the repair only (`25-auditor.md`), validator, publish
+- Spec check passed (`24-spec-checker.md`); second audit, of f6f9595: finding 1 closed, finding 2 decided as row 17, no repair round used
+- Next: spec author (`26`), test implementer (`27`), implementer (`28`), cleaner (`29`), spec checker (`30`), auditor on this repair only (`31`), validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
