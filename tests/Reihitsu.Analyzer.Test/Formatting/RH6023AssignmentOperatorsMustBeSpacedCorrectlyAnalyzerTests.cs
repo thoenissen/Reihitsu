@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Spacing;
 using Reihitsu.Analyzer.Test.Base;
 
@@ -360,8 +361,8 @@ public class RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                 .Where(SyntaxFacts.IsAssignmentExpression)
                                 .OrderBy(static kind => (int)kind)
                                 .ToImmutableArray();
-        var registeredKinds = RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer.AssignmentExpressionKinds.OrderBy(static kind => (int)kind)
-                                                                                                              .ToImmutableArray();
+        var registeredKinds = AssignmentExpressionUtilities.AssignmentExpressionKinds.OrderBy(static kind => (int)kind)
+                                                                                     .ToImmutableArray();
 
         Assert.AreSequenceEqual(expectedKinds, registeredKinds);
     }

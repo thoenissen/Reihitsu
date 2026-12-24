@@ -2738,7 +2738,7 @@ namespace N
 }
 ```
 
-Example — not shown as blocks because the difference is the final line break: `class A⏎{⏎    int _x;⏎}⏎#if X⏎#endif⏎;` gives `class A⏎{⏎    int _x;⏎}⏎#if X⏎#endif⏎`, with the directive's line break, whether or not a line break follows the semicolon — the output of the same file without the semicolon (FMT-CLEAN-007). `class A⏎{⏎    int _x;⏎}⏎// c⏎;` gives `class A⏎{⏎    int _x;⏎}⏎⏎// c` without a final line break, whether or not one follows the semicolon (FMT-CLEAN-005, FMT-CLEAN-006).
+Example — not shown as blocks because the difference is the final line break: `class A⏎{⏎    int _x;⏎}⏎#if X⏎#endif⏎;` gives `class A⏎{⏎    int _x;⏎}⏎#if X⏎#endif` without a final line break, whether or not a line break follows the semicolon — the output of the same file without the semicolon (FMT-CLEAN-007). `class A⏎{⏎    int _x;⏎}⏎// c⏎;` gives `class A⏎{⏎    int _x;⏎}⏎⏎// c` without a final line break, whether or not one follows the semicolon (FMT-CLEAN-005, FMT-CLEAN-006).
 
 Example — parsed without a symbol `X`, a semicolon in the group of `#if X` is disabled text and stays:
 

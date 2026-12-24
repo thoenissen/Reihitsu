@@ -403,7 +403,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH8111.md](analyzer/RH8111.md) | RH8111 | `RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzer` |
 | [analyzer/RH8201.md](analyzer/RH8201.md) | RH8201 | `RH8201InheritdocShouldBeUsedAnalyzer`, `RH8201InheritdocShouldBeUsedCodeFixProvider` |
 | [analyzer/RH8202.md](analyzer/RH8202.md) | RH8202 | `RH8202ValueTagMustNotBeUsedAnalyzer`, `RH8202ValueTagMustNotBeUsedCodeFixProvider` |
-| [analyzer/RH8203.md](analyzer/RH8203.md) | RH8203 | `RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer` |
+| [analyzer/RH8203.md](analyzer/RH8203.md) | RH8203 | `RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer`, `ConstructorSignatureUtilities` |
 | [analyzer/RH8204.md](analyzer/RH8204.md) | RH8204 | `RH8204DoNotUsePlaceholderElementsAnalyzer`, `RH8204DoNotUsePlaceholderElementsCodeFixProvider` |
 | [analyzer/RH8301.md](analyzer/RH8301.md) | RH8301 | `RH8301DocumentationLinesMustBeginWithSingleSpaceAnalyzer`, `RH8301DocumentationLinesMustBeginWithSingleSpaceCodeFixProvider` |
 | [analyzer/RH8302.md](analyzer/RH8302.md) | RH8302 | `RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer`, `RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider` |
