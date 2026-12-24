@@ -43,4 +43,4 @@ None yet.
 
 ## Next step
 
-Cleaner (`07-cleaner.md`), spec checker (`08-spec-checker.md`), then section 6 and the auditor.
+Cleaner: clean. Spec checker (`08-spec-checker.md`), then section 6 and the auditor (`09-auditor.md`).
