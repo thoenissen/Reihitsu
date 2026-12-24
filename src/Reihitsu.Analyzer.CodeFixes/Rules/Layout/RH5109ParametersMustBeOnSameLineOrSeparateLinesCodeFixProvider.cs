@@ -31,7 +31,9 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
     /// <param name="parameterList">Parameter list with the diagnostic</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          BaseParameterListSyntax parameterList,
+                                                          CancellationToken cancellationToken)
     {
         return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
                                                                            parameterList,
@@ -73,7 +75,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixProvider : Re
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
+            var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseParameterListSyntax>();
 
             if (parameterList == null
                 || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
