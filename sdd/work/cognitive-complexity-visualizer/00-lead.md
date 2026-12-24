@@ -92,7 +92,7 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: fifth batch answered (A). Findings 3 and 4 of `31-auditor.md` are resolved by the structural change of decision 24, which is no repair round (2 of 3 used).
-- Next: spec author (`32`), test implementer (`33`), implementer (`34`, deletes the model), cleaner (`35`), spec checker (`36`), auditor (`37`), validator (`38`).
+- Last step: spec rewritten to the simple rule (`32-spec-author.md`). Sixth batch posted to the maintainer, waiting: question 1 of `32`, the line at a call on `base` (A, no line, recommended; B, the literal rule, as the spec stands). The other internal choices of `32` are accepted.
+- Next: with A, one more spec edit; then test implementer (`33`), implementer (`34`, deletes the model), cleaner (`35`), spec checker (`36`), auditor (`37`), validator (`38`).
 - Note for the final report: the line about unknown types costs about 1000 production lines as built; all of it exists only because RH2009 asks the compiler for types.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
