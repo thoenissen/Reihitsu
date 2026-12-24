@@ -34,6 +34,8 @@ None in this run.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | The issue's required output (option A: fix withheld, `Fields` and `B` reported) differs from `main` | Keep `main`'s output | The accepted change doc decided option B for RH7309 by name | A recorded maintainer answer decides it | – |
+| 2 | Skeptic | Close the issue without a run (escalation 4)? | No; tests lane, `Closes #2469` | No test pins that the fix is offered for this shape or what it writes (skeptic's mutation: 0 of 175 tests fail when it is withheld); "Done when" is met by the tests | No output changes | – |
+| 3 | Skeptic | Tests to add | The two the skeptic names: the region ends in front of the first block, and behind the last block | Every other position is pinned or impossible | RH7309-004 demands both outputs | – |
 
 ## Follow-up candidates
 
@@ -41,4 +43,4 @@ None.
 
 ## State
 
-Last step: intake and lane claim. Next: skeptic.
+Last step: skeptic (proceed). Next: test implementer, then cleaner, spec checker, validator.
