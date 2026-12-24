@@ -24,7 +24,7 @@ Questions as worded in `01-spec-author.md`, *Output questions*.
 | 3 | Skeptic | A fix for an operator inside the parentheses now also lays out the outer conditional: it joins `s⏎.Length` in another branch and writes a blank line above a comment above the outer `?` | As the fix gives it; the change doc lists it | Follows answer 2A: one fix lays out the whole conditional, and the form without parentheses gives the same output on `main` | Covered by an answered pattern (2A); listed in the PR with *Before* and *After* | 9c9b6dc |
 | 4 | Skeptic | Architecture finding: the analyzer, the code fix, and the formatter's `TernaryLineBreakRewriter` would each decide what a nested conditional is (FC-015) | Change the structure in this run: the decision gets one owner in an existing type of `Reihitsu.Core`, which all three use; no new type, well under 100 lines; the formatter's output does not change | The change would otherwise add private copies of a decision whose drift the issue reports, and all three are components the run changes or their counterparts | Internal; the outputs are fixed by the specs, and the formatter's stay as they are | f403255 |
 | 5 | Skeptic | Its recommendation on the remaining internal choices (3, 4, 5) | Accepted | No text or behavior changes | Nothing changes | – |
-| 6 | Implementer | The two new methods of `SyntaxNodeUtilities` have no direct test | The test implementer adds direct ones before the cleaner | Core tests cover the shared assembly directly (`AGENTS.md`) | Tests only | pending |
+| 6 | Implementer | The two new methods of `SyntaxNodeUtilities` have no direct test | The test implementer adds direct ones before the cleaner | Core tests cover the shared assembly directly (`AGENTS.md`) | Tests only | eb2e55d |
 
 ## Follow-up candidates
 
@@ -34,4 +34,4 @@ None yet.
 
 - Done: spec author, full draft (`02-spec-author.md`, 33172ad); skeptic (`03-skeptic.md`): the change can proceed.
 - Amended (`04-spec-author.md`, 9c9b6dc). Rule page answered: C. No output question is open.
-- Answer written, change doc `Accepted` (`05-spec-author.md`, ba70b2d). Tests written (`06-test-implementer.md`, 7d8692a): 77 of 261 `~RH5308` tests fail as intended. Implemented (`07-implementer.md`, f403255), focused tests green. Next: direct Core tests (row 6), then cleaner, spec checker, auditor, validator.
+- Answer written, change doc `Accepted` (`05-spec-author.md`, ba70b2d). Tests written (`06-test-implementer.md`, 7d8692a): 77 of 261 `~RH5308` tests fail as intended. Implemented (`07-implementer.md`, f403255), focused tests green. Direct Core tests added (`08-test-implementer.md`, eb2e55d). Next: cleaner, spec checker, auditor, validator.
