@@ -167,7 +167,7 @@ public class ComplexityUnknownTypeTests
     [DataRow("bool M(Kind kind, Mode mode) { return kind & mode; }", DisplayName = "variables of two types")]
     [DataRow("bool M() { return Kind.A & Mode.A; }", DisplayName = "members of two types")]
     [DataRow("bool M(Model.Kind kind) { return (kind & Kind.A) == Kind.A; }", DisplayName = "one type written in two ways")]
-    [DataRow("bool M(Order order) { var kind = order.Kind; return (kind & Kind.A) == Kind.A; }", DisplayName = "var")]
+    [DataRow("bool M(Order order) { var kind = order.Kind; return (kind & Kind.A) == Kind.A; }", DisplayName = "one variable without a written type")]
     [DataRow("bool M(Order order) { return Kind.A | Kind.B | order.Kind; }", DisplayName = "unknown type behind two values")]
     [DataRow("bool M(bool strict) { return strict & Settings.Enabled & Settings.Visible; }", DisplayName = "bool in front of two values")]
     [DataRow("bool M(Order order) { return ~order.Kind & Kind.A; }", DisplayName = "~ on an unknown type")]
@@ -175,6 +175,74 @@ public class ComplexityUnknownTypeTests
     public void ValuesThatAreNotOfOneUndeclaredTypeShowTheLine(string members)
     {
         AssertLineInPlainClass(members, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies that <c>var</c> is no name of an undeclared type: two variables whose type the compiler cannot infer from an
+    /// unknown value cause the line, whatever declares them
+    /// </summary>
+    /// <param name="member">The method</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("bool M(Order order) { var (a, b) = order.State; return a & b; }", 0, DisplayName = "var (a, b)")]
+    [DataRow("bool M(Order order) { (var a, var b) = order.State; return a & b; }", 0, DisplayName = "(var a, var b)")]
+    [DataRow("bool M(Order order) { foreach (var (a, b) in new[] { order.State }) { return a & b; } return false; }", 1, DisplayName = "foreach with var (a, b)")]
+    [DataRow("bool M(Order order) { order.TryGet(\"a\", out var a); order.TryGet(\"b\", out var b); return a & b; }", 0, DisplayName = "out var")]
+    [DataRow("bool M(Order order) { return order.TryGet(\"a\", out var a) && order.TryGet(\"b\", out var b) && a | b; }", 1, DisplayName = "out var in one condition")]
+    [DataRow("bool M(Order order) { foreach (var a in order.Rows) { foreach (var b in order.Rows) { return a & b; } } return false; }", 3, DisplayName = "two foreach")]
+    [DataRow("bool M(Order order) { foreach (var a in order.Rows) { foreach (var b in order.Rows) { if ((a ^ b) == true) { return true; } } } return false; }", 6, DisplayName = "two foreach, compared with true")]
+    [DataRow("bool M(Order order) { foreach (var a in order.Rows) { return a & a; } return false; }", 1, DisplayName = "one foreach, one variable")]
+    [DataRow("object M(Order order) { var (a, b) = order.State; return ~a & ~b; }", 0, DisplayName = "~ on both variables")]
+    public void VariablesWhoseTypeCannotBeInferredShowTheLine(string member, int total)
+    {
+        AssertLineInPlainClass(member, total, true);
+    }
+
+    /// <summary>
+    /// Verifies the other ways to declare a variable without writing its type: two operands of an unknown value cause the line,
+    /// and so does one next to a <c>bool</c>
+    /// </summary>
+    /// <param name="member">The method</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("bool M(Order order) { var a = order.IsPaid; var b = order.IsOpen; return a & b; }", 0, DisplayName = "var")]
+    [DataRow("bool M(Order order) { var a = order.IsNew ? order.IsPaid : order.IsOpen; return a & a; }", 1, DisplayName = "?:")]
+    [DataRow("bool M(Order order) { var a = order.Kind switch { 1 => order.IsPaid, _ => order.IsOpen }; return a & a; }", 1, DisplayName = "switch expression")]
+    [DataRow("bool M(Order order) { ref var a = ref order.IsPaid; return a & a; }", 0, DisplayName = "ref var")]
+    [DataRow("bool M(Order order) { var a = () => order.IsPaid; return a() & a(); }", 0, DisplayName = "lambda")]
+    [DataRow("bool M(Order order) { var a = order.Get; return a() & a(); }", 0, DisplayName = "method group")]
+    [DataRow("bool M(Order order) { return order.IsPaid is var a && a & a; }", 1, DisplayName = "is var")]
+    [DataRow("bool M(Order order) { return order.State is var (a, b) && a & b; }", 1, DisplayName = "is var (a, b)")]
+    [DataRow("object M(Order order) { return from row in order.Rows where row & row select row; }", 0, DisplayName = "query variable")]
+    [DataRow("object M(Order order) { return order.Rows.Where(row => row & row); }", 0, DisplayName = "lambda parameter")]
+    [DataRow("bool M(Order order) { var a = new { order.IsPaid, order.IsOpen }; return a.IsPaid & a.IsOpen; }", 0, DisplayName = "member of an anonymous type")]
+    [DataRow("bool M(Order order) { var a = (order.IsPaid, order.IsOpen); return a.Item1 & a.Item2; }", 0, DisplayName = "tuple element")]
+    [DataRow("bool M(Order order, bool strict) { order.TryGet(\"a\", out var a); return a & strict; }", 0, DisplayName = "out var and a bool")]
+    [DataRow("bool M(Order order, bool strict) { foreach (var a in order.Rows) { return strict & a; } return false; }", 1, DisplayName = "foreach and a bool")]
+    public void OtherVariablesWithoutAWrittenTypeShowTheLine(string member, int total)
+    {
+        AssertLineInPlainClass(member, total, true);
+    }
+
+    /// <summary>
+    /// Verifies the other side of a variable declared with <c>var</c>: no line where the compiler infers an undeclared type the
+    /// code names, where the declaration writes that type, or where the result is compared with a number
+    /// </summary>
+    /// <param name="member">The method</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("Kind M(Kind first, Kind second) { var a = first; var b = second; return a & b; }", 0, DisplayName = "var")]
+    [DataRow("Kind M((Kind, Kind) state) { var (a, b) = state; return a & b; }", 0, DisplayName = "var (a, b)")]
+    [DataRow("Kind M(List<Kind> kinds) { foreach (var kind in kinds) { return kind & Kind.A; } return Kind.B; }", 1, DisplayName = "foreach")]
+    [DataRow("Kind M(Dictionary<int, Kind> kinds) { kinds.TryGetValue(1, out var a); kinds.TryGetValue(2, out var b); return a & b; }", 0, DisplayName = "out var")]
+    [DataRow("Kind M(Order order) { order.TryGet(\"a\", out Kind a); order.TryGet(\"b\", out Kind b); return a & b; }", 0, DisplayName = "out with a written type")]
+    [DataRow("bool M(Order order) { var (a, b) = order.State; return (a & b) != 0; }", 0, DisplayName = "compared with a number")]
+    public void VariablesOfANamedTypeOrComparedWithANumberShowNoLine(string member, int total)
+    {
+        AssertLineInPlainClass(member, total, false);
     }
 
     /// <summary>
