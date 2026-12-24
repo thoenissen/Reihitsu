@@ -434,6 +434,110 @@ public class ComplexityUnknownTypeTests
     }
 
     /// <summary>
+    /// Verifies a generic method that calls itself with an unknown value: the call has the type of that value and not the type
+    /// parameter around it, so an operator on the result can change the total although the recursion counts already
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method or local function</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("T M<T>(T own, Order order, bool a) { M(own, order, a); object b = M(order.IsPaid, order, a) & a; return own; }", 1, DisplayName = "operand")]
+    [DataRow("T M<T>(T own, Order order, bool a) { M(own, order, a); var b = M(order.IsPaid, order, a); object c = b & a; return own; }", 1, DisplayName = "variable")]
+    [DataRow("T[] M<T>(T own, Order order, bool a) { M(own, order, a); foreach (var b in M(order.IsPaid, order, a)) { object c = b & a; } return null; }", 2, DisplayName = "foreach")]
+    [DataRow("T M<T>(T own, Order order, bool a) { object Local() { return M(order.IsPaid, order, a) & a; } return own; }", 0, DisplayName = "inside a local function")]
+    [DataRow("void M(Order order, bool a) { T Local<T>(T own) { Local(own); object b = Local(order.IsPaid) & a; return own; } }", 1, DisplayName = "generic local function")]
+    [DataRow("void M(Order order, bool a) { T Local<T>(T own) { Local(own); var b = Local(order.IsPaid); object c = b & a; return own; } }", 1, DisplayName = "variable in a generic local function")]
+    public void RecursiveGenericCallWithAnUnknownValueAsAnOperandShowsTheLine(string members, int total)
+    {
+        AssertLineInPlainClass(members, total, true);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a generic method that calls itself with a value of its type parameter, or names it, returns a
+    /// value of that type parameter, which is never a <c>bool</c>, and a comparison with a number is a test of flags
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method or local function</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("T M<T>(T own, Order order, bool a) { object b = M(own, order, a) & a; return own; }", 1, DisplayName = "operand")]
+    [DataRow("T M<T>(T own, Order order, bool a) { var b = M(own, order, a); object c = b & a; return own; }", 1, DisplayName = "variable")]
+    [DataRow("T[] M<T>(T own, Order order, bool a) { foreach (var b in M(own, order, a)) { object c = b & a; } return null; }", 2, DisplayName = "foreach")]
+    [DataRow("T M<T>(T own, Order order, bool a) { object Local() { return M(own, order, a) & a; } return own; }", 0, DisplayName = "inside a local function")]
+    [DataRow("void M(Order order, bool a) { T Local<T>(T own) { object b = Local(own) & a; return own; } }", 1, DisplayName = "generic local function")]
+    [DataRow("void M(Order order, bool a) { T Local<T>(T own) { var b = Local(own); object c = b & a; return own; } }", 1, DisplayName = "variable in a generic local function")]
+    [DataRow("T M<T>(T own, Order order, bool a) { M(own, order, a); object b = M<T>(order.Own, order, a) & a; return own; }", 1, DisplayName = "written type argument")]
+    [DataRow("T M<T>(T own, T other, Order order, bool a) { M(own, own, order, a); object b = M(own, order.Own, order, a) & a; return own; }", 1, DisplayName = "known argument next to an unknown one")]
+    [DataRow("T M<T>(T own, Order order, bool a) { M(own, order, a); a = (M(order.Flags, order, a) & 4) != 0; return own; }", 1, DisplayName = "compared with a number")]
+    public void RecursiveGenericCallWithAKnownTypeAsAnOperandShowsNoLine(string members, int total)
+    {
+        AssertLineInPlainClass(members, total, false);
+    }
+
+    /// <summary>
+    /// Verifies both sides for a generic extension method that calls itself on a value or by the name of its class
+    /// </summary>
+    /// <param name="expression">The operand of the <c>&amp;</c></param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("key.M(order.IsPaid, order, a)", true, DisplayName = "unknown value")]
+    [DataRow("E.M(key, order.IsPaid, order, a)", true, DisplayName = "unknown value, by the class")]
+    [DataRow("key.M(own, order, a)", false, DisplayName = "value of the type parameter")]
+    [DataRow("E.M(key, own, order, a)", false, DisplayName = "value of the type parameter, by the class")]
+    [DataRow("key.M<T>(order.Own, order, a)", false, DisplayName = "written type argument")]
+    public void RecursiveGenericExtensionMethodAsAnOperandFollowsItsArgument(string expression, bool isShown)
+    {
+        AssertLineOfSource($"static class E {{ static T M<T>(this string key, T own, Order order, bool a) {{ key.M(own, order, a); object b = {expression} & a; return own; }} }}",
+                           1,
+                           isShown);
+    }
+
+    /// <summary>
+    /// Verifies the call of a method whose return type is written: it is a value of that type, so an undeclared one follows the
+    /// same cases as a variable declared with it, and a known one causes no line
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    /// <param name="total">The total the page shows</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("Order Load() { return null; } object M(bool strict) { return Load() & strict; }", 0, true, DisplayName = "undeclared type and a bool")]
+    [DataRow("Order Load() { return null; } object M(bool strict) { return strict | this.Load(); }", 0, true, DisplayName = "undeclared type on the right, on this")]
+    [DataRow("Order Load() { return null; } object M(bool strict) { var a = Load(); return a & strict; }", 0, true, DisplayName = "variable")]
+    [DataRow("Order Load() { return null; } object M() { return Load() & Kind.A; }", 0, true, DisplayName = "two undeclared types")]
+    [DataRow("Task<Order> Load() { return null; } async Task<object> M(bool strict) { return await Load() & strict; }", 0, true, DisplayName = "awaited undeclared type")]
+    [DataRow("Order Load() { return null; } object M() { return Load() & Load(); }", 0, false, DisplayName = "two calls with one undeclared type")]
+    [DataRow("Order Load() { return null; } object M(Order order) { return Load() & order; }", 0, false, DisplayName = "undeclared type and a variable of it")]
+    [DataRow("Order Load() { return null; } object M(bool strict) { return (Load() & strict) != 0; }", 0, false, DisplayName = "compared with a number")]
+    [DataRow("object Load() { return null; } object M(bool strict) { return Load() & strict; }", 0, false, DisplayName = "known type")]
+    [DataRow("bool Load() { return true; } object M(bool strict) { return Load() & strict; }", 1, false, DisplayName = "bool")]
+    public void CallOfAMethodFollowsItsReturnType(string members, int total, bool isShown)
+    {
+        AssertLineInPlainClass(members, total, isShown);
+    }
+
+    /// <summary>
+    /// Verifies a variable without a type because its initializer has none: it causes the line only with an unknown name in the
+    /// initializer
+    /// </summary>
+    /// <param name="member">The method</param>
+    /// <param name="total">The total the page shows</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("object M(bool strict) { var a = null; return a & strict; }", 0, false, DisplayName = "null")]
+    [DataRow("object M() { var a = null; return a & a; }", 0, false, DisplayName = "null on both sides")]
+    [DataRow("object M(bool strict) { var a = default; return a & strict; }", 0, false, DisplayName = "default")]
+    [DataRow("object M(Order order, bool strict) { var a = strict ? null : order.IsPaid; return a & strict; }", 1, true, DisplayName = "null or an unknown value")]
+    public void VariableWithoutATypeShowsTheLineOnlyWithAnUnknownName(string member, int total, bool isShown)
+    {
+        AssertLineInPlainClass(member, total, isShown);
+    }
+
+    /// <summary>
     /// Verifies every way to compare with a number: a <c>&amp;</c> of two unknown types does not cause the line
     /// </summary>
     /// <param name="comparison">The comparison; <c>#</c> stands for the operator in its parentheses</param>
