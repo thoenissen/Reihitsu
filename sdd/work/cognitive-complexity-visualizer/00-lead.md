@@ -54,6 +54,10 @@ Fifth batch (decision 24). The maintainer took the recommendation, A, the simple
 - Shown as the price: the line also appears for `(a & b) & order.IsPaid`, and for `Text("a")` with a wrong argument when an unknown type stands elsewhere in the code. The totals do not change.
 - Reason given: an unneeded warning does little harm, a wrong total without one misleads; the model of the compiler is deleted.
 
+Sixth batch (question 1 of `32-spec-author.md`): A. No line at a call on `base`; it is a fifth exception. A self-named call on any other unknown value, `_order.Load(id)` inside `Load`, shows the line.
+
+**Standing answer for the rest of this run:** the maintainer asked not to be asked again and to have it built as recommended. Every further output question of this run is decided by the lead on its recommendation, recorded below, and listed in the PR's review notes and the final report, so that the maintainer can overrule it.
+
 Request during the run, not a change of its scope: the run's final message reports to the maintainer which types (and other causes) can make a page total differ from the real RH2009 diagnostic. The maintainer holds that cognitive complexity should not depend on types at all and wants to look at that separately, after this run. Facts for it: RH2009 asks the compiler in two places, whether `&`, `|`, `^` is the operator of `bool`, and which method a call binds to (recursion). Other causes: `#if` symbols, members in another part of a partial type, ambiguous implicit usings, a configured limit.
 
 ## Decisions taken
@@ -92,7 +96,7 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: spec rewritten to the simple rule (`32-spec-author.md`). Sixth batch posted to the maintainer, waiting: question 1 of `32`, the line at a call on `base` (A, no line, recommended; B, the literal rule, as the spec stands). The other internal choices of `32` are accepted.
-- Next: with A, one more spec edit; then test implementer (`33`), implementer (`34`, deletes the model), cleaner (`35`), spec checker (`36`), auditor (`37`), validator (`38`).
+- Last step: sixth batch answered (A), with the standing answer above.
+- Next: spec author (`33`) and test implementer (`34`) at the same time, implementer (`35`, deletes the model), cleaner (`36`), spec checker (`37`), auditor (`38`), validator (`39`).
 - Note for the final report: the line about unknown types costs about 1000 production lines as built; all of it exists only because RH2009 asks the compiler for types.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
