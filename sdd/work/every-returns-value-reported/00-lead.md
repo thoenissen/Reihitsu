@@ -43,4 +43,4 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 
 ## Next step
 
-Repair round 1 written (5e6127d). Fresh spec checker running; then the auditor.
+Repair round 1 passed the spec check (41c030a). Full audit running; then the validator, publish.
