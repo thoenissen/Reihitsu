@@ -42,7 +42,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/initializer-layout.md](shared/initializer-layout.md) | SHARED-INIT | `InitializerLayoutAnalysisUtilities` |
 | [shared/line-count.md](shared/line-count.md) | SHARED-LINES | `LineCountAnalyzerBase` |
 | [shared/line-join-rules.md](shared/line-join-rules.md) | SHARED-JOIN | `SyntaxTreeErrorVerdictCache` |
-| [shared/member-region-grouping.md](shared/member-region-grouping.md) | SHARED-REGGROUP | `MembersShouldBeGroupedByRegionsAnalyzerBase`, `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase`, `OverrideMemberUtilities`, `InterfaceImplementationUtilities` |
+| [shared/member-region-grouping.md](shared/member-region-grouping.md) | SHARED-REGGROUP | `MembersShouldBeGroupedByRegionsAnalyzerBase`, `NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyzerBase`, `OverrideMemberUtilities`, `InterfaceImplementationUtilities`, `PrescribedRegionNameUtilities` |
 | [shared/modifier-ordering.md](shared/modifier-ordering.md) | SHARED-MODORDER | `ModifierOrderingUtilities`, `ModifierOrderingCodeFixProviderBase` |
 | [shared/nested-types.md](shared/nested-types.md) | SHARED-NESTED | `NestedTypeAnalyzerHelper` |
 | [shared/operator-spacing.md](shared/operator-spacing.md) | SHARED-OPSPACE | `OperatorSpacingCodeFixProviderBase` |

@@ -65,30 +65,6 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
     }
 
     /// <summary>
-    /// Gets the names of the override regions of a type (SHARED-REGGROUP-006): the names of the types that introduced a
-    /// member that any declaration of the type overrides, whatever the member's kind
-    /// </summary>
-    /// <param name="typeSymbol">Type symbol</param>
-    /// <returns>The region names</returns>
-    private static HashSet<string> GetOverrideRegionNames(INamedTypeSymbol typeSymbol)
-    {
-        var overrideRegionNames = new HashSet<string>(StringComparer.Ordinal);
-
-        foreach (var member in typeSymbol.GetMembers())
-        {
-            if (member.IsImplicitlyDeclared
-                || member is IMethodSymbol { MethodKind: not MethodKind.Ordinary })
-            {
-                continue;
-            }
-
-            overrideRegionNames.UnionWith(OverrideMemberUtilities.GetOverrideRegionNames(member));
-        }
-
-        return overrideRegionNames;
-    }
-
-    /// <summary>
     /// Determines whether a part of a partial member lies in an override region of the type that holds it
     /// </summary>
     /// <param name="part">Part of the partial member</param>
@@ -142,7 +118,7 @@ public abstract class NonOverrideMembersShouldNotBePlacedInOverrideRegionsAnalyz
             return;
         }
 
-        var overrideRegionNames = GetOverrideRegionNames(typeSymbol);
+        var overrideRegionNames = OverrideMemberUtilities.GetOverrideRegionNames(typeSymbol.GetMembers());
 
         if (overrideRegionNames.Count == 0)
         {

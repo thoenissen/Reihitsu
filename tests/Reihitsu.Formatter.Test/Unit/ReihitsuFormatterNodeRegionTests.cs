@@ -341,7 +341,7 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     public async Task FormatDocumentAsyncAppliesRegionRequirements()
     {
         const string input = "class C\n{\n    #region    fields   \n\n    int a;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Fields\n\n    int a;\n\n    #endregion // Fields\n}";
+        const string expected = "class C\n{\n    #region fields\n\n    int a;\n\n    #endregion // fields\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -570,11 +570,11 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Bar
+                                    #region bar
 
                                     int P => 1;
 
-                                    #endregion // Bar
+                                    #endregion // bar
                                 }
                                 """;
 

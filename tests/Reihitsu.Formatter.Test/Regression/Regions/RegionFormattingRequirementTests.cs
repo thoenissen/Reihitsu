@@ -15,12 +15,12 @@ public class RegionFormattingRequirementTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a non-ASCII lower-case first letter is upper-cased, that the rest of the description is kept as
-    /// written, and that the rewritten line carries one space and the trimmed description
+    /// Verifies that a description that starts with a non-ASCII lower-case letter is kept as written, that the rewritten
+    /// line carries one space in front of it, and that the <c>#endregion</c> repeats it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
-    public void NonAsciiLowerCaseFirstLetterIsUpperCased()
+    [Requirement("FMT-REGION-008")]
+    public void NonAsciiLowerCaseFirstLetterIsKept()
     {
         // Arrange
         const string input = """
@@ -36,11 +36,11 @@ public class RegionFormattingRequirementTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Äpfel und birnen
+                                    #region äpfel und birnen
 
                                     int _value;
 
-                                    #endregion // Äpfel und birnen
+                                    #endregion // äpfel und birnen
                                 }
                                 """;
 
@@ -52,7 +52,7 @@ public class RegionFormattingRequirementTests : FormatterTestsBase
     /// Verifies that a description starting with a digit keeps its first character
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
+    [Requirement("FMT-REGION-008")]
     public void DescriptionStartingWithDigitIsKept()
     {
         // Arrange
@@ -69,6 +69,89 @@ public class RegionFormattingRequirementTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: a region named after a base type whose name starts with a lower-case letter keeps that name
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-REGION-008")]
+    public void RegionNamedAfterLowerCaseBaseTypeKeepsItsName()
+    {
+        // Arrange
+        const string input = """
+                             class myBase
+                             {
+                                 public virtual void M()
+                                 {
+                                 }
+                             }
+
+                             class C : myBase
+                             {
+                                 #region myBase
+
+                                 public override void M()
+                                 {
+                                 }
+
+                                 #endregion
+                             }
+                             """;
+        const string expected = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : myBase
+                                {
+                                    #region myBase
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // myBase
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a lower-case region without blank lines around it gets them and keeps its description, although RH7302
+    /// reports it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-REGION-008")]
+    public void LowerCaseRegionWithoutBlankLinesKeepsItsName()
+    {
+        // Arrange
+        const string input = """
+                             internal class Example
+                             {
+                                 #region fields
+                                 private readonly int _value;
+                                 #endregion // fields
+                             }
+                             """;
+        const string expected = """
+                                internal class Example
+                                {
+                                    #region fields
+
+                                    private readonly int _value;
+
+                                    #endregion // fields
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -153,13 +236,13 @@ public class RegionFormattingRequirementTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Members
+                                    #region members
 
                                     class D
                                     {
                                         int _x;
 
-                                        #endregion // Members
+                                        #endregion // members
                                     }
                                 }
                                 """;
