@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: repair round 1 (change doc sentence); auditor next
+Verdict: repair round 1 done; audit running
 
 # Run
 
@@ -42,6 +42,7 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 12 | Implementer | Decision 5 by a dedicated one-pass Fix All in the shape base instead of `DocumentOrderFixAllProvider` | Accepted | Same text as the single fixes in order on six fixtures; the swap cost 68.9 s against 0.6 s for 2,000 splits. The two-list merge is about 30 % slower at 2,000 diagnostics, accepted | Brings the fix back to SHARED-FIX-002 | f47a271 |
 | 13 | Implementer | Delete the two deferred entries whose behavior this run changes? | Not deleted: the register lets only the maintainer drop an entry. Their `Output today` and `Sightings` are corrected with the run's note, and the maintainer is asked in the final message | `squad/deferred/README.md`, *Rules* | Register only | – |
 | 14 | Spec checker | Repair round 1: one wrong sentence of the change doc (RH5524 and RH5529 Fix All results change too) | Routed to the spec author; the cleaner is skipped (no C# file changes), and the repeated spec check runs next to the auditor | One Markdown sentence | SHARED-FIX-002, unchanged, demands the Fix All result | – |
+| 15 | Spec author | Is the changed Fix All result of RH5524 and RH5529 (change doc, section 6) an output question? | No; the PR names it | SHARED-FIX-002 is unchanged and gives exactly this output | Resolved by an unchanged requirement | 41faa80 |
 
 ## Follow-up candidates
 
@@ -54,4 +55,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Spec author repairs the sentence (08); Release build on the merged tree; spec checker again (09) and auditor (10); validator (11). With the note: update the deferred entries of decision 13.
+Spec checker again (09) next to the auditor (10); then validator (11). With the note: update the deferred entries of decision 13.
