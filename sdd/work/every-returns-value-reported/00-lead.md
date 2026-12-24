@@ -40,4 +40,4 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 
 ## Next step
 
-Skeptic done (81d1f30, proceed). A fresh spec author amends the change doc and RH8202-003 and sets `Status: Accepted`; then the test implementer.
+Change doc accepted (fbbf94b). Test implementer running; then the implementer.
