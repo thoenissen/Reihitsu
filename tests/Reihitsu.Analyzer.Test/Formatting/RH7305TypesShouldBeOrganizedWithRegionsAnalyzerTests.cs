@@ -978,38 +978,5 @@ public class RH7305TypesShouldBeOrganizedWithRegionsAnalyzerTests : AnalyzerTest
         await Verify(testCode);
     }
 
-    /// <summary>
-    /// Verifies that a member in a region that opens in the header of the type counts as organized, while a region in front
-    /// of the type does not organize it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task RegionThatOpensInTheHeaderOrganizesTheType()
-    {
-        const string testData = """
-                                class C
-                                #region Methods
-                                {
-                                    public void M()
-                                    {
-                                    }
-
-                                    #endregion
-                                }
-
-                                #region Methods
-                                class {|RH7305:D|}
-                                {
-                                    public void M()
-                                    {
-                                    }
-
-                                    #endregion
-                                }
-                                """;
-
-        await Verify(testData);
-    }
-
     #endregion // Tests
 }

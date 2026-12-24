@@ -15,7 +15,8 @@ namespace Reihitsu.Analyzer.Test.Base;
 
 /// <summary>
 /// Measures how the time an analyzer takes grows with its input, by the measuring policy of <see cref="LinearCostVerifier"/>.
-/// Each input is parsed before it is measured, so parsing it does not count
+/// Each input is parsed before it is measured, so parsing it does not count. An analyzer that reads symbols gets a new syntax
+/// tree for every analysis, so what it keeps per tree or per symbol is collected within the measured time
 /// </summary>
 internal static class AnalysisCostVerifier
 {
@@ -60,7 +61,8 @@ internal static class AnalysisCostVerifier
     /// <param name="getExpectedCount">Gets the number of diagnostics of an input of the given size</param>
     /// <param name="readsSymbols">
     /// Whether the analyzer reads symbols, so the input is compiled against the framework and the
-    /// analysis covers the actions on syntax nodes and symbols as well as those on the syntax tree
+    /// analysis covers the actions on syntax nodes and symbols as well as those on the syntax tree. Every
+    /// analysis then runs on a syntax tree and symbols that no analysis has seen before
     /// </param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     internal static async Task AssertAnalysisGrowsLinearlyAsync<TAnalyzer>(TestContext testContext,
@@ -119,6 +121,22 @@ internal static class AnalysisCostVerifier
     }
 
     /// <summary>
+    /// Creates a compilation with a copy of the syntax tree. The copy is another tree with other symbols, so nothing an
+    /// analyzer has stored for the original applies to it. It shares the parsed text, so creating it does not parse again
+    /// </summary>
+    /// <param name="compilation">Compilation with one syntax tree</param>
+    /// <returns>The compilation with the copy</returns>
+    private static CSharpCompilation ReplaceTreeWithCopy(CSharpCompilation compilation)
+    {
+        var syntaxTree = compilation.SyntaxTrees.Single();
+        var copy = syntaxTree.WithFilePath("Copy.cs");
+
+        Assert.AreNotSame(syntaxTree, copy);
+
+        return compilation.ReplaceSyntaxTree(syntaxTree, copy);
+    }
+
+    /// <summary>
     /// Analyzes the tree of a compilation and asserts that the analyzer reports nothing but its own diagnostic
     /// </summary>
     /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
@@ -129,6 +147,11 @@ internal static class AnalysisCostVerifier
     private static async Task<int> AnalyzeAsync<TAnalyzer>(CSharpCompilation compilation, bool readsSymbols, CancellationToken cancellationToken)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
+        if (readsSymbols)
+        {
+            compilation = ReplaceTreeWithCopy(compilation);
+        }
+
         var analyzer = new TAnalyzer();
         var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation,
                                                                     ImmutableArray.Create<DiagnosticAnalyzer>(analyzer),

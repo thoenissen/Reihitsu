@@ -58,7 +58,7 @@ public class RegionNameAnalysisCostTests
     {
         await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzer>(TestContext,
                                                                                                                              DocumentationMode.Parse,
-                                                                                                                             2000,
+                                                                                                                             5000,
                                                                                                                              static size => CreateType(string.Concat(Enumerable.Range(0,
                                                                                                                                                                                       size)
                                                                                                                                                                                .Select(static index => $"#region Region{index}\n#endregion\n"))
