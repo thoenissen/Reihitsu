@@ -6,9 +6,9 @@
 - Lane: behavior change — a new analyzer rule with a code fix. Runs every role; skips none.
 - Related, open, not part of the run: thoenissen/Reihitsu#1091, thoenissen/Reihitsu#1355.
 - Maintainer clarifications: none beyond the issue text (no comments).
-- Audited SHA: none yet
+- Audited SHA: a33a12495f700b7f2f58a20a689c69e861dd3274 (pass, text cleanup)
 - Last step: skeptic done; output question batch 1 answered; change doc accepted (03-spec-author.md).
-- Now: 01 to 08 done; repair round 1 (two documentation findings of 08) with the spec author (09), then spec checker, auditor (full), validator. The text below is history:
+- Now: audit passed (11); text cleanup with the spec author (12), proven with verify-text-only, then validator, publish. Before that: 01 to 08 done; repair round 1 (two documentation findings of 08) with the spec author (09), then spec checker, auditor (full), validator. The text below is history:
 - Next: one spec-author follow-up with the answers, decisions 2 and 3, and the boundary of RH8205-004 stated by its cause (02-skeptic.md, *Internal choices*); then the test implementer.
 - Batch 1 (A recommended unless noted): 1 tags that do not belong together; 2 unescaped type named like the unclosed tag around it; 3 inside `<code>`/`<c>`; 4 known tags (B recommended: with `a`, `b`, `br`, `i`, `u`); 5 one diagnostic per element; 6 namespaced tags not reported; 7 severity and texts. Outputs: 01-spec-author.md and 02-skeptic.md, *Output questions*.
 
@@ -37,8 +37,11 @@
 | 6 | Spec checker | `<x:code xmlns:x="u"><Para>t</Para></x:code>` | `Para` is reported, fix writes `para`; follows answer 6, list in the PR's Review notes | The answer's reason: a tag in a namespace is no documentation tag, so `x:code` is not `<code>` | Answered pattern (answer 6) | 5366d34 |
 | 7 | Spec checker | Cleaner in repair round 1 | Skipped when the repair touches only Markdown | Nothing to format or build | Process only | - |
 | 8 | Spec author | Add a fix assertion for an empty element in an unclosed element of the same name | No | The report is pinned there, and the fix of empty elements is pinned elsewhere; the fix does not read the surrounding elements | Output is specified and shown by script | - |
+| 9 | Auditor | `<remarks xmlns:x="u"><x:para>One <Para>x</Para></remarks>`: an unclosed prefixed element around a tag of the same local name | `Para` is reported, fix writes `para`; follows answers 2 and 6, list in the PR's Review notes | `x:para` is another name and no documentation tag, so it does not compete for `</Para>` | Answered pattern (answers 2 and 6) | text cleanup (12) |
 
 ## Follow-up candidates
 
 | Candidate | From | Mark |
 |---|---|---|
+| RH8205's `OnSyntaxTree` repeats the loop of RH8309's | 11-auditor.md | register (cleanup) |
+| `FixedDiagnosticProvider` in the RH8205 and RH5107 code-fix cost tests | 11-auditor.md | register (cleanup) |
