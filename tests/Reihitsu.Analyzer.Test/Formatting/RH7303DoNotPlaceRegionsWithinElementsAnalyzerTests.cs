@@ -78,7 +78,7 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
     [Requirement("RH7303-001")]
     [Requirement("RH7303-003")]
     [Requirement("SHARED-TYPEREGION-005")]
-    public async Task RegionDirectivesInsideExecutableCodeAreReported()
+    public async Task RegionDirectivesInsideAnElementAreReported()
     {
         const string testData = """
                                 class C
