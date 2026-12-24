@@ -130,6 +130,7 @@ public class ComplexityUnknownTypeTests
     [DataRow("bool Mixed(Order order) { return (order.Kind & Kind.A) == Kind.A; }", DisplayName = "Mixed")]
     [DataRow("bool Checked(Kind kind, bool strict) { return (kind & Kind.A) != 0 & strict; }", DisplayName = "Checked")]
     [DataRow("bool Nested(bool strict) { return strict & (Settings.Enabled | Settings.Visible); }", DisplayName = "Nested")]
+    [DataRow("bool Argument(Order order, bool strict) { return (order.Get(strict & order.IsPaid) & order.Mask) != 0; }", DisplayName = "Argument")]
     public void SpecExampleOperatorThatIsNoFlagTestShowsTheLine(string member)
     {
         AssertLineInPlainClass(member, 0, true);
@@ -217,6 +218,57 @@ public class ComplexityUnknownTypeTests
         AssertLineInPlainClass($"bool M(Order order, bool strict) {{ return {comparison.Replace("#", "(order.Flags & order.Mask)", StringComparison.Ordinal)}; }}",
                                0,
                                true);
+    }
+
+    /// <summary>
+    /// Verifies that a comparison with a number does not excuse an operator whose own result is not compared: one inside a call,
+    /// an index, or a lambda within an operand causes the line, also behind <c>~</c> and parentheses
+    /// </summary>
+    /// <param name="expression">The returned expression</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("(order.Mask & order.Get(a & order.IsPaid)) != 0", DisplayName = "call in the right operand")]
+    [DataRow("(~(order.Get(a & order.IsPaid)) & order.Mask) != 0", DisplayName = "call behind ~ and parentheses")]
+    [DataRow("((order.Get(a & order.IsPaid) | order.More) & order.Mask) != 0", DisplayName = "call in a nested operator")]
+    [DataRow("(order.Masks[a & order.IsPaid] & order.Mask) != 0", DisplayName = "index")]
+    [DataRow("(order.Get(() => a & order.IsPaid) & order.Mask) != 0", DisplayName = "lambda")]
+    [DataRow("(order.Get(() => { return a & order.IsPaid; }) & order.Mask) != 0", DisplayName = "lambda with a block")]
+    [DataRow("order.Get(a & order.IsPaid) != 0", DisplayName = "call that is compared itself")]
+    public void OperatorInsideAnOperandOfAComparedOperatorShowsTheLine(string expression)
+    {
+        AssertLineInPlainClass($"bool M(Order order, bool a) {{ return {expression}; }}", 0, true);
+    }
+
+    /// <summary>
+    /// Verifies the other side: an operator that is itself an operand, through parentheses and <c>~</c>, belongs to the
+    /// comparison, and a call or a lambda within an operand causes no line when no operator in it does
+    /// </summary>
+    /// <param name="expression">The returned expression</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("(~((order.Flags | order.More)) & order.Mask) != 0", DisplayName = "operand behind ~ and parentheses")]
+    [DataRow("(order.Mask & (order.Flags ^ (order.More | order.Other))) != 0", DisplayName = "operand of an operand")]
+    [DataRow("(order.Get(a) & order.Mask) != 0", DisplayName = "call without an operator")]
+    [DataRow("(order.Get(Kind.A | Kind.B) & order.Mask) != 0", DisplayName = "call with two values of one type")]
+    [DataRow("(order.Get((order.Flags & order.More) != 0) & order.Mask) != 0", DisplayName = "call with its own comparison")]
+    [DataRow("(order.Get(() => (order.Flags & order.More) != 0) & order.Mask) != 0", DisplayName = "lambda with its own comparison")]
+    public void OperandOfAComparedOperatorShowsNoLine(string expression)
+    {
+        AssertLineInPlainClass($"bool M(Order order, bool a) {{ return {expression}; }}", 0, false);
+    }
+
+    /// <summary>
+    /// Verifies that an operator on an unknown name and a number causes no line without a comparison, in both orders of the
+    /// operands: a number is never a <c>bool</c>, so no declaration makes the operator count
+    /// </summary>
+    /// <param name="expression">The returned expression</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("order.Flags & 4", DisplayName = "number behind")]
+    [DataRow("4 & order.Flags", DisplayName = "number in front")]
+    public void OperatorWithANumberShowsNoLineWithoutAComparison(string expression)
+    {
+        AssertLineInPlainClass($"object M(Order order) {{ return {expression}; }}", 0, false);
     }
 
     /// <summary>
