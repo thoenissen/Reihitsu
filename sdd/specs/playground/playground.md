@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | PLAY |
 | Status | Active |
-| Code owners | `Home`, `MainLayout`, `PlaygroundFormatter`, `PlaygroundFormatResult`, `PlaygroundHighlighter`, `PlaygroundHighlighting`, `PlaygroundHighlightedLine`, `PlaygroundVersion`, `PlaygroundTypeInformation`, `PlaygroundComplexityCounter`, `PlaygroundComplexity`, `PlaygroundComplexityNote`, `PlaygroundComplexityMargin`, `PlaygroundUnknownNames` |
+| Code owners | `Home`, `MainLayout`, `PlaygroundFormatter`, `PlaygroundFormatResult`, `PlaygroundHighlighter`, `PlaygroundHighlighting`, `PlaygroundHighlightedLine`, `PlaygroundVersion`, `PlaygroundTypeInformation`, `PlaygroundComplexityCounter`, `PlaygroundComplexity`, `PlaygroundComplexityNote`, `PlaygroundComplexityMargin`, `PlaygroundUnknownNames`, `PlaygroundUnknownTypes` |
 | Uses | CLI-008, CLI-021, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-008, FMT-PIPE-007, FMT-PIPE-033, FMT-UNSUP-001, FMT-UNSUP-002, RH2009-001, RH2009-002, RH2009-003, RH2009-004, RH2009-005, RH2009-006, RH2009-007 |
 
 This spec covers the user-visible behavior of the Reihitsu Playground, a Blazor WebAssembly page that formats pasted C# with the Reihitsu formatter: what it shows, when it formats, what it does with input it cannot format, and how it shows the cognitive complexity that RH2009 computes for the code.

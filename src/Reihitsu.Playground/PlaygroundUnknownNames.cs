@@ -26,6 +26,11 @@ internal sealed class PlaygroundUnknownNames
     private readonly SemanticModel _semanticModel;
 
     /// <summary>
+    /// Decides which names and types of the code are unknown
+    /// </summary>
+    private readonly PlaygroundUnknownTypes _types;
+
+    /// <summary>
     /// The result of <see cref="CanBeBoolean"/> for each operand asked for, because the operators of a sequence hold each
     /// other
     /// </summary>
@@ -54,6 +59,7 @@ internal sealed class PlaygroundUnknownNames
     private PlaygroundUnknownNames(SemanticModel semanticModel)
     {
         _semanticModel = semanticModel;
+        _types = new PlaygroundUnknownTypes(semanticModel);
     }
 
     #endregion // Constructor
@@ -146,41 +152,6 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
-    /// Determines whether a type is one the compiler does not know, or is built from one
-    /// </summary>
-    /// <param name="type">The type</param>
-    /// <returns><see langword="true"/> for a type that depends on an unknown one; otherwise <see langword="false"/></returns>
-    private static bool IsUnknownType(ITypeSymbol type)
-    {
-        return type switch
-               {
-                   IErrorTypeSymbol => true,
-                   IArrayTypeSymbol array => IsUnknownType(array.ElementType),
-                   IPointerTypeSymbol pointer => IsUnknownType(pointer.PointedAtType),
-                   INamedTypeSymbol named => named.TypeArguments.Any(IsUnknownType),
-                   _ => false
-               };
-    }
-
-    /// <summary>
-    /// Determines whether a type or one of its base types is unknown, so that it can have members the compiler does not see
-    /// </summary>
-    /// <param name="type">The type, or <see langword="null"/></param>
-    /// <returns><see langword="true"/> when the type can have unknown members; otherwise <see langword="false"/></returns>
-    private static bool HasUnknownMembers(ITypeSymbol type)
-    {
-        for (var current = type; current != null; current = current.BaseType)
-        {
-            if (IsUnknownType(current))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
     /// Gets the expression a member is called on
     /// </summary>
     /// <param name="invocation">The call</param>
@@ -196,42 +167,6 @@ internal sealed class PlaygroundUnknownNames
                                                               .Expression,
                    _ => null
                };
-    }
-
-    /// <summary>
-    /// Gets the parameter an argument of a call belongs to when the call reaches a method
-    /// </summary>
-    /// <param name="argument">The argument</param>
-    /// <param name="index">The index of the argument</param>
-    /// <param name="parameters">The parameters of the method</param>
-    /// <returns>The parameter; <see langword="null"/> when there is none</returns>
-    private static IParameterSymbol GetParameter(ArgumentSyntax argument, int index, IReadOnlyList<IParameterSymbol> parameters)
-    {
-        if (argument.NameColon != null)
-        {
-            return parameters.FirstOrDefault(parameter => parameter.Name == argument.NameColon.Name.Identifier.ValueText);
-        }
-
-        if (index < parameters.Count)
-        {
-            return parameters[index];
-        }
-
-        return parameters.Count > 0 && parameters[parameters.Count - 1].IsParams
-                   ? parameters[parameters.Count - 1]
-                   : null;
-    }
-
-    /// <summary>
-    /// Determines whether a lambda expression can convert to a type: a delegate, an expression tree, or a type parameter
-    /// </summary>
-    /// <param name="type">The type</param>
-    /// <returns><see langword="true"/> when a lambda expression can convert to the type; otherwise <see langword="false"/></returns>
-    private static bool TakesLambda(ITypeSymbol type)
-    {
-        return type.TypeKind is TypeKind.Delegate or TypeKind.TypeParameter
-               || (type is INamedTypeSymbol { Name: "Expression" } named
-                   && named.TypeArguments.Any(argument => argument.TypeKind == TypeKind.Delegate));
     }
 
     /// <summary>
@@ -381,12 +316,11 @@ internal sealed class PlaygroundUnknownNames
             return type;
         }
 
-        // The compiler gives an expression it knows nothing about a type without a name, and a variable declared with var whose
-        // type it cannot infer a type named var
-        if (CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type) is IErrorTypeSymbol undeclared
-            && undeclared.Name is not ("" or "var"))
+        var expressionType = CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type);
+
+        if (PlaygroundUnknownTypes.IsUndeclaredType(expressionType))
         {
-            return undeclared.ToDisplayString();
+            return expressionType.ToDisplayString();
         }
 
         return expression is MemberAccessExpressionSyntax memberAccess
@@ -409,11 +343,13 @@ internal sealed class PlaygroundUnknownNames
                    INamespaceOrTypeSymbol => true,
                    null => receiver switch
                            {
-                               SimpleNameSyntax name => IsUnknownName(name),
-                               MemberAccessExpressionSyntax memberAccess => IsUnknownName(memberAccess.Name) && CanNameType(memberAccess.Expression),
+                               SimpleNameSyntax name => _types.IsUnknownName(name),
+                               MemberAccessExpressionSyntax memberAccess => _types.IsUnknownName(memberAccess.Name)
+                                                                            && CanNameType(memberAccess.Expression),
                                _ => receiver is AliasQualifiedNameSyntax
                            },
-                   var value => _semanticModel.GetTypeInfo(receiver).Type is IErrorTypeSymbol type
+                   var value => _semanticModel.GetTypeInfo(receiver).Type is { } type
+                                && PlaygroundUnknownTypes.IsUndeclaredType(type)
                                 && type.Name == value.Name
                                 && receiver is IdentifierNameSyntax
                };
@@ -442,7 +378,7 @@ internal sealed class PlaygroundUnknownNames
             }
             else
             {
-                var isUnknown = HasUnknownName(expression);
+                var isUnknown = _types.HasUnknownName(expression);
 
                 result = (CanOperandBeBoolean(expression, isUnknown), isUnknown ? [GetKey(expression)] : []);
             }
@@ -468,51 +404,11 @@ internal sealed class PlaygroundUnknownNames
             return true;
         }
 
-        return CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(operand).Type) switch
-               {
-                   null or IErrorTypeSymbol => isUnknown,
-                   var type => CognitiveComplexityWalker.IsBooleanOrNullableBoolean(type)
-               };
-    }
+        var type = CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(operand).Type);
 
-    /// <summary>
-    /// Determines whether an expression holds a name the compiler finds no declaration for, or more than one that it cannot
-    /// choose between, or a name whose type depends on such a name (PLAY-022). A name with declarations that do not fit, such
-    /// as a method called with a wrong argument, is known
-    /// </summary>
-    /// <param name="expression">The expression</param>
-    /// <returns><see langword="true"/> when the expression holds an unknown name; otherwise <see langword="false"/></returns>
-    private bool HasUnknownName(ExpressionSyntax expression)
-    {
-        return expression.DescendantNodesAndSelf()
-                         .OfType<SimpleNameSyntax>()
-                         .Any(IsUnknownName);
-    }
-
-    /// <summary>
-    /// Determines whether the compiler does not know a name or its type
-    /// </summary>
-    /// <param name="name">The name</param>
-    /// <returns><see langword="true"/> for an unknown name; otherwise <see langword="false"/></returns>
-    private bool IsUnknownName(SimpleNameSyntax name)
-    {
-        // The name of an argument or of a member of an anonymous type refers to nothing by itself
-        if (name.Parent is NameColonSyntax or NameEqualsSyntax)
-        {
-            return false;
-        }
-
-        var symbolInfo = _semanticModel.GetSymbolInfo(name);
-        var type = _semanticModel.GetTypeInfo(name).Type;
-
-        if (symbolInfo.Symbol != null)
-        {
-            return IsUnknownType(type ?? symbolInfo.Symbol as ITypeSymbol);
-        }
-
-        // A member of a dynamic value has no symbol either
-        return type?.TypeKind != TypeKind.Dynamic
-               && (symbolInfo.CandidateSymbols.IsEmpty || symbolInfo.CandidateReason == CandidateReason.Ambiguous);
+        return type == null || PlaygroundUnknownTypes.IsUndeclaredType(type) || _types.IsStandIn(type, operand)
+                   ? isUnknown
+                   : CognitiveComplexityWalker.IsBooleanOrNullableBoolean(type);
     }
 
     /// <summary>
@@ -583,7 +479,7 @@ internal sealed class PlaygroundUnknownNames
             return null;
         }
 
-        if (receiver == null || IsUnknownReceiver(receiver) == false)
+        if (receiver == null || _types.IsUnknownReceiver(receiver) == false)
         {
             if (arguments == invocation.ArgumentList)
             {
@@ -616,24 +512,6 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
-    /// Determines whether the type a member is called on is unknown, or has an unknown base type. The base class itself never
-    /// leads back to the member
-    /// </summary>
-    /// <param name="receiver">The receiver</param>
-    /// <returns><see langword="true"/> for an unknown receiver; otherwise <see langword="false"/></returns>
-    private bool IsUnknownReceiver(ExpressionSyntax receiver)
-    {
-        if (receiver is BaseExpressionSyntax)
-        {
-            return false;
-        }
-
-        return _semanticModel.GetTypeInfo(receiver).Type is { } type
-                   ? HasUnknownMembers(type) && (type is not IErrorTypeSymbol || HasUnknownName(receiver))
-                   : HasUnknownName(receiver);
-    }
-
-    /// <summary>
     /// Determines whether a receiver is certainly a value and not a type, so that no static member can be called on it
     /// </summary>
     /// <param name="receiver">The receiver</param>
@@ -653,31 +531,6 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
-    /// Determines whether it depends on an unknown name if an argument fits: the argument or its parameter has an unknown type.
-    /// A lambda expression or an anonymous method never fits a parameter that takes no delegate
-    /// </summary>
-    /// <param name="expression">The argument's expression</param>
-    /// <param name="parameter">The parameter the argument belongs to, or <see langword="null"/></param>
-    /// <returns><see langword="true"/> for an argument that an unknown name keeps from binding; otherwise <see langword="false"/></returns>
-    private bool IsUnknownArgument(ExpressionSyntax expression, IParameterSymbol parameter)
-    {
-        if (parameter != null
-            && IsUnknownType(parameter.Type))
-        {
-            return true;
-        }
-
-        if (expression is AnonymousFunctionExpressionSyntax
-            && (parameter == null || TakesLambda(parameter.Type) == false))
-        {
-            return false;
-        }
-
-        return (_semanticModel.GetTypeInfo(expression).Type is not { } type || IsUnknownType(type))
-               && HasUnknownName(expression);
-    }
-
-    /// <summary>
     /// Replaces each argument that is of an unknown type, or belongs to a parameter of one, by an argument that fits this
     /// parameter
     /// </summary>
@@ -693,9 +546,9 @@ internal sealed class PlaygroundUnknownNames
 
         foreach (var (index, argument) in argumentList.Arguments.Index())
         {
-            var parameter = GetParameter(argument, index, parameters);
+            var parameter = PlaygroundUnknownTypes.GetParameter(argument, index, parameters);
 
-            if (IsUnknownArgument(argument.Expression, parameter) == false)
+            if (_types.IsUnknownArgument(argument.Expression, parameter) == false)
             {
                 continue;
             }
