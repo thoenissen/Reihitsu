@@ -174,8 +174,8 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     /// <summary>
     /// Determines whether the line on which the attribute list starts begins inside an attribute list with several
     /// attributes, the line break in front of the line standing between the brackets of that list (SHARED-ATTR-030). The
-    /// split of that list moves the attribute list to another line, so the whitespace at the start of its line is not the
-    /// indentation of a further list
+    /// whitespace at the start of such a line stands inside that list, so it is not taken as the indentation of a further
+    /// list. The check does not ask whether a split of that list would remove the line
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
     /// <returns><see langword="true"/> when the split fix is withheld for the list</returns>
