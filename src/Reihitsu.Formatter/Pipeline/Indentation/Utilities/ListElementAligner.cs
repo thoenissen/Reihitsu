@@ -82,7 +82,7 @@ internal static class ListElementAligner
     /// <summary>
     /// Aligns every line that starts inside an element at a token other than the element's first token with that
     /// first token. A line inside a construct that lays out its own lines - as
-    /// <see cref="SyntaxIndentationUtilities.IsOwningConstruct"/> decides, counting every token of the construct's own
+    /// <see cref="ConstructDelimiterUtilities.IsOwningConstruct"/> decides, counting every token of the construct's own
     /// syntax, unlike the line-break phase, which counts only those between its delimiters - is left to that construct; the clauses of a query are the query clause
     /// contributor's (FMT-INDENT-035), and a line inside a clause is a continuation line of that clause (FMT-INDENT-034). The
     /// alignment is a fallback (<see cref="LayoutModel.SetUnlessPlaced"/>): a construct inside the element whose contributor

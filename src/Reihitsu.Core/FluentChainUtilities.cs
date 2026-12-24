@@ -18,7 +18,7 @@ public static class FluentChainUtilities
     /// </summary>
     /// <param name="memberAccess">The member access</param>
     /// <returns>The operator token that represents the link</returns>
-    public static SyntaxToken GetInvokedLinkOperator(MemberAccessExpressionSyntax memberAccess)
+    public static SyntaxToken GetLinkOperator(MemberAccessExpressionSyntax memberAccess)
     {
         if (memberAccess.Expression is PostfixUnaryExpressionSyntax postfixUnary
             && postfixUnary.IsKind(SyntaxKind.SuppressNullableWarningExpression))

@@ -37,7 +37,7 @@ internal static class FluentChainAnalysisHelper
     {
         switch (token.Parent)
         {
-            case MemberAccessExpressionSyntax memberAccess when FluentChainUtilities.GetInvokedLinkOperator(memberAccess) == token:
+            case MemberAccessExpressionSyntax memberAccess when FluentChainUtilities.GetLinkOperator(memberAccess) == token:
                 {
                     return memberAccess.Expression;
                 }

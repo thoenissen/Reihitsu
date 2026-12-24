@@ -56,7 +56,7 @@ internal static class ListElementInteriorUtilities
 
     /// <summary>
     /// Determines whether a token of a list element stands between the delimiters of a construct inside the element that lays
-    /// out its own lines, as decided by <see cref="SyntaxIndentationUtilities.StandsBetweenDelimiters"/>
+    /// out its own lines, as decided by <see cref="ConstructDelimiterUtilities.StandsBetweenDelimiters"/>
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="element">The list element containing the token, or the formatting root that stands for it and can be such a construct itself</param>
@@ -65,7 +65,7 @@ internal static class ListElementInteriorUtilities
     {
         for (var node = token.Parent; node != null; node = node.Parent)
         {
-            if (SyntaxIndentationUtilities.StandsBetweenDelimiters(node, token))
+            if (ConstructDelimiterUtilities.StandsBetweenDelimiters(node, token))
             {
                 return true;
             }

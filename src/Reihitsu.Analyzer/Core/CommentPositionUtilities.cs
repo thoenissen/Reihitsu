@@ -312,7 +312,7 @@ internal static class CommentPositionUtilities
     /// Determines whether a gap inside a region belongs to a construct nested in the region rather than to the region
     /// itself. A gap directly before one of the region's own tokens, or before the first token of one of its
     /// elements, always belongs to the region. Any other gap belongs to a nested construct that lays out its own lines when
-    /// it stands between the delimiters of that construct, as decided by <see cref="SyntaxIndentationUtilities.StandsBetweenDelimiters"/>
+    /// it stands between the delimiters of that construct, as decided by <see cref="ConstructDelimiterUtilities.StandsBetweenDelimiters"/>
     /// </summary>
     /// <param name="region">Region node</param>
     /// <param name="nextToken">Token after the gap</param>
@@ -340,7 +340,7 @@ internal static class CommentPositionUtilities
 
         for (var node = nextToken.Parent; node != null && node != region; node = node.Parent)
         {
-            if (SyntaxIndentationUtilities.StandsBetweenDelimiters(node, nextToken))
+            if (ConstructDelimiterUtilities.StandsBetweenDelimiters(node, nextToken))
             {
                 return true;
             }
