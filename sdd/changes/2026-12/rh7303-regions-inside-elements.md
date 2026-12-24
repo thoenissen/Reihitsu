@@ -862,7 +862,7 @@ The maintainer decided that a region with one directive inside an element and th
 
 ### A region that starts in the header of a type and ends in its body still counts for the rules that read its name
 
-The maintainer decided that RH7308, RH7311, and RH7401 to RH7412 keep counting a region that starts in the header of a type and ends between its members, as [the change that keeps the casing of region names](region-name-casing.md) decided, although RH7303 now reports its `#region`, without a fix. RH7305, RH7305A, RH7309, RH7102, RH7103, RH7109, and RH7110 do not count it. The two lists are complete. A region that starts in the header and ends behind the type counts for no rule, and RH7303 reports both of its directives with a fix. RH7302, RH7306, and RH7307 keep checking the region's name as that change decided. This is the one exception to the decision above.
+The maintainer decided that RH7308, RH7311, and RH7401 to RH7412 keep counting a region that starts in the header of a type and ends between its members, as [the change that keeps the casing of region names](region-name-casing.md) decided, although RH7303 now reports its `#region`, without a fix. RH7305, RH7305A, RH7309, RH7102, RH7103, RH7109, and RH7110 do not count it. The two lists are complete. A region that starts in the header and ends directly behind the type counts for no rule, and RH7303 reports both of its directives with a fix. RH7302, RH7306, and RH7307 keep checking the region's name as that change decided. This is the one exception to the decision above.
 
 ### Changes 18, 19, and 21 to 24 were not asked
 

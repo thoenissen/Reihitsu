@@ -443,7 +443,7 @@ class B : Event
 }
 ```
 
-Example — RH7402 and RH7406 count the region `Event` of `A`, which starts in the header and ends in the body, so RH7402 does not report `Name`, and RH7406 reports `Path`, which overrides nothing. They do not count the one of `B`, which ends behind the type, so RH7402 reports `Name`, and RH7406 does not report `Path`. RH7303 reports the `#region` of `A` and both directives of `B`:
+Example — RH7402 and RH7406 count the region `Event` of `A`, which starts in the header and ends in the body, so RH7402 does not report `Name`, and RH7406 reports `Path`, which overrides nothing. They do not count the one of `B`, which ends directly behind the type, so RH7402 reports `Name`, and RH7406 does not report `Path`. RH7303 reports the `#region` of `A` and both directives of `B`:
 
 ```csharp
 abstract class Event
