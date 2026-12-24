@@ -2019,6 +2019,12 @@
   <data name="RH8204Title" xml:space="preserve">
     <value>Do not use placeholder elements</value>
   </data>
+  <data name="RH8205MessageFormat" xml:space="preserve">
+    <value>XML documentation tags must be written in lower case</value>
+  </data>
+  <data name="RH8205Title" xml:space="preserve">
+    <value>XML documentation tags must be written in lower case</value>
+  </data>
   <data name="RH1001MessageFormat" xml:space="preserve">
     <value>Types used as dictionary keys or in hash sets must implement equality members</value>
   </data>
