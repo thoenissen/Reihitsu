@@ -169,6 +169,30 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
+    /// Determines whether the blank lines below an opening brace have to keep one, because a directive below them may not
+    /// compile otherwise. That depends on the trivia as the parser gives it, so the settled comments behind the brace are read
+    /// as documentation comments of the next token (<see cref="TokenGapAnalysis.IsBlankLineRequiredForDirective"/>,
+    /// SHARED-BLANK-011)
+    /// </summary>
+    /// <param name="braceTrailingTrivia">The trailing trivia of the brace</param>
+    /// <param name="leadingTrivia">The leading trivia of the token behind the brace</param>
+    /// <param name="runStartIndex">The index in <paramref name="leadingTrivia"/> at which the blank lines start</param>
+    /// <param name="runEndIndex">The index in <paramref name="leadingTrivia"/> at which the first line behind the blank lines starts</param>
+    /// <returns><see langword="true"/> if a blank line has to stay; otherwise, <see langword="false"/></returns>
+    public static bool IsBlankLineBelowBraceRequiredForDirective(SyntaxTriviaList braceTrailingTrivia,
+                                                                 SyntaxTriviaList leadingTrivia,
+                                                                 int runStartIndex,
+                                                                 int runEndIndex)
+    {
+        var triviaInFrontOfRun = RestoreComments(braceTrailingTrivia.SkipWhile(static trivia => IsSettled(trivia) == false)
+                                                                    .Concat(leadingTrivia.Take(runStartIndex)));
+
+        return TokenGapAnalysis.IsBlankLineRequiredForDirective(SyntaxFactory.TriviaList(triviaInFrontOfRun.Concat(leadingTrivia.Skip(runStartIndex))),
+                                                                triviaInFrontOfRun.Count,
+                                                                triviaInFrontOfRun.Count + runEndIndex - runStartIndex);
+    }
+
+    /// <summary>
     /// Restores the settled comments of a sequence of trivia. A <c>///</c> comment holds the line break behind it again
     /// </summary>
     /// <param name="trivia">Trivia</param>
@@ -242,10 +266,7 @@ internal static class KeptDocumentationComments
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="settledTrivia">The leading trivia with the comments settled</param>
-    /// <returns>
-    /// <see langword="true"/> if the token holds a kept comment; <see langword="false"/> if it holds none, or one that has to
-    /// keep a blank line below it for a directive
-    /// </returns>
+    /// <returns><see langword="true"/> if the token holds a kept comment; otherwise, <see langword="false"/></returns>
     private static bool TrySettleLeadingTrivia(SyntaxToken token, out List<SyntaxTrivia> settledTrivia)
     {
         var documentingStart = DocumentationCommentUtilities.GetDocumentingCommentsStart(token, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
@@ -262,11 +283,6 @@ internal static class KeptDocumentationComments
                 || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex))
             {
                 settledTrivia.Add(trivia);
-            }
-            else if (TokenGapAnalysis.IsBlankLineRequiredForDirective(token.LeadingTrivia, triviaIndex + 1, triviaIndex + 1))
-            {
-                // Whether a directive below the comment compiles depends on the trivia as parsed (SHARED-BLANK-011)
-                return false;
             }
             else
             {

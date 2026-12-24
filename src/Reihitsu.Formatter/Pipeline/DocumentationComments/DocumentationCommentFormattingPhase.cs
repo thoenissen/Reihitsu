@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.DocumentationComments;
@@ -125,7 +126,9 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <summary>
     /// Starts a new line in front of every documentation comment that is written behind other source text and documents a
     /// declaration (FMT-DOC-001, FMT-DOC-002). Whitespace in front of an inserted line break stays there; the cleanup phase
-    /// removes it (FMT-CLEAN-010). Runs behind the structural transforms, whose rewrites decide what a comment documents
+    /// removes it (FMT-CLEAN-010). The blank lines directly below an opening brace go with a comment that moves off the brace's
+    /// line, because the comment's new line hides from the blank-line phase that they stood there (FMT-BLANK-007). Runs behind
+    /// the structural transforms, whose rewrites decide what a comment documents
     /// </summary>
     /// <param name="root">Root node</param>
     /// <param name="context">The formatting context</param>
@@ -139,26 +142,18 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var documentingStart = DocumentationCommentUtilities.GetDocumentingCommentsStart(token,
-                                                                                             SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+            var documentingIndex = DocumentationCommentUtilities.GetDeclarationStartingWith(token) == null
+                                       ? -1
+                                       : DocumentationCommentUtilities.GetFirstDocumentingIndex(token.LeadingTrivia,
+                                                                                                SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-            if (documentingStart == null
+            if (documentingIndex < 0
                 || StringInterpolationUtilities.IsInsideSingleLineInterpolation(token.Parent, context.LanguageVersion))
             {
                 continue;
             }
 
-            var leadingTrivia = token.LeadingTrivia;
-
-            for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
-            {
-                if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(token.LeadingTrivia[triviaIndex])
-                    && token.LeadingTrivia[triviaIndex].FullSpan.Start >= documentingStart
-                    && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex) == false)
-                {
-                    leadingTrivia = leadingTrivia.Insert(triviaIndex, SyntaxFactory.EndOfLine(context.EndOfLine));
-                }
-            }
+            var leadingTrivia = StartLinesOfDocumentation(token, documentingIndex, context.EndOfLine);
 
             if (leadingTrivia != token.LeadingTrivia)
             {
@@ -169,6 +164,41 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         return replacements.Count == 0
                    ? root
                    : root.ReplaceTokens(replacements.Keys, (original, _) => replacements[original]);
+    }
+
+    /// <summary>
+    /// Starts a new line in front of every documentation comment in front of a declaration that documents it and does not start
+    /// its line. When the first one moves off the line of an opening brace, the blank lines directly below that line go
+    /// (FMT-BLANK-007)
+    /// </summary>
+    /// <param name="token">The first token of the declaration</param>
+    /// <param name="documentingIndex">The index of the first comment that documents the declaration</param>
+    /// <param name="endOfLine">The detected line ending</param>
+    /// <returns>The leading trivia of the token with the comments moved, or the token's own when none moves</returns>
+    private static SyntaxTriviaList StartLinesOfDocumentation(SyntaxToken token, int documentingIndex, string endOfLine)
+    {
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+        var hasPreviousToken = previousToken.IsKind(SyntaxKind.None) == false;
+
+        if (previousToken.IsKind(SyntaxKind.OpenBraceToken)
+            && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, documentingIndex) == false)
+        {
+            // The removed lines stand behind the comment, so its index stays the same
+            token = BlankLineTokenCleanupRewriter.RemoveBlankLinesBelowOpeningBrace(token, previousToken.TrailingTrivia);
+        }
+
+        var leadingTrivia = token.LeadingTrivia;
+
+        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= documentingIndex; triviaIndex--)
+        {
+            if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(token.LeadingTrivia[triviaIndex])
+                && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex, hasPreviousToken, previousToken.TrailingTrivia) == false)
+            {
+                leadingTrivia = leadingTrivia.Insert(triviaIndex, SyntaxFactory.EndOfLine(endOfLine));
+            }
+        }
+
+        return leadingTrivia;
     }
 
     /// <summary>

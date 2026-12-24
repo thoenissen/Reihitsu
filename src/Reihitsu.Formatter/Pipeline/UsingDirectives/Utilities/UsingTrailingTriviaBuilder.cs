@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -60,6 +62,31 @@ internal static class UsingTrailingTriviaBuilder
         return requiresSeparatingLineBreak
                    ? StripTrailingLayoutTrivia(trailingTrivia).Add(SyntaxFactory.EndOfLine(endOfLine))
                    : trailingTrivia;
+    }
+
+    /// <summary>
+    /// Removes comments that leave the line of their directive. Where whitespace stood on either side of such a comment, only
+    /// the whitespace behind it stays (FMT-USING-006)
+    /// </summary>
+    /// <param name="trailingTrivia">Trailing trivia of the directive</param>
+    /// <param name="comments">The comments to remove</param>
+    /// <returns>The trailing trivia without the comments</returns>
+    public static SyntaxTriviaList RemoveComments(SyntaxTriviaList trailingTrivia, IReadOnlyCollection<SyntaxTrivia> comments)
+    {
+        var result = SyntaxFactory.TriviaList();
+
+        foreach (var trivia in trailingTrivia.Where(trivia => comments.Contains(trivia) == false))
+        {
+            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                && result.LastOrDefault().IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                result = result.RemoveAt(result.Count - 1);
+            }
+
+            result = result.Add(trivia);
+        }
+
+        return result;
     }
 
     /// <summary>
