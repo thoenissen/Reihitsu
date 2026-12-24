@@ -489,6 +489,9 @@
   <data name="RH8204Title" xml:space="preserve">
     <value>Remove &lt;placeholder&gt; tag</value>
   </data>
+  <data name="RH8205Title" xml:space="preserve">
+    <value>Write documentation tag in lower case</value>
+  </data>
   <data name="RH6001Title" xml:space="preserve">
     <value>Fix keyword spacing</value>
   </data>

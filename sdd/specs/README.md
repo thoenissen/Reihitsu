@@ -405,6 +405,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH8202.md](analyzer/RH8202.md) | RH8202 | `RH8202ValueTagMustNotBeUsedAnalyzer`, `RH8202ValueTagMustNotBeUsedCodeFixProvider` |
 | [analyzer/RH8203.md](analyzer/RH8203.md) | RH8203 | `RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer`, `ConstructorSignatureUtilities` |
 | [analyzer/RH8204.md](analyzer/RH8204.md) | RH8204 | `RH8204DoNotUsePlaceholderElementsAnalyzer`, `RH8204DoNotUsePlaceholderElementsCodeFixProvider` |
+| [analyzer/RH8205.md](analyzer/RH8205.md) | RH8205 | `RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer`, `RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixProvider` |
 | [analyzer/RH8301.md](analyzer/RH8301.md) | RH8301 | `RH8301DocumentationLinesMustBeginWithSingleSpaceAnalyzer`, `RH8301DocumentationLinesMustBeginWithSingleSpaceCodeFixProvider` |
 | [analyzer/RH8302.md](analyzer/RH8302.md) | RH8302 | `RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer`, `RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider` |
 | [analyzer/RH8303.md](analyzer/RH8303.md) | RH8303 | `RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer`, `RH8303ElementDocumentationHeaderMustBePrecededByBlankLineCodeFixProvider` |
