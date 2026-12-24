@@ -82,8 +82,8 @@ None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are th
 
 ## Open worklist — repair round 1
 
-- Merge of `main` (2ad336e2), in progress in the working tree: `sdd/specs/shared/diagnostics.md` conflicts in SHARED-DIAG-004 and its `Uses` row. The spec author (`18`) resolves it, checks the run's spec text against the merged specs, and commits the merge. `main` brought thoenissen/Reihitsu#2461 (RH8203) and thoenissen/Reihitsu#2459 (RH8306 per part), which touch the same rules and helpers.
+None. `main` (2ad336e2) is merged; on the merged tree the Release build is clean and all 1664 tests of `Reihitsu.Analyzer.Test.Documentation` pass.
 
 ## Next step
 
-Build and focused tests on the merged tree, then cleaner (`19`), spec checker (`20`), auditor (`21`), validator (`22`). Spawn the roles by their `subagent_type`.
+Cleaner (`19`), spec checker (`20`), auditor (`21`), validator (`22`). Spawn the roles by their `subagent_type`.
