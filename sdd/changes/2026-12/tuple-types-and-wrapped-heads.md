@@ -793,9 +793,11 @@ class C
 }
 ```
 
-### 7. Rule pages
+### 7. Rule pages and the CLI README
 
 The pages of RH5401 and RH5419 ask for the whole signature on one line instead of only the arrow and the parameter list. The page of RH5408 names the modifiers, the type, and the name as parts of that line, and its sentence "A property whose initializer spans several lines by itself is not reported" becomes "Line breaks inside the initializer's value do not count: the value may span several lines."
+
+The CLI README names the tuple type next to the tuple that stands on one line.
 
 ## Decisions
 
