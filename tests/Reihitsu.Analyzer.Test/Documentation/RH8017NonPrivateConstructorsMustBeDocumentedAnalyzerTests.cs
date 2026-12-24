@@ -225,5 +225,93 @@ public class RH8017NonPrivateConstructorsMustBeDocumentedAnalyzerTests : Analyze
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies no diagnostic is reported for the undocumented static constructor of an interface, which belongs to the private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8017-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyNoDiagnosticForStaticConstructorOfInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  static IContract()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies no diagnostic is reported for an undocumented static constructor with an access modifier, which C# rejects and which belongs to the private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8017-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyNoDiagnosticForStaticConstructorsWithAccessModifier()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Service.</summary>
+                              public class Service
+                              {
+                                  public static {|CS0515:Service|}()
+                                  {
+                                  }
+                              }
+
+                              /// <summary>Base.</summary>
+                              public class ServiceBase
+                              {
+                                  private protected static {|CS0515:ServiceBase|}()
+                                  {
+                                  }
+                              }
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  public static {|CS0515:IContract|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies a diagnostic is reported for an undocumented instance constructor in an interface, which C# rejects and which belongs to the non-private group
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8017-001")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDiagnosticForInstanceConstructorOfInterface()
+    {
+        const string source = """
+                              namespace TestNamespace;
+
+                              /// <summary>Contract.</summary>
+                              public interface IContract
+                              {
+                                  {|CS0526:{|#0:IContract|}|}()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8017NonPrivateConstructorsMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }
