@@ -96,8 +96,13 @@ The keyboard, with the checkbox ticked. Before: Tab goes from the input to the o
 | Tab in the input | the output pane has the focus, as before |
 | Tab again | the margin has the focus, with `_step: total 0` as the current line; the current line is marked and shown in full |
 | the down or up arrow key in the margin | the next or previous line of notes is the current one, scrolled into view; nothing changes at the last or first one |
+| Tab or Shift+Tab back to the margin, after leaving it | the line that was current is still the current one |
+| a click or tap on a line of notes, then an arrow key | the clicked line is the current one, and the arrow key goes on from it |
+| "Format", or the checkbox unticked and ticked again, then Tab to the margin | the first line of notes is the current one |
 | Tab in the margin | the "Format" button has the focus: 3 presses from the input, however many lines have notes |
 | Tab, when no line has a note or the checkbox is unticked | there is no margin to stop at: 2 presses from the input to "Format" |
+
+When the margin gets the focus, a screen reader says its name, `Cognitive complexity`, together with the current line of notes, `_step: total 0`.
 
 ### 2. The text of the notes
 
@@ -308,6 +313,14 @@ Most pasted code uses some unknown type without any effect. That the line is mis
 
 Only the arrow keys go through the notes, so the way from the input to "Format" stays short: a code of 700 lines can have more than 80 lines with notes.
 
+### The current line of notes stays until the notes are shown anew
+
+A user who leaves the margin and comes back goes on where they stopped, and an arrow key goes on from the line the user clicked or tapped. After "Format", or when the checkbox is ticked again, the margin is a new one and starts at its first line.
+
+### A screen reader says the margin's name
+
+A note such as `+1 if` alone does not tell what it is about, so the margin is named `Cognitive complexity`.
+
 ### A total says what RH2009 reports at the default limit
 
 The number alone does not tell whether the rule objects, and a 17 without a report looks like a mistake. "Nothing is nested" would contradict a nesting level shown at the code in a lambda, so that case has a text of its own.
@@ -340,6 +353,7 @@ The Playground spec states what the page shows; which members are judged, the co
 - **The line about unknown types whenever the code uses one** — rejected: it would nearly always be there.
 - **The line about unknown types also for enum flags** — rejected: it would show for a common test whose total never differs.
 - **Every line of notes as a stop for the Tab key** — rejected: 87 presses in a code of 700 lines before "Format" is reached.
+- **The first line of notes as the current one at every return to the margin** — rejected: the user would lose their place in a long code.
 - **Notes without type information when the download fails** — rejected: they would show totals that RH2009 does not compute.
 - **A note where the structure starts, or all notes of a wrapped condition on its first line** — rejected: the point would stand lines away from its operator.
 - **A margin as wide as the longest note, which scrolls with the code** — rejected: one long name would hide the code, and scrolling to it would hide the notes.

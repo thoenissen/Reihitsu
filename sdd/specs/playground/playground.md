@@ -377,9 +377,9 @@ While the checkbox of PLAY-016 is ticked, the output pane MUST show the complexi
 
 The margin MUST be as wide as its widest line of notes, and at most 40 % of the output pane. Notes of a line that are wider than the margin MUST be cut off with `…`, and MUST be shown in full, without widening the margin, when they are pointed at or tapped, or are the current line of the keyboard. When the pane is scrolled sideways (PLAY-012), the margin MUST stay in place and only the code MUST move; when it is scrolled up or down, both MUST move together. When no line has a note, the page MUST show no margin, and the code MUST start at the left edge of the pane.
 
-The margin MUST be one stop in the keyboard's tab order, between the output pane (PLAY-012) and the "Format" button, however many lines have notes. While it has the focus, exactly one line of notes MUST be the current one, marked as such and shown in full; at the first visit after new notes are shown, that is the first line of notes. The down and up arrow keys MUST make the next and the previous line of notes the current one, passing over lines without notes, and MUST scroll it into view when it is outside the pane; at the last and the first line of notes they MUST change nothing.
+The margin MUST be one stop in the keyboard's tab order, between the output pane (PLAY-012) and the "Format" button, however many lines have notes. While it has the focus, exactly one line of notes MUST be the current one, marked as such and shown in full. Whenever the margin appears or "Format" gives it new notes, the current line MUST be the first line of notes, so unticking the checkbox and ticking it again starts at the first line too. Otherwise the current line MUST stay the same, also while the focus is elsewhere, until an arrow key changes it or the user clicks or taps a line of notes, which MUST make that line the current one. The down and up arrow keys MUST make the next and the previous line of notes the current one, passing over lines without notes, and MUST scroll it into view when it is outside the pane; at the last and the first line of notes they MUST change nothing.
 
-Why: The points stand on the code they come from, so nobody counts lines, and they can never describe another text than the one next to them. The user copies the output into a file, where a note would be a syntax error. One long name would otherwise push all code out of a narrow pane, and a note that scrolls away no longer explains the code; a cut note stays readable for a user with a mouse, a touch screen, or only a keyboard. A long code has notes on dozens of lines; a tab stop on each would put them all between the output and the "Format" button.
+Why: The points stand on the code they come from, so nobody counts lines, and they can never describe another text than the one next to them. The user copies the output into a file, where a note would be a syntax error. One long name would otherwise push all code out of a narrow pane, and a note that scrolls away no longer explains the code; a cut note stays readable for a user with a mouse, a touch screen, or only a keyboard. A long code has notes on dozens of lines; a tab stop on each would put them all between the output and the "Format" button. A user who leaves the margin and comes back goes on reading where they stopped, and the arrow keys go on from the line the user pointed out last.
 
 Example — input, with the checkbox ticked, after "Format"; the output is the same text:
 
@@ -447,6 +447,9 @@ Example — the keyboard, in the first example of this requirement, which has no
 | the down arrow key again | `+1 foreach` is the current line; the lines without notes between the two are passed over |
 | the up arrow key | `Sum: total 10` is the current line again |
 | Tab, from any line of notes | the "Format" button has the focus: the third press of Tab since the input, as with notes on a hundred lines |
+| Shift+Tab, after Tab was pressed on `Sum: total 10` | the margin has the focus again; `Sum: total 10` is still the current line |
+| a click or tap on `+1 else`, then the down arrow key | `+1 else` is the current line, then `+3 ?: (nesting 2)` |
+| the space bar on the checkbox twice, then Tab until the margin has the focus | `_step: total 0` is the current line |
 
 With the checkbox unticked, or without any note, there is no margin, and the second press of Tab reaches the "Format" button.
 
@@ -1461,10 +1464,12 @@ shows `Get: total 1` and not the line, although RH2009 counts 0 in the project; 
 
 ### PLAY-025 — The lines about the complexity stand below the button
 
-The lines of PLAY-021, PLAY-023, and PLAY-024 MUST be shown below the "Format" button, only while the checkbox of PLAY-016 is ticked, and outside the message box of PLAY-013; when the message box is shown too, the line MUST stand below it. The lines MUST be announced to assistive technology as a status, not as an alert, and assistive technology MUST be able to read every note in full, also one that the margin cuts off (PLAY-017).
+The lines of PLAY-021, PLAY-023, and PLAY-024 MUST be shown below the "Format" button, only while the checkbox of PLAY-016 is ticked, and outside the message box of PLAY-013; when the message box is shown too, the line MUST stand below it. The lines MUST be announced to assistive technology as a status, not as an alert, and assistive technology MUST be able to read every note in full, also one that the margin cuts off (PLAY-017). The margin MUST have the accessible name `Cognitive complexity`, so that a screen reader says it together with the current line of notes when the margin gets the focus.
 
-Why: The message box says that the input was left unchanged, which these lines do not; they explain what the notes show or why there are none. Such a line answers something the user just did and need not interrupt a screen reader. That the input was left unchanged matters most, so the message box comes first.
+Why: The message box says that the input was left unchanged, which these lines do not; they explain what the notes show or why there are none. Such a line answers something the user just did and need not interrupt a screen reader. That the input was left unchanged matters most, so the message box comes first. Without a name for the margin, a screen reader would say `+1 if` without telling what it is about.
 
 Example — with the checkbox ticked, the code of PLAY-024's first example shows the line below the button and no message box. Unticking the checkbox removes the line.
+
+Example — in the first example of PLAY-017, the second press of Tab from the input makes a screen reader say `Cognitive complexity` and `_step: total 0`; its own words for the kind of element can stand between them.
 
 Example — with the checkbox ticked, the input of PLAY-008's example with a further method `bool Package(Order order, bool strict) { return order.IsPaid & strict; }` shows the message box, and the line of PLAY-024 below it.
