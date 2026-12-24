@@ -341,11 +341,18 @@ namespace N
 
 ### SHARED-TYPEREGION-006 — The top-level regions of a type declaration
 
-The top-level regions of a class, struct, interface, record, record struct, or union declaration MUST be the `#region`–`#endregion` pairs, paired as FMT-REGION-003 states, whose two directives both lie between declarations (SHARED-TYPEREGION-005), inside the declaration's braces and outside its nested type, enum, and extension block declarations, and that are not nested in another such pair. A `#region` in such a place that no `#endregion` closes MUST count as enclosing everything behind it, so no pair behind it is a top-level region; it is no region of the declaration itself. A pair of which one directive or both lie anywhere else — inside an element (SHARED-TYPEREGION-005, SHARED-TYPEREGION-007, SHARED-TYPEREGION-008), outside the declaration's braces, or inside the braces of a nested declaration — MUST NOT count as a region of the declaration, and neither of its directives may open or close another region. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
+The top-level regions of a class, struct, interface, record, record struct, or union declaration MUST be the `#region`–`#endregion` pairs, paired as FMT-REGION-003 states, whose two directives both lie between declarations (SHARED-TYPEREGION-005), inside the declaration's braces and outside its nested type, enum, and extension block declarations, and that are not nested in another such pair. A `#region` in such a place that no `#endregion` closes MUST count as enclosing everything behind it, so no pair behind it is a top-level region; it is no region of the declaration itself. A pair of which one directive or both lie anywhere else — inside an element (SHARED-TYPEREGION-005, SHARED-TYPEREGION-007, SHARED-TYPEREGION-008), outside the declaration's braces, or inside the braces of a nested declaration — MUST NOT count as a region of the declaration, and neither of its directives may open or close another region, except for the rules and the pair the next paragraph names. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
 
-A region MUST belong to the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration whose braces enclose it. For RH7302, RH7306, RH7307, RH7308, RH7311, and RH7401–RH7412, the whole declaration counts instead of its braces: a region directive MUST belong to the innermost of these declarations that has its first token, which may open an attribute list, in front of the directive and its last token behind it. For these rules, a region that opens between the first token of a declaration and its `{` and closes in the body is therefore a region of that declaration, a top-level one when no other region of the declaration encloses it, while a region that opens in front of the first token is not. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
+One pair with a directive outside the declaration's braces counts for some rules: the pair whose `#region` lies in the declaration's header, behind the start of its first token and in front of its `{`, and whose `#endregion` lies between declarations, inside the declaration's braces and outside its nested declarations.
 
-Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, and a region inside a member or in the type's header groups no member; none of them is an entry of this type's outline. A pair is left out as a whole, because an `#endregion` belongs to the `#region` the compiler pairs it with: counting the directive that is left would let it close a region it does not belong to. A `#region` without an `#endregion` does not compile, but it is on screen while a user types a region; everything behind it lies in it until the `#endregion` is written. A region that opens in the header of a declaration stands behind the start of that declaration, and the rules that ask for a region name and the rules that judge that name have to read it as a region of the same type, or one rule would ask for a region that another one reports. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
+- **RH7308, RH7311, and RH7401–RH7412** MUST count such a pair as a region of the declaration: a top-level region when no other region of the declaration encloses it. A region it encloses is nested in it, so it is no top-level region.
+- **RH7305, RH7305A, RH7309, RH7102, RH7103, RH7109, and RH7110** MUST NOT count it. A region it encloses is judged as if the pair were not there, and a member that lies in no other region lies outside every region.
+
+The two lists are complete. A pair whose `#region` lies in the header and whose `#endregion` stands directly behind the declaration MUST NOT count for any rule. RH7303 reports the `#region` of the first pair and both directives of the second (SHARED-TYPEREGION-005, SHARED-TYPEREGION-007).
+
+A region MUST belong to the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration whose braces enclose it. For RH7302, RH7306, RH7307, RH7308, RH7311, and RH7401–RH7412, the whole declaration counts instead of its braces: a region directive MUST belong to the innermost of these declarations that has its first token, which may open an attribute list, in front of the directive and its last token behind it. A region that opens in front of the first token of a declaration does not belong to it. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
+
+Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, a region inside a member groups no member, and a region that starts in the type's header is misplaced; none of them is an entry of this type's outline. A pair is left out as a whole, because an `#endregion` belongs to the `#region` the compiler pairs it with: counting the directive that is left would let it close a region it does not belong to. A `#region` without an `#endregion` does not compile, but it is on screen while a user types a region; everything behind it lies in it until the `#endregion` is written. A region that opens in the header of a declaration stands behind the start of that declaration, and the rules that ask for a region name and the rules that judge that name have to read it as a region of the same type, or one rule would ask for a region that another one reports. The rules that check the outline itself — whether every member lies in a region, in which order the regions stand, and which members stand together in one — read only the regions that stand where regions belong. A region that starts in the header and ends behind the declaration encloses the whole body and heads no group of members, so no rule reads it. The maintainer decided both lists and that a region that ends behind the type counts for no rule. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
 
 Example — RH7311, which compares the descriptions of top-level regions:
 
@@ -434,6 +441,57 @@ class B : Event
 
     #endregion
 }
+```
+
+Example — RH7402 and RH7406 count the region `Event` of `A`, which starts in the header and ends in the body, so RH7402 does not report `Name`, and RH7406 reports `Path`, which overrides nothing. They do not count the one of `B`, which ends behind the type, so RH7402 reports `Name`, and RH7406 does not report `Path`. RH7303 reports the `#region` of `A` and both directives of `B`:
+
+```csharp
+abstract class Event
+{
+    public abstract string Name { get; }
+}
+
+class A : Event
+{|RH7303:#region Event|}
+{
+    public override string Name => "";
+
+    public string {|RH7406:Path|} => "";
+
+    #endregion
+}
+
+class B : Event
+{|RH7303:#region Event|}
+{
+    public override string {|RH7402:Name|} => "";
+
+    public string Path => "";
+}
+{|RH7303:#endregion|}
+```
+
+Example — RH7308 judges `M` by the region `Fields` that starts in the header of `C`, and not by the one that ends behind `D`:
+
+```csharp
+class C
+#region Fields
+{
+    void {|RH7308:M|}()
+    {
+    }
+
+    #endregion
+}
+
+class D
+#region Fields
+{
+    void M()
+    {
+    }
+}
+#endregion
 ```
 
 Example — RH7308 judges `Value` by the `Properties` region nested in `Fields`:
@@ -655,13 +713,97 @@ class {|RH7305:C|}
 }
 ```
 
-Example — RH7305, a region that starts in the header of `C` is not a region of `C`, so `_a` lies in no region:
+Example — RH7305 does not count a region that starts in the header of `C`, so `_a` lies in no region:
 
 ```csharp
 class {|RH7305:C|}
 #region Body
 {
     int _a;
+
+    #endregion
+}
+```
+
+Example — RH7309 does not count the region `IDisposable` that starts in the header of `C`, so `Methods` follows no region of an interface:
+
+```csharp
+class C : System.IDisposable
+#region IDisposable
+{
+    public void Dispose()
+    {
+    }
+
+    #endregion
+
+    #region Methods
+
+    public void M()
+    {
+    }
+
+    #endregion
+}
+```
+
+is not reported.
+
+Example — RH7110 does not count the region `Members` that starts in the header of `C`, so `_a` and `B` both lie outside every region and are compared. RH7102, RH7103, and RH7109 compare in the same way:
+
+```csharp
+class C
+#region Members
+{
+    private int _a;
+
+    #endregion
+
+    public int {|RH7110:B|};
+}
+```
+
+With the `#region` directly behind the `{`, `_a` lies in a region and `B` in none, so `B` is not reported.
+
+Example — RH7311 counts a region that starts in the header and ends in the body. In `C`, it is compared with the region behind it. In `D`, it encloses the first `Methods` region, which is then no top-level region, so the second one repeats none:
+
+```csharp
+class C
+#region Methods
+{
+    void M()
+    {
+    }
+
+    #endregion
+
+    {|RH7311:#region Methods|}
+
+    void N()
+    {
+    }
+
+    #endregion
+}
+
+class D
+#region Body
+{
+    #region Methods
+
+    void M()
+    {
+    }
+
+    #endregion
+
+    #endregion
+
+    #region Methods
+
+    void N()
+    {
+    }
 
     #endregion
 }
