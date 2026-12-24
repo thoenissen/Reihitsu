@@ -9,6 +9,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Decisions
 
+- 2026-12-24 · maintainer: an issue from another milestone moves to 1.10.0 only once it is done (closed by its merge), not when its run is given; replaces the earlier "move when given" rule. #1157 #2449 #2145 #2144 moved back to 1.12.0. Answers still group runs by source milestone.
 - 2026-12-24 · triage 1A: #2483 and #2482 → 1.10.0, own runs, start now. Comments posted.
 - 2026-12-24 · triage 1A: #2447 → 1.10.0 (start now), #2469 → 1.10.0 after #1265, #2470 → 1.10.0 after #2290 (R17), #2446 → vNext. Comments posted.
 - 2026-12-23 · 1A: runs from 1.11.0/1.12.0/Backlog start beside 1.10.0 and merge when green; each issue moves to 1.10.0 when its run is given (plan: inventory/plan-parallel.md, P runs). Answers list each batch grouped under its source milestone (headings), so the maintainer can prioritize.
@@ -17,7 +18,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 18 on milestone 18 (2026-12-24, after moving #1157 #2449 #2145 #2144).
+Open issues: 14 on milestone 18 (2026-12-24); given runs from other milestones keep their milestone until done: #1157 #2449 `#2145 #2144` (1.12.0).
 
 Merged since (e): #2452 (R1), #2474 (#1650), #2477 (#2439), #2478 (#1709), #2479 (`#1445 #1033`), #2480 (#1356, new-rule chain head). Main green.
 
@@ -45,6 +46,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-24 (i): moved #1157 #2449 #2145 #2144 back to 1.12.0 (still open); from now on a done issue from another milestone moves to 1.10.0 at the next batch.
 Status 2026-12-24 (h): batch — 6 PRs merged; given ten runs (six R runs, #2447, #1157, #2449, `#2145 #2144`); moved #1157 #2449 #2145 #2144 from 1.12.0.
 Status 2026-12-24 (g): triage answered 1A, applied; given #2483, #2482.
 Status 2026-12-24 (f): triage asked — #2483 (using-block comment, RH7201/RH7207 fixes and formatter) → 1.10.0 own run, start now; #2482 (RH5405 brace fixes, comment behind body) → 1.10.0 own run, start now. 1A apply / 1B change; recommended 1A.
@@ -61,4 +63,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. #2452 frees R12 #1148, R13 #961, R15 #1563, R18 #1077 (after R11 merged), #2447, #1157, #2449; #2454 frees R17 #2290, #2135, #1650, #1445; #2453 frees R16 #1661 (R6 merged); #2458 frees #1448; #2462 frees #2469; all three of #2452 #2453 #2454 free #1356. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`; answers grouped by source milestone; at each batch, move issues from other milestones that their merge closed to 1.10.0; open ones keep their milestone. #2452 frees R12 #1148, R13 #961, R15 #1563, R18 #1077 (after R11 merged), #2447, #1157, #2449; #2454 frees R17 #2290, #2135, #1650, #1445; #2453 frees R16 #1661 (R6 merged); #2458 frees #1448; #2462 frees #2469; all three of #2452 #2453 #2454 free #1356. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
