@@ -315,6 +315,43 @@ public class RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzerTes
                      Diagnostics(RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzer.DiagnosticId, CreateMessage("B")));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a region that opens between the first token of the declaration and its opening
+    /// brace is one of the type, and a region in front of the first token is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInTheHeaderIsARegionOfTheTypeAndOneInFrontOfTheTypeIsNot()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                [System.Serializable]
+                                #region Event
+                                class A : Event
+                                {
+                                    public override string Name => "";
+
+                                    #endregion
+                                }
+
+                                #region Event
+                                [System.Serializable]
+                                class B : Event
+                                {
+                                    public override string {|RH7402:Name|} => "";
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

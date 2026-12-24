@@ -1583,7 +1583,7 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the keyword carries keeps its place, and the operand follows it after one space; the keyword is
+    /// Verifies that a comment that touches the keyword gets one space there, and the operand follows it after one space; the keyword is
     /// the <c>ref</c> of an argument, because a comment behind <c>await</c> is refused as unsupported, and so is one behind the
     /// <c>var</c> in front of a parenthesized designation, which stands between a declaration's type and its name
     /// (FMT-UNSUP-017)
@@ -1591,6 +1591,7 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-SPACE-024")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindTheKeywordKeepsItsPlace()
     {
         // Arrange
@@ -1612,7 +1613,7 @@ public class PrefixKeywordSpacingTests : FormatterTestsBase
                                 {
                                     void M(int x)
                                     {
-                                        Use(ref/* a */ (x));
+                                        Use(ref /* a */ (x));
                                     }
 
                                     void Use(ref int v)

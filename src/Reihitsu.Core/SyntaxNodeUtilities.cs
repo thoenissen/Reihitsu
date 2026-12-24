@@ -315,6 +315,20 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether an accessor list is one the formatter joins onto its declaration's line, whatever the lines of the
+    /// declaration: no accessor has a body or an attribute list, and the list holds no comment or directive inside it
+    /// (<see cref="IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/>, <see cref="HasAttributedAccessor"/>). This is
+    /// the one statement of that test for the analyzers, the code fixes, and the formatter
+    /// </summary>
+    /// <param name="accessorList">The accessor list to inspect</param>
+    /// <returns><see langword="true"/> if the formatter joins the list; otherwise, <see langword="false"/></returns>
+    public static bool IsJoinedAccessorList(AccessorListSyntax accessorList)
+    {
+        return IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective(accessorList)
+               && HasAttributedAccessor(accessorList) == false;
+    }
+
+    /// <summary>
     /// Gets the first token of a property or indexer declaration's signature, skipping the declaration's attribute
     /// lists: its first modifier, or the first token of its type when it has none
     /// </summary>
@@ -328,10 +342,25 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Determines whether the head of a property or indexer declaration is wrapped (SHARED-JOIN-003): two of its tokens, from
+    /// <see cref="GetSignatureStartToken"/> through the property's name or the <c>[</c> of the indexer's parameter list, stand on
+    /// different lines. No token of a head spans lines, so the lines of its first and its last token decide it; what stands in
+    /// the gaps does not matter
+    /// </summary>
+    /// <param name="declaration">The declaration</param>
+    /// <param name="lastHeadToken">The last token of the head</param>
+    /// <returns><see langword="true"/> if the head is wrapped; otherwise, <see langword="false"/></returns>
+    public static bool IsHeadWrapped(BasePropertyDeclarationSyntax declaration, SyntaxToken lastHeadToken)
+    {
+        return IsSingleLineSpan(declaration.SyntaxTree,
+                                TextSpan.FromBounds(GetSignatureStartToken(declaration).SpanStart, lastHeadToken.Span.End)) == false;
+    }
+
+    /// <summary>
     /// Determines whether the signature of a property or indexer declaration can be joined onto the line of its
-    /// accessor list's opening brace: the signature, from <see cref="GetSignatureStartToken"/> through the token in front of
-    /// the opening brace, occupies a single line, and the gap in front of the opening brace holds no trivia a join cannot
-    /// cross (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>). Trivia inside the accessor list is not
+    /// accessor list's opening brace: the gap in front of the opening brace holds no trivia a join cannot cross
+    /// (<see cref="SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia"/>). The lines of the signature do not count, because
+    /// the formatter joins every line break of a head (SHARED-JOIN-003). Trivia inside the accessor list is not
     /// part of this test; <see cref="IsAutoPropertyAccessorListWithoutInteriorCommentOrDirective"/> covers it
     /// </summary>
     /// <param name="declaration">The declaration to inspect</param>
@@ -345,15 +374,8 @@ public static class SyntaxNodeUtilities
             return false;
         }
 
-        var tokenBeforeOpenBrace = SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken);
-        var signatureStartToken = GetSignatureStartToken(declaration);
-
-        return signatureStartToken != default
-               && signatureStartToken.IsKind(SyntaxKind.None) == false
-               && tokenBeforeOpenBrace != default
-               && tokenBeforeOpenBrace.IsKind(SyntaxKind.None) == false
-               && SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(tokenBeforeOpenBrace, accessorList.OpenBraceToken) == false
-               && IsSingleLineSpan(declaration.SyntaxTree, TextSpan.FromBounds(signatureStartToken.SpanStart, tokenBeforeOpenBrace.Span.End));
+        return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(accessorList.OpenBraceToken),
+                                                                     accessorList.OpenBraceToken) == false;
     }
 
     /// <summary>

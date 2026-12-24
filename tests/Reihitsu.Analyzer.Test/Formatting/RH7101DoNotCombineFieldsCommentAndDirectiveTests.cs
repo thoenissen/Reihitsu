@@ -3137,6 +3137,47 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         Assert.IsNotEmpty(actions);
     }
 
+    /// <summary>
+    /// Verifies that a comment in an initializer of the split declaration gets its missing space, and one that touches the
+    /// declaration from outside stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task CommentThatTouchesCodeInsideTheDeclarationGetsItsSpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /* b */private int _x = Offset(1/* c */), {|RH7101:_y|};// d
+
+                                  static int Offset(int value)
+                                  {
+                                      return value;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /* b */private int _x = Offset(1 /* c */);
+                                       private int _y;// d
+
+                                       static int Offset(int value)
+                                       {
+                                           return value;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

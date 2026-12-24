@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
@@ -40,25 +38,6 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
     #endregion // Constructor
 
     #region Methods
-
-    /// <summary>
-    /// Gets the ordinary comments in the trivia of a token: every comment except those that document the declaration the
-    /// token starts. Which comment is a <c>///</c> or <c>/** */</c> comment is read from the parsed tree, so a comment that
-    /// starts with <c>/***</c> is a <c>/* */</c> comment, as the compiler reads it
-    /// </summary>
-    /// <param name="token">Token of a tree whose documentation comments are parsed</param>
-    /// <returns>The ordinary comments of the token</returns>
-    private static IEnumerable<SyntaxTrivia> GetOrdinaryComments(SyntaxToken token)
-    {
-        var documentingCommentsStart = CommentPositionUtilities.GetDocumentingCommentsStart(token,
-                                                                                            SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
-
-        return token.LeadingTrivia
-                    .Where(trivia => (trivia.FullSpan.Start >= documentingCommentsStart
-                                      && SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)) == false)
-                    .Concat(token.TrailingTrivia)
-                    .Where(SyntaxTriviaUtilities.IsCommentTrivia);
-    }
 
     /// <summary>
     /// Determines whether the comment stands between the first and the last token of an interpolated string that spans
@@ -151,7 +130,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
         var sourceText = context.Tree.GetText(context.CancellationToken);
         var codeLines = GetCodeLines(syntaxRoot, sourceText);
 
-        foreach (var comment in syntaxRoot.DescendantTokens().SelectMany(GetOrdinaryComments))
+        foreach (var comment in syntaxRoot.DescendantTokens().SelectMany(CommentPositionUtilities.GetOrdinaryCommentsOfParsedTree))
         {
             // Each line of a run of /// lines is a comment of its own
             var reportedSpans = CommentPositionUtilities.GetCommentLocations(comment)

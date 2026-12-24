@@ -242,12 +242,13 @@ public class ConditionalOperatorSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the condition carries in front of <c>?</c> keeps its place, and the operator follows it after one
-    /// space
+    /// Verifies that a comment that touches the condition in front of <c>?</c> gets one space there, and the operator follows
+    /// it after one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-018")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentInFrontOfTheQuestionMarkKeepsItsPlace()
     {
         // Arrange
@@ -265,7 +266,7 @@ public class ConditionalOperatorSpacingTests : FormatterTestsBase
                                 {
                                     int M(bool b)
                                     {
-                                        return b/* x */ ? 1 : 2;
+                                        return b /* x */ ? 1 : 2;
                                     }
                                 }
                                 """;

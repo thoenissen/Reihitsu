@@ -114,22 +114,22 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     private const string JoinedMemberAccessChainSource = "class C\n{\n    void M()\n    {\n        var a = b\n            .C()\n\n            .D();\n    }\n}\n";
 
     /// <summary>
-    /// Length of the first element type of <see cref="CreateTupleTypeWrapSource"/> and of the first argument of
+    /// Length of the left operand of <see cref="CreateIndexOperatorWrapSource"/> and of the first argument of
     /// <see cref="CreateArgumentListWrapSource"/>
     /// </summary>
-    private const int FirstElementLength = 63;
+    private const int FirstPartLength = 63;
 
     /// <summary>
-    /// Length of the joined line of <see cref="CreateTupleTypeWrapSource"/> without its second element type:
-    /// <c>        (</c>, the first element type, <c> a, </c>, and <c> b) x = c;</c>
+    /// Length of the joined line of <see cref="CreateIndexOperatorWrapSource"/> without its right operand:
+    /// <c>        x[</c>, the left operand, <c> + </c>, and <c>] = c;</c>
     /// </summary>
-    private const int TupleTypeLineLengthWithoutSecondElement = 23 + FirstElementLength;
+    private const int IndexOperatorLineLengthWithoutRightOperand = 19 + FirstPartLength;
 
     /// <summary>
     /// Length of the joined line of <see cref="CreateArgumentListWrapSource"/> without its second argument:
     /// <c>        var x = Foo(</c>, the first argument, <c>, </c>, and <c>);</c>
     /// </summary>
-    private const int ArgumentListLineLengthWithoutSecondArgument = 24 + FirstElementLength;
+    private const int ArgumentListLineLengthWithoutSecondArgument = 24 + FirstPartLength;
 
     #endregion // Constants
 
@@ -274,8 +274,8 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// <summary>
     /// Verifies that an authored wrap is accepted when the line of the trivia-free output that holds the joined gap fits the
     /// line limit of 150 characters, the limit itself included, and is a differing gap when that line is longer, under LF and
-    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands between two elements of a
-    /// tuple type, which the formatter does not wrap because of the line's length
+    /// CRLF; the line's length counts its indentation and not its line ending. The wrap stands in front of an operator in an
+    /// index, where the formatter keeps an authored line break and writes none because of the line's length
     /// </summary>
     /// <param name="lineLength">Length of the line of the trivia-free output that holds the gap</param>
     /// <param name="lineEnding">Line ending of the written file</param>
@@ -294,9 +294,9 @@ public sealed class TriviaFreeCommandAcceptedGapTests
         using (var fixture = new TemporaryDirectoryFixture())
         {
             fixture.CreateFile("C.cs",
-                               CreateTupleTypeWrapSource(lineLength - TupleTypeLineLengthWithoutSecondElement).Replace("\n",
-                                                                                                                       lineEnding,
-                                                                                                                       StringComparison.Ordinal));
+                               CreateIndexOperatorWrapSource(lineLength - IndexOperatorLineLengthWithoutRightOperand).Replace("\n",
+                                                                                                                              lineEnding,
+                                                                                                                              StringComparison.Ordinal));
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -304,7 +304,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
 
-            var gapClassLine = "  break-missing in TupleType: 1 occurrence(s) in 1 file(s)";
+            var gapClassLine = "  break-missing in AddExpression: 1 occurrence(s) in 1 file(s)";
 
             if (isAccepted)
             {
@@ -510,15 +510,15 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     }
 
     /// <summary>
-    /// Creates a file whose single statement wraps a tuple type behind its first element; on one line, the statement has
-    /// <see cref="TupleTypeLineLengthWithoutSecondElement"/> characters plus the length of the second element type, and both
-    /// lines of the written file stay within the limit for every second element type the tests use
+    /// Creates a file whose single statement wraps an index in front of its operator; on one line, the statement has
+    /// <see cref="IndexOperatorLineLengthWithoutRightOperand"/> characters plus the length of the right operand, and both
+    /// lines of the written file stay within the limit for every right operand the tests use
     /// </summary>
-    /// <param name="secondElementTypeLength">Length of the type of the second element</param>
+    /// <param name="rightOperandLength">Length of the right operand</param>
     /// <returns>The written file, with line feeds</returns>
-    private static string CreateTupleTypeWrapSource(int secondElementTypeLength)
+    private static string CreateIndexOperatorWrapSource(int rightOperandLength)
     {
-        return $"class C\n{{\n    void M()\n    {{\n        ({new string('a', FirstElementLength)} a,\n         {new string('b', secondElementTypeLength)} b) x = c;\n    }}\n}}\n";
+        return $"class C\n{{\n    void M()\n    {{\n        x[{new string('a', FirstPartLength)}\n          + {new string('b', rightOperandLength)}] = c;\n    }}\n}}\n";
     }
 
     /// <summary>
@@ -530,7 +530,7 @@ public sealed class TriviaFreeCommandAcceptedGapTests
     /// <returns>The written file, with line feeds</returns>
     private static string CreateArgumentListWrapSource(int secondArgumentLength)
     {
-        return $"class C\n{{\n    void M()\n    {{\n        var x = Foo({new string('a', FirstElementLength)},\n                    {new string('b', secondArgumentLength)});\n    }}\n}}\n";
+        return $"class C\n{{\n    void M()\n    {{\n        var x = Foo({new string('a', FirstPartLength)},\n                    {new string('b', secondArgumentLength)});\n    }}\n}}\n";
     }
 
     /// <summary>

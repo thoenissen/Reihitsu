@@ -415,12 +415,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment written directly behind the last wrapped statement, with no whitespace in front of it, keeps
-    /// that missing gap in the new block
+    /// Verifies that a comment written directly behind the last wrapped statement, with no whitespace in front of it, gets
+    /// one space there in the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-007")]
-    public void MissingGapInFrontOfTheCommentBehindTheLastStatementStaysMissing()
+    [Requirement("FMT-SPACE-046")]
+    public void CommentThatTouchesTheLastStatementGetsOneSpace()
     {
         // Arrange
         const string input = """
@@ -448,7 +449,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                     A();
-                                                    B();// none
+                                                    B(); // none
                                                 }
                                                 break;
                                         }
@@ -1170,7 +1171,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                          case 2: /* p */ /* q */
                                              {
                                                  /* one */ /* two */
-                                                 C();// none
+                                                 C(); // near
                                              }
                                              break;    // gap
                                      }

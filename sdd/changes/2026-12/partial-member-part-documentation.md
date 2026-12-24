@@ -4,11 +4,11 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-DOC-020, SHARED-DOC-001, SHARED-DOC-005, SHARED-DOC-011, SHARED-DOC-012, SHARED-DIAG-004, RH8017-001, RH8018-001, RH8020-001, RH8021-001, RH8022-001, RH8023-001, RH8024-001, RH8025-001, RH8028-001, RH8029-001, RH8101-001, RH8105-001, RH8108-001, RH8203-001, RH8203-004 |
+| Affected requirements | SHARED-DOC-022, SHARED-DOC-001, SHARED-DOC-005, SHARED-DOC-011, SHARED-DOC-012, SHARED-DIAG-004, RH8017-001, RH8018-001, RH8020-001, RH8021-001, RH8022-001, RH8023-001, RH8024-001, RH8025-001, RH8028-001, RH8029-001, RH8101-001, RH8105-001, RH8108-001, RH8203-001, RH8203-004 |
 
 ## What
 
-A rule that reports a declaration because its documentation lacks an element judges each part of a member that is declared in a defining and an implementing part by the documentation comment that this part carries, including what its `<include>` elements bring in. What the other part carries no longer changes whether a part is reported. SHARED-DOC-020 states this once for these rules, and the second paragraph of SHARED-DIAG-004 names them next to RH8201, RH8203, and RH8306:
+A rule that reports a declaration because its documentation lacks an element judges each part of a member that is declared in a defining and an implementing part by the documentation comment that this part carries, including what its `<include>` elements bring in. What the other part carries no longer changes whether a part is reported. SHARED-DOC-022 states this once for these rules, and the second paragraph of SHARED-DIAG-004 names them next to RH8201, RH8203, and RH8306:
 
 - RH8101 (`<param>`), RH8105 (`<returns>`), and RH8108 (`<typeparam>`);
 - RH8020 to RH8025, RH8028, and RH8029, which require a summary on a method, property, indexer, or event.
@@ -18,7 +18,7 @@ The specs left the parts of a partial member uncovered for these rules until now
 - a defining part whose comment lacks an element is reported also when the implementing part has the element or `<inheritdoc/>`;
 - a defining part whose comment has every required element is no longer reported because the implementing part's comment lacks one.
 
-The same principle holds where an ordinary comment, a preprocessor directive, or disabled text stands between two documentation comments of a part. The compiler reads only the documentation comments behind the last of them, and SHARED-DOC-004 leaves open what such a declaration is judged by. A part now gets the verdict of a declaration in one part with the same leading trivia, as SHARED-DOC-020 states for the rules above and RH8203-004 for RH8203:
+The same principle holds where an ordinary comment, a preprocessor directive, or disabled text stands between two documentation comments of a part. The compiler reads only the documentation comments behind the last of them, and SHARED-DOC-004 leaves open what such a declaration is judged by. A part now gets the verdict of a declaration in one part with the same leading trivia, as SHARED-DOC-022 states for the rules above and RH8203-004 for RH8203:
 
 - the rules above keep every verdict on the implementing part; on the defining part, the verdict now follows its own leading trivia instead of the implementing part's comment;
 - RH8203 no longer reports a part, defining or implementing, only because an `<inheritdoc>` element stands in front of such a separator in a later documentation comment or in the content of an `<include>` element, as it does not report a declaration in one part for it.
@@ -1081,7 +1081,7 @@ The answers to questions 1 and 2 include that, for the rules that require an ele
 
 ### One shared requirement instead of one per rule
 
-The rules differ only in the element they require. SHARED-DOC-020 states whose documentation a part is judged by, for every rule that reports a declaration because its documentation lacks an element, and each rule spec refers to it.
+The rules differ only in the element they require. SHARED-DOC-022 states whose documentation a part is judged by, for every rule that reports a declaration because its documentation lacks an element, and each rule spec refers to it.
 
 ## Alternatives considered
 

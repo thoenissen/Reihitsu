@@ -387,6 +387,391 @@ public class RH7306RegionDescriptionsShouldNotEndWithImplementationAnalyzerTests
         await Verify(testData, Diagnostics(RH7306RegionDescriptionsShouldNotEndWithImplementationAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a region named after the base type <c>Implementation</c> of an override is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    public async Task RegionNamedAfterTheBaseTypeOfAnOverrideIsNotReported()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                    #region Implementation
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // Implementation
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region named after the base type <c>Implementation</c> is reported in a
+    /// type that overrides nothing of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    public async Task RegionNamedAfterABaseTypeNoMemberComesFromIsReported()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                    {|RH7306:#region Implementation|}
+
+                                    int _a;
+
+                                    {|RH7306:#endregion // Implementation|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that each directive is judged on its own description: with another casing than the prescribed name it
+    /// is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task PrescribedNameIsMatchedInItsExactCasing()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                    #region Implementation
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    {|RH7306:#endregion // implementation|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region named after an interface <c>implementation</c> that a member of the type implements is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task RegionNamedAfterALowerCaseInterfaceIsNotReported()
+    {
+        const string testData = """
+                                interface implementation
+                                {
+                                    void N();
+                                }
+
+                                class C : implementation
+                                {
+                                    #region implementation
+
+                                    void implementation.N()
+                                    {
+                                    }
+
+                                    #endregion // implementation
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the name decides, not where the region lies or what it holds, and that a nested type is judged by
+    /// its own members
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task PrescribedNameInAMethodBodyAndInAnotherPartIsNotReported()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                partial class C : Implementation
+                                {
+                                    public override void M()
+                                    {
+                                        #region Implementation
+                                        System.Console.WriteLine();
+                                        #endregion // Implementation
+                                    }
+
+                                    class Nested
+                                    {
+                                        {|RH7306:#region Implementation|}
+
+                                        int _a;
+
+                                        {|RH7306:#endregion // Implementation|}
+                                    }
+                                }
+
+                                partial class C
+                                {
+                                    #region Implementation
+
+                                    int _b;
+
+                                    #endregion // Implementation
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that in a branch the build excludes, the name of a base type is enough, whatever the region holds, and
+    /// that the same name in a type without that base type is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task ExcludedRegionNamedAfterABaseTypeIsNotReported()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                #if FEATURE
+                                    #region Implementation
+
+                                    int _a;
+
+                                    #endregion // Implementation
+                                #endif
+                                }
+
+                                class D
+                                {
+                                #if FEATURE
+                                    {|RH7306:#region Implementation|}
+
+                                    int _a;
+
+                                    {|RH7306:#endregion // Implementation|}
+                                #endif
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a directive whose partner has the prescribed name <c>Implementation</c> is reported without a code
+    /// fix, because nothing would remain of the partner's description
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("RH7306-004")]
+    public async Task NoCodeFixWhenThePartnerDescriptionIsAPrescribedName()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                    {|RH7306:#region Foo implementation|}
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // Implementation
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that both directives of a compiled region around an excluded branch are left out when they name a base
+    /// type, and that both are reported in a type without that base type and in a region without an excluded branch
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task CompiledRegionAroundAnExcludedBranchNamedAfterABaseTypeIsNotReported()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                    #region Implementation
+
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    #endregion // Implementation
+
+                                    {|RH7306:#region Implementation|}
+
+                                    int _a;
+
+                                    {|RH7306:#endregion // Implementation|}
+                                }
+
+                                class D
+                                {
+                                    {|RH7306:#region Implementation|}
+
+                                #if FEATURE
+                                    int _a;
+                                #endif
+
+                                    {|RH7306:#endregion // Implementation|}
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that around an excluded branch each directive is judged by its own description: the directive that names
+    /// the base type is left out, and its partner with a longer description is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task DirectivesAroundAnExcludedBranchAreJudgedByTheirOwnDescription()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                {
+                                    #region Implementation
+
+                                #if FEATURE
+                                #endif
+
+                                    {|RH7306:#endregion // Foo implementation|}
+
+                                    {|RH7306:#region Foo implementation|}
+
+                                #if FEATURE
+                                #endif
+
+                                    #endregion // Implementation
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that opens in the header of the type belongs to the type, and one that opens in the header of
+    /// a nested type to the nested type, whose members ask for no such name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-005")]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInAHeaderIsJudgedByTheTypeOfThatHeader()
+    {
+        const string testData = """
+                                class Implementation
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : Implementation
+                                #region Implementation
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // Implementation
+
+                                    class N
+                                    {|RH7306:#region Implementation|}
+                                    {
+                                        int _a;
+
+                                        {|RH7306:#endregion // Implementation|}
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
