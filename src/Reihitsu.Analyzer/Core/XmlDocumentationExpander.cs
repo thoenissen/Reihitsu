@@ -18,7 +18,7 @@ internal static class XmlDocumentationExpander
 
     /// <summary>
     /// Parses the expanded documentation XML for the declaration. This is the one owner of which documentation a
-    /// declaration is judged by: a part of a partial member by its own (SHARED-DOC-020), and every other declaration by
+    /// declaration is judged by: a part of a partial member by its own (SHARED-DOC-022), and every other declaration by
     /// the documentation of its symbol, which the compiler joins from all parts of a partial type
     /// </summary>
     /// <param name="declaration">Declaration</param>
@@ -160,7 +160,7 @@ internal static class XmlDocumentationExpander
     /// front of a placeholder type, with the tree's path and the compilation's options, so the compiler resolves every
     /// <c>&lt;include&gt;</c> element as it does for the part itself. An empty ordinary comment stands in for every other
     /// trivia of the part except white space and line breaks, so the compiler also chooses the comments that count as it
-    /// does for a declaration in one part with the same leading trivia (SHARED-DOC-020)
+    /// does for a declaration in one part with the same leading trivia (SHARED-DOC-022)
     /// </remarks>
     private static XElement GetExpandedDocumentationOfDefiningPart(MemberDeclarationSyntax definingPart,
                                                                    SemanticModel semanticModel,
