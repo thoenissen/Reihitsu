@@ -51,14 +51,15 @@ internal sealed class PlaygroundUnknownNames
     /// <summary>
     /// Determines whether an unknown name can change the total of a member. Each operator or call that could bind needs the
     /// expressions with unknown names below it to have a fitting type. For each of them, everything that binds once these
-    /// expressions fit is counted, so operators that join into one sequence are seen together
+    /// expressions fit is counted, so operators that join into one sequence are seen together. An operator on enum flags is
+    /// left out, or fits only together with the operator it is an operand of
     /// </summary>
     /// <param name="judgment">The judged member</param>
     /// <returns><see langword="true"/> when a declaration of an unknown name can give another total; otherwise <see langword="false"/></returns>
     internal static bool CanChangeTotal(CognitiveComplexityJudgment judgment)
     {
         var names = new PlaygroundUnknownNames(judgment.SemanticModel);
-        var candidates = new List<(SyntaxNode Node, HashSet<string> Unknown)>();
+        var candidates = new Dictionary<SyntaxNode, HashSet<string>>();
 
         // A local function in the body is judged on its own
         foreach (var node in judgment.Body.DescendantNodesAndSelf(static node => node is not LocalFunctionStatementSyntax))
@@ -66,26 +67,36 @@ internal sealed class PlaygroundUnknownNames
             if (node is BinaryExpressionSyntax binary
                 && names.IsUnboundBitwiseOperator(binary))
             {
-                if (names.CanBeBoolean(binary, out var unknown)
-                    && unknown.Count > 0)
+                if (names.IsPartOfNumericTest(binary)
+                    || names.CanBeBoolean(binary, out var unknown) == false
+                    || unknown.Count == 0)
                 {
-                    candidates.Add((node, unknown));
+                    continue;
+                }
+
+                if (names.GetUndeclaredType(binary) == null)
+                {
+                    candidates.Add(node, unknown);
+                }
+                else if (candidates.TryGetValue(GetOutermostInParentheses(binary).Parent, out var enclosing))
+                {
+                    candidates.Add(node, enclosing);
                 }
             }
             else if (node is InvocationExpressionSyntax invocation
                      && judgment.Member != null
                      && names.CanBeRecursion(invocation, judgment.Member))
             {
-                candidates.Add((node, [GetKey(invocation)]));
+                candidates.Add(node, [GetKey(invocation)]);
             }
         }
 
-        return candidates.Select(candidate => candidate.Unknown)
+        return candidates.Values
                          .Distinct(HashSet<string>.CreateSetComparer())
                          .Any(fitting =>
                               {
-                                  var assumed = candidates.Where(candidate => candidate.Unknown.IsSubsetOf(fitting))
-                                                          .Select(candidate => candidate.Node)
+                                  var assumed = candidates.Where(candidate => candidate.Value.IsSubsetOf(fitting))
+                                                          .Select(candidate => candidate.Key)
                                                           .ToHashSet();
 
                                   return CognitiveComplexityWalker.Compute(judgment.Body,
@@ -105,6 +116,21 @@ internal sealed class PlaygroundUnknownNames
     private static string GetKey(ExpressionSyntax expression)
     {
         return expression.ToString();
+    }
+
+    /// <summary>
+    /// Gets an expression with every pair of parentheses around it
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns>The outermost parentheses; the expression itself when it stands in none</returns>
+    private static ExpressionSyntax GetOutermostInParentheses(ExpressionSyntax expression)
+    {
+        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized;
+        }
+
+        return expression;
     }
 
     /// <summary>
@@ -231,6 +257,133 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
+    /// Determines whether an operator is a test of enum flags against a number, or stands in an operand of one
+    /// </summary>
+    /// <param name="binary">The operator</param>
+    /// <returns><see langword="true"/> when the result of the operator, or of one around it, is compared with a number; otherwise <see langword="false"/></returns>
+    private bool IsPartOfNumericTest(BinaryExpressionSyntax binary)
+    {
+        return binary.AncestorsAndSelf()
+                     .OfType<BinaryExpressionSyntax>()
+                     .Any(current => IsUnboundBitwiseOperator(current) && IsComparedWithNumber(current));
+    }
+
+    /// <summary>
+    /// Determines whether an expression is compared with a number: by a comparison operator, or by an <c>is</c> or
+    /// <c>is not</c> with a constant
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns><see langword="true"/> for a comparison with a number; otherwise <see langword="false"/></returns>
+    private bool IsComparedWithNumber(ExpressionSyntax expression)
+    {
+        var compared = GetOutermostInParentheses(expression);
+
+        return compared.Parent switch
+               {
+                   BinaryExpressionSyntax
+                   {
+                       RawKind: (int)SyntaxKind.EqualsExpression
+                                or (int)SyntaxKind.NotEqualsExpression
+                                or (int)SyntaxKind.LessThanExpression
+                                or (int)SyntaxKind.LessThanOrEqualExpression
+                                or (int)SyntaxKind.GreaterThanExpression
+                                or (int)SyntaxKind.GreaterThanOrEqualExpression
+                   } comparison => IsNumber(comparison.Left == compared ? comparison.Right : comparison.Left),
+
+                   // A constant that is a name parses as a type
+                   BinaryExpressionSyntax { RawKind: (int)SyntaxKind.IsExpression } test => _semanticModel.GetConstantValue(test.Right).HasValue
+                                                                                            && IsNumber(test.Right),
+                   IsPatternExpressionSyntax { Pattern: ConstantPatternSyntax constant } => IsNumber(constant.Expression),
+                   IsPatternExpressionSyntax { Pattern: UnaryPatternSyntax { Pattern: ConstantPatternSyntax constant } } => IsNumber(constant.Expression),
+                   _ => false
+               };
+    }
+
+    /// <summary>
+    /// Determines whether an expression is a number, or a nullable one
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns><see langword="true"/> for a number; otherwise <see langword="false"/></returns>
+    private bool IsNumber(ExpressionSyntax expression)
+    {
+        var type = CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type);
+
+        return type?.SpecialType is SpecialType.System_SByte
+                                 or SpecialType.System_Byte
+                                 or SpecialType.System_Int16
+                                 or SpecialType.System_UInt16
+                                 or SpecialType.System_Int32
+                                 or SpecialType.System_UInt32
+                                 or SpecialType.System_Int64
+                                 or SpecialType.System_UInt64
+                                 or SpecialType.System_IntPtr
+                                 or SpecialType.System_UIntPtr
+                                 or SpecialType.System_Decimal
+                                 or SpecialType.System_Single
+                                 or SpecialType.System_Double;
+    }
+
+    /// <summary>
+    /// Gets the undeclared type an expression is a value of, as an enum in another file is: the compiler gives the expression
+    /// this type, or the code writes it as a member of the type. <c>~</c> on such a value, and a <c>&amp;</c>, <c>|</c>, or
+    /// <c>^</c> on two of them, gives such a value again
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns>The type as the code writes it; <see langword="null"/> when nothing names an undeclared type</returns>
+    private string GetUndeclaredType(ExpressionSyntax expression)
+    {
+        expression = CognitiveComplexityWalker.StripParentheses(expression);
+
+        if (expression is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.BitwiseNotExpression } complement)
+        {
+            return GetUndeclaredType(complement.Operand);
+        }
+
+        if (expression is BinaryExpressionSyntax binary
+            && IsUnboundBitwiseOperator(binary))
+        {
+            var type = GetUndeclaredType(binary.Left);
+
+            return type == GetUndeclaredType(binary.Right) ? type : null;
+        }
+
+        // The compiler gives an expression it knows nothing about a type without a name
+        if (CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type) is IErrorTypeSymbol { Name.Length: > 0 } undeclared)
+        {
+            return undeclared.ToDisplayString();
+        }
+
+        return expression is MemberAccessExpressionSyntax memberAccess
+               && _semanticModel.GetSymbolInfo(memberAccess.Expression).Symbol is not INamespaceOrTypeSymbol
+               && CanNameType(memberAccess.Expression)
+                   ? memberAccess.Expression.ToString()
+                   : null;
+    }
+
+    /// <summary>
+    /// Determines whether the receiver of a member can be the name of a type: it is one, or no part of it is declared as
+    /// something else, except as a value that has the name of its type
+    /// </summary>
+    /// <param name="receiver">The receiver</param>
+    /// <returns><see langword="true"/> when the receiver can name a type; otherwise <see langword="false"/></returns>
+    private bool CanNameType(ExpressionSyntax receiver)
+    {
+        return _semanticModel.GetSymbolInfo(receiver).Symbol switch
+               {
+                   INamespaceOrTypeSymbol => true,
+                   null => receiver switch
+                           {
+                               SimpleNameSyntax name => IsUnknownName(name),
+                               MemberAccessExpressionSyntax memberAccess => IsUnknownName(memberAccess.Name) && CanNameType(memberAccess.Expression),
+                               _ => receiver is AliasQualifiedNameSyntax
+                           },
+                   var value => _semanticModel.GetTypeInfo(receiver).Type is IErrorTypeSymbol type
+                                && type.Name == value.Name
+                                && receiver is IdentifierNameSyntax
+               };
+    }
+
+    /// <summary>
     /// Determines whether an expression is a <c>bool</c>, or can be one with a declaration of the unknown names in it
     /// </summary>
     /// <param name="expression">The operand of a <c>&amp;</c>, <c>|</c>, or <c>^</c>, or such an operator itself</param>
@@ -279,14 +432,9 @@ internal sealed class PlaygroundUnknownNames
             return true;
         }
 
-        return _semanticModel.GetTypeInfo(operand).Type switch
+        return CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(operand).Type) switch
                {
                    null or IErrorTypeSymbol => isUnknown,
-                   INamedTypeSymbol
-                   {
-                       OriginalDefinition.SpecialType: SpecialType.System_Nullable_T,
-                       TypeArguments: [IErrorTypeSymbol]
-                   } => isUnknown,
                    var type => CognitiveComplexityWalker.IsBooleanOrNullableBoolean(type)
                };
     }

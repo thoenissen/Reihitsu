@@ -228,7 +228,7 @@ html, body {
     white-space: nowrap;
 }
 
-/* A line of notes that is pointed at, tapped, or reached with the keyboard lies in full above the code, on more lines when it
+/* A line of notes that is pointed at, tapped, or the current one of the keyboard lies in full above the code, on more lines when it
    is wider than the pane; the margin keeps its width, because it is as wide as it may be whenever it cuts a line off */
 .playground-notes-line:hover,
 .playground-notes-line:focus {
@@ -238,6 +238,7 @@ html, body {
     max-width: calc(100cqw - 1rem);
     overflow: visible;
     white-space: normal;
+    overflow-wrap: anywhere;
     background: var(--color-canvas-subtle);
     outline: 1px solid var(--color-border);
 }

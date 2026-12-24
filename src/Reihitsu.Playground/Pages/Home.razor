@@ -24,7 +24,7 @@
             <div class="playground-output-layers">
                 @if (_isComplexityShown && _complexity?.Rows.Count > 0)
                 {
-                    <PlaygroundComplexityMargin Rows="_complexity.Rows" />
+                    <PlaygroundComplexityMargin @key="_complexity" Rows="_complexity.Rows" />
                 }
                 <pre id="playground-output" class="playground-code" role="region" aria-labelledby="playground-output-label">@_outputHighlighting.Content</pre>
             </div>

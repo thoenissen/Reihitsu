@@ -170,18 +170,25 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
+    /// Strips the question mark of a nullable value type
+    /// </summary>
+    /// <param name="type">Type</param>
+    /// <returns>The type <c>T</c> of a <c>T?</c>; any other type as it is</returns>
+    internal static ITypeSymbol StripNullable(ITypeSymbol type)
+    {
+        return type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable
+                   ? nullable.TypeArguments[0]
+                   : type;
+    }
+
+    /// <summary>
     /// Determines whether a type is <c>bool</c> or <c>bool?</c>
     /// </summary>
     /// <param name="type">Type</param>
     /// <returns><see langword="true"/> for <c>bool</c> or <c>bool?</c>; otherwise <see langword="false"/></returns>
     internal static bool IsBooleanOrNullableBoolean(ITypeSymbol type)
     {
-        if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
-        {
-            type = nullable.TypeArguments[0];
-        }
-
-        return type.SpecialType == SpecialType.System_Boolean;
+        return StripNullable(type).SpecialType == SpecialType.System_Boolean;
     }
 
     /// <summary>
