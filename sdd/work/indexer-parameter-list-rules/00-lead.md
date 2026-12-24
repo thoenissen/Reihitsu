@@ -17,7 +17,12 @@ The specs of RH5105, RH5106, RH5107, RH5108, and RH5109 name an indexer's list a
 
 ## Maintainer answers
 
-First batch (shape questions 1 to 4 of `01-spec-author.md`, same labels) asked on 2026-12-24; waiting.
+First batch (shape questions 1 to 4 of `01-spec-author.md`, same labels), asked and answered on 2026-12-24: 1A, 2A, 3A, 4A.
+
+- 1A — RH5105 to RH5109 all check the parameter list of an indexer with accessors, as they do for a method; the fixes write the formatter's layout (one line). A list with one parameter per line and its commas last is not reported.
+- 2A — An indexer with an expression body stays with RH5419 alone; the five rules do not report it.
+- 3A — A list the formatter keeps on several lines is reported as for a method; no fix is offered when the list holds a comment, a directive, or disabled text.
+- 4A — The RH5105 and RH5106 titles, messages, and code-fix titles say "parenthesis or bracket", as the table in question 4 gives them.
 
 ## Decisions taken
 
@@ -31,4 +36,4 @@ None yet.
 
 ## Next step
 
-Wait for the maintainer's answers, record them above, then route them to the spec author for the full draft.
+Spec author: full draft on the answers (`02-spec-author.md`); then the skeptic.
