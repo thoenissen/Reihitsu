@@ -29,13 +29,20 @@ The maintainer chose option A for all eight output questions of `01-spec-author.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Change doc, PLAY prefix, two non-goals narrowed, rule page left alone | as `01`/`02-spec-author.md`, Internal choices | one page, and what is reported does not change | internal, or follows the answers | – |
+| 2 | skeptic | Where the shared counting lives | `Reihitsu.Playground` references `Reihitsu.Analyzer`; nothing moves to Core | the page needs the counting and the decisions about judged members; both live there; 177 KB is within the 0.2 MB the maintainer was told | size as told | – |
+| 3 | skeptic | Architecture risk: which members are judged, by which initializer, recursion, when reported, the default limit are private to the analyzer class | one owner that the analyzer and the page both read; the page never decides them again; RH2009's diagnostics stay as they are | `findings.md`, one rule stated twice | RH2009 output unchanged; the page shows what RH2009 decides | – |
+| 4 | skeptic | Boundaries stated as lists (PLAY-019 to 022, 024) | restate each by its cause (`03-skeptic.md`, Internal choices 2); PLAY-022 no unconditional equality | a list misses members | answered cases keep their output | – |
+| 5 | skeptic | 176 files or one packed file | the implementer's choice, the simpler one that works on the static host | both within the size told | same page behavior | – |
+| 6 | skeptic | Issue goal 'totals match the diagnostics' | kept under the condition of PLAY-022; the test also compares with the shared counting | diagnostics exist only for nested members above the limit | the maintainer saw the condition in question 5 | – |
 
 ## Follow-up candidates
 
-_None yet._
+- `[GeneratedCode]` on a type with several parts, and on a local function, does not keep RH2009 (perhaps other rules) from reporting, against SHARED-DIAG-001 (`03-skeptic.md`). No user code damaged; `no corpus hit` in `src/`, Scruffy not searched: `register`, unless a corpus hit is found.
 
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: output questions 1 to 8 answered (all A).
-- Next: spec author's full draft (change doc and spec), then the skeptic, who checks the loading of the .NET reference assemblies in the browser.
+- Last step: skeptic (`03-skeptic.md`): feasible; loading 176 reference assemblies in a browser works (2.96 MB).
+- Second batch posted to the maintainer, waiting: questions 1 to 7 of `02-spec-author.md` with the skeptic's rows, 8 of `03-skeptic.md`, 9 the loading line during the first count. Labels unchanged. Differences from the handovers: recommendation B for all of question 3; in question 2 the order row recommends B (order by the operator or keyword a note is for, which is the order the answered `+1 &&, +1 ||` has).
+- Next: record the answers, fresh spec author for the amendment, lead accepts the change doc, then the test implementer.
