@@ -47,12 +47,19 @@ reihitsu_timing_write()
 
 # Runs a command with its standard output passed through line by line, and
 # returns its exit code. It sets REIHITSU_TIMING_PASSED, REIHITSU_TIMING_FAILED,
-# and REIHITSU_TIMING_SKIPPED to the counts of the last `dotnet test` summary
-# line the command wrote ("Passed!  - Failed: N, Passed: N, Skipped: N, ...",
-# whatever its indicator: "Passed!", "Failed!", or "Skipped!"), or each to "-"
-# when it wrote none, as a test project that does not compile. A last line
-# without a line feed is passed through and read like every other line.
-# Standard error is not touched.
+# and REIHITSU_TIMING_SKIPPED to the counts of the `dotnet test` summary line
+# ("Passed!  - Failed: N, Passed: N, Skipped: N, ...", whatever its indicator:
+# "Passed!", "Failed!", or "Skipped!"), or each to "-" when the run printed
+# none, as a test project that does not compile or a console logger of normal
+# verbosity. A last line without a line feed is passed through and read like
+# every other line. Standard error is not touched.
+#
+# A test's own output can hold a line of that shape. The run's summary starts
+# in the first column and follows all test output, so the last such line counts.
+# A console logger of normal or detailed verbosity ends the run with a block that
+# starts with "Total tests:" instead, so that line discards every summary in
+# front of it: they all came from tests. Only a run that ends with neither, as
+# after a crash of the test host, can still record a line a test wrote.
 #
 #   reihitsu_timing_run_test <command> [<argument>...]
 reihitsu_timing_run_test()
@@ -79,10 +86,14 @@ reihitsu_timing_run_test()
 
         printf '%s\n' "$line"
 
-        if [[ "$line" =~ [A-Za-z]+!\ +-\ +Failed:\ *([0-9]+),\ *Passed:\ *([0-9]+),\ *Skipped:\ *([0-9]+) ]]; then
+        if [[ "$line" =~ ^[A-Za-z]+!\ +-\ +Failed:\ *([0-9]+),\ *Passed:\ *([0-9]+),\ *Skipped:\ *([0-9]+) ]]; then
             REIHITSU_TIMING_FAILED="${BASH_REMATCH[1]}"
             REIHITSU_TIMING_PASSED="${BASH_REMATCH[2]}"
             REIHITSU_TIMING_SKIPPED="${BASH_REMATCH[3]}"
+        elif [[ "$line" == "Total tests:"* ]]; then
+            REIHITSU_TIMING_FAILED="-"
+            REIHITSU_TIMING_PASSED="-"
+            REIHITSU_TIMING_SKIPPED="-"
         fi
     done < <(if "$@"; then printf '%s0\n' "$marker"; else printf '%s%s\n' "$marker" "$?"; fi)
 

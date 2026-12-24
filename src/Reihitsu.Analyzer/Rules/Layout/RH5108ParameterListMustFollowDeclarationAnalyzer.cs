@@ -1,9 +1,9 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -39,13 +39,17 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
     #region Methods
 
     /// <summary>
-    /// Reports the first parameter of a parameter list in parentheses, whatever the list belongs to, when it starts on a
-    /// later line than the opening parenthesis (RH5108-001)
+    /// Reports the first parameter of a parameter list in parentheses, whatever the list belongs to, or of the bracketed list
+    /// of an indexer without an expression body (SHARED-JOIN-004), when it starts on a later line than the opening
+    /// parenthesis or bracket (RH5108-001)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnParameterList(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not ParameterListSyntax { Parameters.Count: > 0 } parameterList)
+        var parameterList = ParameterListLayoutPolicy.GetCheckedParameterList(context.Node);
+
+        if (parameterList == null
+            || parameterList.Parameters.Count == 0)
         {
             return;
         }
@@ -59,15 +63,17 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
             return;
         }
 
-        if (parameterList.OpenParenToken.GetLocation().GetLineSpan().StartLinePosition.Line
+        var openingToken = SyntaxNodeUtilities.GetOpeningToken(parameterList);
+
+        if (openingToken.GetLocation().GetLineSpan().StartLinePosition.Line
             == firstParameterFirstToken.GetLocation().GetLineSpan().StartLinePosition.Line)
         {
             return;
         }
 
-        // The formatter refuses to pull the first parameter onto the opening parenthesis line when a comment or
+        // The formatter refuses to pull the first parameter onto the line of the opening token when a comment or
         // directive sits in the gap, so flagging that shape would leave a permanent diagnostic.
-        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.OpenParenToken, firstParameterFirstToken))
+        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(openingToken, firstParameterFirstToken))
         {
             return;
         }
@@ -84,7 +90,7 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnParameterList, SyntaxKind.ParameterList);
+        context.RegisterSyntaxNodeAction(OnParameterList, ParameterListLayoutPolicy.ParameterListKinds);
     }
 
     #endregion // DiagnosticAnalyzer
