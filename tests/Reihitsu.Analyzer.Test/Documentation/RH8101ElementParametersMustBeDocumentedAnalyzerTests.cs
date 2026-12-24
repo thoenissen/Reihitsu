@@ -671,5 +671,54 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzerTests : AnalyzerTest
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies the shared specification example: the value of a set accessor without a param element is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8101-001")]
+    [Requirement("SHARED-DOC-021")]
+    public async Task VerifySpecificationExampleDoesNotReportUndescribedSetterValue()
+    {
+        const string source = """
+                              /// <summary>
+                              /// Grid
+                              /// </summary>
+                              public class Grid
+                              {
+                                  /// <summary>
+                                  /// Item
+                                  /// </summary>
+                                  /// <param name="index">Index</param>
+                                  public int this[int index] { get => index; set { } }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the receiver of an extension block without a param element is not reported, unlike the parameter of its member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8101-001")]
+    public async Task VerifyNoDiagnosticForReceiverOfExtensionBlock()
+    {
+        const string source = """
+                              public static class Extensions
+                              {
+                                  /// <summary>Text values</summary>
+                                  extension(string value)
+                                  {
+                                      /// <summary>Parses</summary>
+                                      public int Parse(int {|#0:length|}) => 0;
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8101ElementParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }
