@@ -145,7 +145,9 @@ public class HomePageTests
             var button = page.Find("button");
 
             Assert.AreEqual("Format", button.TextContent);
-            Assert.AreEqual("playground-grid", button.PreviousElementSibling?.ClassName, "The button must follow the editors.");
+            Assert.AreEqual("playground-grid",
+                            PlaygroundMarkup.GetFormatRow(button).PreviousElementSibling?.ClassName,
+                            "The button must follow the editors.");
         }
     }
 
@@ -266,7 +268,7 @@ public class HomePageTests
 
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
             Assert.AreSequenceEqual(new[] { SyntaxErrorMessage, "line 1, column 28 — CS1002: ; expected" }, PlaygroundMarkup.GetMessageLines(page));
-            Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(message);
         }
     }
 
@@ -316,7 +318,7 @@ public class HomePageTests
             Assert.AreEqual(input, PlaygroundMarkup.GetOutputText(page));
             Assert.AreSequenceEqual(new[] { "The input contains syntax the formatter does not support and was left unchanged: line 5, column 13 — a comment between a variable declaration's own tokens." },
                                     PlaygroundMarkup.GetMessageLines(page));
-            Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(message);
         }
     }
 
@@ -363,7 +365,7 @@ public class HomePageTests
 
             Assert.AreEqual(HiddenCodeSource, PlaygroundMarkup.GetOutputText(page));
             Assert.AreSequenceEqual(new[] { HiddenCodeMessage }, PlaygroundMarkup.GetMessageLines(page));
-            Assert.AreEqual("BUTTON", message.PreviousElementSibling?.TagName, "The message must appear below the button.");
+            PlaygroundMarkup.AssertBelowFormatButton(message);
         }
     }
 

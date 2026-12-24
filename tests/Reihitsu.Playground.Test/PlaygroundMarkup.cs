@@ -38,6 +38,12 @@ namespace Reihitsu.Playground.Test;
 /// </description>
 /// </item>
 /// <item><description>The message box is <c>.playground-message</c>; each of its lines is one of its child elements.</description></item>
+/// <item>
+/// <description>
+/// The "Format" button is the first <c>button</c> of the page. It stands directly below the editors, by itself or in a row
+/// with the controls next to it, and the message box follows directly below the button or that row.
+/// </description>
+/// </item>
 /// </list>
 /// </summary>
 internal static class PlaygroundMarkup
@@ -234,6 +240,59 @@ internal static class PlaygroundMarkup
         var box = page.Find(".playground-message");
 
         return box.Children.Select(line => line.TextContent.Trim()).ToList();
+    }
+
+    /// <summary>
+    /// Gets the row of the "Format" button: the button itself, or the box around it that holds the controls next to it
+    /// </summary>
+    /// <param name="button">The button</param>
+    /// <returns>The box that is a sibling of the editors</returns>
+    internal static IElement GetFormatRow(IElement button)
+    {
+        var row = button;
+
+        while (row.ParentElement != null
+               && row.ParentElement.QuerySelector("#playground-input") == null)
+        {
+            row = row.ParentElement;
+        }
+
+        return row;
+    }
+
+    /// <summary>
+    /// Asserts that a box stands directly below the "Format" button: it follows the button, or the row that holds the button
+    /// and the controls next to it
+    /// </summary>
+    /// <param name="box">The box</param>
+    internal static void AssertBelowFormatButton(IElement box)
+    {
+        var previous = box.PreviousElementSibling;
+
+        Assert.IsTrue(previous != null
+                      && (previous.TagName == "BUTTON" || previous.QuerySelector("button") != null)
+                      && previous.QuerySelector("#playground-input") == null,
+                      "The box must appear directly below the \"Format\" button.");
+    }
+
+    /// <summary>
+    /// Gets the output pane: the box that shows the output and scrolls it up and down, the output itself or a box around it
+    /// inside its column
+    /// </summary>
+    /// <param name="document">The styled document</param>
+    /// <returns>The output pane</returns>
+    internal static IElement GetOutputPane(IDocument document)
+    {
+        var pane = document.QuerySelector("#playground-output");
+
+        while (PlaygroundStyles.GetComputed(document, pane, "overflow-y") is not ("auto" or "scroll"))
+        {
+            pane = pane.ParentElement;
+
+            Assert.IsFalse(pane == null || pane.ClassList.Contains("playground-column"), "A box inside the output's column must scroll the output.");
+        }
+
+        return pane;
     }
 
     /// <summary>
