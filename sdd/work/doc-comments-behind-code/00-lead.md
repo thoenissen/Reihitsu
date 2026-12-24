@@ -102,6 +102,7 @@ Fourth batch: the maintainer answered "as recommended", which selects 1A and 2A.
 | 11 | Spec author | Decision 10 does not hold: the refused class is unstable, needs no directive, and matches neither `main` nor FMT-DOC-014 (08-spec-author.md, F1) | Overrule decision 10; repair F1 so the class is stable. Only a limit that is left after the repair and is stable is specified | Safety rail (FMT-PIPE-004), repairable within the scope | FMT-DOC-014 (answers 1 and 2 of batch 1) decides the output | pending |
 | 12 | Spec author | Sorting using directives turns `/** a */` into the documentation of the type (F2) | Repair: every comment that would document the type on the result goes on its own line above its directive. The spec gains the example | Safety rail (FMT-DOC-015, FMT-PIPE-004), repairable within the scope | Answered pattern: batch 2, answer 1 | pending |
 | 13 | Spec author | Continued the spec author with a cold cache above the 50 thousand mark, against the table in `lead.md`, section 4 | Kept; its next follow-up goes to a fresh agent | It had just built the fixtures and findings the answers were about | Process only | aa1b97b |
+| 14 | Spec author | In a hole of a non-verbatim interpolated string before C# 11, the whitespace around a comment that documents nothing stays as written (12-spec-author.md, F3) | Keep the code; FMT-BREAK-044 states that the gap is left as written there. The PR names the class | A rare input class (a documentation comment inside such a hole, below C# 11) that the run already leaves as parsed by a cheap check; the output is stable and that of `main` | Leaving a rare construct as written puts nothing in question (`sdd/policy.md`, *Code-fix coverage*) | pending |
 
 ## Follow-up candidates
 
@@ -111,4 +112,6 @@ Fourth batch: the maintainer answered "as recommended", which selects 1A and 2A.
 
 ## State
 
-All four batches are answered, and the code already gives both answers of the fourth. Next: a fresh spec author states them (`12-spec-author.md`), a test implementer pins them (`13-test-implementer.md`), then the cleaner (`14-cleaner.md`), the spec checker (`15-spec-checker.md`), and the auditor.
+The specs carry batch 4 (`12-spec-author.md`). The fifth batch is posted, one question, and all role work waits for the answer: `using System.Text;    /** a */// b`, several spaces in front of the comment that moves and none behind it. A one space (recommended), B the four spaces (the branch today), C none. It is asked because answer 1A of batch 4, read word for word, gives C, while a single space in the same place stays one space.
+
+Next, with the answer: a spec author states it and decision 14, the test implementer pins batch 4 and this case (`12-spec-author.md`, *Examples for the tests*), the implementer changes the code if A or C is chosen, then the cleaner, the spec checker, and the auditor.
