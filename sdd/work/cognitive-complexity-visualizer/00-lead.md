@@ -42,6 +42,11 @@ Third batch (both raised by `06-implementer.md`). The maintainer took both recom
 1. A: no line about unknown types when both sides of the operator are values of the same undeclared type, written as a variable of that type or as `Type.Member`, or when the result is compared with a number. No line for `(kind & Kind.A) != 0`, `(kind & Kind.A) == Kind.A` (both with `Kind kind`), and `Kind.A | Kind.B`; the line for `strict & Settings.Enabled` (with `bool strict`) and `order.IsPaid & strict`. Reason given: this is the usual way to test enum flags, which never counts for an enum; the price is a missing line for a class that acts as a `bool`.
 2. A: the margin is one Tab stop; in it, the up and down arrow keys move from one line of notes to the next, and the current line is shown in full. From the input to "Format": 3 presses of Tab, however many lines have notes. Pointing and tapping stay as built. The maintainer was told that this is not tried yet and that the lead comes back if it does not work in the browser.
 
+Fourth batch (raised by `14-spec-checker.md`). The maintainer took both recommendations, which are what is built:
+
+1. A: coming back to the margin with Tab keeps the line that was current; clicking or tapping a line of notes makes it the current one, so an arrow key goes on from it; unticking and ticking the box without "Format" starts at the first line of notes. New notes after "Format" start at the first line, as specified.
+2. A: a screen reader says `Cognitive complexity` as the margin's name, together with the current line of notes.
+
 Request during the run, not a change of its scope: the run's final message reports to the maintainer which types (and other causes) can make a page total differ from the real RH2009 diagnostic. The maintainer holds that cognitive complexity should not depend on types at all and wants to look at that separately, after this run. Facts for it: RH2009 asks the compiler in two places, whether `&`, `|`, `^` is the operator of `bool`, and which method a call binds to (recursion). Other causes: `#if` symbols, members in another part of a partial type, ambiguous implicit usings, a configured limit.
 
 ## Decisions taken
@@ -71,6 +76,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: cleaner clean (`13`), spec checker 2 findings (`14`). Fourth batch posted to the maintainer, waiting: which line of notes is current, and the margin's name for screen readers.
-- Next: spec author states the answer in PLAY-017 and PLAY-025 or the change doc, test implementer pins it, code only if the answer differs from what is built; spec checker; auditor (full), validator.
+- Last step: fourth batch answered (1A, 2A), as built.
+- Next: spec author (`15`) and test implementer (`16`) at the same time; implementer only if a new test fails; cleaner (`17`), spec checker (`18`), auditor (`19`, full), validator (`20`).
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
