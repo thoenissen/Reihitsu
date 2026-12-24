@@ -245,6 +245,24 @@ public class ComplexityCheckboxTests
     }
 
     /// <summary>
+    /// Verifies the specification example: the margin has the accessible name a screen reader says when the margin gets the
+    /// focus, and the current line of notes, which stands inside the margin, keeps its own text as what is read
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-025")]
+    public void SpecExampleMarginIsNamedForAssistiveTechnology()
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            var margin = page.Page.Find(".playground-notes");
+
+            Assert.AreEqual("Cognitive complexity", PlaygroundMarkup.GetAccessibleName(page.Page, margin));
+            Assert.AreEqual("_step: total 0", page.GetCurrentNotes());
+            Assert.IsEmpty(margin.QuerySelectorAll("[aria-label], [aria-labelledby]"), "No other name must replace the text of a line of notes.");
+        }
+    }
+
+    /// <summary>
     /// Gets the element that shows the line about the complexity
     /// </summary>
     /// <param name="page">The page</param>

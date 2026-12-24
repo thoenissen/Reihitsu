@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 using AngleSharp.Dom;
 
@@ -309,6 +311,58 @@ internal static class PlaygroundMarkup
     }
 
     /// <summary>
+    /// Gets the accessible name of an element from the attributes and labels a name is computed from: the text of the elements
+    /// <c>aria-labelledby</c> names, else <c>aria-label</c>, else the text of a <c>label</c> whose <c>for</c> names the element
+    /// when the element is labelable. The two ARIA attributes count only when the element's role may be named: ARIA 1.2
+    /// prohibits naming the roles in <see cref="IsNamingProhibited"/>, and assistive technology may ignore such a name
+    /// </summary>
+    /// <param name="page">The rendered page</param>
+    /// <param name="element">The element</param>
+    /// <returns>The accessible name, or an empty string when it has none</returns>
+    internal static string GetAccessibleName(IRenderedComponent<Home> page, IElement element)
+    {
+        if (IsNamingProhibited(element) == false)
+        {
+            var labelledBy = element.GetAttribute("aria-labelledby");
+
+            if (string.IsNullOrWhiteSpace(labelledBy) == false)
+            {
+                return string.Join(" ",
+                                   labelledBy.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                             .Select(id => NormalizeWhitespace(page.Find($"[id='{id}']").TextContent)));
+            }
+
+            var label = element.GetAttribute("aria-label");
+
+            if (string.IsNullOrWhiteSpace(label) == false)
+            {
+                return NormalizeWhitespace(label);
+            }
+        }
+
+        var labelable = element.LocalName is "button" or "input" or "meter" or "output" or "progress" or "select" or "textarea";
+
+        if (labelable && string.IsNullOrEmpty(element.Id) == false)
+        {
+            var labels = page.FindAll($"label[for='{element.Id}']");
+
+            return string.Join(" ", labels.Select(item => NormalizeWhitespace(item.TextContent)));
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Collapses every run of whitespace to one space, so text split across markup lines compares as rendered
+    /// </summary>
+    /// <param name="text">The text to normalize</param>
+    /// <returns>The normalized text</returns>
+    internal static string NormalizeWhitespace(string text)
+    {
+        return Regex.Replace(text, @"\s+", " ", RegexOptions.None, Regex.InfiniteMatchTimeout).Trim();
+    }
+
+    /// <summary>
     /// Enters a text into the input and presses "Format", and waits until the page has finished the work both started
     /// </summary>
     /// <param name="page">The rendered page</param>
@@ -387,6 +441,32 @@ internal static class PlaygroundMarkup
             .GetResult();
 
         return states;
+    }
+
+    /// <summary>
+    /// Determines whether ARIA 1.2 prohibits naming the element's role by <c>aria-label</c> or <c>aria-labelledby</c>. The role
+    /// is the first token of an explicit <c>role</c>; without one, HTML-AAM maps <c>div</c>, <c>pre</c>, and <c>span</c> to
+    /// <c>generic</c>
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <returns><see langword="true"/> when a name from <c>aria-label</c> or <c>aria-labelledby</c> is prohibited</returns>
+    private static bool IsNamingProhibited(IElement element)
+    {
+        var explicitRole = element.GetAttribute("role")?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        var role = explicitRole ?? (element.LocalName is "div" or "pre" or "span" ? "generic" : null);
+
+        return role is "caption"
+                    or "code"
+                    or "deletion"
+                    or "emphasis"
+                    or "generic"
+                    or "insertion"
+                    or "none"
+                    or "paragraph"
+                    or "presentation"
+                    or "strong"
+                    or "subscript"
+                    or "superscript";
     }
 
     /// <summary>

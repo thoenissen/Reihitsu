@@ -8,6 +8,7 @@ using AngleSharp.Dom;
 
 using Bunit;
 
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -42,6 +43,12 @@ namespace Reihitsu.Playground.Test;
 /// margin has <c>aria-current="true"</c>, also while the margin does not have the focus: the current line of notes, whose text
 /// is all the notes of its row. The component handles the <c>keydown</c> event of the tab stop, with the keys
 /// <c>ArrowDown</c> and <c>ArrowUp</c>. It may call JavaScript, to move the focus or to scroll, and must not need an answer.
+/// </description>
+/// </item>
+/// <item>
+/// <description>
+/// A click or tap on a note makes its line the current one, on the <c>focus</c> the browser gives to the closest element around
+/// the note that has a <c>tabindex</c>, or on the click itself.
 /// </description>
 /// </item>
 /// <item><description>A line about the complexity is the text of an element with the role <c>status</c>; without a line, that element is missing or empty.</description></item>
@@ -268,6 +275,51 @@ internal sealed class ComplexityPage : IDisposable
     }
 
     /// <summary>
+    /// Clicks or taps a note, with the events a browser raises for it: it gives the focus to the closest element around the note
+    /// that can have it
+    /// </summary>
+    /// <param name="text">The text of the note, which only one note has</param>
+    internal void Tap(string text)
+    {
+        Raise(FindNote, "onmousedown", new MouseEventArgs());
+        Raise(FindFocusTarget, "onfocus", new FocusEventArgs());
+        Raise(FindFocusTarget, "onfocusin", new FocusEventArgs());
+        Raise(FindNote, "onclick", new MouseEventArgs());
+
+        IElement FindNote()
+        {
+            return Page.FindAll(".playground-note").Single(note => note.TextContent.Trim() == text);
+        }
+
+        IElement FindFocusTarget()
+        {
+            var target = FindNote().Closest("[tabindex]");
+
+            Assert.IsNotNull(target?.Closest(".playground-notes"), "A click on a note must move the focus into the margin.");
+
+            return target;
+        }
+    }
+
+    /// <summary>
+    /// Moves the focus out of the margin, as Tab on its tab stop does
+    /// </summary>
+    internal void LeaveMargin()
+    {
+        Raise(GetMarginStop, "onblur", new FocusEventArgs());
+        Raise(GetMarginStop, "onfocusout", new FocusEventArgs());
+    }
+
+    /// <summary>
+    /// Moves the focus into the margin, as Tab in front of it or Shift+Tab behind it does: to its tab stop
+    /// </summary>
+    internal void EnterMargin()
+    {
+        Raise(GetMarginStop, "onfocus", new FocusEventArgs());
+        Raise(GetMarginStop, "onfocusin", new FocusEventArgs());
+    }
+
+    /// <summary>
     /// Gets the notes of the current line, and asserts that the margin marks one whole line of notes as the current one and that
     /// its tab stop is this line or the margin as a whole
     /// </summary>
@@ -414,6 +466,26 @@ internal sealed class ComplexityPage : IDisposable
         }
 
         return totals;
+    }
+
+    /// <summary>
+    /// Raises an event, which may have no handler: which of a browser's events the page listens to is its own choice
+    /// </summary>
+    /// <param name="find">Finds the element; an event before this one may have replaced it</param>
+    /// <param name="name">The name of the event</param>
+    /// <param name="args">The data of the event</param>
+    private void Raise(Func<IElement> find, string name, EventArgs args)
+    {
+        try
+        {
+            find().TriggerEvent(name, args);
+        }
+        catch (MissingEventHandlerException)
+        {
+            // Without a handler, the event changes nothing
+        }
+
+        PlaygroundMarkup.Settle(Page);
     }
 
     /// <summary>

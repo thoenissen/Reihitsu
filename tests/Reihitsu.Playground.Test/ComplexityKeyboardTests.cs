@@ -179,6 +179,109 @@ public class ComplexityKeyboardTests
     }
 
     /// <summary>
+    /// Verifies the specification example: the current line of notes stays the same when the focus leaves the margin and comes
+    /// back, also when the input is changed meanwhile, and the arrow keys go on from it
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-017")]
+    public void SpecExampleComingBackToTheMarginKeepsTheCurrentLine()
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            page.EnterMargin();
+            page.Press("ArrowDown");
+            page.LeaveMargin();
+
+            Assert.AreEqual("Sum: total 10", page.GetCurrentNotes());
+
+            page.EnterMargin();
+
+            Assert.AreEqual("Sum: total 10", page.GetCurrentNotes());
+
+            page.LeaveMargin();
+            PlaygroundMarkup.Type(page.Page, OneLineOfNotes);
+            page.EnterMargin();
+
+            Assert.AreEqual("Sum: total 10", page.GetCurrentNotes());
+
+            page.Press("ArrowDown");
+
+            Assert.AreEqual("+1 foreach", page.GetCurrentNotes());
+        }
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a click or tap on a line of notes makes it the current one, and the next arrow key goes
+    /// on from it; the line stays the current one when the focus leaves the margin and comes back
+    /// </summary>
+    /// <param name="key">The key</param>
+    /// <param name="next">The line of notes the key makes the current one</param>
+    [TestMethod]
+    [Requirement("PLAY-017")]
+    [DataRow("ArrowDown", "+3 ?: (nesting 2)")]
+    [DataRow("ArrowUp", "+2 if (nesting 1), +1 &&")]
+    public void SpecExampleTappedLineIsTheCurrentOne(string key, string next)
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            page.Tap("+1 else");
+
+            Assert.AreEqual("+1 else", page.GetCurrentNotes());
+
+            page.LeaveMargin();
+            page.EnterMargin();
+
+            Assert.AreEqual("+1 else", page.GetCurrentNotes());
+
+            page.Press(key);
+
+            Assert.AreEqual(next, page.GetCurrentNotes());
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a click or tap on the second note of a line makes the whole line the current one, also one above the line
+    /// that was current
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-017")]
+    public void TapOnTheSecondNoteOfALineMakesTheLineTheCurrentOne()
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            page.Press("ArrowDown", 6);
+            page.Tap("+1 &&");
+
+            Assert.AreEqual("+2 if (nesting 1), +1 &&", page.GetCurrentNotes());
+        }
+    }
+
+    /// <summary>
+    /// Verifies the specification example: unticking the checkbox and ticking it again, without a press of "Format", starts at
+    /// the first line of notes
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-017")]
+    public void SpecExampleTickingTheCheckboxAgainStartsAtTheFirstLine()
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            page.Press("ArrowDown", 3);
+
+            Assert.AreEqual("+2 if (nesting 1), +1 &&", page.GetCurrentNotes());
+
+            page.Untick();
+            page.Tick();
+
+            Assert.AreEqual("_step: total 0", page.GetCurrentNotes());
+
+            page.Press("ArrowDown");
+
+            Assert.AreEqual("Sum: total 10", page.GetCurrentNotes());
+        }
+    }
+
+    /// <summary>
     /// Gets the stops of the tab order from the input to the "Format" button, by their role on the page
     /// </summary>
     /// <param name="page">The page</param>
