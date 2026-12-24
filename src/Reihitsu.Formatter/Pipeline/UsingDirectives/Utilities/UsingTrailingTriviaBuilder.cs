@@ -78,7 +78,7 @@ internal static class UsingTrailingTriviaBuilder
         foreach (var trivia in trailingTrivia)
         {
             var isRemoved = comments.Contains(trivia);
-            var isBehindWhitespace = result.LastOrDefault().IsKind(SyntaxKind.WhitespaceTrivia);
+            var isBehindWhitespace = result.Count > 0 && result[result.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia);
 
             if (isBehindWhitespace && (isRemoved || trivia.IsKind(SyntaxKind.WhitespaceTrivia)))
             {
