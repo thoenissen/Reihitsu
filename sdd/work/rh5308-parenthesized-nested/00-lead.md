@@ -9,7 +9,10 @@
 
 ## Maintainer answers
 
-None yet.
+Questions as worded in `01-spec-author.md`, *Output questions*.
+
+- **Question 1: A.** A branch that is a one-line conditional in parentheses, one pair or several, at any depth of nesting, is reported inside a conditional that spans several lines, and the fix spreads it. A conditional that is only a piece of the branch, and a conditional written on one line as a whole, stay unreported.
+- **Question 2: A.** One diagnostic for the whole conditional, on the first misplaced operator, and one fix that lays out all of it, the parts in parentheses included; it is offered in a tuple and in a `for` header too. This replaces the earlier decision that the outer fix keeps the part in parentheses on one line (`2026-12/layout-fix-parts-keep-their-code.md`, change 7).
 
 ## Decisions taken
 
@@ -22,4 +25,4 @@ None yet.
 
 ## State
 
-- Done: spec author, `shape question` (`01-spec-author.md`). Waiting for the maintainer: its questions 1 and 2, asked in the chat with unchanged labels. Next: record the answers here, continue the spec author with them for the full draft.
+- Done: spec author, `shape question` (`01-spec-author.md`), answered 1A and 2A. Next: spec author, full draft; then the skeptic.
