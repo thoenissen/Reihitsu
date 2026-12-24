@@ -111,6 +111,204 @@ public class ComplexityUnknownTypeTests
     }
 
     /// <summary>
+    /// Verifies that an unknown name shows the line wherever the code writes it, for an unresolved operator and for an unresolved
+    /// call by the member's own name. It is the only unknown name of the code and stands outside of the method
+    /// </summary>
+    /// <param name="code">The code in front of the class of the method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("class A { object F(string text) { return text?.Unknown(); } }", DisplayName = "method after ?.")]
+    [DataRow("class A { object F(string text) { return text?.Unknown<int>(); } }", DisplayName = "generic method after ?.")]
+    [DataRow("class A { object F(string text) { return text?.Unknown; } }", DisplayName = "property after ?.")]
+    [DataRow("class A { object F(string text) { return text?.Trim()?.Unknown(); } }", DisplayName = "after a second ?.")]
+    [DataRow("class A { object F(string text) { return text?.Trim().Unknown(); } }", DisplayName = "after ?. and .")]
+    [DataRow("class A { object F(string text) { return text?[0].Unknown(); } }", DisplayName = "after ?[ ]")]
+    [DataRow("class A { object F(string text) { return text?.Unknown ?? text; } }", DisplayName = "after ?. in front of ??")]
+    [DataRow("class A { async Task F(string text) { await text?.Unknown(); } }", DisplayName = "after ?. behind await")]
+    [DataRow("class A { Func<string, object> F() { return text => text?.Unknown(); } }", DisplayName = "after ?. in a lambda")]
+    [DataRow("partial class A { object F(A other) { return other?.Unknown; } }", DisplayName = "after ?. on a partial type")]
+    [DataRow("class A { void F(A other) { other?.Unknown = 1; } }", DisplayName = "assignment after ?.")]
+    [DataRow("class A { object F(string text) { return text.Unknown(); } }", DisplayName = "method after .")]
+    [DataRow("class A { object F() { return string.Unknown; } }", DisplayName = "after a keyword type")]
+    [DataRow("class A { object F() { return Math.Unknown(1); } }", DisplayName = "after a known type")]
+    [DataRow("class A { object F() { return System.Math.Unknown; } }", DisplayName = "after a known type with its namespace")]
+    [DataRow("class A { object F() { return System.Unknown.Value; } }", DisplayName = "type behind a known namespace")]
+    [DataRow("class A { object F() { return global::System.Unknown.Value; } }", DisplayName = "type behind global:: and a namespace")]
+    [DataRow("class A { object F() { return global::Unknown.Value; } }", DisplayName = "type behind global::")]
+    [DataRow("class A { object F() { return System.Unknown.Inner.Value; } }", DisplayName = "namespace behind a known namespace")]
+    [DataRow("class A { object F() { return System.Unknown.Get(1); } }", DisplayName = "call on a type behind a known namespace")]
+    [DataRow("class A { object F() { return System.Unknown<int>.Get(); } }", DisplayName = "generic type behind a known namespace")]
+    [DataRow("namespace Shop.Orders { class A { object F() { return Shop.Unknown.Value; } } }", DisplayName = "type behind a namespace of the code")]
+    [DataRow("class A { class Inner { } object F() { return A.Unknown.Value; } }", DisplayName = "type behind a type of the code")]
+    [DataRow("class A { object F() { return nameof(System.Unknown); } }", DisplayName = "nameof behind a known namespace")]
+    [DataRow("class A { object F() { return nameof(Unknown); } }", DisplayName = "nameof")]
+    [DataRow("class A { object F() { return typeof(System.Unknown); } }", DisplayName = "typeof")]
+    [DataRow("class A { bool F(object value) { switch (value) { case System.Unknown.Value: return true; default: return false; } } }", DisplayName = "case behind a known namespace")]
+    [DataRow("class A { bool F(object value) { return value is System.Unknown.Value; } }", DisplayName = "is behind a known namespace")]
+    [DataRow("class A { bool F(object value) { return value is Unknown; } }", DisplayName = "type test")]
+    [DataRow("class A { bool F(string value) { return value is { Unknown: 1 }; } }", DisplayName = "property pattern")]
+    [DataRow("class A { [Obsolete(System.Unknown.Value)] void F() { } }", DisplayName = "argument of an attribute behind a known namespace")]
+    [DataRow("class A { [System.Unknown] void F() { } }", DisplayName = "attribute behind a known namespace")]
+    [DataRow("class A { [Obsolete(Unknown = 1)] void F() { } }", DisplayName = "named argument of an attribute")]
+    [DataRow("class A { void F(int value = System.Unknown.Value) { } }", DisplayName = "default value")]
+    [DataRow("enum A { First = System.Unknown.Value }", DisplayName = "value of an enum")]
+    [DataRow("class A { object F() { return Unknown; } }", DisplayName = "simple name")]
+    [DataRow("class A { object F() { return Unknown(1); } }", DisplayName = "called simple name")]
+    [DataRow("class A { object F() { return new Unknown(); } }", DisplayName = "new")]
+    [DataRow("class A { object F() { return new System.Unknown(); } }", DisplayName = "new behind a known namespace")]
+    [DataRow("class A { int B { get; set; } object F() { return new A { Unknown = 1 }; } }", DisplayName = "object initializer")]
+    [DataRow("record A(int B) { A F() { return this with { Unknown = 1 }; } }", DisplayName = "with")]
+    [DataRow("class A { void F() { F(unknown: 1); } }", DisplayName = "named argument")]
+    [DataRow("class A { void F() { goto Unknown; } }", DisplayName = "goto")]
+    [DataRow("class A { object F() { return (System.Unknown)null; } }", DisplayName = "cast")]
+    [DataRow("class A { void F(System.Unknown value) { } }", DisplayName = "parameter type behind a known namespace")]
+    [DataRow("class A { List<Unknown> _values; }", DisplayName = "type argument")]
+    [DataRow("class A { System.Unknown<int> _values; }", DisplayName = "generic type")]
+    [DataRow("class A { Unknown[] _values; }", DisplayName = "array")]
+    [DataRow("class A : System.Unknown { }", DisplayName = "base type behind a known namespace")]
+    [DataRow("class A<T> where T : Unknown { }", DisplayName = "constraint")]
+    [DataRow("using System.Unknown;", DisplayName = "using behind a known namespace")]
+    [DataRow("using static System.Unknown;", DisplayName = "using static")]
+    [DataRow("using Alias = System.Unknown;", DisplayName = "alias")]
+    public void OnlyUnknownNameAnywhereShowsTheLine(string code)
+    {
+        AssertLineBehind(code, true);
+    }
+
+    /// <summary>
+    /// Verifies the other side: names that the compiler finds cause no line at the same places, also where the code uses them
+    /// wrongly, and neither does a name that needs no declaration
+    /// </summary>
+    /// <param name="code">The code in front of the class of the method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("class A { object F(string text) { return text?.Trim()?.Length; } }", DisplayName = "known members after ?.")]
+    [DataRow("class A { object F(string text) { return text?.Trim(\"a\", 1, 2); } }", DisplayName = "known method with wrong arguments after ?.")]
+    [DataRow("class A { object F(B other) { return other?._hidden; } } class B { private int _hidden; }", DisplayName = "private member after ?.")]
+    [DataRow("class A { object F() { return System.Math.Max(\"a\"); } }", DisplayName = "known type behind its namespace with wrong arguments")]
+    [DataRow("class A { object F() { return System.Collections; } }", DisplayName = "namespace as a value")]
+    [DataRow("class A { int F(string text) { return F(nameof(text)); } }", DisplayName = "nameof in a wrong argument")]
+    [DataRow("class A { object F(dynamic item) { return item?.Unknown() + item.Unknown; } }", DisplayName = "member of a dynamic value")]
+    public void KnownNameAtSuchAPlaceShowsNoLine(string code)
+    {
+        AssertLineBehind(code, false);
+    }
+
+    /// <summary>
+    /// Verifies that a member of a value whose type the code itself does not give is no unknown name, because the project has the
+    /// same mistake
+    /// </summary>
+    /// <param name="code">The code in front of the class of the method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("class A { void F() { var value = null; value.Unknown(); } }", DisplayName = "variable without a type")]
+    [DataRow("class A { void F() { var value = null; value?.Unknown(); } }", DisplayName = "variable without a type and ?.")]
+    [DataRow("class A { void F() { var func = value => value.Unknown; } }", DisplayName = "parameter without a type")]
+    public void MemberOfAValueWithoutATypeIsNoUnknownName(string code)
+    {
+        AssertLineBehind(code, false);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a call on a value without a type is no unknown name, and one on a value of a known type is
+    /// </summary>
+    /// <param name="receiver">The receiver of the call</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("value", false, DisplayName = "value without a type")]
+    [DataRow("\"a\"", true, DisplayName = "known type")]
+    public void SpecExampleMemberOfAValueWithoutAType(string receiver, bool isShown)
+    {
+        AssertLineInPlainClass($"object Read(bool strict) {{ var value = null; {receiver}.Refresh(); return value & strict; }}", 0, isShown);
+    }
+
+    /// <summary>
+    /// Verifies that an operator shows the line when the only unknown name of the code stands in its operand
+    /// </summary>
+    /// <param name="member">The method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("bool? M(List<int> values, bool? strict) { return values?.IsSorted() & strict; }", DisplayName = "method after ?.")]
+    [DataRow("bool? M(List<int> values, bool? strict) { return values?.IsSorted<int>() & strict; }", DisplayName = "generic method after ?.")]
+    [DataRow("bool? M(string text, bool? strict) { return strict & text?.Trim()?.IsBlank; }", DisplayName = "property after a second ?.")]
+    [DataRow("bool? M(C other, bool? strict) { return other?.IsPaid | strict; }", DisplayName = "property after ?. on the class")]
+    [DataRow("bool M(bool strict) { return System.Windows.Forms.Control.IsKeyLocked(1) & strict; }", DisplayName = "call behind a known namespace")]
+    [DataRow("bool M(bool strict) { return global::System.Settings.Enabled ^ strict; }", DisplayName = "member behind global:: and a namespace")]
+    [DataRow("bool M(List<int> values, bool strict) { return values.IsSorted() & strict; }", DisplayName = "method after .")]
+    [DataRow("bool M(bool strict) { return Math.IsPaid & strict; }", DisplayName = "member of a known type")]
+    [DataRow("bool M(bool strict) { return IsPaid & strict; }", DisplayName = "simple name")]
+    [DataRow("bool M(object value, bool strict) { return (Settings)value & strict; }", DisplayName = "cast")]
+    public void OnlyUnknownNameInAnOperandShowsTheLine(string member)
+    {
+        AssertLineInPlainClass(member, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies that a call by the member's own name shows the line when the only unknown name of the code stands in it or in its
+    /// receiver
+    /// </summary>
+    /// <param name="member">The method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("int M(int id, List<int> values) { return M(values?.Head(), values); }", DisplayName = "argument after ?.")]
+    [DataRow("int M(int id) { return M(System.Settings.Next); }", DisplayName = "argument behind a known namespace")]
+    [DataRow("int M(int id) { return M(global::System.Settings.Next); }", DisplayName = "argument behind global:: and a namespace")]
+    [DataRow("void M(bool strict, string text) { text?.Next().M(strict, text); }", DisplayName = "receiver after ?.")]
+    [DataRow("void M(bool strict, string text) { var next = text?.Next(); next.M(strict, text); }", DisplayName = "variable from a value after ?.")]
+    [DataRow("void M(string text) { text?.M(text); }", DisplayName = "own name after ?.")]
+    [DataRow("void M(string text) { text.M(text); }", DisplayName = "own name after .")]
+    [DataRow("void M(int id) { System.Settings.M(id); }", DisplayName = "own name on a type behind a known namespace")]
+    [DataRow("void M(int id) { Settings.M(id); }", DisplayName = "own name on an unknown type")]
+    [DataRow("int M(int id) { return M(Next); }", DisplayName = "simple name")]
+    public void OnlyUnknownNameInACallShowsTheLine(string member)
+    {
+        AssertLineInPlainClass(member, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a call in an explicit interface implementation does not cause the line, because no call
+    /// reaches such a member itself, and the other side: an implicit implementation, and an operator in an explicit one
+    /// </summary>
+    /// <param name="source">The code</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("interface IOrders { int Find(int id); } class C : IOrders { private Order _order; int IOrders.Find(int id) { return _order.Find(id); } }", false, DisplayName = "explicit")]
+    [DataRow("interface IOrders { int Find(int id); } class C : IOrders { private Order _order; public int Find(int id) { return _order.Find(id); } }", true, DisplayName = "implicit")]
+    [DataRow("interface I { bool M(bool strict); } class C : I { private Order _order; bool I.M(bool strict) { return _order.IsPaid & strict; } }", true, DisplayName = "operator in an explicit one")]
+    public void CallInAnExplicitImplementationShowsNoLine(string source, bool isShown)
+    {
+        AssertLineOfSource(source, 0, isShown);
+    }
+
+    /// <summary>
+    /// Verifies the specification example and its further forms: two values are of the same undeclared type only where the compiler
+    /// reports its name as the code writes it. A
+    /// name behind <c>global::</c>, an alias, and a name in a namespace that the code declares cause the line, and a name with an
+    /// undeclared namespace does not
+    /// </summary>
+    /// <param name="source">The code</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("class C { bool IsA(Kind kind) { return (kind & global::Kind.A) == global::Kind.A; } }", true, DisplayName = "IsA")]
+    [DataRow("class C { bool M(global::Kind kind) { return (kind & global::Kind.A) == global::Kind.A; } }", true, DisplayName = "global::")]
+    [DataRow("using K = Shop.Kind; class C { bool M(K kind) { return (kind & K.A) == K.A; } }", true, DisplayName = "alias")]
+    [DataRow("namespace App.Sub { class Other { } } namespace App { class C { bool M(Sub.Kind kind) { return (kind & Sub.Kind.A) == Sub.Kind.A; } } }", true, DisplayName = "namespace of the code")]
+    [DataRow("class C { bool M(Shop.Kind kind) { return (kind & Shop.Kind.A) == Shop.Kind.A; } }", false, DisplayName = "undeclared namespace")]
+    public void UndeclaredTypeReportedWithAnotherNameShowsTheLine(string source, bool isShown)
+    {
+        AssertLineOfSource(source, 0, isShown);
+    }
+
+    /// <summary>
     /// Verifies the specification example, each method on its own: an operator with an operand that cannot be a <c>bool</c> does not
     /// cause the line
     /// </summary>
@@ -796,6 +994,18 @@ public class ComplexityUnknownTypeTests
     private static void AssertLineInPlainClass(string members, int total, bool isShown)
     {
         AssertLineOfSource($"class C {{ {members} }}", total, isShown);
+    }
+
+    /// <summary>
+    /// Shows a code in front of a class with an unresolved operator, and in front of one with an unresolved call by the member's own
+    /// name, and asserts the total 0 and the line for each. Neither class uses an unknown name
+    /// </summary>
+    /// <param name="code">The code in front of the class</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    private static void AssertLineBehind(string code, bool isShown)
+    {
+        AssertLineOfSource($"{code} class C {{ object M(DateTime date, bool strict) {{ return date & strict; }} }}", 0, isShown);
+        AssertLineOfSource($"{code} class C {{ int Text(int value) {{ return Text(\"a\"); }} }}", 0, isShown);
     }
 
     /// <summary>
