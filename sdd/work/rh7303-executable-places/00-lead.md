@@ -90,4 +90,4 @@ None yet.
 
 ## Next step
 
-Auditor on the repair of round 3 (`27`), then the validator (`28`) and publishing (`squad/lead.md`, section 8).
+The audit passed on e4e8b3e2461226e9e93a25068bf438c1b20dbef3 (`27-auditor.md`) with one comment finding (7). Cleaner on it (`28`), proof with `scripts/verify-text-only.sh --base e4e8b3e2461226e9e93a25068bf438c1b20dbef3 --head worktree`, then the validator (`29`) and publishing.
