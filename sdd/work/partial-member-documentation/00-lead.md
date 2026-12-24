@@ -86,10 +86,8 @@ None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are th
 
 ## Open worklist — repair round 2
 
-- Done: spec author (`21`): RH8203-004, SHARED-DOC-020 extended.
-- Test implementer (`22`): tags and tests that `21` lists.
-- Implementer only when a new test fails.
+Done: spec author (`21`), test implementer (`22`). No code change was needed.
 
 ## Next step
 
-Then cleaner (`23`), spec checker (`24`), auditor (`25`), validator (`26`). Spawn the roles by their `subagent_type`.
+Cleaner (`23`), spec checker (`24`), auditor (`25`), validator (`26`). Spawn the roles by their `subagent_type`.
