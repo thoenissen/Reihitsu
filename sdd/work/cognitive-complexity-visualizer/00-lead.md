@@ -76,6 +76,7 @@ Request during the run, not a change of its scope: the run's final message repor
 | 21 | auditor | Finding 2 of `25-auditor.md`: a generic call whose type argument cannot be inferred loses the line. Repeat of finding 1's class? | repair round 2, treated by its cause: findings 1 and 2 both take a type the compiler invents for something it could not bind for a real type. One place decides whether a type is such a stand-in, for every reader of a type in the class; the tests cover each stand-in at each reader | the predicates differ, but the mechanism is related; a repair of one predicate would leave the next | PLAY-024 demands the line | – |
 | 22 | implementer | An unknown type can make a self-call bind to another overload (`M(Id(o[0].X))` binds to `M(object)`): wrong total, no line | as built, no line | PLAY-024 names only calls that do not bind because of an unknown name; this one binds, and the page has no sign that another overload would win | same as the answered `partial` row ("where the page can tell"); named in the PR and the final report | 27 |
 | 23 | implementer | Three results of repair 2 without a test: a recursive generic call as an operand (line), a call of a method with an undeclared return type (line), `var a = null` (no line) | tests added before the audit | PLAY-024 decides each | unchanged requirement | – |
+| 24 | auditor | Findings 3 and 4 of `31-auditor.md`: the line about unknown types is again wrong; all four audit findings come from modelling what the compiler would do with declarations it does not have | an architecture finding, not repair round 3: the model is dropped for a cheap check on the cause, an operator or self-call that the compiler does not bind. It shows the line in more cases, so it is an output question (fifth batch); no role runs until the answer | `findings.md`, *Refuse by the cause* (FC-044) | it is in question | – |
 
 ## Follow-up candidates
 
@@ -84,6 +85,7 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: repair round 2 built (`27-implementer.md`), 488 Playground tests pass.
-- Next: tests of decision 23 (`28`), cleaner (`29`), spec checker (`30`) and auditor on the repair (`31`), validator (`32`). Note for the final report: the line about unknown types costs about 1000 of the new production lines (two classes); all of it exists only because RH2009 asks the compiler for types.
+- Last step: audit of repair 2 (`31-auditor.md`, head f70b560): two high findings, decision 24. Fifth batch posted to the maintainer, waiting: A, the line at every `&`, `|`, `^` and self-call that does not bind while the code holds an unknown name, except the answered flag, number, and already-counted cases; B, keep the exact condition and repair the model.
+- Next with A: spec author (PLAY-024, change doc, guide), test implementer, implementer (delete the model), cleaner, spec checker, auditor, validator. With B: repair round 3.
+- Note for the final report: the line about unknown types costs about 1000 production lines as built; all of it exists only because RH2009 asks the compiler for types.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
