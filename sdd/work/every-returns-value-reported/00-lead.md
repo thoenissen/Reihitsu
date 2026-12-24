@@ -43,4 +43,4 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 
 ## Next step
 
-Repair round 1 passed the spec check (41c030a). Full audit running; then the validator, publish.
+Audit passed on 69684ff (e94b805), text cleanup only: finding 1 of `11-auditor.md` with the cleaner, proven with `scripts/verify-text-only.sh --base 69684ff --head worktree`. Then the validator, publish.
