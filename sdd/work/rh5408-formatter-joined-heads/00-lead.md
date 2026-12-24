@@ -52,6 +52,8 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 17 | 04 | `= true ? // c⏎1 : 2` behind a wrapped accessor list | Follows answer 2A: reported, no fix offered | The formatter refuses the comment there | Answered pattern (2A); list in the PR | 5d44025 |
 | 18 | 04 | Who writes the sentence decision 13 needs | Continue the author of 04 although its context is large | One sentence, warm cache; a departure from the continue-or-fresh table | Process | |
 | 19 | 06 | Two new shared members in `Reihitsu.Core` (`IsHeadWrapped`, `IsJoinedAccessorList`), and `CanJoinSignatureOntoAccessorList` kept without its one-line condition | Accepted | The members carry out decisions 10 and 11; the helper has one clear job and its tests | Internal structure | bb691a1 |
+| 20 | 08 | Finding 1 of 08: which answer the new rule-page texts of RH5401, RH5408, and RH5419 follow | Answers 1A and 5A of batch 1, which stated them: under 1A the pages of RH5401 and RH5419 say that line breaks in front of the name count, under 5A the page of RH5408 says that line breaks inside the initializer's value do not count; 2A of this run extended the RH5419 case to `this` and `[`. The spec author records it in the change doc | The effect on the pages was part of the options the maintainer chose | Answered (1A, 2A, 5A of batch 1) | |
+| 21 | 08 | Finding 3 of 08: the table in 05 omits tags that the tests carry | No repair | The tags are in the tests; `sdd/work/` is deleted before publishing | Internal record | |
 
 ## Follow-up candidates
 
@@ -70,4 +72,6 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: test implementer (05), 4b5b0c1, `tests written`.
 - Done: implementer (06), bb691a1, `tests pass`; +167/-61 under `src/`, no new type.
 - Done: cleaner (07), e339d11, `clean`; Release build without warnings.
-- Next: spec checker (08), then the auditor (09, full audit).
+- Done: spec checker (08), 0731786, three findings, all about records; no mismatch between spec and code.
+- Repair round 1 (records only): findings 1 and 2 to the spec author (09).
+- Next: spec checker on the repair (10) and the auditor (11, full audit).
