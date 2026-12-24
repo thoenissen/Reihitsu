@@ -72,6 +72,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 25 | Batch 3 spec | A final directive that stands behind the removed region, not directly in front of it: does its line break go? | It stays as written | The removal does not leave it there, and the fix leaves every other line unchanged, as for code there | RH7303-004's statement decides it; batch 3, A speaks of what the removal leaves | c56966c |
 | 26 | Batch 3 | Does the cleaner run again after 17 and 18? | No | Both roles ran `scripts/format.sh` over their files, which changed nothing in the end, and the Release build has 0 warnings; the production change is +2 / -3 lines | Process only | – |
 | 27 | Audit 1 | Decision 15 said that no cost test can guard RH7310. | Corrected: RH7310 is a syntax-tree action now, so the test implementer adds a cost test for it (audit finding 2) | The auditor showed that `AnalysisCostVerifier` measures it | Tests only | – |
+| 28 | Repair 2 | RH7310 is still quadratic: it looks for the content of each pair from the root of the file (also on `main`, there slower). | Repaired in this run by the implementer, with the two cost tests | The run rewrote that analyzer, and decision 15 took its cost in; cheaper here than as a run of its own | Output unchanged | – |
 
 ## Follow-up candidates
 
