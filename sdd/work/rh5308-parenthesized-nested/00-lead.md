@@ -18,6 +18,8 @@ Questions as worded in `01-spec-author.md`, *Output questions*.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Spec author's follow-up: continue or fresh | Fresh | Context growth 86k with a cold cache | Process only | – |
+| 2 | Spec author | A comment behind an operator of the outer conditional (`? /* note */ 1`) now also withholds the fix for a diagnostic inside the parentheses, where a fix is offered on `main` (change 6 of the change doc) | Withheld, as drafted | Follows answer 2A: one diagnostic and one fix for the whole conditional, so that the form with parentheses behaves exactly like the one without, for which RH5308-005 withholds the fix | Covered by an answered pattern (2A); listed in the PR with *Before* and *After* | 33172ad |
 
 ## Follow-up candidates
 
@@ -25,4 +27,6 @@ None yet.
 
 ## State
 
-- Done: spec author, `shape question` (`01-spec-author.md`), answered 1A and 2A. Next: spec author, full draft; then the skeptic.
+- Done: spec author, full draft (`02-spec-author.md`, 33172ad); change doc is `Draft`.
+- Open for the next batch: the rule page's *Description* sentence (`02-spec-author.md`).
+- Next: skeptic, then the batch of output questions, then the test implementer.
