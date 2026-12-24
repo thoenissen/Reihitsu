@@ -116,7 +116,7 @@ The message also told the maintainer about decision 14.
 | 17 | Merge | Owner of "documents a declaration" after the merge | Main's `DocumentingCommentUtilities`; the run's copy goes | Decision 1 asks for one owner, and main's callers and specs already name it | Structure only | pending |
 | 18 | Merge | `IsKeptBehindSource` and `DocumentationAnalysisUtilities` read whether a comment is documentation from the parsed tree, not from its text; it matters for a `/*** */` comment between a kept and a later documentation comment | Accept, with a test | SHARED-COMMENT-001 decides as the compiler reads it, and the compiler reads `/***` as an ordinary comment; both callers start from a parsed documentation comment | An unchanged requirement decides it | pending |
 | 19 | Before the audit | Main moved by two more commits after the cleaner (59db1c6, 31e55b9) | Merge without a second cleaner pass; the lead's Release build replaces it, and the validator runs everything | No conflict; the only file both sides change is the requirement-ID ledger | Process only | this merge |
-| 20 | Before the audit | The Release build fails on `main` since 31e55b9 (S1172 in `AnalysisCostVerifier.cs`), and so on the merged branch | No fix in this run and no follow-up: open pull request thoenissen/Reihitsu#2453 removes the parameter. Merge main once it is in; if it is not when the audit is due, take the same form-only change in as an adjacent fix | The helper is not part of the run, and a second fix would only conflict | Tests only | pending |
+| 20 | Before the audit | The Release build fails on `main` since 31e55b9 (S1172 in `AnalysisCostVerifier.cs`), and so on the merged branch | No fix in this run and no follow-up: open pull request thoenissen/Reihitsu#2453 removes the parameter. Merge main once it is in; if it is not when the audit is due, take the same form-only change in as an adjacent fix | The helper is not part of the run, and a second fix would only conflict | Tests only | fallback taken: the file as of 0dcc5e57 |
 
 ## Follow-up candidates
 
@@ -126,6 +126,6 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-`origin/main` is merged up to 59db1c6. The spec checker found no disagreement between the change doc, the specs, and the answers, and nine statements without a covering test (`21-spec-checker.md`). Running: test implementer for these nine (`22-test-implementer.md`). Then: merge main once thoenissen/Reihitsu#2453 is in, or decision 20's fallback; cleaner (`23-cleaner.md`); spec checker on the new tests only (`24-spec-checker.md`); auditor (`25-auditor.md`).
+`origin/main` is merged up to 59db1c6. The spec checker's nine test gaps are closed (`22-test-implementer.md`, fd50a49). thoenissen/Reihitsu#2453 is green in build and tests but not merged, so decision 20's fallback runs: the cleaner (`23-cleaner.md`) takes that pull request's version of `AnalysisCostVerifier.cs` unchanged, then formats and builds. Then the spec checker on the tests of `22-test-implementer.md` (`24-spec-checker.md`), and the auditor (`25-auditor.md`).
 
-The Release build is red because of `main` (decision 20), so the audit waits for it. thoenissen/Reihitsu#2453 also changes `CommentPositionUtilities` and comment rules, so check that merge against the run.
+When thoenissen/Reihitsu#2453 lands, merging main conflicts in four files under `sdd/`: the architecture page, `indentation.md`, `line-breaks-lists-expressions.md`, and `pipeline.md`.
