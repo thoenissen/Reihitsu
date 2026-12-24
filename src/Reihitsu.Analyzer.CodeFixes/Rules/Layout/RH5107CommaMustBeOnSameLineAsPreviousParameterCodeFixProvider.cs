@@ -30,7 +30,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     /// Whether the fix may be offered for a parameter list, decided once per list: every reported comma of a list shares the
     /// list's verdict, and Fix All registers the fix once per reported comma
     /// </summary>
-    private static readonly ConditionalWeakTable<ParameterListSyntax, StrongBox<bool>> _offerVerdicts = new();
+    private static readonly ConditionalWeakTable<BaseParameterListSyntax, StrongBox<bool>> _offerVerdicts = new();
 
     #endregion // Fields
 
@@ -44,7 +44,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     /// <param name="parameterList">Parameter list that holds the reported comma</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          BaseParameterListSyntax parameterList,
+                                                          CancellationToken cancellationToken)
     {
         return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
                                                                            parameterList,
@@ -61,7 +63,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     /// </summary>
     /// <param name="parameterList">Parameter list that holds the reported comma</param>
     /// <returns><see langword="true"/> if the fix may be offered; otherwise, <see langword="false"/></returns>
-    private static bool MayOfferFix(ParameterListSyntax parameterList)
+    private static bool MayOfferFix(BaseParameterListSyntax parameterList)
     {
         return _offerVerdicts.GetValue(parameterList,
                                        static list => new StrongBox<bool>(ConstructPartsCodeFixUtilities.MayLayOutParameterList(list)))
@@ -100,7 +102,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
 
         foreach (var diagnostic in context.Diagnostics)
         {
-            var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
+            var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<BaseParameterListSyntax>();
 
             if (parameterList == null
                 || MayOfferFix(parameterList) == false)

@@ -204,6 +204,32 @@ public static class SyntaxNodeUtilities
     }
 
     /// <summary>
+    /// Returns the opening delimiter of a parameter list: the opening parenthesis, or the opening bracket of an indexer's
+    /// parameter list
+    /// </summary>
+    /// <param name="parameterList">The parameter list</param>
+    /// <returns>The opening delimiter</returns>
+    public static SyntaxToken GetOpeningToken(BaseParameterListSyntax parameterList)
+    {
+        return parameterList is BracketedParameterListSyntax bracketedParameterList
+                   ? bracketedParameterList.OpenBracketToken
+                   : ((ParameterListSyntax)parameterList).OpenParenToken;
+    }
+
+    /// <summary>
+    /// Returns the closing delimiter of a parameter list: the closing parenthesis, or the closing bracket of an indexer's
+    /// parameter list
+    /// </summary>
+    /// <param name="parameterList">The parameter list</param>
+    /// <returns>The closing delimiter</returns>
+    public static SyntaxToken GetClosingToken(BaseParameterListSyntax parameterList)
+    {
+        return parameterList is BracketedParameterListSyntax bracketedParameterList
+                   ? bracketedParameterList.CloseBracketToken
+                   : ((ParameterListSyntax)parameterList).CloseParenToken;
+    }
+
+    /// <summary>
     /// Determines whether a node is single line
     /// </summary>
     /// <param name="node">Node</param>

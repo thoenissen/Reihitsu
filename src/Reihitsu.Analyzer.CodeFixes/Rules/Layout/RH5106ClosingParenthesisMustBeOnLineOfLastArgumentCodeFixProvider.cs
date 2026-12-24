@@ -16,8 +16,8 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
 /// <summary>
 /// Code fix provider for <see cref="RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer"/>. The fix lays
-/// out the whole parameter list whose closing parenthesis is reported through the shared formatter (RH5106-003), and is
-/// withheld when a comment or a preprocessor directive sits anywhere in that list (RH5106-004)
+/// out the whole parameter list whose closing parenthesis or bracket is reported through the shared formatter
+/// (RH5106-003), and is withheld when a comment or a preprocessor directive sits anywhere in that list (RH5106-004)
 /// </summary>
 [Shared]
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH5106ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider))]
@@ -30,10 +30,12 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider :
     /// the parts that keep their own code (RH5106-003, SHARED-FIX-013)
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="parameterList">Parameter list that holds the reported closing parenthesis</param>
+    /// <param name="parameterList">Parameter list that holds the reported closing token</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          BaseParameterListSyntax parameterList,
+                                                          CancellationToken cancellationToken)
     {
         return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
                                                                            parameterList,
@@ -76,7 +78,7 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentCodeFixProvider :
         foreach (var diagnostic in context.Diagnostics)
         {
             var token = root.FindToken(diagnostic.Location.SourceSpan.Start);
-            var parameterList = token.Parent as ParameterListSyntax;
+            var parameterList = token.Parent as BaseParameterListSyntax;
 
             if (parameterList == null
                 || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
