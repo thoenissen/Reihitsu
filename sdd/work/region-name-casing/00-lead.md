@@ -64,11 +64,12 @@ Third batch, answered with the recommended option A for both:
 - `register` - SHARED-TYPEREGION-006 says "braces" for the rules outside this run while the shared code uses the whole declaration (confirmed for RH7305); from 12-spec-author.md. No damage to user code, no corpus hit named.
 - RH7308 (from 01-spec-author.md) is now output question 1 of the first batch.
 
-## Open worklist (repair round 2, findings of 18-auditor.md; audited SHA 1b27973)
+## Open worklist
 
-_Both findings repaired in 280b7dc; to be confirmed by the spec checker and the auditor._
+_Empty._ **Last passing audit: 1918f5e27bc5a95b1298e192a54a3095eda40ea1** (22-auditor.md, pass).
 
 ## State
 
-- Finished: round 1 (12 to 17), second audit (18), round 2: test implementer (19), cleaner (20), spec checker (21: consistent). `origin/main` (2ad336e) is merged.
-- Next: auditor on the repair (22), validator (23).
+- Finished: rounds 1 and 2, third audit (22: pass). `origin/main` (2ad336e) is merged.
+- Running: validator (23), issue manager (24, the one candidate marked `issue`).
+- Next: section 8 (usage, note, register entries, delete the work folder, trigger commit, PR text, ready for review), then section 9.
