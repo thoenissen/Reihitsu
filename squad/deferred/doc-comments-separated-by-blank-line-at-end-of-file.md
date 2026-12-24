@@ -1,41 +1,39 @@
-# Two documentation comments separated by a blank line at the end of a file leave a tree that does not parse back to itself
+# An XML element split over two `///` comments is laid out only by the second pass when a phase removes what stands between them
 
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | formatter blank-line phase, `BlankLinePhase` (FMT-BLANK-010, FMT-PIPE-021) |
+| Component | formatter, every phase that removes a blank line or a token between two `///` comments (FMT-PIPE-004, FMT-PIPE-021) |
 
 ## Input
 
 ```csharp
-class C
-{
-    int _a;
+enum E
+{ /// <summary>x
+
+    /// y</summary>
+    A
 }
-
-/// x
-
-/// y
 ```
+
+The same holds in front of the first member of a type or a namespace, for a `;` between the two comments (`class C { } /// <summary>x`, `;`, `/// y</summary>`, `class D { }`), at the end of a file, and for a header above the first using directive whose blank line goes.
 
 ## Output today
 
 ```csharp
-class C
+enum E
 {
-    int _a;
+    /// <summary>x
+    /// y</summary>
+    A
 }
-
-/// x
-/// y
 ```
 
-The text is right: the blank line behind the first comment goes (FMT-BLANK-010). The tree that `BlankLinePhase` and every later phase returns still holds two documentation comments, where the parser reads the output text as one, against FMT-PIPE-021. The CLI reaches it on such a file. No code is damaged.
-
-The text was produced with `scripts/format.sh`; the tree difference shows in a formatter test that runs the input through `AssertRuleResult`. No file of `src/` or `thoenissen/Scruffy` ends in a `///` comment.
+A second run writes the element on four lines, `/// <summary>` to `/// </summary>`. Both outputs hold the same text, and no code is damaged. FMT-PIPE-021 names the reason: the two comments stay two comments in the tree, although the parser reads the output as one. Without an element that spans both comments, the output is stable. Produced with `scripts/format.sh`; the same on `main` before the last sighting. No corpus hit in `src/`.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | directive-final-line-break | #2456 |
+| 2026-12-24 | doc-comments-behind-code | #2452 |

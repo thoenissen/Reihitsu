@@ -24,17 +24,17 @@ class C
 {
     void M(bool a, bool x)
     {
-        while (a)
-
-            /** d */ x = false;
+        while (a) /** d */
+            x = false;
     }
 }
 ```
 
-Produced with `scripts/format.sh`; stable on a second pass. The comment keeps its text and order; no code is damaged; no corpus hit. Related: `doc-comment-behind-goto-label-colon-moved.md`.
+The comment documents nothing, so it stays where it is written, like `/* */` (FMT-DOC-003, FMT-DOC-014). Produced with `scripts/format.sh`; stable on a second pass. The blank line this entry was written for is gone.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | embedded-statement-lines | #2383 |
+| 2026-12-24 | doc-comments-behind-code | #2452 |

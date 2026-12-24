@@ -26,17 +26,16 @@ class C
     void M()
     {
         goto J;
-        J:
-
-        /** e */;
+        J: /** e */ ;
     }
 }
 ```
 
-Produced with `scripts/format.sh`. Behind a case label the same comment stays on the label's line. The comment keeps its text and order; no corpus hit. A test of the run that added FMT-SPACE-042 (`DocumentationCommentThatAnotherPhaseMovesOffTheLabelsLineKeepsItsGap`) pins this output.
+The comment documents nothing, so it stays where it is written, like `/* */` (FMT-DOC-003, FMT-DOC-014). Produced with `scripts/format.sh`; stable on a second pass. The blank line this entry was written for is gone.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-20 | issues #1559, #1550 | #2375 |
+| 2026-12-24 | doc-comments-behind-code | #2452 |

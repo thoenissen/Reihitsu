@@ -24,17 +24,16 @@ class C
 {
     string M(int a)
     {
-        return $"{a
-
-            /** d */,5}";
+        return $"{a /** d */,5}";
     }
 }
 ```
 
-A second run refuses this file: `unsupported syntax: a comment or directive between a list element and the comma behind it`. Produced by running `scripts/format.sh` twice. With `/* d */` the comment stays on its line.
+The comment documents nothing, so it stays where it is written, like `/* */` (FMT-DOC-003, FMT-DOC-014). Produced with `scripts/format.sh`; stable on a second pass. The formatter no longer refuses its own output.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-24 | comment-touches-code | #2451 |
+| 2026-12-24 | doc-comments-behind-code | #2452 |

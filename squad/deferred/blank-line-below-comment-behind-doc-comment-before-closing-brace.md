@@ -20,10 +20,21 @@ class C
 
 ## Output today
 
-The formatter leaves the code unchanged, blank line included, although RH5024 reports the blank line. Observed with `scripts/format.sh` and `scripts/apply-fix.sh --diagnostics-only RH5024 <fixture-dir>`, the latter under LF and CRLF.
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /** d */ // b
+    }
+}
+```
+
+The formatter removes the blank line, as RH5024 asks. Produced with `scripts/format.sh`; stable on a second pass.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | rh5022-comment-behind-brace | #2442 |
+| 2026-12-24 | doc-comments-behind-code | #2452 |
