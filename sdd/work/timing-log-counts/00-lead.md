@@ -14,6 +14,7 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | test implementer | Must the crash of a test host at `normal` verbosity, after a raw summary-shaped line, be covered? | No test is required for it. The implementer covers it when the chosen mechanism does so at no extra cost; otherwise it is an accepted limit that `scripts/README.md` states | The run has no counts of its own there, its line already says `result=failure`, and it needs a crash, a non-default verbosity, and raw output of that shape together | The timing log is internal tooling | - |
 
 ## Follow-up candidates
 
@@ -21,4 +22,4 @@ None.
 
 ## State
 
-Last step finished: claim, intake. Next: test implementer.
+Last step finished: test implementer (`5d07cfa`, reproduced, 4 red tests). Next: implementer.
