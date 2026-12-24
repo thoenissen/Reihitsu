@@ -131,7 +131,7 @@ Runs of one role that overlapped are summed, so their wall-clock time is shorter
 
 39. The pull request names those a maintainer may want to overrule. Two outputs follow `main`'s rule on comments that touch code instead of the wording of an earlier answer; the maintainer was told in the chat and the pull request shows both.
 
-Register entries whose defect is gone and that only the maintainer can drop: `doc-comment-in-front-of-embedded-statement-moved`, `doc-comment-behind-goto-label-colon-moved`, `doc-comment-before-interpolation-alignment-comma`, `blank-line-below-comment-behind-doc-comment-before-closing-brace`.
+The maintainer dropped four register entries whose defect this run removed: a documentation comment in front of an embedded statement, behind a `goto` label, and in front of an interpolation's alignment, and the blank line below a comment in front of a closing brace.
 
 ## Suggestions
 
