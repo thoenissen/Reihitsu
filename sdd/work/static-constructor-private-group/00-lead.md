@@ -17,7 +17,10 @@
 
 ## Maintainer answers
 
-_None yet._
+| # | Question | Answer |
+|---|---|---|
+| 1 | Which rule reports an undocumented static constructor? (`02-skeptic.md`, question 1) | A: RH8018 for every static constructor, `static I()` in an interface and `public static C()` included; `static void Run()` in an interface stays RH8020 |
+| 2 | The sentence about static constructors on the pages of RH8017 and RH8018 (`02-skeptic.md`, question 2) | A: both pages drop "In a class, struct, or record" and say "every static constructor" |
 
 ## Decisions taken
 
@@ -35,4 +38,4 @@ _None yet._
 
 ## State
 
-Skeptic done (`02-skeptic.md`): output question. Asked the maintainer: 1 (static constructors), 2 (rule pages, if 1A). Next, after the answer: spec author with the answers and rows 3 and 4, then the test implementer.
+Maintainer answered 1A, 2A. Next: spec author follow-up (answers, rows 3 and 4, `Status: Accepted`), then the test implementer.
