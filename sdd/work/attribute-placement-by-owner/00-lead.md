@@ -45,6 +45,7 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 15 | Spec author | Is the changed Fix All result of RH5524 and RH5529 (change doc, section 6) an output question? | No; the PR names it | SHARED-FIX-002 is unchanged and gives exactly this output | Resolved by an unchanged requirement | 41faa80 |
 | 16 | Auditor (59d5656c) | Repair round 2, worklist: finding 1 (split fix without effect on a statement's list), finding 2 (Fix All differs from the single fixes behind an earlier split list), finding 3 (Fix All scopes lost) | All three are repaired: tests by the test implementer, code by the implementer, then cleaner, spec checker, auditor on the repair | PR-introduced or the same requirement | SHARED-FIX-002 and SHARED-FIX-005 are unchanged | – |
 | 17 | Auditor | Finding 3: keep or drop the scopes "containing member" and "containing type"? | Keep: the shape rules offer every scope they offer on `main` | No change of the scopes was asked for | Output of `main` stays | – |
+| 18 | Implementer (repair round 2) | Finding 2 is repaired by `GetIndentationBehindSplits`, a recursive helper of about 30 lines for a shape people seldom write (a list that starts on a line beginning inside an earlier list with several attributes, `[A,⏎     B] [C, D] get => _v;`). Keep it, or refuse the class? | Refuse the class: the split fix is withheld for such a list by a cheap syntactic check on that cause, and the helper is removed. The diagnostic stays. Once the earlier list is split, the list starts behind a line that no longer begins inside such a list, and its fix is offered. Spec author, test implementer, implementer; uses up no repair round | `sdd/policy.md`, *Special cases do not grow the source*: a rare class never justifies more reasoning in a code fix; the shape already violates the shape rules. SHARED-FIX-002 does not cover a fix a guard withholds on the starting code | Withholding a fix for a rare class; the PR names it | – |
 
 ## Follow-up candidates
 
@@ -57,4 +58,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Repair round 2: test implementer (11), implementer (12), cleaner (13), spec checker (14), auditor on the repair (15); then validator (16). Audited so far: 59d5656c65253f73a491695b90c84a590548f846 (findings). With the note: update the deferred entries of decision 13.
+Carry out decision 18: spec author (13), test implementer (14), implementer (15). Then cleaner (16), spec checker (17), auditor on the repair since 59d5656c (18), validator (19). With the note: update the deferred entries of decision 13.
