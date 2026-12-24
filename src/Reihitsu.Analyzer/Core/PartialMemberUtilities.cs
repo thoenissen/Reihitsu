@@ -169,7 +169,7 @@ internal static class PartialMemberUtilities
     /// </remarks>
     internal static MemberDeclarationSyntax GetReportedPart(MemberDeclarationSyntax declaration,
                                                             ISymbol symbol,
-                                                            Func<MemberDeclarationSyntax, bool> qualifies,
+                                                            Predicate<MemberDeclarationSyntax> qualifies,
                                                             Compilation compilation,
                                                             CancellationToken cancellationToken)
     {
@@ -198,7 +198,7 @@ internal static class PartialMemberUtilities
     /// <returns>The part, or <see langword="null"/> when every part is in generated code</returns>
     internal static MemberDeclarationSyntax SelectReportedPart(MemberDeclarationSyntax definingPart,
                                                                MemberDeclarationSyntax implementingPart,
-                                                               Func<MemberDeclarationSyntax, bool> qualifies,
+                                                               Predicate<MemberDeclarationSyntax> qualifies,
                                                                Compilation compilation,
                                                                CancellationToken cancellationToken)
     {
@@ -207,7 +207,7 @@ internal static class PartialMemberUtilities
                                                                                                 cancellationToken) == false)
                                                                  .ToList();
 
-        return candidates.FirstOrDefault(qualifies) ?? candidates.FirstOrDefault();
+        return candidates.Find(qualifies) ?? candidates.FirstOrDefault();
     }
 
     /// <summary>

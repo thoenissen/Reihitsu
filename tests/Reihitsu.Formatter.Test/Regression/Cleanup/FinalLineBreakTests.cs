@@ -239,7 +239,7 @@ public class FinalLineBreakTests : FormatterTestsBase
             var text = NormalizeLineEndings(input, endOfLine);
             var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(text,
                             result.Output.GetText(TestContext.CancellationToken).ToString(),
@@ -270,11 +270,11 @@ public class FinalLineBreakTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var target = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken: TestContext.CancellationToken);
                 var resultWithContext = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                      target,
                                                                                                      root,
-                                                                                                     TestContext.CancellationToken);
+                                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(expected, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 Assert.AreEqual(expected, (await resultWithContext.Output.GetTextAsync(TestContext.CancellationToken)).ToString());

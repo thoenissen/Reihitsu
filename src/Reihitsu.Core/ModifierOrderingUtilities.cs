@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
 
@@ -442,7 +443,7 @@ public static class ModifierOrderingUtilities
             }
         }
 
-        return isMatched.All(obj => obj);
+        return Array.TrueForAll(isMatched, obj => obj);
     }
 
     /// <summary>

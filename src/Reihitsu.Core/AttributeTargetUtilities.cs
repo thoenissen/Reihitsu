@@ -208,7 +208,7 @@ public static class AttributeTargetUtilities
     {
         return group.Count > 1
                && SyntaxNodeUtilities.GroupInteriorContainsCommentOrDirective(group) == false
-               && GetGapTokens(group).Any(token => token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia)) == false;
+               && Array.Exists(GetGapTokens(group), token => token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia)) == false;
     }
 
     /// <summary>

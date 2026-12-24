@@ -1160,7 +1160,7 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                       FindField(root, variableName),
                                                                                       FindType(root, typeName),
-                                                                                      TestContext.CancellationToken);
+                                                                                      cancellationToken: TestContext.CancellationToken);
 
             return ((await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), result.Unsupported);
         }
@@ -1234,7 +1234,7 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                        FindField(root, variableName),
                                                                                        FindType(root, typeName),
-                                                                                       TestContext.CancellationToken)).Output;
+                                                                                       cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

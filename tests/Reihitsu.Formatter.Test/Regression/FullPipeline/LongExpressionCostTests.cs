@@ -131,6 +131,12 @@ public class LongExpressionCostTests : FormatterTestsBase
     /// </summary>
     private const int SpinIterationsPerUnit = 10_000;
 
+    /// <summary>
+    /// The number of switch expressions behind each other, low enough that the parser
+    /// reads the document <see cref="GrowthFactor"/> times as long
+    /// </summary>
+    private const int SwitchExpressionCount = 25;
+
     #endregion // Constants
 
     #region Methods
@@ -327,7 +333,7 @@ public class LongExpressionCostTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine),
                                                   cancellationToken: TestContext.CancellationToken);
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported,
                           $"Formatting an enum with every member on one line under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
@@ -592,6 +598,32 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that array creations nested in the arguments of each other, each with a line break in front of its opening
+    /// brace that is joined, cost at most a few times as much as the same array creations written on one line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    public void ArrayCreationsNestedInArgumentsCostAboutAsMuchAsOnOneLine()
+    {
+        AssertCostComparableToControl("array creations nested in arguments, each with its brace on a line of its own",
+                                      CreateNestedArrayCreations(TypeArgumentNestingDepth, "\n"),
+                                      CreateNestedArrayCreations(TypeArgumentNestingDepth, " "));
+    }
+
+    /// <summary>
+    /// Verifies that switch expressions that each switch on the one in front of them, each with a line break in front of its
+    /// <c>switch</c> that is joined, are formatted at a cost in proportion to their number
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-015")]
+    public void SwitchExpressionsBehindEachOtherGrowLinearly()
+    {
+        AssertCostGrowsLinearly("switch expressions behind each other",
+                                static count => CreateMethodReturning($"N(k{string.Concat(Enumerable.Repeat("\nswitch\n{\n_ => 1\n}", count))})"),
+                                SwitchExpressionCount);
+    }
+
+    /// <summary>
     /// Creates a document whose method calls itself with an argument list on one line
     /// </summary>
     /// <param name="count">The number of arguments</param>
@@ -642,6 +674,17 @@ public class LongExpressionCostTests : FormatterTestsBase
         var closing = new string('>', depth);
 
         return CreateMethodBody($"{opening}int{closing} f = null;\n\n        return f == null ? 0 : 1;");
+    }
+
+    /// <summary>
+    /// Creates a method that returns array creations nested in the arguments of each other
+    /// </summary>
+    /// <param name="depth">The nesting depth</param>
+    /// <param name="separator">The text between the <c>new[]</c> and its opening brace</param>
+    /// <returns>The source text, with LF line endings</returns>
+    private static string CreateNestedArrayCreations(int depth, string separator)
+    {
+        return CreateMethodReturning($"{string.Concat(Enumerable.Repeat($"N(new[]{separator}{{ ", depth))}k{string.Concat(Enumerable.Repeat(" })", depth))}");
     }
 
     /// <summary>
@@ -882,7 +925,9 @@ public class LongExpressionCostTests : FormatterTestsBase
 
                    return () =>
                           {
-                              var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, maximumLineLength);
+                              var result = ReihitsuFormatter.FormatSyntaxTree(tree,
+                                                                              maximumLineLength,
+                                                                              cancellationToken: TestContext.CancellationToken);
 
                               Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
                           };
@@ -903,7 +948,7 @@ public class LongExpressionCostTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine),
                                                   cancellationToken: TestContext.CancellationToken);
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported,
                           $"Formatting {description} under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
@@ -934,10 +979,12 @@ public class LongExpressionCostTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(baseLength), endOfLine),
                                                   cancellationToken: TestContext.CancellationToken);
-            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, int.MaxValue)
+            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, int.MaxValue, cancellationToken: TestContext.CancellationToken)
                                         .Output
                                         .GetText(TestContext.CancellationToken);
-            var wrapped = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetText(TestContext.CancellationToken);
+            var wrapped = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                           .Output
+                                           .GetText(TestContext.CancellationToken);
 
             Assert.AreEqual(kept.Lines.Count + addedLines,
                             wrapped.Lines.Count,

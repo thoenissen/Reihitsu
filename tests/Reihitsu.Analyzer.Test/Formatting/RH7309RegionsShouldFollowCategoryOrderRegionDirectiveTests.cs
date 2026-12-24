@@ -286,6 +286,192 @@ public class RH7309RegionsShouldFollowCategoryOrderRegionDirectiveTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that a region that starts in the header and ends in front of the first region of the type is no region of the type, so
+    /// the fix reorders the regions behind it and leaves both of its directives and the opening brace in place
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7309-005")]
+    [Requirement("RH7309-004")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task CodeFixReordersTheRegionsBehindTheEndOfARegionThatStartsInTheHeader(string endOfLine)
+    {
+        const string testData = """
+                                interface IFoo
+                                {
+                                    void N();
+                                }
+
+                                class B
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : B, IFoo
+                                #region IFoo
+                                {
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region B
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7309:#region Fields|}
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        const string fixedData = """
+                                 interface IFoo
+                                 {
+                                     void N();
+                                 }
+
+                                 class B
+                                 {
+                                     public virtual void M()
+                                     {
+                                     }
+                                 }
+
+                                 class C : B, IFoo
+                                 #region IFoo
+                                 {
+                                     public void N()
+                                     {
+                                     }
+
+                                     #endregion
+
+                                     #region Fields
+
+                                     int _a;
+
+                                     #endregion
+
+                                     #region B
+
+                                     public override void M()
+                                     {
+                                     }
+
+                                     #endregion
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header and ends in the body behind the last region of the type is no region of the
+    /// type, so the fix reorders the regions inside it and leaves both of its directives and the opening brace in place
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7309-005")]
+    [Requirement("RH7309-004")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task CodeFixReordersTheRegionsInsideARegionThatStartsInTheHeaderAndEndsBehindThemAll(string endOfLine)
+    {
+        const string testData = """
+                                interface IFoo
+                                {
+                                    void N();
+                                }
+
+                                class B
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : B, IFoo
+                                #region IFoo
+                                {
+                                    public void N()
+                                    {
+                                    }
+
+                                    #region B
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7309:#region Fields|}
+
+                                    int _a;
+
+                                    #endregion
+
+                                    #endregion
+                                }
+                                """;
+
+        const string fixedData = """
+                                 interface IFoo
+                                 {
+                                     void N();
+                                 }
+
+                                 class B
+                                 {
+                                     public virtual void M()
+                                     {
+                                     }
+                                 }
+
+                                 class C : B, IFoo
+                                 #region IFoo
+                                 {
+                                     public void N()
+                                     {
+                                     }
+
+                                     #region Fields
+
+                                     int _a;
+
+                                     #endregion
+
+                                     #region B
+
+                                     public override void M()
+                                     {
+                                     }
+
+                                     #endregion
+
+                                     #endregion
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that an <c>#endregion</c> with its partner elsewhere withholds the fix between any two consecutive regions, also
     /// where only the regions behind it change places
     /// </summary>

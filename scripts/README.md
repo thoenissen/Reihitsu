@@ -205,6 +205,10 @@ The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Co
 
 `test.sh` passes `--filter "TestCategory!=Cost"` to every project of the default run and to `--project analyzer` and `--project formatter`, and `--project cost` runs `Reihitsu.Analyzer.Test` and then `Reihitsu.Formatter.Test` with `--filter "TestCategory=Cost"`. A caller's `--filter <expression>` narrows either selection: `test.sh` passes `(<expression>)&TestCategory!=Cost`, or `(<expression>)&TestCategory=Cost` under `cost`. The other named selections pass a caller's filter unchanged. A focused run of a cost test therefore goes through `--project cost --filter <expression>`; under `--project analyzer` or `--project formatter` the same filter selects none. CI runs the cost tests on every pull request in their own workflow (`.github/workflows/CostTests.yml`), and the SonarCloud workflow's test loop leaves them out with the same filter.
 
+### The tooling tests in CI
+
+`Reihitsu.Tooling.Test` belongs to the default run, but the SonarCloud workflow leaves it out: many of its tests build and run the repository scripts one after another, which takes several minutes, and the coverage of `Reihitsu.Tooling`, which does not ship, is not measured. CI runs the project on every pull request in its own workflow (`.github/workflows/ToolingTests.yml`) through `scripts/test.sh --project tooling`, and the SonarCloud workflow excludes `src/Reihitsu.Tooling` from its coverage.
+
 ### The line-count rows
 
 The solution build passes the root `reihitsu.json` to the analyzers it loads from `binaries/` (`Directory.Build.props`), so a Release build — `scripts/build.sh`, and the default run, which builds in Release — fails on the repository's own line limits, RH2008 for a method and RH2111 for a type, with test code judged as test code, as the self-hosting scan does. The build runs the analyzers of the last version bump, the scan those built from source, so a change to either rule reaches the build only with the next rebuild of `binaries/`. The **line-count rows** are the self-hosting rows whose name contains `RH2008` or `RH2111`:
@@ -223,7 +227,7 @@ scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH21
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
 
-CI applies the same limit: the build, self-hosting, and cost workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
+CI applies the same limit: the build, self-hosting, cost, and tooling workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
 
 ## Test-host memory
 

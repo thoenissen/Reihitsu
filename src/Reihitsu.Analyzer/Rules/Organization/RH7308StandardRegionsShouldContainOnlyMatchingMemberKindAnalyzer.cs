@@ -108,8 +108,8 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
     /// <summary>
     /// Words that qualify a region label without changing the implied member kind
     /// </summary>
-    private static readonly HashSet<string> _modifierWords = new(StringComparer.OrdinalIgnoreCase)
-                                                             {
+    private static readonly HashSet<string> _modifierWords = [
+                                                                 with(StringComparer.OrdinalIgnoreCase),
                                                                  "public",
                                                                  "private",
                                                                  "protected",
@@ -131,7 +131,7 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
                                                                  "generic",
                                                                  "and",
                                                                  "or"
-                                                             };
+                                                             ];
 
     /// <summary>
     /// Canonical member kinds in the order used to build diagnostic messages
@@ -192,7 +192,7 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzer : 
     /// <returns><see langword="true"/> if the label is a recognized standard region</returns>
     private static bool TryResolveExpectedKinds(string regionName, out HashSet<string> expectedKinds)
     {
-        expectedKinds = new HashSet<string>(StringComparer.Ordinal);
+        expectedKinds = [with(StringComparer.Ordinal)];
 
         foreach (var token in regionName.Split(_labelSeparators, StringSplitOptions.RemoveEmptyEntries))
         {

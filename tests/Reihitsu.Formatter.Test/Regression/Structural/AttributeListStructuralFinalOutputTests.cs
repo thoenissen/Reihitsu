@@ -1752,7 +1752,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which a code fix calls on the member it
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
     /// rewrites, splits the member's attribute list and merges its parameter's lists
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1788,7 +1788,9 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
                 Assert.IsNotNull(method);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                method,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
@@ -1797,7 +1799,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which a code fix calls on the member it
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, which a code fix calls on the member it
     /// rewrites, splits and places the method's <c>param:</c> and <c>typevar:</c> lists like its other lists, without merging
     /// them, and merges its parameter's <c>param:</c> lists
     /// </summary>
@@ -1838,7 +1840,9 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
                 Assert.IsNotNull(method);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                method,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var text = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine), text, $"Under {DescribeLineEnding(endOfLine)} line endings.");
@@ -1917,7 +1921,10 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
     {
         var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
-        return ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetRoot(TestContext.CancellationToken).ToFullString();
+        return ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                .Output
+                                .GetRoot(TestContext.CancellationToken)
+                                .ToFullString();
     }
 
     #endregion // Methods

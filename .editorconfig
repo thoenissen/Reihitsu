@@ -556,8 +556,48 @@ dotnet_diagnostic.RH8401.severity = warning
 dotnet_diagnostic.RH8402.severity = none
 dotnet_diagnostic.RH8501.severity = warning
 
-# SonarAnalyzer.CSharp
+# .NET code-quality and code-style rules whose default severity is a suggestion. A suggestion does not fail the Release
+# build, but the SonarCloud scan imports it, so each such rule is decided here: a warning, or none.
+dotnet_diagnostic.CA1068.severity = warning
+dotnet_diagnostic.CA1517.severity = warning
+dotnet_diagnostic.CA1826.severity = warning
+dotnet_diagnostic.CA1859.severity = warning
+dotnet_diagnostic.CA1861.severity = warning
+dotnet_diagnostic.CA1865.severity = warning
+dotnet_diagnostic.CA2027.severity = warning
+dotnet_diagnostic.IDE0028.severity = warning
+dotnet_diagnostic.IDE0037.severity = warning
+dotnet_diagnostic.IDE0270.severity = warning
+dotnet_diagnostic.SYSLIB1045.severity = warning
+
+# CA1861 asks for a static field per constant array argument and SYSLIB1045 for a source-generated method per regular
+# expression. Neither gains anything in a test, and both move a value away from the assertion that reads it.
+[tests/**.cs]
+dotnet_diagnostic.CA1861.severity = none
+dotnet_diagnostic.SYSLIB1045.severity = none
+
+[*.cs]
+
+# SonarAnalyzer.CSharp. The package ships some rules switched off although the SonarCloud quality profile uses them.
+# They are switched on here, so the build reports what SonarCloud reports.
+dotnet_diagnostic.S107.severity = warning
+dotnet_diagnostic.S110.severity = warning
 dotnet_diagnostic.S1125.severity = none
+dotnet_diagnostic.S1192.severity = warning
+dotnet_diagnostic.S1264.severity = warning
+dotnet_diagnostic.S1479.severity = warning
+dotnet_diagnostic.S2342.severity = warning
+dotnet_diagnostic.S2436.severity = warning
+dotnet_diagnostic.S2692.severity = warning
+dotnet_diagnostic.S3249.severity = warning
+dotnet_diagnostic.S3256.severity = warning
+dotnet_diagnostic.S3885.severity = warning
+dotnet_diagnostic.S6602.severity = warning
+dotnet_diagnostic.S6603.severity = warning
+dotnet_diagnostic.S6605.severity = warning
+dotnet_diagnostic.S6664.severity = warning
+dotnet_diagnostic.S6669.severity = warning
+dotnet_diagnostic.S6670.severity = warning
 
 # The file-based script apps under scripts/ have no TreatWarningsAsErrors, so an unused using directive is an error there.
 [scripts/**.cs]

@@ -24,6 +24,11 @@ public class CommentPositionAnalyzerBaseCostTests
     /// </summary>
     private const int BaseSize = 2000;
 
+    /// <summary>
+    /// The nesting depth of the base input, low enough that the parser reads the large input
+    /// </summary>
+    private const int NestingDepth = 100;
+
     #endregion // Constants
 
     #region Properties
@@ -82,6 +87,86 @@ public class CommentPositionAnalyzerBaseCostTests
                                                                                                                                         BaseSize,
                                                                                                                                         static size => $"class C\n{{\nvoid M(bool a)\n{{\nif (a)\n{AnalysisCostVerifier.Repeat("/// a\n", size)}M(a);\n}}\n}}",
                                                                                                                                         static size => size)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the last link of a long chain, whose anchor stands at the chain's start, is analyzed
+    /// in time proportional to the number of links
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task CommentBehindALongChainIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer>(TestContext,
+                                                                                                                             DocumentationMode.Parse,
+                                                                                                                             BaseSize,
+                                                                                                                             static size => $"class C\n{{\nobject _a = M(a{AnalysisCostVerifier.Repeat("\n.B", size)}\n/* c */.B);\n}}",
+                                                                                                                             static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the last of many conditional accesses, each nested in the one before, is analyzed in
+    /// time proportional to their number
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task CommentBehindALongChainOfConditionalAccessesIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer>(TestContext,
+                                                                                                                             DocumentationMode.Parse,
+                                                                                                                             NestingDepth,
+                                                                                                                             static size => $"class C\n{{\nobject _a = M(a{AnalysisCostVerifier.Repeat("\n?.B", size)}\n/* c */?.B);\n}}",
+                                                                                                                             static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of the element of each of many array rows is analyzed in time proportional to the
+    /// number of rows
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task CommentsInManyArrayRowsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer>(TestContext,
+                                                                                                                             DocumentationMode.Parse,
+                                                                                                                             BaseSize,
+                                                                                                                             static size => $"class C\n{{\nobject _a = M(new int[,] {{ {AnalysisCostVerifier.Repeat("{ /* c */ 1 },\n", size)} }});\n}}",
+                                                                                                                             static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside the innermost of many patterns nested in each other is analyzed in time proportional to
+    /// the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task CommentInNestedPatternsIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer>(TestContext,
+                                                                                                                             DocumentationMode.Parse,
+                                                                                                                             NestingDepth,
+                                                                                                                             static size => $"class C\n{{\nobject _a = M(a is {AnalysisCostVerifier.Repeat("{ B: ", size)}/* c */ 1{AnalysisCostVerifier.Repeat(" }", size)});\n}}",
+                                                                                                                             static _ => 0)
+                                  .ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a comment inside the innermost of many array creations nested in each other is analyzed in time
+    /// proportional to the nesting depth
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task CommentInNestedArrayCreationsIsAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5038CommentsMustNotBePlacedInsideArgumentListAnalyzer>(TestContext,
+                                                                                                                             DocumentationMode.Parse,
+                                                                                                                             NestingDepth,
+                                                                                                                             static size => $"class C\n{{\nobject _a = M({AnalysisCostVerifier.Repeat("new object[] { ", size)}/* c */ 1{AnalysisCostVerifier.Repeat(" }", size)});\n}}",
+                                                                                                                             static _ => 0)
                                   .ConfigureAwait(false);
     }
 

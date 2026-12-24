@@ -109,7 +109,7 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
         var gapTrivia = headerEnd.TrailingTrivia.Concat(firstToken.LeadingTrivia).ToList();
 
         // A directive or disabled text between the header and the body (SHARED-BRACE-003)
-        if (gapTrivia.Any(trivia => trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia)))
+        if (gapTrivia.Exists(trivia => trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia)))
         {
             return false;
         }
@@ -129,7 +129,7 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
                                         .DefaultIfEmpty(lastToken.Span.End)
                                         .Max();
         var bodyLastLine = lines.GetLineFromPosition(bodyLineEnd);
-        var headerLineBreak = gapTrivia.FirstOrDefault(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+        var headerLineBreak = gapTrivia.Find(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
         var isOnHeaderLine = headerLineBreak.IsKind(SyntaxKind.None);
 
         // A body on the line of its header that spans several lines (SHARED-BRACE-003)

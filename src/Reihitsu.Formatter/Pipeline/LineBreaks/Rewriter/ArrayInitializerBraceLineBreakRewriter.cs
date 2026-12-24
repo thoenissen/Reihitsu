@@ -14,7 +14,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// starts the line behind the opening brace, the closing brace starts its line, the opening brace of an array creation, a
 /// <c>stackalloc</c> array creation, and a row starts its own line, and the element behind a multi-line row starts the next
 /// line. The opening brace of a declaration's initializer stays on the line of the <c>=</c>. An initializer on one line is left
-/// as it is, and so is every other line break between the elements
+/// as it is, and so is every other line break between the elements. Inside a list element,
+/// <see cref="ListElementInteriorJoinRewriter"/> joins every opening brace that does not end its line onto the line in front of
+/// it before, so the brace of an initializer on one line stays there
 /// </summary>
 /// <remarks>
 /// The rewriter runs last in the line-break phase, so each initializer is judged on the lines every other rewriter of the phase

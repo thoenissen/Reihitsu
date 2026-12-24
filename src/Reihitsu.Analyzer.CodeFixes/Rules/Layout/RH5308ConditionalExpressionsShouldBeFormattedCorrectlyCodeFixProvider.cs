@@ -85,7 +85,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
 
         return expression.Parent is ConditionalExpressionSyntax outer
                && expression != outer.Condition
-               && ReihitsuFormatterHelpers.CaptureRootConstruct(formatTarget).HasFlag(RootConstruct.JoinedConstruct);
+               && ReihitsuFormatterHelpers.CaptureRootConstruct(formatTarget).HasFlag(RootConstructs.JoinedConstruct);
     }
 
     /// <summary>

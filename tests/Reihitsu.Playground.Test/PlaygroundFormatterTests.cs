@@ -120,7 +120,7 @@ public class PlaygroundFormatterTests
     {
         var input = "#warning w\nclass C{int x;}";
         var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
-                                                          TestContext.CancellationToken)
+                                                          cancellationToken: TestContext.CancellationToken)
                                         .Output
                                         .ToString();
 
@@ -142,7 +142,7 @@ public class PlaygroundFormatterTests
     {
         var input = "using System;\nnamespace N{\nclass C{int P{get{return 1;}}\n#if DEBUG\n   int   d;\n#endif\nvoid M(){Console.WriteLine( 1 );}}\nclass Empty{}\nstatic class E{extension(int v){public int Twice(){return v*2;}}}}\n";
         var expected = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
-                                                          TestContext.CancellationToken)
+                                                          cancellationToken: TestContext.CancellationToken)
                                         .Output
                                         .ToString();
 

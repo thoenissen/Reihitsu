@@ -93,7 +93,9 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
                              {
                                  var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
-                                 return await ReihitsuFormatter.FormatNodeInDocumentAsync(document, FindTarget(root), TestContext.CancellationToken);
+                                 return await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                          FindTarget(root),
+                                                                                          cancellationToken: TestContext.CancellationToken);
                              });
     }
 
@@ -116,7 +118,7 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
                                  return await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                      FindTarget(root),
                                                                                                      root,
-                                                                                                     TestContext.CancellationToken);
+                                                                                                     cancellationToken: TestContext.CancellationToken);
                              });
     }
 
@@ -132,7 +134,7 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
         await AssertDocument(TargetInput + "\n\n#pragma warning restore CS0169···\n#nullable enable // below···",
                              TargetExpected.Replace("Fields···", "Fields", StringComparison.Ordinal)
                              + "\n\n#pragma warning restore CS0169\n#nullable enable // below",
-                             document => ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken));
+                             document => ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken));
     }
 
     /// <summary>

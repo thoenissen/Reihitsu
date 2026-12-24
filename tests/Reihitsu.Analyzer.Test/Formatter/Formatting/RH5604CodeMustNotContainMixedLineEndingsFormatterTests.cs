@@ -164,12 +164,12 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
     private static async Task AssertExemptInteriorsSurviveNormalization(string input, string expected)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(input, cancellationToken: CancellationToken.None);
-        var firstTree = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, CancellationToken.None).Output;
+        var firstTree = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: CancellationToken.None).Output;
         var firstTreeText = (await firstTree.GetRootAsync(CancellationToken.None)).ToFullString();
 
         Assert.AreEqual(expected, firstTreeText);
 
-        var secondTree = ReihitsuFormatter.FormatSyntaxTree(firstTree, CancellationToken.None).Output;
+        var secondTree = ReihitsuFormatter.FormatSyntaxTree(firstTree, cancellationToken: CancellationToken.None).Output;
 
         Assert.AreEqual(firstTreeText, (await secondTree.GetRootAsync(CancellationToken.None)).ToFullString());
 
@@ -195,13 +195,13 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
                                         MessageFormat));
 
         var syntaxTree = CSharpSyntaxTree.ParseText(input, cancellationToken: CancellationToken.None);
-        var firstTree = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, CancellationToken.None).Output;
+        var firstTree = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: CancellationToken.None).Output;
         var firstTreeText = (await firstTree.GetRootAsync(CancellationToken.None)).ToFullString();
 
         Assert.AreEqual(expected, firstTreeText);
         await Verify(firstTreeText);
 
-        var secondTree = ReihitsuFormatter.FormatSyntaxTree(firstTree, CancellationToken.None).Output;
+        var secondTree = ReihitsuFormatter.FormatSyntaxTree(firstTree, cancellationToken: CancellationToken.None).Output;
 
         Assert.AreEqual(firstTreeText, (await secondTree.GetRootAsync(CancellationToken.None)).ToFullString());
 
@@ -226,14 +226,18 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
 
             Assert.IsNotNull(documentRoot);
 
-            var firstDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, documentRoot, CancellationToken.None)).Output;
+            var firstDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                   documentRoot,
+                                                                                   cancellationToken: CancellationToken.None)).Output;
             var firstDocumentText = (await firstDocument.GetTextAsync(CancellationToken.None)).ToString();
             var firstDocumentRoot = await firstDocument.GetSyntaxRootAsync(CancellationToken.None);
 
             Assert.AreEqual(expected, firstDocumentText);
             Assert.IsNotNull(firstDocumentRoot);
 
-            var secondDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(firstDocument, firstDocumentRoot, CancellationToken.None)).Output;
+            var secondDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(firstDocument,
+                                                                                    firstDocumentRoot,
+                                                                                    cancellationToken: CancellationToken.None)).Output;
 
             Assert.AreEqual(firstDocumentText, (await secondDocument.GetTextAsync(CancellationToken.None)).ToString());
         }

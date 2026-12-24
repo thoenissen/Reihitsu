@@ -165,10 +165,7 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorCostTes
                                                           "LF",
                                                           $"Comparing constructors of size {baseSize} and {baseSize * LinearCostVerifier.GrowthFactor} must take time in proportion to the size",
                                                           "comparison",
-                                                          MaximumCostRatio,
-                                                          MaximumRounds,
-                                                          largeRepetitions,
-                                                          true,
+                                                          new LinearCostLimits(MaximumCostRatio, MaximumRounds, largeRepetitions, true),
                                                           () => Task.FromResult(compareBase()),
                                                           () => Task.FromResult(compareLarge()))
                                 .ConfigureAwait(false);

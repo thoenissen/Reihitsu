@@ -254,7 +254,7 @@ public static class RegionDirectiveBlankLineUtilities
                                                      SourceText sourceText,
                                                      ISet<int> removedLines,
                                                      ISet<int> removedLineIndices,
-                                                     ISet<int> openBraceLineEndIndices,
+                                                     HashSet<int> openBraceLineEndIndices,
                                                      int lineIndex)
     {
         var lines = sourceText.Lines;
