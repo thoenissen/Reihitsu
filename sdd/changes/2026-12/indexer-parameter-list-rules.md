@@ -19,7 +19,7 @@ The formatter lays out the brackets, commas, and parameters of every indexer (FM
 
 ## Visible output changes
 
-The "before" outputs were measured with `scripts/apply-fix.sh`. The "after" outputs are derived from the requirements, because the change is not built yet.
+The outputs were measured with `scripts/apply-fix.sh`: the "before" outputs without the change, the "after" outputs with it.
 
 ### 1. Diagnostics and fixes on the list of an indexer with accessors
 
@@ -212,6 +212,8 @@ interface I
 ### All five rules check the list
 
 The maintainer chose option A of the run's first question: RH5105 to RH5109 all check the parameter list of an indexer with accessors, as they do a method's. The issue proposed RH5106 and RH5107 only, which would have reported the closing bracket of a list but not the opening one. A list with one parameter per line and its commas last is not reported, although the formatter joins it.
+
+The same answer decides what the fixes write: the formatter's layout, which is one line for an indexer's list, also where a method's list gets one parameter per line. SHARED-JOIN-005 states it, with the case in which a parameter still spans several lines.
 
 ### An indexer with an expression body stays with RH5419
 
