@@ -8,7 +8,7 @@
 
 ## What
 
-A rule that reports a declaration because its documentation lacks an element judges each part of a member that is declared in a defining and an implementing part by the documentation comment that this part carries, including what its `<include>` elements bring in. What the other part carries no longer changes whether a part is reported. SHARED-DOC-020 states this once for these rules, and the second paragraph of SHARED-DIAG-004 names them next to RH8201 and RH8203:
+A rule that reports a declaration because its documentation lacks an element judges each part of a member that is declared in a defining and an implementing part by the documentation comment that this part carries, including what its `<include>` elements bring in. What the other part carries no longer changes whether a part is reported. SHARED-DOC-020 states this once for these rules, and the second paragraph of SHARED-DIAG-004 names them next to RH8201, RH8203, and RH8306:
 
 - RH8101 (`<param>`), RH8105 (`<returns>`), and RH8108 (`<typeparam>`);
 - RH8020 to RH8025, RH8028, and RH8029, which require a summary on a method, property, indexer, or event.
