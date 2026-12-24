@@ -145,4 +145,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-Third audit of 64e1431: findings 6 to 9 closed; finding 10 (high, repeats 6) and 11 (low, test helper) new (`43-auditor.md`); two wording findings (`42-spec-checker.md`). Decisions 32 and 33 answer them, again without using a repair round (1 of 3 used). Running: spec author (`44`). Then test implementer (`45`), implementer (`46`), cleaner (`47`), auditor on this step (`48`) with the spec checker (`49`), validator, issue manager for the two `issue` candidates, publishing. Main has 487bdf7 (scripts only) to merge.
+Third audit of 64e1431: findings 6 to 9 closed; finding 10 (high, repeats 6) and 11 (low, test helper) new (`43-auditor.md`); two wording findings (`42-spec-checker.md`). Decisions 32 and 33 answer them, again without using a repair round (1 of 3 used). Specs (`44`, 637d18a) and tests (`45`, 859022e, 12 red) are written. Running: implementer (`46`). Then cleaner (`47`), auditor on this step (`48`) with the spec checker (`49`), validator, issue manager for the two `issue` candidates, publishing. Main has 487bdf7 (scripts only) to merge.
