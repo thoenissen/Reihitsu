@@ -2381,6 +2381,42 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the change example: the fix joins a wrapped tuple type inside a parameter, so the parameter list it lays out stands on one
+    /// line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5109-003")]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-063")]
+    public async Task VerifyFixJoinsATupleTypeInAParameter(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M{|RH5109:(|}
+                                        int a, (int A,
+                                                int B) p)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a, (int A, int B) p)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
