@@ -23,7 +23,7 @@ The formatter lays out a declaration's attribute lists by the node they are atta
 
 ## Visible output changes
 
-The inputs compile once the attribute classes they use are declared; a `param:` or `typevar:` list on a declaration draws compiler warning CS0657. No output of the formatter and no other code fix changes.
+The inputs compile once the attribute classes they use are declared; a `param:` or `typevar:` list on a declaration draws compiler warning CS0657. No output of the formatter changes, and no result of a code fix other than those shown below.
 
 ### 1 · RH5530 · Accessor attributes must follow placement rules, RH5531 · Accessor attribute lists must follow shape rules — a declaration on one line whose accessor has a body
 
@@ -252,6 +252,49 @@ class C
 ### 5 · Rule pages
 
 The pages of RH5530 and RH5531 said that a property, indexer, or event on one line keeps its accessor attributes there. They now say so of an auto-property on one line. The pages of the other rules do not change: each still describes the attributes of its declaration, and a `param:` or `typevar:` list on a declaration is a corner case.
+
+### 6 · RH5524 · Parameter attributes must use merged attribute lists, RH5529 · Generic parameter attributes must use merged attribute lists — Fix All where the lists of several targets alternate
+
+```csharp
+// input
+record R([property: A] [field: A] [property: B] [field: B] int X);
+
+record S([property: A][field: A][property: B][field: B] int X);
+
+class G<[typevar: A] [field: A] [typevar: B] [field: B] T>;
+
+class H<[typevar: A][field: A][typevar: B][field: B] T>;
+```
+
+The diagnostics do not change: RH5524 reports `[property: B]` and `[field: B]` on `R` and `S`, RH5529 `[typevar: B]` and `[field: B]` on `G` and `H`. The result of a single fix does not change either. Fix All of both rules, applied once, before:
+
+```csharp
+// before
+record R([property: A, B] [field: A] [field: B] int X);
+
+record S([property: A, B] [field: A, B]   int X);
+
+class G<[typevar: A, B] [field: A] [field: B] T>;
+
+class H<[typevar: A, B] [field: A, B]   T>;
+```
+
+`[field: B]` on `R` and `G` stayed reported, and `S` and `H` got a gap of three spaces.
+
+After: one application merges the lists of every target, as the single fixes applied one after another do.
+
+```csharp
+// after
+record R([property: A, B] [field: A, B] int X);
+
+record S([property: A, B] [field: A, B] int X);
+
+class G<[typevar: A, B] [field: A, B] T>;
+
+class H<[typevar: A, B] [field: A, B] T>;
+```
+
+The merges of one parameter or type parameter change the same stretch of code, and Fix All computed each of them on the starting code. This corrects the fixes to SHARED-FIX-002 and SHARED-ATTR-018, which do not change. RH5531 shares the merge, so its Fix All handles the lists of section 2 in the same way.
 
 ## Decisions
 
