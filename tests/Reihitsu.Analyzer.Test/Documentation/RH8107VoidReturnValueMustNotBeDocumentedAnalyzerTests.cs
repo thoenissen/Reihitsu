@@ -1,5 +1,9 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -920,15 +924,18 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that only the first of several returns elements of a <c>void</c> member is reported, with or without text,
-    /// and that each following one is reported and removed once the elements before it are gone
+    /// Verifies that each of several returns elements of a <c>void</c> member is reported, with or without text, and that one
+    /// Fix All application removes them all
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH8107-001")]
     [Requirement("RH8107-005")]
     [Requirement("RH8107-006")]
-    public async Task VerifyOnlyTheFirstOfSeveralReturnsElementsIsReported()
+    public async Task VerifyEveryOneOfSeveralReturnsElementsIsReported(string endOfLine)
     {
         const string source = """
                               /// <summary>
@@ -940,7 +947,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                                   /// First
                                   /// </summary>
                                   /// {|RH8107:<returns>Nothing</returns>|}
-                                  /// <returns/>
+                                  /// {|RH8107:<returns/>|}
                                   public void F()
                                   {
                                   }
@@ -949,7 +956,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                                   /// Second
                                   /// </summary>
                                   /// {|RH8107:<returns></returns>|}
-                                  /// <returns/>
+                                  /// {|RH8107:<returns/>|}
                                   public void G()
                                   {
                                   }
@@ -958,8 +965,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                                   /// Third
                                   /// </summary>
                                   /// {|RH8107:<returns/>|}
-                                  /// <returns>Nothing</returns>
-                                  /// <returns></returns>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  /// {|RH8107:<returns></returns>|}
                                   public void H()
                                   {
                                   }
@@ -995,17 +1002,717 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                                    }
                                    """;
 
-        await Verify(source,
-                     fixedSource,
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a nested <c>returns</c> element is reported next to top-level ones and inside another <c>returns</c>
+    /// element, that a sample is not, and that one Fix All application removes every reported one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-001")]
+    [Requirement("RH8107-003")]
+    public async Task VerifySpecificationExampleReportsNestedElementsNextToTopLevelOnes(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>First</returns>|}
+                                  /// {|RH8107:<returns/>|}
+                                  /// <remarks>{|RH8107:<returns>Nested</returns>|}</remarks>
+                                  /// <example><code><returns>Sample</returns></code></example>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  /// {|RH8107:<returns>Outer {|RH8107:<returns>Inner</returns>|}</returns>|}
+                                  public void Stop()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// <remarks></remarks>
+                                       /// <example><code><returns>Sample</returns></code></example>
+                                       public void Run()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Stops
+                                       /// </summary>
+                                       public void Stop()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine, 4);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the first, the middle, and the last of three <c>returns</c> elements removes only its own element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-006")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifyCodeFixRemovesOnlyItsOwnOfSeveralElements(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <returns>First</returns>
+                                  /// <returns>Second</returns>
+                                  /// <returns>Third</returns>
+                                  public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string withoutFirst = """
+                                    /// <summary>
+                                    /// Service
+                                    /// </summary>
+                                    public class C
+                                    {
+                                        /// <summary>
+                                        /// Runs
+                                        /// </summary>
+                                        /// <returns>Second</returns>
+                                        /// <returns>Third</returns>
+                                        public void Run()
+                                        {
+                                        }
+                                    }
+                                    """;
+        const string withoutSecond = """
+                                     /// <summary>
+                                     /// Service
+                                     /// </summary>
+                                     public class C
+                                     {
+                                         /// <summary>
+                                         /// Runs
+                                         /// </summary>
+                                         /// <returns>First</returns>
+                                         /// <returns>Third</returns>
+                                         public void Run()
+                                         {
+                                         }
+                                     }
+                                     """;
+        const string withoutThird = """
+                                    /// <summary>
+                                    /// Service
+                                    /// </summary>
+                                    public class C
+                                    {
+                                        /// <summary>
+                                        /// Runs
+                                        /// </summary>
+                                        /// <returns>First</returns>
+                                        /// <returns>Second</returns>
+                                        public void Run()
+                                        {
+                                        }
+                                    }
+                                    """;
+
+        var plainSource = ConvertEndOfLine(source, endOfLine);
+
+        Assert.AreEqual(ConvertEndOfLine(withoutFirst, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>First</returns>")));
+        Assert.AreEqual(ConvertEndOfLine(withoutSecond, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>Second</returns>")));
+        Assert.AreEqual(ConvertEndOfLine(withoutThird, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>Third</returns>")));
+    }
+
+    /// <summary>
+    /// Verifies the shared example of several reported elements that share a line or lie inside each other: one Fix All
+    /// application gives the result of the single fixes applied one after another
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-006")]
+    [Requirement("SHARED-DOC-018")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifySpecificationExampleFixAllRemovesElementsSharingALineOrNested(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|}
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>Stops</summary> {|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|}
+                                  public void Stop()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Pauses
+                                  /// </summary>
+                                  /// {|RH8107:<returns>Outer {|RH8107:<returns>Inner</returns>|}</returns>|}
+                                  public void Pause()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       public void Run()
+                                       {
+                                       }
+
+                                       /// <summary>Stops</summary>
+                                       public void Stop()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Pauses
+                                       /// </summary>
+                                       public void Pause()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine, 5);
+    }
+
+    /// <summary>
+    /// Verifies the shared example of several reported elements for the single fixes: the fix of one element keeps the other
+    /// one on its line and the element around it, and the fix of an outer element removes the inner one with it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-006")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleSingleFixKeepsOtherElements(string endOfLine)
+    {
+        const string runSource = """
+                                 /// <summary>
+                                 /// Service
+                                 /// </summary>
+                                 public class C
+                                 {
+                                     /// <summary>
+                                     /// Runs
+                                     /// </summary>
+                                     /// <returns>First</returns> <returns>Second</returns>
+                                     public void Run()
+                                     {
+                                     }
+                                 }
+                                 """;
+        const string runFixed = """
+                                /// <summary>
+                                /// Service
+                                /// </summary>
+                                public class C
+                                {
+                                    /// <summary>
+                                    /// Runs
+                                    /// </summary>
+                                    /// <returns>Second</returns>
+                                    public void Run()
+                                    {
+                                    }
+                                }
+                                """;
+        const string stopSource = """
+                                  /// <summary>
+                                  /// Service
+                                  /// </summary>
+                                  public class C
+                                  {
+                                      /// <summary>Stops</summary> <returns>First</returns> <returns>Second</returns>
+                                      public void Stop()
+                                      {
+                                      }
+                                  }
+                                  """;
+        const string stopFixed = """
+                                 /// <summary>
+                                 /// Service
+                                 /// </summary>
+                                 public class C
+                                 {
+                                     /// <summary>Stops</summary> <returns>Second</returns>
+                                     public void Stop()
+                                     {
+                                     }
+                                 }
+                                 """;
+        const string pauseSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Pauses
+                                       /// </summary>
+                                       /// <returns>Outer <returns>Inner</returns></returns>
+                                       public void Pause()
+                                       {
+                                       }
+                                   }
+                                   """;
+        const string innerFixed = """
+                                  /// <summary>
+                                  /// Service
+                                  /// </summary>
+                                  public class C
+                                  {
+                                      /// <summary>
+                                      /// Pauses
+                                      /// </summary>
+                                      /// <returns>Outer</returns>
+                                      public void Pause()
+                                      {
+                                      }
+                                  }
+                                  """;
+        const string outerFixed = """
+                                  /// <summary>
+                                  /// Service
+                                  /// </summary>
+                                  public class C
+                                  {
+                                      /// <summary>
+                                      /// Pauses
+                                      /// </summary>
+                                      public void Pause()
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        Assert.AreEqual(ConvertEndOfLine(runFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(runSource, endOfLine),
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>First</returns>")));
+        Assert.AreEqual(ConvertEndOfLine(stopFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(stopSource, endOfLine),
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>First</returns>")));
+        Assert.AreEqual(ConvertEndOfLine(innerFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(pauseSource, endOfLine),
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>Inner</returns>")));
+        Assert.AreEqual(ConvertEndOfLine(outerFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(pauseSource, endOfLine),
+                                                     RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<returns>Outer <returns>Inner</returns></returns>")));
+    }
+
+    /// <summary>
+    /// Verifies, under both line endings, that one Fix All application removes every reported element of a comment and gives
+    /// the result of the single fixes applied one after another, whatever the elements share a line with or lie in
+    /// </summary>
+    /// <param name="comment">Documentation comment with markup, without its indentation</param>
+    /// <param name="fixedComment">The comment once every fix is applied, empty when nothing is left</param>
+    /// <param name="singleFixCount">Number of single fixes that give the same result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// {|RH8107:<returns>A</returns>|}{|RH8107:<returns>B</returns>|}", "", 2)]
+    [DataRow("/// {|RH8107:<returns>A</returns>|} {|RH8107:<returns>B</returns>|} {|RH8107:<returns>C</returns>|}", "", 3)]
+    [DataRow("/// {|RH8107:<returns>\n/// A\n/// </returns>|} {|RH8107:<returns>B</returns>|}", "", 2)]
+    [DataRow("/// Text {|RH8107:<returns>A\n/// </returns>|} {|RH8107:<returns>B\n/// </returns>|} tail", "/// Text tail", 2)]
+    [DataRow("/// {|RH8107:<returns>O {|RH8107:<returns>I</returns>|}</returns>|} {|RH8107:<returns>B</returns>|}", "", 2)]
+    [DataRow("/// {|RH8107:<returns>O {|RH8107:<returns>I</returns>|} {|RH8107:<returns>J</returns>|}</returns>|}", "", 1)]
+    [DataRow("/// {|RH8107:<returns>O {|RH8107:<returns>M {|RH8107:<returns>I</returns>|}</returns>|}</returns>|}", "", 1)]
+    [DataRow("/// {|RH8107:<returns>\n/// O\n/// {|RH8107:<returns>I</returns>|}\n/// </returns>|}\n/// <remarks>R</remarks>", "/// <remarks>R</remarks>", 1)]
+    [DataRow("/// {|RH8107:<returns>O <code><returns>S</returns></code> {|RH8107:<returns>I</returns>|}</returns>|}", "", 1)]
+    [DataRow("/** <summary>S</summary> {|RH8107:<returns>A</returns>|} {|RH8107:<returns>B</returns>|} */", "/** <summary>S</summary> */", 2)]
+    [DataRow("/**\n * <summary>S</summary>\n * {|RH8107:<returns>A</returns>|}\n * {|RH8107:<returns>B</returns>|}\n */", "/**\n * <summary>S</summary>\n */", 2)]
+    [DataRow("/** {|RH8107:<returns>A</returns>|}\n * {|RH8107:<returns>B</returns>|}\n * <summary>S</summary>\n */", "/**\n * <summary>S</summary>\n */", 2)]
+    [Requirement("SHARED-DOC-018")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifyFixAllRemovesSeveralElementsOfOneComment(string comment, string fixedComment, int singleFixCount)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n", singleFixCount);
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\r\n", singleFixCount);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a closed <c>returns</c> element inside one without an end tag is reported next to it
+    /// and keeps its fix, which removes only the closed element, while no fix is offered for the other one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-001")]
+    [Requirement("RH8107-007")]
+    [Requirement("SHARED-DOC-017")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleFixesOnlyTheClosedElementInsideAnUnclosedOne(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>First
+                                  /// {|RH8107:<returns>Second</returns>|}
+                              |}    public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// {|RH8107:<returns>First
+                                   |}    public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     ConvertEndOfLine(fixedSource, endOfLine),
                      static test =>
                             {
-                                // One iteration per element, and with Fix All one per element of the member that has the most
-                                test.NumberOfIncrementalIterations = 7;
-                                test.NumberOfFixAllIterations = 3;
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
                             });
+
+        var actions = await GetCodeFixActionsAsync(RemoveMarkup(sourceWithEndOfLine),
+                                                   RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                   static root => GetUnclosedElementLocation(root, "<returns>First"));
+
+        Assert.IsEmpty(actions, "No code fix may be offered for the element without an end tag of its own.");
+    }
+
+    /// <summary>
+    /// Verifies that a closed <c>returns</c> element inside two without an end tag keeps its fix, and that the two are
+    /// reported without one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-001")]
+    [Requirement("RH8107-007")]
+    public async Task VerifyCodeFixForClosedElementInsideTwoUnclosedOnes(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>First
+                                  /// {|RH8107:<returns>Second
+                                  /// {|RH8107:<returns>Third</returns>|}
+                              |}|}    public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// {|RH8107:<returns>First
+                                       /// {|RH8107:<returns>Second
+                                   |}|}    public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
+                            });
+
+        var actions = await GetCodeFixActionsAsync(RemoveMarkup(sourceWithEndOfLine),
+                                                   RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                   static root => GetUnclosedElementLocation(root, "<returns>Second"));
+
+        Assert.IsEmpty(actions, "No code fix may be offered for the element without an end tag of its own.");
+    }
+
+    /// <summary>
+    /// Verifies that an empty <c>returns</c> element keeps its fix behind two elements that lost their end tags to each
+    /// other, and that each of these two is reported without a fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-003")]
+    [Requirement("RH8107-007")]
+    public async Task VerifyCodeFixForEmptyElementBehindElementsWithoutEndTagsOfTheirOwn(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>O <remarks>{|RH8107:<returns>I</remarks>|}</returns>
+                                  /// {|RH8107:<returns/>|}
+                              |}    public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// {|RH8107:<returns>O <remarks>{|RH8107:<returns>I</remarks>|}</returns>
+                                   |}    public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
+                            });
+
+        var actions = await GetCodeFixActionsAsync(RemoveMarkup(sourceWithEndOfLine),
+                                                   RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                   static root => GetElementLocation(root, "<returns>I</remarks>"));
+
+        Assert.IsEmpty(actions, "No code fix may be offered for the element without an end tag of its own.");
+    }
+
+    /// <summary>
+    /// Verifies that an inner <c>returns</c> element closed by an end tag that differs in case is reported without a fix, and
+    /// that the fix of the element around it removes both
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-003")]
+    [Requirement("RH8107-007")]
+    public async Task VerifyCodeFixOfOuterElementRemovesInnerOneWithoutFix(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>O {|RH8107:<returns>I</Returns>|}</returns>|}
+                                  public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine, 1);
+
+        var actions = await GetCodeFixActionsAsync(ConvertEndOfLine(RemoveMarkup(source), endOfLine),
+                                                   RH8107VoidReturnValueMustNotBeDocumentedAnalyzer.DiagnosticId,
+                                                   static root => GetElementLocation(root, "<returns>I</Returns>"));
+
+        Assert.IsEmpty(actions, "No code fix may be offered for the inner element, whose end tag differs in case.");
+    }
+
+    /// <summary>
+    /// Verifies that a <c>returns</c> element in a sample whose tag is written in upper case is not reported next to a reported
+    /// element, and is kept by its fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8107-003")]
+    public async Task VerifySampleTagInUpperCaseIsKeptNextToReportedElements()
+    {
+        var source = CreateMethodWithComment("/// {|RH8107:<returns>A</returns>|}\n/// <EXAMPLE><returns>S</returns></EXAMPLE>\n/// {|RH8107:<returns>B</returns>|}");
+        var fixedSource = CreateMethodWithComment("/// <EXAMPLE><returns>S</returns></EXAMPLE>");
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n");
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Creates a class with one method behind a documentation comment
+    /// </summary>
+    /// <param name="comment">Documentation comment without its indentation, or an empty text for no comment</param>
+    /// <returns>The source, with LF line endings</returns>
+    private static string CreateMethodWithComment(string comment)
+    {
+        var indentedComment = comment.Length == 0
+                                  ? string.Empty
+                                  : $"    {comment.Replace("\n", "\n    ")}\n";
+
+        return $"public class C\n{{\n{indentedComment}    public void Run()\n    {{\n    }}\n}}";
+    }
+
+    /// <summary>
+    /// Gets the location of the first element that is written as the given text
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="elementText">Text of the element</param>
+    /// <returns>The location</returns>
+    private static Location GetElementLocation(SyntaxNode root, string elementText)
+    {
+        return root.DescendantNodes(descendIntoTrivia: true)
+                   .First(node => node is XmlElementSyntax or XmlEmptyElementSyntax
+                                  && node.ToString() == elementText)
+                   .GetLocation();
+    }
+
+    /// <summary>
+    /// Gets the location of the first element whose text starts with the given one, which runs to the end of the comment
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="elementStart">Text the element starts with</param>
+    /// <returns>The location</returns>
+    private static Location GetUnclosedElementLocation(SyntaxNode root, string elementStart)
+    {
+        return root.DescendantNodes(descendIntoTrivia: true)
+                   .OfType<XmlElementSyntax>()
+                   .First(node => node.EndTag.IsMissing
+                                  && node.ToString().StartsWith(elementStart, StringComparison.Ordinal))
+                   .GetLocation();
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

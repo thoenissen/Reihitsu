@@ -224,6 +224,40 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the same as <see cref="VerifyFixAllInOneIterationWithEndOfLine(string, string, string)"/> for a source in
+    /// which the fix of one diagnostic also corrects another one, such as the diagnostic of an element inside the removed
+    /// one, so that fewer single fixes than diagnostics give the expected text. The single fixes are also applied to the raw
+    /// text, which is compared only after the last of them; the line endings of the results in between are not checked
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="singleFixCount">Number of single fixes, applied one after another in document order, that give the expected text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyFixAllInOneIterationWithEndOfLine(string source, string fixedSource, string endOfLine, int singleFixCount)
+    {
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     fixedSourceWithEndOfLine,
+                     test =>
+                     {
+                         test.NumberOfIncrementalIterations = singleFixCount;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+
+        var currentSource = RemoveMarkup(sourceWithEndOfLine);
+
+        for (var fixIndex = 0; fixIndex < singleFixCount; fixIndex++)
+        {
+            currentSource = await ApplyCodeFixAsync(currentSource).ConfigureAwait(false);
+        }
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
     /// Formats the provided code with the formatter, so a test can compare a code fix result with what the formatter
     /// produces for the same code
     /// </summary>

@@ -5,7 +5,7 @@
 | ID prefix | SHARED-DOC |
 | Status | Active |
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
-| Uses | FMT-DOC-013, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-013, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
+| Uses | FMT-DOC-013, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
 This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
@@ -1577,7 +1577,9 @@ public class C
 
 A code fix that removes a reported documentation element MUST remove the element. When the element occupies its lines alone — nothing but the documentation exterior (`///`, `*`) and white space before it on its first line, nothing but white space after it on its last line — the fix MUST remove those whole lines. Otherwise it MUST remove the element and the horizontal white space that separates it from the content it shares a line with, and keep that content. The code fixes of RH8107 and RH8202 remove their reported element this way.
 
-Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays.
+The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole.
+
+Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays. Another reported element is content like any other until its own fix is applied: each has its own diagnostic, and a fix corrects what its diagnostic marks.
 
 Example — the RH8107 fix:
 
@@ -1615,6 +1617,60 @@ public class C
 
     /// <summary>Runs</summary>
     public void Run2()
+    {
+    }
+}
+```
+
+Example — several reported elements, for the RH8107 fix:
+
+```csharp
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|}
+    public void Run()
+    {
+    }
+
+    /// <summary>Stops</summary> {|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|}
+    public void Stop()
+    {
+    }
+
+    /// <summary>
+    /// Pauses
+    /// </summary>
+    /// {|RH8107:<returns>Outer {|RH8107:<returns>Inner</returns>|}</returns>|}
+    public void Pause()
+    {
+    }
+}
+```
+
+The fix of the first element of `Run` leaves the line `/// <returns>Second</returns>`, the fix of the first element of `Stop` leaves `/// <summary>Stops</summary> <returns>Second</returns>`, and the fix of the inner element of `Pause` leaves `/// <returns>Outer</returns>`; what is left is still reported. The fix of the outer element of `Pause` removes the inner one with it. Fix All gives
+
+```csharp
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public void Run()
+    {
+    }
+
+    /// <summary>Stops</summary>
+    public void Stop()
+    {
+    }
+
+    /// <summary>
+    /// Pauses
+    /// </summary>
+    public void Pause()
     {
     }
 }
