@@ -87,6 +87,6 @@ Third batch, answered "as recommended":
 
 ## State
 
-Repair round 1: finding 1 done (`13`, 5a8c21a), finding 2 done (`14`, `15`, efc4e98). Next: a test for decision 22 (`16-test-implementer.md`), cleaner (`17-cleaner.md`), spec checker on the repair (`18-spec-checker.md`) next to the full audit (`19-auditor.md`, with the SHA of `origin/main`), then the validator (`20-validator.md`).
+Repair round 1 is closed: spec check consistent (`18-spec-checker.md`), cleaner clean with a green Release build (`17-cleaner.md`). Running: full audit (`19-auditor.md`). Then the validator (`20-validator.md`).
 
 With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
