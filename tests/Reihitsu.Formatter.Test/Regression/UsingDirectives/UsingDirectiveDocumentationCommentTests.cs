@@ -955,6 +955,10 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     [DataRow("    /** a */   /* b */  /// c", "/** a */\n/// c", "   /* b */", DisplayName = "Several spaces around an ordinary comment between two that move")]
     [DataRow("    /** a */// b", "/** a */", " // b", DisplayName = "Several spaces in front only")]
     [DataRow("/** a */    /** b */// c", "/** a */\n/** b */", " // c", DisplayName = "Several spaces between two comments that move only")]
+    [DataRow("    /** a */   /** b */// c", "/** a */\n/** b */", " // c", DisplayName = "Several spaces in front of each of two comments that move only")]
+    [DataRow("    /* x */   /** a */// c", "/** a */", "    /* x */ // c", DisplayName = "Several spaces in front only, ordinary comments on both sides")]
+    [DataRow("    /* x *//** a */// c", "/** a */", "    /* x */// c", DisplayName = "Several spaces in front of the first of two ordinary comments only")]
+    [DataRow("    /** a *//* b *//// c", "/** a */\n/// c", " /* b */", DisplayName = "Several spaces in front only, ordinary comment between two that move")]
     [DataRow("/** a */// b", "/** a */", "// b", DisplayName = "No space")]
     [Requirement("FMT-USING-006")]
     public void SpacesInFrontOfACommentThatMovesAwayGoWithIt(string comments, string moved, string kept)
