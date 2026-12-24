@@ -21,6 +21,16 @@ public sealed class TestScriptTimingLogTests
     /// </summary>
     private const string Script = "test.sh";
 
+    /// <summary>
+    /// The totals the console logger prints at normal verbosity for a failing run, in place of the one-line summary
+    /// </summary>
+    private const string OwnTotals = "Total tests: 9\n     Passed: 6\n     Failed: 2\n    Skipped: 1\n Total time: 0.6149 Seconds";
+
+    /// <summary>
+    /// The passed, failed, and skipped counts of <see cref="OwnTotals"/>
+    /// </summary>
+    private const string OwnCounts = "6,2,1";
+
     #endregion // Constants
 
     #region Fields
@@ -566,6 +576,184 @@ public sealed class TestScriptTimingLogTests
             Assert.HasCount(1, lines);
             lines[0].AssertTiming(before, after);
             Assert.IsGreaterThanOrEqualTo(2, int.Parse(lines[0].Values["seconds"], System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a passing run whose console logger prints a list of tests and totals instead of the summary line does
+    /// not record the numbers of a summary line inside a test's display name, also with build output behind the totals
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task SummaryInADisplayNameIsNotRecordedForAPassingRun()
+    {
+        await AssertOwnOrUnknownCountsAsync($"""
+                                             Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                                             A total of 1 test files matched the specified pattern.
+                                               Passed FirstTest [50 ms]
+                                               Passed SecondTest ("{TimingLogFixture.FailedSummary}",3) [61 ms]
+
+                                             Test Run Successful.
+                                             Total tests: 2
+                                                  Passed: 2
+                                              Total time: 5.2220 Seconds
+
+                                             Build succeeded.
+                                                 0 Warning(s)
+                                                 0 Error(s)
+                                             """,
+                                            0,
+                                            "2,0,0");
+    }
+
+    /// <summary>
+    /// Verifies that a run without a summary line of its own does not record the numbers of a summary line in a failed
+    /// test's captured output, which the console logger indents by one space
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task SummaryInCapturedTestOutputIsNotRecorded()
+    {
+        await AssertOwnOrUnknownCountsAsync($"""
+                                             Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                                             A total of 1 test files matched the specified pattern.
+                                               Failed FirstTest [7 ms]
+                                               Error Message:
+                                                Assertion failed.
+                                               Stack Trace:
+                                                  at FirstTest() in FirstTests.cs:line 8
+
+                                               Standard Output Messages:
+                                              first line
+                                              {TimingLogFixture.FailedSummary}
+
+
+                                             {OwnTotals}
+                                             """,
+                                            1,
+                                            OwnCounts);
+    }
+
+    /// <summary>
+    /// Verifies that a run without a summary line of its own does not record the numbers of a summary line in a failed
+    /// test's message of several lines, which the console logger prints without an indentation
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task SummaryInAFailureMessageIsNotRecorded()
+    {
+        await AssertOwnOrUnknownCountsAsync($"""
+                                             Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                                             A total of 1 test files matched the specified pattern.
+                                               Failed FirstTest [2 ms]
+                                               Error Message:
+                                                Assertion failed.
+                                             {TimingLogFixture.FailedSummary}
+                                               Stack Trace:
+                                                  at FirstTest() in FirstTests.cs:line 9
+
+                                             {OwnTotals}
+                                             """,
+                                            1,
+                                            OwnCounts);
+    }
+
+    /// <summary>
+    /// Verifies that a run without a summary line of its own does not record the numbers of a summary line a test writes
+    /// to the test host's standard output, which reaches the output without an indentation and outside any test result
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task SummaryInTestHostOutputIsNotRecorded()
+    {
+        await AssertOwnOrUnknownCountsAsync($"""
+                                             Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                                             A total of 1 test files matched the specified pattern.
+                                             {TimingLogFixture.FailedSummary}
+                                               Passed FirstTest [1 ms]
+
+                                             {OwnTotals}
+                                             """,
+                                            1,
+                                            OwnCounts);
+    }
+
+    /// <summary>
+    /// Verifies that the run's own summary line is recorded when a failed test's message holds another one in front of it
+    /// and further output of the test platform follows it
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task OwnSummaryBehindASummaryInAFailureMessageIsRecorded()
+    {
+        // Arrange
+        var output = $"""
+                      Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                      A total of 1 test files matched the specified pattern.
+                        Failed FirstTest [2 ms]
+                        Error Message:
+                         Assertion failed.
+                      {TimingLogFixture.FailedSummary}
+                        Stack Trace:
+                           at FirstTest() in FirstTests.cs:line 9
+
+                      Failed!  - Failed:     4, Passed:     6, Skipped:     1, Total:    11, Duration: 72 ms - Reihitsu.Tooling.Test.dll (net11.0)
+                      The test session artifacts were not saved: The user-private temporary directory '/run/user/0' does not exist.
+                      """;
+
+        // Act
+        var counts = await RunAndReadCountsAsync(output, 1, []);
+
+        // Assert
+        Assert.AreEqual("6,4,1", counts);
+    }
+
+    /// <summary>
+    /// Runs the script with a console logger of normal verbosity and asserts that the logged counts are the run's own or
+    /// all unknown
+    /// </summary>
+    /// <param name="output">Output of the test run</param>
+    /// <param name="dotnetExitCode">Exit code of the test run</param>
+    /// <param name="ownCounts">The run's own passed, failed, and skipped counts, separated by commas</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    private async Task AssertOwnOrUnknownCountsAsync(string output, int dotnetExitCode, string ownCounts)
+    {
+        var counts = await RunAndReadCountsAsync(output, dotnetExitCode, ["--logger", "console;verbosity=normal"]);
+
+        Assert.IsTrue(counts == ownCounts || counts == "-,-,-", $"The logged counts '{counts}' are neither the run's own '{ownCounts}' nor unknown.");
+    }
+
+    /// <summary>
+    /// Runs the script for one test project and reads the counts of the line it logs
+    /// </summary>
+    /// <param name="output">Output of the test run</param>
+    /// <param name="dotnetExitCode">Exit code of the test run</param>
+    /// <param name="extraArguments">Further arguments of the script</param>
+    /// <returns>The logged passed, failed, and skipped counts, separated by commas</returns>
+    private async Task<string> RunAndReadCountsAsync(string output, int dotnetExitCode, string[] extraArguments)
+    {
+        var bash = RepositoryScriptRunner.RequireBash();
+
+        using (var fixture = new TimingLogFixture())
+        {
+            var log = fixture.EnableLog();
+            var testOutput = output.ReplaceLineEndings("\n");
+
+            fixture.SetDotnetResult(testOutput, dotnetExitCode);
+
+            var (exitCode, scriptOutput, error) = await fixture.RunAsync(bash,
+                                                                         Script,
+                                                                         ["--project", "tooling", .. extraArguments],
+                                                                         TestContext.CancellationToken);
+
+            Assert.AreEqual(dotnetExitCode, exitCode, error);
+            Assert.Contains(testOutput, scriptOutput);
+
+            var lines = await TimingLogLine.ReadAllAsync(log, TestContext.CancellationToken);
+
+            Assert.HasCount(1, lines);
+
+            return $"{lines[0].Values["passed"]},{lines[0].Values["failed"]},{lines[0].Values["skipped"]}";
         }
     }
 
