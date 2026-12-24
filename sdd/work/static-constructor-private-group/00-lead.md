@@ -38,4 +38,4 @@ _None yet._
 
 ## State
 
-Implementer done (`05-implementer.md`, 1b524c4; focused tests green). Cleaner running (`06`). Next: spec checker.
+Cleaner done (`06-cleaner.md`, clean). Spec checker running (`07`). Next: section 6 (merge main if behind, Release build), auditor, validator.
