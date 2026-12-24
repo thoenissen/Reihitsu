@@ -1,5 +1,5 @@
 Role: spec author
-Commit: 725c7dfe
+Commit: 725c7df
 Verdict: shape question
 
 The lead's intake finding holds. Four output questions decide which specs the draft changes, so no spec or change doc is written yet.
@@ -35,7 +35,7 @@ _None yet._
 
 - Inputs of questions 1 to 3: `scripts/compile-fixture.sh` — compile. `scripts/apply-fix.sh` with RH5105, RH5106, RH5107, RH5108, RH5109, and RH5419 — the *Before* lines are what it reported.
 - Question 1's one-line result: `scripts/format.sh --force` on the input gives it for all six indexers.
-- Question 3's result: compiles. It is derived from the RH5107 fix on the same list of a method (`int b = 1 +⏎2` moved as one piece), which was run; no fix exists yet to run on the indexer.
+- Question 3's result: compiles. It and option 2B's result for the second indexer are derived from the RH5107 fix on the same list of a method (`int b = 1 +⏎2` moved as one piece), which was run; no fix exists yet to run on an indexer.
 
 ## Output questions
 
