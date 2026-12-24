@@ -116,6 +116,7 @@ The message also told the maintainer about decision 14.
 | 17 | Merge | Owner of "documents a declaration" after the merge | Main's `DocumentingCommentUtilities`; the run's copy goes | Decision 1 asks for one owner, and main's callers and specs already name it | Structure only | pending |
 | 18 | Merge | `IsKeptBehindSource` and `DocumentationAnalysisUtilities` read whether a comment is documentation from the parsed tree, not from its text; it matters for a `/*** */` comment between a kept and a later documentation comment | Accept, with a test | SHARED-COMMENT-001 decides as the compiler reads it, and the compiler reads `/***` as an ordinary comment; both callers start from a parsed documentation comment | An unchanged requirement decides it | pending |
 | 19 | Before the audit | Main moved by two more commits after the cleaner (59db1c6, 31e55b9) | Merge without a second cleaner pass; the lead's Release build replaces it, and the validator runs everything | No conflict; the only file both sides change is the requirement-ID ledger | Process only | this merge |
+| 20 | Before the audit | The Release build fails on `main` since 31e55b9 (S1172 in `AnalysisCostVerifier.cs`), and so on the merged branch | No fix in this run and no follow-up: open pull request thoenissen/Reihitsu#2453 removes the parameter. Merge main once it is in; if it is not when the audit is due, take the same form-only change in as an adjacent fix | The helper is not part of the run, and a second fix would only conflict | Tests only | pending |
 
 ## Follow-up candidates
 
@@ -125,4 +126,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-`origin/main` is merged up to 59db1c6 and the tree is clean (`20-cleaner.md`). Running: spec checker (`21-spec-checker.md`). Then its worklist, and the auditor (`22-auditor.md` or later). Known test gaps, for the same worklist: `{a,  /** d */5}` under C# 10, and the RH7201 to RH7207 fixes leaving `using System.Text;// b`.
+`origin/main` is merged up to 59db1c6 and the tree is clean (`20-cleaner.md`). Running: spec checker (`21-spec-checker.md`). Then its worklist, and the auditor (`22-auditor.md` or later). The Release build is red because of `main` (decision 20), so the audit waits for main's fix or decision 20's fallback. thoenissen/Reihitsu#2453 also changes `CommentPositionUtilities` and comment rules, so check the merge against the run. Known test gaps, for the same worklist: `{a,  /** d */5}` under C# 10, and the RH7201 to RH7207 fixes leaving `using System.Text;// b`.
