@@ -86,10 +86,11 @@ internal sealed class PlaygroundUnknownNames
 
     /// <summary>
     /// Gets the name an error is about. The compiler marks the name itself, or it with what stands in front of it: <c>.Name</c>
-    /// behind a <c>?</c>, the namespace of a type in an expression, or the whole operand
+    /// behind a <c>?</c>, the namespace of a type in an expression, or the whole operand. Where a type is written, it marks only
+    /// the name itself
     /// </summary>
     /// <param name="node">The node the compiler marks</param>
-    /// <returns>The last name of the node; <see langword="null"/> when the node is no name and no access to a member</returns>
+    /// <returns>The last name of the node; <see langword="null"/> when the node is no simple name and no access to a member</returns>
     private static SimpleNameSyntax GetMarkedName(SyntaxNode node)
     {
         return node switch
@@ -97,8 +98,6 @@ internal sealed class PlaygroundUnknownNames
                    SimpleNameSyntax name => name,
                    MemberBindingExpressionSyntax memberBinding => memberBinding.Name,
                    MemberAccessExpressionSyntax memberAccess => memberAccess.Name,
-                   QualifiedNameSyntax qualifiedName => qualifiedName.Right,
-                   AliasQualifiedNameSyntax qualifiedName => qualifiedName.Name,
                    ParenthesizedExpressionSyntax parenthesized => GetMarkedName(parenthesized.Expression),
                    PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppression => GetMarkedName(suppression.Operand),
                    _ => null
@@ -286,7 +285,7 @@ internal sealed class PlaygroundUnknownNames
     /// their own operands
     /// </summary>
     /// <param name="expression">The operand of a <c>&amp;</c>, <c>|</c>, or <c>^</c>, or such an operator itself</param>
-    /// <returns>Whether the operand cannot be a <c>bool</c>, because it has another built-in type or a known enum, and the undeclared type it is a value of as the code writes it, <see langword="null"/> when nothing names one</returns>
+    /// <returns>Whether the operand cannot be a <c>bool</c>, because it has another built-in type or a known enum, and the undeclared type it is a value of, by the name the compiler reports or the code writes, <see langword="null"/> when nothing names one</returns>
     private (bool CannotBeBoolean, string UndeclaredType) ReadOperand(ExpressionSyntax expression)
     {
         expression = CognitiveComplexityWalker.StripParentheses(expression);
@@ -334,7 +333,7 @@ internal sealed class PlaygroundUnknownNames
     /// the code writes the value as a member of the type
     /// </summary>
     /// <param name="expression">The expression, which is none of the three operators and no <c>~</c></param>
-    /// <returns>The type as the code writes it; <see langword="null"/> when nothing names an undeclared type</returns>
+    /// <returns>The type, by the name the compiler reports or the code writes; <see langword="null"/> when nothing names an undeclared type</returns>
     private string GetUndeclaredType(ExpressionSyntax expression)
     {
         var type = GetReportedType(expression);
