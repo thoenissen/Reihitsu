@@ -10,7 +10,7 @@
 
 The Playground gets a checkbox "Show cognitive complexity" (PLAY-016). While it is ticked, the output pane shows notes in a margin to the left of the code (PLAY-017): each structure that RH2009 counts, with its increment and its nesting level (PLAY-018), and the total of each member that RH2009 judges (PLAY-019), which also says when the total is above the default limit and whether RH2009 reports it (PLAY-020). Code has notes exactly where RH2009 judges it (PLAY-021).
 
-The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says when it sees an unknown type that can change a total, except at operators that look like enum flags (PLAY-024). These lines stand below the button (PLAY-025).
+The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says that a total can differ when the code uses an unknown name and the compiler cannot resolve an operator or call that the count depends on, with four exceptions, among them operators that look like enum flags (PLAY-024). These lines stand below the button (PLAY-025).
 
 Two non-goals of the Playground spec are narrowed. The page still shows no analyzer's diagnostics, but it is no longer the formatter alone; and it builds a compilation, though not for its highlighting, which stays syntactic.
 
@@ -218,7 +218,7 @@ Some types in this code are unknown here, so a total can differ from the one RH2
 
 `using` directives that the implicit usings of a .NET console project cover may be missing from the code: without its two directives, `Framework` still shows 1. The namespaces are, completely: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, `System.Threading.Tasks`.
 
-The line is shown only when an unknown type can change a total, and not for operators that look like a test of enum flags. Before: nothing. After:
+The line is shown when the code uses an unknown name and the compiler cannot resolve a `&`, `|`, or `^`, or a call by the member's own name; in doubt, it is shown. It is not shown for an operand that cannot be a `bool`, for operators that look like a test of enum flags, for a result compared with a number, and for a recursion that counts already. Before: nothing. After; the rows show both sides of each boundary and are not complete:
 
 | Code; `Order` is not declared | Line |
 |---|---|
@@ -233,15 +233,20 @@ The line is shown only when an unknown type can change a total, and not for oper
 | `return (order.Kind & Kind.A) == Kind.A;`; `Kind` is not declared, here and below | shown |
 | `return (kind & Kind.A) != 0 & strict;` with `Kind kind`, where RH2009 counts the second `&` in the project | shown |
 | `return (order.Get(strict & order.IsPaid) & order.Mask) != 0;` with `bool strict`, where RH2009 counts the first `&` in the project | shown |
+| `return (a & b) & order.IsPaid;`, which is 1 either way | shown |
+| `return Text("a");` in `Text(int value)`: a wrong argument, and an unknown type elsewhere in the code | shown |
+| `return _order.Load(id, true);` in `Load(int id)`, which has one parameter; `_order` is of the type `Order` | shown |
+| `base.OnLoad(e);` in `OnLoad(EventArgs e)` of a class whose base class is not declared | shown |
+| `child.Mark(strict);` in `Mark(bool strict)`, where `child` comes from a collection whose base class `Collection<Node>` lacks its `using` directive | shown |
+| `return own & order.IsPaid;` with a type parameter `T own`; `return date & order.Date;` with `DateTime date` | shown |
 | `return (kind & Kind.A) != 0;` with `Kind kind` | not shown |
 | `return (kind & Kind.A) == Kind.A;` with `Kind kind`, also when a property `Kind Kind` stands in place of `kind` | not shown |
 | `return Kind.A \| Kind.B;`; `return kind & ~Kind.A;` with `Kind kind` | not shown |
 | `return Settings.Enabled & Settings.Visible;`, which cannot be told from enum flags, although RH2009 counts 1 where both are a `bool` | not shown |
 | `return order.Lines;` | not shown |
-| `return (order.Flags & 4) != 0;` | not shown |
-| `return (a & b) & order.IsPaid;`, which is 1 either way | not shown |
+| `return (order.Flags & 4) != 0;`; `return mask & order.Flags;` with `int mask` | not shown |
 | `return Find(id - 1) + _order.Find(id);` in `Find(int id)`, whose point is already given | not shown |
-| `return Text("a");` in `Text(int value)`: a wrong argument, no unknown type | not shown |
+| `return Text("a");` in `Text(int value)`: a wrong argument, and no unknown type anywhere in the code | not shown |
 | `return Get("a");` in `Get(object value)` of a `partial` type whose other part, in another file, holds `Get(string value)` | not shown |
 
 ### 6. When there is nothing to show
@@ -301,13 +306,15 @@ The notes exist to stand next to their code; a margin as wide as the longest not
 
 A finalizer differs from a constructor, and an explicit implementation from the method next to it. Type parameters add length and tell nothing apart that the line does not.
 
-### The line about unknown types is shown only when one can change a total
+### The line about unknown types follows a simple rule, and is shown in doubt
 
-Most pasted code uses some unknown type without any effect. That the line is missing does not promise an equal total (*Operators that look like enum flags show no line*). The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
+Most pasted code uses some unknown type without any effect, so an unknown type alone does not show the line. It appears when the compiler also cannot resolve a `&`, `|`, `^`, or a call by the member's own name. Four exceptions stay: an operand that cannot be a `bool`, enum flags, a result compared with a number, and a recursion that counts already. The price is a line where no declaration would change the total, as for `(a & b) & order.IsPaid`; an unneeded warning does little harm, while a wrong total without one misleads. This replaces an earlier answer of this change, the line exactly when an unknown name can change a total: that needed a model of what the compiler would do with declarations the page does not have, and the model was wrong for one shape after the other.
+
+That the line is missing does not promise an equal total (*Operators that look like enum flags show no line*). The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
 
 ### Operators that look like enum flags show no line
 
-`(kind & Kind.A) != 0` with an enum from another file is common, and a `&` on an enum never counts. An operator whose operands are both values of the same undeclared type, or whose result is compared with a number, is therefore taken as one on enum flags. An operator that is itself an operand of the compared one belongs to the same test; one in the argument of a call or in a lambda there does not, because its own result is not compared. The price is a missing line for a class that acts as a `bool`, or that has static `bool` members.
+`(kind & Kind.A) != 0` with an enum from another file is common, and a `&` on an enum never counts. An operator whose operands are both values of the same undeclared type — written as a variable of that type or as `Type.Member` —, or whose result is compared with a number, is therefore taken as one on enum flags. An operator that is itself an operand of the compared one belongs to the same test; one in the argument of a call or in a lambda there does not, because its own result is not compared. The price is a missing line for a class that acts as a `bool`, or that has static `bool` members.
 
 ### The margin is one stop for the Tab key
 
@@ -335,6 +342,10 @@ A line about the download is of no use where no notes would follow it, and the m
 
 The author of the change decided the rest:
 
+### What the compiler reports is taken as reported
+
+The exceptions of the line about unknown types go by the type the compiler reports for an operand, and an operator or call it resolves is taken as resolved. A missing declaration can make the compiler choose another overload; the page cannot see that, so the line is missing there. Only the built-in types and known enums count as operands that cannot be a `bool`: a class or a struct can have a conversion to `bool`, and the compiler reports a type parameter also where it could not infer a type argument.
+
 ### The agreement with RH2009 has a condition
 
 The totals are RH2009's for the code compiled on its own. An unconditional promise that they equal those in the user's project would be false for `Package` above, for the other part of a partial type, and for code that depends on the project's preprocessor symbols or global usings.
@@ -351,6 +362,7 @@ The Playground spec states what the page shows; which members are judged, the co
 - **A note `+0` at every lambda** — rejected: it hides the notes that carry points.
 - **Only the core .NET types, or none** — rejected: `values.Any() & strict` would not be counted, and without any types not even `&` on two `bool` parameters or a plain self-call.
 - **The line about unknown types whenever the code uses one** — rejected: it would nearly always be there.
+- **The line about unknown types exactly when a declaration of an unknown name can change a total** — rejected: the page would have to predict what the compiler makes of declarations it does not have, about 1000 lines that still missed cases with a wrong total.
 - **The line about unknown types also for enum flags** — rejected: it would show for a common test whose total never differs.
 - **Every line of notes as a stop for the Tab key** — rejected: 87 presses in a code of 700 lines before "Format" is reached.
 - **The first line of notes as the current one at every return to the margin** — rejected: the user would lose their place in a long code.
