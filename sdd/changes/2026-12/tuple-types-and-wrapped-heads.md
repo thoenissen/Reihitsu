@@ -446,6 +446,57 @@ unsafe class C
 
 The brackets of `c` hold a size and stay as written, and the line breaks behind a comment stay in `g` and `h`. The argument list of `N` follows from the join: its first argument no longer spans lines (FMT-BREAK-063). A comment inside the type of a declaration, such as `int[ // c⏎] H { get; set; }`, stays refused as unsupported syntax.
 
+A comment in the calling conventions or in the parameter list of a function-pointer type inside an expression leaves that list as written; the line breaks outside the list are joined. Input:
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = (delegate*
+            unmanaged[Cdecl, // c
+                      SuppressGCTransition,
+                      MemberFunction]
+            <int, void>)p;
+        var b = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition, MemberFunction]<int, void>)p;
+        var d = (delegate*
+            <int, // c
+             int,
+             void>)p;
+        var e = (delegate*<int, // c
+                           int, void>)p;
+        var f = (delegate*<int, // c
+                           void>)p;
+    }
+}
+```
+
+Before: unchanged.
+
+After:
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition,
+                                     MemberFunction]<int, void>)p;
+        var b = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition, MemberFunction]<int, void>)p;
+        var d = (delegate*<int, // c
+                           int,
+                           void>)p;
+        var e = (delegate*<int, // c
+                           int, void>)p;
+        var f = (delegate*<int, // c
+                           void>)p;
+    }
+}
+```
+
 No file under this repository's `src/` holds such a line break.
 
 ### 3. RH5408, RH5401, RH5419 — a line break in front of the name, and between `this` and the `[`
@@ -705,7 +756,7 @@ A directive inside the value is treated like the comment. The neighbours:
 Every code fix whose formatted code holds a wrapped tuple type, function-pointer type, or array bracket pair now writes it on one line, as the formatter does. A fix that keeps the code around its change as written, such as the RH3202 fix with a method's return type, still keeps it.
 
 - RH5401 and RH5419 offered no fix for a wrapped arrow behind a tuple type that stayed wrapped, and RH5419 none for a parameter with one; the same held for a function-pointer type and an array type. They now offer it: `(int X,⏎int Y) F⏎=> (1, 2);` becomes `(int X, int Y) F => (1, 2);`, and `int this[long a, (int X,⏎int Y) b] => 1;` becomes `int this[long a, (int X, int Y) b] => 1;`, and `int[⏎] F⏎=> null;` becomes `int[] F => null;`.
-- The other fixes were measured on one file with wrapped tuple types in every kind of member and in several statements; the result changed for RH3004, RH5107, RH5108, RH5109, RH5303, RH5308, and RH5417. The same measurement on a file with line breaks in function-pointer types and array brackets changed the result for RH3004, RH5101, RH5102, RH5107, RH5108, RH5109, RH5111, RH5301, RH5305, and RH5308. As an example, RH5108 and RH5109 on this input:
+- The other fixes were measured on one file with wrapped tuple types in every kind of member and in several statements; the result changed for RH3004, RH5107, RH5108, RH5109, RH5303, RH5308, and RH5417. The same measurement on a file with line breaks in function-pointer types and array brackets changed the result for RH3004, RH5101, RH5102, RH5107, RH5108, RH5109, RH5111, RH5301, RH5305, and RH5308. Both lists name what the two files showed and are not complete. As an example, RH5108 and RH5109 on this input:
 
 ```csharp
 class C
@@ -783,6 +834,10 @@ A tuple expression and a tuple type are joined for the same reason and in the sa
 ### One requirement for function-pointer types and array brackets
 
 Both joins have one reason and one answer, so FMT-BREAK-102 holds both. FMT-BREAK-054 keeps the gap in front of an array's `[`, in which a comment is refused wherever the type stands.
+
+### A comment in a list of a function-pointer type leaves the list as written
+
+A comment in the calling conventions or the parameter list of a function-pointer type is a rare input, so the list keeps its line breaks after a cheap check, as a type argument list with a comment does. It gets no layout of its own, unlike a tuple type, for which the maintainer chose one element per line.
 
 ### One shared requirement for the head
 

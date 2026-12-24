@@ -4604,11 +4604,12 @@ The conditions, each with both sides:
 - **Wherever the type stands.** The type of a field, a local, a parameter, or a member, a type argument, a cast, a `typeof`, a type test, and an array creation join alike.
 - **Through the `<`.** The gaps behind the `<`, through the `>`, are those of the function-pointer type's parameter list, which FMT-BREAK-014 and FMT-BREAK-015 join.
 - **No size.** The brackets of `new int[⏎3]` hold a size and are not this requirement's; a line break there stays, as the maintainer decided, except in a `for` header (FMT-BREAK-099) and in a tuple (FMT-BREAK-100), which are joined whatever stands in them. Each rank specifier of an array type is judged on its own: in `new int[3][⏎]`, the second one holds no size and is joined.
-- **A comment in the gap.** The line break of a gap that holds a comment, a directive, or disabled text stays (FMT-BREAK-001), as in `typeof(int[ // c⏎])`, and the gaps in front of it and behind it are joined all the same. Where the type is the type of a declaration or a parameter, or a part of one, the formatter refuses the input instead (FMT-UNSUP-004, FMT-UNSUP-024), as for `int[ // c⏎] A { get; set; }`. The gaps between the brackets of the calling conventions are decided here only where none of them holds a comment, a directive, or disabled text.
+- **A comment in the gap.** The line break of a gap that holds a comment, a directive, or disabled text stays (FMT-BREAK-001), as in `typeof(int[ // c⏎])`, and the gaps in front of it and behind it are joined all the same. Where the type is the type of a declaration or a parameter, or a part of one, the formatter refuses the input instead (FMT-UNSUP-004, FMT-UNSUP-024), as for `int[ // c⏎] A { get; set; }`.
+- **A comment in one of the two lists.** When a gap between the brackets of the calling conventions holds a comment, a directive, or disabled text, every line break between these brackets stays, and the formatter adds none there; the same holds for the line breaks between the elements of the parameter list, which FMT-BREAK-014 then does not join. The gaps of the type outside that list are joined all the same. In a `for` header (FMT-BREAK-099) and in a tuple (FMT-BREAK-100), only the line break of the comment's own gap stays.
 
 The join writes the minimal separator (FMT-BREAK-031). This requirement is the owner of these gaps also inside a list element (FMT-BREAK-015), and a construct around the type counts a removed line break as FMT-BREAK-063 states: a type argument list and an argument list are judged on the line the type becomes, and a collection expression gets one element per line.
 
-Why: A type reads as one word of its declaration (FMT-BREAK-097), and the formatter joins every other part of it: in front of a `?`, a `*`, a `<`, and a `[`, next to a `.`, and inside a type argument list and a tuple type. A line break left inside a function-pointer type or between the brackets of an array type was the one that kept a declaration's head on several lines, so the maintainer decided to join it wherever such a type stands. The size of an array creation is an expression with a layout of its own, not a part of the type's name, and the maintainer decided that its brackets stay as written.
+Why: A type reads as one word of its declaration (FMT-BREAK-097), and the formatter joins every other part of it: in front of a `?`, a `*`, a `<`, and a `[`, next to a `.`, and inside a type argument list and a tuple type. A line break left inside a function-pointer type or between the brackets of an array type was the one that kept a declaration's head on several lines, so the maintainer decided to join it wherever such a type stands. The size of an array creation is an expression with a layout of its own, not a part of the type's name, and the maintainer decided that its brackets stay as written. A comment in one of the two lists of a function-pointer type is a rare input, and only in a type inside an expression does the formatter not refuse it, so the list is left as written instead of getting a layout of its own (`sdd/policy.md`, *Code-fix coverage*).
 
 Example:
 
@@ -4717,6 +4718,53 @@ unsafe class C
             ]);
         var d = (delegate* // c
             unmanaged<int, void>)p;
+    }
+}
+```
+
+Example — a comment in the calling conventions or in the parameter list: the list stays as written, with one element per line or not, and the line breaks outside it are joined:
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = (delegate*
+            unmanaged[Cdecl, // c
+                      SuppressGCTransition,
+                      MemberFunction]
+            <int, void>)p;
+        var b = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition, MemberFunction]<int, void>)p;
+        var d = (delegate*
+            <int, // c
+             int,
+             void>)p;
+        var e = (delegate*<int, // c
+                           int, void>)p;
+        var f = (delegate*<int, // c
+                           void>)p;
+    }
+}
+```
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition,
+                                     MemberFunction]<int, void>)p;
+        var b = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition, MemberFunction]<int, void>)p;
+        var d = (delegate*<int, // c
+                           int,
+                           void>)p;
+        var e = (delegate*<int, // c
+                           int, void>)p;
+        var f = (delegate*<int, // c
+                           void>)p;
     }
 }
 ```

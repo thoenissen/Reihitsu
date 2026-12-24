@@ -1,10 +1,10 @@
 Role: spec author
-Commit: 8a13714
+Commit: daac6a0
 Verdict: change doc written
 
-Change doc: `sdd/changes/2026-12/tuple-types-and-wrapped-heads.md`, `Accepted`: every visible change it lists has an answer. One new output question is open (thoenissen/Reihitsu#2120, question 1). It does not block a test; the specs leave its case out.
+Change doc: `sdd/changes/2026-12/tuple-types-and-wrapped-heads.md`, `Accepted`: every visible change it lists is decided. No output question is open.
 
-This amendment carries out answers 1A, 2A, and 3A of batch 2 and decisions 7, 8, 9, 11, and 12. Work from this file, the specs, and 03; 02 is superseded as follows:
+This amendment carries out answers 1A, 2A, and 3A of batch 2 and decisions 7, 8, 9, 11, 12, and 13. Work from this file, the specs, and 03; 02 is superseded as follows:
 
 - **Function-pointer types.** Every example, reason, and internal choice of 02 in which the formatter keeps a line break in a head no longer holds. No line break of a head is kept, so RH5401-004 withholds no fix for one, and RH5408-002 has no head case.
 - **SHARED-JOIN-003** no longer asks what the formatter joins: two neighbouring tokens of the head on different lines, nothing else.
@@ -35,7 +35,7 @@ The outputs of changed behavior come from a throwaway copy of the repository out
 
 ### Examples for the tests
 
-FMT-BREAK-102 (both examples), FMT-BREAK-100 (*tuple types in the positions a type can take*, *a comment keeps its line break*, and `box` in *constructs around a wrapped tuple*), FMT-BREAK-097, FMT-BREAK-058, FMT-BREAK-076 (*the other side*), SHARED-JOIN-003, RH5401-001, RH5401-003, RH5401-004, RH5408-001, RH5408-005, RH5419-001, RH5419-003, RH5419-004.
+FMT-BREAK-102 (all three examples; the third is decision 13, a comment in a list of a function-pointer type), FMT-BREAK-100 (*tuple types in the positions a type can take*, *a comment keeps its line break*, and `box` in *constructs around a wrapped tuple*), FMT-BREAK-097, FMT-BREAK-058, FMT-BREAK-076 (*the other side*), SHARED-JOIN-003, RH5401-001, RH5401-003, RH5401-004, RH5408-001, RH5408-005, RH5419-001, RH5419-003, RH5419-004.
 
 From the change doc, no requirement of their own: section 1, the base list behind a primary constructor (FMT-BREAK-087) and the attributed accessor list (FMT-BREAK-024); section 6, RH5108 and RH5109.
 
@@ -56,81 +56,17 @@ In the analyzer project (filter `Formatting` or `Layout`), 8 methods flip, 10 of
 
 Every added or changed example block of the specs and the change doc was extracted. `scripts/compile-fixture.sh`: all compile, except those with `unsafe class`, for which it reports only CS9401, because it compiles without `/unsafe`.
 
-- FMT-BREAK-102, FMT-BREAK-100, FMT-BREAK-076: input to output matches on the copy; the second run changes nothing; today's `scripts/format.sh` leaves every output unchanged.
+- FMT-BREAK-102, third example (decision 13): checked on daac6a0, without the copy. Input and output compile, apart from CS9401; today's `scripts/format.sh` leaves both unchanged. The joins outside the lists are derived, not measured.
+- FMT-BREAK-102 (the first two examples), FMT-BREAK-100, FMT-BREAK-076: input to output matches on the copy; the second run changes nothing; today's `scripts/format.sh` leaves every output unchanged.
 - FMT-BREAK-097, FMT-BREAK-058: the outputs are unchanged since 02 and stay unchanged on the copy.
 - SHARED-JOIN-003, RH5401-001, RH5401-003, RH5401-004, RH5408-001 to RH5408-003, RH5408-005, RH5419-001, RH5419-003, RH5419-004: `scripts/apply-fix.sh` on the copy reports exactly the marked spans, gives the shown results, and offers no fix where the text says so, under LF and CRLF.
 - Change doc: every *before* is today's output, every *after* the copy's, sections 3 to 5 through `scripts/apply-fix.sh`.
 
 ### Output questions
 
-**1 · Formatter · a function-pointer type inside an expression, with a comment in its calling conventions or its parameter list**
+_None open._ Question 1 of this handover, a function-pointer type inside an expression with a comment in its calling conventions or its parameter list, is decided as option C (decision 13): the list that holds the comment stays as written, and the type's other gaps are joined. FMT-BREAK-102 states it (bullet *A comment in one of the two lists*, last example), and the change doc shows it in section 2. For the implementation: a join of every gap of the type would put the later elements of such a list on one line, so the list has to be left out.
 
-Input:
-
-```csharp
-unsafe class C
-{
-    void M(void* p)
-    {
-        var a = (delegate* unmanaged[Cdecl, // c
-                                     SuppressGCTransition,
-                                     MemberFunction]<int, void>)p;
-        var b = (delegate*<int, // c
-                           int, void>)p;
-    }
-}
-```
-
-Before (`main`): unchanged.
-
-After, A (recommended):
-
-```csharp
-unsafe class C
-{
-    void M(void* p)
-    {
-        var a = (delegate* unmanaged[Cdecl, // c
-                                     SuppressGCTransition,
-                                     MemberFunction]<int, void>)p;
-        var b = (delegate*<int, // c
-                           int,
-                           void>)p;
-    }
-}
-```
-
-After, B:
-
-```csharp
-unsafe class C
-{
-    void M(void* p)
-    {
-        var a = (delegate* unmanaged[Cdecl, // c
-                                     SuppressGCTransition, MemberFunction]<int, void>)p;
-        var b = (delegate*<int, // c
-                           int, void>)p;
-    }
-}
-```
-
-After, C: unchanged, as today.
-
-The neighbours, the same under every option:
-
-| Input (`⏎` is a line break) | After |
-|---|---|
-| `(delegate*<int, // c⏎void>)p`, two elements | unchanged |
-| `(delegate* // c⏎unmanaged⏎[Cdecl]<int, void>)p`, a comment outside the two lists | `(delegate* // c⏎unmanaged[Cdecl]<int, void>)p` |
-| `delegate*<int, // c⏎int, void> P { get; set; }`, a declaration's type | refused as unsupported syntax, as today |
-| `new Dictionary<int, // c⏎int, string>()`, a type argument list | unchanged, as today |
-
-Why A: a tuple type that a comment keeps on several lines gets one element per line, as you decided, and these lists read the same way.
-
-Requirement IDs (for the lead): FMT-BREAK-102, FMT-BREAK-014. Why it is a question: answer 1A joins the line breaks inside a function-pointer type, which read literally gives B; the reason of answer 3A gives A; FMT-BREAK-014 keeps such a parameter list as written today, which gives C. No answer showed such a list with a comment that the formatter does not refuse. FMT-BREAK-102 decides the calling conventions only where none of their gaps holds a comment, and leaves the parameter list to FMT-BREAK-014, which is unchanged. The join of FMT-BREAK-100, extended to the whole function-pointer type, gives B, so until the answer the implementation must not touch the parameter list of such a type. Inside a tuple and in a `for` header, FMT-BREAK-100 and FMT-BREAK-099 already give B.
-
-**Cases drafted as covered by an answer** — for the lead to confirm and record:
+**Cases covered by an answer** — confirmed as decisions 14 to 16:
 
 | Case | Drafted as | Answer it follows |
 |---|---|---|
@@ -174,7 +110,7 @@ As for thoenissen/Reihitsu#2120. Also run on the copy: a value whose `#if` group
 
 ### Output questions
 
-_None._ One case is drafted as covered by an answer, for the lead to confirm and record: a comment inside the value at a place where the formatter refuses it (`= true ? // c⏎1 : 2;` behind a wrapped accessor list) is reported, no fix offered. It follows answer 2A for the report and decision 9 for the withheld fix (SHARED-FIX-010).
+_None._ One case is covered by an answer (decision 17): a comment inside the value at a place where the formatter refuses it (`= true ? // c⏎1 : 2;` behind a wrapped accessor list) is reported, no fix offered. It follows answer 2A for the report and decision 9 for the withheld fix (SHARED-FIX-010).
 
 ### Internal choices
 
@@ -193,3 +129,4 @@ _None._
 - `scripts/test.sh --project architecture`: 366 passed, 1 failed: the missing coverage of FMT-BREAK-102 and SHARED-JOIN-003 named above.
 - Code fixes that format a function-pointer type or array brackets with a line break: the 119 rules of RH20xx, RH21xx, RH3xxx, RH51xx to RH59xx, and RH71xx with a code fix were run with `scripts/apply-fix.sh` on one fixture, on this tree and on the copy. Changed, each only by the join: RH3004, RH5101, RH5102, RH5107, RH5108, RH5109, RH5111, RH5301, RH5305, RH5308, and RH5401 and RH5419, which now offer a fix. No `not-converged`, `no-progress`, `invalid-result`, or `line-ending-drift`. The change doc names them in section 6.
 - Corpus: with every join of this run, formatting `src/` and `tests/` changes one file, `RH4115LocalVariableCasingAnalyzerTests.cs`, as 02 found; its four method heads were shown to the maintainer. The function-pointer and array joins change none.
+- Merge of `origin/main` (daac6a0): it adds no FMT-BREAK, SHARED-JOIN, RH5401, RH5408, or RH5419 requirement, and no merged statement contradicts the draft. Every input and every *before* of the change doc was run again on it: all still hold, and none of the new reports exists there yet. RH5108 and RH5111 report more constructs since the merge, so the change doc now says that the lists of fixes in its section 6 are not complete. The test counts and the measurement of the fixes above are from before the merge.
