@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-015 (new), SHARED-FIX-016 (new), SHARED-FIX-007, SHARED-FIX-013, SHARED-STMT-007, SHARED-BRACE-003, SHARED-ATTR-009, SHARED-ATTR-017, SHARED-ATTR-021, SHARED-ATTR-026, RH3004-006, RH3005-009, RH5110-003, RH5402-003, RH7004-004, RH7004-007, RH8303-006, SHARED-TRAIL-003, FMT-PIPE-035, FMT-PIPE-037, FMT-STRUCT-018, FMT-STRUCT-031, FMT-INDENT-040; wording or examples only: FMT-USING-011, RH5404-004, RH5202-008, SHARED-ATTR-008, SHARED-OPSPACE-004, RH3201-005, RH3201-007, RH3201-008, RH5011-006, RH5103-004, RH5104-004, RH5202-009, RH5602-004, and the fix examples of RH6003, RH6004, RH6006 to RH6008, RH6011 to RH6015, RH6017 to RH6022 |
+| Affected requirements | SHARED-FIX-015 (new), SHARED-FIX-016 (new), SHARED-FIX-007, SHARED-FIX-013, SHARED-STMT-007, SHARED-BRACE-003, SHARED-ATTR-009, SHARED-ATTR-017, SHARED-ATTR-021, SHARED-ATTR-026, RH3004-006, RH3005-009, RH5110-003, RH5111-007 (retired), RH5402-003, RH7004-004, RH7004-007, RH8303-006, SHARED-TRAIL-003, FMT-PIPE-035, FMT-PIPE-037, FMT-STRUCT-018, FMT-STRUCT-031, FMT-INDENT-040; wording or examples only: FMT-PIPE-017, RH5111-006, RH6025-004, FMT-USING-011, RH5404-004, RH5202-008, SHARED-ATTR-008, SHARED-OPSPACE-004, RH3201-005, RH3201-007, RH3201-008, RH5011-006, RH5103-004, RH5104-004, RH5202-009, RH5602-004, and the fix examples of RH6003, RH6004, RH6006 to RH6008, RH6011 to RH6015, RH6017 to RH6022 |
 
 ## What
 
@@ -13,7 +13,7 @@
 - **Only the file of the diagnostic counts.** A tab in another file that a fix changes withholds nothing.
 - **Any other tab withholds nothing.** A tab that RH5601 does not report — in a string, in disabled text, or in a comment that is not on the line of a preprocessor directive — no longer withholds a fix, also where a line behind it moves. It counts as one column, as every character does. The one exception is the RH5202 fix for a raw string literal that holds a tab-indented one in an interpolation hole (RH5202-008), which is not changed.
 - **A copied line start brings no tab into the code.** A fix that starts a new line with a copy of the whitespace of a line that begins inside a comment or a string writes one space for each tab in it, so it writes no tab into the code (SHARED-FIX-016). A tab copied in front of a later line of a `///` comment, where RH5601 does not report it, stays a tab.
-- **The tab conditions of the single fixes go.** No requirement of a fix states any longer how it counts, copies, or refuses a tab in the code.
+- **The tab conditions of the single fixes go.** No requirement of a fix states any longer how it counts, copies, or refuses a tab in the code. The RH5111 fix (Assignments must have proper line breaks), which was withheld for a tab inside a line in front of an assignment behind a `?.` and offered for every other tab in the code, is withheld for each of them (RH5111-007, retired).
 - **A code fix keeps a type's semicolon behind a comment or a directive.** Where a code fix lays out a whole type declaration and a comment, a directive, or disabled text stands between the type's closing brace and the semicolon behind it, the semicolon and that text stay (FMT-STRUCT-031). Only the RH5110 fix reaches such a declaration.
 
 The formatter's output for a whole document, the diagnostics, and the CLI do not change.
@@ -70,6 +70,47 @@ The same holds for the other fixes and the other places of a tab:
 | RH5103, a tab in `#endregion // A→B`, `#region A→B`, or `#pragma warning disable CS0168 // a→b` | offered | none, because RH5601 reports a tab on the line of a directive |
 
 The rows are examples; the change covers every rule with a code fix.
+
+RH5111 (Assignments must have proper line breaks) has the largest difference in code indented with tabs, because its fix stated which tabs withhold it. An assignment behind a `?.`:
+
+```csharp
+class A
+{
+    public A B;
+    public int C;
+}
+
+class D
+{
+→void M(A a)
+→{
+→→a?.B
+→→  .C =
+→→→5;
+→}
+}
+```
+
+Before, the fix is offered, and the assignment becomes:
+
+```csharp
+→→a?.B
+   .C = 5;
+```
+
+After: no code fix is offered, and the diagnostic stays.
+
+The other places of a tab for this rule, and two other rules:
+
+| Input | Before | After |
+|---|---|---|
+| RH5111, a tab in the assignment itself: `a?.C`, below it `=→5;` | offered: `a?.C = 5;` | none |
+| RH5111, a tab inside a line in front of the assignment: `(a +→a)?.B`, below it `.C =`, below it `5;` | none | none |
+| RH5111, a tab in a comment in front of the assignment: `a /* x→y */ ?.B`, below it `.C =`, below it `5;` | offered | offered, the same result |
+| RH5308 (Conditional expressions should be formatted correctly), a `?` alone on its line, below it a branch on one line that is indented with tabs, `→→→→→1` | offered: `? 1` | none |
+| RH5308, the same with a branch that spans lines | none | none |
+| RH6025 (Comments must not touch code), `return a→/* c */+ b;` | offered: `return a→/* c */ + b;` | none |
+| RH6025, `return a/* c→d */ + b;` | offered: `return a /* c→d */ + b;` | offered, the same result |
 
 ### 2. Every rule with a code fix but RH5601 · RH5601 turned off
 
@@ -625,7 +666,7 @@ The maintainer decided the text in section 11.
 
 ### This change replaces earlier decisions about tabs
 
-The moved statement that repeats a tab as written (SHARED-STMT-007), the refusal for a tab in front of a line of a kept part (SHARED-FIX-013) and in front of kept code (RH5110-003), and the attribute fixes that kept or counted a tab were decided in earlier changes. In the code, those tabs now withhold the fix as a whole; in strings and comments, they withhold nothing.
+The moved statement that repeats a tab as written (SHARED-STMT-007), the refusal for a tab in front of a line of a kept part (SHARED-FIX-013) and in front of kept code (RH5110-003), the attribute fixes that kept or counted a tab, and the RH5111 fix that was withheld for a tab inside a line in front of an assignment behind a `?.` and kept for tabs that only indent lines (RH5111-007, decided in [Comments must not touch code](comment-touches-code.md)) were decided in earlier changes. In the code, those tabs now withhold the fix as a whole; in strings and comments, they withhold nothing.
 
 ## Alternatives considered
 
