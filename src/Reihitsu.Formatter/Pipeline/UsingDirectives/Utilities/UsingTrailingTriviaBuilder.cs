@@ -65,8 +65,8 @@ internal static class UsingTrailingTriviaBuilder
     }
 
     /// <summary>
-    /// Removes comments that leave the line of their directive. Where whitespace stood on either side of such a comment, only
-    /// the whitespace behind it stays (FMT-USING-006)
+    /// Removes comments that leave the line of their directive. The whitespace in front of such a comment goes with it: only the
+    /// whitespace behind it stays, or one space where none stood there (FMT-USING-006)
     /// </summary>
     /// <param name="trailingTrivia">Trailing trivia of the directive</param>
     /// <param name="comments">The comments to remove</param>
@@ -75,15 +75,24 @@ internal static class UsingTrailingTriviaBuilder
     {
         var result = SyntaxFactory.TriviaList();
 
-        foreach (var trivia in trailingTrivia.Where(trivia => comments.Contains(trivia) == false))
+        foreach (var trivia in trailingTrivia)
         {
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
-                && result.LastOrDefault().IsKind(SyntaxKind.WhitespaceTrivia))
+            var isRemoved = comments.Contains(trivia);
+            var isBehindWhitespace = result.LastOrDefault().IsKind(SyntaxKind.WhitespaceTrivia);
+
+            if (isBehindWhitespace && (isRemoved || trivia.IsKind(SyntaxKind.WhitespaceTrivia)))
             {
                 result = result.RemoveAt(result.Count - 1);
             }
 
-            result = result.Add(trivia);
+            if (isRemoved == false)
+            {
+                result = result.Add(trivia);
+            }
+            else if (isBehindWhitespace)
+            {
+                result = result.Add(SyntaxFactory.Space);
+            }
         }
 
         return result;
