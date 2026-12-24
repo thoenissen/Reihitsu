@@ -75,6 +75,7 @@ Batch 3 (asked after `main` changed the formatter at a file's end; the maintaine
 | 28 | Repair 2 | RH7310 is still quadratic: it looks for the content of each pair from the root of the file (also on `main`, there slower). | Repaired in this run by the implementer, with the two cost tests | The run rewrote that analyzer, and decision 15 took its cost in; cheaper here than as a run of its own | Output unchanged | – |
 | 29 | Repair 2 | Does the cleaner run after 21 and 22? | No | `scripts/format.sh` over the round's C# files, run again by the lead, changes nothing, and the Release build after the last code change has 0 warnings (`22-implementer.md`) | Process only | – |
 | 30 | Repair 2 | The test name `RegionDirectivesInsideExecutableCodeAreReported` no longer covers the parameter-list region the run added to it. | Renamed to `RegionDirectivesInsideAnElementAreReported` by the cleaner, before the audit | Same shape as audit finding 3 | A test name | – |
+| 31 | Audit 2 | Finding 6 repeats the class of finding 4 (a text left behind by the rename). An architecture finding? | No, a plain correction | One stale summary in a test; the auditor's search found no other text about the predicate, so there is no structure to change or class to refuse | A comment | – |
 
 ## Follow-up candidates
 
@@ -84,7 +85,8 @@ None yet.
 
 1. Spec checker, `12-spec-checker.md`: findings 1 and 2, both in the change doc, to the spec author.
 2. Auditor, `20-auditor.md` (audited df80f08): finding 1 (quadratic paths) — cost tests to the test implementer, code to the implementer; finding 2 (cost test for RH7310) and 3 (test summary and name) to the test implementer; finding 4 (name of `IsWithinElementBody`) to the implementer, with the references in the tests.
+3. Auditor, `25-auditor.md` (audited 2fd2558): finding 5 (the cost tests never measure the per-file reading) and 6 (stale test summary), both to the test implementer. No production change.
 
 ## Next step
 
-Cleaner (`24`, decision 30), then the auditor on the repair of round 2 (`25`), 9c00a35..HEAD.
+Round 3: test implementer (`26`, which also formats and builds), spec checker (`27`), auditor on the repair (`28`). It is the last round; a further block is resolved by narrowing.
