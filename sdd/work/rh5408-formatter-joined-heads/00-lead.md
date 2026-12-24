@@ -45,10 +45,16 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 10 | 03 | Cleanup `squad/deferred/joined-accessor-list-condition-three-copies.md` | Taken in as an adjacent fix; the entry is deleted | The run rewrites the RH5408 copy | The copies agree, so no output changes | |
 | 11 | 03 | Architecture finding: SHARED-JOIN-003 makes three analyzers decide what the formatter joins | Remove the shared decision: with 1A no line break in a head is kept, so SHARED-JOIN-003 becomes a check whether neighbouring tokens of the head stand on different lines; no per-gap model | The analyzer cannot decide by the formatter's cause | Follows 1A | |
 | 12 | 03 | `squad/deferred/function-pointer-type-head-line-breaks.md` and the `int[⏎]` candidate | Both are carried out by 1A; the register entry is deleted in this run | Nothing is left of them | Follows 1A | |
+| 13 | 04 | Question 1 of 04: a function-pointer type inside an expression with a comment in its calling conventions or its parameter list | Option C: the list that holds the comment stays as written; the type's other gaps are joined | A comment there is a rare input, so the construct is left as written after a cheap check (`sdd/policy.md`, *Special cases do not grow the source*); for the parameter list, the unchanged FMT-BREAK-014 demands it | Leaving a construct as written for a rare input class is no output question (`squad/maintainer.md`); name it in the PR | |
+| 14 | 04 | A function-pointer or array type as an indexer's parameter type | Follows answer 1A: joined, RH5419 offers its fix | 1A holds wherever the type stands | Answered pattern (1A); list in the PR | 5d44025 |
+| 15 | 04 | `new int[3][⏎]` | Follows answer 1A: joined | The second brackets hold no size | Answered pattern (1A); list in the PR | 5d44025 |
+| 16 | 04 | `typeof(int[ // c⏎])` | Follows answer 1A: the comment's line break stays, the other gaps are joined | The comment needs its line break | Answered pattern (1A); list in the PR | 5d44025 |
+| 17 | 04 | `= true ? // c⏎1 : 2` behind a wrapped accessor list | Follows answer 2A: reported, no fix offered | The formatter refuses the comment there | Answered pattern (2A); list in the PR | 5d44025 |
+| 18 | 04 | Who writes the sentence decision 13 needs | Continue the author of 04 although its context is large | One sentence, warm cache; a departure from the continue-or-fresh table | Process | |
 
 ## Follow-up candidates
 
-_None open._ `int[⏎]` (01) is taken in by answer 1A of batch 2.
+- The brackets of `new[⏎] { … }` and `stackalloc[⏎] { … }` keep their line break (04, thoenissen/Reihitsu#2120), with the options and recommendation of 04. No damage; no corpus hit in `src/`, Scruffy not searched. `register`.
 
 ## Progress
 
@@ -58,4 +64,5 @@ _None open._ `int[⏎]` (01) is taken in by answer 1A of batch 2.
 - Done: spec author, full draft (02), cd77d5c; change doc `sdd/changes/2026-12/tuple-types-and-wrapped-heads.md`, Draft.
 - Done: skeptic (03), `output question`.
 - Done: batch 2 answered.
-- Next: spec author amendment (04, fresh) with the answers and decisions 7 to 9, 11, 12, setting the change doc to Accepted; then the test implementer (05).
+- Done: spec author amendment (04), 5d44025; change doc Accepted.
+- Next: one-sentence amendment for decision 13 (author of 04), then the test implementer (05).
