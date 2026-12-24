@@ -38,4 +38,4 @@ _None yet._
 
 ## State
 
-Spec checker done (`07-spec-checker.md`, consistent). `main` be7b598 merged, no overlap. Full audit running (`08`). Next: validator, then publish (no follow-up candidates, no issue manager).
+Auditor passed (`08-auditor.md`), audited SHA da9adf301934a19f9634119d6f2e568aba6857e0, no findings. Validator running (`09`). Next: publish (section 8).
