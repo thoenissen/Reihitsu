@@ -179,8 +179,8 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH5102](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5102.md)| Arguments should either all be on one line or each on its own line.| ✔| ✔| ✔|
 | [RH5103](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5103.md)| Code must not contain multiple statements on one line.| ✔| ✔| ✔|
 | [RH5104](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5104.md)| Comments must be on their own line.| ✔| ✔| ✔|
-| [RH5105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5105.md)| Opening parenthesis must be on declaration line.| ✔| ✔| ✔|
-| [RH5106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5106.md)| Closing parenthesis must be on line of last argument.| ✔| ✔| ✔|
+| [RH5105](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5105.md)| Opening parenthesis or bracket must be on declaration line.| ✔| ✔| ✔|
+| [RH5106](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5106.md)| Closing parenthesis or bracket must be on line of last argument.| ✔| ✔| ✔|
 | [RH5107](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5107.md)| Comma must be on same line as previous parameter.| ✔| ✔| ✔|
 | [RH5108](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5108.md)| Parameter list must follow declaration.| ✔| ✔| ✔|
 | [RH5109](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH5109.md)| Parameters must be on same line or separate lines.| ✔| ✔| ✔|

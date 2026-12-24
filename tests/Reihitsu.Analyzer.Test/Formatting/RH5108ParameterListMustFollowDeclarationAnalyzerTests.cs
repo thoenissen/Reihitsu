@@ -1456,8 +1456,8 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
 
     /// <summary>
     /// Verifies the boundaries of the lists RH5108 checks: an empty parameter list whose parentheses stand on different
-    /// lines, an anonymous method without a list, and the bracketed parameter list of an indexer are not reported, under LF
-    /// and CRLF line endings
+    /// lines, an anonymous method without a list, and the bracketed parameter list of an indexer with an expression body are
+    /// not reported, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
