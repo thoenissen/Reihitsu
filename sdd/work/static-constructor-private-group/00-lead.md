@@ -23,6 +23,8 @@ _None yet._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Do RH8017-001 and RH8018-001 name union bodies too? | Yes | It writes down what the code already does | No output changes | fea5c8e |
+| 2 | Spec author | Does SHARED-ORDACC-003 change? | No | Ordering may leave a member uncompared; a documentation pair must check every constructor by one rule | No ordering output changes | fea5c8e |
 
 ## Follow-up candidates
 
@@ -30,4 +32,4 @@ _None yet._
 
 ## State
 
-Next step: spec author.
+Spec author done (`01-spec-author.md`, change doc is a draft). Skeptic running. Next: the output-question batch (interface static constructor; `public static C()`), then the test implementer.
