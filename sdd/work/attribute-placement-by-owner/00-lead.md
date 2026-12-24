@@ -47,6 +47,7 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 17 | Auditor | Finding 3: keep or drop the scopes "containing member" and "containing type"? | Keep: the shape rules offer every scope they offer on `main` | No change of the scopes was asked for | Output of `main` stays | – |
 | 18 | Implementer (repair round 2) | Finding 2 is repaired by `GetIndentationBehindSplits`, a recursive helper of about 30 lines for a shape people seldom write (a list that starts on a line beginning inside an earlier list with several attributes, `[A,⏎     B] [C, D] get => _v;`). Keep it, or refuse the class? | Refuse the class: the split fix is withheld for such a list by a cheap syntactic check on that cause, and the helper is removed. The diagnostic stays. Once the earlier list is split, the list starts behind a line that no longer begins inside such a list, and its fix is offered. Spec author, test implementer, implementer; uses up no repair round | `sdd/policy.md`, *Special cases do not grow the source*: a rare class never justifies more reasoning in a code fix; the shape already violates the shape rules. SHARED-FIX-002 does not cover a fix a guard withholds on the starting code | Withholding a fix for a rare class; the PR names it | – |
 | 19 | Spec author | SHARED-ATTR-030 also withholds the split where it would be safe (the line begins inside the other list's last attribute; the other list belongs to another rule; its own fix is withheld). Narrow it? | No: the check on the cause stays as written | Every member is as rare as the class; narrowing needs further conditions for a rare class | Withholding a fix for a rare class; the PR names it | af00635 |
+| 20 | Merge | Run the cleaner again after the conflict in one test helper file? | No | The test implementer ran the formatter on the file (no change) and the Release build (0 warnings) on the merged tree | Process only | 4eac5bc |
 
 ## Follow-up candidates
 
@@ -59,4 +60,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Decision 18 is built (15-implementer.md, d4decda). Cleaner (16), spec checker (17), auditor on the repair since 59d5656c (18), validator (19). With the note: update the deferred entries of decision 13.
+Spec checker (18) next to the auditor on the repair since 59d5656c (19); validator (20). With the note: update the deferred entries of decision 13.
