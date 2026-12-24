@@ -43,4 +43,4 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 
 ## Next step
 
-`main` merged (8ef1fbd), cleaner clean. Repair round 1 of 3 (finding 1 of `08-spec-checker.md`): spec author running; then a fresh spec checker, then the auditor.
+Repair round 1 written (5e6127d). Fresh spec checker running; then the auditor.
