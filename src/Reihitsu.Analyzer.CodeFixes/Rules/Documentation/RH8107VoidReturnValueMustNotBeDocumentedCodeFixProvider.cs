@@ -48,7 +48,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedCodeFixProvider : ReihitsuC
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH8107VoidReturnValueMustNotBeDocumentedAnalyzer());
     }
 
     #endregion // CodeFixProvider
