@@ -22,6 +22,7 @@ The answers of the run are in `sdd/changes/2026-12/tabs-withhold-fixes.md`, *Dec
 | 27 | Textual conflicts: four specs, two test files | Both sides are kept | The entries are independent | Nothing changes | _pending_ |
 | 28 | `main` added RH5111-007 (e810b12), which withholds the RH5111 fix for some tabs in the code and keeps it for tabs that only indent lines | RH5111-007 is retired, and its check goes; SHARED-FIX-015 decides both sides | The change's own answer: no fix decides about a tab in the code, and the exception list is complete | The maintainer's answer gives exactly this output | _pending_ |
 | 29 | `main`'s new tests expect a fix with a tab in the code: 19 cases of RH5111 and 2 of RH5308 (`02-test-implementer.md`) | They expect none; the RH5308 test of the other side is tagged by the requirement that decides now. A test for a tab in the code is added for the RH6025 fix | SHARED-FIX-015 | The maintainer's answer gives this output | _pending_ |
+| 30 | `main` moved again to 59db1c6 (RH7303, partial members) while the first merge was worked in | Merged too (`03b-spec-author.md`); no tab statement in it. RH7303 and RH7310 get a tab test each, single fix and Fix All (`04b-test-implementer.md`), because their Fix All applies fixes without registering them | Not covered by a test today | SHARED-FIX-015 gives the output | 7763765 |
 
 ## Follow-up candidates
 
