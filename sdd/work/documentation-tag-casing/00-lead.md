@@ -8,4 +8,6 @@
 
 ## Decisions taken
 
+- Spec checker and auditor of this repair run at the same time: both only read, and the repair touches no document. The spec checker runs no build or test, so the two do not collide.
+
 ## Follow-up candidates
