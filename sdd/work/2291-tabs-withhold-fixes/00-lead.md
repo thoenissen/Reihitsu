@@ -70,25 +70,23 @@ Third batch, answered "as recommended":
 | 13 | Test implementer | The agent was ended by the session's usage limit mid-stage, with uncommitted work in the tree | Continued instead of spawned fresh, although it is large and its cache is cold | Its uncommitted changes to 68 test files are known only to it | Internal | _none_ |
 | 14 | Test implementer | The interrupted work removes 107 test methods, all about tabs | Each removal is accounted for in the handover with the test that covers it, or the test is restored | A test of behavior that stays specified is not dropped silently | Internal | _pending_ |
 | 15 | Test implementer | 70 test names are deleted without a successor, of 118 removed | Accepted: 50 asserted a fix the change withholds, 20 are duplicates pinned by a named test and the one-call-site proof | `coverage-first.md`; the accounting is in `05-test-implementer.md` | Every asserted output is decided by answer 1A | bee6131 |
-| 16 | Implementer | The casing Fix All now also skips a document with a hiding carrier from the start, so its diagnostic no longer blocks another that wants the same name | Accepted; the auditor checks it | One condition for every fix, asked of the diagnostic's own document | SHARED-FIX-012 already offers no fix there | 73b8ecd |
+| 16 | Implementer | The casing Fix All now also skips a document with a hiding carrier from the start, so its diagnostic no longer blocks another that wants the same name | Replaced by decision 21 | One condition for every fix, asked of the diagnostic's own document | SHARED-FIX-012 already offers no fix there | 73b8ecd |
 | 17 | Implementer | Asking the open output question while the cleaner runs, instead of after it | Asked with the cleaner's spawn | The cleaner changes form only, so no answer affects it, and the maintainer waits less | Internal | _none_ |
 | 18 | Cleaner | The spec worklist and the tests of the third answer run at the same time | Two agents in parallel in the shared tree | They write separate paths, `sdd/specs` and `sdd/changes` against `tests/` | Internal | _none_ |
 | 19 | Spec author | `BlankLineCodeFixUtilities` is not named as a code owner of SHARED-FIX-016 | Accepted: it owns `shared/statement-blank-lines.md`, and a type owns one spec | `sdd/README.md` | Internal | 5389934 |
 | 20 | Merge | `origin/main` (2ad336e) is merged before the spec check instead of after it | Merged; the spec author resolved the `Uses` row of `pipeline.md`, a test implementer the RH5108 tests | The spec check then reads the tree the auditor reads | No expected value changed | the merge commit |
 | 21 | Spec checker | Finding 2: the casing Fix All drops a withheld name from its same-new-name group, so it renames the clean counterpart. Replaces decision 16 | The code is brought back to SHARED-CASING-010: a withheld name stays a member of its group, for a reported tab and for a hiding carrier, and is itself not renamed. Routed to the test implementer and the implementer, not to the spec author | The unchanged requirement says to skip every member of the group; accepting the side effect in decision 16 was wrong | The unchanged requirement gives exactly this output | _pending_ |
+| 22 | Repair 1 | A group in clean documents, one of whose names is used in a third document with a hiding carrier, now follows SHARED-CASING-010 as well | Accepted, with a test (`16-test-implementer.md`) | The carrier says nothing about a conflict of the two names | The unchanged requirement gives this output | efc4e98 |
+| 23 | Repair 1 | Adjacent fix offered: a second rename that is unsafe on its own counts as a conflict and blocks a safe overload, also on `main` | Not taken in; follow-up candidate | Unrelated to tabs, needs more trial renames, read and not run | `main`'s output stays | _none_ |
 
 ## Follow-up candidates
 
 - RH5110 and the other fixes that keep the code of a part: the later lines of a misaligned `///` comment inside a part follow the first marker, against FMT-PIPE-035 (`02-spec-author.md`) — `register`: no damage to user code, no corpus hit.
 - RH7501: the fix copies a comment in front of the block's closing brace as if it were indentation, which duplicates it or gives code that does not compile (`03-skeptic.md`) — `issue`: damages user code.
+- Casing Fix All: a rename that is unsafe on its own counts as a conflict and keeps a safe overload with the same new name from being renamed (`15-implementer.md`), against SHARED-CASING-010 — `register`: no damage to user code, no corpus hit named.
 
 ## State
 
-`origin/main` (2ad336e) merged. Spec check done (`12-spec-checker.md`, two findings): repair round 1. Worklist:
-
-- finding 1, spec author (`13-spec-author.md`): the change doc's `Decisions` gets an entry for section 9, which FMT-PIPE-035 already decides;
-- finding 2 (decision 21), test implementer (`14-test-implementer.md`), then implementer (`15-implementer.md`).
-
-Next step after both: cleaner, spec checker on the repair, then the full audit with the SHA of `origin/main` in its prompt, then the validator.
+Repair round 1: finding 1 done (`13`, 5a8c21a), finding 2 done (`14`, `15`, efc4e98). Next: a test for decision 22 (`16-test-implementer.md`), cleaner (`17-cleaner.md`), spec checker on the repair (`18-spec-checker.md`) next to the full audit (`19-auditor.md`, with the SHA of `origin/main`), then the validator (`20-validator.md`).
 
 With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
