@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -32,7 +32,7 @@ An attribute list without a target specifier, or with the `type:` specifier, MUS
 - event and event field — the event target;
 - parameter — the parameter target; type parameter — the type-parameter target.
 
-A rule MUST check only the lists that resolve to its target, and none of a lambda's own lists (SHARED-ATTR-027).
+A `param:` or `typevar:` list on such a declaration resolves to the declaration's target as well (SHARED-ATTR-028). A rule MUST check only the lists that resolve to its target, apart from further lists its own spec names, and none of a lambda's own lists (SHARED-ATTR-027).
 
 Why: These are the targets the compiler applies such an attribute to, so the rule that checks a list is the one named after what the attribute decorates. A `record` is a class and a `record struct` a struct, so they follow the rules of those declarations. The compiler emits a `union` as a struct and accepts on it exactly the attributes that are valid on a struct, so a union follows the struct rules too. `type:` names the default target of a type declaration; on any other declaration the compiler ignores it, and the list is laid out like every other list of that declaration.
 
@@ -175,13 +175,192 @@ class C
 }
 ```
 
-### SHARED-ATTR-028 — A `param:` or `typevar:` list on another owner is not checked
+### SHARED-ATTR-028 — A `param:` or `typevar:` list on another owner is checked by the owner's rules
 
-A rule that uses this spec MUST NOT report an attribute list whose specifier is `param:` or `typevar:` when the node the list is attached to is neither a parameter nor a type parameter — a type, a delegate, a member, an enum member, a local function, or an accessor —, whether the list shares its line with the token behind it or starts a line of its own, however many attributes it holds, and whether another list of the same owner has the same specifier. A list attached to a parameter or a type parameter is not exempted, whatever its specifier: SHARED-ATTR-003 resolves the lists of such an owner that have no specifier, a specifier of SHARED-ATTR-002, or the specifier that names the owner's own target. A lambda's own lists are SHARED-ATTR-027's.
+An attribute list whose specifier is `param:` or `typevar:` and that is attached to a node that is neither a parameter, a type parameter, nor a lambda MUST resolve to the target that node gives a list without a specifier (SHARED-ATTR-001): on a class, for example, to the class target, on a method, a local function, or an accessor to the method target, and on an enum member to the field target. The rules of that target MUST check it as they check a list without a specifier, with the same placement, the same list shape, the same exceptions, and the same code fix, and the fix keeps the specifier. A rule of the parameter or the type-parameter target MUST NOT report such a list. The target the list resolves to decides which rule checks it; which other lists it is merged with is decided by the target its specifier names (SHARED-ATTR-015).
 
-Why: The maintainer decided that on such an owner the target a list names does not matter for its layout: the formatter places such a list on its own line and gives it one attribute, like every other list of the owner (FMT-BREAK-027, FMT-STRUCT-028, FMT-BREAK-032), and merges it with another list of its target only in an accessor list on the declaration's line, as it does every target there. A rule of the parameter or the type-parameter target would ask for the list on the line of what follows and for one list per target, a layout the formatter takes back (SHARED-DIAG-010). The rules of the owner's own targets do not check it either, because it names none of them (SHARED-ATTR-001). The exemption is decided by the node the list is attached to, not by where the list stands.
+A list attached to a parameter or a type parameter is SHARED-ATTR-003's, whatever its specifier, and a lambda's own lists are SHARED-ATTR-027's. A list with another specifier of SHARED-ATTR-002, such as `return:` or `field:`, keeps the target its specifier names.
 
-Example — RH5523, RH5524, and RH5529 report the lists of a parameter and a type parameter, and none of a method's or a setter's:
+Why: The maintainer decided that on such an owner the target a list names does not matter for its layout: the formatter places a `param:` or `typevar:` list on its own line and gives it one attribute, like every other list of the owner (FMT-BREAK-027, FMT-STRUCT-028, FMT-BREAK-032). No rule is named after such a list on a declaration, so the rule of the declaration checks it, and the same layout gets the same verdict; a `return:` or `field:` list has a rule of its own that asks for the same layout. A rule of the parameter or the type-parameter target would ask for the list on the line of what follows and for one list per target, a layout the formatter takes back (SHARED-DIAG-010). What decides is the node the list is attached to, not where the list stands.
+
+Example — the placement rules of the declarations:
+
+```csharp
+{|RH5505:[typevar: A]|} class C1<T>
+{
+}
+
+{|RH5507:[param: A]|} struct S1
+{
+}
+
+{|RH5509:[param: A]|} enum E1
+{
+    {|RH5517:[param: A]|} X
+}
+
+{|RH5521:[param: A]|} interface I1
+{
+}
+
+{|RH5525:[typevar: A]|} delegate void D1<T>();
+
+class C
+{
+    {|RH5517:[param: A]|} int _f;
+
+    {|RH5511:[param: A]|} C()
+    {
+    }
+
+    {|RH5513:[param: A]|} ~C()
+    {
+    }
+
+    {|RH5513:[typevar: A]|} void N<T>()
+    {
+        {|RH5513:[param: A]|} void L()
+        {
+        }
+    }
+
+    {|RH5513:[param: A]|} public static C operator +(C a, C b) => a;
+
+    {|RH5515:[param: A]|} int P { get; set; }
+
+    {|RH5515:[param: A]|} int this[int i] => i;
+
+    {|RH5519:[param: A]|} event System.Action E;
+
+    int Q
+    {
+        get => _f;
+        {|RH5530:[param: A]|} set => _f = value;
+    }
+
+    int R { get; [param: A] set; }
+}
+```
+
+The setter's list of `R` is not reported (SHARED-ATTR-006).
+
+Example — RH5513, applied to every diagnostic; the fix is the one for a list without a specifier:
+
+```csharp
+class C
+{
+    {|RH5513:[typevar: A]|} void N<T>()
+    {
+    }
+
+    {|RH5513:[param: A]|} {|RH5513:[B]|} void M()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    [typevar: A]
+    void N<T>()
+    {
+    }
+
+    [param: A]
+    [B]
+    void M()
+    {
+    }
+}
+```
+
+Example — the list-shape rules of the declarations:
+
+```csharp
+{|RH5506:[typevar: A, B]|}
+class C1<T>
+{
+}
+
+{|RH5508:[param: A, B]|}
+struct S1
+{
+}
+
+{|RH5510:[param: A, B]|}
+enum E1
+{
+    {|RH5518:[param: A, B]|}
+    X
+}
+
+{|RH5522:[param: A, B]|}
+interface I1
+{
+}
+
+{|RH5526:[typevar: A, B]|}
+delegate void D1<T>();
+
+class C
+{
+    {|RH5518:[param: A, B]|}
+    int _f;
+
+    {|RH5512:[param: A, B]|}
+    C()
+    {
+    }
+
+    {|RH5514:[param: A, B]|}
+    void M()
+    {
+    }
+
+    {|RH5516:[param: A, B]|}
+    int P { get; set; }
+
+    {|RH5520:[param: A, B]|}
+    event System.Action E;
+
+    int Q
+    {
+        get => _f;
+        {|RH5531:[param: A, B]|}
+        set => _f = value;
+    }
+
+    int R { get; [param: A, B] set; }
+}
+```
+
+The setter's list of `R` is not reported (SHARED-ATTR-014).
+
+Example — RH5514, the fix keeps the specifier on each list:
+
+```csharp
+class C
+{
+    {|RH5514:[param: A, B]|}
+    void M()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    [param: A]
+    [param: B]
+    void M()
+    {
+    }
+}
+```
+
+Example — RH5523, RH5524, and RH5529 report the lists of a parameter and a type parameter, and none of a method's or a setter's; the lists of `M`, `N`, and the setter stand on lines of their own with one attribute each, so no other rule reports them either:
 
 ```csharp
 using System;
@@ -296,9 +475,9 @@ is not reported by RH5523.
 
 ### SHARED-ATTR-006 — Accessor lists of an inline auto-property stay on its line
 
-A rule that requires the list on its own line MUST NOT report an attribute list of an accessor when the property or indexer that owns the accessor is on one line, apart from its own attribute lists and from what follows its accessor list, no accessor of it has a body or an expression body, and its accessor list contains no comment or directive. A property attribute list on a line of its own and a comment after the accessor list do not change this, and neither does a property's initializer — from its `=` through its value and the `;` — however many lines it spans: `int U { [return: A] get; set; } = Compute(1,⏎2);` is not reported, nor is `int V { [return: A] get; set; }⏎= 1;`. The rule judges the code as written: a property written over several lines in front of its accessor list (`int⏎W { [return: A] get; set; }`) is reported, also where the formatter joins it.
+A rule that requires the list on its own line MUST NOT report an attribute list of an accessor when the property, indexer, or event that owns the accessor is on one line, apart from its own attribute lists and from what follows its accessor list, no accessor of it has a body or an expression body, and its accessor list contains no comment or directive. A property attribute list on a line of its own and a comment after the accessor list do not change this, and neither does a property's initializer — from its `=` through its value and the `;` — however many lines it spans: `int U { [return: A] get; set; } = Compute(1,⏎2);` is not reported, nor is `int V { [return: A] get; set; }⏎= 1;`. The rule judges the code as written: a property written over several lines in front of its accessor list (`int⏎W { [return: A] get; set; }`) is reported, also where the formatter joins it.
 
-Why: Such a property is a one-line declaration whose accessor attributes stay as written (FMT-BREAK-024); breaking the line after an accessor attribute would turn it into a multi-line property for a single marker. The initializer follows the accessor list and says nothing about its accessors, so the formatter keeps the list on the property's line however many lines the initializer spans (FMT-BREAK-024), as the maintainer decided; reporting the list there would ask for a layout the formatter does not give. Once an accessor has a body, or a comment sits between the accessors, the accessor list is laid out over several lines anyway.
+Why: Such a property is a one-line declaration whose accessor attributes stay as written (FMT-BREAK-024); breaking the line after an accessor attribute would turn it into a multi-line property for a single marker. The initializer follows the accessor list and says nothing about its accessors, so the formatter keeps the list on the property's line however many lines the initializer spans (FMT-BREAK-024), as the maintainer decided; reporting the list there would ask for a layout the formatter does not give. An event whose accessors have no body, such as `event Action E { [return: A] add; remove; }`, does not compile, but the rules also see code that is still being typed; the formatter keeps its lists on the event's line (FMT-BREAK-032), so it is exempt like a property. Once an accessor has a body, or a comment sits between the accessors, the accessor list is laid out over several lines anyway.
 
 Example — RH5527:
 
@@ -812,9 +991,9 @@ class C
 
 ### SHARED-ATTR-014 — Accessor lists of an inline auto-property are not split
 
-A rule that requires one attribute per list MUST NOT report an attribute list of an accessor whose lists SHARED-ATTR-006 exempts from the separate-line placement. When the property, indexer, or event that owns the accessor spans more than one line, apart from its own attribute lists and from what follows its accessor list, the rule MUST report a list of the accessor that holds more than one attribute, as SHARED-ATTR-013 specifies for other lists.
+A rule that requires one attribute per list MUST NOT report an attribute list of an accessor whose lists SHARED-ATTR-006 exempts from the separate-line placement. It MUST report every other list of its target that is attached to an accessor and holds more than one attribute, as SHARED-ATTR-013 specifies for other lists.
 
-Why: Such an accessor list stays on the property's line (FMT-BREAK-024), so a second list would sit on the same line and only repeat the brackets; one list there says the same in less space. In an accessor list over several lines, each attribute has a line of its own to take, as on any other declaration.
+Why: Such an accessor list stays on the property's line (FMT-BREAK-024), so a second list would sit on the same line and only repeat the brackets; one list there says the same in less space. In an accessor list over several lines, each attribute has a line of its own to take, as on any other declaration; an accessor list with a body or a comment in it is laid out that way also where it was written on one line (SHARED-ATTR-006).
 
 Example — RH5528:
 
@@ -832,12 +1011,18 @@ class C
         get;
         set;
     }
+
+    int S { {|RH5528:[return: A, B]|} get => 1; }
+
+    int T { {|RH5528:[return: A, B]|} get; /* c */ set; }
+
+    event System.Action E { {|RH5528:[return: A, B]|} add { } remove { } }
 }
 ```
 
 ### SHARED-ATTR-015 — The lists of one target are merged into the first
 
-A rule that requires one list per target MUST report every attribute list of its target that follows another list of the same declaration naming the same target, and MUST NOT report the first such list or a list that is the only one of its target on the declaration. A lambda's own lists are not reported (SHARED-ATTR-027), nor is a `param:` or `typevar:` list attached to a node that is neither a parameter nor a type parameter (SHARED-ATTR-028). A list names the target its specifier names (SHARED-ATTR-002), with `param:` naming the parameter target and `typevar:` the type-parameter target; a list without a specifier names the target of the declaration it is attached to (SHARED-ATTR-001). A list with the `type:` specifier on a declaration other than a type or a delegate MUST NOT be reported and MUST NOT count as a list of any target. Lists of other targets between them do not separate the lists of one target.
+A rule that requires one list per target MUST report every attribute list it checks that follows another list of the same declaration naming the same target, and MUST NOT report the first such list or a list that is the only one of its target on the declaration. A lambda's own lists are not reported (SHARED-ATTR-027). A rule of the parameter or the type-parameter target does not check a `param:` or `typevar:` list attached to a node that is neither a parameter nor a type parameter (SHARED-ATTR-028). A list names the target its specifier names (SHARED-ATTR-002), with `param:` naming the parameter target and `typevar:` the type-parameter target; a list without a specifier names the target of the declaration it is attached to (SHARED-ATTR-001). A list with the `type:` specifier on a declaration other than a type or a delegate MUST NOT be reported and MUST NOT count as a list of any target. Lists of other targets between them do not separate the lists of one target.
 
 Why: The compiler applies every list of one target alike, so separate lists only repeat the brackets. Lists that name different targets apply to different things, and merging them would move an attribute from one target to the other. The compiler ignores a `type:` list on such a declaration, so merging it would start applying its attributes.
 
@@ -866,7 +1051,7 @@ Example: see SHARED-ATTR-013 and SHARED-ATTR-015.
 
 The code fix of a rule that requires one attribute per list MUST replace the reported list with one list per attribute, in the order the attributes were written, each list with the reported list's specifier, and MUST change nothing else (SHARED-FIX-006). Between its brackets, each list MUST hold nothing but the reported list's specifier, when it has one, and the list's attribute: the specifier as written, from the target name through the whitespace behind its colon, and the attribute as written, from its first token through its last. Whitespace and line breaks that stand in the reported list behind its `[`, in front of or behind a comma, or in front of its `]` belong to no list the fix writes. The first list stays where the reported list starts. Each list after the first MUST start a new line, behind the whitespace that stands at the start of the line on which the reported list starts, copied as SHARED-FIX-016 states. What stands in front of the reported list on its line — a comment or another attribute list — stays in front of the first list, and what follows the reported list on its line — a comment, whitespace, another attribute list, or the declaration the list belongs to — stays behind the last list. The line breaks between the new lists are the only line breaks the fix writes, and they MUST use the line ending SHARED-FIX-008 specifies.
 
-This holds wherever the list stands: every other line, its indentation, the comments and directives on it, and whitespace at the end of a line stay as written, also where the braces around the list are indented differently from the list, a comment or a directive above or below the list stands in another column, a line ends in whitespace, or the list shares its line with other code, except where SHARED-ATTR-022 withholds the fix for a list behind a `{` on its line that is still open there, where SHARED-ATTR-023 withholds it for a line break the fix would copy or keep in another line ending, and where SHARED-ATTR-025 withholds it for a list that holds a syntax error.
+This holds wherever the list stands: every other line, its indentation, the comments and directives on it, and whitespace at the end of a line stay as written, also where the braces around the list are indented differently from the list, a comment or a directive above or below the list stands in another column, a line ends in whitespace, or the list shares its line with other code, except where SHARED-ATTR-022 withholds the fix for a list behind a `{` on its line that is still open there, where SHARED-ATTR-023 withholds it for a line break the fix would copy or keep in another line ending, where SHARED-ATTR-025 withholds it for a list that holds a syntax error, and where SHARED-ATTR-030 withholds it for a list on a line that begins inside an attribute list with several attributes.
 
 Why: The fix makes only the change the diagnostic asks for: the attributes keep their order and their target, and each further attribute gets a line of its own at the indentation the reported list's line already has. The code around the list is a layout the author chose, and placing the declaration or a neighbouring list on a line of its own is the job of the placement rules, which report it on their own. The whitespace between the attributes of the reported list only separated them inside one list; a created list holds a single attribute, so it has nothing left to separate, while the specifier and each attribute are the author's code and stay as written.
 
@@ -1502,6 +1687,117 @@ class C
 ```
 
 The `{` of the literal is not a token, and the `{` of the body of `N` stands behind the list, so the fix is offered as SHARED-ATTR-017 states.
+
+### SHARED-ATTR-030 — The split fix is withheld on a line that begins inside an attribute list with several attributes
+
+The code fix of a rule that requires one attribute per list MUST NOT be offered when the line on which the reported list starts begins inside an attribute list that holds more than one attribute.
+
+- **Begins inside.** The line break in front of that line stands between the `[` and the `]` of that other list: in one of its gaps or inside one of its attributes, the last one included. A line that begins with the `[` of a list, or behind its `]`, does not begin inside it, so another list in front of the reported one that starts on the same line does not withhold the fix.
+- **More than one attribute.** A line that begins inside a list with one attribute, such as inside its argument list, does not withhold the fix.
+- **Which list.** The other list counts whatever it is attached to, whichever rule checks it, and whether or not its own fix is offered.
+
+The diagnostic is still reported. Where the fix is not withheld, it is offered as SHARED-ATTR-017 states. Once each attribute of the other list stands in a list of its own, the line no longer begins inside a list with more than one attribute, so this requirement no longer withholds the fix.
+
+Why: A further list takes the whitespace at the start of the line on which the reported list starts (SHARED-ATTR-017), and here that line exists because of the shape of the other list: the split of that list removes its line breaks outside the attributes and moves its last attribute, with the reported list behind it, to a line of its own. The whitespace is then that of a continuation inside the other list, not the indentation of the declaration, and Fix All, which has to give the result of the single fixes (SHARED-FIX-002), would have to work out the line the other split leaves the reported list on. A list that breaks over lines and is followed by another list on its last line is rare, so the fix waits until the other list has its shape, which one Fix All application or one single fix gives it where its own fix is offered. Whether the line begins inside a list with several attributes is a cheap check of the lists around the start of the line. Some lines would survive the split, such as one that begins inside the last attribute; telling them apart would add conditions for a shape people seldom write.
+
+Example — RH5514, the line of the second list begins inside the first list:
+
+```csharp
+class C
+{
+    {|RH5514:[A,
+        B]|} {|RH5514:[D, E]|}
+    void M()
+    {
+    }
+}
+```
+
+is reported, and the code fix is offered for `[A, B]` but not for `[D, E]`. Fix All, applied once, gives the result of that one fix:
+
+```csharp
+class C
+{
+    [A]
+    [B] {|RH5514:[D, E]|}
+    void M()
+    {
+    }
+}
+```
+
+The line of `[D, E]` now begins with the `[` of `[B]`, so its fix is offered:
+
+```csharp
+class C
+{
+    [A]
+    [B] [D]
+    [E]
+    void M()
+    {
+    }
+}
+```
+
+Example — RH5514, the line begins inside the last attribute, inside a list whose own fix is withheld (SHARED-ATTR-019), inside a list another rule checks, and inside a list of another declaration:
+
+```csharp
+class C
+{
+    [return: A, B(
+        1)] {|RH5514:[D, E]|}
+    int M() => 0;
+
+    {|RH5514:[A, // c
+        B]|} {|RH5514:[D, E]|}
+    void N()
+    {
+    }
+
+    void O([A,
+        B] int x) { } {|RH5514:[D, E]|} void P() { }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH5514, the line begins inside a list with one attribute, and with the `[` of a list with several attributes:
+
+```csharp
+class C
+{
+    [B(
+        1)] {|RH5514:[D, E]|}
+    void M()
+    {
+    }
+
+    {|RH5514:[A, B]|} {|RH5514:[D, E]|}
+    void N()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    [B(
+        1)] [D]
+        [E]
+    void M()
+    {
+    }
+
+    [A]
+    [B] [D]
+    [E]
+    void N()
+    {
+    }
+}
+```
 
 ### SHARED-ATTR-023 — The split fix is withheld for a line break it would copy or keep in another line ending
 

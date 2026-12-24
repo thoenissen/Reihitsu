@@ -1687,79 +1687,6 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
-    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
-    /// attributes it holds, and whether another list of the owner has the same specifier
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-ATTR-028")]
-    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
-    {
-        const string testData = """
-                                using System;
-
-                                class A : Attribute;
-                                class B : Attribute;
-                                class F : Attribute;
-
-                                [typevar: A] [typevar: B] class D<T>;
-
-                                [typevar: A, B]
-                                [typevar: F]
-                                interface I<T>;
-
-                                [param: A, B]
-                                [param: F]
-                                delegate void E(int x);
-
-                                enum G
-                                {
-                                    [param: A] [param: B] X,
-                                    [param: A]
-                                    Y
-                                }
-
-                                class C
-                                {
-                                    private int _v;
-
-                                    [param: A] [param: B] C()
-                                    {
-                                    }
-
-                                    [param: A]
-                                    [param: B]
-                                    private int _f;
-
-                                    [typevar: A, B] [typevar: F] void M<T>()
-                                    {
-                                        [param: A]
-                                        [param: B] void L()
-                                        {
-                                        }
-                                    }
-
-                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
-                                        remove { } }
-
-                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
-
-                                    int P { get; [param: A] [param: B] set; }
-
-                                    int Q
-                                    {
-                                        get => _v;
-                                        [param: A]
-                                        [param: B] set => _v = value;
-                                    }
-                                }
-                                """;
-
-        await Verify(testData);
-    }
-
-    /// <summary>
     /// Verifies the SHARED-ATTR-029 example: the code fix is offered for a list with a block comment, a list whose line comment
     /// keeps its <c>]</c> on a later line, and a list with a directive and disabled text between its brackets; each fix moves
     /// the method onto the line behind the <c>]</c>, Fix All corrects all three in one iteration, and the trivia between the
@@ -1986,6 +1913,138 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
 
         await Verify(testCode);
         await Verify(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every method, local function,
+    /// finalizer, and operator that shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5513"));
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: Fix All places the <c>typevar:</c> and <c>param:</c> lists of methods on
+    /// lines of their own and keeps their specifiers, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-001")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllPlacesParamAndTypevarListsOnTheirOwnLines(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5513:[typevar: A]|} void N<T>()
+                                    {
+                                    }
+
+                                    {|RH5513:[param: A]|} {|RH5513:[B]|} void M()
+                                    {
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [typevar: A]
+                                     void N<T>()
+                                     {
+                                     }
+
+                                     [param: A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list with a comment between its brackets is reported and fixed, and that one with a
+    /// comment between it and the method is not reported, as for a list without a specifier, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-005")]
+    [Requirement("SHARED-ATTR-028")]
+    [Requirement("SHARED-ATTR-029")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCommentsAroundAParamListAreTreatedAsForAListWithoutASpecifier(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5513:[param: A /* c */]|} void M()
+                                    {
+                                    }
+
+                                    [param: A] /* c */ void N()
+                                    {
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [param: A /* c */]
+                                     void M()
+                                     {
+                                     }
+
+                                     [param: A] /* c */ void N()
+                                     {
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

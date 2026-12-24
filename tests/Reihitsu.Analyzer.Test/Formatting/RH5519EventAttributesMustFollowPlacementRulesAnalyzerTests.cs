@@ -269,6 +269,19 @@ public class RH5519EventAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                                                                              scope => scope.CloseBraceToken);
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every event field and event that
+    /// shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5519-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5519"));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

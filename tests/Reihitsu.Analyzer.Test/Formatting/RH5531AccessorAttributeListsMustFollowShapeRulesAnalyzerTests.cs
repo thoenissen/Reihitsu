@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -554,48 +555,31 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a list following a comment on a one-line auto-property accessor is still reported without offering a code fix
+    /// Verifies that two lists with a comment between them, on an auto-property on one line, are not reported, because the
+    /// comment inside the accessor list ends the exemption and no merge is asked for there
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticWithoutCodeFixWhenCommentSitsBetweenOneLineAccessorLists()
+    [Requirement("RH5531-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticWhenCommentSitsBetweenOneLineAccessorLists()
     {
         const string testData = """
                                 class C
                                 {
-                                    int Q { [A] /* c */ {|#0:[B]|} get; set; }
+                                    int Q { [A] /* c */ [B] get; set; }
                                 }
+
                                 sealed class A : System.Attribute
                                 {
                                 }
+
                                 sealed class B : System.Attribute
                                 {
                                 }
                                 """;
-        const string codeFixData = """
-                                   class C
-                                   {
-                                       int Q { [A] /* c */ [B] get; set; }
-                                   }
-                                   sealed class A : System.Attribute
-                                   {
-                                   }
-                                   sealed class B : System.Attribute
-                                   {
-                                   }
-                                   """;
 
-        await Verify(testData,
-                     Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
-
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<AttributeListSyntax>()
-                                                               .ElementAt(1)
-                                                               .GetLocation());
-
-        Assert.IsEmpty(actions);
+        await Verify(testData);
     }
 
     /// <summary>
@@ -1004,76 +988,580 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
-    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
-    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every accessor with several
+    /// attributes is reported, and that no other list is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5531-001")]
     [Requirement("SHARED-ATTR-028")]
-    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5531"));
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH5531-001 and RH5531-006: on a property and an event on one line with an accessor body or a
+    /// comment in the accessor list, a list with several attributes is reported without a code fix, and a list that follows
+    /// another one is not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("RH5531-006")]
+    [Requirement("SHARED-ATTR-014")]
+    [Requirement("SHARED-ATTR-022")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyDiagnosticWithoutCodeFixForDeclarationsOnOneLineThatAreNoInlineAutoProperties(string endOfLine)
     {
         const string testData = """
-                                using System;
-
-                                class A : Attribute;
-                                class B : Attribute;
-                                class F : Attribute;
-
-                                [typevar: A] [typevar: B] class D<T>;
-
-                                [typevar: A, B]
-                                [typevar: F]
-                                interface I<T>;
-
-                                [param: A, B]
-                                [param: F]
-                                delegate void E(int x);
-
-                                enum G
-                                {
-                                    [param: A] [param: B] X,
-                                    [param: A]
-                                    Y
-                                }
-
                                 class C
                                 {
-                                    private int _v;
+                                    int R { {|RH5531:[A, B]|} get => 1; }
 
-                                    [param: A] [param: B] C()
-                                    {
-                                    }
+                                    int S { [A] [B] get => 1; }
 
-                                    [param: A]
-                                    [param: B]
-                                    private int _f;
+                                    int T { [A] [B] get; /* c */ set; }
 
-                                    [typevar: A, B] [typevar: F] void M<T>()
-                                    {
-                                        [param: A]
-                                        [param: B] void L()
-                                        {
-                                        }
-                                    }
+                                    int U { get => 1; {|RH5531:[param: A, B]|} set { } }
 
-                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
-                                        remove { } }
+                                    int V { {|RH5531:[A, B]|} get; /* c */ set; }
 
-                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+                                    int W { [return: A] [return: B] get => 1; }
 
-                                    int P { get; [param: A] [param: B] set; }
+                                    int this[int i] { {|RH5531:[A, B]|} get => i; }
 
-                                    int Q
-                                    {
-                                        get => _v;
-                                        [param: A]
-                                        [param: B] set => _v = value;
-                                    }
+                                    event System.Action E { {|RH5531:[A, B]|} add { } remove { } }
+
+                                    event System.Action F { [A] [B] add { } remove { } }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH5531-002 and RH5531-005: on an auto-property on one line, the second list of a target is
+    /// reported whatever the target is, and Fix All merges it into the first one, while lists of different targets and a
+    /// merged list stay as written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("RH5531-005")]
+    [Requirement("SHARED-ATTR-015")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllMergesTheListsOfEveryTargetOnInlineAutoProperties(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int T { [return: A] {|RH5531:[return: B]|} get; set; }
+
+                                    int U { get; [param: A] {|RH5531:[param: B]|} set; }
+
+                                    int V { [field: A] {|RH5531:[field: B]|} get; set; }
+
+                                    int W { [return: A] [B] {|RH5531:[return: B]|} get; set; }
+
+                                    int X { [A] [return: B] get; set; }
+
+                                    int Y { get; [param: A, B] set; }
+
+                                    int Z { [typevar: A] {|RH5531:[typevar: B]|} get; set; }
+
+                                    int O { [assembly: A] {|RH5531:[assembly: B]|} get; set; }
+
+                                    int M { [module: A] {|RH5531:[module: B]|} get; set; }
+
+                                    int P { [property: A] {|RH5531:[property: B]|} get; set; } // c
+
+                                    int Q { [event: A] {|RH5531:[event: B]|} get; set; }
+
+                                    int R { [method: A] {|RH5531:[method: B]|} get; set; }
+                                }
+
+                                interface I
+                                {
+                                    int P { [A] {|RH5531:[B]|} get; [param: A] {|RH5531:[param: B]|} set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int T { [return: A, B] get; set; }
+
+                                     int U { get; [param: A, B] set; }
+
+                                     int V { [field: A, B] get; set; }
+
+                                     int W { [return: A, B] [B] get; set; }
+
+                                     int X { [A] [return: B] get; set; }
+
+                                     int Y { get; [param: A, B] set; }
+
+                                     int Z { [typevar: A, B] get; set; }
+
+                                     int O { [assembly: A, B] get; set; }
+
+                                     int M { [module: A, B] get; set; }
+
+                                     int P { [property: A, B] get; set; } // c
+
+                                     int Q { [event: A, B] get; set; }
+
+                                     int R { [method: A, B] get; set; }
+                                 }
+
+                                 interface I
+                                 {
+                                     int P { [A, B] get; [param: A, B] set; }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that on an auto-property on one line, lists whose specifier is no attribute target, lists with the ignored
+    /// <c>type:</c> specifier, and a <c>param:</c> list next to a list without a specifier are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("SHARED-ATTR-015")]
+    public async Task VerifyNoDiagnosticForListsOfInlineAutoPropertiesThatNameNoCommonTarget()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { [foo: A] [foo: B] get; set; }
+
+                                    int Q { [type: A] [type: B] get; set; }
+
+                                    int R { get; [A] [param: B] set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
                                 }
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that two lists of one target are not reported when the property is written over two lines in front of its
+    /// accessor list or the accessor list spans several lines, whatever the target is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyNoDiagnosticForTwoListsOfOneTargetOutsideInlineAutoProperties()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int
+                                        P { [return: A] [return: B] get; [param: A] [param: B] set; }
+
+                                    int Q
+                                    {
+                                        [return: A] [return: B]
+                                        get;
+                                        [param: A]
+                                        [param: B]
+                                        set;
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a list with several attributes of an event on one line whose accessors have no bodies is not reported
+    /// and a list that follows another one is; the input does not compile, but the rule sees it while the code is typed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("RH5531-002")]
+    [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-ATTR-014")]
+    public async Task VerifyAccessorListsOfAnEventOnOneLineWithoutAccessorBodiesAreJudgedAsThoseOfAnAutoProperty()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    event System.Action E { [A, B] add; remove; }
+
+                                    event System.Action F { [A] {|RH5531:[B]|} add; remove; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData, static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list of a setter in an accessor list over several lines is split with its specifier on
+    /// each list, and that one of an auto-property on one line is not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("RH5531-005")]
+    [Requirement("SHARED-ATTR-014")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCodeFixSplitsAParamListOfASetterInAMultiLineAccessorList(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _v;
+
+                                    int P
+                                    {
+                                        get => _v;
+                                        {|RH5531:[param: A, B]|}
+                                        set => _v = value;
+                                    }
+
+                                    int Q { get; [param: A, B] set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _v;
+
+                                     int P
+                                     {
+                                         get => _v;
+                                         [param: A]
+                                         [param: B]
+                                         set => _v = value;
+                                     }
+
+                                     int Q { get; [param: A, B] set; }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application merges the lists of every target on one accessor of an auto-property on one
+    /// line, also where the lists of the targets alternate, and gives the result of the single fixes applied one after
+    /// another, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">Attribute lists, with markup for every expected diagnostic</param>
+    /// <param name="fixedLists">Attribute lists after one Fix All application</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("RH5531-005")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[return: A] [B] {|RH5531:[return: D]|} {|RH5531:[F]|}", "[return: A, D] [B, F]")]
+    [DataRow("[return: A][B]{|RH5531:[return: D]|}{|RH5531:[F]|}", "[return: A, D] [B, F]")]
+    [DataRow("[return: A] {|RH5531:[return: B]|} [A] {|RH5531:[B]|}", "[return: A, B] [A, B]")]
+    public async Task VerifyFixAllMergesTheListsOfSeveralTargetsInOneIteration(string lists, string fixedLists)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int P { LISTS get; set; }
+                              }
+
+                              sealed class A : System.Attribute
+                              {
+                              }
+
+                              sealed class B : System.Attribute
+                              {
+                              }
+
+                              sealed class D : System.Attribute
+                              {
+                              }
+
+                              sealed class F : System.Attribute
+                              {
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAllInOneIterationWithEndOfLine(source.Replace("LISTS", lists), source.Replace("LISTS", fixedLists), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application merges the alternating lists of two targets on one accessor of an auto-property
+    /// on one line when a target has more than two lists, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">Attribute lists, with markup for every expected diagnostic</param>
+    /// <param name="fixedLists">Attribute lists after one Fix All application</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("RH5531-005")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[param: A] [return: B] {|RH5531:[param: B]|} {|RH5531:[return: D]|} {|RH5531:[param: D]|}", "[param: A, B, D] [return: B, D]")]
+    [DataRow("[return: A, B] {|RH5531:[return: D]|} {|RH5531:[return: F]|}", "[return: A, B, D, F]")]
+    [DataRow("[param: A] {|RH5531:[param: B]|} {|RH5531:[param: D]|}", "[param: A, B, D]")]
+    public async Task VerifyFixAllMergesAlternatingGroupsOfThreeOrMoreListsInOneIteration(string lists, string fixedLists)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int P { LISTS get; set; }
+                              }
+
+                              sealed class A : System.Attribute
+                              {
+                              }
+
+                              sealed class B : System.Attribute
+                              {
+                              }
+
+                              sealed class D : System.Attribute
+                              {
+                              }
+
+                              sealed class F : System.Attribute
+                              {
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source.Replace("LISTS", lists), endOfLine),
+                         ConvertEndOfLine(source.Replace("LISTS", fixedLists), endOfLine),
+                         test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application merges the alternating lists of three targets on one accessor, and lists of one
+    /// target written with and without the <c>method:</c> specifier around a <c>type:</c> list, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-002")]
+    [Requirement("RH5531-005")]
+    [Requirement("SHARED-ATTR-015")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllMergesThreeAlternatingTargetsOfOneAccessorInOneIteration(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { get; [param: A] [return: B] [D] {|RH5531:[param: B]|} {|RH5531:[return: D]|} {|RH5531:[method: F]|} set; }
+
+                                    int Q { [A] [type: B] {|RH5531:[method: D]|} get; set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+
+                                sealed class D : System.Attribute
+                                {
+                                }
+
+                                sealed class F : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int P { get; [param: A, B] [return: B, D] [D, F] set; }
+
+                                     int Q { [A, D] [type: B] get; set; }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class D : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class F : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an accessor's second list, whose line begins inside the first one, is not offered until
+    /// the first list is split, and that Fix All gives the result of the single fixes, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifySplitFixWaitsForTheSplitOfTheFirstListOfTheSameAccessor(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int _v;
+
+                                    int P
+                                    {
+                                        {|RH5531:[A,
+                                            B]|} {|RH5531:[param: A, B]|} get => _v;
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string firstFixedData = """
+                                      class C
+                                      {
+                                          private int _v;
+
+                                          int P
+                                          {
+                                              [A]
+                                              [B] {|RH5531:[param: A, B]|} get => _v;
+                                          }
+                                      }
+
+                                      sealed class A : System.Attribute
+                                      {
+                                      }
+
+                                      sealed class B : System.Attribute
+                                      {
+                                      }
+                                      """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _v;
+
+                                     int P
+                                     {
+                                         [A]
+                                         [B] [param: A]
+                                         [param: B] get => _v;
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachFixAllApplicationWithEndOfLine([testData, firstFixedData, fixedData], endOfLine);
     }
 
     #endregion // Tests
