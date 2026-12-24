@@ -77,5 +77,8 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: spec checker (08), 0731786, three findings, all about records; no mismatch between spec and code.
 - Repair round 1 (records only): findings 1 and 2 to the spec author (09).
 - Done: repair (09), a391bfd.
-- Running: spec checker on the repair (10) and the auditor (11, full audit), at the same time.
-- Next: validator (12), then publishing (`lead.md` section 8).
+- Done: spec checker on the repair (10), 52df30f, `consistent`.
+- Done: auditor (11), full audit of fca97f2, `pass, text cleanup`: one comment finding.
+- Done: cleaner (12), a69f72a, the comment finding; `TEXT-ONLY PROOF: PASS` against fca97f2, so no second audit.
+- Running: validator (13)
+- Next: validator (13), then publishing (`lead.md` section 8).
