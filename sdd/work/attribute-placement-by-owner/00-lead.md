@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: spec written; skeptic next
+Verdict: skeptic passed; spec amendment next; change doc accepted by the lead with it
 
 # Run
 
@@ -32,10 +32,16 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 2 | Spec author | `int U { [A] get; /* c */ set; }`: a comment in a one-line accessor list | RH5530 reports `[A]`; RH5531 reports `[A, B]` there and no longer `[A] [B]` | Answered pattern of 2A: the `[return: ...]` variant is reported there today (SHARED-ATTR-006) | Covered by answer 2A | 3725b49 |
 | 3 | Spec author | `int T { get => 1; [param: A] set { } }`: a `param:` list on a one-line property whose accessor has a body | RH5530 reports it; `int P { get; [param: A] set; }` stays unreported | Answered pattern of 2A and 4A | Covered by answers 2A and 4A | 3725b49 |
 | 4 | Spec author | SHARED-ATTR-028 changed in place or retired; where the examples stand; which rule pages change | Changed in place; examples once in the shared spec; only the RH5530 and RH5531 pages | Recommended; the other pages stay true in the normal case | Spec structure only | 3725b49 |
+| 5 | Skeptic | One Fix All leaves an interleaved second merge group unmerged (SHARED-FIX-002): repair RH5531 alone or the shared shape base? | The shared base, so RH5524 and RH5529 converge too | Same component, unchanged requirement SHARED-FIX-002 | Brings the fix back to an unchanged requirement | – |
+| 6 | Skeptic | SHARED-ATTR-006 omits the one-line event without accessor bodies, which code, tests, and formatter exempt | Write "property, indexer, or event" | Answer 2A; today's output stays | No output changes | – |
+| 7 | Skeptic | SHARED-ATTR-014, RH5530-001, and the `Why:` of RH5531-001 repeat the boundary of SHARED-ATTR-006 as a list | State the cause: SHARED-ATTR-006 does not exempt the list | One statement of the rule | Spec wording | – |
+| 8 | Skeptic | Stale `Why:` of FMT-BREAK-027 ("while its property stands on one line") | Corrected to the inline auto-property | True statement | Spec wording | – |
+| 9 | Skeptic | Architecture finding: the scope check and the mode resolution stand in the analyzer bases, both code-fix bases, and RH5530/RH5531 on both sides | Change the structure in this run: each decision gets one shared owner that analyzer and code fix both call; the deferred entry `attribute-list-in-scope-check-three-copies.md` is deleted | The run alters every copy anyway, and a missed copy is a diagnostic without a fix. Report back before building when it needs a new type or more than about 100 production lines (escalation 9) | Internal structure | – |
+| 10 | Skeptic | Issue goals that already hold on `main` (RH5523 join, RH5524/RH5529 merge on declarations, RH5528/RH5518 split) and the issue's list of requirements to change | Dropped; the spec author's list replaces it | `agent-filed`; proven by the intake check and the skeptic | They already hold | – |
 
 ## Follow-up candidates
 
-- `register` — SHARED-ATTR-006 names only a property or indexer, but RH5527 is also silent on the one-line `event Action E { [return: A] add; remove; }` (does not compile, CS0073; no damage, no corpus hit). From 01-spec-author.md.
+None. (The one-line event candidate is resolved by decision 6.)
 
 ## Notes for the run
 
@@ -44,4 +50,4 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 
 ## Next step
 
-Skeptic reads the spec diff (02-skeptic.md); then status `Accepted` and the test implementer.
+A fresh spec author amends the spec (decisions 6 to 8) and sets the change doc to `Accepted` (03-spec-author.md); then the test implementer (04).
