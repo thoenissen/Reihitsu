@@ -83,11 +83,21 @@ The margin, on a pane of 570 pixels. Before: there is no margin, and the code st
 | Case | After |
 |---|---|
 | A note that fits into 40 % of the pane, `+1 if` | shown in full; the margin is only as wide as its longest line of notes |
-| A longer note, `Validate: total 17, not reported: nothing is nested`, about 430 pixels | cut off with `…`; shown in full when it is pointed at, tapped, or reached with the keyboard |
+| A longer note, `Validate: total 17, not reported: nothing is nested`, about 430 pixels | cut off with `…`; shown in full when it is pointed at, tapped, or reached with the arrow keys |
 | The user scrolls the output to the right | the margin stays in place, and only the code scrolls |
 | No line has a note | no margin; the code starts at the left edge |
 
 The blocks in this document give every note in full.
+
+The keyboard, with the checkbox ticked. Before: Tab goes from the input to the output pane and then to the "Format" button. After, for the code above:
+
+| The user presses | After |
+|---|---|
+| Tab in the input | the output pane has the focus, as before |
+| Tab again | the margin has the focus, with `_step: total 0` as the current line; the current line is marked and shown in full |
+| the down or up arrow key in the margin | the next or previous line of notes is the current one, scrolled into view; nothing changes at the last or first one |
+| Tab in the margin | the "Format" button has the focus: 3 presses from the input, however many lines have notes |
+| Tab, when no line has a note or the checkbox is unticked | there is no margin to stop at: 2 presses from the input to "Format" |
 
 ### 2. The text of the notes
 
@@ -203,7 +213,7 @@ Some types in this code are unknown here, so a total can differ from the one RH2
 
 `using` directives that the implicit usings of a .NET console project cover may be missing from the code: without its two directives, `Framework` still shows 1. The namespaces are, completely: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, `System.Threading.Tasks`.
 
-The line is shown only when an unknown type can change a total. Before: nothing. After:
+The line is shown only when an unknown type can change a total, and not for operators that look like a test of enum flags. Before: nothing. After:
 
 | Code; `Order` is not declared | Line |
 |---|---|
@@ -213,6 +223,14 @@ The line is shown only when an unknown type can change a total. Before: nothing.
 | `return order.Find(1);` in `Find`; `Visit(order.Next);` in `Visit(Order order)` | shown |
 | `return (a & b) & order.IsPaid & (c & d);`, which shows 2 where RH2009 counts 1 in the project | shown |
 | `return timer.Enabled & strict;` with `using System.Timers;`, where the implicit usings make `Timer` ambiguous; the total is 0 | shown |
+| `return strict & Settings.Enabled;` with `bool strict`; `Settings` is not declared | shown |
+| `return order.IsPaid & order.IsOpen;` | shown |
+| `return (order.Kind & Kind.A) == Kind.A;`; `Kind` is not declared, here and below | shown |
+| `return (kind & Kind.A) != 0 & strict;` with `Kind kind`, where RH2009 counts the second `&` in the project | shown |
+| `return (kind & Kind.A) != 0;` with `Kind kind` | not shown |
+| `return (kind & Kind.A) == Kind.A;` with `Kind kind`, also when a property `Kind Kind` stands in place of `kind` | not shown |
+| `return Kind.A \| Kind.B;`; `return kind & ~Kind.A;` with `Kind kind` | not shown |
+| `return Settings.Enabled & Settings.Visible;`, which cannot be told from enum flags, although RH2009 counts 1 where both are a `bool` | not shown |
 | `return order.Lines;` | not shown |
 | `return (order.Flags & 4) != 0;` | not shown |
 | `return (a & b) & order.IsPaid;`, which is 1 either way | not shown |
@@ -281,6 +299,14 @@ A finalizer differs from a constructor, and an explicit implementation from the 
 
 Most pasted code uses some unknown type without any effect. The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
 
+### Operators that look like enum flags show no line
+
+`(kind & Kind.A) != 0` with an enum from another file is common, and a `&` on an enum never counts. An operator whose operands are both values of the same undeclared type, or whose result is compared with a number, is therefore taken as one on enum flags. The price is a missing line for a class that acts as a `bool`, or that has static `bool` members.
+
+### The margin is one stop for the Tab key
+
+Only the arrow keys go through the notes, so the way from the input to "Format" stays short: a code of 700 lines can have more than 80 lines with notes.
+
 ### A total says what RH2009 reports at the default limit
 
 The number alone does not tell whether the rule objects, and a 17 without a report looks like a mistake. "Nothing is nested" would contradict a nesting level shown at the code in a lambda, so that case has a text of its own.
@@ -311,6 +337,8 @@ The Playground spec states what the page shows; which members are judged, the co
 - **A note `+0` at every lambda** — rejected: it hides the notes that carry points.
 - **Only the core .NET types, or none** — rejected: `values.Any() & strict` would not be counted, and without any types not even `&` on two `bool` parameters or a plain self-call.
 - **The line about unknown types whenever the code uses one** — rejected: it would nearly always be there.
+- **The line about unknown types also for enum flags** — rejected: it would show for a common test whose total never differs.
+- **Every line of notes as a stop for the Tab key** — rejected: 87 presses in a code of 700 lines before "Format" is reached.
 - **Notes without type information when the download fails** — rejected: they would show totals that RH2009 does not compute.
 - **A note where the structure starts, or all notes of a wrapped condition on its first line** — rejected: the point would stand lines away from its operator.
 - **A margin as wide as the longest note, which scrolls with the code** — rejected: one long name would hide the code, and scrolling to it would hide the notes.

@@ -375,9 +375,11 @@ Example — on load, the checkbox is unticked, and the output shows the example 
 
 While the checkbox of PLAY-016 is ticked, the output pane MUST show the complexity notes in a margin to the left of the code, each on the line of the token it belongs to (PLAY-018, PLAY-019); notes that belong to one line MUST be shown in the order of their tokens in the source, separated by a comma and a space. The notes MUST always be those of the code the output pane shows: a change of the input MUST NOT change them, and the next "Format" MUST replace them together with the output. A note MUST NOT become part of the output's text: selecting and copying the output MUST still give exactly the code (PLAY-002).
 
-The margin MUST be as wide as its widest line of notes, and at most 40 % of the output pane. Notes of a line that are wider than the margin MUST be cut off with `…`, and MUST be shown in full, without widening the margin, when they are pointed at, tapped, or reached with the keyboard. When the pane is scrolled sideways (PLAY-012), the margin MUST stay in place and only the code MUST move; when it is scrolled up or down, both MUST move together. When no line has a note, the page MUST show no margin, and the code MUST start at the left edge of the pane.
+The margin MUST be as wide as its widest line of notes, and at most 40 % of the output pane. Notes of a line that are wider than the margin MUST be cut off with `…`, and MUST be shown in full, without widening the margin, when they are pointed at or tapped, or are the current line of the keyboard. When the pane is scrolled sideways (PLAY-012), the margin MUST stay in place and only the code MUST move; when it is scrolled up or down, both MUST move together. When no line has a note, the page MUST show no margin, and the code MUST start at the left edge of the pane.
 
-Why: The points stand on the code they come from, so nobody counts lines, and they can never describe another text than the one next to them. The user copies the output into a file, where a note would be a syntax error. One long name would otherwise push all code out of a narrow pane, and a note that scrolls away no longer explains the code; a cut note stays readable for a user with a mouse, a touch screen, or only a keyboard.
+The margin MUST be one stop in the keyboard's tab order, between the output pane (PLAY-012) and the "Format" button, however many lines have notes. While it has the focus, exactly one line of notes MUST be the current one, marked as such and shown in full; at the first visit after new notes are shown, that is the first line of notes. The down and up arrow keys MUST make the next and the previous line of notes the current one, passing over lines without notes, and MUST scroll it into view when it is outside the pane; at the last and the first line of notes they MUST change nothing.
+
+Why: The points stand on the code they come from, so nobody counts lines, and they can never describe another text than the one next to them. The user copies the output into a file, where a note would be a syntax error. One long name would otherwise push all code out of a narrow pane, and a note that scrolls away no longer explains the code; a cut note stays readable for a user with a mouse, a touch screen, or only a keyboard. A long code has notes on dozens of lines; a tab stop on each would put them all between the output and the "Format" button.
 
 Example — input, with the checkbox ticked, after "Format"; the output is the same text:
 
@@ -433,7 +435,20 @@ Every other line has no note. Selecting the whole output and copying it gives th
 
 Example — the order on one line: `return Fib(n - 1) > 0 ? 1 : 0;` in a method `Fib` shows `+1 recursion, +1 ?:`, because `Fib` stands in front of the `?`; `return (first || second) && third;` shows `+1 ||, +1 &&`.
 
-Example — the output pane is 570 pixels wide, so the margin takes at most 228. The note `Validate: total 17, not reported: nothing is nested` (PLAY-020) needs about 430: the margin shows its start, followed by `…`, and the whole note when the user points at it, taps it, or reaches it with the keyboard. The note `+1 if` in the same margin is not cut off. Scrolled to the right, the code moves, and the notes stay.
+Example — the output pane is 570 pixels wide, so the margin takes at most 228. The note `Validate: total 17, not reported: nothing is nested` (PLAY-020) needs about 430: the margin shows its start, followed by `…`, and the whole note when the user points at it, taps it, or moves to its line with the arrow keys. The note `+1 if` in the same margin is not cut off. Scrolled to the right, the code moves, and the notes stay.
+
+Example — the keyboard, in the first example of this requirement, which has notes on seven lines:
+
+| The user presses | Result |
+|---|---|
+| Tab in the input | the output pane has the focus, and the arrow keys scroll it (PLAY-012) |
+| Tab again | the margin has the focus; `_step: total 0` is the current line |
+| the down arrow key | `Sum: total 10` is the current line |
+| the down arrow key again | `+1 foreach` is the current line; the lines without notes between the two are passed over |
+| the up arrow key | `Sum: total 10` is the current line again |
+| Tab, from any line of notes | the "Format" button has the focus: the third press of Tab since the input, as with notes on a hundred lines |
+
+With the checkbox unticked, or without any note, there is no margin, and the second press of Tab reaches the "Format" button.
 
 ### PLAY-018 — One note per counted structure names its increment
 
@@ -1210,7 +1225,16 @@ Example — while the type information is downloading, and after the download ha
 
 While the page shows complexity notes, it MUST show the line "Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project." exactly when an unknown name (PLAY-022) can change one of the totals: when a `&`, `|`, or `^`, or a call by the member's own name, does not bind because of an unknown name, and a declaration of that name could make it bind so that the member's total is another one. An unknown name anywhere else, and an operator or call that does not bind for another reason, MUST NOT cause the line.
 
+A `&`, `|`, or `^` MUST be taken as an operator on enum flags, which is never counted, and MUST NOT itself cause the line, in two cases:
+
+- **Both operands are values of the same undeclared type.** An operand is a value of the undeclared type `T` when the compiler gives it the type `T` or `T?`, as for a variable declared with it, or when it is written as `T.Member`, also where a variable or property of the code has the same name as its type. `~` on such a value, and one of the three operators on two of them, gives such a value again. `T` is the same type where the code writes the same name.
+- **Its result is compared with a number**, by `==`, `!=`, `<`, `<=`, `>`, `>=`, or an `is` or `is not` with a constant. The operators in its operands belong to the same test and MUST NOT cause the line either.
+
+Any other operator with an unknown name stays under the first paragraph, also one that has such an operator, or such a comparison, as its operand.
+
 Why: The user learns that a number is uncertain when it is. Most pasted code uses some unknown type without any effect on the totals, and a line that is nearly always there is not read. The total can be too low, and, where an operator that does not bind splits a sequence, too high.
+
+The two cases are the usual way to test and combine enum flags, and enums often stand in another file. The page cannot tell an undeclared enum from an undeclared class with static members of type `bool`, or from one that acts as a `bool`; for such a class, the line is missing although the total can differ. That is rare, and the line at every test of a flag would not be read.
 
 Example — `Order` and `Entity` are not declared in the code; `Package` in the example of PLAY-022 shows the line, and so does each of these methods on its own:
 
@@ -1301,6 +1325,119 @@ does not show the line:
 - `Text`: the call has a wrong argument, and no name in it is unknown.
 - `Same`: with `IsPaid` as a `bool`, both `&` are one sequence, so the total is 1 either way.
 - `Load`: a call with two arguments cannot reach the method, which has one parameter.
+
+Example — enum flags: neither `Kind` nor `Order` is declared, and none of these methods shows the line. Each has the total 0, as in a project where `Kind` is an enum:
+
+```csharp
+class C
+{
+    bool Number(Kind kind)
+    {
+        return (kind & Kind.A) != 0;
+    }
+
+    bool Same(Kind kind)
+    {
+        return (kind & Kind.A) == Kind.A;
+    }
+
+    Kind Members()
+    {
+        return Kind.A | Kind.B | Kind.C;
+    }
+
+    Kind Variables(Kind first, Kind second)
+    {
+        return first ^ second;
+    }
+
+    Kind Without(Kind kind)
+    {
+        return kind & ~(Kind.A | Kind.B);
+    }
+
+    bool Unknown(Order order)
+    {
+        return ((order.Flags | order.More) & order.Mask) != 0;
+    }
+
+    bool Pattern(Kind kind)
+    {
+        return (kind & Kind.A) is 0;
+    }
+}
+```
+
+- `Number`, `Pattern`: the result is compared with a number.
+- `Same`: `kind` is a variable of the type `Kind`, and `Kind.A` a member of it.
+- `Members`: `Kind.A | Kind.B` is a value of `Kind` again, and so is `Kind.C`.
+- `Variables`: both are variables of the type `Kind`.
+- `Without`: `~` on a value of `Kind` gives a value of `Kind`.
+- `Unknown`: nothing says which type `order.Flags` has, but the result of the `&` is compared with a number, and the `|` stands in its operand.
+
+The line is not shown either where a property has the name of its type:
+
+```csharp
+class C
+{
+    public Kind Kind { get; set; }
+
+    bool IsA()
+    {
+        return (Kind & Kind.A) == Kind.A;
+    }
+}
+```
+
+Example — the other side of these two cases: `Kind`, `Order`, and `Settings` are not declared, and each of these methods on its own shows the line, with the total 0:
+
+```csharp
+class C
+{
+    bool Setting(bool strict)
+    {
+        return strict & Settings.Enabled;
+    }
+
+    bool Members(Order order)
+    {
+        return order.IsPaid & order.IsOpen;
+    }
+
+    bool Mixed(Order order)
+    {
+        return (order.Kind & Kind.A) == Kind.A;
+    }
+
+    bool Checked(Kind kind, bool strict)
+    {
+        return (kind & Kind.A) != 0 & strict;
+    }
+
+    bool Nested(bool strict)
+    {
+        return strict & (Settings.Enabled | Settings.Visible);
+    }
+}
+```
+
+- `Setting`: `strict` is a `bool`, so the operands are not of the same undeclared type; RH2009 counts 1 where `Settings.Enabled` is a `bool`.
+- `Members`: `order` is a variable and not a type, so nothing says that its two members have the same type; RH2009 counts 1 where both are a `bool`.
+- `Mixed`: nothing says that `order.Kind` has the type `Kind`, and `Kind.A` is not a number.
+- `Checked`: the first `&` is compared with a number, but the second combines that comparison with a `bool`; RH2009 counts 1 for it in the project.
+- `Nested`: the `|` alone causes no line, but the `&` has a `bool` as its other operand; RH2009 counts 2 where both settings are a `bool`.
+
+Example — what the first case costs: with `Settings` in another file, this code shows `Settled: total 0` and not the line, although RH2009 counts 1 where both members are a `bool`:
+
+```csharp
+class C
+{
+    bool Settled()
+    {
+        return Settings.Enabled & Settings.Visible;
+    }
+}
+```
 
 Example — a total that differs without an unknown name does not cause the line: another file holds the other part of `C`, with `int Get(string value)`.
 
