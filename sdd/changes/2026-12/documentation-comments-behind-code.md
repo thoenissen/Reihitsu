@@ -1108,6 +1108,45 @@ class C
 }
 ```
 
+Where no space stands directly in front of the ordinary comment, the spaces in front of the documentation comment leave one:
+
+```csharp
+using System.Text;    /** a */// b
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+/** a */// b
+using System.Linq;
+using System.Text;
+
+class C
+{
+    int _a;
+}
+```
+
+After: the same output as with one space in front of `/** a */`. With no space there either, none stands in front of `// b`.
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int _a;
+}
+```
+
 Where an ordinary comment stands between two documentation comments, both move:
 
 ```csharp
@@ -1197,6 +1236,8 @@ class C
     }
 }
 ```
+
+In an interpolation of a non-verbatim interpolated string before C# 11, nothing changes: `$"{F(1,    /** x */ 2)}"` keeps its spaces (FMT-BREAK-044).
 
 ### 15. Further `///` lines below a comment that stays keep their column
 
@@ -1374,7 +1415,7 @@ Unchanged by this: the blank line below `{ /** a */` alone goes too, and the one
 
 ### Maintainer answers
 
-The maintainer answered four batches of output questions. Answers 1 to 7 are the first batch, answers 8 to 13 the second, 14 and 15 the third, and 16 and 17 the fourth; the first, the second, and the fourth were answered "as recommended":
+The maintainer answered five batches of output questions. Answers 1 to 7 are the first batch, answers 8 to 13 the second, 14 and 15 the third, 16 and 17 the fourth, and 18 the fifth; the first, the second, and the fourth were answered "as recommended":
 
 1. A `///` or `/** */` comment behind code that documents nothing stays where it was written and is laid out like a `//` or `/* */` comment. Its text stays as written, and RH8301, RH8303, RH8304, RH8305, and RH8307 no longer report it.
 2. When the code behind such a comment must start a new line, the comment stays behind the code in front of it.
@@ -1393,6 +1434,7 @@ The maintainer answered four batches of output questions. Answers 1 to 7 are the
 15. When a documentation comment moves above its using directive and an ordinary comment stays behind the directive, one space stands in front of the ordinary comment, not the two from either side of the moved comment.
 16. Several spaces in front of the comment that moves above its directive go with it, so `using System.Text;    /** a */ // b` leaves one space in front of `// b`. Spaces directly in front of `// b` stay as written.
 17. Behind the opening brace of a type or an enum, the blank line below `{ /** a */ /* b */ /// c` is removed, also when a comment or a directive follows it, once `/// c` has moved onto its own line. This is the output on `main`.
+18. Where several spaces stand in front of the comment that moves above its directive and none stands directly in front of the ordinary comment behind it, one space is left: `using System.Text;    /** a */// b` leaves `using System.Text; // b`, as with one space in front of the moved comment. Where no space stands in either place, none is written.
 
 ### The compiler's reading decides, not the position
 
@@ -1418,6 +1460,10 @@ Answer 1 lays a comment behind a using directive out like a `//` comment. RH7207
 
 Answer 13 follows the `/* */` comment. In front of a `/* */` comment behind which the line ends in the output, the formatter keeps the spaces as written, so it keeps them in front of a `/** */` comment there too (entry 14).
 
+### An interpolation before C# 11 keeps its spaces
+
+In an interpolation of a non-verbatim interpolated string before C# 11, no line may be broken, so the formatter does not lay out a documentation comment as an ordinary one there. The spaces next to it keep today's output, and FMT-BREAK-044 states it. A documentation comment there is a rare input, the output is stable, and a rule of its own for these spaces would be a special case.
+
 ### A run of `///` lines stays one comment
 
 The lines below a `///` comment that stays behind code are text of the same comment, so they keep their columns, as FMT-DOC-003 already decided in front of a closing brace and answer 12 confirms. Two `//` lines would be two comments, and the second would be placed on its own.
@@ -1437,5 +1483,7 @@ The lines below a `///` comment that stays behind code are text of the same comm
 - **Keep the blank line below a comment that moved off the brace, because it then stands on a line of its own.** Rejected by answer 14: RH5022 reports that line in the source.
 - **Leave the spaces from either side of a moved comment in front of the ordinary comment behind it.** Rejected by answer 15: the author wrote one space on each side, not two in a row.
 - **Keep several spaces in front of a moved comment as written, in front of the ordinary comment behind it.** Rejected by answer 16: they set off the comment that is gone.
+- **Keep several spaces in front of a moved comment where none stands directly in front of the ordinary comment.** Rejected by answer 18: their width concerned the comment that is gone.
+- **Let every space in front of a moved comment go with it, also where none stands directly in front of the ordinary comment.** Rejected by answer 18: the ordinary comment would be glued to the directive it was set off from.
 - **Keep the blank line below `/** a */ /* b */ /// c` because a directive could follow it in the source.** Rejected by answer 17: in the output, `/// c` stands on its own line, and nothing depends on the blank line.
 - **Keep several spaces in front of a `/** */` comment as written.** Rejected by answer 13: it is an exception to answer 1 without a reason.

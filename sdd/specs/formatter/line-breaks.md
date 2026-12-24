@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities`, `WidthWrapper`, `WidthConstruct`, `WidthConstructSurroundings`, `OverlongLine`, `LinePiece`, `MovedLines`, `WidthWrapMarks` |
-| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-040, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
+| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
 
 This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). This spec also covers the wrap of a line that is longer than the maximum line length (FMT-BREAK-077 to FMT-BREAK-085 and FMT-BREAK-088 to FMT-BREAK-101), which reads the finished lines and after which the phases run again (FMT-PIPE-042). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
@@ -234,15 +234,23 @@ When the language version is C# 10 or earlier (FMT-PIPE-008), the formatter MUST
 - *Switch-case brace phase*: it braces no switch there (FMT-SWITCH-017).
 - *Blank-line phase*: since a blank line is written with a line break, it inserts no blank line there, and this takes precedence over every blank-line requirement that would insert one, such as the blank line in front of a `return` that is not the first statement of its block (FMT-BLANK-001), so `F(() => { var a = 1; return a; })` keeps its line.
 
-This requirement is the one statement of the structural, documentation-comment, and blank-line parts. Every other requirement still applies inside the interpolation. The conditions are each needed:
+This requirement is the one statement of the structural, documentation-comment, and blank-line parts. Apart from the spaces next to a documentation comment (below), every other requirement still applies inside the interpolation. The conditions are each needed:
 
 - *Not verbatim*: an interpolation of a verbatim interpolated string that no interpolation of a non-verbatim one contains is laid out as the other requirements state, in every language version.
 - *At any depth*: a token inside a verbatim interpolated string, a lambda, or a nested interpolated string that stands inside the interpolation of a non-verbatim one is covered as well; a token of a lambda or block that merely contains a non-verbatim interpolated string, outside its interpolations, is not.
 - *C# 10 or earlier*: with C# 11 or later, the other requirements apply inside every interpolation.
 
-This requirement only withholds line breaks; a line break the input already holds in such an interpolation is not its subject.
+A line break the input already holds in such an interpolation is not the subject of this requirement.
 
-Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break, at any depth (CS8967), and the parser does not report it as a syntax error, so a line break written there turns a compiling file into one that does not compile (FMT-PIPE-003). The interpolations of a verbatim interpolated string accept line breaks in every language version. Code that compiles before C# 11 already has each such interpolation on one line, so the phase never has to join one. In such an interpolation, a documentation comment is the only trivia that can lead a token on the line: an ordinary delimited comment trails the token in front of it, and a single-line comment, a directive, or disabled text would end the line. A `/** … */` comment there is a rare input, so the structural phase leaves the construct as written rather than model a layout for it; the brace transform refuses the whole interpolation by that one cheap check, instead of deciding each brace from the comment next to it.
+A documentation comment between the braces of such an interpolation documents nothing (FMT-DOC-003), but the formatter MUST NOT lay out the spaces of its gap as around an ordinary comment. It reads the comment where the parser puts it, in the trivia of the token behind it, which takes precedence over FMT-SPACE-002, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-045, and FMT-DOC-014:
+
+- *In front of the comments*: the whitespace in front of the documentation comment, and in front of every other comment of the gap, stays as written.
+- *Behind the last comment*: the spacing rule of the two tokens decides, as FMT-SPACE-014 states: `F(1    /** d */ , 2)` becomes `F(1    /** d */, 2)`. Where no rule decides the token pair, the whitespace stays as written here as well.
+- *Behind an opening bracket or a `->`*: that rule allows no space, so `F(/** d */ 2, 1)` becomes `F(/** d */2, 1)`. FMT-SPACE-045 asks for its space only when an ordinary comment stands between the bracket and the documentation comment.
+
+The gap behind a label's colon is the exception; FMT-SPACE-042 decides it there too.
+
+Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break, at any depth (CS8967), and the parser does not report it as a syntax error, so a line break written there turns a compiling file into one that does not compile (FMT-PIPE-003). The interpolations of a verbatim interpolated string accept line breaks in every language version. Code that compiles before C# 11 already has each such interpolation on one line, so the phase never has to join one. In such an interpolation, a documentation comment is the only trivia that can lead a token on the line: an ordinary delimited comment trails the token in front of it, and a single-line comment, a directive, or disabled text would end the line. A `/** … */` comment there is a rare input, so the structural phase leaves the construct as written rather than model a layout for it; the brace transform refuses the whole interpolation by that one cheap check, instead of deciding each brace from the comment next to it. For the same reason, no phase reads the comment as the ordinary comment it would be laid out as elsewhere: what FMT-DOC-014 gives, a line break between the comment and the token behind it included, is not needed on a line that must not be broken.
 
 Example — the same input under C# 10 and under C# 11:
 
@@ -473,6 +481,57 @@ class C
                        })} {/** d */ 1} b";
 
         return x + y + z + u + v + t + w;
+    }
+}
+```
+
+Example — the spaces next to a documentation comment, under C# 10 and under C# 11:
+
+```csharp
+class C
+{
+    int F(int a, int b)
+    {
+        var x = $"a {F(1,    /** d */ 2)} b";
+        var y = $"a {F(1    /** d */ , 2)} b";
+        var z = $"a {F(/** d */ 2, 1)} b";
+        var w = $"a {F(1,    /* c */ 2)} b";
+
+        return F(1,    /** d */ 2);
+    }
+}
+```
+
+C# 10 — in `x` and `y`, the spaces in front of the comment stay, and in `z` none is left behind it. `w` holds an ordinary comment, and the comment behind `return` stands outside an interpolation, so both are laid out as everywhere:
+
+```csharp
+class C
+{
+    int F(int a, int b)
+    {
+        var x = $"a {F(1,    /** d */ 2)} b";
+        var y = $"a {F(1    /** d */, 2)} b";
+        var z = $"a {F(/** d */2, 1)} b";
+        var w = $"a {F(1, /* c */ 2)} b";
+
+        return F(1, /** d */ 2);
+    }
+}
+```
+
+C# 11:
+
+```csharp
+class C
+{
+    int F(int a, int b)
+    {
+        var x = $"a {F(1, /** d */ 2)} b";
+        var y = $"a {F(1 /** d */, 2)} b";
+        var z = $"a {F(/** d */ 2, 1)} b";
+        var w = $"a {F(1, /* c */ 2)} b";
+
+        return F(1, /** d */ 2);
     }
 }
 ```
