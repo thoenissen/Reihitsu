@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: audit passed at 320dc340; text repair running
+Verdict: audit passed at 320dc340; validation running
 
 # Run
 
@@ -49,6 +49,7 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 19 | Spec author | SHARED-ATTR-030 also withholds the split where it would be safe (the line begins inside the other list's last attribute; the other list belongs to another rule; its own fix is withheld). Narrow it? | No: the check on the cause stays as written | Every member is as rare as the class; narrowing needs further conditions for a rare class | Withholding a fix for a rare class; the PR names it | af00635 |
 | 20 | Merge | Run the cleaner again after the conflict in one test helper file? | No | The test implementer ran the formatter on the file (no change) and the Release build (0 warnings) on the merged tree | Process only | 4eac5bc |
 | 21 | Spec checker (18), auditor (19, pass) | The reason given for SHARED-ATTR-030 in the 14 split-rule requirements, the change doc, and one code summary is untrue for some withheld lines | Text repair after a passing audit: spec author for the Markdown, cleaner for the code comment; proven with `scripts/verify-text-only.sh --base 320dc340`, no second audit | `lead.md`, section 7 | Text only | – |
+| 22 | Validator | `roles/validator.md` says never to split the default run | Split by project into two streams on one build: `analyzer` in one, every other project of the default set in the other | The session's instruction to run slow suites in parallel parts wins; each project runs whole and with the same filter, two streams on four cores | Process only | – |
 
 ## Follow-up candidates
 
@@ -61,4 +62,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Audited and passed: 320dc3403887a0ab63bef40f281c94a9bd00ffdf. Text repair (20 spec author, 21 cleaner), text-only proof, spec checker on it (22), validator (23). With the note: update the deferred entries of decision 13.
+Audited and passed: 320dc3403887a0ab63bef40f281c94a9bd00ffdf; text repair since then proven text-only at 1371c8b. Spec checker on it (22) and validator (23) run; then publish (section 8). With the note: update the deferred entries of decision 13.
