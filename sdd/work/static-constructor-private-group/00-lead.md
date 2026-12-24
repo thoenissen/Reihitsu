@@ -38,4 +38,4 @@ _None yet._
 
 ## State
 
-Spec author follow-up done (`03-spec-author.md`, change doc accepted). Test implementer running (`04`). Next: implementer (row 5 with it).
+Test implementer done (`04-test-implementer.md`, da02250: 5 tests red, 4 boundaries green). Implementer running (`05`), row 5 with it. Next: cleaner.
