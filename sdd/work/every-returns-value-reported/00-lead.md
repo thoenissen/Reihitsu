@@ -33,11 +33,13 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 | 3 | Skeptic | Fix All must remove all elements in one application, also on a shared line | Both providers meet SHARED-DOC-018; reusing the existing `DocumentOrderFixAllProvider` is accepted | SHARED-FIX-002 is unchanged and an owner for it exists | Decided by SHARED-FIX-002 and answer 4A; the change doc lists the changed RH8202 result | - |
 | 4 | Skeptic | RH8202-003 repeats the rule of SHARED-DOC-018 | It points to SHARED-DOC-018 instead | One statement of the rule | Spec wording | - |
 | 5 | Skeptic | `GetFirstDocumentingTag` loses both callers | Deleted with the change, remarks that describe the old behavior updated | Dead code | Internal helper | - |
+| 6 | Implementer | Both providers now hold the same three-statement `ApplyCodeFixAsync` | Left as it is; a cleanup for the register | A shared method saves about five lines; the removal rule itself already has one owner | Structure only | - |
 
 ## Follow-up candidates
 
 - `register` — RH8107 and RH8202 do not report an element in a second documentation comment of one declaration, while RH8204 does (`02-skeptic.md`). No user code is damaged; no hit in `src/`, `thoenissen/Scruffy` not checked, so no corpus file is named.
+- `register` (cleanup) — the same `ApplyCodeFixAsync` body in the RH8107 and RH8202 code-fix providers (`05-implementer.md`).
 
 ## Next step
 
-Tests written (90d4304). Implementer running; then the cleaner.
+Implemented (f4a82d4). Cleaner running; then the spec checker, merge `main` if behind, build, auditor.
