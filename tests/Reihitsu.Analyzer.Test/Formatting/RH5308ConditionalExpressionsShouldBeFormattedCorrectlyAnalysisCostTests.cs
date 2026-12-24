@@ -103,7 +103,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
     }
 
     /// <summary>
-    /// Verifies that conditionals nested in parentheses in the false branch, each of which is checked on its own, are checked
+    /// Verifies that conditionals nested in parentheses in the false branch, which are checked with the outermost one, are checked
     /// in time proportional to the depth
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -111,6 +111,17 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
     public async Task ConditionalsNestedInParenthesesAreCheckedInLinearTime()
     {
         await AssertCheckGrowsLinearlyAsync(CreateParenthesizedNesting).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that a conditional in many pairs of parentheses in the false branch is checked in time proportional to the
+    /// number of pairs
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ConditionalInManyPairsOfParenthesesIsCheckedInLinearTime()
+    {
+        await AssertCheckGrowsLinearlyAsync(CreateConditionalInManyParentheses, static _ => 2).ConfigureAwait(false);
     }
 
     #endregion // Tests
@@ -185,6 +196,31 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
         AppendLine(expression, operatorColumn, "? b");
         AppendLine(expression, operatorColumn, ": b");
         expression.Append(')', depth - 1);
+
+        return CreateSource(expression.ToString());
+    }
+
+    /// <summary>
+    /// Creates a conditional whose false branch is a conditional in as many pairs of parentheses as the depth
+    /// </summary>
+    /// <param name="depth">The number of pairs of parentheses</param>
+    /// <returns>The source, with LF line endings</returns>
+    private static string CreateConditionalInManyParentheses(int depth)
+    {
+        var expression = new StringBuilder("a");
+        var operatorColumn = ConditionColumn + 4;
+
+        AppendLine(expression, operatorColumn, "? b");
+        AppendLine(expression, operatorColumn, ": ");
+        expression.Append('(', depth)
+                  .Append('a');
+
+        // The inner condition stands behind the colon, a space, and the parentheses
+        operatorColumn += 2 + depth + 4;
+
+        AppendLine(expression, operatorColumn, "? b");
+        AppendLine(expression, operatorColumn, ": b");
+        expression.Append(')', depth);
 
         return CreateSource(expression.ToString());
     }
@@ -280,8 +316,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
     /// calls take no more than <see cref="MaximumCostRatio"/> times as long on the deep input as on the base input
     /// </summary>
     /// <param name="createSource">Creates the source of an input of the given depth, with LF line endings</param>
+    /// <param name="getCallCount">Gets the number of conditionals of an input of the given depth, or <see langword="null"/> when it is the depth</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task AssertCheckGrowsLinearlyAsync(Func<int, string> createSource)
+    private async Task AssertCheckGrowsLinearlyAsync(Func<int, string> createSource, Func<int, int> getCallCount = null)
     {
         const int largeDepth = BaseDepth * LinearCostVerifier.GrowthFactor;
 
@@ -291,8 +328,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostT
             var baseCalls = await RecordAsync(Parse(createSource(BaseDepth), endOfLine), TestContext.CancellationToken).ConfigureAwait(false);
             var largeCalls = await RecordAsync(Parse(createSource(largeDepth), endOfLine), TestContext.CancellationToken).ConfigureAwait(false);
 
-            Assert.AreEqual(BaseDepth, baseCalls.CallCount, "The number of calls on the base input.");
-            Assert.AreEqual(largeDepth, largeCalls.CallCount, "The number of calls on the large input.");
+            Assert.AreEqual(getCallCount?.Invoke(BaseDepth) ?? BaseDepth, baseCalls.CallCount, "The number of calls on the base input.");
+            Assert.AreEqual(getCallCount?.Invoke(largeDepth) ?? largeDepth, largeCalls.CallCount, "The number of calls on the large input.");
 
             await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                               endingName,

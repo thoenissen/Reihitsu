@@ -92,6 +92,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
                                                     : (b
                                                            ? 2
                                                            : 3);
+                                        var t = a
+                                                    ? 1
+                                                    : (b
+                                                           {|RH5308:?|}
+                                                           2
+                                                           : 3);
 
                                         return x;
                                     }
@@ -337,16 +343,16 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     }
 
     /// <summary>
-    /// Verifies that a lone operator of a conditional in parentheses that is a branch of another one is reported without a fix in a <c>for</c> header and in a tuple
+    /// Verifies that a lone operator of a conditional in parentheses that is a branch of another one is reported in a <c>for</c> header and in a tuple, and that the fix joins it with its branch and keeps the conditional spread
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5308-007")]
+    [Requirement("RH5308-004")]
     [Requirement("RH5308-008")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task LoneOperatorOfABranchInParenthesesInAForHeaderOrATupleGetsNoFix(string endOfLine)
+    public async Task FixJoinsALoneOperatorOfABranchInParenthesesInAForHeaderAndInATuple(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -371,8 +377,29 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
                                     }
                                 }
                                 """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, bool b)
+                                     {
+                                         for (var i = a
+                                                          ? 1
+                                                          : (b
+                                                                 ? 2
+                                                                 : 3); b; i++)
+                                         {
+                                         }
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+                                         var x = (a
+                                                      ? 1
+                                                      : (b
+                                                             ? 2
+                                                             : 3), 1);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
     /// <summary>
@@ -529,15 +556,15 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
                                                     {|#1:?|}
                                                     1
                                                     : (b
-                                                           {|#2:?|}
+                                                           ?
                                                            2
                                                            : 3);
                                         var z = (a
                                                      ? 1
-                                                     {|#3::|}
+                                                     {|#2::|}
 
                                                      2) + (b
-                                                               {|#4:?|}
+                                                               {|#3:?|}
                                                                3
                                                                : 4);
 
@@ -572,7 +599,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
 
         return new FixAllScenario(testCode,
                                   fixedCode,
-                                  Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 5));
+                                  Diagnostics(RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat, 4));
     }
 
     #endregion // BatchCodeFixTestsBase
