@@ -257,14 +257,17 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
-    /// Determines whether an operator is a test of enum flags against a number, or stands in an operand of one
+    /// Determines whether an operator is a test of enum flags against a number, or is itself an operand of one: directly or
+    /// through parentheses, <c>~</c>, and other such operators. One inside a call, an index, or a lambda in an operand is not
     /// </summary>
     /// <param name="binary">The operator</param>
-    /// <returns><see langword="true"/> when the result of the operator, or of one around it, is compared with a number; otherwise <see langword="false"/></returns>
+    /// <returns><see langword="true"/> when the result of the operator, or of one it is an operand of, is compared with a number; otherwise <see langword="false"/></returns>
     private bool IsPartOfNumericTest(BinaryExpressionSyntax binary)
     {
         return binary.AncestorsAndSelf()
-                     .OfType<BinaryExpressionSyntax>()
+                     .OfType<ExpressionSyntax>()
+                     .TakeWhile(current => current.Kind() is SyntaxKind.ParenthesizedExpression or SyntaxKind.BitwiseNotExpression
+                                           || IsUnboundBitwiseOperator(current))
                      .Any(current => IsUnboundBitwiseOperator(current) && IsComparedWithNumber(current));
     }
 
