@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -508,6 +509,66 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies that one Fix All application over two empty regions at the end of the file leaves the last code as the end of the
+    /// file, as the single fixes do, whether or not a line break follows the last <c>#endregion</c>
+    /// </summary>
+    /// <param name="between">Lines between the two regions</param>
+    /// <param name="end">Text behind the last <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("", "", DisplayName = "Directly below each other")]
+    [DataRow("\n", "", DisplayName = "Blank line between the regions")]
+    [DataRow("", "\n", DisplayName = "Directly below each other, with a line break at the end")]
+    [DataRow("\n", "\n", DisplayName = "Blank line between the regions, with a line break at the end")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllRemovesTwoEmptyRegionsAtTheEndOfTheFileInOneApplication(string between, string end)
+    {
+        var testData = $"class C\n{{\n}}\n\n{{|RH7310:#region First|}}\n#endregion\n{between}{{|RH7310:#region Second|}}\n#endregion{end}";
+        const string fixedData = "class C\n{\n}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application over two empty regions next to each other inside a type leaves the blank lines the single
+    /// fixes leave in document order: none at the start and the end of the body, and a single one between two members
+    /// </summary>
+    /// <param name="body">Lines of the type body, in which <c>[R]</c> and <c>[E]</c> stand for a reported <c>#region</c> and its <c>#endregion</c></param>
+    /// <param name="fixedBody">Lines of the type body after the removal</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n\n    [R]\n    [E]\n", "    int _a;\n", DisplayName = "End of the body, blank line between the regions")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n    [R]\n    [E]\n", "    int _a;\n", DisplayName = "End of the body, directly below each other")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n\n    [R]\n    [E]\n\n", "    int _a;\n", DisplayName = "End of the body, blank line in front of the closing brace")]
+    [DataRow("    [R]\n    [E]\n    [R]\n    [E]\n\n    int _a;\n", "    int _a;\n", DisplayName = "Start of the body, directly below each other")]
+    [DataRow("    [R]\n    [E]\n\n    [R]\n    [E]\n\n    int _a;\n", "    int _a;\n", DisplayName = "Start of the body, blank line between the regions")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n    [R]\n    [E]\n\n    int _b;\n", "    int _a;\n\n    int _b;\n", DisplayName = "Between two members, directly below each other")]
+    [DataRow("    int _a;\n\n    [R]\n    [E]\n\n    [R]\n    [E]\n\n    int _b;\n", "    int _a;\n\n    int _b;\n", DisplayName = "Between two members, blank line between the regions")]
+    [DataRow("    int _a;\n    [R]\n    [E]\n\n    [R]\n    [E]\n    int _b;\n", "    int _a;\n\n    int _b;\n", DisplayName = "Between two members, blank line only between the regions")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllRemovesTwoEmptyRegionsInsideATypeInOneApplication(string body, string fixedBody)
+    {
+        var testData = $"class C\n{{\n{body}}}".Replace("[R]", "{|RH7310:#region R|}").Replace("[E]", "#endregion");
+        var fixedData = $"class C\n{{\n{fixedBody}}}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testData, endOfLine),
+                         ConvertEndOfLine(fixedData, endOfLine),
+                         static test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
     /// Verifies that regions holding only whitespace and line breaks are reported on their region directive, also at the top level of a file
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -541,13 +602,13 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that regions holding a comment, a nested region, a directive, or excluded code, and a region inside executable code, are not reported
+    /// Verifies that regions holding a comment, a nested region, a directive, or excluded code, and a region inside an element, are not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7310-002")]
     [Requirement("SHARED-TYPEREGION-005")]
-    public async Task RegionsWithContentOrInsideExecutableCodeAreNotReported()
+    public async Task RegionsWithContentOrInsideAnElementAreNotReported()
     {
         const string testData = """
                                 class C
@@ -587,6 +648,19 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
                                         #region Body
                                         #endregion
                                     }
+
+                                    void N(
+                                        #region Parameters
+                                        #endregion
+                                        int a)
+                                    {
+                                    }
+                                }
+
+                                class D
+                                #region Header
+                                #endregion
+                                {
                                 }
                                 """;
 
@@ -1262,6 +1336,46 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
+    /// Verifies that a comment over several lines and a line that holds two comments withhold the fix like one comment on one
+    /// line, when code follows the <c>#endregion</c> directly
+    /// </summary>
+    /// <param name="comment">Text directly above the <c>#region</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n       b */", DisplayName = "Delimited comment over two lines")]
+    [DataRow("/** a\n        b */", DisplayName = "Delimited documentation comment over two lines")]
+    [DataRow("/* a */ // b", DisplayName = "Two comments on the line above")]
+    [DataRow("/* a\n       b */ // c", DisplayName = "Comment behind the end of a comment over two lines")]
+    [Requirement("RH7310-005")]
+    public async Task NoFixIsOfferedForEveryCommentFormThatStandsDirectlyAboveTheRegion(string comment)
+    {
+        var source = $"class C\n{{\n    int _a;\n\n    {comment}\n    {{|RH7310:#region Methods|}}\n    #endregion\n    int _b;\n}}";
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered, and keeps the comments, when the first comment above the <c>#region</c> starts behind code
+    /// </summary>
+    /// <param name="comment">Text behind the code above the <c>#region</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* a\n               b */", DisplayName = "Comment over two lines")]
+    [DataRow("/* a */ // b", DisplayName = "Two comments")]
+    [DataRow("/* a\n               b */ // c", DisplayName = "Two comments, the first one over two lines")]
+    [DataRow("/** a */", DisplayName = "Documentation comment")]
+    [Requirement("RH7310-005")]
+    public async Task FixIsOfferedForEveryCommentFormThatStartsBehindCodeAboveTheRegion(string comment)
+    {
+        var source = $"class C\n{{\n    int _a; {comment}\n    {{|RH7310:#region Methods|}}\n    #endregion\n    int _b;\n}}";
+        var fixedSource = $"class C\n{{\n    int _a; {comment}\n    int _b;\n}}";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\n");
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, "\r\n");
+    }
+
+    /// <summary>
     /// Verifies that an empty region among the members of an extension block is reported and that the code fix removes
     /// it with the blank line after it
     /// </summary>
@@ -1450,6 +1564,221 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an empty region in front of the first top-level statement lies between declarations, so
+    /// it is reported and removed with the blank lines behind it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7310-001")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-TYPEREGION-008")]
+    public async Task EmptyRegionInFrontOfTheFirstTopLevelStatementIsReportedAndRemoved(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                {|RH7310:#region Setup|}
+                                #endregion
+
+                                Console.WriteLine(1);
+                                """;
+
+        const string fixedData = """
+                                 using System;
+
+                                 Console.WriteLine(1);
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     static test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+    }
+
+    /// <summary>
+    /// Verifies that an empty region between two top-level statements is inside an element and not reported, while one behind the
+    /// last statement is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7310-002")]
+    [Requirement("SHARED-TYPEREGION-008")]
+    public async Task EmptyRegionBetweenTopLevelStatementsIsNotReported()
+    {
+        const string testData = """
+                                System.Console.WriteLine(1);
+
+                                #region Setup
+                                #endregion
+
+                                System.Console.WriteLine(2);
+
+                                {|RH7310:#region Types|}
+                                #endregion
+
+                                class D
+                                {
+                                }
+                                """;
+
+        await Verify(testData, static test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an empty region on the last lines of a file is removed with the line breaks in front of
+    /// it, whether or not a line break follows the <c>#endregion</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("RH7310-004")]
+    public async Task CodeFixLeavesNoLineBreakAtTheEndOfTheFile(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                }
+
+                                {|RH7310:#region Types|}
+
+                                #endregion
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyCodeFixWithEndOfLine($"{testData}\n", fixedData, endOfLine);
+        await VerifyCodeFixWithEndOfLine($"{testData}\n\n", fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an empty region on the first lines of a file is removed with the blank line below it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("RH7310-004")]
+    public async Task CodeFixLeavesNoBlankLineAtTheStartOfTheFile(string endOfLine)
+    {
+        const string testData = """
+                                {|RH7310:#region Types|}
+
+                                #endregion
+
+                                class C
+                                {
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that, where a directive of any kind or a comment ends the file after the removal, the file ends with that line,
+    /// without its line break, whether or not a blank line stands in front of the region or a line break behind it
+    /// </summary>
+    /// <param name="keptText">Text of the file after the removal</param>
+    /// <param name="lineBreaks">Line breaks between that text and the region</param>
+    /// <param name="end">Text behind the <c>#endregion</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591 // end", "\n\n", "", DisplayName = "Pragma with a comment")]
+    [DataRow("class C\n{\n}\n\n#pragma warning restore CS1591 // end", "\n\n", "\n", DisplayName = "Pragma with a comment, line break behind the region")]
+    [DataRow("class C\n{\n}\n#if A\n#endif", "\n\n", "", DisplayName = "End of an empty conditional block")]
+    [DataRow("class C\n{\n}\n#if A\nint x;\n#endif", "\n", "", DisplayName = "End of disabled text, no blank line")]
+    [DataRow("class C\n{\n}\n#if A\nint x;\n#endif", "\n", "\n", DisplayName = "End of disabled text, no blank line, line break behind the region")]
+    [DataRow("#region Types\nclass C\n{\n}\n#endregion // Types", "\n\n", "", DisplayName = "End of another region")]
+    [DataRow("#nullable enable", "\n\n", "", DisplayName = "File without code")]
+    [DataRow("class C\n{\n}\n// The end", "\n\n", "", DisplayName = "Comment")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task CodeFixLeavesNoLineBreakBehindADirectiveOrCommentThatEndsTheFile(string keptText, string lineBreaks, string end)
+    {
+        var testData = $"{keptText}{lineBreaks}{{|RH7310:#region Empty|}}\n\n#endregion{end}";
+
+        await VerifyCodeFixWithEndOfLine(testData, keptText, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, keptText, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that the end of the file stays as written where the removed region stands in front of the directive that ends it
+    /// </summary>
+    /// <param name="end">Text behind the last directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "With a line break")]
+    [DataRow("", DisplayName = "Without a line break")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task CodeFixKeepsTheEndOfTheFileBehindADirectiveThatFollowsTheRegion(string end)
+    {
+        var testData = $"class C\n{{\n}}\n\n{{|RH7310:#region Empty|}}\n\n#endregion\n\n#pragma warning restore CS1591{end}";
+        var fixedData = $"class C\n{{\n}}\n\n#pragma warning restore CS1591{end}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application over two empty regions behind the directive that then ends the file leaves no line
+    /// break behind it, as the single fixes do
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7310-004")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task FixAllLeavesNoLineBreakBehindADirectiveThatEndsTheFile(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                }
+
+                                #pragma warning restore CS1591
+
+                                {|RH7310:#region First|}
+                                #endregion
+
+                                {|RH7310:#region Second|}
+                                #endregion
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                 }
+
+                                 #pragma warning restore CS1591
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     static test => test.NumberOfFixAllIterations = 1);
     }
 
     #endregion // Tests

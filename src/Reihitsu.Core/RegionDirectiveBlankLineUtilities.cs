@@ -16,7 +16,8 @@ public static class RegionDirectiveBlankLineUtilities
 
     /// <summary>
     /// Removes whole directive lines from a text, together with the blank lines the removal leaves at the start of a body,
-    /// at the end of a body, or doubled between two lines (SHARED-FIX-007, <i>Removed directive line</i>). The start of a
+    /// at the end of a body, at the start of the file, or doubled between two lines, and the line breaks it leaves at the end
+    /// of the file, behind a directive as behind code (SHARED-FIX-007, <i>Removed directive line</i>). The start of a
     /// body is the line directly below an opening brace, also with a comment behind the brace (SHARED-BLANK-010), except where a
     /// directive may need the blank line there (SHARED-BLANK-011), which is then one between two lines. Its end is the line
     /// in front of a line whose first token is a closing brace, whatever construct the braces belong to. Where the removal
@@ -50,7 +51,85 @@ public static class RegionDirectiveBlankLineUtilities
             changes.Add(new TextChange(lines[lineIndex].SpanIncludingLineBreak, string.Empty));
         }
 
+        var lastKeptLineIndex = lines.Count - 1;
+
+        while (lastKeptLineIndex >= 0
+               && removedLines.Contains(lastKeptLineIndex))
+        {
+            lastKeptLineIndex--;
+        }
+
+        if (lastKeptLineIndex >= 0
+            && lastKeptLineIndex < lines.Count - 1)
+        {
+            changes.Add(new TextChange(TextSpan.FromBounds(lines[lastKeptLineIndex].End, lines[lastKeptLineIndex].EndIncludingLineBreak),
+                                       string.Empty));
+        }
+
         return sourceText.WithChanges(changes);
+    }
+
+    /// <summary>
+    /// Determines whether removing directive lines would leave a comment directly above other code (RH7303-006, RH7310-005): a
+    /// comment starts the line directly above the first of them, or ends there and starts an earlier line, and the line directly
+    /// below the last of them holds more than whitespace and does not start with a closing brace. Such a brace is the one that
+    /// encloses the region, and a comment left directly above it describes no other code
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="firstDirective">The first directive of the lines</param>
+    /// <param name="lastDirective">The last directive of the lines</param>
+    /// <returns><see langword="true"/> if the removal would move a comment onto other code; otherwise, <see langword="false"/></returns>
+    public static bool WouldRemovalLeaveCommentAboveCode(SourceText sourceText, SyntaxTrivia firstDirective, SyntaxTrivia lastDirective)
+    {
+        var followingLineIndex = sourceText.Lines.GetLineFromPosition(lastDirective.SpanStart).LineNumber + 1;
+
+        if (followingLineIndex >= sourceText.Lines.Count)
+        {
+            return false;
+        }
+
+        var followingLine = FormattingTextAnalysisUtilities.GetLineText(sourceText, sourceText.Lines[followingLineIndex]).TrimStart();
+
+        return followingLine.Length > 0
+               && followingLine[0] != '}'
+               && StandsDirectlyBelowCommentLine(sourceText, firstDirective);
+    }
+
+    /// <summary>
+    /// Gets the first and the last of the directives whose lines, with nothing between them, separate the line above from the line
+    /// below an <c>#endregion</c> (RH7303-006): every <c>#region</c> and <c>#endregion</c> line directly above it counts, and
+    /// every <c>#endregion</c> line directly below it. A <c>#region</c> below starts another region, which a comment above
+    /// would head
+    /// </summary>
+    /// <param name="endRegionTrivia">End-region directive</param>
+    /// <returns>The first and the last directive, each of which can be the given one</returns>
+    public static (SyntaxTrivia First, SyntaxTrivia Last) GetAdjacentRegionDirectives(SyntaxTrivia endRegionTrivia)
+    {
+        var leadingTrivia = endRegionTrivia.Token.LeadingTrivia;
+        var firstIndex = leadingTrivia.IndexOf(endRegionTrivia);
+        var lastIndex = firstIndex;
+
+        // A directive carries the line break that ends its line, so only whitespace stands between two adjacent directive lines
+        for (var index = firstIndex;
+             index >= 0 && SyntaxTriviaUtilities.IsRegionDirective(leadingTrivia[index]);
+             index = SkipWhitespaceBackward(leadingTrivia, index - 1))
+        {
+            firstIndex = index;
+        }
+
+        for (var index = lastIndex + 1; index < leadingTrivia.Count; index++)
+        {
+            if (leadingTrivia[index].IsKind(SyntaxKind.EndRegionDirectiveTrivia))
+            {
+                lastIndex = index;
+            }
+            else if (leadingTrivia[index].IsKind(SyntaxKind.WhitespaceTrivia) == false)
+            {
+                break;
+            }
+        }
+
+        return (leadingTrivia[firstIndex], leadingTrivia[lastIndex]);
     }
 
     /// <summary>
@@ -160,7 +239,7 @@ public static class RegionDirectiveBlankLineUtilities
 
     /// <summary>
     /// Determines whether a kept blank line has to go with the removal: it belongs to a run of blank and removed lines that
-    /// a removed line touches, and it is either doubled by the removal, or the run starts directly below an
+    /// a removed line touches, and it is doubled by the removal, or the run starts or ends the file, starts directly below an
     /// opening brace and what the removal leaves behind it needs no blank line there (SHARED-BLANK-011), or ends in front of
     /// a line whose first token is a closing brace
     /// </summary>
@@ -201,10 +280,70 @@ public static class RegionDirectiveBlankLineUtilities
 
         return touchesRemoval
                && (isDoubled
-                   || (runStart > 0
-                       && openBraceLineEndIndices.Contains(runStart - 1)
+                   || runStart == 0
+                   || runEnd == lines.Count - 1
+                   || (openBraceLineEndIndices.Contains(runStart - 1)
                        && FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective(root, lines[runStart].Start, contentStart) == false)
-                   || (runEnd < lines.Count - 1 && IsFirstTokenOfLine(root, lines[runEnd + 1], SyntaxKind.CloseBraceToken)));
+                   || IsFirstTokenOfLine(root, lines[runEnd + 1], SyntaxKind.CloseBraceToken));
+    }
+
+    /// <summary>
+    /// Determines whether a comment starts the line directly above a directive, or ends on that line and starts an earlier one,
+    /// with no blank line between them. Every comment on that line is read back to the first one, which must not stand behind
+    /// code: a documentation comment behind code belongs to the leading trivia of the next token, as the directive does, and any
+    /// other comment behind code to the trailing trivia of the code's token
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="directiveTrivia">The directive trivia</param>
+    /// <returns><see langword="true"/> if the directive stands directly below such a comment; otherwise, <see langword="false"/></returns>
+    private static bool StandsDirectlyBelowCommentLine(SourceText sourceText, SyntaxTrivia directiveTrivia)
+    {
+        var leadingTrivia = directiveTrivia.Token.LeadingTrivia;
+        var triviaIndex = SkipWhitespaceBackward(leadingTrivia, leadingTrivia.IndexOf(directiveTrivia) - 1);
+        var hasLineBreak = triviaIndex >= 0 && leadingTrivia[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia);
+
+        if (hasLineBreak)
+        {
+            triviaIndex = SkipWhitespaceBackward(leadingTrivia, triviaIndex - 1);
+        }
+
+        // A comment ends its line with a separate line break, except a single-line documentation comment, which carries
+        // that line break in its own text
+        if (triviaIndex < 0
+            || SyntaxTriviaUtilities.IsCommentTrivia(leadingTrivia[triviaIndex]) == false
+            || SyntaxTriviaUtilities.EndsWithLineBreak(leadingTrivia[triviaIndex]) == hasLineBreak)
+        {
+            return false;
+        }
+
+        do
+        {
+            triviaIndex = SkipWhitespaceBackward(leadingTrivia, triviaIndex - 1);
+        }
+        while (triviaIndex >= 0
+               && SyntaxTriviaUtilities.EndsLine(leadingTrivia[triviaIndex]) == false);
+
+        var leadingTriviaStart = leadingTrivia.FullSpan.Start;
+
+        return triviaIndex >= 0
+               || sourceText.Lines.GetLineFromPosition(leadingTriviaStart).Start == leadingTriviaStart;
+    }
+
+    /// <summary>
+    /// Moves backward over whitespace trivia
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="triviaIndex">The index to start at</param>
+    /// <returns>The index of the nearest trivia at or in front of <paramref name="triviaIndex"/> that is not whitespace, or a negative value</returns>
+    private static int SkipWhitespaceBackward(SyntaxTriviaList triviaList, int triviaIndex)
+    {
+        while (triviaIndex >= 0
+               && triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia))
+        {
+            triviaIndex--;
+        }
+
+        return triviaIndex;
     }
 
     /// <summary>
