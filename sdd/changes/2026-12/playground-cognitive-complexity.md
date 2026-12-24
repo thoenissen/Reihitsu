@@ -10,7 +10,7 @@
 
 The Playground gets a checkbox "Show cognitive complexity" (PLAY-016). While it is ticked, the output pane shows notes in a margin to the left of the code (PLAY-017): each structure that RH2009 counts, with its increment and its nesting level (PLAY-018), and the total of each member that RH2009 judges (PLAY-019), which also says when the total is above the default limit and whether RH2009 reports it (PLAY-020). Code has notes exactly where RH2009 judges it (PLAY-021).
 
-The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says when an unknown type can change a total (PLAY-024). These lines stand below the button (PLAY-025).
+The totals are those RH2009 computes for the code alone, compiled against the .NET types with the implicit usings of a console project (PLAY-022). The page downloads the .NET type information when the checkbox is first ticked (PLAY-023), and says when it sees an unknown type that can change a total, except at operators that look like enum flags (PLAY-024). These lines stand below the button (PLAY-025).
 
 Two non-goals of the Playground spec are narrowed. The page still shows no analyzer's diagnostics, but it is no longer the formatter alone; and it builds a compilation, though not for its highlighting, which stays syntactic.
 
@@ -297,7 +297,7 @@ A finalizer differs from a constructor, and an explicit implementation from the 
 
 ### The line about unknown types is shown only when one can change a total
 
-Most pasted code uses some unknown type without any effect. The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
+Most pasted code uses some unknown type without any effect. That the line is missing does not promise an equal total (*Operators that look like enum flags show no line*). The line says that a total can differ, not that it can be lower, because an unknown type can also split one sequence of `&` into two.
 
 ### Operators that look like enum flags show no line
 

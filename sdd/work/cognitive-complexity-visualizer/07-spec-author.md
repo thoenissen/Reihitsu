@@ -2,7 +2,7 @@ Role: spec author
 Commit: 5259b63
 Verdict: spec written
 
-The third batch of answers is carried into the change doc (still `Accepted`) and the spec. No code, test, or other document was touched. No intended fix or suspected cause was handed to me.
+The third batch of answers is carried into the change doc (still `Accepted`) and the spec. One sentence of `documentation/cognitive-complexity.md` follows them. No code or test was touched. No intended fix or suspected cause was handed to me.
 
 ## Changed requirements
 
@@ -46,7 +46,7 @@ _None_ that blocks. The lead checks these cases, which the answers do not name:
 
 - Two types are the same when the code writes the same name; `Model.Kind` and `Kind` are not matched, so the line shows. Alternative: resolve qualifiers, which the page cannot do for undeclared types.
 - Which line is current when the user returns to the margin without new notes is not specified. Alternative: always the first.
-- `documentation/cognitive-complexity.md` still says that the Playground "says so" where an unknown type can change a total. That holds except for the rare classes above; it was outside this task, so I left it. Alternative: add "usually".
+- `documentation/cognitive-complexity.md`, line 5, promised a line wherever an unknown type can change a total. On the lead's correction it now says only what PLAY-024 guarantees and names the enum-flags exception; the change doc repeated the stronger claim under *What*, corrected too, and its decision on the line now says that a missing line promises nothing.
 
 ## Follow-up candidates
 
