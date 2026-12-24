@@ -25,4 +25,4 @@ None.
 
 ## State
 
-Last step finished: repair round 1 cleaner (`2c3f246`) and spec checker (`69c3145`), both without findings. Next: auditor on the repair (09), validator (10), publish.
+Last step finished: repair audit passed (audited SHA `eb75b66a620a1fac045a5a676ec093cdd0e04f6f`, `47335a1`). Running: validator (10). Next: publish; no follow-up candidates, so no issue manager.
