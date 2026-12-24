@@ -97,5 +97,6 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - Row 18 specified (`29-spec-author.md`) and tested (`30-test-implementer.md`)
 - Repair of finding 2 done and clean (`31`, `32`); spec check `33` had one wording finding, corrected in `34-spec-author.md` (56ffa50): repair round 2
 - Validator (`37-validator.md`): 1 failure of 18638 in the analyzer project, all other projects passed. `RH6021ColonsMustBeSpacedCorrectlyFormatterTests.VerifyFormatterOutputWithStrayDocumentationCommentBehindColonIsNotReported` is stale: the formatter now writes `: /// x` (SHARED-TOUCH-001, FMT-SPACE-046), as `05` did for its RH6001 siblings. Test implementer: repair round 3, the last
-- Next: test implementer (`38`), cleaner (`39`), validator again (`40`), publish; no candidate is marked `issue`, so no issue manager
+- Stale test updated (`38-test-implementer.md`, 335dc9b)
+- Next: cleaner (`39`), spec checker (`40`), auditor on this repair only (`41`), validator (`42`), publish; no candidate is marked `issue`, so no issue manager
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
