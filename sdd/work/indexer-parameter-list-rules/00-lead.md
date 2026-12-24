@@ -28,7 +28,9 @@ First batch (shape questions 1 to 4 of `01-spec-author.md`, same labels), asked 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Spec author | One change doc for all rules the answers name, or one per rule | One | They share one cause | Structure of the record only | – |
+| 1 | Spec author | One change doc for all rules the answers name, or one per rule | One | They share one cause | Structure of the record only | 6c123b0 |
+| 2 | Spec author | Where the shared decision stands | SHARED-JOIN-004 and SHARED-JOIN-005, referred to by the five specs | One statement instead of five copies | Spec ownership only | 6c123b0 |
+| 3 | Spec author | Rule pages name indexers with accessors | Accepted as drafted | They describe what answers 1A, 3A, and 4A decided | Covered by those answers | 6c123b0 |
 
 ## Follow-up candidates
 
@@ -36,4 +38,4 @@ None yet.
 
 ## Next step
 
-Spec author: full draft on the answers (`02-spec-author.md`); then the skeptic.
+Skeptic (`03-skeptic.md`) on the spec diff; then any amendment, open output questions, acceptance of the change doc, and the test implementer.
