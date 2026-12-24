@@ -71,6 +71,8 @@ Batch 2, in repair round 1: the maintainer chose the recommended option.
 | 15 | Repair round 1, implementer | `PartialMemberDocumentationTests` has 3099 lines of code, RH2111 allows 3000 | Split the class by subject; no test or expected value changes. The test implementer owns it, not the cleaner | A suppression is not allowed, and a split is structure of a test | Tests only | follows |
 | 16 | Spec check 2, finding 2 | A defining part whose comment is malformed XML, next to an implementing part with a well-formed comment: RH8101, RH8108, and the other rules of SHARED-DOC-020 | The verdict of a declaration in one part with the same comment, so the rules report what they report there; list it in the change doc, and in the PR as Before and After | Answers 1A and 2A judge a part by its own comment and never by the other part's; the verdict of the same declaration in one part is the only one that does so, and it is unchanged from `main` | Answered pattern of 1A and 2A, for the rules those questions name | follows |
 | 17 | Spec check 2, finding 1 | State the batch 2 answer for RH8203 as a requirement, or leave it in the change doc only | As a requirement, with its tests tagged | The change doc records a decision, the spec states the behavior; without it a later change could undo the answer unnoticed | The output is the maintainer's answer | follows |
+| 18 | Repair round 2, spec author | A defining part whose elements are written in a form the specs leave open, such as `<param name=" value ">` or `<Param>` | The verdict of a declaration in one part, like decision 16; list it in the PR with it | Same reason as decision 16 | Answered pattern of 1A and 2A | 9379268d |
+| 19 | Repair round 2, spec author | RH8203 on the implementing part of a partial constructor, whose table row the batch 2 question did not show | Changes like a part of a method; list it in the PR | The answer says "every part of a partial member gets the verdict of a declaration in one part" | Answer of batch 2 | 9379268d |
 
 ## Follow-up candidates
 
@@ -84,10 +86,8 @@ None. The answer of batch 2 replaces decisions 12 to 14: RH8203's outputs are th
 
 ## Open worklist — repair round 2
 
-From `20-spec-checker.md`:
-
-- Spec author (`21`): findings 1 and 2, decisions 16 and 17.
-- Test implementer (`22`): tags for the RH8203 tests, tests for decision 16.
+- Done: spec author (`21`): RH8203-004, SHARED-DOC-020 extended.
+- Test implementer (`22`): tags and tests that `21` lists.
 - Implementer only when a new test fails.
 
 ## Next step
