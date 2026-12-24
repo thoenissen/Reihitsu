@@ -8,7 +8,7 @@
 - Maintainer clarifications: none beyond the issue text (no comments).
 - Audited SHA: none yet
 - Last step: skeptic done; output question batch 1 answered; change doc accepted (03-spec-author.md).
-- Now: test implementer, then implementer. The text below is history:
+- Now: implementer done (05); test correction (06), then cleaner, spec checker, auditor, validator. The text below is history:
 - Next: one spec-author follow-up with the answers, decisions 2 and 3, and the boundary of RH8205-004 stated by its cause (02-skeptic.md, *Internal choices*); then the test implementer.
 - Batch 1 (A recommended unless noted): 1 tags that do not belong together; 2 unescaped type named like the unclosed tag around it; 3 inside `<code>`/`<c>`; 4 known tags (B recommended: with `a`, `b`, `br`, `i`, `u`); 5 one diagnostic per element; 6 namespaced tags not reported; 7 severity and texts. Outputs: 01-spec-author.md and 02-skeptic.md, *Output questions*.
 
@@ -33,6 +33,7 @@
 | 2 | Skeptic | Does SHARED-FIX-003 allow changing the end tag when the span is on the start tag | RH8205-006 states that the diagnostic reports both wrong tags and is located on one | Removes a literal contradiction with the shared requirement | Location and fix result stay as answered in batch question 5 | b331ff2 |
 | 3 | Skeptic | Reason for leaving out the HTML tags | Remove or correct it, by the answer to batch question 4 | Quick info does distinguish the casing of these tags | Reasoning text only | b331ff2 |
 | 4 | Spec author | Empty element in an unclosed element of the same name: `<remarks>One <see cref="C"> and <See cref="C"/></remarks>` | `See` is reported, fix writes `see`; follows answer 2, list in the PR's Review notes | The answer's reason is a type written without escaping; `<See .../>` is no type and claims no end tag | Answered pattern (answer 2) | b331ff2 |
+| 5 | Implementer | `FixIsOneActionWithItsTitle` quotes the code-fix title as a literal | The test reads the resource instead, as the architecture test demands | Test form only | The title is unchanged (answer 7) | follow-up of the test implementer |
 
 ## Follow-up candidates
 
