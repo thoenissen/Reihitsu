@@ -25,6 +25,18 @@ The maintainer chose option A for all eight output questions of `01-spec-author.
 7. 7A — the total says what RH2009 reports at the default limit 15.
 8. 8A — every row as in option A.
 
+Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` with its added rows, 9 new). The maintainer took every recommendation. What was shown as recommended:
+
+1. Implicit usings of a .NET console project count as present (the complete list of question 1); a name they make ambiguous (`System.Timers.Timer`) gives `Tick: total 0` with the line about unknown types.
+2. A note stands on the line of the operator or word it is for: `&&`, `||`, `and`, `or` at the operator; a wrapped `?:` at its `?`; a `switch` expression at the word `switch`; recursion at the called method's name. Notes on one line follow the same positions, left to right: `return Fib(n - 1) > 0 ? 1 : 0;` shows `+1 recursion, +1 ?:`.
+3. B: the margin takes at most 40 % of the pane; a longer note is cut off with `…` and shown in full when it is pointed at, tapped, or reached with the keyboard; the margin stays in place while only the code scrolls sideways; without any note, the code starts at the left edge.
+4. A, every row: `~C`, `operator int`, `checked +`, `I.Get`, `I<int>.Get`, `I<int>.Count`, `I<int>.this`, `@default`, `Same` (no type parameters).
+5. A: `Load: total 17, not reported: only lambdas nest` (an anonymous method counts as a lambda); points inside an `if` without a nested structure stay `not reported: nothing is nested`.
+6. A: the line only where an unbound type or call can change a total; no line for `(order.Flags & 4) != 0`, for a second unresolved self-call when the point is already given, for `Text("a")` with a wrong argument and no unknown type, or for a call in a `partial` type. New text: `Some types in this code are unknown here, so a total can differ from the one RH2009 computes in your project.`
+7. A: with a syntax error or a generated marker, the message box only, also while downloading or after a failure; without any member that could be scored, only `This code has no member that RH2009 scores.`; message box first, line below it. When every member is marked `[GeneratedCode]`, the download line shows first, in every option.
+8. A: the page follows RH2009: a marked type with several parts and a marked local function show notes; a marked type with one part and a marked method, property, or field show none.
+9. A: the loading line stays until the notes appear; the page stays usable during the download, not during the first count behind it.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -43,6 +55,5 @@ The maintainer chose option A for all eight output questions of `01-spec-author.
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: skeptic (`03-skeptic.md`): feasible; loading 176 reference assemblies in a browser works (2.96 MB).
-- Second batch posted to the maintainer, waiting: questions 1 to 7 of `02-spec-author.md` with the skeptic's rows, 8 of `03-skeptic.md`, 9 the loading line during the first count. Labels unchanged. Differences from the handovers: recommendation B for all of question 3; in question 2 the order row recommends B (order by the operator or keyword a note is for, which is the order the answered `+1 &&, +1 ||` has).
-- Next: record the answers, fresh spec author for the amendment, lead accepts the change doc, then the test implementer.
+- Last step: second batch answered, all recommendations.
+- Next: fresh spec author amends change doc and spec; the lead accepts the change doc; then the test implementer.
