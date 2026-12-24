@@ -57,6 +57,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 22 | 09 | The RH5408 page also says that the modifiers, the type, and the name belong on the line | Follows answer 1A | 1A reports these line breaks for RH5408 too, so the page describes what the rule reports | Answered pattern (1A); list in the PR | a391bfd |
 | 23 | 10 | Order of the spec checker on the repair and the auditor | They run at the same time on one commit | The repair changes only change-doc records; neither role changes the tree | Process | |
 | 24 | 13 | The failing tooling test uses a wrapped tuple type as a wrap the formatter keeps | Same requirement (FMT-BREAK-100); the test implementer owns it | The tuple rule removes the behavior the test's input relies on | The output is the one the maintainer answered | |
+| 25 | 14 | `src/Reihitsu.Cli/README.MD` does not say that tuple types are joined too | The spec author corrects it in repair round 2 | User documentation of the changed behavior | It follows the tuple rule the maintainer confirmed | |
 
 ## Follow-up candidates
 
@@ -83,5 +84,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: cleaner (12), a69f72a, the comment finding; `TEXT-ONLY PROOF: PASS` against fca97f2, so no second audit.
 - Done: validator (13) on f0d5556, `fail`: six cases of `TriviaFreeCommandAcceptedGapTests.ExecuteAsyncAcceptsAnAuthoredWrapOnlyWhereTheJoinedLineFitsTheLimit` in `Reihitsu.Tooling.Test`; every other project passes.
 - Repair round 2 (one test): the test implementer (14), then cleaner, spec checker, auditor on the repair, validator.
+- Done: test implementer (14), ad320137; the whole tooling project passes (629), architecture 367.
+- Running: spec author (15, README) and cleaner (16), disjoint paths.
 - PR text and register entry are drafted in /tmp/pub (`body.md`, `implicit-creation-bracket-line-break.md`).
 - Next: publishing (`lead.md` section 8).
