@@ -11,6 +11,15 @@ namespace Reihitsu.Playground.Test;
 [TestClass]
 public class ComplexityUnknownTypeTests
 {
+    #region Constants
+
+    /// <summary>
+    /// A generic method that returns its argument, for the methods that call it
+    /// </summary>
+    private const string GenericMethod = "static T Id<T>(T value) { return value; } ";
+
+    #endregion // Constants
+
     #region Methods
 
     /// <summary>
@@ -243,6 +252,185 @@ public class ComplexityUnknownTypeTests
     public void VariablesOfANamedTypeOrComparedWithANumberShowNoLine(string member, int total)
     {
         AssertLineInPlainClass(member, total, false);
+    }
+
+    /// <summary>
+    /// Verifies that a call of a generic method whose type argument the compiler cannot infer from an unknown value has an
+    /// unknown type: as an operand it causes the line, on each side, on both, inside a sequence, and through a variable
+    /// </summary>
+    /// <param name="member">The method that calls the generic one</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("bool M(Order order, bool strict) { return Id(order.IsPaid) & strict; }", 0, DisplayName = "& on the left")]
+    [DataRow("bool M(Order order, bool strict) { return strict & Id(order.IsPaid); }", 0, DisplayName = "& on the right")]
+    [DataRow("bool M(Order order, bool strict) { return Id(order.IsPaid) | strict; }", 0, DisplayName = "|")]
+    [DataRow("bool M(Order order, bool strict) { return strict ^ Id(order.IsPaid); }", 0, DisplayName = "^")]
+    [DataRow("bool? M(Order order, bool? strict) { return strict & Id(order.IsPaid); }", 0, DisplayName = "bool?")]
+    [DataRow("bool M(Order order) { return Id(order.IsPaid) & Id(order.IsOpen); }", 0, DisplayName = "both operands")]
+    [DataRow("bool M(Order order) { return Id(order.IsPaid) & Id(order.IsPaid); }", 0, DisplayName = "one call twice")]
+    [DataRow("bool M(Order order) { return Id(order.IsPaid) & order.IsOpen; }", 0, DisplayName = "next to another unknown type")]
+    [DataRow("bool M(Order order, bool strict) { return strict && (Id(order.IsPaid) & strict); }", 1, DisplayName = "inside a sequence")]
+    [DataRow("bool M(Order order, bool strict) { var a = Id(order.IsPaid); return a & strict; }", 0, DisplayName = "variable and a bool")]
+    [DataRow("bool M(Order order) { var a = Id(order.IsPaid); var b = Id(order.IsOpen); return a & b; }", 0, DisplayName = "two variables")]
+    [DataRow("bool M(Order order) { order.TryGet(\"a\", out var a); return Id(a) & Id(a); }", 0, DisplayName = "value of an out var")]
+    [DataRow("bool M<T>(T own, Order order, bool strict) { return Id(order.IsPaid) & strict; }", 0, DisplayName = "in a generic method")]
+    public void GenericCallWithoutAnInferredTypeAsAnOperandShowsTheLine(string member, int total)
+    {
+        AssertLineInPlainClass(GenericMethod + member, total, true);
+    }
+
+    /// <summary>
+    /// Verifies the ways a value gets a type that is built from a type argument the compiler cannot infer: <c>T?</c>, an
+    /// element, a member of a generic type, the result of a delegate, and generic methods of .NET
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("static T Get<T>(string key, T fallback) { return fallback; } bool M(Order order, bool strict) { return Get(\"a\", order.IsPaid) & strict; }", 0, DisplayName = "second argument")]
+    [DataRow("static T? Get<T>(T value) where T : struct { return value; } bool? M(Order order, bool strict) { return Get(order.IsPaid) & strict; }", 0, DisplayName = "T?")]
+    [DataRow("static T[] Get<T>(T value) { return [value]; } bool M(Order order, bool strict) { return Get(order.IsPaid)[0] & strict; }", 0, DisplayName = "element of T[]")]
+    [DataRow("class Box<T> { public T V; } static Box<T> Get<T>(T value) { return null; } bool M(Order order, bool strict) { return Get(order.IsPaid).V & strict; }", 0, DisplayName = "member of Box<T>")]
+    [DataRow("static T Get<T>(Func<T> get) { return get(); } bool M(Order order, bool strict) { return Get(order.F) & strict; }", 0, DisplayName = "delegate value")]
+    [DataRow("bool M(Order order, bool strict) { return Task.FromResult(order.IsPaid).Result & strict; }", 0, DisplayName = "Task.FromResult")]
+    [DataRow("bool M(Order order, bool strict) { return Array.Find(order.Rows, v => v) & strict; }", 0, DisplayName = "Array.Find")]
+    [DataRow("bool M(Order order, bool strict) { return Array.FindLast(order.Rows, v => v) & strict; }", 0, DisplayName = "Array.FindLast")]
+    [DataRow("bool M(Order order, bool strict) { return Enumerable.Repeat(order.IsPaid, 2).First() & strict; }", 0, DisplayName = "Enumerable.Repeat")]
+    [DataRow("bool M(Order order, bool strict) { foreach (var a in Enumerable.Repeat(order.IsPaid, 2)) { return a & strict; } return false; }", 1, DisplayName = "foreach over Enumerable.Repeat")]
+    [DataRow("bool M(Order order, bool strict) { var pair = KeyValuePair.Create(order.IsPaid, order.IsOpen); return pair.Key & strict; }", 0, DisplayName = "KeyValuePair.Create")]
+    public void ValueOfATypeBuiltFromATypeArgumentThatIsNotInferredShowsTheLine(string members, int total)
+    {
+        AssertLineInPlainClass(members, total, true);
+    }
+
+    /// <summary>
+    /// Verifies the generic calls next to them that get another unknown type: a lambda argument, an awaited value, and generic
+    /// methods of .NET
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow("static T Get<T>(Func<T> get) { return get(); } bool M(Order order, bool strict) { return Get(() => order.IsPaid) & strict; }", DisplayName = "lambda")]
+    [DataRow("bool M(Order order, bool strict) { return Task.Run(() => order.IsPaid).Result & strict; }", DisplayName = "Task.Run")]
+    [DataRow("bool M(Order order, int[] ids, bool strict) { return ids.Select(id => order.IsPaid).First() & strict; }", DisplayName = "Select")]
+    [DataRow("async Task<bool> M(Order order, bool strict) { return await Task.FromResult(order.IsPaid) & strict; }", DisplayName = "await")]
+    [DataRow("bool M(Order order, bool strict) { return Tuple.Create(order.IsPaid, 1).Item1 & strict; }", DisplayName = "Tuple.Create")]
+    [DataRow("bool M(Order order, bool strict) { return Volatile.Read(ref order.IsPaid) & strict; }", DisplayName = "Volatile.Read")]
+    [DataRow("bool M(Order order, Dictionary<int, bool> paid, bool strict) { return paid.GetValueOrDefault(order.Key) & strict; }", DisplayName = "GetValueOrDefault")]
+    public void OtherGenericCallsWithAnUnknownArgumentShowTheLine(string members)
+    {
+        AssertLineInPlainClass(members, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies the generic calls whose type argument the code writes, or another argument gives, and those that return no type
+    /// parameter: the known type decides whether the unknown name can change the total
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    /// <param name="total">The total the page shows</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow(GenericMethod + "bool M(Order order, bool strict) { return Id<bool>(order.IsPaid) & strict; }", 0, true, DisplayName = "written bool")]
+    [DataRow("static T Get<T>(string key, T fallback) { return fallback; } bool M(Order order, bool strict) { return Get(order.Key, false) & strict; }", 0, true, DisplayName = "inferred bool")]
+    [DataRow("bool M(Order order, bool s) { return new[] { s }.Append(order.IsPaid).Last() & s; }", 0, true, DisplayName = "bool of the receiver")]
+    [DataRow("static bool Has<T>(T value) { return true; } bool M(Order order, bool strict) { return Has(order.IsPaid) & strict; }", 0, true, DisplayName = "returns bool")]
+    [DataRow(GenericMethod + "bool M(bool strict) { return Id(strict) & strict; }", 1, false, DisplayName = "nothing unknown")]
+    [DataRow(GenericMethod + "object M(Order order) { return Id<int>(order.Flags) & order.Mask; }", 0, false, DisplayName = "written int")]
+    [DataRow("static T Get<T>(string key, T fallback) { return fallback; } object M(Order order) { return Get(order.Key, 4) & order.Mask; }", 0, false, DisplayName = "inferred int")]
+    [DataRow("static int Count<T>(T value) { return 1; } object M(Order order) { return Count(order.Rows) & order.Mask; }", 0, false, DisplayName = "returns int")]
+    [DataRow(GenericMethod + "Kind M(Order order) { return Id<Kind>(order.First) & Id<Kind>(order.Second); }", 0, false, DisplayName = "written undeclared type")]
+    [DataRow(GenericMethod + "object M(Order order, bool strict) { return Id<Kind>(order.First) & strict; }", 0, true, DisplayName = "written undeclared type and a bool")]
+    public void GenericCallWithAKnownTypeArgumentFollowsThatType(string members, int total, bool isShown)
+    {
+        AssertLineInPlainClass(members, total, isShown);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a value of a type parameter of the code around the operator has a known type that is never a
+    /// <c>bool</c>, also when a generic call returns it
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("object M<T>(T own, Order order) { return own & order.IsPaid; }", DisplayName = "type parameter of the method")]
+    [DataRow("object M<T>(T? own, Order order) where T : struct { return own & order.IsPaid; }", DisplayName = "T?")]
+    [DataRow(GenericMethod + "object M<T>(T own, Order order) { return Id(own) & order.IsPaid; }", DisplayName = "inferred by a generic call")]
+    [DataRow(GenericMethod + "object M<T>(Order order) { return Id<T>(order.IsOpen) & order.IsPaid; }", DisplayName = "written at a generic call")]
+    [DataRow("class Box<T> { object M(T own, Order order) { return own & order.IsPaid; } }", DisplayName = "type parameter of the class")]
+    [DataRow("class Box<T> { class Inner { object M(T own, Order order) { return own & order.IsPaid; } } }", DisplayName = "type parameter of an outer class")]
+    [DataRow("void M<T>(T own) { object Local(Order order) { return own & order.IsPaid; } }", DisplayName = "type parameter around a local function")]
+    [DataRow("void M() { object Local<T>(T own, Order order) { return own & order.IsPaid; } }", DisplayName = "type parameter of a local function")]
+    public void ValueOfATypeParameterInScopeShowsNoLine(string members)
+    {
+        AssertLineInPlainClass(members, 0, false);
+    }
+
+    /// <summary>
+    /// Verifies the two cases of enum flags for the types the compiler uses when it cannot infer one: such an operand is no
+    /// value of an undeclared type, and no number to compare with, but a comparison with a number needs no type of the operands
+    /// </summary>
+    /// <param name="expression">The returned expression</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("Id(order.Kind) & Kind.A", true, DisplayName = "generic call and a named type")]
+    [DataRow("Id(kind) & Id(Kind.A)", true, DisplayName = "two generic calls with values of one type")]
+    [DataRow("~Id(order.Kind) & Kind.A", true, DisplayName = "~ on a generic call")]
+    [DataRow("a & Kind.A", true, DisplayName = "out var and a named type")]
+    [DataRow("(order.Flags & order.Mask) == Id(order.Mask)", true, DisplayName = "compared with a generic call")]
+    [DataRow("(order.Flags & order.Mask) == a", true, DisplayName = "compared with an out var")]
+    [DataRow("(Id(order.Flags) & Id(order.Mask)) == true", true, DisplayName = "generic calls compared with true")]
+    [DataRow("(Id(order.Flags) & Id(order.Mask)) != 0", false, DisplayName = "generic calls compared with a number")]
+    [DataRow("((Id(order.Flags) | order.More) & order.Mask) is 0", false, DisplayName = "generic call in an operand of a compared operator")]
+    [DataRow("Id(order.Flags) & 4", false, DisplayName = "generic call and a number")]
+    [DataRow("a & 4", false, DisplayName = "out var and a number")]
+    public void OperandWithoutAnInferredTypeFollowsTheTwoCasesOfFlags(string expression, bool isShown)
+    {
+        AssertLineInPlainClass($"{GenericMethod}object M(Order order, Kind kind) {{ order.TryGet(\"a\", out var a); return {expression}; }}",
+                               0,
+                               isShown);
+    }
+
+    /// <summary>
+    /// Verifies a call by the member's own name that does not bind because the compiler cannot infer the type of an argument or
+    /// of the receiver
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    [TestMethod]
+    [Requirement("PLAY-022")]
+    [Requirement("PLAY-024")]
+    [DataRow(GenericMethod + "void M(int id, Order order) { M(Id(order.Id), order); }", DisplayName = "generic call as the argument")]
+    [DataRow(GenericMethod + "void M(int id, Order order) { var next = Id(order.Id); M(next, order); }", DisplayName = "variable as the argument")]
+    [DataRow("void M(List<int> ids, Order order) { M(Enumerable.Repeat(order.Id, 2).ToList(), order); }", DisplayName = "list as the argument")]
+    [DataRow("void M(int[] ids, Order order) { M(Enumerable.Repeat(order.Id, 2).ToArray(), order); }", DisplayName = "array as the argument")]
+    [DataRow(GenericMethod + "void M(Order order) { Id(order.Owner).M(order); }", DisplayName = "generic call as the receiver")]
+    [DataRow("void M(int id, Order order) { order.TryGet(\"a\", out var a); M(a, order); }", DisplayName = "out var as the argument")]
+    [DataRow("void M(Order order) { order.TryGet(\"a\", out var a); a.M(order); }", DisplayName = "out var as the receiver")]
+    public void RecursionWithoutAnInferredTypeShowsTheLine(string members)
+    {
+        AssertLineInPlainClass(members, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies the other side of such a call: an argument of a known type that does not fit, also one of a type parameter in
+    /// scope, and a call that reaches the member with a value of a type parameter
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    /// <param name="total">The total the page shows</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow(GenericMethod + "void M(int id, Order order) { M(Id<string>(order.Name), order); }", 0, DisplayName = "written type argument that does not fit")]
+    [DataRow("void M(int id) { void Local<T>(T own) { M(own); } }", 0, DisplayName = "type parameter of a local function")]
+    [DataRow("void M<T>(int id, T own, Order order) { M(own, own, order.Next); }", 0, DisplayName = "type parameter that does not fit")]
+    [DataRow("void M<T>(T own) { M(own); }", 1, DisplayName = "type parameter that fits")]
+    public void RecursionWithAnArgumentOfAKnownTypeShowsNoLine(string members, int total)
+    {
+        AssertLineInPlainClass(members, total, false);
     }
 
     /// <summary>
