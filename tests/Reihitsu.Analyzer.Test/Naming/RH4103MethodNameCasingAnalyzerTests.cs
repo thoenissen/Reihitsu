@@ -2042,6 +2042,94 @@ public class RH4103MethodNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4103M
                      });
     }
 
+    /// <summary>
+    /// Verifies that a Fix All renames one of two overloads that would receive the same name when a third document that uses
+    /// the other one holds a hiding carrier: the two renames do not conflict, so the methods are no group, and only the
+    /// overload whose rename would change the third document is left as it is
+    /// </summary>
+    /// <param name="call">Call in the document with the hiding carrier</param>
+    /// <param name="firstName">Name of the overload without a parameter after the fix</param>
+    /// <param name="secondName">Name of the overload with a parameter after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-012")]
+    [DataRow("compute()", "{|RH4103:compute|}", "Compute", DisplayName = "First overload used next to the carrier")]
+    [DataRow("compute(1)", "Compute", "{|RH4103:compute|}", DisplayName = "Second overload used next to the carrier")]
+    public async Task FixAllRenamesAMethodWhoseOverloadIsUsedInADocumentWithAHidingCarrier(string call, string firstName, string secondName)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+        var fixedSource = $$"""
+                            public partial class C
+                            {
+                                public int {{firstName}}()
+                                {
+                                    return 1;
+                                }
+                            }
+                            """;
+        const string secondSource = """
+                                    public partial class C
+                                    {
+                                        public int {|RH4103:compute|}(int value)
+                                        {
+                                            return value;
+                                        }
+                                    }
+                                    """;
+        var fixedSecondSource = $$"""
+                                  public partial class C
+                                  {
+                                      public int {{secondName}}(int value)
+                                      {
+                                          return value;
+                                      }
+                                  }
+                                  """;
+        var otherSource = $$"""
+                            public partial class C
+                            {
+                                private int M()
+                                {
+                            #if !X
+                                    /*
+                            #else
+                                    var s = @"
+                                    */
+                                    int c = 1; //";
+                            #endif
+                                    return {{call}};
+                                }
+                            }
+                            """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(secondSource);
+                         test.TestState.Sources.Add(otherSource);
+                         test.FixedState.Sources.Add(fixedSecondSource);
+                         test.FixedState.Sources.Add(otherSource);
+
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

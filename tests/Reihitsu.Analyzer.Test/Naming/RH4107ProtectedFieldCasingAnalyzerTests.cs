@@ -526,6 +526,101 @@ public class RH4107ProtectedFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4
                      });
     }
 
+    /// <summary>
+    /// Verifies that a Fix All skips both members of a group that would receive the same name when a third document that
+    /// uses one of them holds a hiding carrier, and renames the field outside the group. The single fixes rename the
+    /// member that the third document does not use
+    /// </summary>
+    /// <param name="usedName">Name of the group that the document with the hiding carrier uses</param>
+    /// <param name="firstName">Name of the first member of the group after the single fixes</param>
+    /// <param name="secondName">Name of the second member of the group after the single fixes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-012")]
+    [DataRow("Total", "{|RH4107:Total|}", "_total", DisplayName = "First member used next to the carrier")]
+    [DataRow("total", "_total", "{|RH4107:total|}", DisplayName = "Second member used next to the carrier")]
+    public async Task FixAllSkipsAGroupWhoseMemberIsUsedInADocumentWithAHidingCarrier(string usedName, string firstName, string secondName)
+    {
+        const string source = """
+                              public partial class C
+                              {
+                                  protected int {|RH4107:Total|};
+
+                                  protected int {|RH4107:Limit|};
+                              }
+                              """;
+        var fixedSource = $$"""
+                            public partial class C
+                            {
+                                protected int {{firstName}};
+
+                                protected int _limit;
+                            }
+                            """;
+        const string batchFixedSource = """
+                                        public partial class C
+                                        {
+                                            protected int {|RH4107:Total|};
+
+                                            protected int _limit;
+                                        }
+                                        """;
+        const string secondSource = """
+                                    public partial class C
+                                    {
+                                        protected int {|RH4107:total|};
+                                    }
+                                    """;
+        var fixedSecondSource = $$"""
+                                  public partial class C
+                                  {
+                                      protected int {{secondName}};
+                                  }
+                                  """;
+        var otherSource = $$"""
+                            public partial class C
+                            {
+                                private int M()
+                                {
+                            #if !X
+                                    /*
+                            #else
+                                    var s = @"
+                                    */
+                                    int c = 1; //";
+                            #endif
+                                    return {{usedName}};
+                                }
+                            }
+                            """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.BatchFixedCode = batchFixedSource;
+                         test.TestState.Sources.Add(secondSource);
+                         test.TestState.Sources.Add(otherSource);
+                         test.FixedState.Sources.Add(fixedSecondSource);
+                         test.FixedState.Sources.Add(otherSource);
+                         test.BatchFixedState.Sources.Add(secondSource);
+                         test.BatchFixedState.Sources.Add(otherSource);
+
+                         // The diagnostics that keep no fix are marked in the expected sources
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 2;
+
+                         // The skipped group keeps the Fix All loop running for a second pass that changes nothing
+                         test.NumberOfFixAllIterations = -2;
+                         test.NumberOfFixAllInProjectIterations = -2;
+
+                         // A Fix All in one document does not see the member of the group in the other document
+                         test.CodeFixTestBehaviors |= CodeFixTestBehaviors.SkipFixAllInDocumentCheck;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
