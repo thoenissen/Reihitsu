@@ -1304,6 +1304,61 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in an expression body and ends behind the next member is no region of the type, so its
+    /// description does not judge that member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MemberBehindAMemberThatStartsARegionIsNotInThatRegion()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M() =>
+                                        #region Fields
+                                        1;
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind the type does not enclose the regions of the
+    /// type, so a method in its region <c>Fields</c> is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("RH7308-001")]
+    public async Task MemberInARegionInsideARegionThatStartsInTheHeaderIsJudged()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Fields
+
+                                    public void {|RH7308:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

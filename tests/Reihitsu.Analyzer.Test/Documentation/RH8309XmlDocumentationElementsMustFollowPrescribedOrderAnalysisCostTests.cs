@@ -112,8 +112,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalysisCost
     }
 
     /// <summary>
-    /// Runs the analyzer over a compilation. Every kind of analyzer action runs, those that need a semantic model included,
-    /// which <see cref="AnalysisCostVerifier"/> leaves out
+    /// Runs the analyzer over a compilation. Every kind of analyzer action runs in this one analysis, while each assertion of
+    /// <see cref="AnalysisCostVerifier"/> runs either the syntax-tree actions or those that need a semantic model
     /// </summary>
     /// <param name="compilation">Compilation</param>
     /// <returns>The number of reported diagnostics</returns>

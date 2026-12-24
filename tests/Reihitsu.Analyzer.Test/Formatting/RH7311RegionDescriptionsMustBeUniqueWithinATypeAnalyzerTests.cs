@@ -1603,6 +1603,110 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the regions inside two initializers are no regions of the type, so their equal
+    /// descriptions are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsInsideTheInitializersOfTwoFieldsAreNotCompared()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int[] _a =
+                                    [
+                                        #region Values
+                                        1,
+                                        2
+                                        #endregion
+                                    ];
+
+                                    int[] _b =
+                                    [
+                                        #region Values
+                                        3,
+                                        4
+                                        #endregion
+                                    ];
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends behind the type does not enclose
+    /// the regions of the type, so the second one with the same description is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsInsideARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region Methods|}
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends between two of its regions is left out as a pair, so
+    /// both are top-level regions and the second one is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #endregion
+
+                                    {|RH7311:#region Methods|}
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

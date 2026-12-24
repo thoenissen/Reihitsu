@@ -53,6 +53,35 @@ internal static class PartialMemberUtilities
     }
 
     /// <summary>
+    /// Tries to get the two parts of a partial member from the declaration of either part
+    /// </summary>
+    /// <param name="declaration">Declaration of the defining or the implementing part</param>
+    /// <param name="semanticModel">Semantic model of the declaration's tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="definingPart">The part without an implementation</param>
+    /// <param name="implementingPart">The part with the implementation</param>
+    /// <returns><see langword="true"/> when the declaration is a part of a member declared in both parts</returns>
+    internal static bool TryGetParts(MemberDeclarationSyntax declaration,
+                                     SemanticModel semanticModel,
+                                     CancellationToken cancellationToken,
+                                     out MemberDeclarationSyntax definingPart,
+                                     out MemberDeclarationSyntax implementingPart)
+    {
+        if (declaration.Modifiers.Any(SyntaxKind.PartialKeyword) == false)
+        {
+            definingPart = null;
+            implementingPart = null;
+
+            return false;
+        }
+
+        return TryGetParts(GetDeclaredSymbol(declaration, semanticModel, cancellationToken),
+                           cancellationToken,
+                           out definingPart,
+                           out implementingPart);
+    }
+
+    /// <summary>
     /// Gets the symbol a member declaration declares: for an event field, the event its first variable declares
     /// </summary>
     /// <param name="memberDeclaration">Member declaration</param>
@@ -136,7 +165,7 @@ internal static class PartialMemberUtilities
     /// the analysis of the chosen part reports. The chosen part is never in generated code, so a caller whose analysis
     /// runs for every declaration of a kind outside generated code, and that judges the facts bound to the defining part on
     /// <see cref="GetDefiningPartSymbol"/>, reports the member exactly once. A caller whose analysis does not reach every part
-    /// decides from the containing type instead, with <see cref="TryGetParts"/> and <see cref="SelectReportedPart"/>
+    /// decides from the containing type instead, with <see cref="TryGetParts(ISymbol, CancellationToken, out MemberDeclarationSyntax, out MemberDeclarationSyntax)"/> and <see cref="SelectReportedPart"/>
     /// </remarks>
     internal static MemberDeclarationSyntax GetReportedPart(MemberDeclarationSyntax declaration,
                                                             ISymbol symbol,
@@ -182,6 +211,20 @@ internal static class PartialMemberUtilities
     }
 
     /// <summary>
+    /// Determines whether two nodes are the same declaration
+    /// </summary>
+    /// <param name="left">First declaration</param>
+    /// <param name="right">Second declaration</param>
+    /// <returns><see langword="true"/> when both stand at the same place of the same tree</returns>
+    internal static bool IsSameDeclaration(SyntaxNode left, SyntaxNode right)
+    {
+        return left != null
+               && right != null
+               && left.SyntaxTree == right.SyntaxTree
+               && left.Span == right.Span;
+    }
+
+    /// <summary>
     /// Gets the symbols of the defining and the implementing part of a member
     /// </summary>
     /// <param name="symbol">Symbol of either part</param>
@@ -211,20 +254,6 @@ internal static class PartialMemberUtilities
         return symbol?.DeclaringSyntaxReferences.Length == 1
                    ? symbol.DeclaringSyntaxReferences[0].GetSyntax(cancellationToken).FirstAncestorOrSelf<MemberDeclarationSyntax>()
                    : null;
-    }
-
-    /// <summary>
-    /// Determines whether two nodes are the same declaration
-    /// </summary>
-    /// <param name="left">First declaration</param>
-    /// <param name="right">Second declaration</param>
-    /// <returns><see langword="true"/> when both stand at the same place of the same tree</returns>
-    private static bool IsSameDeclaration(SyntaxNode left, SyntaxNode right)
-    {
-        return left != null
-               && right != null
-               && left.SyntaxTree == right.SyntaxTree
-               && left.Span == right.Span;
     }
 
     /// <summary>

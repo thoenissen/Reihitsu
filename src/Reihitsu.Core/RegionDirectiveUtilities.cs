@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -13,41 +14,123 @@ namespace Reihitsu.Core;
 /// </summary>
 public static class RegionDirectiveUtilities
 {
+    #region Fields
+
+    /// <summary>
+    /// The region pairs of each file whose types were asked for their regions (<see cref="ReadFileRegions"/>), collected once per
+    /// file, so a file with many types is not read again for each of them
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, Dictionary<int, (int EndRegionStart, bool IsAmongStatements)>> _fileRegions = new();
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
-    /// Determines whether the directive is located within an element body
+    /// Determines whether the token in front of which a directive stands puts the directive inside an element
+    /// (SHARED-TYPEREGION-005) or a top-level statement. This reads the directive alone, as for a directive without a
+    /// partner; <see cref="GetDirectivesInsideElements"/> also reads the partner
     /// </summary>
     /// <param name="directiveTrivia">Directive trivia</param>
-    /// <returns><see langword="true"/> if the directive is inside an element body</returns>
-    public static bool IsWithinElementBody(SyntaxTrivia directiveTrivia)
+    /// <returns><see langword="true"/> if the directive is inside an element or a top-level statement</returns>
+    public static bool IsInsideElementOrTopLevelStatement(SyntaxTrivia directiveTrivia)
     {
-        var currentNode = directiveTrivia.Token.Parent;
+        return IsInsideElement(directiveTrivia.Token)
+               || directiveTrivia.Token.Parent?.FirstAncestorOrSelf<GlobalStatementSyntax>() != null;
+    }
 
-        while (currentNode != null)
+    /// <summary>
+    /// Determines whether a directive in the leading trivia of a token stands between declarations because of the token
+    /// (SHARED-TYPEREGION-005): the token is the end of the file, the closing brace of a type, an extension block, an enum, or
+    /// a namespace, or the first token of an element. The comma behind a member of an enum and the tokens of a top-level
+    /// statement are left to the caller, since the formatter and the rules decide them differently. The node a token begins or
+    /// closes contains the token, so the decision reads only the token's ancestors. An ancestor that starts where the one below it
+    /// starts has the same first token, which is therefore not looked up again for each of many nested nodes
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if the token's leading trivia stands between declarations</returns>
+    public static bool StandsBetweenDeclarations(SyntaxToken token)
+    {
+        if (token.IsKind(SyntaxKind.EndOfFileToken))
         {
-            switch (currentNode)
+            return true;
+        }
+
+        if (token.IsKind(SyntaxKind.CloseBraceToken))
+        {
+            return token.Parent is BaseTypeDeclarationSyntax or NamespaceDeclarationSyntax;
+        }
+
+        var start = -1;
+
+        for (var ancestor = token.Parent; ancestor != null; ancestor = ancestor.Parent)
+        {
+            if (ancestor.FullSpan.Start != start)
             {
-                case BlockSyntax:
-                case AccessorListSyntax:
-                case AnonymousFunctionExpressionSyntax:
-                case LocalFunctionStatementSyntax:
-                case StatementSyntax:
-                    return true;
-
-                case TypeDeclarationSyntax:
-                case NamespaceDeclarationSyntax:
-                case FileScopedNamespaceDeclarationSyntax:
-                case CompilationUnitSyntax:
+                if (ancestor.GetFirstToken() != token)
+                {
                     return false;
+                }
 
-                default:
-                    currentNode = currentNode.Parent;
-                    break;
+                start = ancestor.FullSpan.Start;
+            }
+
+            if (ancestor is GlobalStatementSyntax)
+            {
+                return false;
+            }
+
+            if (IsElement(ancestor))
+            {
+                return true;
             }
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Gets every region directive of a file that lies inside an element (SHARED-TYPEREGION-005), judged with its partner: both
+    /// directives of a pair that holds, splits, or stands between top-level statements (SHARED-TYPEREGION-008) and the
+    /// <c>#endregion</c> directly behind the element its <c>#region</c> lies in (SHARED-TYPEREGION-007) are inside as well
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root of the file</param>
+    /// <param name="pairs">Every region pair of the file (<see cref="GetRegionPairs"/>)</param>
+    /// <returns>The directives inside an element</returns>
+    public static HashSet<SyntaxTrivia> GetDirectivesInsideElements(SyntaxNode syntaxRoot,
+                                                                    IReadOnlyList<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> pairs)
+    {
+        var insideDirectives = new HashSet<SyntaxTrivia>();
+        var pairedDirectives = new HashSet<SyntaxTrivia>();
+        var statementRange = GetTopLevelStatementRange(syntaxRoot);
+
+        foreach (var pair in pairs)
+        {
+            var isAmongStatements = IsAmongTopLevelStatements(pair, statementRange);
+            var isRegionInside = isAmongStatements || IsInsideElement(pair.Region.Token);
+
+            pairedDirectives.Add(pair.Region);
+            pairedDirectives.Add(pair.EndRegion);
+
+            if (isRegionInside)
+            {
+                insideDirectives.Add(pair.Region);
+            }
+
+            if (isAmongStatements
+                || IsInsideElement(pair.EndRegion.Token)
+                || (isRegionInside && StandsDirectlyBehindElement(syntaxRoot, pair.EndRegion.Token, GetInnermostElement(pair.Region.Token))))
+            {
+                insideDirectives.Add(pair.EndRegion);
+            }
+        }
+
+        insideDirectives.UnionWith(syntaxRoot.DescendantTrivia(descendIntoTrivia: true)
+                                             .Where(trivia => (SyntaxTriviaUtilities.IsRegionDirective(trivia) || IsUnopenedEndRegion(trivia))
+                                                              && pairedDirectives.Contains(trivia) == false
+                                                              && IsInsideElementOrTopLevelStatement(trivia)));
+
+        return insideDirectives;
     }
 
     /// <summary>
@@ -133,15 +216,44 @@ public static class RegionDirectiveUtilities
 
     /// <summary>
     /// Gets every region pair that belongs to the current type (<see cref="GetOwningTypeDeclaration"/>): its top-level
-    /// regions and the regions nested in them, each with its nesting depth, <c>1</c> for a top-level region
+    /// regions and the regions nested in them, each with its nesting depth, <c>1</c> for a top-level region. A pair with one
+    /// directive elsewhere is left out as a whole, so it neither closes nor nests a region of the type, while a
+    /// <c>#region</c> of the type that nothing in the file closes nests everything behind it (SHARED-TYPEREGION-006)
     /// </summary>
     /// <param name="typeDeclaration">Type declaration</param>
     /// <returns>Region pairs with their nesting depth in closing-directive traversal order</returns>
     public static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> GetTypeRegions(TypeDeclarationSyntax typeDeclaration)
     {
-        return GetRegionPairsWithDepth(typeDeclaration,
-                                       directiveTrivia => IsWithinElementBody(directiveTrivia) == false
-                                                          && GetOwningTypeDeclaration(directiveTrivia) == typeDeclaration);
+        var ownDirectives = typeDeclaration.DescendantTrivia(descendIntoTrivia: true)
+                                           .Where(trivia => SyntaxTriviaUtilities.IsRegionDirective(trivia)
+                                                            && GetOwningTypeDeclaration(trivia) == typeDeclaration
+                                                            && IsInsideElement(trivia.Token) == false)
+                                           .ToList();
+
+        if (ownDirectives.Count == 0)
+        {
+            return [];
+        }
+
+        var fileRegions = _fileRegions.GetValue(typeDeclaration.SyntaxTree, static syntaxTree => ReadFileRegions(syntaxTree.GetRoot()));
+        var ownPositions = new HashSet<int>(ownDirectives.Select(static trivia => trivia.SpanStart));
+        var includedPositions = new HashSet<int>();
+
+        foreach (var regionStart in ownDirectives.Where(static trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia))
+                                                 .Select(static trivia => trivia.SpanStart))
+        {
+            if (fileRegions.TryGetValue(regionStart, out var fileRegion) == false)
+            {
+                includedPositions.Add(regionStart);
+            }
+            else if (fileRegion.IsAmongStatements == false && ownPositions.Contains(fileRegion.EndRegionStart))
+            {
+                includedPositions.Add(regionStart);
+                includedPositions.Add(fileRegion.EndRegionStart);
+            }
+        }
+
+        return GetRegionPairsWithDepth(typeDeclaration, trivia => includedPositions.Contains(trivia.SpanStart));
     }
 
     /// <summary>
@@ -261,6 +373,131 @@ public static class RegionDirectiveUtilities
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Determines whether a node is an element: an entry of a list of declarations or directives that a file, a namespace, a
+    /// type, an extension block, or an enum holds, apart from a top-level statement (SHARED-TYPEREGION-005)
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node is an element</returns>
+    private static bool IsElement(SyntaxNode node)
+    {
+        return node is (MemberDeclarationSyntax and not GlobalStatementSyntax)
+                    or UsingDirectiveSyntax
+                    or ExternAliasDirectiveSyntax
+                    or AttributeListSyntax { Parent: CompilationUnitSyntax };
+    }
+
+    /// <summary>
+    /// Gets the innermost element that holds a token
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns>The element, or <see langword="null"/> when no element holds the token</returns>
+    private static SyntaxNode GetInnermostElement(SyntaxToken token)
+    {
+        return token.Parent?.FirstAncestorOrSelf<SyntaxNode>(IsElement);
+    }
+
+    /// <summary>
+    /// Determines whether a directive in front of a token is inside an element because of the token (SHARED-TYPEREGION-005): an
+    /// element holds the token, and the token neither begins an element, nor ends the list of declarations of one, nor is the
+    /// comma behind a member of an enum
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token's leading trivia is inside an element</returns>
+    private static bool IsInsideElement(SyntaxToken token)
+    {
+        return StandsBetweenDeclarations(token) == false
+               && IsEnumMemberComma(token) == false
+               && GetInnermostElement(token) != null;
+    }
+
+    /// <summary>
+    /// Determines whether a token is the comma behind a member of an enum
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token is such a comma</returns>
+    private static bool IsEnumMemberComma(SyntaxToken token)
+    {
+        return token.IsKind(SyntaxKind.CommaToken)
+               && token.Parent is EnumDeclarationSyntax;
+    }
+
+    /// <summary>
+    /// Determines whether a token directly follows an element, or the comma behind an element that is a member of an enum
+    /// (SHARED-TYPEREGION-007)
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root of the file</param>
+    /// <param name="token">Token</param>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if nothing but such a comma stands between the element and the token</returns>
+    private static bool StandsDirectlyBehindElement(SyntaxNode syntaxRoot, SyntaxToken token, SyntaxNode element)
+    {
+        // Looking a token up by its position, unlike asking a token for the one in front of it, does not walk its siblings
+        var previousToken = syntaxRoot.FindToken(token.FullSpan.Start - 1);
+
+        if (IsEnumMemberComma(previousToken))
+        {
+            previousToken = syntaxRoot.FindToken(previousToken.FullSpan.Start - 1);
+        }
+
+        return previousToken.FullSpan.End == element.FullSpan.End;
+    }
+
+    /// <summary>
+    /// Determines whether a trivia is an <c>#endregion</c> that no <c>#region</c> opens, which the parser files as a bad directive
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if the trivia is such a directive</returns>
+    private static bool IsUnopenedEndRegion(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.BadDirectiveTrivia)
+               && trivia.GetStructure() is BadDirectiveTriviaSyntax directive
+               && directive.Identifier.IsKind(SyntaxKind.EndRegionKeyword);
+    }
+
+    /// <summary>
+    /// Gets the start of the first token of the first top-level statement of a file and the start of the last token of the last one
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root of the file</param>
+    /// <returns>The two positions, or <see langword="null"/> when the file has no top-level statement</returns>
+    private static (int FirstTokenStart, int LastTokenStart)? GetTopLevelStatementRange(SyntaxNode syntaxRoot)
+    {
+        var statements = (syntaxRoot as CompilationUnitSyntax)?.Members.OfType<GlobalStatementSyntax>().ToList();
+
+        return statements is { Count: > 0 }
+                   ? (statements[0].SpanStart, statements[statements.Count - 1].GetLastToken().SpanStart)
+                   : null;
+    }
+
+    /// <summary>
+    /// Reads every region pair of a file for the types in it: where its <c>#endregion</c> starts, and whether the pair is inside
+    /// the top-level statements (<see cref="IsAmongTopLevelStatements"/>)
+    /// </summary>
+    /// <param name="syntaxRoot">Syntax root of the file</param>
+    /// <returns>The pairs by the start of their <c>#region</c></returns>
+    private static Dictionary<int, (int EndRegionStart, bool IsAmongStatements)> ReadFileRegions(SyntaxNode syntaxRoot)
+    {
+        var statementRange = GetTopLevelStatementRange(syntaxRoot);
+
+        return GetRegionPairs(syntaxRoot, includeDirective: null).ToDictionary(static pair => pair.Region.SpanStart,
+                                                                               pair => (pair.EndRegion.SpanStart, IsAmongTopLevelStatements(pair, statementRange)));
+    }
+
+    /// <summary>
+    /// Determines whether a region pair holds a top-level statement or a part of one, or stands between two of them
+    /// (SHARED-TYPEREGION-008)
+    /// </summary>
+    /// <param name="pair">Region pair</param>
+    /// <param name="statementRange">Range of the file's top-level statements (<see cref="GetTopLevelStatementRange"/>)</param>
+    /// <returns><see langword="true"/> if the pair is inside the top-level statements</returns>
+    private static bool IsAmongTopLevelStatements((SyntaxTrivia Region, SyntaxTrivia EndRegion) pair,
+                                                  (int FirstTokenStart, int LastTokenStart)? statementRange)
+    {
+        return statementRange is { } range
+               && pair.Region.SpanStart < range.LastTokenStart
+               && pair.EndRegion.SpanStart > range.FirstTokenStart;
     }
 
     /// <summary>
