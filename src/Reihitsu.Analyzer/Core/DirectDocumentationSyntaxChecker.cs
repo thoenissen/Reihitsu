@@ -63,24 +63,6 @@ internal static class DirectDocumentationSyntaxChecker
     }
 
     /// <summary>
-    /// Gets the first XML node with the specified tag name which documents the member itself
-    /// </summary>
-    /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name</param>
-    /// <returns>The matching node, when present</returns>
-    /// <remarks>
-    /// This searches the nodes returned by <see cref="GetTagsIncludingNested"/> but skips anything inside a
-    /// <c>&lt;code&gt;</c> or <c>&lt;example&gt;</c> sample, where a tag illustrates usage instead of documenting
-    /// the member. Rules which remove the tag they find must use this overload, otherwise the fix deletes sample
-    /// text. Tags nested in prose such as <c>&lt;summary&gt;</c> or <c>&lt;remarks&gt;</c> are still returned —
-    /// they document the member and remain real violations
-    /// </remarks>
-    internal static XmlNodeSyntax GetFirstDocumentingTag(DocumentationCommentTriviaSyntax documentationComment, string tagName)
-    {
-        return GetTagsIncludingNested(documentationComment, tagName).FirstOrDefault(obj => IsInsideSample(obj) == false);
-    }
-
-    /// <summary>
     /// Gets every XML node with the specified tag name which documents the member itself, at the top level of the
     /// comment or nested in another element, in source order
     /// </summary>
@@ -88,9 +70,12 @@ internal static class DirectDocumentationSyntaxChecker
     /// <param name="tagName">Tag name</param>
     /// <returns>The matching nodes</returns>
     /// <remarks>
-    /// Like <see cref="GetFirstDocumentingTag"/>, this skips anything inside a <c>&lt;code&gt;</c> or
-    /// <c>&lt;example&gt;</c> sample. A fix which removes the tag <see cref="GetFirstDocumentingTag"/> reports uses
-    /// it to remove every such tag of the comment in one application
+    /// This skips anything inside a <c>&lt;code&gt;</c> or <c>&lt;example&gt;</c> sample, where a tag illustrates
+    /// usage instead of documenting the member. Rules whose fix removes the tags they find must use this method,
+    /// otherwise the fix deletes sample text. Tags nested in prose such as <c>&lt;summary&gt;</c> or
+    /// <c>&lt;remarks&gt;</c>, or in a tag of the same name, are returned — they document the member. Samples are not
+    /// descended into, so no tag needs a walk over its ancestors and the time does not grow with the nesting depth
+    /// of each tag
     /// </remarks>
     internal static ImmutableArray<XmlNodeSyntax> GetDocumentingTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
     {
@@ -99,13 +84,12 @@ internal static class DirectDocumentationSyntaxChecker
             return [];
         }
 
-        return documentationComment.DescendantNodes()
+        return documentationComment.DescendantNodes(static obj => IsSample(obj) == false)
                                    .Where(obj => obj is XmlElementSyntax or XmlEmptyElementSyntax)
                                    .Cast<XmlNodeSyntax>()
                                    .Where(obj => string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(obj),
                                                                tagName,
                                                                StringComparison.OrdinalIgnoreCase))
-                                   .Where(obj => IsInsideSample(obj) == false)
                                    .ToImmutableArray();
     }
 
@@ -172,22 +156,14 @@ internal static class DirectDocumentationSyntaxChecker
     }
 
     /// <summary>
-    /// Determines whether the node is contained in a code or example sample
+    /// Determines whether the node is a code or example sample
     /// </summary>
     /// <param name="node">Node</param>
-    /// <returns><see langword="true"/> if an ancestor illustrates usage instead of documenting the member</returns>
-    private static bool IsInsideSample(XmlNodeSyntax node)
+    /// <returns><see langword="true"/> if the content of the node illustrates usage instead of documenting the member</returns>
+    private static bool IsSample(SyntaxNode node)
     {
-        for (var ancestor = node.Parent; ancestor != null; ancestor = ancestor.Parent)
-        {
-            if (ancestor is XmlElementSyntax element
-                && _sampleTagNames.Contains(XmlDocumentationElementOrderingUtilities.GetTagName(element)))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return node is XmlElementSyntax element
+               && _sampleTagNames.Contains(XmlDocumentationElementOrderingUtilities.GetTagName(element));
     }
 
     #endregion // Methods
