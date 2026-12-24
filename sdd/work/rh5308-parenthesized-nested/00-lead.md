@@ -22,4 +22,4 @@ None yet.
 
 ## State
 
-- Next step: spec author.
+- Done: spec author, `shape question` (`01-spec-author.md`). Waiting for the maintainer: its questions 1 and 2, asked in the chat with unchanged labels. Next: record the answers here, continue the spec author with them for the full draft.
