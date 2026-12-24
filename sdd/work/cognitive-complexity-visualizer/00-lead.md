@@ -70,6 +70,9 @@ Request during the run, not a change of its scope: the run's final message repor
 | 15 | implementer | Which line of notes is current after a tap, a return, a new tick | withdrawn as a lead decision: `14-spec-checker.md` shows two readings the answers do not decide, so it is an output question (fourth batch) | `maintainer.md`, *Ask unless an example decides it* | it is in question | – |
 | 16 | spec checker | "Format" with an unchanged input: which line of notes is current | the first, as built; PLAY-017 says so and one test pins it | the fourth batch said that new notes after "Format" always start at the first line, and "Format" always replaces the notes | answered | – |
 | 17 | spec checker | A third cleaner run and spec check for one sentence and one test | skipped: the test implementer formats its file, the auditor reads the sentence, the validator builds Release | no production code changes | nothing visible changes | – |
+| 18 | auditor | Finding 1: two `var` variables whose type cannot be inferred lose the line about unknown types | repair round 1: the line shows; `var` is no name of an undeclared type | PLAY-024 demands it, and `07-spec-author.md` lists a `var` variable from an unknown value as showing the line | unchanged requirement and answer | – |
+| 19 | auditor | Hint: `PlaygroundUnknownNames` grows faster than quadratically with the unbound operators of one expression (200 flags: 6.4 s) | taken into repair round 1 as an adjacent fix, when a small change does it | the page freezes meanwhile, and the code is new in this run | same output, sooner | – |
+| 20 | auditor | Hint: `_order.IsPaid & _order.IsOpen`, `_order` from an undeclared base class or another part of a partial type: no line | as built, as decision 11 | the text has the same form as `Kind.A` and `Kind.B`; the page cannot tell them apart | same reason as decision 11; named in the PR and the final report | – |
 
 ## Follow-up candidates
 
@@ -78,6 +81,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: cleaner clean (`17`), spec checker (`18`) one low finding, routed as decision 16.
-- Next: auditor (full, `20`), validator (`21`).
+- Last step: full audit of e9b7ab3 (`20-auditor.md`): one high finding, repair round 1 of 3 open. Worklist: decisions 18 and 19.
+- Next: test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the repair (`25`), validator (`26`).
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
