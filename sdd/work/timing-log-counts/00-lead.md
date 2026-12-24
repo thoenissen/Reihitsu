@@ -16,6 +16,7 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | test implementer | Must the crash of a test host at `normal` verbosity, after a raw summary-shaped line, be covered? | No test is required for it. The implementer covers it when the chosen mechanism does so at no extra cost; otherwise it is an accepted limit that `scripts/README.md` states | The run has no counts of its own there, its line already says `result=failure`, and it needs a crash, a non-default verbosity, and raw output of that shape together | The timing log is internal tooling | `8f5f0bf` |
 | 2 | spec checker | A non-English `DOTNET_CLI_UI_LANGUAGE` matches neither the summary nor `Total tests:` | Left as on `main`, no follow-up | The log has only ever read the English summary, no repository script sets the variable, and it was derived from reading, not run | The timing log is internal tooling | - |
+| 3 | auditor | With `DOTNET_SYSTEM_CONSOLE_ALLOW_ANSI_COLOR_REDIRECTION=1` the run's own summary is no longer read and the log says `-` | Accepted | `-` is an allowed value, never a wrong count; nothing in the repository sets the variable | The timing log is internal tooling | - |
 
 ## Follow-up candidates
 
@@ -23,4 +24,4 @@ None.
 
 ## State
 
-Last step finished: cleaner (build green, 0 warnings), spec checker (`cb6d38c`, no findings). Next: full audit, then validator.
+Last step finished: full audit of `cf1464f` (`05-auditor.md`, verdict findings). Repair round 1 of 3, worklist: finding 1 (missing test, PR-introduced) to the test implementer. Next after it: cleaner, spec checker, auditor on the repair, validator.
