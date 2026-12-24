@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -714,6 +715,72 @@ public class RH5518FieldAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
     public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
     {
         await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5518"));
+    }
+
+    /// <summary>
+    /// Verifies that the fix, applied alone and with Fix All, splits the <c>field:</c> lists of statements, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsTheListsOfStatements(string endOfLine)
+    {
+        await VerifyEachCodeFixWithEndOfLine(StatementAttributeListSources.CreateReported("RH5518", "field"),
+                                             StatementAttributeListSources.CreateFixed("field"),
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 // An attribute list on a statement does not compile
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
+    }
+
+    /// <summary>
+    /// Verifies that the fix, applied alone and with Fix All, splits the <c>field:</c> lists of top-level statements, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsTheListsOfTopLevelStatements(string endOfLine)
+    {
+        const string testData = """
+                                {|RH5518:[field: A, B]|}
+                                int x = 1;
+
+                                {|RH5518:[field: A, B]|}
+                                x++;
+                                """;
+        const string fixedData = """
+                                 [field: A]
+                                 [field: B]
+                                 int x = 1;
+
+                                 [field: A]
+                                 [field: B]
+                                 x++;
+                                 """;
+
+        await VerifyEachCodeFixWithEndOfLine(testData,
+                                             fixedData,
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 // An attribute list on a statement does not compile
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
     }
 
     #endregion // Tests

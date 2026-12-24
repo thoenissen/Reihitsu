@@ -1485,6 +1485,65 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
         await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that Fix All gives the result of the single fixes when the second list of an accessor starts on a line that begins
+    /// inside the first one: its further list stands behind the indentation of the line the first split leaves it on, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsAListBehindASplitListOverSeveralLinesOfTheSameAccessor(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    private int _v;
+
+                                    int P
+                                    {
+                                        {|RH5531:[A,
+                                            B]|} {|RH5531:[param: A, B]|} get => _v;
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     private int _v;
+
+                                     int P
+                                     {
+                                         [A]
+                                         [B] [param: A]
+                                         [param: B] get => _v;
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
