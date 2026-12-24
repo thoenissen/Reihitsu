@@ -52,9 +52,9 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// directive, or disabled text, except the gap in front of a statement's <c>;</c> and the gaps of FMT-BREAK-102: the precheck refuses an input that holds
 /// one in the other gaps (FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-024); in front of a statement's <c>;</c> it refuses only a
 /// comment, so that join is refused across a directive or disabled text (FMT-BREAK-001, FMT-BREAK-051), and the <c>;</c>
-/// keeps its line below it. In the gaps of FMT-BREAK-102 it refuses such trivia only inside the type of a declaration or a
-/// parameter, so a join there is refused across it, and the calling conventions of a function-pointer type that hold it keep
-/// all their line breaks. The gaps inside an attribute list are no gaps of <see cref="JoinedGapUtilities.GetGap"/>, so the
+/// keeps its line below it. <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states the refusal of such trivia
+/// in the gaps of FMT-BREAK-102; a join there is refused across it, and the calling conventions of a function-pointer type that
+/// hold it keep all their line breaks. The gaps inside an attribute list are no gaps of <see cref="JoinedGapUtilities.GetGap"/>, so the
 /// precheck refuses no trivia there, and a join there is refused across a comment, a directive, or disabled text
 /// (FMT-BREAK-001, FMT-BREAK-068). A gap is joined only when the root holds both of its tokens. A join writes the minimal separator
 /// (<see cref="LineBreakTriviaUtilities.CreateJoinSeparator"/>). A gap whose token in front lies outside the root is not

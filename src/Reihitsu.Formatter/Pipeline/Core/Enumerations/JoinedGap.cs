@@ -8,7 +8,7 @@
 /// or disabled text (FMT-UNSUP-017) — in front of a statement's, a declaration's, or a directive's <c>;</c> and of the <c>;</c>
 /// of an expression body only a comment —, except the gaps inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever
 /// the type stands (FMT-UNSUP-024), and the gaps inside a function-pointer type and between the brackets of an array rank
-/// specifier, which it refuses only inside the type of a declaration or a parameter (FMT-UNSUP-004, FMT-UNSUP-024)
+/// specifier (FMT-BREAK-102), whose refusal <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states
 /// </summary>
 internal enum JoinedGap
 {

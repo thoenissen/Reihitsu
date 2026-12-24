@@ -26,8 +26,8 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 /// directive's head (FMT-BREAK-070), the gaps next to a range's <c>..</c> (FMT-BREAK-071), the gap behind a spread's or a
 /// slice's <c>..</c> (FMT-BREAK-072), and the gaps in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a
 /// type argument list's <c>&lt;</c> (FMT-BREAK-076), which the precheck refuses as well, and of the gaps inside a function-pointer
-/// type and between the brackets of an array rank specifier without a size (FMT-BREAK-102), which the precheck refuses only
-/// inside the type of a declaration or a parameter (FMT-UNSUP-004, FMT-UNSUP-024). Each gap lies between two neighbouring tokens and is
+/// type and between the brackets of an array rank specifier without a size (FMT-BREAK-102), whose refusal
+/// <see cref="Precheck.PrecheckPhase.GetJoinedGapReason(JoinedGap)"/> states. Each gap lies between two neighbouring tokens and is
 /// decided by the syntax tree alone, from the roles of those two tokens
 /// </summary>
 internal static class JoinedGapUtilities
