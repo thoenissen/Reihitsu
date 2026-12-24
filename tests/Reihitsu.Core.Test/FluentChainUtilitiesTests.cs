@@ -18,11 +18,11 @@ public class FluentChainUtilitiesTests
     /// Verifies that a null-forgiving operator represents an invoked link when its member-access dot shares the line
     /// </summary>
     [TestMethod]
-    public void GetInvokedLinkOperatorReturnsNullForgivingOperatorForSameLineAccess()
+    public void GetLinkOperatorReturnsNullForgivingOperatorForSameLineAccess()
     {
         var memberAccess = GetOutermostInvokedMemberAccess("value?.B()!.C()");
 
-        var operatorToken = FluentChainUtilities.GetInvokedLinkOperator(memberAccess);
+        var operatorToken = FluentChainUtilities.GetLinkOperator(memberAccess);
 
         Assert.AreEqual(SyntaxKind.ExclamationToken, operatorToken.Kind());
     }
@@ -31,11 +31,11 @@ public class FluentChainUtilitiesTests
     /// Verifies that a null-forgiving operator still represents the invoked link when its member-access dot is wrapped
     /// </summary>
     [TestMethod]
-    public void GetInvokedLinkOperatorReturnsNullForgivingOperatorForWrappedAccess()
+    public void GetLinkOperatorReturnsNullForgivingOperatorForWrappedAccess()
     {
         var memberAccess = GetOutermostInvokedMemberAccess("value?.B()!\n.C()");
 
-        var operatorToken = FluentChainUtilities.GetInvokedLinkOperator(memberAccess);
+        var operatorToken = FluentChainUtilities.GetLinkOperator(memberAccess);
 
         Assert.AreEqual(SyntaxKind.ExclamationToken, operatorToken.Kind());
     }

@@ -1884,6 +1884,58 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
         await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix of a conditional expression a <c>switch</c> inside an argument switches on joins the line break
+    /// behind <c>checked</c>, as formatting the document does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsALineBreakInFrontOfAnOpeningDelimiterInsideAnArgument(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(long a, bool f)
+                                    {
+                                        Use((f {|RH5308:?|} checked
+                                             ((int)a)
+                                             : 2) switch
+                                            {
+                                                _ => 1
+                                            });
+                                    }
+
+                                    void Use(object value)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(long a, bool f)
+                                     {
+                                         Use((f
+                                                  ? checked((int)a)
+                                                  : 2) switch
+                                             {
+                                                 _ => 1
+                                             });
+                                     }
+
+                                     void Use(object value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

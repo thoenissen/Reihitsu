@@ -292,13 +292,12 @@ public class RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzerTests : A
     }
 
     /// <summary>
-    /// Verifies that a comment before a type test inside an if header is not reported
+    /// Verifies that a comment before a type test inside an if header is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-007")]
-    [Requirement("SHARED-COMMENT-008")]
-    public async Task VerifyNoDiagnosticForCommentBeforeTypeTestInHeader()
+    public async Task VerifyCommentBeforeTypeTestInHeaderIsReported()
     {
         const string testData = """
                                 internal class TestClass
@@ -306,7 +305,7 @@ public class RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzerTests : A
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         if (o
-                                            // text check
+                                            {|#0:// text check|}
                                             is string)
                                         {
                                         }
@@ -316,7 +315,7 @@ public class RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzerTests : A
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -543,12 +542,12 @@ public class RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzerTests : A
     }
 
     /// <summary>
-    /// Verifies that a comment before the block of a lambda inside an if header is not reported
+    /// Verifies that a comment before the block of a lambda inside an if header is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-006")]
-    public async Task VerifyNoDiagnosticForCommentBeforeLambdaBlockInHeader()
+    public async Task VerifyCommentBeforeLambdaBlockInHeaderIsReported()
     {
         const string testData = """
                                 using System;
@@ -558,7 +557,7 @@ public class RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzerTests : A
                                     void Method(bool a, bool b, int[] items, object o)
                                     {
                                         if (((Func<bool>)(() =>
-                                            // body
+                                            {|#0:// body|}
                                             {
                                                 return a;
                                             }))())
@@ -570,7 +569,7 @@ public class RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzerTests : A
                                 }
                                 """;
 
-        await Verify(testData);
+        await Verify(testData, Diagnostics(RH5039CommentsMustNotBePlacedInsideStatementHeaderAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

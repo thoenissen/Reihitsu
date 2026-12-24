@@ -125,72 +125,6 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Gets the braces of a brace scope that <see cref="ComputeBaseIndentLevel"/> counts when they enclose a position: a
-    /// block, a type, a block-scoped namespace, an enum, a switch statement, an accessor list, an initializer of any kind,
-    /// or an anonymous object. It is the one list of the brace scopes that this count uses; the layout model's own
-    /// question, which scopes indent their children (<see cref="GetIndentingScopeRange"/>), is answered separately. The
-    /// braces enclose a position that starts at or after the end of the opening brace and before the start of the
-    /// closing brace. A brace the parser could not find has no width, so a position that starts exactly where the parser
-    /// placed a missing opening brace is enclosed by it, the same as a position right after a present one. The braces are
-    /// returned with a missing brace among them; <see cref="ComputeBaseIndentLevel"/> counts the scope only when both are
-    /// present. A type declared with a semicolon has no braces and encloses nothing, and the braces of a declaration do
-    /// not enclose its own attribute lists, which stand in front of them
-    /// </summary>
-    /// <param name="node">Node to inspect</param>
-    /// <param name="position">Position that the braces have to enclose</param>
-    /// <param name="openBrace">The opening brace, which may be missing</param>
-    /// <param name="closeBrace">The closing brace, which may be missing</param>
-    /// <returns><see langword="true"/> if the node is such a brace scope and its braces enclose the position</returns>
-    public static bool TryGetEnclosingBraces(SyntaxNode node, int position, out SyntaxToken openBrace, out SyntaxToken closeBrace)
-    {
-        (openBrace, closeBrace) = node switch
-                                  {
-                                      BlockSyntax block => (block.OpenBraceToken, block.CloseBraceToken),
-                                      TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
-                                      NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
-                                      EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
-                                      SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
-                                      AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
-                                      InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
-                                      AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
-                                      _ => (default, default)
-                                  };
-
-        return openBrace.IsKind(SyntaxKind.None) == false
-               && position >= openBrace.Span.End
-               && position < closeBrace.SpanStart;
-    }
-
-    /// <summary>
-    /// Determines whether a node on the path from a token to the construct around it lays out the token's line itself -
-    /// an indenting scope (<see cref="IsIndentingScope"/>), an initializer, an anonymous object, a switch expression, the
-    /// interior of a collection expression behind its <c>[</c>, a recursive, list, or parenthesized pattern, an accessor
-    /// list, an interpolation hole, or the clauses of a query. The analyzers decide with it which gaps of a comment region
-    /// belong to a nested construct, and the formatter decides with it which lines inside a list element it joins and
-    /// aligns with the element, so both draw the same boundary
-    /// </summary>
-    /// <param name="node">Node on the path from the token to the construct around it</param>
-    /// <param name="token">Token</param>
-    /// <returns><see langword="true"/> if the node owns the token's line</returns>
-    public static bool IsOwningConstruct(SyntaxNode node, SyntaxToken token)
-    {
-        return node switch
-               {
-                   CollectionExpressionSyntax collection => token != collection.OpenBracketToken,
-                   InitializerExpressionSyntax
-                   or AnonymousObjectCreationExpressionSyntax
-                   or SwitchExpressionSyntax
-                   or RecursivePatternSyntax
-                   or ListPatternSyntax
-                   or ParenthesizedPatternSyntax
-                   or AccessorListSyntax
-                   or InterpolationSyntax
-                   or QueryBodySyntax => true,
-                   _ => IsIndentingScope(node)
-               };
-    }
-
-    /// <summary>
     /// Determines whether any ancestor of a node, all the way to the root, is an object initializer or an
     /// anonymous object - not only the nearest one. Both are anchor-derived rather than level-derived: their
     /// members align to a token's own column plus one indentation size, not to a multiple of
@@ -383,7 +317,7 @@ public static class SyntaxIndentationUtilities
 
     /// <summary>
     /// Determines whether an ancestor owns an indenting scope containing the specified position: a brace scope whose
-    /// braces enclose the position and are both present (<see cref="TryGetEnclosingBraces"/>), or a switch section whose
+    /// braces enclose the position and are both present (<see cref="ConstructDelimiterUtilities.TryGetEnclosingBraces"/>), or a switch section whose
     /// statements hold it. This model additionally recognizes <see cref="InitializerExpressionSyntax"/> and
     /// <see cref="AnonymousObjectCreationExpressionSyntax"/>, unlike <see cref="GetIndentingScopeRange"/>, because
     /// its consumer - <see cref="ComputeBaseIndentLevel"/>'s caller in the attribute-placement code fixes - needs an
@@ -405,7 +339,7 @@ public static class SyntaxIndentationUtilities
             return IsInsideScopeRange(spanStart, GetIndentingScopeRange(switchSection));
         }
 
-        return TryGetEnclosingBraces(node, spanStart, out var openBrace, out var closeBrace)
+        return ConstructDelimiterUtilities.TryGetEnclosingBraces(node, spanStart, out var openBrace, out var closeBrace)
                && openBrace.IsMissing == false
                && closeBrace.IsMissing == false;
     }

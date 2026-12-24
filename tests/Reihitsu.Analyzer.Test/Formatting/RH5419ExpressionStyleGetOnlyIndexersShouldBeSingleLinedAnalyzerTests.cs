@@ -2819,6 +2819,47 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix is offered when the line break in front of the brace of a one-line array initializer inside an
+    /// argument is all that kept the result on several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5419-004")]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixIsOfferedWhenTheFormatterJoinsTheBraceOfAnArrayInitializer(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5419:object this[int i]
+                                        => Use(new[]
+                                                   { 1 });|}
+
+                                    static object Use(params object[] values)
+                                    {
+                                        return values;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     object this[int i] => Use(new[] { 1 });
+
+                                     static object Use(params object[] values)
+                                     {
+                                         return values;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

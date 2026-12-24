@@ -18,8 +18,9 @@ env:
 jobs:
   sonarcloud:
     runs-on: ubuntu-latest
-    # The self-hosting scans run in their own workflow (SelfHosting.yml), and so do the
-    # tests of the Cost category (CostTests.yml), which the Test step filters out.
+    # The self-hosting scans run in their own workflow (SelfHosting.yml), and so do the tests of
+    # the repository tooling (ToolingTests.yml) and the tests of the Cost category (CostTests.yml),
+    # which the Test step filters out.
     # A backstop far above a normal run; a hung test already fails
     # within the hang timeout of the test steps (scripts/README.md, "Hang timeout").
     timeout-minutes: 120
@@ -52,11 +53,12 @@ jobs:
         if: env.SONAR_ENABLED == 'true'
         run: dotnet tool install --global dotnet-sonarscanner
 
+      # No test of this workflow runs Reihitsu.Tooling (ToolingTests.yml does), so its coverage is not measured.
       - name: Sonarscanner begin
         if: env.SONAR_ENABLED == 'true'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: dotnet sonarscanner begin /d:sonar.host.url=https://sonarcloud.io /o:thoenissen /k:thoenissen_Reihitsu /d:sonar.token=$SONAR_TOKEN /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml /d:sonar.qualitygate.wait=true
+        run: dotnet sonarscanner begin /d:sonar.host.url=https://sonarcloud.io /o:thoenissen /k:thoenissen_Reihitsu /d:sonar.token=$SONAR_TOKEN /d:sonar.cs.vscoveragexml.reportsPaths=coverage.xml "/d:sonar.coverage.exclusions=src/Reihitsu.Tooling/**" /d:sonar.qualitygate.wait=true
 
       - name: Build
         run: dotnet build --no-incremental --configuration Release
@@ -66,7 +68,7 @@ jobs:
       - name: Test
         if: env.SONAR_ENABLED == 'true'
         run: |
-          for project in Reihitsu.Analyzer.Test Reihitsu.Formatter.Test Reihitsu.Core.Test Reihitsu.Cli.Test Reihitsu.Tooling.Test Reihitsu.Playground.Test; do
+          for project in Reihitsu.Analyzer.Test Reihitsu.Formatter.Test Reihitsu.Core.Test Reihitsu.Cli.Test Reihitsu.Playground.Test; do
             dotnet-coverage collect "dotnet test tests/$project/$project.csproj --no-build --configuration Release -m --blame-hang-timeout 10min --blame-hang-dump-type none --filter TestCategory!=Cost" --settings .github/dotnet-coverage.settings.xml -f xml -o "coverage-$project.xml"
           done
           dotnet-coverage merge coverage-*.xml -f xml -o coverage.xml --remove-input-files
