@@ -144,9 +144,10 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Settles what becomes of two <c>///</c> comments that the reorder brought directly below each other. This is the only
-    /// place that joins or separates such comments (FMT-USING-010, FMT-PIPE-021). Two that lead the same directive become one.
-    /// One behind another token is kept apart by a blank line, because the parser would otherwise take the lines below it from
-    /// what they lead, except behind an opening brace, where no blank line stands (FMT-BLANK-007)
+    /// place that joins or separates such comments (FMT-USING-010, FMT-PIPE-021). Two that lead the same directive become one
+    /// where the first starts its line, see <see cref="JoinDocumentationComments"/>. One behind another token is
+    /// kept apart by a blank line, because the parser would otherwise take the lines below it from what they lead, except
+    /// behind an opening brace, where no blank line stands (FMT-BLANK-007)
     /// </summary>
     /// <param name="directives">The organized directives</param>
     /// <param name="tokenInFrontOfBlock">The token in front of the block</param>
@@ -184,11 +185,12 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Makes one comment of <c>///</c> comments with nothing but whitespace between them, as the parser reads them. The
-    /// settled comments, such as a <c>///</c> comment behind a <c>/** */</c> comment on its line, are restored first
+    /// Makes one comment of <c>///</c> comments with nothing but whitespace between them, where the first one starts its line.
+    /// Below one behind another comment on its line, such as <c>/** */ ///</c>, a comment stays on its own, because the later
+    /// lines of such a comment keep their columns instead of being laid out (FMT-DOC-003). The settled comments are restored first
     /// </summary>
     /// <param name="leadingTrivia">The leading trivia of a directive</param>
-    /// <returns>The trivia with its comments restored and one comment for each run of <c>///</c> lines</returns>
+    /// <returns>The trivia with its comments restored and joined</returns>
     private static SyntaxTriviaList JoinDocumentationComments(SyntaxTriviaList leadingTrivia)
     {
         var result = new List<SyntaxTrivia>(leadingTrivia.Count);
@@ -199,7 +201,12 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
             if (contentIndex >= 0
                 && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                && result[contentIndex].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+                && result[contentIndex].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                && result.Take(contentIndex)
+                         .Reverse()
+                         .SkipWhile(static previous => previous.IsKind(SyntaxKind.WhitespaceTrivia))
+                         .Take(1)
+                         .All(SyntaxTriviaUtilities.EndsLine))
             {
                 var text = string.Concat(result.Skip(contentIndex).Append(trivia).Select(static line => line.ToFullString()));
 
