@@ -21,7 +21,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that a nested class given as target loses the semicolon on a line of its own behind its closing brace, through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> and through <see cref="ReihitsuFormatter.FormatNode"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -123,7 +123,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that a nested class given as target to
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// keeps its own semicolon, the target's last token, where a conditional directive stands inside it and only a line break
     /// lies between the closing brace and the semicolon
     /// </summary>
@@ -139,7 +139,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies the example of FMT-STRUCT-018 for an empty class given as target to
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, parsed without a symbol <c>X</c>: the
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, parsed without a symbol <c>X</c>: the
     /// disabled text behind its closing brace lies outside the target and keeps the braces
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -413,7 +413,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     /// <param name="root">The document's root</param>
     /// <param name="name">Name of the class</param>
     /// <returns>The class</returns>
-    private static SyntaxNode SelectClass(SyntaxNode root, string name)
+    private static ClassDeclarationSyntax SelectClass(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single(declaration => declaration.Identifier.Text == name);
     }
@@ -433,7 +433,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
 
     /// <summary>
     /// Formats the class with the given name under LF and CRLF line endings through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, asserting the document's text after one pass and that a
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, asserting the document's text after one pass and that a
     /// second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -478,7 +478,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the class with the given name in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="className">Name of the target class</param>
@@ -489,7 +489,7 @@ public class ReihitsuFormatterNodeClosingBraceSemicolonTests : FormatterTestsBas
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
         var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
                                                                         SelectClass(root, className),
-                                                                        TestContext.CancellationToken)).Output;
+                                                                        cancellationToken: TestContext.CancellationToken)).Output;
 
         return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
     }

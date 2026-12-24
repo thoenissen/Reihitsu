@@ -99,10 +99,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixCostTests
                                                                   endingName,
                                                                   $"Applying the fix to {BaseLength} and {BaseLength * LinearCostVerifier.GrowthFactor} groups of strings and comments under {endingName} line endings must take time in proportion to their number",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  LongRepetitions,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, LongRepetitions, true),
                                                                   () => ApplyAsync(baseInput),
                                                                   () => ApplyAsync(longInput))
                                         .ConfigureAwait(false);

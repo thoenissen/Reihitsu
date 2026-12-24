@@ -560,7 +560,7 @@ public static class EmptyTypeDeclarationSemicolonAnalysisUtilities
         }
 
         return groupOfOneBranchCounts
-               || group.Any(static related => related.IsKind(SyntaxKind.ElifDirectiveTrivia) || related.IsKind(SyntaxKind.ElseDirectiveTrivia));
+               || group.Exists(static related => related.IsKind(SyntaxKind.ElifDirectiveTrivia) || related.IsKind(SyntaxKind.ElseDirectiveTrivia));
     }
 
     /// <summary>

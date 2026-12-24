@@ -306,8 +306,8 @@ public class SpacingNextToCommentsTests
                     }
                 }
 
-                Assert.IsTrue(reports.All(report => spans.Any(span => report.Location.SourceSpan.Start >= span.Start
-                                                                      && report.Location.SourceSpan.Start < span.End)),
+                Assert.IsTrue(reports.TrueForAll(report => spans.Exists(span => report.Location.SourceSpan.Start >= span.Start
+                                                                                && report.Location.SourceSpan.Start < span.End)),
                               "A diagnostic is reported outside the copies.");
             }
         }

@@ -1127,7 +1127,7 @@ public sealed class RequirementCoverageTests
     /// </summary>
     /// <param name="exemptions">Exempted spec paths, relative to <c>sdd/specs</c>, each with its reason</param>
     /// <returns>The exemptions keyed by spec path</returns>
-    private static IReadOnlyDictionary<string, string> CreateExemptions(params (string SpecPath, string Reason)[] exemptions)
+    private static Dictionary<string, string> CreateExemptions(params (string SpecPath, string Reason)[] exemptions)
     {
         return exemptions.ToDictionary(exemption => exemption.SpecPath, exemption => exemption.Reason, StringComparer.Ordinal);
     }

@@ -199,7 +199,7 @@ internal sealed class SwitchCaseBraceRewriter : KeptPartSkippingRewriter
             foreach (var simpleName in section.DescendantNodes().OfType<SimpleNameSyntax>())
             {
                 if (declaringSections.TryGetValue(simpleName.Identifier.ValueText, out var sections)
-                    && sections.Any(declaringSection => declaringSection != section)
+                    && sections.Exists(declaringSection => declaringSection != section)
                     && IsBoundInsideSection(simpleName, section) == false)
                 {
                     return true;

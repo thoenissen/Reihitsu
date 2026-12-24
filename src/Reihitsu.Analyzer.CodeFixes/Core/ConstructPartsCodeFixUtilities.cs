@@ -63,8 +63,8 @@ internal static class ConstructPartsCodeFixUtilities
                                                                   getParts(construct).ToList(),
                                                                   keepsLinesAboveParts,
                                                                   keepsLineBreaksInParts,
-                                                                  cancellationToken,
-                                                                  CodeFixLineLength.NoLimit)
+                                                                  CodeFixLineLength.NoLimit,
+                                                                  cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

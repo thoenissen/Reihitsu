@@ -277,7 +277,7 @@ public static class RegionDirectiveUtilities
         var containingRegions = regions.Where(currentRegion => Contains((currentRegion.Region, currentRegion.EndRegion), memberDeclaration))
                                        .ToList();
 
-        if (containingRegions.Any(currentRegion => currentRegion.NestingDepth == 1) == false)
+        if (containingRegions.Exists(currentRegion => currentRegion.NestingDepth == 1) == false)
         {
             return false;
         }

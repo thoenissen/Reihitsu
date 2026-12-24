@@ -40,7 +40,7 @@ internal sealed class StructuralTransformPhase : IFormattingPhase
     /// <see cref="EmptyTypeDeclarationSemicolonTransform"/>, so an empty type is converted as the same declaration written without
     /// the semicolon behind its closing brace (FMT-STRUCT-017, FMT-STRUCT-031)
     /// </remarks>
-    private static IReadOnlyList<CSharpSyntaxRewriter> CreateRewriters(FormattingContext context, CancellationToken cancellationToken)
+    private static List<CSharpSyntaxRewriter> CreateRewriters(FormattingContext context, CancellationToken cancellationToken)
     {
         var rewriters = new List<CSharpSyntaxRewriter>
                         {
