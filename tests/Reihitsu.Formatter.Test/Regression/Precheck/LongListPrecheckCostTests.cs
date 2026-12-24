@@ -77,7 +77,7 @@ public class LongListPrecheckCostTests : FormatterTestsBase
             var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
 
             var stopwatch = Stopwatch.StartNew();
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             stopwatch.Stop();
 

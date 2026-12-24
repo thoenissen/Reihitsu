@@ -80,10 +80,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalysisCost
                                                               endingName,
                                                               $"Analyzing {BaseSize} and {largeSize} documentation comments under {endingName} line endings must take time in proportion to their number",
                                                               "analysis",
-                                                              MaximumCostRatio,
-                                                              MaximumRounds,
-                                                              1,
-                                                              true,
+                                                              new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, true),
                                                               () => AnalyzeAsync(baseInput),
                                                               () => AnalyzeAsync(largeInput))
                                     .ConfigureAwait(false);

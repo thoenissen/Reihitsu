@@ -636,8 +636,8 @@ public class WrapByWidthTests : FormatterTestsBase
                                         .WithAdditionalAnnotations(nodeAnnotation));
 
             var output = ReihitsuFormatter.FormatSyntaxTree(tree.WithRootAndOptions(root, tree.Options),
-                                                            TestContext.CancellationToken,
-                                                            MaximumLineLength)
+                                                            MaximumLineLength,
+                                                            cancellationToken: TestContext.CancellationToken)
                                           .Output
                                           .GetRoot(TestContext.CancellationToken);
 

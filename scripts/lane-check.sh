@@ -74,11 +74,9 @@ fi
 
 repository_root="$(reihitsu_repo_root)"
 
-if [[ -z "$base_revision" ]]; then
-    if ! base_revision="$(git -C "$repository_root" merge-base origin/main HEAD)"; then
-        echo "lane-check.sh: could not resolve a base revision. Pass --base explicitly." >&2
-        exit 2
-    fi
+if [[ -z "$base_revision" ]] && ! base_revision="$(git -C "$repository_root" merge-base origin/main HEAD)"; then
+    echo "lane-check.sh: could not resolve a base revision. Pass --base explicitly." >&2
+    exit 2
 fi
 
 diff_arguments=(diff --name-status --no-renames "$base_revision")

@@ -1235,8 +1235,8 @@ public class IdempotencyTests : FormatterTestsBase
         {
             var input = NormalizeLineEndings(CommentJoinTestData, endOfLine);
             var firstPass = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
-                                                               TestContext.CancellationToken).Output;
-            var secondPass = ReihitsuFormatter.FormatSyntaxTree(firstPass, TestContext.CancellationToken).Output;
+                                                               cancellationToken: TestContext.CancellationToken).Output;
+            var secondPass = ReihitsuFormatter.FormatSyntaxTree(firstPass, cancellationToken: TestContext.CancellationToken).Output;
             var formatted = firstPass.GetRoot(TestContext.CancellationToken).ToFullString();
 
             Assert.AreEqual(formatted,
@@ -1300,9 +1300,9 @@ public class IdempotencyTests : FormatterTestsBase
             var normalized = NormalizeLineEndings(input, endOfLine);
             var firstPass = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(normalized,
                                                                                           cancellationToken: TestContext.CancellationToken),
-                                                               TestContext.CancellationToken).Output;
+                                                               cancellationToken: TestContext.CancellationToken).Output;
             var firstResult = firstPass.GetRoot(TestContext.CancellationToken).ToFullString();
-            var secondResult = ReihitsuFormatter.FormatSyntaxTree(firstPass, TestContext.CancellationToken)
+            var secondResult = ReihitsuFormatter.FormatSyntaxTree(firstPass, cancellationToken: TestContext.CancellationToken)
                                                 .Output
                                                 .GetRoot(TestContext.CancellationToken)
                                                 .ToFullString();
@@ -1324,7 +1324,7 @@ public class IdempotencyTests : FormatterTestsBase
             var normalized = NormalizeLineEndings(input, endOfLine);
             var formatted = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(normalized,
                                                                                           cancellationToken: TestContext.CancellationToken),
-                                                               TestContext.CancellationToken).Output;
+                                                               cancellationToken: TestContext.CancellationToken).Output;
             var actual = formatted.GetRoot(TestContext.CancellationToken).ToFullString();
 
             Assert.AreEqual(normalized, actual, $"Formatter must produce no changes under {DescribeLineEnding(endOfLine)} line endings.");

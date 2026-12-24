@@ -213,7 +213,7 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
     /// </summary>
     /// <param name="node">The outermost chain node</param>
     /// <returns>The node with normalized chain line breaks</returns>
-    private SyntaxNode NormalizeChain(ExpressionSyntax node)
+    private ExpressionSyntax NormalizeChain(ExpressionSyntax node)
     {
         var chain = FluentChain.Create(node);
 

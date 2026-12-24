@@ -32,8 +32,8 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     /// <summary>
     /// Verbs that introduce a behavior-narrating sentence and therefore must not start the summary of a property or indexer
     /// </summary>
-    private static readonly HashSet<string> _sentenceLeadingVerbs = new(StringComparer.OrdinalIgnoreCase)
-                                                                    {
+    private static readonly HashSet<string> _sentenceLeadingVerbs = [
+                                                                        with(StringComparer.OrdinalIgnoreCase),
                                                                         "Gets",
                                                                         "Sets",
                                                                         "Returns",
@@ -43,7 +43,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
                                                                         "Determines",
                                                                         "Holds",
                                                                         "Stores"
-                                                                    };
+                                                                    ];
 
     #endregion // Fields
 

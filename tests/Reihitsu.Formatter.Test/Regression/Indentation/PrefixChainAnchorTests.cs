@@ -716,7 +716,9 @@ public class PrefixChainAnchorTests : FormatterTestsBase
                     Assert.Fail("Expected a method declaration in the test document.");
                 }
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                method,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var actual = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(TabPrefixExpected, endOfLine),

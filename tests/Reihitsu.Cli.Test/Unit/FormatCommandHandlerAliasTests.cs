@@ -111,15 +111,16 @@ public sealed class FormatCommandHandlerAliasTests
                                                          CreateFormatter(),
                                                          Substitute.For<IDiffGenerator>());
         var handler = new FormatCommandHandler([RealPath, LinkPath],
-                                               checkOnly: false,
-                                               dryRun: false,
-                                               verbose: true,
-                                               force: true,
-                                               utf8Bom,
-                                               LanguageVersionResolver.MaxSupportedLanguageVersion,
-                                               dependencies,
-                                               suppressUnsupported: false,
-                                               maxParallelism: 2);
+                                               new FormatCommandOptions(CheckOnly: false,
+                                                                        DryRun: false,
+                                                                        Verbose: true,
+                                                                        Force: true,
+                                                                        utf8Bom,
+                                                                        LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                                                        SuppressUnsupported: false,
+                                                                        MaxParallelism: 2,
+                                                                        MaxLineLength: null),
+                                               dependencies);
 
         return await handler.ExecuteAsync(CancellationToken.None);
     }

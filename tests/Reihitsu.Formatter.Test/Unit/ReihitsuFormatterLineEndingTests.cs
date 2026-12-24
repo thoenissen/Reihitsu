@@ -381,13 +381,13 @@ public class ReihitsuFormatterLineEndingTests
     private void AssertFormatted(string input, string expected)
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
-        var output = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var output = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
         var actual = output.ToString();
 
         Assert.AreEqual(Escape(expected), Escape(actual));
 
         var secondPass = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(actual, cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken)
+                                                            cancellationToken: TestContext.CancellationToken)
                                           .Output
                                           .ToString();
 

@@ -339,7 +339,7 @@ public static class OrderingDeclarationUtilities
                                                             .Select(directive => directive.SpanStart - bodyStart)
                                                             .ToList();
 
-        if (directiveOffsets.Any(offset => isCrossed[offset]))
+        if (directiveOffsets.Exists(offset => isCrossed[offset]))
         {
             return true;
         }
@@ -369,7 +369,7 @@ public static class OrderingDeclarationUtilities
                    && (FieldOrderSetsLayout(typeSymbol)
                        || AnyDeclarationHoldsConditionalDirective(typeSymbol)
                        || DeclarationHoldsConditionalDirective(typeDeclaration)
-                       || directiveOffsets.Any(offset => offset < lastCrossedLayoutFieldOffset)));
+                       || directiveOffsets.Exists(offset => offset < lastCrossedLayoutFieldOffset)));
     }
 
     /// <summary>

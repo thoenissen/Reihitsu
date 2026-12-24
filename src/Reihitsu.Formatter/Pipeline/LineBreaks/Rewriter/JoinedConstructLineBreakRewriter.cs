@@ -106,7 +106,7 @@ internal sealed class JoinedConstructLineBreakRewriter : CSharpSyntaxRewriter
     /// </summary>
     /// <param name="root">The node to rewrite</param>
     /// <returns>The gaps, none of which holds a line break</returns>
-    private IEnumerable<(SyntaxToken Left, SyntaxToken Right)> GetGapsOfStackedConstructs(SyntaxNode root)
+    private List<(SyntaxToken Left, SyntaxToken Right)> GetGapsOfStackedConstructs(SyntaxNode root)
     {
         var gaps = new List<(SyntaxToken Left, SyntaxToken Right)>();
         var pending = new Stack<(SyntaxNode Node, WidthConstructSurroundings Surroundings)>(root.DescendantNodesAndSelf()

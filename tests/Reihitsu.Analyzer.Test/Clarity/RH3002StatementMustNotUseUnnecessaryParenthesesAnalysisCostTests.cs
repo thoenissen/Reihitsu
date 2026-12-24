@@ -655,10 +655,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests
                                                               endingName,
                                                               $"Analyzing inputs of size {baseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size",
                                                               "analysis",
-                                                              MaximumCostRatio,
-                                                              MaximumRounds,
-                                                              1,
-                                                              false,
+                                                              new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, false),
                                                               () => AnalyzeAsync(baseInput, cancellationToken),
                                                               () => AnalyzeAsync(largeInput, cancellationToken))
                                     .ConfigureAwait(false);

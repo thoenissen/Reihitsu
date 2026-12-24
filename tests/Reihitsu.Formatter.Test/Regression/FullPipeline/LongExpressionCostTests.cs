@@ -333,7 +333,7 @@ public class LongExpressionCostTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine),
                                                   cancellationToken: TestContext.CancellationToken);
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported,
                           $"Formatting an enum with every member on one line under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
@@ -925,7 +925,9 @@ public class LongExpressionCostTests : FormatterTestsBase
 
                    return () =>
                           {
-                              var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, maximumLineLength);
+                              var result = ReihitsuFormatter.FormatSyntaxTree(tree,
+                                                                              maximumLineLength,
+                                                                              cancellationToken: TestContext.CancellationToken);
 
                               Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
                           };
@@ -946,7 +948,7 @@ public class LongExpressionCostTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(BaseListLength), endOfLine),
                                                   cancellationToken: TestContext.CancellationToken);
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported,
                           $"Formatting {description} under {endingName} line endings must not be refused: {result.Unsupported?.Reason}");
@@ -977,10 +979,12 @@ public class LongExpressionCostTests : FormatterTestsBase
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(createDocument(baseLength), endOfLine),
                                                   cancellationToken: TestContext.CancellationToken);
-            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, int.MaxValue)
+            var kept = ReihitsuFormatter.FormatSyntaxTree(tree, int.MaxValue, cancellationToken: TestContext.CancellationToken)
                                         .Output
                                         .GetText(TestContext.CancellationToken);
-            var wrapped = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output.GetText(TestContext.CancellationToken);
+            var wrapped = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                           .Output
+                                           .GetText(TestContext.CancellationToken);
 
             Assert.AreEqual(kept.Lines.Count + addedLines,
                             wrapped.Lines.Count,

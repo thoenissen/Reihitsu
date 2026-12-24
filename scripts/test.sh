@@ -178,15 +178,16 @@ done
 # Exit status: that of the build when it fails, otherwise that of the test run.
 run_test_project()
 {
+    local test_project="$1"
     local no_build_arguments=()
 
     if [[ "$build_project" == "true" ]]; then
-        reihitsu_run_build dotnet build "$1" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}" || return $?
+        reihitsu_run_build dotnet build "$test_project" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${build_arguments[@]+"${build_arguments[@]}"}" || return $?
 
         no_build_arguments=(--no-build)
     fi
 
-    dotnet test "$1" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${no_build_arguments[@]+"${no_build_arguments[@]}"}" "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}"
+    dotnet test "$test_project" -c "$configuration" "${REIHITSU_BUILD_PROPERTIES[@]}" --verbosity minimal "${no_build_arguments[@]+"${no_build_arguments[@]}"}" "${hang_arguments[@]}" "${filter_arguments[@]+"${filter_arguments[@]}"}" "${test_arguments[@]+"${test_arguments[@]}"}"
 }
 
 # On glibc, the test host keeps the native memory it frees in malloc's arenas,
