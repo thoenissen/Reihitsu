@@ -108,8 +108,8 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
     }
 
     /// <summary>
-    /// Verifies that a lowercase opening description with trailing whitespace and a bare close is capitalized,
-    /// normalized, synchronized, and stable on a second formatter pass
+    /// Verifies that a lowercase opening description with trailing whitespace and a bare close keeps its
+    /// casing, is normalized and synchronized, and is stable on a second formatter pass
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -128,11 +128,11 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
         const string fixedSource = """
                                    internal class Example
                                    {
-                                       #region Methods
+                                       #region methods
 
                                        private readonly int _value;
 
-                                       #endregion // Methods
+                                       #endregion // methods
                                    }
                                    """;
         var input = source.Replace("#region methods", "#region methods   ");

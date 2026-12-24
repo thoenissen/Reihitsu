@@ -27,22 +27,10 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     #region Methods
 
     /// <summary>
-    /// Determines whether the provided node is a canonical XML documentation element that participates in the ordering
-    /// </summary>
-    /// <param name="node">Node</param>
-    /// <returns><c>true</c> if the node is a canonical element; otherwise, <c>false</c></returns>
-    private static bool IsCanonicalElement(XmlNodeSyntax node)
-    {
-        return node is XmlElementSyntax or XmlEmptyElementSyntax
-               && XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node))
-                  != XmlDocumentationElementOrderingUtilities.UnknownElementRank;
-    }
-
-    /// <summary>
     /// Determines whether the top-level elements of a documentation comment can be reordered without changing what the
-    /// comment says. Reordering moves the elements and leaves every other top-level node in its slot, so text with a
-    /// character that is not white space, an XML comment, a CDATA section, or a processing instruction would end up
-    /// next to another element. An element without an end tag of its own runs to where the parser ends it, so moving it
+    /// comment says. Reordering changes which elements stand next to each other, so text with a character that is not
+    /// white space, an XML comment, a CDATA section, or a processing instruction beside the elements could end up next to
+    /// another element. An element without an end tag of its own runs to where the parser ends it, so moving it
     /// would carry an end tag of another name or the declaration that follows the comment, and even in place it marks
     /// incomplete documentation that is corrected by hand
     /// </summary>
@@ -101,34 +89,65 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     }
 
     /// <summary>
-    /// Builds the text changes which sort the top-level XML documentation elements into their canonical order. Each
-    /// element's text moves as written into the slot of the element it replaces, so every element keeps its own lines,
-    /// and the text, line breaks, and <c>///</c> exteriors between the elements stay where they are
+    /// Gets the blocks the fix sorts, in source order. A block starts with an element that
+    /// <see cref="XmlDocumentationElementOrderingUtilities.CanonicalElementOrder"/> lists and runs to the end of the last
+    /// custom element before the next such element, or to its own end when no custom element follows it. Custom elements
+    /// in front of the first block belong to none
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns>The rank of the element each block starts with, and the span of the block</returns>
+    private static List<(int Rank, TextSpan Span)> GetBlocks(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        var blocks = new List<(int Rank, TextSpan Span)>();
+
+        foreach (var node in documentationComment.Content)
+        {
+            if (node is not (XmlElementSyntax or XmlEmptyElementSyntax))
+            {
+                continue;
+            }
+
+            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node));
+
+            if (rank != XmlDocumentationElementOrderingUtilities.UnknownElementRank)
+            {
+                blocks.Add((rank, node.Span));
+            }
+            else if (blocks.Count > 0)
+            {
+                var (blockRank, blockSpan) = blocks[blocks.Count - 1];
+
+                blocks[blocks.Count - 1] = (blockRank, TextSpan.FromBounds(blockSpan.Start, node.Span.End));
+            }
+        }
+
+        return blocks;
+    }
+
+    /// <summary>
+    /// Builds the text changes which sort the top-level XML documentation elements into their canonical order. The text of
+    /// each block (<see cref="GetBlocks"/>), an element with the custom elements behind it, moves as written into the slot
+    /// of the block it replaces, so every element keeps its own lines, and the white space, line breaks, and comment
+    /// exteriors between the blocks stay where they are
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
     /// <param name="sourceText">Source text</param>
     /// <returns>The text changes</returns>
     private static List<TextChange> CreateReorderChanges(DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText)
     {
-        // Only the elements that CanonicalElementOrder lists participate in the reordering. Every other element,
-        // such as a custom one, is tolerated by the analyzer and must keep its original position, so it is pinned
-        // in place while the canonical elements are sorted around it
-        var canonicalElements = documentationComment.Content
-                                                    .Where(IsCanonicalElement)
-                                                    .ToList();
+        var blocks = GetBlocks(documentationComment);
 
-        // OrderBy is stable, so canonical elements sharing a rank (such as several <param> tags) keep their
-        // original relative order
-        var orderedCanonicalElements = canonicalElements.OrderBy(static node => XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node)))
-                                                        .ToList();
+        // OrderBy is stable, so blocks sharing a rank (such as several <param> tags) keep their original relative order
+        var orderedBlocks = blocks.OrderBy(static block => block.Rank)
+                                  .ToList();
 
-        var changes = new List<TextChange>(canonicalElements.Count);
+        var changes = new List<TextChange>(blocks.Count);
 
-        for (var index = 0; index < canonicalElements.Count; index++)
+        for (var index = 0; index < blocks.Count; index++)
         {
-            if (canonicalElements[index] != orderedCanonicalElements[index])
+            if (blocks[index].Span != orderedBlocks[index].Span)
             {
-                changes.Add(new TextChange(canonicalElements[index].Span, sourceText.ToString(orderedCanonicalElements[index].Span)));
+                changes.Add(new TextChange(blocks[index].Span, sourceText.ToString(orderedBlocks[index].Span)));
             }
         }
 

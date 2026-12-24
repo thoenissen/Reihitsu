@@ -269,7 +269,7 @@ internal static class KeptDocumentationComments
     /// <returns><see langword="true"/> if the token holds a kept comment; otherwise, <see langword="false"/></returns>
     private static bool TrySettleLeadingTrivia(SyntaxToken token, out List<SyntaxTrivia> settledTrivia)
     {
-        var documentingStart = DocumentationCommentUtilities.GetDocumentingCommentsStart(token, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+        var documentingStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(token, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
         var holdsKeptComment = false;
 
         settledTrivia = [];

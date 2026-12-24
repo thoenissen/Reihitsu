@@ -2212,5 +2212,33 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
                      DiagnosticResult.CompilerError("CS0260").WithSpan(2, 14, 2, 19).WithArguments("Shape"));
     }
 
+    /// <summary>
+    /// Verifies an inheritdoc element is not reported on an enum member and an extension block, unlike on the enum
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8203-001")]
+    public async Task VerifyNoDiagnosticForInheritdocOnEnumMemberAndExtensionBlock()
+    {
+        const string source = """
+                              /// {|#0:<inheritdoc/>|}
+                              public enum Color
+                              {
+                                  /// <inheritdoc/>
+                                  Red
+                              }
+
+                              public static class Extensions
+                              {
+                                  /// <inheritdoc/>
+                                  extension(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

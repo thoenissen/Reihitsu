@@ -276,15 +276,16 @@ public class TabReplacementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the spec example: the four spaces that replace the tab between <c>#region</c> and its description do not reach
-    /// the output; the line is written with one space, whether or not the description is capitalized
+    /// the output; the line is written with one space, and the description keeps its casing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-REGION-007")]
+    [Requirement("FMT-REGION-008")]
     public void TabBetweenRegionKeywordAndDescriptionBecomesOneSpace()
     {
         const string input = "class C\n{\n    #region\tBar\n\n    int y;\n\n    #endregion\n\n    #region\tfoo\n\n    int x;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Bar\n\n    int y;\n\n    #endregion // Bar\n\n    #region Foo\n\n    int x;\n\n    #endregion // Foo\n}";
+        const string expected = "class C\n{\n    #region Bar\n\n    int y;\n\n    #endregion // Bar\n\n    #region foo\n\n    int x;\n\n    #endregion // foo\n}";
 
         AssertRuleResult(input, expected);
     }

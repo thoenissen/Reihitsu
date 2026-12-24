@@ -48,7 +48,7 @@ public class RH5034CommentsMustNotBePlacedBetweenDocumentationAndDeclarationAnal
 
         for (var triviaIndex = 0; triviaIndex < commentIndex; triviaIndex++)
         {
-            if (DocumentationCommentUtilities.DocumentsDeclaration(leadingTrivia[triviaIndex]))
+            if (DocumentingCommentUtilities.IsDocumentingComment(leadingTrivia[triviaIndex], DocumentingCommentUtilities.IsDocumentationComment))
             {
                 return true;
             }

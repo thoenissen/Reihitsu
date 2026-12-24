@@ -564,6 +564,9 @@
   <data name="RH6024Title" xml:space="preserve">
     <value>Fix binary operator spacing</value>
   </data>
+  <data name="RH6025Title" xml:space="preserve">
+    <value>Fix comment spacing</value>
+  </data>
   <data name="RH5601Title" xml:space="preserve">
     <value>Replace tab characters</value>
   </data>

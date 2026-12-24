@@ -511,6 +511,81 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that comments that touch the target in front of it and behind it, and one elsewhere in the document, stay as
+    /// written, while a comment inside the target gets its missing space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task CommentThatTouchesTheTargetStaysAndOneInsideItGetsItsSpace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int _a;
+
+                                 /* b */int N(int a){return N(a/* c */);}// d
+
+                                 int _z;/* e */
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /* b */int N(int a)
+                                    {
+                                        return N(a /* c */);
+                                    }// d
+
+                                    int _z;/* e */
+                                }
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "N", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> keeps comments that touch its
+    /// target from outside and comments elsewhere in the context as written, while a comment inside the target gets its
+    /// missing space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task WithContextCommentThatTouchesTheTargetStaysAndOneInsideItGetsItsSpace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int _a;
+
+                                 /* b */int N(int a){return N(a/* c */);}// d
+
+                                 int _z;/* e */
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /* b */int N(int a)
+                                    {
+                                        return N(a /* c */);
+                                    }// d
+
+                                    int _z;/* e */
+                                }
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "N", "C", expected);
+    }
+
+    /// <summary>
     /// Finds the member declaration that declares the given name: a method, property, type, enum member, or a field that
     /// declares a variable of that name
     /// </summary>

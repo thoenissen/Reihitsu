@@ -475,6 +475,36 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that a comment trailing the semicolon of a method follows the created closing brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCommentTrailingTheSemicolonFollowsTheCreatedClosingBrace(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int Get() {|RH3202:=> 42|}; // why
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int Get()
+                                     {
+                                         return 42;
+                                     } // why
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a method whose expression body carries a directive after the expression is still reported
     /// and fixed, because that directive travels into the generated statement
     /// </summary>
@@ -3247,6 +3277,49 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the signature of the method as written, a line break inside a tuple type and between the brackets of an
+    /// array type included
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAWrappedTupleTypeAndArrayBracketsOfTheSignature(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private (int X,
+                                             int Y) M(int a) {|RH3202:=> (1, 2)|};
+
+                                    private int[
+                                        ] N((int A,
+                                             int B) p) {|RH3202:=> null|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private (int X,
+                                              int Y) M(int a)
+                                     {
+                                         return (1, 2);
+                                     }
+
+                                     private int[
+                                         ] N((int A,
+                                              int B) p)
+                                     {
+                                         return null;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
     }
 
     #endregion // Tests

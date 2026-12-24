@@ -731,7 +731,8 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the spaces next to a delimited documentation comment in the interpolation: under C# 10, those in front of the comment stay
-    /// as written and the token pair decides those behind it, while under C# 11 they are laid out as next to an ordinary comment
+    /// as written and the token pair decides those behind it, while under C# 11 they are laid out as next to an ordinary comment. A
+    /// comment that touches code gets one space there in both
     /// </summary>
     /// <param name="arguments">The argument list in the interpolation</param>
     /// <param name="inCSharp10">The argument list as laid out under C# 10</param>
@@ -740,12 +741,15 @@ public class NonVerbatimInterpolationLineBreakTests : FormatterTestsBase
     [DataRow("(1,    /** d */ 2)", "(1,    /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Behind a comma")]
     [DataRow("(1, /** d */    2)", "(1, /** d */ 2)", "(1, /** d */ 2)", DisplayName = "Several spaces behind the comment")]
     [DataRow("(1    /** d */ , 2)", "(1    /** d */, 2)", "(1 /** d */, 2)", DisplayName = "In front of a comma")]
-    [DataRow("(/** d */ 2, 1)", "(/** d */2, 1)", "(/** d */ 2, 1)", DisplayName = "Behind an opening parenthesis")]
-    [DataRow("(    /** d */2, 1)", "(    /** d */2, 1)", "( /** d */ 2, 1)", DisplayName = "Several spaces behind an opening parenthesis")]
+    [DataRow("(/** d */ 2, 1)", "(/** d */ 2, 1)", "(/** d */ 2, 1)", DisplayName = "Behind an opening parenthesis")]
+    [DataRow("(    /** d */2, 1)", "(    /** d */ 2, 1)", "( /** d */ 2, 1)", DisplayName = "Several spaces behind an opening parenthesis")]
     [DataRow("(1,    /** c */    /** d */ 2)", "(1,    /** c */    /** d */ 2)", "(1, /** c */ /** d */ 2)", DisplayName = "Two comments")]
+    [DataRow("(1/** d */, 2)", "(1 /** d */, 2)", "(1 /** d */, 2)", DisplayName = "No space in front of the comment")]
+    [DataRow("(/** d */2, 1)", "(/** d */ 2, 1)", "(/** d */ 2, 1)", DisplayName = "No space behind the comment")]
     [Requirement("FMT-BREAK-044")]
     [Requirement("FMT-SPACE-014")]
     [Requirement("FMT-SPACE-045")]
+    [Requirement("FMT-SPACE-046")]
     public void SpacesNextToDocumentationCommentInInterpolationDependOnTheLanguageVersion(string arguments, string inCSharp10, string inCSharp11)
     {
         var statement = $"var s = $\"a {{K{arguments}}} b\";";

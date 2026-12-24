@@ -462,11 +462,12 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/* */</c> comment written directly behind the directive's <c>;</c> stays on the directive's line, and the
-    /// attribute list starts the next line
+    /// Verifies that a <c>/* */</c> comment written directly behind the directive's <c>;</c> stays on the directive's line,
+    /// one space behind the <c>;</c>, and the attribute list starts the next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentDirectlyBehindDirectiveStaysOnTheDirectivesLine()
     {
         const string input = """
@@ -477,7 +478,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                using System;/* c */
+                                using System; /* c */
 
                                 [assembly: CLSCompliant(true)]
                                 class C
@@ -609,7 +610,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a <c>/** */</c> comment between the directive and the attribute list on its line, which documents
-    /// nothing, stays on the directive's line without an inserted space and does not keep the attribute list there: the
+    /// nothing, stays on the directive's line with the space it lacks and does not keep the attribute list there: the
     /// comment's text survives exactly once, and the output is a fixed point
     /// </summary>
     [TestMethod]
@@ -617,6 +618,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     [Requirement("FMT-DOC-003")]
     [Requirement("FMT-BREAK-064")]
     [Requirement("FMT-PIPE-002")]
+    [Requirement("FMT-SPACE-046")]
     public void AttributeListBehindDelimitedDocumentationCommentLeavesTheDirectivesLine()
     {
         const string input = """
@@ -636,7 +638,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
             Assert.IsGreaterThanOrEqualTo(0,
                                           index,
                                           $"The output under {DescribeLineEnding(endOfLine)} line endings lost the using directive:{endOfLine}{output}");
-            Assert.AreEqual("using System;/** c */",
+            Assert.AreEqual("using System; /** c */",
                             lines[index],
                             $"The using directive's line must end behind the documentation comment under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
             Assert.IsGreaterThan(index,

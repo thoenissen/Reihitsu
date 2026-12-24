@@ -38,7 +38,7 @@ public class RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer
     #region Methods
 
     /// <summary>
-    /// Analyze a parameter-bearing declaration
+    /// Analyze the parameter descriptions of a declaration
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
@@ -49,14 +49,9 @@ public class RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer
         }
 
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var paramNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "param");
 
-        if (documentationComment == null)
-        {
-            return;
-        }
-
-        foreach (var paramNode in DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "param")
-                                                                  .Where(paramNode => string.IsNullOrWhiteSpace(DocumentationAnalysisUtilities.GetNameAttributeValue(paramNode))))
+        foreach (var paramNode in DocumentationAnalysisUtilities.GetUnnamedElements(paramNodes))
         {
             context.ReportDiagnostic(CreateDiagnostic(paramNode.GetLocation()));
         }
@@ -71,7 +66,7 @@ public class RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.ParameterOwnerKinds);
+        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.DocumentationEntryKinds);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -11,8 +11,8 @@ using Microsoft.CodeAnalysis.Text;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Provides shared helpers for working with XML documentation comments: which of them document a declaration
-/// (SHARED-COMMENT-001), and the text of their lines
+/// Provides shared helpers for working with XML documentation comments: which of them stay where they were written,
+/// and the text of their lines. Which of them document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
 public static class DocumentationCommentUtilities
 {
@@ -305,141 +305,18 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Determines whether the trivia is a documentation comment, including one the compiler lexed as an ordinary
-    /// comment because documentation comments are not parsed, whether or not it documents a declaration
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a documentation comment</returns>
-    public static bool IsDocumentationComment(SyntaxTrivia trivia)
-    {
-        return trivia.Kind() switch
-               {
-                   SyntaxKind.SingleLineCommentTrivia => IsDocumentationLine(trivia.ToString()),
-                   SyntaxKind.MultiLineCommentTrivia => IsMultiLineDocumentationText(trivia.ToString()),
-                   _ => SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
-               };
-    }
-
-    /// <summary>
-    /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001): it is one of the comments that start at <see cref="GetDocumentingCommentsStart"/>. A caller
-    /// that checks every comment in front of a token gets that position once instead
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
-    public static bool DocumentsDeclaration(SyntaxTrivia trivia)
-    {
-        return IsDocumentationComment(trivia)
-               && trivia.FullSpan.Start < trivia.Token.SpanStart
-               && GetDocumentingCommentsStart(trivia.Token, IsDocumentationComment) is int start
-               && trivia.FullSpan.Start >= start;
-    }
-
-    /// <summary>
-    /// Gets the position the documentation of a declaration starts at, as the compiler reads it (SHARED-COMMENT-001). Every
-    /// documentation comment from this position up to the token documents the declaration: it stands in the leading trivia of
-    /// the first token of a type, a delegate, a member, or an enum member, and no later documentation comment follows it there
-    /// with an ordinary comment or a directive between the two
-    /// </summary>
-    /// <param name="token">Token</param>
-    /// <param name="isDocumentationComment">
-    /// Determines whether a trivia is a documentation comment: <see cref="IsDocumentationComment"/>, or a check of the trivia
-    /// kind alone if the documentation comments of the tree are parsed
-    /// </param>
-    /// <returns>
-    /// The start of the first documentation comment that documents the declaration, or <see langword="null"/> if the token
-    /// does not start a documentable declaration or no documentation comment stands in front of it
-    /// </returns>
-    public static int? GetDocumentingCommentsStart(SyntaxToken token, Func<SyntaxTrivia, bool> isDocumentationComment)
-    {
-        // Checked first, so that a token that starts no declaration costs no scan of the comments in front of it
-        if (GetDeclarationStartingWith(token) == null)
-        {
-            return null;
-        }
-
-        var documentingIndex = GetFirstDocumentingIndex(token.LeadingTrivia, isDocumentationComment);
-
-        return documentingIndex < 0
-                   ? null
-                   : token.LeadingTrivia[documentingIndex].FullSpan.Start;
-    }
-
-    /// <summary>
-    /// Gets the index of the first documentation comment that documents a declaration directly behind the given trivia: no
-    /// later documentation comment follows it with an ordinary comment or a directive between the two (SHARED-COMMENT-001).
-    /// The trivia may be the leading trivia of the declaration, or the trivia a rewrite would leave in front of it
-    /// </summary>
-    /// <param name="triviaInFrontOfDeclaration">The trivia in front of the declaration</param>
-    /// <param name="isDocumentationComment">Determines whether a trivia is a documentation comment</param>
-    /// <returns>The index, or <c>-1</c> if the trivia holds no documentation comment</returns>
-    public static int GetFirstDocumentingIndex(SyntaxTriviaList triviaInFrontOfDeclaration, Func<SyntaxTrivia, bool> isDocumentationComment)
-    {
-        var firstDocumentingIndex = -1;
-
-        for (var triviaIndex = triviaInFrontOfDeclaration.Count - 1; triviaIndex >= 0; triviaIndex--)
-        {
-            var trivia = triviaInFrontOfDeclaration[triviaIndex];
-
-            if (isDocumentationComment(trivia))
-            {
-                firstDocumentingIndex = triviaIndex;
-            }
-            else if (firstDocumentingIndex >= 0
-                     && (SyntaxTriviaUtilities.IsCommentTrivia(trivia) || trivia.IsDirective))
-            {
-                break;
-            }
-        }
-
-        return firstDocumentingIndex;
-    }
-
-    /// <summary>
-    /// Gets the documentable declaration that starts with the given token: a type, a delegate, a member, or an enum
-    /// member, ahead of its attribute lists and modifiers. A token without text, such as a missing one, starts none
-    /// </summary>
-    /// <param name="token">Token</param>
-    /// <returns>The declaration, or <see langword="null"/> if the token does not start one</returns>
-    public static MemberDeclarationSyntax GetDeclarationStartingWith(SyntaxToken token)
-    {
-        if (token.Span.IsEmpty)
-        {
-            return null;
-        }
-
-        // A node starts with the token exactly when both start at the same position. Looking up the first token of each
-        // node instead would descend through the whole nesting again on every level
-        for (var node = token.Parent; node != null; node = node.Parent)
-        {
-            if (node.FullSpan.Start != token.FullSpan.Start)
-            {
-                return null;
-            }
-
-            if (node is MemberDeclarationSyntax declaration)
-            {
-                return declaration is BaseNamespaceDeclarationSyntax or GlobalStatementSyntax or IncompleteMemberSyntax
-                           ? null
-                           : declaration;
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
     /// Determines whether a documentation comment stays where it was written (FMT-DOC-003): it starts behind other source
-    /// text on its line and documents nothing (<see cref="DocumentsDeclaration"/>), so it is a remark on the code in front of
-    /// it like an ordinary comment there
+    /// text on its line and documents nothing (<see cref="DocumentingCommentUtilities.IsDocumentingComment"/>), so it is a
+    /// remark on the code in front of it like an ordinary comment there
     /// </summary>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
+    /// <param name="documentationCommentTrivia">Documentation comment trivia of a tree whose documentation comments are parsed</param>
     /// <param name="sourceText">Source text the trivia belongs to</param>
     /// <returns><see langword="true"/> when the documentation comment stays behind the source text in front of it</returns>
     public static bool IsKeptBehindSource(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
     {
         return IsWrittenBehindSource(documentationCommentTrivia, sourceText)
-               && DocumentsDeclaration(documentationCommentTrivia) == false;
+               && DocumentingCommentUtilities.IsDocumentingComment(documentationCommentTrivia,
+                                                                   SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == false;
     }
 
     /// <summary>
@@ -630,17 +507,6 @@ public static class DocumentationCommentUtilities
         var updatedStructure = structure.ReplaceTrivia(continuationExteriorMarkers, (original, _) => rewrite(original));
 
         return SyntaxFactory.Trivia(updatedStructure);
-    }
-
-    /// <summary>
-    /// Determines whether multi-line comment text opens a documentation comment
-    /// </summary>
-    /// <param name="text">Comment text</param>
-    /// <returns><see langword="true"/> if the text starts with <c>/**</c> but is not the empty comment <c>/**/</c></returns>
-    private static bool IsMultiLineDocumentationText(string text)
-    {
-        return text.StartsWith("/**", StringComparison.Ordinal)
-               && text.StartsWith("/**/", StringComparison.Ordinal) == false;
     }
 
     #endregion // Methods

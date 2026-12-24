@@ -88,6 +88,49 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a comment inside the changed code gets its missing space, and one that touches the
+    /// changed code from outside stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleCommentThatTouchesTheChangedCodeStaysAsWritten(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /* b */int N(int a) {|RH3202:=> Offset(a/* c */)|};// d
+
+                                  static int Offset(int value)
+                                  {
+                                      return value;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /* b */int N(int a)
+                                       {
+                                           return Offset(a /* c */);
+                                       }// d
+
+                                       static int Offset(int value)
+                                       {
+                                           return value;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

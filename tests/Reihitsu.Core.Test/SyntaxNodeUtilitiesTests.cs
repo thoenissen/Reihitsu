@@ -1124,60 +1124,6 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that a signature wrapped behind its modifier cannot be joined
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindModifier()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
-                                                                                                       public
-                                                                                                           int Value
-                                                                                                       {
-                                                                                                           get;
-                                                                                                       }
-                                                                                                       """)));
-    }
-
-    /// <summary>
-    /// Verifies that a signature wrapped behind its modifier cannot be joined under CRLF line endings
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindModifierWithCrLf()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public\r\n    int Value\r\n{\r\n    get;\r\n}")));
-    }
-
-    /// <summary>
-    /// Verifies that a signature without modifiers, wrapped behind its type, cannot be joined: the signature starts at the
-    /// type
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindTypeWithoutModifiers()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
-                                                                                                       int
-                                                                                                           Value { get; }
-                                                                                                       """)));
-    }
-
-    /// <summary>
-    /// Verifies that an indexer whose parameter list wraps cannot be joined: the signature ends at the token in front of
-    /// the opening brace
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForIndexerWithWrappedParameterList()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
-                                                                                                       public abstract int this[int first,
-                                                                                                                                int second] { get; }
-                                                                                                       """)));
-    }
-
-    /// <summary>
     /// Verifies that an end-of-line comment behind the signature, in front of an opening brace on the next line, blocks
     /// the join
     /// </summary>

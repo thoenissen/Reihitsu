@@ -14,7 +14,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that the whitespace in front of a comment that ends the line is kept
+    /// Verifies the specification example: the whitespace in front of a comment that ends the line is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
@@ -27,7 +27,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                  void M(int a)
                                  {
                                      M(a);    // trailing
-                                     M(a);// tight
+                                     M(a); // near
                                  }
                              }
                              """;
@@ -763,11 +763,12 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the rule's decision applies after a comment the left token carries, while the
-    /// whitespace in front of that comment is only collapsed
+    /// Verifies the specification example: the rule's decision applies after a comment the left token carries, while the
+    /// whitespace in front of that comment is only collapsed, and inserted only where the comment touches the code
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentOfTheLeftTokenKeepsItsPlace()
     {
         // Arrange
@@ -790,7 +791,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                     void M(int a)
                                     {
                                         var x = a /* one */ + 1;
-                                        var y = a/* two */ + 1;
+                                        var y = a /* two */ + 1;
 
                                         M(a /* three */);
                                         M( /* four */ a);
@@ -889,12 +890,13 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the change-doc example: a block comment the <c>fixed</c> keyword carries stays on it, and one space
-    /// is put between the comment and the parenthesis
+    /// Verifies that a block comment the <c>fixed</c> keyword carries stays behind it, and one space is put between the
+    /// keyword and the comment, and between the comment and the parenthesis
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-012")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void OneSpaceAfterFixedKeywordBehindBlockComment()
     {
         // Arrange
@@ -914,7 +916,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                 {
                                     unsafe void M(int[] items, int[] others)
                                     {
-                                        fixed/* c */ (int* p = items)
+                                        fixed /* c */ (int* p = items)
                                         {
                                         }
                                     }

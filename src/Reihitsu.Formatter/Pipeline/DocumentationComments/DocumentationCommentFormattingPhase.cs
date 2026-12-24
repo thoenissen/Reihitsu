@@ -142,10 +142,10 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var documentingIndex = DocumentationCommentUtilities.GetDeclarationStartingWith(token) == null
+            var documentingIndex = DocumentingCommentUtilities.GetDeclarationStartingWith(token) == null
                                        ? -1
-                                       : DocumentationCommentUtilities.GetFirstDocumentingIndex(token.LeadingTrivia,
-                                                                                                SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+                                       : DocumentingCommentUtilities.GetFirstDocumentingIndex(token.LeadingTrivia,
+                                                                                              SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
             if (documentingIndex < 0
                 || StringInterpolationUtilities.IsInsideSingleLineInterpolation(token.Parent, context.LanguageVersion))

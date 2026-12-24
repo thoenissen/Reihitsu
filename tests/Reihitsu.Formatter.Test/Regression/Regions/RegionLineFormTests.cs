@@ -169,16 +169,16 @@ public class RegionLineFormTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that several spaces and whitespace behind a lower-case description give the same form as for an upper-case
-    /// one, with the first letter upper-cased
+    /// one, with the casing kept
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
+    [Requirement("FMT-REGION-008")]
     [Requirement("FMT-REGION-007")]
     public void SeveralSpacesAndTrailingWhitespaceAroundLowerCaseDescriptionAreNormalized()
     {
         // Arrange
         const string input = "class C\n{\n    #region    bar   \n\n    int a;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Bar\n\n    int a;\n\n    #endregion // Bar\n}";
+        const string expected = "class C\n{\n    #region bar\n\n    int a;\n\n    #endregion // bar\n}";
 
         // Act & Assert
         AssertRuleResult(input, expected);
@@ -683,8 +683,8 @@ public class RegionLineFormTests : FormatterTestsBase
     #region Whitespace between the number sign and the keyword
 
     /// <summary>
-    /// Verifies the spec example: whitespace between <c>#</c> and the keyword is removed on a <c>#region</c> line whose
-    /// description changes and on its <c>#endregion</c>
+    /// Verifies the spec example: whitespace between <c>#</c> and the keyword is removed on a <c>#region</c> line and
+    /// on its <c>#endregion</c>, which gets the description
     /// </summary>
     [TestMethod]
     [Requirement("FMT-REGION-007")]
@@ -705,11 +705,11 @@ public class RegionLineFormTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Fields
+                                    #region fields
 
                                     int _a;
 
-                                    #endregion // Fields
+                                    #endregion // fields
                                 }
                                 """;
 
@@ -806,9 +806,9 @@ public class RegionLineFormTests : FormatterTestsBase
                                 class C
                                 {
                                 #if false
-                                    #region Fields
+                                    #region fields
                                     int a;
-                                    #endregion // Fields
+                                    #endregion // fields
                                 #endif
                                 }
                                 """;
@@ -930,13 +930,13 @@ public class RegionLineFormTests : FormatterTestsBase
                                 {
                                     #region Methods
 
-                                    #region Helpers
+                                    #region helpers
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Helpers
+                                    #endregion // helpers
 
                                     #endregion // Methods
                                 }

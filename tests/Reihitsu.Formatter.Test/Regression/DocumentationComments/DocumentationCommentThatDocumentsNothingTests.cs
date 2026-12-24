@@ -340,11 +340,13 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-DOC-014: several spaces in front of a comment in a gap on one line become one, none is
-    /// inserted, and the spaces in front of a comment that ends its line stay
+    /// Verifies the example of FMT-DOC-014: several spaces in front of a comment in a gap on one line become one, those in
+    /// front of a comment that ends its line stay, and a comment that touches code gets one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void WhitespaceInFrontOfTheCommentBecomesOneSpaceInAGapOnOneLine()
     {
         // Arrange
@@ -358,6 +360,8 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
                                      N(1,/** z */ 2);
                                      a++;    /** e */
                                      a++;    /** f */ a--;
+                                     a++;/** g */
+                                     a--;/// h
                                  }
                              }
                              """;
@@ -368,10 +372,12 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
                                     {
                                         N(1, /** x */ 2);
                                         N(1 /** y */, 2);
-                                        N(1,/** z */ 2);
+                                        N(1, /** z */ 2);
                                         a++;    /** e */
                                         a++;    /** f */
                                         a--;
+                                        a++; /** g */
+                                        a--; /// h
                                     }
                                 }
                                 """;
@@ -573,10 +579,11 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the example of FMT-SPACE-014: runs of whitespace in front of a comment and between two comments become one
-    /// space
+    /// space, and a comment that touches code gets one
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void SpacesBetweenTwoCommentsAreCollapsed()
     {
         // Arrange
@@ -601,7 +608,7 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
                                         N(1, /** x */ 2);
                                         N(1 /** p */ /** q */, 2);
                                         N(1 /* c */ /** r */, 2);
-                                        N(1,/** z */ 2);
+                                        N(1, /** z */ 2);
                                         a++;    /** e */
                                     }
                                 }
@@ -856,6 +863,116 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
                                                  secondArgumentWithAQuiteLongName + secondArgumentWithAQuiteLongName,
                                                  thirdArgumentWithAQuiteLongName);
                                     }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment written without a space gets one on each side on which it touches code, behind a statement, in an
+    /// argument list, next to a brace, and behind a using directive, and none in front of a comma or behind an opening parenthesis
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-SPACE-046")]
+    public void CommentThatTouchesCodeGetsOneSpace()
+    {
+        // Arrange
+        const string input = """
+                             using System;/// a
+                             using System.IO;/** b */
+                             using System.Linq;/** c */using System.Text;/// d
+
+                             namespace N;
+
+                             class C
+                             {
+                                 int M(int a, int b)
+                                 {/// e
+                                     a++;/// f
+                                     a--;/** g */
+                                     M(1/** h */, 2);
+                                     M(a,/// i
+                                       b/** j */);
+                                     M(/** k */a, b);
+
+                                     if (a > 0)
+                                     {/** l */a++;
+                                     }/** m */else
+                                     {
+                                         a--;/** n */}
+
+                                     return a;
+                                 }/// o
+                             }/** p */
+                             """;
+        const string expected = """
+                                using System; /// a
+                                using System.IO; /** b */
+                                using System.Linq; /** c */
+                                using System.Text; /// d
+
+                                namespace N;
+
+                                class C
+                                {
+                                    int M(int a, int b)
+                                    { /// e
+                                        a++; /// f
+                                        a--; /** g */
+                                        M(1 /** h */, 2);
+                                        M(a, /// i
+                                          b /** j */);
+                                        M(/** k */ a, b);
+
+                                        if (a > 0)
+                                        { /** l */
+                                            a++;
+                                        } /** m */
+                                        else
+                                        {
+                                            a--; /** n */
+                                        }
+
+                                        return a;
+                                    } /// o
+                                } /** p */
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts with <c>/***</c> is no documentation comment: it detaches the <c>///</c> comment behind the
+    /// field from the documentation of the next one, so that comment stays behind the field and keeps its text
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("SHARED-COMMENT-001")]
+    [Requirement("SHARED-TOUCH-001")]
+    public void CommentInFrontOfAThreeStarCommentStaysAsWritten()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 int _a; ///x
+                                 /*** y ***/
+                                 ///z
+                                 int _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _a; ///x
+
+                                    /*** y ***/
+                                    /// z
+                                    int _b;
                                 }
                                 """;
 

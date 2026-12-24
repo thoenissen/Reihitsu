@@ -243,6 +243,25 @@ class C
 }
 ```
 
+Example — RH3202, a comment behind the semicolon, which FMT-STRUCT-006 puts behind the closing brace:
+
+```csharp
+class C
+{
+    int Get() {|RH3202:=> 42|}; // why
+}
+```
+
+```csharp
+class C
+{
+    int Get()
+    {
+        return 42;
+    } // why
+}
+```
+
 The documentation comment and the attribute on the member's line stay as written as well; SHARED-FIX-006 shows that for RH3203.
 
 ### SHARED-BODY-004 — No fix for an `async` member of an unknown task type

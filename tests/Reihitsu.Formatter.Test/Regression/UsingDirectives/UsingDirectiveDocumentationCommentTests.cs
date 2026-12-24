@@ -934,7 +934,8 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     /// <summary>
     /// Verifies the spaces in front of the ordinary comments that stay behind a directive when the documentation comments between them
     /// move above the directive: the spaces directly in front of an ordinary comment stay as written, those in front of a comment that
-    /// moves go with it, and where only the latter exist, one space stays
+    /// moves go with it, and where only the latter exist, one space stays. Where no space stands in either place, an ordinary
+    /// comment that then touches the directive gets the space it lacks
     /// </summary>
     /// <param name="comments">The text behind the directive</param>
     /// <param name="moved">The comments above the directive as laid out</param>
@@ -959,8 +960,9 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     [DataRow("    /* x */   /** a */// c", "/** a */", "    /* x */ // c", DisplayName = "Several spaces in front only, ordinary comments on both sides")]
     [DataRow("    /* x *//** a */// c", "/** a */", "    /* x */// c", DisplayName = "Several spaces in front of the first of two ordinary comments only")]
     [DataRow("    /** a *//* b *//// c", "/** a */\n/// c", " /* b */", DisplayName = "Several spaces in front only, ordinary comment between two that move")]
-    [DataRow("/** a */// b", "/** a */", "// b", DisplayName = "No space")]
+    [DataRow("/** a */// b", "/** a */", " // b", DisplayName = "No space")]
     [Requirement("FMT-USING-006")]
+    [Requirement("FMT-SPACE-046")]
     public void SpacesInFrontOfACommentThatMovesAwayGoWithIt(string comments, string moved, string kept)
     {
         // Arrange

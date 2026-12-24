@@ -606,7 +606,7 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comment case: a block comment the keyword carries keeps its place, and the space is written between the
+    /// Verifies the comment case: a block comment the keyword carries keeps its place, one space behind the keyword, and the space is written between the
     /// comment and the verbatim identifier
     /// </summary>
     /// <param name="clause">The constraint clause, with the comment in the gap</param>
@@ -614,7 +614,8 @@ public class VerbatimIdentifierKeywordSpacingTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-SPACE-031")]
     [Requirement("FMT-SPACE-013")]
-    [DataRow("where/* a */@T : class", "where/* a */ @T : class", DisplayName = "Comment directly behind the keyword")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("where/* a */@T : class", "where /* a */ @T : class", DisplayName = "Comment directly behind the keyword")]
     [DataRow("where  /* a */@T : class", "where /* a */ @T : class", DisplayName = "Comment behind a run of spaces")]
     public void BlockCommentBehindTheKeywordKeepsItsPlaceAndTheIdentifierGetsTheSpace(string clause, string spaced)
     {

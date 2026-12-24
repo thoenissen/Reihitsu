@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -110,8 +111,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
     /// Gets the <c>=</c> or the assignment operator of the formatting node, the token the reported gaps surround
     /// </summary>
     /// <param name="node">The formatting node</param>
-    /// <returns>The equals token, or <see langword="null"/> when the node has none</returns>
-    private static SyntaxToken? GetEqualsToken(SyntaxNode node)
+    /// <returns>The operator token, or <see langword="null"/> when the node has none</returns>
+    private static SyntaxToken? GetOperatorToken(SyntaxNode node)
     {
         return node switch
                {
@@ -125,24 +126,64 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
     }
 
     /// <summary>
-    /// Determines whether the gap in front of the <c>=</c> holds trivia that blocks the line join: a comment, a
+    /// Determines whether the gap in front of the operator holds trivia that blocks the line join: a comment, a
     /// preprocessor directive, or code a directive excludes in the trailing trivia of the token in front of the
-    /// <c>=</c> or in the leading trivia of the <c>=</c> (RH5111-005). The formatter carries that gap but does not
+    /// operator or in the leading trivia of the operator (RH5111-005). The formatter carries that gap but does not
     /// join across it, so the fix guards it itself with the formatter's own gap predicate and previous-token
-    /// navigation. The gap behind the <c>=</c> is refused by the formatter
-    /// (FMT-UNSUP-020), and every other position is left to the formatter, which lays it out or refuses it
-    /// (SHARED-FIX-010), so neither is inspected here
+    /// navigation. The gap behind the operator is refused by the formatter (FMT-UNSUP-020), and every other position
+    /// is left to the formatter, which lays it out or refuses it (SHARED-FIX-010), so neither is inspected here
     /// </summary>
     /// <param name="node">The formatting node to inspect</param>
     /// <returns><see langword="true"/> if the join is blocked; otherwise, <see langword="false"/></returns>
     private static bool ContainsJoinBlockingTrivia(SyntaxNode node)
     {
-        if (GetEqualsToken(node) is not { } equalsToken)
+        if (GetOperatorToken(node) is not { } operatorToken)
         {
             return false;
         }
 
-        return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(equalsToken), equalsToken);
+        return SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(SyntaxTokenNavigationUtilities.GetPreviousToken(operatorToken), operatorToken);
+    }
+
+    /// <summary>
+    /// Determines whether a tab in whitespace inside a line of the chain in front of the assignment withholds the fix: the
+    /// assignment is behind a conditional access's <c>?</c>, and the tab has a token or a comment on both sides on its line
+    /// (RH5111-007). The layout of the chain counts such a tab as four columns, but the fix does not write that code back,
+    /// so a wrapped link of the assignment would miss its anchor. Whether a link is wrapped is not asked, because the layout
+    /// also wraps links the author wrote on one line. A tab that starts or ends a line moves nothing
+    /// </summary>
+    /// <param name="sourceText">The text of the document</param>
+    /// <param name="node">The formatting node to inspect</param>
+    /// <returns><see langword="true"/> if such a tab stands in front of the assignment; otherwise, <see langword="false"/></returns>
+    private static bool HasTabInsideLineInFrontOfAssignment(SourceText sourceText, SyntaxNode node)
+    {
+        if (node is not AssignmentExpressionSyntax assignment)
+        {
+            return false;
+        }
+
+        var chainNode = GetFormattingContextNode(assignment);
+        var spanInFront = TextSpan.FromBounds(chainNode.SpanStart, assignment.SpanStart);
+
+        return chainNode.DescendantTrivia(spanInFront)
+                        .Any(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                                       && spanInFront.Contains(trivia.Span)
+                                       && trivia.ToString().IndexOf('\t') >= 0
+                                       && IsInsideLine(sourceText, trivia.Span));
+    }
+
+    /// <summary>
+    /// Determines whether a whitespace span has other text in front of it and behind it on its line
+    /// </summary>
+    /// <param name="sourceText">The text of the document</param>
+    /// <param name="span">The whitespace span to inspect</param>
+    /// <returns><see langword="true"/> if the span neither starts nor ends its line; otherwise, <see langword="false"/></returns>
+    private static bool IsInsideLine(SourceText sourceText, TextSpan span)
+    {
+        var line = sourceText.Lines.GetLineFromPosition(span.Start);
+
+        return FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(line.Start, span.Start)) == false
+               && FormattingTextAnalysisUtilities.IsWhitespaceOnly(sourceText, TextSpan.FromBounds(span.End, line.End)) == false;
     }
 
     #endregion // Methods
@@ -175,6 +216,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
             return;
         }
 
+        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
             var diagnosticNode = root.FindNode(diagnostic.Location.SourceSpan, getInnermostNodeForTie: true);
@@ -182,6 +225,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksCodeFixProvider : Reihitsu
 
             if (assignmentNode == null
                 || ContainsJoinBlockingTrivia(assignmentNode)
+                || HasTabInsideLineInFrontOfAssignment(sourceText, assignmentNode)
                 || ReihitsuFormatter.FindUnsupportedSyntax(GetFormattingContextNode(assignmentNode)) != null)
             {
                 continue;

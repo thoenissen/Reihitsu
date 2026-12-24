@@ -39,9 +39,9 @@ public class InactiveDirectiveColumnTests : FormatterTestsBase
                                 class C
                                 {
                                 #if NEVER
-                                  #region Inner
+                                  #region inner
                                     disabled
-                                          #endregion // Inner
+                                          #endregion // inner
                                 #endif
 
                                     int _a;
@@ -113,9 +113,9 @@ public class InactiveDirectiveColumnTests : FormatterTestsBase
                                     void M()
                                     {
                                 #if NEVER
-                                  #region Inner
+                                  #region inner
                                         disabled();
-                                          #endregion // Inner
+                                          #endregion // inner
                                 #endif
                                         M();
                                     }
@@ -156,9 +156,9 @@ public class InactiveDirectiveColumnTests : FormatterTestsBase
                                     {
                                         int _a;
                                 #if NEVER
-                                #region Inner
+                                #region inner
                                         int _b;
-                                #endregion // Inner
+                                #endregion // inner
                                 #endif
                                     }
                                 }

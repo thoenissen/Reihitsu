@@ -7,7 +7,7 @@
 | Code owners | `TypesOrganizedWithRegionsAnalyzerBase` |
 | Uses | FMT-REGION-003 |
 
-This spec covers what the region rules share about where a region sits: when a region directive is inside executable code or between declarations (RH7303, RH7304, RH7310), what the top-level regions of a type declaration are and which declaration a region belongs to (RH7305, RH7305A, RH7308, RH7309, RH7311), which regions a rule compares with each other (RH7311), and what RH7305 (every type with members) and RH7305A (only types with several kinds of member) share beyond that: which type declarations they check, which members they count, when a type counts as organized with regions, and where the diagnostic is. Which of these regions or types a rule reports is each rule's own spec.
+This spec covers what the region rules share about where a region sits: when a region directive is inside executable code or between declarations (RH7303, RH7304, RH7310), what the top-level regions of a type declaration are and which declaration a region belongs to (RH7302, RH7305, RH7305A, RH7306, RH7307, RH7308, RH7309, RH7311, RH7401–RH7412), which regions a rule compares with each other (RH7311), and what RH7305 (every type with members) and RH7305A (only types with several kinds of member) share beyond that: which type declarations they check, which members they count, when a type counts as organized with regions, and where the diagnostic is. Which of these regions or types a rule reports is each rule's own spec.
 
 ## Non-goals
 
@@ -245,9 +245,9 @@ namespace N
 
 When every region directive inside a class, struct, interface, record, record struct, or union declaration lies inside executable code or between declarations (SHARED-TYPEREGION-005), and no `#region`–`#endregion` pair (FMT-REGION-003) crosses the start or the end of one of the declaration's members, the declaration's top-level regions MUST be the pairs whose two directives lie between its members (SHARED-TYPEREGION-005), inside its braces and outside its nested type, enum, and extension block declarations, and that are not nested in another such pair. A member MUST count as lying in a top-level region when it lies wholly between the region's `#region` and `#endregion`, also when it lies in a region nested in it. Each declaration of a `partial` type has its own top-level regions.
 
-A region MUST belong to the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration whose braces enclose it. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
+A region MUST belong to the innermost class, struct, interface, record, record struct, union, enum, or extension block declaration whose braces enclose it. For RH7302, RH7306, RH7307, RH7308, RH7311, and RH7401–RH7412, the whole declaration counts instead of its braces: a region directive MUST belong to the innermost of these declarations that has its first token, which may open an attribute list, in front of the directive and its last token behind it. For these rules, a region that opens between the first token of a declaration and its `{` and closes in the body is therefore a region of that declaration, a top-level one when no other region of the declaration encloses it, while a region that opens in front of the first token is not. A rule MUST NOT compare a region with a region of another declaration, and a code fix MUST NOT move a region or a member from one declaration into another. A rule MUST NOT compare the descriptions of two regions that lie in different branches — `#if`, `#elif`, or `#else` — of one conditional directive. A rule that judges a member by the description of the region it lies in MUST judge it by the innermost region that encloses it; a rule that uses a region only as the scope within which it compares members is not covered by this sentence.
 
-Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, and a region in a method body to the method; none of them is an entry of this type's outline. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
+Why: The regions directly in a type's body form the type's outline, and a nested region is a sub-heading of the region around it, so a member belongs to the outline entry of its outer region. A region around the type belongs to the enclosing scope, a region of a nested type, enum, or extension block to that declaration's outline, and a region in a method body to the method; none of them is an entry of this type's outline. A region that opens in the header of a declaration stands behind the start of that declaration, and the rules that ask for a region name and the rules that judge that name have to read it as a region of the same type, or one rule would ask for a region that another one reports. The heading closest to a member is the one that describes it, so a sub-heading, not the heading above it, says what the member should be. No build compiles two branches of one conditional directive, so their regions never appear in one outline, and the same description in both names the same part of the type in two configurations.
 
 Example — RH7311, which compares the descriptions of top-level regions:
 
@@ -310,6 +310,33 @@ class C
 ```
 
 is not reported.
+
+Example — RH7402 accepts the region `Event` of `A`, which opens between the first token of the declaration and its `{`, and not the one in front of `B`:
+
+```csharp
+abstract class Event
+{
+    public abstract string Name { get; }
+}
+
+[System.Serializable]
+#region Event
+class A : Event
+{
+    public override string Name => "";
+
+    #endregion
+}
+
+#region Event
+[System.Serializable]
+class B : Event
+{
+    public override string {|RH7402:Name|} => "";
+
+    #endregion
+}
+```
 
 Example — RH7308 judges `Value` by the `Properties` region nested in `Fields`:
 

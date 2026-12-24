@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, SHARED-COMMENT-001, FMT-DOC-004, FMT-DOC-015 |
+| Uses | FMT-SPACE-046, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, SHARED-COMMENT-001, FMT-DOC-004, FMT-DOC-015 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -251,7 +251,7 @@ A documentation comment MUST NOT travel to a place where it would document a dec
 
 - **It would document the type.** In front of a namespace or an attribute list of the file, at the end of the file, or when an ordinary comment or a directive detaches it from a later documentation comment that stays in front of the type, the comment documents nothing there and stays behind its directive. A later documentation comment that itself moves above the directive detaches nothing: what decides is what the comment would document once every such comment has moved (FMT-DOC-015). It also stays there when its directive does not end up last.
 - **Only that comment.** An ordinary comment behind the directive stays behind it: `using System.Text; /* c */ /** a */` becomes `/** a */` above `using System.Text; /* c */`. Several documentation comments that would document the type each get a line of their own, in their order, also when an ordinary comment stands between them.
-- **The spaces.** These concern an ordinary comment that stays behind the directive with one or more moving comments directly in front of it. The whitespace directly in front of the ordinary comment stays as written, and the whitespace in front of the moving comments goes with them. Where none stands directly in front of the ordinary comment, exactly one space MUST be left there when whitespace stands in front of at least one of those moving comments, however much it is, and none MUST be written otherwise: `using System.Text; /** a */// b`, with one space or with several, becomes `/** a */` above `using System.Text; // b`, and `using System.Text;/** a */// b` becomes `/** a */` above `using System.Text;// b`.
+- **The spaces.** These concern an ordinary comment that stays behind the directive with one or more moving comments directly in front of it. The whitespace directly in front of the ordinary comment stays as written, and the whitespace in front of the moving comments goes with them. Where none stands directly in front of the ordinary comment, exactly one space MUST be left there when whitespace stands in front of at least one of those moving comments, however much it is, and this phase MUST write none otherwise: `using System.Text; /** a */// b`, with one space or with several, becomes `/** a */` above `using System.Text; // b`, and `using System.Text;/** a */// b` becomes `/** a */` above `using System.Text;// b`. The code fixes, which run no other phase (FMT-PIPE-030), leave that `// b` touching the directive; whole-document formatting then inserts the space it lacks, as for every comment that touches code (FMT-SPACE-046).
 - **The blank line.** This phase writes it, so the code fixes write it too. In front of a new group it is the group's blank line (FMT-USING-002). When comments on lines of their own already lead the directive, the comment goes below them, directly above the directive's line; this phase then adds no blank line, neither between them and the comment nor above them, and FMT-USING-010 decides the one above the first of them.
 - **The text.** This phase leaves the comment's text as written; whole-document formatting normalizes a `///` comment in the same run (FMT-DOC-004).
 
@@ -490,6 +490,30 @@ Where no space stands directly in front of the ordinary comment, the spaces in f
 
 ```csharp
 using System.Text;    /** a */// b
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System.Linq;
+
+/** a */
+using System.Text; // b
+
+class C
+{
+    int x;
+}
+```
+
+Where no space stands in either place, whole-document formatting gives the ordinary comment the space it lacks (FMT-SPACE-046):
+
+```csharp
+using System.Text;/** a */// b
 using System.Linq;
 
 class C

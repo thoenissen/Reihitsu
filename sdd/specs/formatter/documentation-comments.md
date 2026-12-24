@@ -5,7 +5,7 @@
 | ID prefix | FMT-DOC |
 | Status | Active |
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
-| Uses | FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
+| Uses | FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
 
 This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written, and, for single-line comments only, the separator after each `///` exterior and the line layout of the XML elements inside the comment. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 is also their output.
 
@@ -821,8 +821,8 @@ The formatter MUST lay out the code around a documentation comment that FMT-DOC-
 - **Line breaks.** Where a requirement starts a new line for the token behind the comment, the line break goes between the comment and that token (FMT-BREAK-001), also where a transform inserts a brace there (FMT-STRUCT-026). Where no requirement does, the token stays on the comment's line: the comment is no line break and wraps no list, no clause, and no expression.
 - **Blank lines.** The comment does not start its line, so no blank line goes in front of it. The blank lines behind it are decided as behind an ordinary comment: a blank line a requirement asks for goes behind it, and the author's stays where it would stay behind an ordinary comment (FMT-BLANK-010).
 - **Moved code.** Where the formatter moves the source text in front of the comment, such as a using directive or a comma that starts a line, the comment goes with it (FMT-USING-006, FMT-BREAK-012, FMT-BREAK-038), unless it would then document a declaration (FMT-DOC-015).
-- **Spaces.** In a gap that stays on one line, a run of whitespace in front of a `/** */` comment becomes one space, and none is inserted where the author wrote none (FMT-SPACE-014). In front of a comment that ends its line in the output, the whitespace stays as written (FMT-SPACE-001).
-- **The end of the file.** Behind a comment that ends the file, the final line break goes, also behind a `///` comment (FMT-CLEAN-005).
+- **Spaces.** In a gap that stays on one line, a run of whitespace in front of a `/** */` comment becomes one space (FMT-SPACE-014). In front of a comment that ends its line in the output, whitespace stays as written (FMT-SPACE-001). Where the comment touches code, in front of it or behind it, it gets one space there, as every ordinary comment does (FMT-SPACE-046): `a++;/// x` becomes `a++; /// x`.
+- **The end of the file.** Behind a comment that ends the file, the final line break goes, also behind a `///` comment (FMT-CLEAN-005, FMT-CLEAN-006).
 
 What another requirement states for a documentation comment itself takes precedence, such as: the bodies of `if` and `else` in an interpolation of a non-verbatim interpolated string before C# 11 stay unbraced when the interpolation holds a documentation comment, and the spaces next to such a comment there are not decided as next to an ordinary one (both FMT-BREAK-044). Two conversions differ from those next to an ordinary comment, because the parser puts a documentation comment in front of a closing brace into that brace's leading trivia, which the conversion would delete: an accessor block with such a comment in front of its closing brace keeps its braces (FMT-STRUCT-012), and a get-only property or indexer with one in front of the closing brace of its accessor list keeps the list (FMT-STRUCT-015, FMT-DOC-015). For the same reason, a blank line below such a `///` comment behind an opening brace stays where SHARED-BLANK-011 keeps it to keep a directive valid.
 
@@ -1092,7 +1092,7 @@ class C
 }
 ```
 
-Example — several spaces in front of a comment in a gap on one line become one, and none is inserted; in front of a comment that ends its line they stay:
+Example — several spaces in front of a comment in a gap on one line become one, and in front of a comment that ends its line they stay; a comment that touches code gets one space, whether or not it ends its line:
 
 ```csharp
 class C
@@ -1104,6 +1104,8 @@ class C
         N(1,/** z */ 2);
         a++;    /** e */
         a++;    /** f */ a--;
+        a++;/** g */
+        a--;/// h
     }
 }
 ```
@@ -1115,10 +1117,12 @@ class C
     {
         N(1, /** x */ 2);
         N(1 /** y */, 2);
-        N(1,/** z */ 2);
+        N(1, /** z */ 2);
         a++;    /** e */
         a++;    /** f */
         a--;
+        a++; /** g */
+        a--; /// h
     }
 }
 ```

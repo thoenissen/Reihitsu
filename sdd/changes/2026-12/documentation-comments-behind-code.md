@@ -4,8 +4,8 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011 (clarified) |
-| Depends on | [Every switch section, label, and first statement starts its own line](../2026-11/switch-section-line-start.md) |
+| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-008, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011, FMT-STRUCT-006 (both clarified) |
+| Depends on | [Every switch section, label, and first statement starts its own line](../2026-11/switch-section-line-start.md), [A comment does not touch code](comment-touches-code.md) |
 
 ## What
 
@@ -1133,7 +1133,7 @@ class C
 }
 ```
 
-After: the same output as with one space in front of `/** a */`. With no space there either, none stands in front of `// b`.
+After: the same output as with one space in front of `/** a */`. With no space there either, the formatter writes one as well, because `// b` would touch the directive ([A comment does not touch code](comment-touches-code.md)), and the fixes, which only sort, write none.
 
 ```csharp
 using System.Linq;
@@ -1222,7 +1222,7 @@ class C
 }
 ```
 
-After: no space is added where none was written, and the spaces in front of a comment that ends its line stay, both as with a `/* */` comment.
+After: the spaces in front of a comment that ends its line stay, and a comment that touches code gets one space there, both as with a `/* */` comment.
 
 ```csharp
 class C
@@ -1231,7 +1231,7 @@ class C
     {
         N(1, /** x */ 2);
         N(1 /** y */, 2);
-        N(1,/** z */ 2);
+        N(1, /** z */ 2);
         a++;    /** e */
     }
 }
@@ -1376,11 +1376,7 @@ class C
 
 After: unchanged from the input.
 
-### 18. The final line break behind a `///` comment that ends the file is removed
-
-The file's last line is `} /// x`, followed by a line break. Before: the line break stays, and RH5603 reports it. After: the file ends with `} /// x`, as it ends with `} // x` for a `//` comment.
-
-### 19. The blank line below a comment that moves off the opening brace, with an ordinary comment behind it
+### 18. The blank line below a comment that moves off the opening brace, with an ordinary comment behind it
 
 ```csharp
 class C
@@ -1460,9 +1456,13 @@ Answer 1 lays a comment behind a using directive out like a `//` comment. RH7207
 
 Answer 13 follows the `/* */` comment. In front of a `/* */` comment behind which the line ends in the output, the formatter keeps the spaces as written, so it keeps them in front of a `/** */` comment there too (entry 14).
 
+### A comment that documents nothing does not touch code
+
+[A comment does not touch code](comment-touches-code.md) puts one space between code and every ordinary comment that touches it, a `///` or `/** */` comment that documents nothing included. Answers 13 and 18 were given without it and left a comment without a space where the author wrote none. Answer 13 gave `/* */` as its model, and a `/* */` comment gets that space now, so the formatter writes `N(1, /** x */ 2)` for `N(1,/** x */ 2)` as well; RH6025 would report the other output. The same holds for the ordinary comment that stays behind a sorted using directive (answer 18). The fixes of RH7201 to RH7207 only sort and add no space there.
+
 ### An interpolation before C# 11 keeps its spaces
 
-In an interpolation of a non-verbatim interpolated string before C# 11, no line may be broken, so the formatter does not lay out a documentation comment as an ordinary one there. The spaces next to it keep today's output, and FMT-BREAK-044 states it. A documentation comment there is a rare input, the output is stable, and a rule of its own for these spaces would be a special case.
+In an interpolation of a non-verbatim interpolated string before C# 11, no line may be broken, so the formatter does not lay out a documentation comment as an ordinary one there. The whitespace in front of it keeps today's output, and FMT-BREAK-044 states it; a comment that touches code gets its space there too. A documentation comment there is a rare input, the output is stable, and a rule of its own for these spaces would be a special case.
 
 ### A run of `///` lines stays one comment
 

@@ -406,7 +406,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         if (sourceIndices[last] == canonical.Count - 1
             || trailingTrivia.Any(KeptDocumentationComments.IsDocumentationComment) == false
-            || DocumentationCommentUtilities.GetDeclarationStartingWith(tokenBehindBlock) == null)
+            || DocumentingCommentUtilities.GetDeclarationStartingWith(tokenBehindBlock) == null)
         {
             return;
         }
@@ -414,8 +414,8 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
         // Only a documentation comment that stays in front of the type detaches one behind the directive from it. Without one,
         // every comment behind the directive would document the type once those behind it have moved
         var firstDocumentingIndex = tokenBehindBlock.LeadingTrivia.Any(KeptDocumentationComments.IsDocumentationComment)
-                                        ? DocumentationCommentUtilities.GetFirstDocumentingIndex(trailingTrivia.AddRange(tokenBehindBlock.LeadingTrivia),
-                                                                                                 KeptDocumentationComments.IsDocumentationComment)
+                                        ? DocumentingCommentUtilities.GetFirstDocumentingIndex(trailingTrivia.AddRange(tokenBehindBlock.LeadingTrivia),
+                                                                                               KeptDocumentationComments.IsDocumentationComment)
                                         : 0;
         var documentationComments = trailingTrivia.Skip(firstDocumentingIndex)
                                                   .Where(KeptDocumentationComments.IsDocumentationComment)

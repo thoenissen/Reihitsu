@@ -48,8 +48,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
     /// <summary>
     /// Verifies the specification example: an indexer whose arrow, first expression token, or closing bracket is on a
-    /// later line than the start of its parameter list is reported, while one on one line, one whose expression continues
-    /// on later lines, and one with a line break only between <c>this</c> and the <c>[</c> are not
+    /// later line than the start of its parameter list is reported, while one on one line and one whose expression continues
+    /// on later lines are not
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -76,9 +76,6 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
                                     int this[char a, char b] => a
                                                                 + b;
-
-                                    int this
-                                        [ulong a, ulong b] => 1;
                                 }
                                 """;
 
@@ -208,26 +205,6 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                                         };
 
                                     int Foo(int a, int b) => a;
-                                }
-                                """;
-
-        await Verify(testCode);
-    }
-
-    /// <summary>
-    /// Verifies that a line break between <c>this</c> and the <c>[</c> of the parameter list is not reported when the
-    /// parameter list, the arrow, and the start of the expression stand on one line
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5419-001")]
-    public async Task VerifyLineBreakBetweenThisAndTheOpeningBracketIsNotReported()
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int this
-                                        [short i] => i;
                                 }
                                 """;
 
@@ -1898,8 +1875,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
     /// <summary>
     /// Verifies the specification example of parameters that span lines through a line break the formatter keeps inside
-    /// them: a binary operator wrap, a tuple type over several lines, an attribute list over several lines, and a
-    /// conditional wrap keep the parameter list on several lines, so each indexer is reported and the fix is withheld
+    /// them: a binary operator wrap, an attribute list over several lines, and a conditional wrap keep the parameter list on several lines, so each indexer is reported and the fix is withheld
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1921,9 +1897,6 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                   {|RH5419:int this[int a,
                                            int b = 1 +
                                                    2] => a;|}
-
-                                  {|RH5419:int this[long a, (int X,
-                                                    int Y) b] => 1;|}
 
                                   {|RH5419:int this[uint a, [A,
                                                     B] uint b] => 1;|}
@@ -2019,7 +1992,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
     /// <summary>
     /// Verifies the specification example of line breaks inside a parameter that the formatter joins: one inside a member
-    /// access and one between the parameter's type and its name do not withhold the fix, which puts each indexer on one line
+    /// access, between the parameter's type and its name, inside its tuple type, or between the brackets of its array type does not withhold the fix, which puts each indexer on one line
     /// in one pass
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -2040,6 +2013,12 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                     {|RH5419:int this[uint
                                                      a,
                                                  uint b = 1] => 1;|}
+
+                                    {|RH5419:int this[long a, (int X,
+                                                      int Y) b] => 1;|}
+
+                                    {|RH5419:int this[long a, int[
+                                                      ] b] => 1;|}
                                 }
                                 """;
         const string fixedCode = """
@@ -2048,6 +2027,10 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                      int this[byte a, byte b = byte.MaxValue] => 1;
 
                                      int this[uint a, uint b = 1] => 1;
+
+                                     int this[long a, (int X, int Y) b] => 1;
+
+                                     int this[long a, int[] b] => 1;
                                  }
                                  """;
 
@@ -2575,8 +2558,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
     /// <summary>
     /// Verifies that Fix All puts every indexer whose fix is offered on one line in one iteration — a plain wrapped list, a
-    /// wrapped list with a block comment the formatter keeps on one line, and a line break inside a member access — while
-    /// it leaves the indexers whose parameter spans lines through a line break the formatter keeps reported and as written
+    /// wrapped list with a block comment the formatter keeps on one line, a line break inside a tuple type, and one inside a member
+    /// access — while it leaves the indexer whose parameter spans lines through a line break the formatter keeps reported and as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2619,8 +2602,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
                                      int this[short a, /* c */ short b] => a;
 
-                                     {|RH5419:int this[long a, (int X,
-                                                       int Y) b] => 1;|}
+                                     int this[long a, (int X, int Y) b] => 1;
 
                                      int this[byte a, byte b = byte.MaxValue] => 1;
                                  }

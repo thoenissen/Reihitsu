@@ -302,28 +302,38 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that long signatures that remain multi-line are not flagged
+    /// Verifies that an auto-property whose type wraps inside its type argument list is reported, and that the fix joins the type and the
+    /// accessor list
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5408-002")]
-    public async Task VerifyWrappedSignatureAutoPropertyIsNotFlagged()
+    [Requirement("RH5408-001")]
+    [Requirement("RH5408-005")]
+    public async Task VerifyAutoPropertyWithAWrappedTypeArgumentListIsDetectedAndFixed()
     {
-        const string testData = """
+        const string testCode = """
                                 using System.Collections.Generic;
 
                                 internal class RH5408
                                 {
-                                    public Dictionary<string,
+                                    {|RH5408:public Dictionary<string,
                                                       string> Value
                                     {
                                         get;
                                         set;
-                                    }
+                                    }|}
                                 }
                                 """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
 
-        await Verify(testData);
+                                 internal class RH5408
+                                 {
+                                     public Dictionary<string, string> Value { get; set; }
+                                 }
+                                 """;
+
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -406,27 +416,37 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that multi-line auto-properties with multi-line initializers are not flagged
+    /// Verifies that an auto-property is reported although the value of its initializer spans several lines, and that the fix keeps the
+    /// line break inside the value
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5408-001")]
     [Requirement("RH5408-002")]
-    public async Task VerifyAutoPropertyWithMultiLineInitializerIsNotFlagged()
+    [Requirement("RH5408-005")]
+    public async Task VerifyAutoPropertyWithMultiLineInitializerIsDetectedAndFixed()
     {
-        const string testData = """
+        const string testCode = """
                                 internal class RH5408
                                 {
-                                    public string Value
+                                    {|RH5408:public string Value
                                     {
                                         get;
                                         set;
                                     } =
                                         string.Concat("a",
-                                                      "b");
+                                                      "b");|}
                                 }
                                 """;
+        const string fixedCode = """
+                                 internal class RH5408
+                                 {
+                                     public string Value { get; set; } = string.Concat("a",
+                                                                                       "b");
+                                 }
+                                 """;
 
-        await Verify(testData);
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -1476,26 +1496,28 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that a multi-line initializer value with a trailing comment still exempts the property
+    /// Verifies that a comment in front of the semicolon behind a value on several lines leaves the property reported without a code fix,
+    /// as behind a value on one line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-002")]
-    public async Task VerifyMultiLineInitializerValueWithTrailingCommentIsNotReported()
+    [Requirement("RH5408-005")]
+    public async Task VerifyMultiLineInitializerValueWithTrailingCommentIsReportedWithoutAFix()
     {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    public int Value
-                                    {
-                                        get;
-                                        set;
-                                    } = 1
-                                        + 2 /* note */;
-                                }
-                                """;
+        const string source = """
+                              internal class RH5408
+                              {
+                                  {|RH5408:public int Value
+                                  {
+                                      get;
+                                      set;
+                                  } = 1
+                                      + 2 /* note */;|}
+                              }
+                              """;
 
-        await Verify(testData);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1534,13 +1556,13 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a property with an attributed accessor, a wrapped signature, or a wrapped initializer value is not
-    /// reported
+    /// Verifies that a property with an attributed accessor, or whose only line break is inside its initializer's value, is
+    /// not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-002")]
-    public async Task VerifyPropertyThatIsNotSimpleOrCannotBeJoinedIsNotReported()
+    public async Task VerifyPropertyThatIsNotSimpleOrWrapsOnlyInsideItsValueIsNotReported()
     {
         const string testCode = """
                                 using System;
@@ -1552,13 +1574,7 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
                                         [Obsolete] get;
                                     }
 
-                                    public
-                                        int B
-                                    {
-                                        get;
-                                    }
-
-                                    int D { get; set; } = N(1,
+                                    int B { get; set; } = N(1,
                                                             2);
 
                                     static int N(int a, int b) => a;
@@ -1569,11 +1585,12 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a comment inside the accessor list, between the signature and the accessor list, or in a wrapped
-    /// gap in front of the equals sign keeps the property from being reported
+    /// Verifies that a comment inside the accessor list, between the name and the accessor list, in a wrapped gap in front of the equals
+    /// sign, or in front of the value keeps the property from being reported, and that one inside the value adds no line break that counts
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5408-002")]
     [Requirement("RH5408-003")]
     public async Task VerifyCommentThatBlocksTheJoinKeepsPropertyFromBeingReported()
     {
@@ -1592,6 +1609,18 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
 
                                     int D { get; set; } // note
                                         = 5;
+
+                                    int E
+                                    {
+                                        get;
+                                        set;
+                                    } = // note
+                                        1;
+
+                                    int F { get; set; } = N(/* note */ 1,
+                                                            2);
+
+                                    static int N(int a, int b) => a;
                                 }
                                 """;
 
@@ -1599,12 +1628,13 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a comment behind the declaration does not keep the property from being reported
+    /// Verifies that a comment behind the declaration and a comment or a directive inside the value of the initializer do not keep the
+    /// property from being reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
-    public async Task VerifyCommentBehindDeclarationDoesNotKeepPropertyFromBeingReported()
+    public async Task VerifyCommentBehindDeclarationOrInsideTheValueDoesNotKeepPropertyFromBeingReported()
     {
         const string testCode = """
                                 class C
@@ -1613,6 +1643,25 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
                                     {
                                         get;
                                     }|} // note
+
+                                    {|RH5408:int B
+                                    {
+                                        get;
+                                        set;
+                                    } = N(/* note */ 1, 2);|}
+
+                                    {|RH5408:int D
+                                    {
+                                        get;
+                                        set;
+                                    } = N(1,
+                                #if DEBUG
+                                          2);
+                                #else
+                                          3);|}
+                                #endif
+
+                                    static int N(int a, int b) => a;
                                 }
                                 """;
 

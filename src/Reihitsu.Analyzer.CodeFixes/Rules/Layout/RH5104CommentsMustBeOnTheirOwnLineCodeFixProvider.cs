@@ -176,7 +176,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
         var firstToken = root.FindToken(lineStart);
 
         return firstToken.SpanStart < commentStart
-               && DocumentationCommentUtilities.GetDeclarationStartingWith(firstToken) != null
+               && DocumentingCommentUtilities.GetDeclarationStartingWith(firstToken) != null
                && SyntaxFactory.ParseLeadingTrivia(commentText).Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
     }
 

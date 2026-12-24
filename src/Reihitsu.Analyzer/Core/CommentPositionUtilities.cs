@@ -18,15 +18,22 @@ internal static class CommentPositionUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether the trivia is an ordinary comment (SHARED-COMMENT-001): a <c>//</c> or <c>/* */</c> comment, or a
-    /// <c>///</c> or <c>/** */</c> comment that documents nothing (<see cref="DocumentationCommentUtilities.DocumentsDeclaration"/>)
+    /// Gets the ordinary comments in the trivia of a token: every comment except those that document the declaration the
+    /// token starts. Which comment is a <c>///</c> or <c>/** */</c> comment is read from the parsed tree, so a comment that
+    /// starts with <c>/***</c> is a <c>/* */</c> comment, as the compiler reads it
     /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is an ordinary comment</returns>
-    internal static bool IsOrdinaryComment(SyntaxTrivia trivia)
+    /// <param name="token">Token of a tree whose documentation comments are parsed</param>
+    /// <returns>The ordinary comments of the token</returns>
+    internal static IEnumerable<SyntaxTrivia> GetOrdinaryCommentsOfParsedTree(SyntaxToken token)
     {
-        return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-               && DocumentationCommentUtilities.DocumentsDeclaration(trivia) == false;
+        var documentingCommentsStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
+                                                                                               SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+
+        return token.LeadingTrivia
+                    .Where(trivia => (trivia.FullSpan.Start >= documentingCommentsStart
+                                      && SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)) == false)
+                    .Concat(token.TrailingTrivia)
+                    .Where(SyntaxTriviaUtilities.IsCommentTrivia);
     }
 
     /// <summary>
