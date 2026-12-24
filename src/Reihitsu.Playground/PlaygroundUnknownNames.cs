@@ -85,6 +85,27 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
+    /// Gets the name an error is about. The compiler marks the name itself, or it with what stands in front of it: <c>.Name</c>
+    /// behind a <c>?</c>, the namespace of a type in an expression, or the whole operand
+    /// </summary>
+    /// <param name="node">The node the compiler marks</param>
+    /// <returns>The last name of the node; <see langword="null"/> when the node is no name and no access to a member</returns>
+    private static SimpleNameSyntax GetMarkedName(SyntaxNode node)
+    {
+        return node switch
+               {
+                   SimpleNameSyntax name => name,
+                   MemberBindingExpressionSyntax memberBinding => memberBinding.Name,
+                   MemberAccessExpressionSyntax memberAccess => memberAccess.Name,
+                   QualifiedNameSyntax qualifiedName => qualifiedName.Right,
+                   AliasQualifiedNameSyntax qualifiedName => qualifiedName.Name,
+                   ParenthesizedExpressionSyntax parenthesized => GetMarkedName(parenthesized.Expression),
+                   PostfixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.SuppressNullableWarningExpression } suppression => GetMarkedName(suppression.Operand),
+                   _ => null
+               };
+    }
+
+    /// <summary>
     /// Determines whether an expression is a <c>&amp;</c>, <c>|</c>, or <c>^</c>
     /// </summary>
     /// <param name="expression">The expression</param>
@@ -146,19 +167,59 @@ internal sealed class PlaygroundUnknownNames
     }
 
     /// <summary>
-    /// Determines whether the code uses an unknown name anywhere. The compiler reports an error at each. Without one, a name
+    /// Determines whether the code uses an unknown name anywhere, which takes an error of the compiler. Without one, a name
     /// needs no declaration, as <c>nameof</c>, or belongs to a value whose type the compiler cannot infer
     /// </summary>
     /// <returns><see langword="true"/> when the code uses an unknown name; otherwise <see langword="false"/></returns>
     private bool UsesUnknownName()
     {
-        var root = _semanticModel.SyntaxTree.GetRoot();
-
         return _semanticModel.GetDiagnostics()
                              .Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error
-                                                && root.FindNode(diagnostic.Location.SourceSpan,
-                                                                 getInnermostNodeForTie: true) is SimpleNameSyntax name
-                                                && IsUnknown(name));
+                                                && IsAboutUnknownName(diagnostic));
+    }
+
+    /// <summary>
+    /// Determines whether an error is about an unknown name. The name is asked for a declaration, whatever the error says: where
+    /// a <c>lock</c> or <c>using</c> holds an unknown member, the compiler reports only that its type does not fit
+    /// </summary>
+    /// <param name="diagnostic">The error</param>
+    /// <returns><see langword="true"/> for an error about an unknown name; otherwise <see langword="false"/></returns>
+    private bool IsAboutUnknownName(Diagnostic diagnostic)
+    {
+        var root = _semanticModel.SyntaxTree.GetRoot();
+        var span = diagnostic.Location.SourceSpan;
+
+        switch (diagnostic.Id)
+        {
+            // The name stands in a declaration, which has a symbol of its own: no member to override, no such extern alias, no
+            // such member of the interface. An indexer or operator has no name
+            case "CS0115":
+            case "CS0430":
+            case "CS0539":
+                {
+                    return root.FindToken(span.Start).IsKind(SyntaxKind.IdentifierToken);
+                }
+
+            // A positional pattern gives a name that the type does not have. The compiler gives the parameter at its position
+            case "CS8517":
+                {
+                    return true;
+                }
+
+            // A call or an extension property has more than one declaration. The compiler gives them as unfit ones
+            case "CS0121":
+            case "CS9339":
+                {
+                    return GetMarkedName(root.FindNode(span, getInnermostNodeForTie: true)) is { } name
+                           && _semanticModel.GetSymbolInfo(name).Symbol == null;
+                }
+
+            default:
+                {
+                    return GetMarkedName(root.FindNode(span, getInnermostNodeForTie: true)) is { } name
+                           && IsUnknown(name);
+                }
+        }
     }
 
     /// <summary>
