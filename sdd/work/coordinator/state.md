@@ -26,7 +26,7 @@ Start-now set (given 2026-12-24 (d)): #1448 (from 1.11.0; element-documentation.
 
 Waiting on open PRs: after #2452 — R12 #1148, R13 #961, R15 #1563, R18 #1077, #2447 (RH8302), #1157, #2449, R17 #2290 (gate rests on RH5104's report set, which #2452 changes; RH5104 fix); after #2453 — R16 #1661, #1445 (TargetAttributePlacementCodeFixProviderBase); after #2452 + #2453 — #1356 (spec index; new-rule chain head); after R17 — #2470.
 
-Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124 2135 1650; Backlog — 2439; 1.11.0 also 1709 1448.
+Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124 2135 1650 1445 1033; Backlog — 2439; 1.11.0 also 1709 1448.
 
 P runs (inventory/plan-parallel.md) next: after #1293 + #1292 → #1709; after #1292 → #1448; after #1273 → #2135; after R10 → #1650, #1445; after R1 → #1157, #2449; after R1 + R12 → #1272; after R20 → #1355; after R6 R20 R21 → #1585; after R10 R21 → `#1154 #1844`; after R17 R21 → `#1864 #2074`; new-rule chain after R11, one at a time: #1356 → `#2145 #2144` → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; doc chain #1091 (after #1294 #1293 #1711 #1352 #1292 #1349, #1709, #1448, R13) → #1449 → #1092 → #1341; #1444 (after #1354, R10, R11, R18) → #1083 (also R14, R20); #2254 alone, last.
 
@@ -44,6 +44,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-24 (e): batch — merged #2471 (#2135), #2472 (#1448), #2473 (#2469), #2453 (R4), #2475 #2476 (CI); open #2474 (#1650), #2452 (R1). Given `#1445 #1033` (from 1.12.0, moved; one run: TargetAttributePlacementCodeFixProviderBase, attribute-targets.md). #1661 waits for #2452 (comment-placement.md, CommentPositionUtilities). Offered: #1356 now with the spec index / package README as a merge-time one-line conflict (exception, maintainer to say). #1709, #2439 given, no PR yet.
 Status 2026-12-24 (d): batch — #2462 #2458 #2454 merged; given #1448 #2135 #1650 (moved to 1.10.0) and #2469; #2290 waits for #2452 (RH5104 report set). SDK still 11.0.101.
 Status 2026-12-24 (c): batch — 16 PRs merged since (b), main green; start-now #1709 (moved from 1.11.0) and #2439; #2447 corrected to after #2452 (comment posted). SDK still 11.0.101 (#2340 blocked).
 Status 2026-12-24 (b): triage answered 1A, applied; given #2447.
