@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Analyzer.CodeFixes;
 using Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Analyzer.Test.Base;
@@ -1209,7 +1210,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
                                                                       .GetLocation());
 
         Assert.HasCount(1, actions);
-        Assert.AreEqual("Write documentation tag in lower case", actions[0].Title);
+        Assert.AreEqual(CodeFixResources.RH8205Title, actions[0].Title);
     }
 
     #endregion // Tests
