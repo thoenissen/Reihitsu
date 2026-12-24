@@ -17,11 +17,11 @@ Run with `scripts/apply-fix.sh` on `62a9563`:
 
 ## Maintainer answers
 
-Batch 1, asked, waiting for the answer:
+Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses the answer given for thoenissen/Reihitsu#1293. The options as asked:
 
 1. RH8107, several top-level `<returns>`: A each reported (reverses the earlier answer); B as today, and RH8107 leaves the run.
 2. RH8202, several top-level `<value>`: A each reported; B as today.
-3. Both rules, a nested element next to a top-level one: A nested ones reported too, outside `<code>` and `<example>`; B only the top-level ones, nested ones only when no top-level one exists.
+3. Both rules, a nested element next to a top-level one: A nested ones reported too, outside `<code>` and `<example>`, including one inside another element of the same kind; B only the top-level ones, nested ones only when no top-level one exists.
 4. RH8202 fix with one diagnostic per element: A removes only its own element, Fix All removes all; B each fix removes every `<value>` element of the comment, as today.
 
 ## Decisions taken
@@ -36,4 +36,4 @@ None.
 
 ## Next step
 
-After the answers: spec author for the full draft.
+Spec author for the full draft, then the skeptic.
