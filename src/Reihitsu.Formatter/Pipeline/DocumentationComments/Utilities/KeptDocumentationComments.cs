@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
@@ -88,7 +89,7 @@ internal static class KeptDocumentationComments
                 continue;
             }
 
-            var previousToken = token.GetPreviousToken();
+            var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
             var trailingCount = TokenContainmentUtilities.ContainsToken(root, previousToken)
                                 && previousToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine) == false
                                     ? CountTriviaOnPreviousLine(settledTrivia)
@@ -107,7 +108,8 @@ internal static class KeptDocumentationComments
 
     /// <summary>
     /// Turns every settled comment back into a documentation comment and gives it, with everything behind it on its line, to the
-    /// token behind it, where the parser gives it
+    /// token behind it, where the parser gives it. <c>///</c> lines that a rewrite brought directly below each other become one
+    /// comment, as <see cref="JoinDocumentationLines"/> states
     /// </summary>
     /// <param name="root">Root node</param>
     /// <returns>The root with the comments restored</returns>
@@ -118,14 +120,11 @@ internal static class KeptDocumentationComments
 
         foreach (var token in root.GetAnnotatedTrivia(_settledAnnotation).Select(static trivia => trivia.Token).Distinct())
         {
-            if (token.LeadingTrivia.Any(IsSettled))
+            // The token in front may have restored this token's leading comments together with its own trailing ones already
+            if (token.LeadingTrivia.Any(IsSettled)
+                && leadingTrivia.ContainsKey(token) == false)
             {
-                // The token in front may have given its trailing comments to this token already
-                leadingTrivia[token] = leadingTrivia.TryGetValue(token, out var triviaBehindPreviousToken)
-                                           ? SyntaxFactory.TriviaList(triviaBehindPreviousToken.Take(triviaBehindPreviousToken.Count
-                                                                                                     - token.LeadingTrivia.Count)
-                                                                                               .Concat(RestoreComments(token.LeadingTrivia)))
-                                           : SyntaxFactory.TriviaList(RestoreComments(token.LeadingTrivia));
+                leadingTrivia[token] = SyntaxFactory.TriviaList(RestoreComments(token.LeadingTrivia));
             }
 
             if (token.TrailingTrivia.Any(IsSettled) == false)
@@ -133,7 +132,7 @@ internal static class KeptDocumentationComments
                 continue;
             }
 
-            var nextToken = token.GetNextToken();
+            var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
 
             if (nextToken.IsKind(SyntaxKind.None))
             {
@@ -141,16 +140,16 @@ internal static class KeptDocumentationComments
             }
 
             var triviaInFrontOfComment = token.TrailingTrivia.TakeWhile(static trivia => IsSettled(trivia) == false).ToList();
-            var restoredTrivia = RestoreComments(token.TrailingTrivia.Skip(triviaInFrontOfComment.Count));
+            var triviaFromComment = token.TrailingTrivia.Skip(triviaInFrontOfComment.Count);
 
             if (TokenContainmentUtilities.ContainsToken(root, nextToken))
             {
                 trailingTrivia[token] = SyntaxFactory.TriviaList(triviaInFrontOfComment);
-                leadingTrivia[nextToken] = SyntaxFactory.TriviaList(restoredTrivia.Concat(nextToken.LeadingTrivia));
+                leadingTrivia[nextToken] = SyntaxFactory.TriviaList(RestoreComments(triviaFromComment.Concat(nextToken.LeadingTrivia)));
             }
             else
             {
-                trailingTrivia[token] = SyntaxFactory.TriviaList(triviaInFrontOfComment.Concat(restoredTrivia));
+                trailingTrivia[token] = SyntaxFactory.TriviaList(triviaInFrontOfComment.Concat(RestoreComments(triviaFromComment)));
             }
         }
 
@@ -193,7 +192,8 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
-    /// Restores the settled comments of a sequence of trivia. A <c>///</c> comment holds the line break behind it again
+    /// Restores the settled comments of a sequence of trivia. A <c>///</c> comment holds the line break behind it again and
+    /// forms one comment with the <c>///</c> lines directly around it (<see cref="JoinDocumentationLines"/>)
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns>The trivia with the comments restored</returns>
@@ -234,6 +234,40 @@ internal static class KeptDocumentationComments
         if (pendingComment.IsKind(SyntaxKind.SingleLineCommentTrivia))
         {
             result.AddRange(ParseDocumentation(pendingComment, string.Empty));
+        }
+
+        return JoinDocumentationLines(result);
+    }
+
+    /// <summary>
+    /// Makes one comment of <c>///</c> comments with nothing but whitespace between them. The parser reads such a run of lines
+    /// as one comment, so where trivia is put together from several places, only the run parsed as a whole is what the text
+    /// parses back to (FMT-PIPE-021)
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns>The trivia with one comment for each run of <c>///</c> lines</returns>
+    private static List<SyntaxTrivia> JoinDocumentationLines(List<SyntaxTrivia> trivia)
+    {
+        var result = new List<SyntaxTrivia>(trivia.Count);
+
+        foreach (var item in trivia)
+        {
+            var contentIndex = item.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                                   ? result.FindLastIndex(static previous => previous.IsKind(SyntaxKind.WhitespaceTrivia) == false)
+                                   : -1;
+
+            if (contentIndex < 0
+                || result[contentIndex].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
+            {
+                result.Add(item);
+
+                continue;
+            }
+
+            var linesAbove = string.Concat(result.Skip(contentIndex).Select(static line => line.ToFullString()));
+
+            result.RemoveRange(contentIndex, result.Count - contentIndex);
+            result.AddRange(SyntaxFactory.ParseLeadingTrivia(linesAbove + item.ToFullString()));
         }
 
         return result;
@@ -343,7 +377,8 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
-    /// Replaces the trivia of tokens
+    /// Replaces the trivia of tokens in one walk of the tree (<see cref="TokenRewriter"/>), so the cost grows with the number of
+    /// tokens, not with the square of the number of comments
     /// </summary>
     /// <param name="root">Root node</param>
     /// <param name="leadingTrivia">The new leading trivia by token</param>
@@ -353,15 +388,22 @@ internal static class KeptDocumentationComments
                                             Dictionary<SyntaxToken, SyntaxTriviaList> leadingTrivia,
                                             Dictionary<SyntaxToken, SyntaxTriviaList> trailingTrivia)
     {
-        return leadingTrivia.Count + trailingTrivia.Count == 0
-                   ? root
-                   : root.ReplaceTokens(leadingTrivia.Keys.Union(trailingTrivia.Keys),
-                                        (original, _) => original.WithLeadingTrivia(leadingTrivia.TryGetValue(original, out var leading)
-                                                                                        ? leading
-                                                                                        : original.LeadingTrivia)
-                                                                 .WithTrailingTrivia(trailingTrivia.TryGetValue(original, out var trailing)
-                                                                                         ? trailing
-                                                                                         : original.TrailingTrivia));
+        if (leadingTrivia.Count + trailingTrivia.Count == 0)
+        {
+            return root;
+        }
+
+        return TokenRewriter.RewriteTokens(root,
+                                           token =>
+                                           {
+                                               var updatedToken = leadingTrivia.TryGetValue(token, out var leading)
+                                                                      ? token.WithLeadingTrivia(leading)
+                                                                      : token;
+
+                                               return trailingTrivia.TryGetValue(token, out var trailing)
+                                                          ? updatedToken.WithTrailingTrivia(trailing)
+                                                          : updatedToken;
+                                           });
     }
 
     #endregion // Methods

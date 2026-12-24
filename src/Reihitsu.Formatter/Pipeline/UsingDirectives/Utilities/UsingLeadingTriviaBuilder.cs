@@ -138,7 +138,8 @@ internal static class UsingLeadingTriviaBuilder
 
     /// <summary>
     /// Inserts documentation comments, each on a line of its own, directly above the line of a using directive and at the
-    /// directive's indentation, below the comments on lines of their own that already lead it (FMT-USING-006)
+    /// directive's indentation, below the comments on lines of their own that already lead it (FMT-USING-006). A <c>///</c>
+    /// comment directly below a <c>///</c> comment there forms one comment with it, as the parser reads the two
     /// </summary>
     /// <param name="leadingTrivia">Leading trivia of the directive</param>
     /// <param name="documentationComments">The comments, in the order of their lines</param>
@@ -169,19 +170,22 @@ internal static class UsingLeadingTriviaBuilder
                                                                  && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false) == false;
 
         // The line break in front of the first line keeps it off the line of the directive in front, also where that
-        // directive's own line does not end
+        // directive's own line does not end: UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak then ends that line
         var result = isLedByInsertedLine
-                         ? SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine))
-                         : SyntaxFactory.TriviaList(linesAbove);
+                         ? [SyntaxFactory.EndOfLine(endOfLine)]
+                         : linesAbove;
 
         foreach (var comment in documentationComments)
         {
-            result = result.AddRange(indentation)
-                           .AddRange(KeptDocumentationComments.RestoreComments([comment, SyntaxFactory.EndOfLine(endOfLine)]));
+            result.AddRange(indentation);
+            result.Add(comment);
+            result.Add(SyntaxFactory.EndOfLine(endOfLine));
         }
 
-        return result.AddRange(indentation)
-                     .AddRange(directiveLine.SkipWhile(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)));
+        result.AddRange(indentation);
+        result.AddRange(directiveLine.SkipWhile(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)));
+
+        return SyntaxFactory.TriviaList(KeptDocumentationComments.RestoreComments(result));
     }
 
     /// <summary>

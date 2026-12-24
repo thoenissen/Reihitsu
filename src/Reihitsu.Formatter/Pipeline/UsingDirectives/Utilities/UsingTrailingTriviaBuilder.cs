@@ -115,7 +115,10 @@ internal static class UsingTrailingTriviaBuilder
     /// otherwise swallow whatever follows it, and when its trailing trivia contains no end-of-line trivia
     /// while the successor would otherwise not start a line of its own. A successor that starts a new group
     /// always needs the line break, because its blank-line separator only forms a blank line after trailing
-    /// trivia that ends in an end-of-line trivia. For a successor of the same group, a line break inside a
+    /// trivia that ends in an end-of-line trivia. So does a successor whose first comment got a line of its own
+    /// from the rebuild (<see cref="UsingLeadingTriviaBuilder.InsertDocumentationLines"/>), which its leading trivia
+    /// shows by a line break in front of that comment: in the source, that line break ends the directive's
+    /// trailing trivia. For any other successor of the same group, a line break inside a
     /// comment already places it on a later line: when both directives were neighbors in the source, any
     /// line break in the gap between them does — the same rule the analyzer applies — and when the rebuild
     /// made them neighbors, the gap was written for other neighbors, so only a block comment in the
@@ -141,7 +144,8 @@ internal static class UsingTrailingTriviaBuilder
             return false;
         }
 
-        if (successorStartsNewGroup)
+        if (successorStartsNewGroup
+            || UsingLeadingTriviaBuilder.HasLineBreakBeforeSignificantTrivia(successorLeadingTrivia))
         {
             return true;
         }
