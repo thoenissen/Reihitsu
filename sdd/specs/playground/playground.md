@@ -1228,7 +1228,7 @@ While the page shows complexity notes, it MUST show the line "Some types in this
 A `&`, `|`, or `^` MUST be taken as an operator on enum flags, which is never counted, and MUST NOT itself cause the line, in two cases:
 
 - **Both operands are values of the same undeclared type.** An operand is a value of the undeclared type `T` when the compiler gives it the type `T` or `T?`, as for a variable declared with it, or when it is written as `T.Member`, also where a variable or property of the code has the same name as its type. `~` on such a value, and one of the three operators on two of them, gives such a value again. `T` is the same type where the code writes the same name.
-- **Its result is compared with a number**, by `==`, `!=`, `<`, `<=`, `>`, `>=`, or an `is` or `is not` with a constant. The operators in its operands belong to the same test and MUST NOT cause the line either.
+- **Its result is compared with a number**, by `==`, `!=`, `<`, `<=`, `>`, `>=`, or an `is` or `is not` with a constant. A `&`, `|`, or `^` that is itself its operand, directly or through parentheses, `~`, and other such operators, belongs to the same test and MUST NOT cause the line either; one that stands elsewhere inside an operand, as in the argument of a call or in a lambda, stays under the first paragraph.
 
 Any other operator with an unknown name stays under the first paragraph, also one that has such an operator, or such a comparison, as its operand.
 
@@ -1373,7 +1373,7 @@ class C
 - `Members`: `Kind.A | Kind.B` is a value of `Kind` again, and so is `Kind.C`.
 - `Variables`: both are variables of the type `Kind`.
 - `Without`: `~` on a value of `Kind` gives a value of `Kind`.
-- `Unknown`: nothing says which type `order.Flags` has, but the result of the `&` is compared with a number, and the `|` stands in its operand.
+- `Unknown`: nothing says which type `order.Flags` has, but the result of the `&` is compared with a number, and the `|` is its operand.
 
 The line is not shown either where a property has the name of its type:
 
@@ -1418,6 +1418,11 @@ class C
     {
         return strict & (Settings.Enabled | Settings.Visible);
     }
+
+    bool Argument(Order order, bool strict)
+    {
+        return (order.Get(strict & order.IsPaid) & order.Mask) != 0;
+    }
 }
 ```
 
@@ -1426,6 +1431,7 @@ class C
 - `Mixed`: nothing says that `order.Kind` has the type `Kind`, and `Kind.A` is not a number.
 - `Checked`: the first `&` is compared with a number, but the second combines that comparison with a `bool`; RH2009 counts 1 for it in the project.
 - `Nested`: the `|` alone causes no line, but the `&` has a `bool` as its other operand; RH2009 counts 2 where both settings are a `bool`.
+- `Argument`: the second `&` is compared with a number, but the first stands in the argument of a call and is not its operand; RH2009 counts 1 where `IsPaid` is a `bool`.
 
 Example — what the first case costs: with `Settings` in another file, this code shows `Settled: total 0` and not the line, although RH2009 counts 1 where both members are a `bool`:
 

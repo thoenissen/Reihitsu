@@ -227,6 +227,7 @@ The line is shown only when an unknown type can change a total, and not for oper
 | `return order.IsPaid & order.IsOpen;` | shown |
 | `return (order.Kind & Kind.A) == Kind.A;`; `Kind` is not declared, here and below | shown |
 | `return (kind & Kind.A) != 0 & strict;` with `Kind kind`, where RH2009 counts the second `&` in the project | shown |
+| `return (order.Get(strict & order.IsPaid) & order.Mask) != 0;` with `bool strict`, where RH2009 counts the first `&` in the project | shown |
 | `return (kind & Kind.A) != 0;` with `Kind kind` | not shown |
 | `return (kind & Kind.A) == Kind.A;` with `Kind kind`, also when a property `Kind Kind` stands in place of `kind` | not shown |
 | `return Kind.A \| Kind.B;`; `return kind & ~Kind.A;` with `Kind kind` | not shown |
@@ -301,7 +302,7 @@ Most pasted code uses some unknown type without any effect. That the line is mis
 
 ### Operators that look like enum flags show no line
 
-`(kind & Kind.A) != 0` with an enum from another file is common, and a `&` on an enum never counts. An operator whose operands are both values of the same undeclared type, or whose result is compared with a number, is therefore taken as one on enum flags. The price is a missing line for a class that acts as a `bool`, or that has static `bool` members.
+`(kind & Kind.A) != 0` with an enum from another file is common, and a `&` on an enum never counts. An operator whose operands are both values of the same undeclared type, or whose result is compared with a number, is therefore taken as one on enum flags. An operator that is itself an operand of the compared one belongs to the same test; one in the argument of a call or in a lambda there does not, because its own result is not compared. The price is a missing line for a class that acts as a `bool`, or that has static `bool` members.
 
 ### The margin is one stop for the Tab key
 
