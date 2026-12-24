@@ -236,12 +236,9 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
 
         void PushElements(SyntaxList<XmlNodeSyntax> content, bool isInNamespace, ImmutableHashSet<string> unclosedNames)
         {
-            foreach (var node in content)
+            foreach (var node in content.Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
             {
-                if (node is XmlElementSyntax or XmlEmptyElementSyntax)
-                {
-                    pendingElements.Push((node, isInNamespace, unclosedNames));
-                }
+                pendingElements.Push((node, isInNamespace, unclosedNames));
             }
         }
     }
