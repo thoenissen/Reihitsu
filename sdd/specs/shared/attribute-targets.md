@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -1051,7 +1051,7 @@ Example: see SHARED-ATTR-013 and SHARED-ATTR-015.
 
 The code fix of a rule that requires one attribute per list MUST replace the reported list with one list per attribute, in the order the attributes were written, each list with the reported list's specifier, and MUST change nothing else (SHARED-FIX-006). Between its brackets, each list MUST hold nothing but the reported list's specifier, when it has one, and the list's attribute: the specifier as written, from the target name through the whitespace behind its colon, and the attribute as written, from its first token through its last. Whitespace and line breaks that stand in the reported list behind its `[`, in front of or behind a comma, or in front of its `]` belong to no list the fix writes. The first list stays where the reported list starts. Each list after the first MUST start a new line, behind the whitespace that stands at the start of the line on which the reported list starts, copied as SHARED-FIX-016 states. What stands in front of the reported list on its line — a comment or another attribute list — stays in front of the first list, and what follows the reported list on its line — a comment, whitespace, another attribute list, or the declaration the list belongs to — stays behind the last list. The line breaks between the new lists are the only line breaks the fix writes, and they MUST use the line ending SHARED-FIX-008 specifies.
 
-This holds wherever the list stands: every other line, its indentation, the comments and directives on it, and whitespace at the end of a line stay as written, also where the braces around the list are indented differently from the list, a comment or a directive above or below the list stands in another column, a line ends in whitespace, or the list shares its line with other code, except where SHARED-ATTR-022 withholds the fix for a list behind a `{` on its line that is still open there, where SHARED-ATTR-023 withholds it for a line break the fix would copy or keep in another line ending, and where SHARED-ATTR-025 withholds it for a list that holds a syntax error.
+This holds wherever the list stands: every other line, its indentation, the comments and directives on it, and whitespace at the end of a line stay as written, also where the braces around the list are indented differently from the list, a comment or a directive above or below the list stands in another column, a line ends in whitespace, or the list shares its line with other code, except where SHARED-ATTR-022 withholds the fix for a list behind a `{` on its line that is still open there, where SHARED-ATTR-023 withholds it for a line break the fix would copy or keep in another line ending, where SHARED-ATTR-025 withholds it for a list that holds a syntax error, and where SHARED-ATTR-030 withholds it for a list on a line that begins inside an attribute list with several attributes.
 
 Why: The fix makes only the change the diagnostic asks for: the attributes keep their order and their target, and each further attribute gets a line of its own at the indentation the reported list's line already has. The code around the list is a layout the author chose, and placing the declaration or a neighbouring list on a line of its own is the job of the placement rules, which report it on their own. The whitespace between the attributes of the reported list only separated them inside one list; a created list holds a single attribute, so it has nothing left to separate, while the specifier and each attribute are the author's code and stay as written.
 
@@ -1687,6 +1687,117 @@ class C
 ```
 
 The `{` of the literal is not a token, and the `{` of the body of `N` stands behind the list, so the fix is offered as SHARED-ATTR-017 states.
+
+### SHARED-ATTR-030 — The split fix is withheld on a line that begins inside an attribute list with several attributes
+
+The code fix of a rule that requires one attribute per list MUST NOT be offered when the line on which the reported list starts begins inside an attribute list that holds more than one attribute.
+
+- **Begins inside.** The line break in front of that line stands between the `[` and the `]` of that other list: in one of its gaps or inside one of its attributes, the last one included. A line that begins with the `[` of a list, or behind its `]`, does not begin inside it, so another list in front of the reported one that starts on the same line does not withhold the fix.
+- **More than one attribute.** A line that begins inside a list with one attribute, such as inside its argument list, does not withhold the fix.
+- **Which list.** The other list counts whatever it is attached to, whichever rule checks it, and whether or not its own fix is offered.
+
+The diagnostic is still reported. Where the fix is not withheld, it is offered as SHARED-ATTR-017 states. Once each attribute of the other list stands in a list of its own, the line no longer begins inside a list with more than one attribute, so this requirement no longer withholds the fix.
+
+Why: A further list takes the whitespace at the start of the line on which the reported list starts (SHARED-ATTR-017), and here that line exists because of the shape of the other list: the split of that list removes its line breaks outside the attributes and moves its last attribute, with the reported list behind it, to a line of its own. The whitespace is then that of a continuation inside the other list, not the indentation of the declaration, and Fix All, which has to give the result of the single fixes (SHARED-FIX-002), would have to work out the line the other split leaves the reported list on. A list that breaks over lines and is followed by another list on its last line is rare, so the fix waits until the other list has its shape, which one Fix All application or one single fix gives it where its own fix is offered. Whether the line begins inside a list with several attributes is a cheap check of the lists around the start of the line. Some lines would survive the split, such as one that begins inside the last attribute; telling them apart would add conditions for a shape people seldom write.
+
+Example — RH5514, the line of the second list begins inside the first list:
+
+```csharp
+class C
+{
+    {|RH5514:[A,
+        B]|} {|RH5514:[D, E]|}
+    void M()
+    {
+    }
+}
+```
+
+is reported, and the code fix is offered for `[A, B]` but not for `[D, E]`. Fix All, applied once, gives the result of that one fix:
+
+```csharp
+class C
+{
+    [A]
+    [B] {|RH5514:[D, E]|}
+    void M()
+    {
+    }
+}
+```
+
+The line of `[D, E]` now begins with the `[` of `[B]`, so its fix is offered:
+
+```csharp
+class C
+{
+    [A]
+    [B] [D]
+    [E]
+    void M()
+    {
+    }
+}
+```
+
+Example — RH5514, the line begins inside the last attribute, inside a list whose own fix is withheld (SHARED-ATTR-019), inside a list another rule checks, and inside a list of another declaration:
+
+```csharp
+class C
+{
+    [return: A, B(
+        1)] {|RH5514:[D, E]|}
+    int M() => 0;
+
+    {|RH5514:[A, // c
+        B]|} {|RH5514:[D, E]|}
+    void N()
+    {
+    }
+
+    void O([A,
+        B] int x) { } {|RH5514:[D, E]|} void P() { }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH5514, the line begins inside a list with one attribute, and with the `[` of a list with several attributes:
+
+```csharp
+class C
+{
+    [B(
+        1)] {|RH5514:[D, E]|}
+    void M()
+    {
+    }
+
+    {|RH5514:[A, B]|} {|RH5514:[D, E]|}
+    void N()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    [B(
+        1)] [D]
+        [E]
+    void M()
+    {
+    }
+
+    [A]
+    [B] [D]
+    [E]
+    void N()
+    {
+    }
+}
+```
 
 ### SHARED-ATTR-023 — The split fix is withheld for a line break it would copy or keep in another line ending
 

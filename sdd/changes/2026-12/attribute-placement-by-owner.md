@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-ATTR-028 (changed: a `param:` or `typevar:` list on a declaration or accessor is checked by the owner's rules instead of by none), RH5505-001, RH5506-001, RH5507-001, RH5508-001, RH5509-001, RH5510-001, RH5511-001, RH5512-001, RH5513-001, RH5514-001, RH5515-001, RH5516-001, RH5517-001, RH5518-001, RH5519-001, RH5520-001, RH5521-001, RH5522-001, RH5525-001, RH5526-001 (changed: they check such lists), RH5530-001 (changed: such lists, and a declaration on one line that SHARED-ATTR-006 does not exempt), RH5531-001 (changed: the same), RH5531-002 (changed: the lists of every target), SHARED-ATTR-006 (clarified: it exempts an event on one line without accessor bodies too), SHARED-ATTR-014 (clarified: every accessor list SHARED-ATTR-006 does not exempt is checked), SHARED-ATTR-001, SHARED-ATTR-015 (pointers only), RH5530-004, RH5531-005, RH5531-006 (examples only), RH5513-002, FMT-BREAK-027 (`Why:` only) |
+| Affected requirements | SHARED-ATTR-028 (changed: a `param:` or `typevar:` list on a declaration or accessor is checked by the owner's rules instead of by none), RH5505-001, RH5506-001, RH5507-001, RH5508-001, RH5509-001, RH5510-001, RH5511-001, RH5512-001, RH5513-001, RH5514-001, RH5515-001, RH5516-001, RH5517-001, RH5518-001, RH5519-001, RH5520-001, RH5521-001, RH5522-001, RH5525-001, RH5526-001 (changed: they check such lists), RH5530-001 (changed: such lists, and a declaration on one line that SHARED-ATTR-006 does not exempt), RH5531-001 (changed: the same), RH5531-002 (changed: the lists of every target), SHARED-ATTR-006 (clarified: it exempts an event on one line without accessor bodies too), SHARED-ATTR-014 (clarified: every accessor list SHARED-ATTR-006 does not exempt is checked), SHARED-ATTR-030 (added: the split fix is withheld on a line that begins inside an attribute list with several attributes), SHARED-ATTR-001, SHARED-ATTR-015, SHARED-ATTR-017, RH5502-004, RH5504-004, RH5506-004, RH5508-004, RH5510-004, RH5512-004, RH5514-005, RH5516-004, RH5518-004, RH5520-004, RH5522-004, RH5526-004, RH5528-004 (pointers only), RH5530-004, RH5531-005 (examples only), RH5531-006 (examples and a pointer), RH5513-002, FMT-BREAK-027 (`Why:` only) |
 | Depends on | [A `param:` or `typevar:` list on a declaration is laid out like every other list](param-typevar-lists-on-declarations.md) |
 
 ## What
@@ -15,11 +15,15 @@
 
 **Several lists of one target on an inline auto-property** (RH5531-002). RH5531 reports the second and every further list of one target on an accessor whose lists stay on the declaration's line, whatever that target is. Before, it did so only for lists of the method target.
 
+**The split fix on a line that begins inside another list** (SHARED-ATTR-030). The fix that writes one list per attribute is withheld when the line on which the reported list starts begins inside an attribute list with more than one attribute. The list is still reported, and SHARED-ATTR-030 no longer withholds its fix once each attribute of the other list stands in a list of its own. Before, the fix was offered.
+
 The formatter's output does not change.
 
 ## Why
 
 The formatter lays out a declaration's attribute lists by the node they are attached to, not by the target they name (FMT-BREAK-027, FMT-STRUCT-028, FMT-BREAK-032). The rules still decided by the target in three places, so the same layout was reported for one target and not for another, and RH5531 asked for a merge on `int S { [A] [B] get => 1; }` that the formatter splits again. The rules now give the same layout the same verdict.
+
+The split fix gives a further list the whitespace at the start of the reported list's line. Where that line begins inside another list with several attributes, the split of that other list removes the line, so Fix All and the single fixes applied one after another gave different results, which SHARED-FIX-002 forbids.
 
 ## Visible output changes
 
@@ -296,6 +300,66 @@ class H<[typevar: A, B] [field: A, B] T>;
 
 The merges of one parameter or type parameter change the same stretch of code, and Fix All computed each of them on the starting code. This corrects the fixes to SHARED-FIX-002 and SHARED-ATTR-018, which do not change. RH5531 shares the merge, so its Fix All handles the lists of section 2 in the same way.
 
+### 7 · The rules that require one attribute per list — the split fix on a line that begins inside another list
+
+RH5502 · Assembly attribute lists must use one attribute per list, its counterparts RH5504 (module), RH5506 (class), RH5508 (struct), RH5510 (enum), RH5512 (constructor), RH5514 (method), RH5516 (property), RH5518 (field), RH5520 (event), RH5522 (interface), RH5526 (delegate), and RH5528 (return value), and RH5531 · Accessor attribute lists must follow shape rules where it splits. The list is complete.
+
+```csharp
+// input
+class C
+{
+    [A,
+        B] [D, E]
+    void M()
+    {
+    }
+}
+```
+
+The diagnostics do not change: RH5514 reports both lists. Before, the fix was offered for both. The single fixes applied one after another gave the first result below, and Fix All the second:
+
+```csharp
+// before, the single fixes
+class C
+{
+    [A]
+    [B] [D]
+    [E]
+    void M()
+    {
+    }
+}
+```
+
+```csharp
+// before, Fix All
+class C
+{
+    [A]
+    [B] [D]
+        [E]
+    void M()
+    {
+    }
+}
+```
+
+After: the fix is offered for `[A, B]` only, and one Fix All application gives the result of that fix:
+
+```csharp
+// after
+class C
+{
+    [A]
+    [B] [D, E]
+    void M()
+    {
+    }
+}
+```
+
+There the fix is offered for `[D, E]`, and it gives the result of the single fixes shown above. The fix is withheld in the same way when the other list is not split by the same rule, such as a `return:` list or the list of a parameter in front of the reported list, or a list whose own fix is withheld for a comment. The rule pages do not change, because the shape is a corner case.
+
 ## Decisions
 
 ### A declaration on one line gets the verdict its `return:` lists already have
@@ -316,9 +380,15 @@ The maintainer decided that a `param:` or `typevar:` list on a declaration or an
 
 A `param:` list resolves to the owner's target only to find the rule that checks it. Which lists may be merged stays decided by the target the specifier names (SHARED-ATTR-015), so `int M { [A] [param: B] get; set; }` is not reported: the two attributes apply to different things.
 
+### The split fix is withheld on a line that begins inside a list with several attributes
+
+This follows the repository's policy for rare input classes (`sdd/policy.md`, *Special cases do not grow the source*): giving Fix All the result of the single fixes for this shape needs a calculation of the line on which the other split leaves the reported list, which a shape people seldom write does not justify. A check of the lists around the start of the line withholds the fix instead. SHARED-FIX-002 does not cover a fix that a guard withholds on the starting code and releases after another fix, so Fix All stays equal to the single fixes it offers.
+
 ## Alternatives considered
 
 - **Keep the target specifier as the deciding factor** — rejected by the maintainer's answers: the rules and the formatter keep disagreeing on the inputs above.
 - **Leave RH5530 silent on every declaration on one line, and only stop RH5531's merge there** — rejected: a `return:` list and a list without a specifier would keep different verdicts in the same place.
 - **Check `param:` and `typevar:` lists on declarations by a new rule** — rejected: the rule of the declaration already asks for the same layout, and a rule named after a target that does not apply to the declaration tells the reader nothing.
 - **Check `return:`, `field:`, and other named targets by the declaration's rule as well** — not done: each has a rule of its own that already asks for the same layout, so nothing would change but the ID of the diagnostic.
+- **Compute the indentation the other split leaves in front of the reported list** — rejected: it needs a recursive calculation over the attributes of every list in front of the reported one, for a rare shape.
+- **Withhold the split fix only where the other split removes the line** — rejected: a line that begins inside the last attribute of the other list, or inside a list no fix splits, would keep the fix, at the cost of further conditions for the same rare shape.
