@@ -41,6 +41,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-24 (a): triage asked — #2447 (RH8302 fix vs. directive) → 1.10.0 own run, start now; #2469 (RH7309 fix, region in header) → 1.10.0 after #1265 (type-regions, RH7309); #2470 (RH7501 fix, comment before `}`) → 1.10.0 after R17 #2290 (comment gate may already withhold it); #2446 (new rule: data rows per test method, OQ) → vNext. 1A apply / 1B change; recommended 1A.
 Status 2026-12-23 (e): 1A applied; given and moved to 1.10.0 — from 1.11.0: `#1349 #1710` #1294 #1293 #1711 #1352 #1292 #1354 #1265; from 1.12.0: `#1158 #1843` `#1155 #1649` #1273 `#2120 #2124`; from Backlog: #2439.
 Status 2026-12-23 (d): plan-parallel.md written (49 P runs over 1.11.0/1.12.0/Backlog; 13 start-now beside 1.10.0). Asked: 1A start now, merge when green, each issue moves to 1.10.0 when given (standing rule) / 1B start now, merge only after the v1.10.0 tag, milestones kept / 1C not now; recommended 1A.
 Status 2026-12-23 (c): batch — main 64c0b2e8 (fix pending in another session). Given: R1 `#962 #1533 #2111`, R11 #1160, R4 `#1097 #1098`, R10 #2291, R6 #2107, R14 #1082 (no shared files). Planning agent for 1.11.0/1.12.0/Backlog runs beside 1.10.0 → inventory/plan-parallel.md. 2 issues without milestone (#2446 #2447): next triage.
@@ -49,4 +50,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. On merges `/coordinator batch`. `/coordinator triage` for #2446 #2447. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-24 a). Then On merges `/coordinator batch`; answers grouped by source milestone; move an issue to 1.10.0 when its run is given. On merges `/coordinator batch`. `/coordinator triage` for #2446 #2447. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
