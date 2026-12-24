@@ -1,6 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
@@ -19,17 +19,6 @@ internal sealed class RangeOperatorSpacingRule : ISpacingRule
     #region Methods
 
     /// <summary>
-    /// Determines whether the token is the <c>..</c> of a range expression
-    /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if the token is a range operator; otherwise, <see langword="false"/></returns>
-    private static bool IsRangeOperator(SyntaxToken token)
-    {
-        return token.IsKind(SyntaxKind.DotDotToken)
-               && token.Parent is RangeExpressionSyntax;
-    }
-
-    /// <summary>
     /// Determines whether the token on the other side of a range's <c>..</c> touches it with a dot, so that removing the
     /// gap would put three dots in a row: the token in front of the range's <c>..</c> ends with a dot, or the token behind
     /// it starts with one
@@ -39,9 +28,9 @@ internal sealed class RangeOperatorSpacingRule : ISpacingRule
     /// <returns><see langword="true"/> if the other token touches the range's <c>..</c> with a dot; otherwise, <see langword="false"/></returns>
     private static bool TouchesWithADot(SyntaxToken left, SyntaxToken right)
     {
-        return (IsRangeOperator(left)
+        return (TightTokenUtilities.IsRangeOperator(left)
                 && right.Text.StartsWith(".", StringComparison.Ordinal))
-               || (IsRangeOperator(right)
+               || (TightTokenUtilities.IsRangeOperator(right)
                    && left.Text.EndsWith(".", StringComparison.Ordinal));
     }
 
@@ -52,8 +41,8 @@ internal sealed class RangeOperatorSpacingRule : ISpacingRule
     /// <inheritdoc/>
     public int? DesiredSpacesAfter(SyntaxToken left, SyntaxToken right)
     {
-        if ((IsRangeOperator(left)
-             || IsRangeOperator(right))
+        if ((TightTokenUtilities.IsRangeOperator(left)
+             || TightTokenUtilities.IsRangeOperator(right))
             && TouchesWithADot(left, right) == false)
         {
             return 0;

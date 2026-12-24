@@ -459,16 +459,17 @@ public class QueryKeywordSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the comment case of a gap between two clauses: the comment stays where it was, the whitespace in front of it is only
-    /// collapsed, and the space is written between the comment and the keyword
+    /// collapsed, or inserted where the comment touches the clause, and the space is written between the comment and the keyword
     /// </summary>
     /// <param name="query">The query that holds the comment</param>
     /// <param name="spaced">The query with the space</param>
     [TestMethod]
     [Requirement("FMT-SPACE-030")]
-    [DataRow("from x in xs where (x > 0)/*c*/select x", "from x in xs where (x > 0)/*c*/ select x", DisplayName = "Comment directly between the clauses")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("from x in xs where (x > 0)/*c*/select x", "from x in xs where (x > 0) /*c*/ select x", DisplayName = "Comment directly between the clauses")]
     [DataRow("from x in xs where (x > 0) /*c*/select x", "from x in xs where (x > 0) /*c*/ select x", DisplayName = "Comment behind a space")]
     [DataRow("from x in xs where (x > 0)  /*c*/select x", "from x in xs where (x > 0) /*c*/ select x", DisplayName = "Comment behind a run of spaces")]
-    [DataRow("from x in xs select F(x)/*c*/into z select z", "from x in xs select F(x)/*c*/ into z select z", DisplayName = "Comment in front of a continuation's into")]
+    [DataRow("from x in xs select F(x)/*c*/into z select z", "from x in xs select F(x) /*c*/ into z select z", DisplayName = "Comment in front of a continuation's into")]
     public void CommentBetweenTwoClausesKeepsItsPlaceAndTheKeywordGetsTheSpace(string query, string spaced)
     {
         AssertRuleResult(WrapInMethod($"        var q = {query};"), WrapInMethod($"        var q = {spaced};"));
