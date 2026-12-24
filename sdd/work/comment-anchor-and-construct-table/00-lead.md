@@ -65,4 +65,4 @@ None open. Batch 2, answered above, was: `04-spec-author.md` names the places ea
 
 ## State
 
-Implemented (07, 09), main merged at 2ad336e (08). Cleaner (10) running, then the spec checker (11), auditor (12), validator (13).
+Implemented (07, 09), main merged at 2ad336e (08). Cleaned (10, no change). Spec checker (11) running, then the auditor (12, full), validator (13).
