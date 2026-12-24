@@ -60,6 +60,9 @@ Request during the run, not a change of its scope: the run's final message repor
 | 10 | implementer | Eight tests read the notes before the asynchronous count is done | the test helper gets a wait; the asserted outputs stay | running RH2009 itself keeps one owner of what is judged; a copy of the compiler's generated-code rule is FC-044 | no asserted output changes | – |
 | 11 | spec author | Cases of the third batch's answers that they do not name (table in `07-spec-author.md`), among them `Settings.Enabled & Settings.Visible` of an undeclared class: no line | as listed there | the answered boundary, "both sides are values of the same undeclared type, written as `Type.Member`", gives it | answered; told to the maintainer in the chat, repeated in the PR's review notes and the final report | 8dc7e3d |
 | 12 | spec author | The guide says the page names every total an unknown type can change | the sentence is weakened to what PLAY-024 gives | a document must not promise more than the spec | wording follows the answer | – |
+| 13 | implementer | An operator inside a call or lambda within an operand that is compared with a number, `(order.Get(a & order.IsPaid) & order.Mask) != 0` | the line shows; only the compared operator and the operators that are, through parentheses and `~`, themselves its operands are excused | its own result is not compared with a number, and the total can differ | answer 6 ("only where the page can tell that a number is uncertain") and third batch 1A ("the result is compared") give this one output | – |
+| 14 | implementer | A test for a `&` of an unknown name and a number without a comparison, `return o.Flags & 4;` | added; it shows no line, as built | PLAY-024 demands it and no test pins it | answer 6, second row | – |
+| 15 | implementer | Which line of notes is current after a tap, a return, a new tick | as built: the tapped line; the same line; the first line | the simplest behavior that agrees with 2A | listed in the PR's review notes | 41d9ae5 |
 
 ## Follow-up candidates
 
@@ -68,6 +71,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: tests of the third batch and the wait written (`08-test-implementer.md`, 4cd20cf); 325 of 365 Playground tests pass, 40 await the implementer.
-- Next: fresh implementer (`09`); then cleaner, spec checker, merge of main, auditor, validator.
+- Last step: third batch built (`09-implementer.md`, 41d9ae5), 365 of 365 Playground tests pass; main merged.
+- Next: decisions 13 and 14 — spec author (`10`) and test implementer (`11`) at the same time, then the implementer (`12`); then cleaner, spec checker, auditor, validator.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
