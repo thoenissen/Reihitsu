@@ -38,7 +38,7 @@ All in Debug, on the committed code:
 - `--project architecture`: 367 passed.
 - The build has no warning.
 
-A first version failed two rows of an existing test: in `{ /** a */ /* b */ /// c`, a blank line, `#region`, then `}`, the blank line was removed and the directive no longer compiled. The second change in `BlankLineTokenCleanupRewriter.cs` repairs it, and the fixtures below now cover empty bodies.
+A first version failed two rows of an existing test (`BlankLineThatDirectiveNeedsTests`): in `{ /** a */ /* b */ /// c`, a blank line, `#region`, then `}`, the blank line was removed and the directive no longer compiled. The second change in `BlankLineTokenCleanupRewriter.cs` repairs it, and the fixtures below now cover empty bodies.
 
 ### Generated shapes
 
@@ -63,7 +63,6 @@ Not decided here. All outputs are stable.
 ## Disputed tests or scope
 
 - The documentation-comment phase now calls a method of the blank-line phase. The spec reads the line below the brace on the source, and only this phase still sees the source.
-- Test gap, for the test implementer: no test holds `{ /** a */ /* b */ /// c`, a blank line, and `#pragma` or `#if` in front of the `}` of an empty body. The `#region` form is covered. The fixtures give the right output.
 
 ## Architecture findings
 
