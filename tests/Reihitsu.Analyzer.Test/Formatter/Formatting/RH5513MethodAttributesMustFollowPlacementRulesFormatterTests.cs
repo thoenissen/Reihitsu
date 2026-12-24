@@ -222,5 +222,55 @@ public class RH5513MethodAttributesMustFollowPlacementRulesFormatterTests : Form
                               Diagnostics(RH5513MethodAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
+    /// <summary>
+    /// Verifies that the formatter places the <c>typevar:</c> and <c>param:</c> lists of methods on lines of their own, and
+    /// that the analyzer reports nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5513-001")]
+    [Requirement("SHARED-ATTR-028")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterClearsTheDiagnosticOfParamAndTypevarListsOnMethods()
+    {
+        const string input = """
+                             sealed class A : System.Attribute;
+
+                             sealed class B : System.Attribute;
+
+                             class C
+                             {
+                                 {|RH5513:[typevar: A]|} void N<T>()
+                                 {
+                                 }
+
+                                 {|RH5513:[param: A]|} {|RH5513:[B]|} void M()
+                                 {
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class A : System.Attribute;
+
+                                 sealed class B : System.Attribute;
+
+                                 class C
+                                 {
+                                     [typevar: A]
+                                     void N<T>()
+                                     {
+                                     }
+
+                                     [param: A]
+                                     [B]
+                                     void M()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

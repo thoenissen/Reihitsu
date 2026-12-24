@@ -594,12 +594,13 @@ public class UsingDirectiveOrderingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a same-group directive behind a delimited documentation comment spanning lines is not
-    /// split by the using-directive ordering, so the only change is the blank-line phase separating the
-    /// delimited documentation comment from the preceding directive, as it does for any using directive
+    /// Verifies that a delimited documentation comment spanning lines stays behind its directive, and the same-group
+    /// directive behind its last line stays there
     /// </summary>
     [TestMethod]
-    public void SameGroupDirectiveBehindMultiLineDelimitedDocumentationCommentKeepsTheCommentWithIt()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-USING-005")]
+    public void SameGroupDirectiveBehindMultiLineDelimitedDocumentationCommentIsNotSplit()
     {
         // Arrange
         const string input = """
@@ -608,25 +609,19 @@ public class UsingDirectiveOrderingTests : FormatterTestsBase
 
                              class C;
                              """;
-        const string expected = """
-                                using System;
-
-                                /** first
-                                   second */ using System.Linq;
-
-                                class C;
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
-    /// Verifies that a same-group directive behind a delimited documentation comment spanning lines is not
-    /// split in a block that a preprocessor directive keeps from being reordered either
+    /// Verifies that a delimited documentation comment spanning lines stays behind its directive, and the same-group
+    /// directive behind its last line stays there, in a block that a preprocessor directive keeps from being reordered either
     /// </summary>
     [TestMethod]
-    public void SameGroupDirectiveBehindMultiLineDelimitedDocumentationCommentInDirectiveBearingBlockKeepsTheCommentWithIt()
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-USING-005")]
+    public void SameGroupDirectiveBehindMultiLineDelimitedDocumentationCommentInDirectiveBearingBlockIsNotSplit()
     {
         // Arrange
         const string input = """
@@ -638,20 +633,9 @@ public class UsingDirectiveOrderingTests : FormatterTestsBase
 
                              class C;
                              """;
-        const string expected = """
-                                using System;
-
-                                /** first
-                                   second */ using System.Linq;
-                                #pragma warning disable CS8019
-                                using System.IO;
-                                #pragma warning restore CS8019
-
-                                class C;
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     #endregion // Methods

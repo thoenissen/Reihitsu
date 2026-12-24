@@ -410,6 +410,23 @@ public class LongExpressionCostTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a block with a documentation comment behind each statement, which documents nothing and stays there, is
+    /// formatted at a cost in proportion to the number of comments
+    /// </summary>
+    /// <param name="comment">The comment behind each statement</param>
+    [TestMethod]
+    [DataRow("/// x", DisplayName = "Single-line")]
+    [DataRow("/** x */", DisplayName = "Delimited")]
+    public void DocumentationCommentsBehindStatementsGrowLinearly(string comment)
+    {
+        Func<int, string> createDocument = count => CreateClass($"    internal void M()\n    {{\n{string.Concat(Enumerable.Repeat($"        M(); {comment}\n", count))}    }}\n");
+
+        AssertRuleResult(createDocument(BaseListLength).TrimEnd());
+
+        AssertCostGrowsLinearly($"a block with '{comment}' behind each statement", createDocument, BaseListLength);
+    }
+
+    /// <summary>
     /// Verifies that a parameter list with many parameters, the comma in front of each one but the first at the start of its
     /// line, is formatted at a cost in proportion to its length, and that every comma moves behind the parameter in front of it
     /// </summary>

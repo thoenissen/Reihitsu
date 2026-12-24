@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -282,55 +283,95 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the single-line span repair applies to indexers, not only ordinary properties — the
-    /// shared predicate is not property-specific, so an indexer combining a property-level attribute with a
-    /// single-line accessor attribute must be classified the same way
+    /// Verifies that an accessor attribute of an indexer on one line whose accessors have bodies is reported and fixed, also
+    /// when the indexer carries an attribute list on a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForSingleLineIndexerAccessorAttributeWithPropertyAttribute()
+    [Requirement("RH5530-001")]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticAndCodeFixForSingleLineIndexerAccessorAttributeWithPropertyAttribute()
     {
         const string testData = """
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class ExampleAttribute : System.Attribute
-                                {
-                                }
                                 internal class Example
                                 {
                                     [Example]
-                                    internal int this[int index] { [First] get { return index; } set { } }
+                                    internal int this[int index] { {|RH5530:[First]|} get { return index; } set { } }
+                                }
+
+                                sealed class FirstAttribute : System.Attribute
+                                {
+                                }
+
+                                sealed class ExampleAttribute : System.Attribute
+                                {
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     [Example]
+                                     internal int this[int index] { [First]
+                                         get { return index; } set { } }
+                                 }
 
-        await Verify(testData);
+                                 sealed class FirstAttribute : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class ExampleAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
-    /// Verifies that the single-line span repair applies to events with block-bodied single-line accessors. An
-    /// event's <c>Type</c> follows the <c>event</c> keyword, so an anchor built from the first modifier or type
-    /// token — rather than the first token after the last attribute list — would misclassify this shape
+    /// Verifies that an accessor attribute of an event on one line whose accessors have bodies is reported and fixed, also
+    /// when the event carries an attribute list on a line of its own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForSingleLineEventAccessorAttributeWithPropertyAttribute()
+    [Requirement("RH5530-001")]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticAndCodeFixForSingleLineEventAccessorAttributeWithPropertyAttribute()
     {
         const string testData = """
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class ExampleAttribute : System.Attribute
-                                {
-                                }
                                 internal class Example
                                 {
                                     [Example]
-                                    internal event System.EventHandler Changed { [First] add { } remove { } }
+                                    internal event System.EventHandler Changed { {|RH5530:[First]|} add { } remove { } }
+                                }
+
+                                sealed class FirstAttribute : System.Attribute
+                                {
+                                }
+
+                                sealed class ExampleAttribute : System.Attribute
+                                {
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     [Example]
+                                     internal event System.EventHandler Changed { [First]
+                                         add { } remove { } }
+                                 }
 
-        await Verify(testData);
+                                 sealed class FirstAttribute : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class ExampleAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
@@ -453,24 +494,48 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that an accessor attribute list with a comment between its brackets, on a single-line auto-property, is
-    /// not reported
+    /// Verifies that an accessor attribute list with a comment between its brackets, on an auto-property on one line, is
+    /// reported and fixed, because the comment stands inside the accessor list
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForCommentInsideAccessorAttributeListOfSingleLineProperty()
+    [Requirement("RH5530-001")]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-ATTR-029")]
+    public async Task VerifyDiagnosticAndCodeFixForCommentInsideAccessorAttributeListOfSingleLineProperty()
     {
         const string testData = """
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
                                 internal class Example
                                 {
-                                    internal int Value { [First /* c */] get; set; }
+                                    internal int Value { {|RH5530:[A /* c */]|} get; set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class Example
+                                 {
+                                     internal int Value { [A /* c */]
+                                         get; set; }
+                                 }
 
-        await Verify(testData);
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
@@ -916,76 +981,303 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
-    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
-    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every accessor that shares its
+    /// line with the declaration is reported, and that no other list is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5530-001")]
     [Requirement("SHARED-ATTR-028")]
-    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5530"));
+    }
+
+    /// <summary>
+    /// Verifies the examples of RH5530-001 and RH5530-004: on a property, an indexer, and an event on one line with an
+    /// accessor body or a comment in the accessor list, every accessor list is reported, and Fix All moves only the token
+    /// behind each list; the lists of an auto-property on one line are not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("RH5530-003")]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-ATTR-028")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllPlacesListsOfDeclarationsOnOneLineThatAreNoInlineAutoProperties(string endOfLine)
     {
         const string testData = """
-                                using System;
-
-                                class A : Attribute;
-                                class B : Attribute;
-                                class F : Attribute;
-
-                                [typevar: A] [typevar: B] class D<T>;
-
-                                [typevar: A, B]
-                                [typevar: F]
-                                interface I<T>;
-
-                                [param: A, B]
-                                [param: F]
-                                delegate void E(int x);
-
-                                enum G
-                                {
-                                    [param: A] [param: B] X,
-                                    [param: A]
-                                    Y
-                                }
-
                                 class C
                                 {
-                                    private int _v;
+                                    int Q { {|RH5530:[A]|} get => 1; }
 
-                                    [param: A] [param: B] C()
-                                    {
-                                    }
+                                    int R { {|RH5530:[A, B]|} get => 1; }
 
-                                    [param: A]
-                                    [param: B]
-                                    private int _f;
+                                    int S { {|RH5530:[A]|} {|RH5530:[B]|} get => 1; }
 
-                                    [typevar: A, B] [typevar: F] void M<T>()
-                                    {
-                                        [param: A]
-                                        [param: B] void L()
-                                        {
-                                        }
-                                    }
+                                    int T { get => 1; {|RH5530:[param: A]|} set { } }
 
-                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
-                                        remove { } }
+                                    int U { {|RH5530:[A]|} {|RH5530:[B]|} get; /* c */ set; }
 
-                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+                                    int this[int i] { {|RH5530:[A]|} get => i; }
 
-                                    int P { get; [param: A] [param: B] set; }
+                                    event System.Action E { {|RH5530:[A]|} add { } remove { } }
 
-                                    int Q
-                                    {
-                                        get => _v;
-                                        [param: A]
-                                        [param: B] set => _v = value;
-                                    }
+                                    int P { [A] get; set; }
+
+                                    int V { get; [param: A] set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int Q { [A]
+                                         get => 1; }
+
+                                     int R { [A, B]
+                                         get => 1; }
+
+                                     int S { [A]
+                                         [B]
+                                         get => 1; }
+
+                                     int T { get => 1; [param: A]
+                                         set { } }
+
+                                     int U { [A]
+                                         [B]
+                                         get; /* c */ set; }
+
+                                     int this[int i] { [A]
+                                         get => i; }
+
+                                     event System.Action E { [A]
+                                         add { } remove { } }
+
+                                     int P { [A] get; set; }
+
+                                     int V { get; [param: A] set; }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the lists of both accessors of a property, an indexer, and an event on one line are reported, and that
+    /// Fix All moves the token behind each of them, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllPlacesListsOfBothAccessorsOfADeclarationOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int Q { {|RH5530:[A]|} get => 1; {|RH5530:[B]|} set { } }
+
+                                    int this[int i] { {|RH5530:[A]|} get => i; {|RH5530:[B]|} set { } }
+
+                                    event System.Action E { {|RH5530:[A]|} add { } {|RH5530:[B]|} remove { } }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int Q { [A]
+                                         get => 1; [B]
+                                         set { } }
+
+                                     int this[int i] { [A]
+                                         get => i; [B]
+                                         set { } }
+
+                                     event System.Action E { [A]
+                                         add { } [B]
+                                         remove { } }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment anywhere inside the accessor list and a body of either accessor end the exemption of a
+    /// property on one line, that a comment behind the accessor list does not, and that a comment behind a list keeps that
+    /// list from being reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-005")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyDiagnosticForEveryConditionThatEndsTheExemptionOfAPropertyOnOneLine()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int P { {|RH5530:[A]|} get; set; /* c */ }
+
+                                    public int Q { {|RH5530:[A]|} get; private /* c */ set; }
+
+                                    int R { {|RH5530:[A]|} get; set { } }
+
+                                    int S { {|RH5530:[A]|} get { return 1; } set { } }
+
+                                    int T { [return: A] {|RH5530:[B]|} get => 1; }
+
+                                    int U { [A] /* c */ {|RH5530:[B]|} get; set; }
+
+                                    int V { [A] /* c */ get => 1; }
+
+                                    int W { [A] get; set; } // c
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
                                 }
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the accessor list of an event on one line whose accessors have no bodies is not reported; the input does
+    /// not compile, but the rule sees it while the code is typed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-ATTR-006")]
+    public async Task VerifyAccessorListsOfAnEventOnOneLineWithoutAccessorBodiesAreJudgedAsThoseOfAnAutoProperty()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    event System.Action E { [A] add; remove; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+
+        await Verify(testData, static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list of a setter in an accessor list over several lines is reported and placed on a line
+    /// of its own, and that one of an auto-property on one line is not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("RH5530-004")]
+    [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCodeFixPlacesAParamListOfASetterInAMultiLineAccessorList(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    string _v = "";
+
+                                    string P
+                                    {
+                                        get => _v;
+                                        {|RH5530:[param: A]|} set => _v = value;
+                                    }
+
+                                    int Q { get; [param: A] set; }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     string _v = "";
+
+                                     string P
+                                     {
+                                         get => _v;
+                                         [param: A]
+                                         set => _v = value;
+                                     }
+
+                                     int Q { get; [param: A] set; }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

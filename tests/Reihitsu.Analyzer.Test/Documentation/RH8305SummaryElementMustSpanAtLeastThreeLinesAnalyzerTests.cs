@@ -1079,6 +1079,29 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that a documentation comment behind a statement that documents nothing is not reported, also when another
+    /// statement follows it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    public async Task SpecExampleCommentBehindAStatementInFrontOfAnotherStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <summary>S</summary>
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
     /// Verifies that every line the summary gains keeps the tab in front of the later line of the comment that the summary
     /// starts on, under LF and CRLF
     /// </summary>

@@ -2714,76 +2714,399 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
-    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
-    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every method, local function,
+    /// finalizer, and operator with several attributes is reported, and that no other list is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5514-001")]
     [Requirement("SHARED-ATTR-028")]
-    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Shape, "RH5514"));
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: Fix All splits the <c>param:</c> and <c>typevar:</c> lists of methods and
+    /// writes the specifier on each list, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5514-001")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsParamAndTypevarListsAndKeepsTheirSpecifiers(string endOfLine)
     {
         const string testData = """
-                                using System;
-
-                                class A : Attribute;
-                                class B : Attribute;
-                                class F : Attribute;
-
-                                [typevar: A] [typevar: B] class D<T>;
-
-                                [typevar: A, B]
-                                [typevar: F]
-                                interface I<T>;
-
-                                [param: A, B]
-                                [param: F]
-                                delegate void E(int x);
-
-                                enum G
-                                {
-                                    [param: A] [param: B] X,
-                                    [param: A]
-                                    Y
-                                }
-
                                 class C
                                 {
-                                    private int _v;
-
-                                    [param: A] [param: B] C()
+                                    {|RH5514:[param: A, B]|}
+                                    void M()
                                     {
                                     }
 
-                                    [param: A]
-                                    [param: B]
-                                    private int _f;
-
-                                    [typevar: A, B] [typevar: F] void M<T>()
+                                    {|RH5514:[typevar: A, B]|}
+                                    void N<T>()
                                     {
-                                        [param: A]
-                                        [param: B] void L()
-                                        {
-                                        }
                                     }
+                                }
 
-                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
-                                        remove { } }
+                                sealed class A : System.Attribute
+                                {
+                                }
 
-                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [param: A]
+                                     [param: B]
+                                     void M()
+                                     {
+                                     }
 
-                                    int P { get; [param: A] [param: B] set; }
+                                     [typevar: A]
+                                     [typevar: B]
+                                     void N<T>()
+                                     {
+                                     }
+                                 }
 
-                                    int Q
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>param:</c> list with a comment between its attributes is reported without a code fix, as a list
+    /// without a specifier is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticWithoutCodeFixForAParamListWithACommentInside()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[param: A, /* c */ B]|}
+                                    void M()
                                     {
-                                        get => _v;
-                                        [param: A]
-                                        [param: B] set => _v = value;
                                     }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
                                 }
                                 """;
 
-        await Verify(testData);
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, applied alone and with Fix All, splits the <c>method:</c> lists of statements, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsTheListsOfStatements(string endOfLine)
+    {
+        await VerifyEachCodeFixWithEndOfLine(StatementAttributeListSources.CreateReported("RH5514", "method"),
+                                             StatementAttributeListSources.CreateFixed("method"),
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 // An attribute list on a statement does not compile
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the second method's list, whose line begins inside the first one, is not offered until
+    /// the first list is split, and that Fix All gives the result of the single fixes, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifySplitFixWaitsForTheSplitOfTheListOfTheMethodInFrontOfIt(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5514:[A,
+                                         B]|} void M() { } {|RH5514:[A, B]|} void N() { }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string firstFixedData = """
+                                      class C
+                                      {
+                                          [A]
+                                          [B] void M() { } {|RH5514:[A, B]|} void N() { }
+                                      }
+
+                                      sealed class A : System.Attribute
+                                      {
+                                      }
+
+                                      sealed class B : System.Attribute
+                                      {
+                                      }
+                                      """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [A]
+                                     [B] void M() { } [A]
+                                     [B] void N() { }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyEachFixAllApplicationWithEndOfLine([testData, firstFixedData, fixedData], endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a list whose line begins inside a list with several attributes, wherever the line break in
+    /// front of that line stands in that list, is not offered until that list is split, and that Fix All, applied once, gives
+    /// the result of the one fix offered at a time, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">The lists of the method with markup, before the first and after each application, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("{|RH5514:[A,\n        B]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakBetweenTheAttributes")]
+    [DataRow("{|RH5514:[A\n         , B]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakInFrontOfTheComma")]
+    [DataRow("{|RH5514:[A, B\n         ]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakInFrontOfTheClosingBracket")]
+    [DataRow("{|RH5514:[A(\n         1), B]|} {|RH5514:[D, E]|}",
+             "[A(\n         1)]\n    [B] {|RH5514:[D, E]|}",
+             "[A(\n         1)]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakInsideTheFirstAttribute")]
+    [DataRow("{|RH5514:[A, B(\n         1)]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] [D]\n         [E]",
+             DisplayName = "LineBreakInsideTheLastAttribute")]
+    [DataRow("{|RH5514:[A,\n       B(\n         1)]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] [D]\n         [E]",
+             DisplayName = "LineBreaksInFrontOfAndInsideTheLastAttribute")]
+    [DataRow("{|RH5514:[A,\n         B]|} [F] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [F] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [F] [D]\n    [E]",
+             DisplayName = "ListWithOneAttributeInBetween")]
+    [DataRow("{|RH5514:[A,\n         B]|} {|RH5514:[D,\n         E]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] {|RH5514:[D,\n         E]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E] {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E] [F]\n    [G]",
+             DisplayName = "ThreeListsOfWhichTwoBreakBetweenTheirAttributes")]
+    [DataRow("{|RH5514:[A,\n       B]|} {|RH5514:[D, E(\n         1)]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] {|RH5514:[D, E(\n         1)]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E(\n         1)] {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E(\n         1)] [F]\n         [G]",
+             DisplayName = "ThreeListsOfWhichTheSecondBreaksInsideItsLastAttribute")]
+    public async Task VerifySplitFixWaitsForTheSplitOfTheListItsLineBeginsInside(params string[] lists)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyEachFixAllApplicationWithEndOfLine(lists.Select(CreateMethodWithLists).ToArray(), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application splits a list whose line begins inside a list with one attribute, with the
+    /// <c>[</c> of a list with several attributes, or behind its <c>]</c>, with the whitespace at the start of that line, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="lists">The lists of the method with markup, with LF line endings</param>
+    /// <param name="fixedLists">The lists the fixes write, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[A(\n         1)] {|RH5514:[B, D]|} {|RH5514:[E, F]|}",
+             "[A(\n         1)] [B]\n         [D] [E]\n         [F]",
+             DisplayName = "InsideTheArgumentsOfAListWithOneAttribute")]
+    [DataRow("[A\n         ] {|RH5514:[D, E]|}",
+             "[A\n         ] [D]\n         [E]",
+             DisplayName = "InFrontOfTheClosingBracketOfAListWithOneAttribute")]
+    [DataRow("[A,\n         ] {|RH5514:[D, E]|}",
+             "[A,\n         ] [D]\n         [E]",
+             DisplayName = "BehindTheTrailingCommaOfAListWithOneAttribute")]
+    [DataRow("{|RH5514:[A, B]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "WithTheOpeningBracketOfAListWithSeveralAttributes")]
+    [DataRow("{|RH5514:[A, B]|} /* c\n         */ {|RH5514:[D, E]|}",
+             "[A]\n    [B] /* c\n         */ [D]\n         [E]",
+             DisplayName = "InsideACommentBehindAListWithSeveralAttributes")]
+    public async Task VerifySplitFixIsOfferedOnALineThatBeginsInsideNoListWithSeveralAttributes(string lists, string fixedLists)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            var source = CreateMethodWithLists(lists);
+            var fixedSource = CreateMethodWithLists(fixedLists);
+
+            if (lists.Split("{|").Length > 2)
+            {
+                await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+            }
+            else
+            {
+                await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that Fix All splits a list whose line begins behind a split list, inside the method that list belongs to, with
+    /// the whitespace at the start of that line, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifyFixAllSplitsAListWhoseLineBeginsBehindASplitListOverSeveralLines()
+    {
+        const string lists = "{|RH5514:[A,\n         B]|} void N()\n      { } {|RH5514:[A, B]|}";
+        const string fixedLists = "[A]\n    [B] void N()\n      { } [A]\n      [B]";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAllInOneIterationWithEndOfLine(CreateMethodWithLists(lists), CreateMethodWithLists(fixedLists), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the second example of SHARED-ATTR-030: no fix is offered for a list whose line begins inside the last
+    /// attribute of a list, inside a list whose own fix is withheld, inside a list another rule checks, or inside a list of
+    /// another declaration, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    [Requirement("SHARED-ATTR-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyNoSplitFixOnALineThatBeginsInsideAListTheRuleDoesNotSplit(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    [return: A, B(
+                                        1)] {|RH5514:[D, E]|}
+                                    int M() => 0;
+
+                                    {|RH5514:[A, // c
+                                        B]|} {|RH5514:[D, E]|}
+                                    void N()
+                                    {
+                                    }
+
+                                    void O([A,
+                                        B] int x) { } {|RH5514:[D, E]|} void P() { }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                    public B(int value = 0)
+                                    {
+                                    }
+                                }
+
+                                sealed class D : System.Attribute
+                                {
+                                }
+
+                                sealed class E : System.Attribute
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a list whose line begins inside a list with several attributes that holds a
+    /// comment or a directive, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">The lists of the method with markup, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    [Requirement("SHARED-ATTR-030")]
+    [DataRow("{|RH5514:[A, /* keep */\n         B]|} {|RH5514:[D, E]|}",
+             DisplayName = "CommentInFrontOfTheLineBreak")]
+    [DataRow("{|RH5514:[A, /* c\n         */ B]|} {|RH5514:[D, E]|}",
+             DisplayName = "LineBreakInsideAComment")]
+    [DataRow("{|RH5514:[A,\n#pragma warning disable CS0001\n         B]|} {|RH5514:[D, E]|}",
+             DisplayName = "Pragma")]
+    [DataRow("{|RH5514:[A\n#if false\n         , F\n#endif\n         , B]|} {|RH5514:[D, E]|}",
+             DisplayName = "InactiveConditional")]
+    public async Task VerifyNoSplitFixOnALineThatBeginsInsideAListWithACommentOrDirective(string lists)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(CreateMethodWithLists(lists), endOfLine));
+        }
     }
 
     #endregion // Tests
@@ -2917,6 +3240,67 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     private static string WithLineFeedMarkers(string text)
     {
         return NormalizeToCarriageReturnLineFeed(text).Replace("LF\r\n", "\n", System.StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Creates a source that holds the given attribute lists in front of a method, with the attributes <c>A</c>, <c>B</c>,
+    /// <c>D</c>, <c>E</c>, <c>F</c>, and <c>G</c>, which take an optional argument
+    /// </summary>
+    /// <param name="lists">The lists of the method, with LF line endings</param>
+    /// <returns>The source</returns>
+    private static string CreateMethodWithLists(string lists)
+    {
+        return $$"""
+                 class C
+                 {
+                     {{lists}}
+                     void M()
+                     {
+                     }
+                 }
+
+                 sealed class A : System.Attribute
+                 {
+                     public A(int value = 0)
+                     {
+                     }
+                 }
+
+                 sealed class B : System.Attribute
+                 {
+                     public B(int value = 0)
+                     {
+                     }
+                 }
+
+                 sealed class D : System.Attribute
+                 {
+                     public D(int value = 0)
+                     {
+                     }
+                 }
+
+                 sealed class E : System.Attribute
+                 {
+                     public E(int value = 0)
+                     {
+                     }
+                 }
+
+                 sealed class F : System.Attribute
+                 {
+                     public F(int value = 0)
+                     {
+                     }
+                 }
+
+                 sealed class G : System.Attribute
+                 {
+                     public G(int value = 0)
+                     {
+                     }
+                 }
+                 """;
     }
 
     #endregion // Methods

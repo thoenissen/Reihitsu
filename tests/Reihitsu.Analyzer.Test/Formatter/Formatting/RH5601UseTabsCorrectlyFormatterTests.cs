@@ -114,8 +114,8 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
                                  {
                                      void M(string a)
                                      {
-                                         var x = a    /** c */.Trim()
-                                                              .ToUpper();
+                                         var x = a /** c */.Trim()
+                                                           .ToUpper();
                                      }
                                  }
                                  """;

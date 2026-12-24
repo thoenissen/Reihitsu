@@ -8,6 +8,7 @@ using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.Core.WidthWrap;
 using Reihitsu.Formatter.Pipeline.DocumentationComments;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.HorizontalSpacing;
 using Reihitsu.Formatter.Pipeline.Indentation;
 using Reihitsu.Formatter.Pipeline.LineBreaks;
@@ -101,7 +102,7 @@ internal static class FormattingPipeline
         var result = Execute(node, context, phaseObserver, cancellationToken);
 
         while (result.Unsupported == null
-               && WidthWrapper.Wrap(result.Output, context, cancellationToken) is { } wrapped)
+               && WrapByWidth(result.Output, context, cancellationToken) is { } wrapped)
         {
             result = Execute(wrapped, context, phaseObserver, cancellationToken);
         }
@@ -158,6 +159,23 @@ internal static class FormattingPipeline
     }
 
     /// <summary>
+    /// Wraps the lines over the maximum line length once, with the documentation comments that document nothing laid out as the
+    /// ordinary comments they are (FMT-DOC-014)
+    /// </summary>
+    /// <param name="node">The root of the document</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The wrapped document, or <see langword="null"/> when no line has a break point left</returns>
+    private static SyntaxNode WrapByWidth(SyntaxNode node, FormattingContext context, CancellationToken cancellationToken)
+    {
+        var settledNode = KeptDocumentationComments.Settle(node, context, static _ => false, cancellationToken);
+
+        return WidthWrapper.Wrap(settledNode, context, cancellationToken) is { } wrapped
+                   ? KeptDocumentationComments.Restore(wrapped)
+                   : null;
+    }
+
+    /// <summary>
     /// Executes one reported phase and passes its input and output to the observer
     /// </summary>
     /// <param name="node">The syntax node the phase receives</param>
@@ -181,7 +199,13 @@ internal static class FormattingPipeline
 
         try
         {
-            output = phase.Execute(node, context, cancellationToken);
+            output = LaysOutKeptDocumentationComments(phase)
+                         ? KeptDocumentationComments.Rewrite(node,
+                                                             context,
+                                                             static _ => false,
+                                                             settledNode => phase.Execute(settledNode, context, cancellationToken),
+                                                             cancellationToken)
+                         : phase.Execute(node, context, cancellationToken);
         }
         catch (Exception exception) when (phaseObserver != null && exception is not (OperationCanceledException or SyntaxNotSupportedException))
         {
@@ -196,6 +220,24 @@ internal static class FormattingPipeline
         phaseObserver?.Invoke(phaseName, node, output);
 
         return output;
+    }
+
+    /// <summary>
+    /// Determines whether a phase lays out the documentation comments that document nothing as the ordinary comments they are
+    /// (FMT-DOC-014). The phases up to the structural transforms and the documentation-comment phase read them as parsed, and
+    /// the structural-transform and using-directive phases settle them on their own
+    /// </summary>
+    /// <param name="phase">The phase</param>
+    /// <returns><see langword="true"/> if the phase runs on settled comments</returns>
+    private static bool LaysOutKeptDocumentationComments(IFormattingPhase phase)
+    {
+        return phase is RegionFormattingPhase
+                     or LineBreakPhase
+                     or SwitchCaseBracePhase
+                     or BlankLinePhase
+                     or HorizontalSpacingPhase
+                     or IndentationPhase
+                     or CleanupPhase;
     }
 
     /// <summary>

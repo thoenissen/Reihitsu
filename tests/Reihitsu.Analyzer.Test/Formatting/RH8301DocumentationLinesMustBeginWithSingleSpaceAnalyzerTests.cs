@@ -550,6 +550,42 @@ public class RH8301DocumentationLinesMustBeginWithSingleSpaceAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that a comment behind a field, which a comment that starts with <c>/***</c> detaches from the documentation of the
+    /// next field, is not reported, because the formatter keeps its text, while the comment that documents that field is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8301-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task VerifyCommentThatAThreeStarCommentDetachesIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a; ///x
+
+                                    /*** y ***/
+                                    {|#0:///|}z
+                                    int _b;
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a; ///x
+
+                                     /*** y ***/
+                                     /// z
+                                     int _b;
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH8301DocumentationLinesMustBeginWithSingleSpaceAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies the specification example: the first line of a documentation comment written behind code is reported on
     /// its slashes, and the fix writes the separator while the comment stays behind the code
     /// </summary>
@@ -733,6 +769,29 @@ public class RH8301DocumentationLinesMustBeginWithSingleSpaceAnalyzerTests : Bat
                                 """;
 
         await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind a statement that documents nothing is not reported, also when another
+    /// statement follows it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8301-002")]
+    public async Task SpecExampleCommentBehindAStatementInFrontOfAnotherStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; ///x
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

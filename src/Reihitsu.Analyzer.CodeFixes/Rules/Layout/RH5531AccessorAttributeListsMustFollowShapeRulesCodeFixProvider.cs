@@ -2,12 +2,10 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core;
-using Reihitsu.Core.Enumerations;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -24,31 +22,10 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesCodeFixProvider : T
     protected override string DiagnosticId => RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId;
 
     /// <inheritdoc/>
-    protected override AttributeTargets Target => AttributeTargets.Method;
-
-    /// <inheritdoc/>
-    protected override TargetAttributeListShapeMode ListShapeMode => TargetAttributeListShapeMode.SplitLists;
+    protected override TargetAttributeListShapeAnalyzerBase Analyzer => new RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override string CodeFixTitle => CodeFixResources.RH5531Title;
-
-    /// <inheritdoc/>
-    protected override bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
-    {
-        return base.IsAttributeListInScope(attributeList, target)
-               && attributeList.Parent is AccessorDeclarationSyntax;
-    }
-
-    /// <inheritdoc/>
-    protected override TargetAttributeListShapeMode ResolveListShapeMode(AttributeListSyntax attributeList)
-    {
-        if (AttributeTargetUtilities.IsAttributeListOnSingleLinePropertyAccessor(attributeList))
-        {
-            return TargetAttributeListShapeMode.MergedList;
-        }
-
-        return base.ResolveListShapeMode(attributeList);
-    }
 
     #endregion // TargetAttributeListShapeCodeFixProviderBase
 }

@@ -200,12 +200,12 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the third example of FMT-BREAK-033: a delimited documentation comment in front of a section behind a
-    /// statement is moved onto a line of its own together with the section's label
+    /// Verifies that a delimited documentation comment behind the last statement of a section stays on that statement's line,
+    /// while the next section's label starts the next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
-    public void DelimitedDocumentationCommentInFrontOfSectionStaysInFrontOfTheLabel()
+    public void DelimitedDocumentationCommentBehindTheLastStatementOfASectionStaysThere()
     {
         // Arrange
         const string input = """
@@ -230,9 +230,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 1:
-                                                return 1;
-
-                                            /** d */ case 2:
+                                                return 1; /** d */
+                                            case 2:
                                                 return 2;
                                         }
                                     }
@@ -544,8 +543,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-034: labels that share a line are stacked, a comment that trailed a label stays on
-    /// that label's line, and a delimited documentation comment in front of a label moves with the label
+    /// Verifies the example of FMT-BREAK-034: labels that share a line are stacked, and a comment that trailed a label stays
+    /// on that label's line, a delimited documentation comment included
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-034")]
@@ -597,8 +596,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                                 B();
                                                 break;
 
-                                            case 4:
-                                            /** f */ case 5:
+                                            case 4: /** f */
+                                            case 5:
                                                 B();
                                                 break;
                                         }
@@ -737,8 +736,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the main example of FMT-BREAK-035: a first statement behind its label, a first statement behind a delimited
-    /// documentation comment, a <c>break</c> as first statement, and a first statement behind a pattern label with a guard
-    /// and a trailing comment each start their own line
+    /// documentation comment that stays on the label's line, a <c>break</c> as first statement, and a first statement behind
+    /// a pattern label with a guard and a trailing comment each start their own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-035")]
@@ -781,8 +780,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                                 A();
                                                 break;
 
-                                            case 2:
-                                                /** d */ A();
+                                            case 2: /** d */
+                                                A();
                                                 break;
 
                                             default:
@@ -867,13 +866,13 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the sixth visible output change of the change doc: a delimited documentation comment in front of a first
-    /// statement and in front of a later label moves with it
+    /// Verifies that a delimited documentation comment behind a label stays there in front of a first statement and in front
+    /// of a later label
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-034")]
     [Requirement("FMT-BREAK-035")]
-    public void DelimitedDocumentationCommentMovesWithFirstStatementAndLabel()
+    public void DelimitedDocumentationCommentStaysBehindTheLabelInFrontOfAFirstStatementAndALabel()
     {
         // Arrange
         const string input = """
@@ -901,12 +900,12 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1:
-                                                /** d */ A();
+                                            case 1: /** d */
+                                                A();
                                                 break;
 
-                                            case 4:
-                                            /** f */ case 5:
+                                            case 4: /** f */
+                                            case 5:
                                                 return 5;
                                         }
 
@@ -1521,13 +1520,13 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that two delimited documentation comments in front of a label move with it together, and that an ordinary
-    /// comment in front of the first delimited documentation comment stays on the previous label's line
+    /// Verifies that every comment behind a label stays on the label's line in front of the next label, one or several
+    /// delimited documentation comments included
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
     [Requirement("FMT-BREAK-034")]
-    public void CommentRunFromFirstDelimitedDocumentationCommentMovesWithLabel()
+    public void CommentsBehindALabelStayOnItsLineInFrontOfAnotherLabel()
     {
         // Arrange
         const string input = """
@@ -1559,13 +1558,13 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* c */
-                                            /** d */ case 2:
+                                            case 1: /* c */ /** d */
+                                            case 2:
                                                 A();
                                                 break;
 
-                                            case 3:
-                                            /** a */ /** b */ case 4:
+                                            case 3: /** a */ /** b */
+                                            case 4:
                                                 A();
                                                 break;
                                         }
@@ -1582,15 +1581,13 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the comments from the first delimited documentation comment on the label's line up to the first
-    /// statement move with the statement as written and in order, that a delimited documentation comment spanning lines
-    /// moves as a whole, and that an ordinary comment in front of the first delimited documentation comment stays on the
-    /// label's line
+    /// Verifies that every comment behind a label stays on the label's line in front of a first statement, whatever the kinds
+    /// and the order of the comments, a delimited documentation comment that spans lines included
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
     [Requirement("FMT-BREAK-035")]
-    public void CommentRunFromFirstDelimitedDocumentationCommentMovesWithFirstStatement()
+    public void CommentsBehindALabelStayOnItsLineInFrontOfAFirstStatement()
     {
         // Arrange
         const string input = """
@@ -1624,17 +1621,17 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* c */
-                                                /** d */ A();
+                                            case 1: /* c */ /** d */
+                                                A();
                                                 break;
 
-                                            case 2:
-                                                /** d */ /* c */ A();
+                                            case 2: /** d */ /* c */
+                                                A();
                                                 break;
 
-                                            case 3:
-                                                /** a
-                                                b */ A();
+                                            case 3: /** a
+                                                b */
+                                                A();
                                                 break;
                                         }
                                     }
@@ -1650,15 +1647,15 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an ordinary comment in front of a delimited documentation comment stays on the label's line while
-    /// the documentation comment and the ordinary comment behind it move with the first statement, next to a label and a
-    /// first statement that each move with one delimited documentation comment
+    /// Verifies that an ordinary comment, a documentation comment, and another ordinary comment behind a label stay on the
+    /// label's line in their order, next to a label with one delimited documentation comment in front of a first statement
+    /// and one in front of a later label
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
     [Requirement("FMT-BREAK-034")]
     [Requirement("FMT-BREAK-035")]
-    public void OrdinaryCommentStaysOnLabelLineWhileCommentsFromDocumentationCommentMove()
+    public void OrdinaryAndDocumentationCommentsStayOnTheLabelLine()
     {
         // Arrange
         const string input = """
@@ -1689,16 +1686,16 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1:
-                                                /** d */ A();
+                                            case 1: /** d */
+                                                A();
                                                 break;
 
-                                            case 4:
-                                            /** f */ case 5:
+                                            case 4: /** f */
+                                            case 5:
                                                 return 5;
 
-                                            case 6: /* c */
-                                                /** d */ /* e */ A();
+                                            case 6: /* c */ /** d */ /* e */
+                                                A();
                                                 break;
                                         }
 

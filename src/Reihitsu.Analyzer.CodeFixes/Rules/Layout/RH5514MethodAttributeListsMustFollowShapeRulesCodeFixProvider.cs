@@ -2,11 +2,10 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core.Enumerations;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -23,20 +22,10 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesCodeFixProvider : Tar
     protected override string DiagnosticId => RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId;
 
     /// <inheritdoc/>
-    protected override AttributeTargets Target => AttributeTargets.Method;
-
-    /// <inheritdoc/>
-    protected override TargetAttributeListShapeMode ListShapeMode => TargetAttributeListShapeMode.SplitLists;
+    protected override TargetAttributeListShapeAnalyzerBase Analyzer => new RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override string CodeFixTitle => CodeFixResources.RH5514Title;
-
-    /// <inheritdoc/>
-    protected override bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
-    {
-        return base.IsAttributeListInScope(attributeList, target)
-               && attributeList.Parent is not AccessorDeclarationSyntax;
-    }
 
     #endregion // TargetAttributeListShapeCodeFixProviderBase
 }

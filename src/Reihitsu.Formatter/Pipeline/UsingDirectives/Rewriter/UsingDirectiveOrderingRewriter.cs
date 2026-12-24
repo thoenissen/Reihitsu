@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.UsingDirectives.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.UsingDirectives.Rewriter;
@@ -51,7 +52,8 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Organizes the provided using directives into grouped canonical order, with one blank line between two
     /// groups and none within a group other than one kept above a comment that leads a directive, where one
-    /// stood in the source (FMT-USING-010). A block that cannot be
+    /// stood in the source (FMT-USING-010), and one that keeps two <c>///</c> comments apart, see
+    /// <see cref="JoinOrSeparateDocumentationComments"/>. A block that cannot be
     /// reordered safely keeps its order and blank lines, and only has directives that share a line
     /// separated, see <see cref="SeparateDirectivesSharingALine"/>
     /// </summary>
@@ -82,16 +84,23 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         var canonical = UsingGrouping.ComputeCanonicalOrder(usingDirectives);
 
-        if (ReferenceEquals(canonical[0], originalFirst) == false)
-        {
-            DetachHeaderOfOriginalFirst(originalFirst,
-                                        scopeIndentation,
-                                        ref firstLeadingTriviaPrefix,
-                                        ref canonical,
-                                        directivesStartingTheirLine,
-                                        sourceIndices,
-                                        directivesWithBlankLineAboveComment);
-        }
+        DetachHeaderOfOriginalFirst(originalFirst,
+                                    scopeIndentation,
+                                    ref firstLeadingTriviaPrefix,
+                                    ref canonical,
+                                    directivesStartingTheirLine,
+                                    sourceIndices,
+                                    directivesWithBlankLineAboveComment);
+
+        var tokenBehindBlock = usingDirectives.Last().GetLastToken().GetNextToken(includeZeroWidth: true);
+
+        LeadLastDirectiveWithItsDocumentationComments(tokenBehindBlock,
+                                                      scopeIndentation,
+                                                      canonical,
+                                                      directivesStartingTheirLine,
+                                                      sourceIndices,
+                                                      directivesWithBlankLineAboveComment,
+                                                      endOfLine);
 
         var originalBlockTerminalTrivia = UsingTrailingTriviaBuilder.GetTrailingLayoutTrivia(usingDirectives.Last().GetTrailingTrivia());
         var result = new List<UsingDirectiveSyntax>();
@@ -130,13 +139,112 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                               .WithTrailingTrivia(trailingTrivia));
         }
 
-        return SyntaxFactory.List(result);
+        return JoinOrSeparateDocumentationComments(result, originalFirst.GetFirstToken().GetPreviousToken(), tokenBehindBlock, endOfLine);
+    }
+
+    /// <summary>
+    /// Settles what becomes of two <c>///</c> comments that the reorder brought directly below each other. This is the only
+    /// place that joins or separates such comments (FMT-USING-010, FMT-PIPE-021). Two that lead the same directive become one
+    /// where the first starts its line, see <see cref="JoinDocumentationComments"/>. One behind another token is
+    /// kept apart by a blank line, because the parser would otherwise take the lines below it from what they lead, except
+    /// behind an opening brace, where no blank line stands (FMT-BLANK-007)
+    /// </summary>
+    /// <param name="directives">The organized directives</param>
+    /// <param name="tokenInFrontOfBlock">The token in front of the block</param>
+    /// <param name="tokenBehindBlock">The token behind the block</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    /// <returns>The organized directives with the comments joined or separated</returns>
+    private static SyntaxList<UsingDirectiveSyntax> JoinOrSeparateDocumentationComments(List<UsingDirectiveSyntax> directives,
+                                                                                        SyntaxToken tokenInFrontOfBlock,
+                                                                                        SyntaxToken tokenBehindBlock,
+                                                                                        string endOfLine)
+    {
+        var triviaInFront = tokenInFrontOfBlock.IsKind(SyntaxKind.OpenBraceToken)
+                                ? SyntaxFactory.TriviaList()
+                                : tokenInFrontOfBlock.TrailingTrivia;
+
+        for (var usingIndex = 0; usingIndex < directives.Count; usingIndex++)
+        {
+            var leadingTrivia = JoinDocumentationComments(directives[usingIndex].GetLeadingTrivia());
+
+            if (ContinuesDocumentationComment(triviaInFront, leadingTrivia))
+            {
+                leadingTrivia = leadingTrivia.Insert(0, SyntaxFactory.EndOfLine(endOfLine));
+            }
+
+            directives[usingIndex] = directives[usingIndex].WithLeadingTrivia(leadingTrivia);
+            triviaInFront = directives[usingIndex].GetTrailingTrivia();
+        }
+
+        if (ContinuesDocumentationComment(triviaInFront, tokenBehindBlock.LeadingTrivia))
+        {
+            directives[directives.Count - 1] = directives[directives.Count - 1].WithTrailingTrivia(triviaInFront.Add(SyntaxFactory.EndOfLine(endOfLine)));
+        }
+
+        return SyntaxFactory.List(directives);
+    }
+
+    /// <summary>
+    /// Makes one comment of <c>///</c> comments with nothing but whitespace between them, where the first one starts its line.
+    /// Below one behind another comment on its line, such as <c>/** */ ///</c>, a comment stays on its own, because the later
+    /// lines of such a comment keep their columns instead of being laid out (FMT-DOC-003). The settled comments are restored first
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia of a directive</param>
+    /// <returns>The trivia with its comments restored and joined</returns>
+    private static SyntaxTriviaList JoinDocumentationComments(SyntaxTriviaList leadingTrivia)
+    {
+        var result = new List<SyntaxTrivia>(leadingTrivia.Count);
+
+        foreach (var trivia in KeptDocumentationComments.RestoreComments(leadingTrivia))
+        {
+            var contentIndex = result.FindLastIndex(static previous => previous.IsKind(SyntaxKind.WhitespaceTrivia) == false);
+
+            if (contentIndex >= 0
+                && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                && result[contentIndex].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                && result.Take(contentIndex)
+                         .Reverse()
+                         .SkipWhile(static previous => previous.IsKind(SyntaxKind.WhitespaceTrivia))
+                         .Take(1)
+                         .All(SyntaxTriviaUtilities.EndsLine))
+            {
+                var text = string.Concat(result.Skip(contentIndex).Append(trivia).Select(static line => line.ToFullString()));
+
+                result.RemoveRange(contentIndex, result.Count - contentIndex);
+                result.AddRange(SyntaxFactory.ParseLeadingTrivia(text));
+            }
+            else
+            {
+                result.Add(trivia);
+            }
+        }
+
+        return SyntaxFactory.TriviaList(result);
+    }
+
+    /// <summary>
+    /// Determines whether the parser would read the first comment that leads a token as further lines of the <c>///</c> comment
+    /// behind the token in front
+    /// </summary>
+    /// <param name="triviaInFront">The trailing trivia of the token in front, with its documentation comments settled</param>
+    /// <param name="leadingTrivia">The leading trivia of the token</param>
+    /// <returns><see langword="true"/> if both comments are <c>///</c> comments without a blank line between them; otherwise, <see langword="false"/></returns>
+    private static bool ContinuesDocumentationComment(SyntaxTriviaList triviaInFront, SyntaxTriviaList leadingTrivia)
+    {
+        var commentInFront = triviaInFront.LastOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                                          && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false);
+
+        return commentInFront.IsKind(SyntaxKind.SingleLineCommentTrivia)
+               && KeptDocumentationComments.IsDocumentationComment(commentInFront)
+               && leadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
+                               .IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia);
     }
 
     /// <summary>
     /// Creates the trailing trivia of a directive of the organized block. A directive in front of another one gets a line break
     /// of its own where <see cref="UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak"/> asks for it, which it decides from
-    /// the gap between the two, their groups, and whether they were neighbours in the source
+    /// the gap between the two, their groups, and whether they were neighbours in the source. The directive that was the last one
+    /// before keeps its trailing trivia
     /// </summary>
     /// <param name="canonical">The directives in canonical order</param>
     /// <param name="usingIndex">The index of the directive in the canonical order</param>
@@ -152,6 +260,13 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     {
         var current = canonical[usingIndex];
         var isLast = usingIndex == canonical.Count - 1;
+
+        // What stands behind the block was written behind this directive
+        if (isLast && sourceIndices[current] == usingIndex)
+        {
+            return current.GetTrailingTrivia();
+        }
+
         var requiresSeparatingLineBreak = false;
 
         if (isLast == false)
@@ -173,9 +288,8 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Creates the leading trivia of a directive that is not the first of the organized block. A directive that shared a
-    /// line before the rebuild is placed at the scope's indentation once it begins a line; a directive that continues its
-    /// group gets no blank line other than the one kept above the comment that leads it (FMT-USING-010); and a line break
-    /// that puts a leading comment on a line of its own behind the directive in front is kept
+    /// line before the rebuild is placed at the scope's indentation once it begins a line, and a directive that continues its
+    /// group gets no blank line here other than the one kept above the comment that leads it (FMT-USING-010)
     /// </summary>
     /// <param name="current">The directive</param>
     /// <param name="firstLeadingTriviaPrefix">The whitespace prefix of the block's first leading trivia</param>
@@ -212,16 +326,6 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
         // there, exactly one is written (FMT-USING-010)
         if (startsNewGroup == false
             && hasBlankLineAboveComment)
-        {
-            leadingTrivia = leadingTrivia.Insert(0, SyntaxFactory.EndOfLine(endOfLine));
-        }
-
-        // The rebuilt leading trivia drops the layout in front of its first comment, because the line in front
-        // normally already ends. When it does not, a line break in that layout is the one that puts the comment
-        // on a line of its own behind the directive in front - the documentation-comment phase writes it there
-        // when it moves a delimited documentation comment written behind that directive - so it is kept
-        if (beginsLine == false
-            && UsingLeadingTriviaBuilder.HasLineBreakBeforeSignificantTrivia(current.GetLeadingTrivia()))
         {
             leadingTrivia = leadingTrivia.Insert(0, SyntaxFactory.EndOfLine(endOfLine));
         }
@@ -328,6 +432,11 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                                                     Dictionary<UsingDirectiveSyntax, int> sourceIndices,
                                                     HashSet<UsingDirectiveSyntax> directivesWithBlankLineAboveComment)
     {
+        if (ReferenceEquals(canonical[0], originalFirst))
+        {
+            return;
+        }
+
         var (header, remainder) = UsingLeadingTriviaBuilder.SplitOriginalFirstHeaderTrivia(originalFirst.GetLeadingTrivia());
 
         if (header.Count > 0)
@@ -360,6 +469,75 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
             canonical = canonical.ConvertAll(current => ReferenceEquals(current, originalFirst) ? detachedFirst : current);
         }
+    }
+
+    /// <summary>
+    /// Places each documentation comment behind a directive that sorting makes the last one on a line of its own above that
+    /// directive when the comment would document the type behind the block there (FMT-USING-006, FMT-DOC-015). Every other
+    /// comment stays behind the directive. The first comment that leads the directive gets a blank line above it; behind
+    /// comments on lines of their own that already lead the directive, no blank line is added
+    /// </summary>
+    /// <param name="tokenBehindBlock">The token behind the block</param>
+    /// <param name="scopeIndentation">The indentation of the scope that holds the directives</param>
+    /// <param name="canonical">The directives in canonical order</param>
+    /// <param name="directivesStartingTheirLine">The directives that start their line in the source</param>
+    /// <param name="sourceIndices">The source index of every directive</param>
+    /// <param name="directivesWithBlankLineAboveComment">The directives with a blank line above their leading comment</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    private static void LeadLastDirectiveWithItsDocumentationComments(SyntaxToken tokenBehindBlock,
+                                                                      SyntaxTriviaList scopeIndentation,
+                                                                      List<UsingDirectiveSyntax> canonical,
+                                                                      HashSet<UsingDirectiveSyntax> directivesStartingTheirLine,
+                                                                      Dictionary<UsingDirectiveSyntax, int> sourceIndices,
+                                                                      HashSet<UsingDirectiveSyntax> directivesWithBlankLineAboveComment,
+                                                                      string endOfLine)
+    {
+        var last = canonical[canonical.Count - 1];
+        var trailingTrivia = last.GetTrailingTrivia();
+
+        if (sourceIndices[last] == canonical.Count - 1
+            || trailingTrivia.Any(KeptDocumentationComments.IsDocumentationComment) == false
+            || DocumentingCommentUtilities.GetDeclarationStartingWith(tokenBehindBlock) == null)
+        {
+            return;
+        }
+
+        // Only a documentation comment that stays in front of the type detaches one behind the directive from it. Without one,
+        // every comment behind the directive would document the type once those behind it have moved
+        var firstDocumentingIndex = tokenBehindBlock.LeadingTrivia.Any(KeptDocumentationComments.IsDocumentationComment)
+                                        ? DocumentingCommentUtilities.GetFirstDocumentingIndex(trailingTrivia.AddRange(tokenBehindBlock.LeadingTrivia),
+                                                                                               KeptDocumentationComments.IsDocumentationComment)
+                                        : 0;
+        var documentationComments = trailingTrivia.Skip(firstDocumentingIndex)
+                                                  .Where(KeptDocumentationComments.IsDocumentationComment)
+                                                  .ToList();
+
+        if (documentationComments.Count == 0)
+        {
+            return;
+        }
+
+        var lead = UsingLeadingTriviaBuilder.InsertDocumentationLines(last.GetLeadingTrivia(),
+                                                                      documentationComments,
+                                                                      directivesStartingTheirLine.Contains(last) ? null : scopeIndentation,
+                                                                      endOfLine,
+                                                                      out var isLedByInsertedLine);
+        var ledDirective = last.WithLeadingTrivia(lead)
+                               .WithTrailingTrivia(UsingTrailingTriviaBuilder.RemoveComments(trailingTrivia, documentationComments));
+
+        if (directivesStartingTheirLine.Contains(last))
+        {
+            directivesStartingTheirLine.Add(ledDirective);
+        }
+
+        if (isLedByInsertedLine
+            || directivesWithBlankLineAboveComment.Contains(last))
+        {
+            directivesWithBlankLineAboveComment.Add(ledDirective);
+        }
+
+        sourceIndices[ledDirective] = sourceIndices[last];
+        canonical[canonical.Count - 1] = ledDirective;
     }
 
     /// <summary>

@@ -384,6 +384,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH8202](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8202.md)| `<value>` tag must not be used.| ✔| ✔| ❌|
 | [RH8203](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8203.md)| `<inheritdoc>` must be used with inheriting class.| ✔| ❌| ❌|
 | [RH8204](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8204.md)| Do not use placeholder elements.| ✔| ✔| ❌|
+| [RH8205](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8205.md)| XML documentation tags must be written in lower case.| ✔| ✔| ❌|
 | [RH8301](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8301.md)| Documentation lines must begin with single space.| ✔| ✔| ✔|
 | [RH8302](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8302.md)| Element documentation headers must not be followed by blank line.| ✔| ✔| ✔|
 | [RH8303](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH8303.md)| Element documentation header must be preceded by blank line.| ✔| ✔| ✔|

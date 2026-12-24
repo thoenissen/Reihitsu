@@ -15,7 +15,7 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// <summary>
 /// The base of every code-fix provider and the one owner of whether a document lets a fix be offered at all: it decides it
 /// before any fix registers, and a Fix All that does not register its fixes asks it for each document through
-/// <see cref="CreateFixAllProvider"/>, or, for the casing Fix All, which changes several documents per fix, through
+/// <c>CreateFixAllProvider</c>, or, for the casing Fix All, which changes several documents per fix, through
 /// <c>MayOfferFixesAsync</c> for the document of each diagnostic and <c>HoldsHidingCarrierAsync</c> for each changed document. No fix is offered in a document that holds code another build configuration hides
 /// (SHARED-FIX-012), no fix but the one of RH5601 is offered in a document that holds a tab RH5601 reports (SHARED-FIX-015), and
 /// no fix whose result the formatter lays out is offered in a document the formatter declines because of a syntax error
@@ -82,8 +82,21 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015)
     /// </summary>
     /// <param name="fixAllAsync">Applies every fix of the given diagnostics to a document in which a fix may be offered</param>
-    /// <returns>The Fix All provider</returns>
+    /// <returns>The Fix All provider, for the scopes document, project, and solution</returns>
     protected FixAllProvider CreateFixAllProvider(Func<FixAllContext, Document, ImmutableArray<Diagnostic>, Task<Document>> fixAllAsync)
+    {
+        return CreateFixAllProvider(fixAllAsync, [FixAllScope.Document, FixAllScope.Project, FixAllScope.Solution]);
+    }
+
+    /// <summary>
+    /// Creates a Fix All provider as <see cref="CreateFixAllProvider(Func{FixAllContext, Document, ImmutableArray{Diagnostic}, Task{Document}})"/>
+    /// does, for the given scopes
+    /// </summary>
+    /// <param name="fixAllAsync">Applies every fix of the given diagnostics to a document in which a fix may be offered</param>
+    /// <param name="supportedScopes">Scopes the Fix All is offered for</param>
+    /// <returns>The Fix All provider</returns>
+    protected FixAllProvider CreateFixAllProvider(Func<FixAllContext, Document, ImmutableArray<Diagnostic>, Task<Document>> fixAllAsync,
+                                                  ImmutableArray<FixAllScope> supportedScopes)
     {
         return FixAllProvider.Create(async (context, document, diagnostics) =>
                                      {
@@ -93,7 +106,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
                                          }
 
                                          return await fixAllAsync(context, document, diagnostics).ConfigureAwait(false);
-                                     });
+                                     },
+                                     supportedScopes);
     }
 
     /// <summary>

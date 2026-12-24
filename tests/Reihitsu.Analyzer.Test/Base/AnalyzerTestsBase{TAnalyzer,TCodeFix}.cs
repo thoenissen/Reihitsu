@@ -258,6 +258,40 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the sources that repeated applications of the code fix give, one after another: each source reports exactly
+    /// the diagnostics marked in it, and both one single fix and one Fix All application, in the document, the project, and
+    /// the solution, turn it into the next one. Used where the fix of a further diagnostic is offered only on the result of
+    /// an earlier fix. The single fix is also applied to the raw text, so the line endings of each result are checked
+    /// </summary>
+    /// <param name="sources">The starting code and the code after each application, with markup for every expected diagnostic</param>
+    /// <param name="endOfLine">Line break of every source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyEachFixAllApplicationWithEndOfLine(IReadOnlyList<string> sources, string endOfLine)
+    {
+        Assert.IsGreaterThan(1, sources.Count, "The starting code and at least one result are needed.");
+
+        for (var index = 1; index < sources.Count; index++)
+        {
+            var source = ConvertEndOfLine(sources[index - 1], endOfLine);
+            var fixedSource = ConvertEndOfLine(sources[index], endOfLine);
+
+            await Verify(source,
+                         fixedSource,
+                         test =>
+                         {
+                             // The diagnostics whose fix is not offered yet stay and are marked in the expected source
+                             test.FixedState.MarkupHandling = MarkupMode.Allow;
+                             test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                             test.CodeFixTestBehaviors = CodeFixTestBehaviors.FixOne;
+                             test.NumberOfIncrementalIterations = 1;
+                             test.NumberOfFixAllIterations = 1;
+                         });
+
+            Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(RemoveMarkup(source)).ConfigureAwait(false), $"Application {index}.");
+        }
+    }
+
+    /// <summary>
     /// Formats the provided code with the formatter, so a test can compare a code fix result with what the formatter
     /// produces for the same code
     /// </summary>

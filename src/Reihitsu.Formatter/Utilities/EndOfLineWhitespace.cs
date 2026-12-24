@@ -1,6 +1,8 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
+
 namespace Reihitsu.Formatter.Utilities;
 
 /// <summary>
@@ -11,8 +13,9 @@ internal static class EndOfLineWhitespace
     #region Methods
 
     /// <summary>
-    /// Removes the <see cref="SyntaxKind.WhitespaceTrivia"/> that ends a token's trailing trivia when the line break that
-    /// ends the line lives in the following token's leading trivia rather than in the trailing trivia itself
+    /// Removes every <see cref="SyntaxKind.WhitespaceTrivia"/> that ends a token's trailing trivia when the line break that
+    /// ends the line lives in the following token's leading trivia rather than in the trailing trivia itself. That line is the
+    /// token's own or, when the trailing trivia holds a line break in front of the whitespace, one that holds nothing else
     /// </summary>
     /// <param name="trailingTrivia">The trailing trivia of the token</param>
     /// <param name="followingLeadingTrivia">The leading trivia of the token that follows it</param>
@@ -27,14 +30,13 @@ internal static class EndOfLineWhitespace
     {
         if (trailingTrivia.Count == 0
             || trailingTrivia[trailingTrivia.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia) == false
-            || trailingTrivia.Any(SyntaxKind.EndOfLineTrivia)
             || followingLeadingTrivia.Count == 0
             || followingLeadingTrivia[0].IsKind(SyntaxKind.EndOfLineTrivia) == false)
         {
             return trailingTrivia;
         }
 
-        return trailingTrivia.RemoveAt(trailingTrivia.Count - 1);
+        return TriviaListUtilities.RemoveTrailingWhitespace(trailingTrivia);
     }
 
     #endregion // Methods

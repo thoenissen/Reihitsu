@@ -804,8 +804,8 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of the requirement: the whitespace in front of a delimited documentation comment the right token
-    /// carries stays as written, and the gap behind it follows the rule for the pair — removed, collapsed, or inserted
+    /// Verifies the example of the requirement: a run of whitespace in front of a delimited documentation comment the right
+    /// token carries becomes one space, and the gap behind it follows the rule for the pair — removed, collapsed, or inserted
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-014")]
@@ -842,7 +842,7 @@ public class HorizontalSpacingRequirementTests : FormatterTestsBase
                                         var h = Math.Max(b /** y */, b);
                                         var d = b /** sum */ + b;
                                         var e = b /** sum */ + b;
-                                        var f = b  /** sum */ + b;
+                                        var f = b /** sum */ + b;
 
                                         return c ? b /** yes */ : b;
                                     }
