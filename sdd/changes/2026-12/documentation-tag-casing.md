@@ -136,7 +136,27 @@ class C
 }
 ```
 
-When the outer element has no end tag of its own, the inner one is not reported, as `IList<Summary>` below shows.
+When the outer element has no end tag of its own, an inner element written with a start tag is not reported, as `IList<Summary>` below shows. An inner empty element is reported all the same.
+
+Before:
+
+```csharp
+class C
+{
+    /// <remarks>One <see cref="C"> and <{|RH8205:See|} cref="C"/></remarks>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <remarks>One <see cref="C"> and <see cref="C"/></remarks>
+    int A;
+}
+```
 
 ### Inside `<code>` and `<c>`
 
@@ -162,6 +182,28 @@ class C
     /// <para>A file:</para>
     /// <code><List><Item>1</Item></List></code>
     /// </example>
+    int A;
+}
+```
+
+An element with that name in an XML namespace is not `<code>` or `<c>`, so its content is reported.
+
+Before:
+
+```csharp
+class C
+{
+    /// <x:code xmlns:x="urn:x"><{|RH8205:Para|}>Text</Para></x:code>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <x:code xmlns:x="urn:x"><para>Text</para></x:code>
     int A;
 }
 ```
@@ -210,6 +252,8 @@ Decided by the maintainer before this change: a known documentation tag in anoth
 
 The maintainer decided before this change that documentation tags are case-sensitive and have no namespace: `<x:summary>` is not a summary. `<x:Summary>` in lower case would still not be one, so the maintainer decided that an element with a prefix or in a default XML namespace is not reported. A prefix that is declared but not used by the element changes nothing.
 
+One case follows from this decision: in `<x:code xmlns:x="urn:x"><Para>Text</Para></x:code>`, `Para` is reported and fixed. An element in an XML namespace is not a documentation tag, so `<x:code>` is not `<code>`, and its content is not left out as sample code.
+
 ### The known tags include the tags that format text
 
 Decided by the maintainer: the 24 documentation tags and `a`, `b`, `br`, `i`, and `u`. A documentation comment is XML, not HTML, so the casing breaks `<BR/>` as it breaks `<See>`. A type argument such as `List<B>` has no end tag, so it is not reported.
@@ -218,9 +262,11 @@ Decided by the maintainer: the 24 documentation tags and `a`, `b`, `br`, `i`, an
 
 Decided by the maintainer: an element without an end tag, or with an end tag of another name, is not reported. In `List<Item>`, the author forgot to escape a type, and asking for `<item>` would be wrong advice; the compiler reports the malformed XML. Tags that differ only in casing are reported, and the fix repairs the XML.
 
-### An unclosed element of the same name leaves the inner one unreported
+### An unclosed element of the same name leaves an inner start tag unreported
 
 Decided by the maintainer: in `<summary>Repository for IList<Summary></summary>`, nothing is reported. The parser gives the one end tag to the type name, so the element around it is not closed, and which start tag the end tag belongs to cannot be decided. Lower case would damage the type name and leave the XML malformed. `<remarks><Para>One <Para>Two</Para></remarks>` stays unreported for the same reason until the missing `</Para>` is written. When the outer element has its own end tag, the inner one is reported and fixed.
+
+One case follows from this decision: in `<remarks>One <see cref="C"> and <See cref="C"/></remarks>`, `See` is reported and fixed although the `<see>` around it is not closed. An empty element is not a type written without escaping, and it needs no end tag, so no end tag is in doubt.
 
 ### The content of `<code>` and `<c>` is not reported
 
