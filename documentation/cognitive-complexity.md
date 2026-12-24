@@ -2,6 +2,8 @@
 
 Rule [RH2009](rules/RH2009.md) reports a method whose body is harder to follow than its limit allows. It measures how hard a body is to follow as its *cognitive complexity*: a score that adds points for every break in the straight flow of the code, and more points the deeper that break is nested. This page explains how the score is computed, construct by construct, with examples.
 
+To see the points of your own code, open the [Reihitsu Playground](https://thoenissen.github.io/Reihitsu/) and tick "Show cognitive complexity": it shows every structure that adds points, with its nesting level, and the total of every scored member, next to the formatted code.
+
 ## What is scored
 
 Every method is scored on its own, and so are constructors, finalizers, operators, conversion operators, local functions, the accessors of properties, indexers, and events, properties and indexers written with `=>`, and the initializers of fields (`const` fields included), properties, and events. Each field of a declaration that declares several, such as `A = …, B = …`, is scored on its own. The score of a property with `get` and `set` accessors is not a sum: each accessor is scored and reported on its own. Scores are not added up per type, file, or project.
