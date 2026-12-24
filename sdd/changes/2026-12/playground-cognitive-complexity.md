@@ -249,8 +249,10 @@ The line is shown when the code uses an unknown name and the compiler cannot res
 | `return Find(id - 1) + _order.Find(id);` in `Find(int id)`, whose point is already given | not shown |
 | `base.OnLoad(e);` in `OnLoad(EventArgs e)` of a class whose base class is not declared | not shown |
 | `return _order.Find(id);` in the explicit implementation `int IOrders.Find(int id)`, which no call reaches by its name | not shown |
+| `var value = null; value.Refresh; return value & strict;`: an error marks `value.Refresh`, although the mistake is in the code itself | shown |
 | `var value = null; value.Refresh(); return value & strict;`: the error is where `value` is declared, and no name is unknown | not shown |
 | `return Text("a");` in `Text(int value)`: a wrong argument, and no unknown type anywhere in the code | not shown |
+| `_isOn ??= name => Settings.Enabled & strict;` with `Func<string, bool> _isOn` and `Settings` not declared: the compiler rejects the lambda as a whole and reports nothing for `Settings`; the total is 0, and RH2009 counts 1 in the project | not shown |
 | `return Get("a");` in `Get(object value)` of a `partial` type whose other part, in another file, holds `Get(string value)` | not shown |
 
 ### 6. When there is nothing to show
@@ -352,7 +354,7 @@ The exceptions of the line about unknown types go by the type the compiler repor
 
 Three limits follow from the same reading:
 
-- A name is unknown only where the compiler reports an error for it. A member of a value whose type it cannot infer has none; the mistake is in the code itself, which the project has too.
+- A name is unknown only where an error of the compiler marks it. Where the compiler rejects an expression only as a whole, as a lambda on the right side of `??=`, it reports nothing for the names inside. If no other name of the code is unknown, a total can then be wrong without the line. The other way round, the page does not ask whose mistake the error is, so a mistake in the code itself, such as an override with other parameters than the base method, can show the line without need.
 - An explicit interface implementation has no name by which a call reaches it, so no call in it can be a recursion.
 - An undeclared type goes by its name, as reported or written. Two names for one type, as with `global::` or an alias, show the line; an unneeded line does little harm.
 

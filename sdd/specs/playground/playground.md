@@ -1132,7 +1132,9 @@ The increments and totals MUST be those that RH2009 computes (RH2009-003) for th
 - against the .NET base class library that the page brings along;
 - with the implicit usings of a .NET console project, and no others: `System`, `System.Collections.Generic`, `System.IO`, `System.Linq`, `System.Net.Http`, `System.Threading`, and `System.Threading.Tasks`.
 
-The count depends on this compilation in two places: whether a `&`, `|`, or `^` is the logical operator of `bool`, and whether a call reaches the member itself. Where the compiler binds such an operator or call as it does in the user's project, it MUST count as it does there; where it cannot bind it, it MUST NOT count. A name is *unknown* to the page when the compiler reports an error for it because it finds no declaration for it in the code or the library, or more than one that it cannot choose between. Where the compiler reports no error for a name, the name is not unknown, also when nothing says what it stands for: a member of a value whose type the compiler cannot infer has no error of its own, because the mistake is where the value is declared.
+The count depends on this compilation in two places: whether a `&`, `|`, or `^` is the logical operator of `bool`, and whether a call reaches the member itself. Where the compiler binds such an operator or call as it does in the user's project, it MUST count as it does there; where it cannot bind it, it MUST NOT count. A name is *unknown* to the page when an error of the compiler marks it and the compiler gives no declaration for it, or more than one that it cannot choose between. An error marks a name when it stands at the name itself or at an access that ends in it, as `order.IsPaid`, also in parentheses or before a `!`. For a name that has to match another declaration — of an override, of an explicit interface implementation, or in a positional pattern on a type that is no tuple —, the error that nothing matches is enough.
+
+What the error says, and whether the mistake is in the code itself, MUST make no difference: `override string Text(int i)` over a virtual `Text()` is an unknown name, and so is a member of a value without a type where an error marks that member. A name that no error marks is not unknown, whatever it stands for. This is a limit: where the compiler rejects an expression only as a whole, as a lambda on the right side of `??=`, it reports nothing for the names inside, so a declaration that only the page lacks goes unnoticed.
 
 Why: The visualizer explains RH2009's number, so it has to show that number. RH2009 needs the types of the code to tell a logical `&` from a bit operation and to recognize a call of the member itself; the page can know the types of .NET, but not what stands outside the code it was given: the types of a package, of another framework such as ASP.NET Core, or of another file, the other part of a partial type, the project's own global usings, and its preprocessor symbols. Most projects have the implicit usings, so pasted code often lacks those `using` directives.
 
@@ -1243,7 +1245,7 @@ The exceptions go by the type the compiler reports for an operand and by how the
 
 Each operator is judged on its own: one that has an excepted operator, or a comparison of its result, as an operand causes the line unless it is under an exception itself.
 
-Why: An unneeded line does little harm, and a wrong total without one misleads. Whether a declaration that the page does not have would change a total can only be guessed by predicting what the compiler would make of it, and such a guess fails for one shape after the other. What the compiler reports for the one operator or call, and how its operands are written, can be read off. Without an unknown name, an operator or call that is not resolved is a mistake in the code itself, which the project has too. The total can be too low, and, where an operator that is not resolved splits a sequence, too high.
+Why: An unneeded line does little harm, and a wrong total without one misleads. Whether a declaration that the page does not have would change a total can only be guessed by predicting what the compiler would make of it, and such a guess fails for one shape after the other. What the compiler reports for the one operator or call, and how its operands are written, can be read off. Without an unknown name, an operator or call that is not resolved is a mistake in the code itself, which the project has too, except within the limit that PLAY-022 states for a name that no error marks. The total can be too low, and, where an operator that is not resolved splits a sequence, too high.
 
 The exceptions keep the line away from common code whose total never differs, or, for the second one, hardly ever: `&` with a number, the usual ways to test and combine enum flags, whose enum often stands in another file, and an override that calls the method of its base class, which often comes from a package. A call on `base` never reaches the member itself, whatever the base class declares. The page cannot tell an undeclared enum from an undeclared class with static members of type `bool`, or from one that acts as a `bool`; for such a class, the line is missing although the total can differ. That is rare, and the line at every test of a flag would not be read. A class or a struct is not under the first exception, because it can have a conversion to `bool`, also one from a base type the page does not know; a type parameter is not, because the compiler also reports it for a generic call whose type argument it could not infer.
 
@@ -1365,7 +1367,7 @@ class C
 
 The compiler cannot infer the type of `value`, but it finds its declaration, so the name is not unknown.
 
-The same holds for a member of such a value. This code does not show the line, because the compiler reports its error where `value` is declared and none for `Refresh`:
+The same holds for a member of such a value where no error marks it. This code does not show the line, because the compiler reports its error where `value` is declared and none for `Refresh`:
 
 ```csharp
 class C
@@ -1381,7 +1383,25 @@ class C
 }
 ```
 
-With `"a".Refresh();` in place of `value.Refresh();`, the code shows the line: the compiler knows the type `string` and reports that it finds no `Refresh`.
+With `"a".Refresh();` in place of `value.Refresh();`, the code shows the line: the compiler knows the type `string` and reports that it finds no `Refresh`. With `value.Refresh;`, it shows the line too, in doubt: the compiler reports at `value.Refresh` that this is no statement.
+
+Example — the limit of PLAY-022: with `Settings` in another file, this code shows `Set: total 0` and not the line, although RH2009 counts 1 where `Settings.Enabled` is a `bool`. The compiler reports only that `??=` does not fit the lambda:
+
+```csharp
+using System;
+
+class C
+{
+    private Func<string, bool> _isOn;
+
+    void Set(bool strict)
+    {
+        _isOn ??= name => Settings.Enabled & strict;
+    }
+}
+```
+
+With `=` in place of `??=`, the compiler reports `Settings`, and the code shows the line.
 
 Example — the code
 
