@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: audit passed at 320dc340; validation running
+Verdict: repair round 3 (self-hosting compile error in a test file)
 
 # Run
 
@@ -50,6 +50,7 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 20 | Merge | Run the cleaner again after the conflict in one test helper file? | No | The test implementer ran the formatter on the file (no change) and the Release build (0 warnings) on the merged tree | Process only | 4eac5bc |
 | 21 | Spec checker (18), auditor (19, pass) | The reason given for SHARED-ATTR-030 in the 14 split-rule requirements, the change doc, and one code summary is untrue for some withheld lines | Text repair after a passing audit: spec author for the Markdown, cleaner for the code comment; proven with `scripts/verify-text-only.sh --base 320dc340`, no second audit | `lead.md`, section 7 | Text only | – |
 | 22 | Validator | `roles/validator.md` says never to split the default run | Split by project into two streams on one build: `analyzer` in one, every other project of the default set in the other | The session's instruction to run slow suites in parallel parts wins; each project runs whole and with the same filter, two streams on four cores | Process only | – |
+| 23 | Validator | Repair round 3: the line-count rows RH2008 and RH2111 fail, because the self-hosting compilation reports CS8795 in `tests/Reihitsu.Analyzer.Test/Formatting/ParamAndTypevarAttributeListSources.cs:305` | Routed to the test implementer, the owner of the file; then the auditor on the repair and the validator | PR-introduced | Test code only | – |
 
 ## Follow-up candidates
 
@@ -62,4 +63,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Audited and passed: 320dc3403887a0ab63bef40f281c94a9bd00ffdf; text repair since then proven text-only at 1371c8b. Spec checker on it (22) and validator (23) run; then publish (section 8). With the note: update the deferred entries of decision 13.
+Audited and passed: 320dc340; text-only since at 1371c8b. Repair round 3: test implementer (24), auditor on it (25), validator (26). Then publish (section 8). With the note: update the deferred entries of decision 13.
