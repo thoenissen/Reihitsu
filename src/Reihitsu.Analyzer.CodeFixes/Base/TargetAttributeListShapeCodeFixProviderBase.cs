@@ -48,51 +48,82 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     /// <summary>
     /// Splits the reported attribute lists of one owner. Each one is replaced by the lists the shared split construction
     /// creates (<see cref="AttributeTargetUtilities.CreateSplitAttributeLists"/>), one per attribute, and nothing else changes
-    /// (SHARED-ATTR-017): the first list stays where the reported list starts, each further list starts a new line, behind a
-    /// copy of the whitespace at the start of the line on which the reported list starts, and each list holds nothing between
-    /// its brackets but the reported list's specifier and its attribute. The line breaks between the lists are the document's
-    /// line ending (SHARED-FIX-008)
+    /// (SHARED-ATTR-017): the first list stays where the reported list starts, each further list starts a new line, and each
+    /// list holds nothing between its brackets but the reported list's specifier and its attribute. The lists are read as the
+    /// owner's child nodes, because a list with a specifier is reported on any owner, a statement included
     /// </summary>
     /// <param name="owner">Owner node, its lists as many and in the same order as in the document</param>
-    /// <param name="reportedLists">Reported lists of the owner, in the document</param>
-    /// <param name="sourceText">Text of the document</param>
-    /// <param name="endOfLine">Line ending of the document</param>
+    /// <param name="documentOwner">Owner node, in the document</param>
+    /// <param name="indentations">Indentation of the further lists, by each list of the document to split</param>
+    /// <param name="endOfLine">Line ending of the document (SHARED-FIX-008)</param>
     /// <returns>Updated owner node</returns>
     private static SyntaxNode SplitReportedLists(SyntaxNode owner,
-                                                 IReadOnlyList<AttributeListSyntax> reportedLists,
-                                                 SourceText sourceText,
+                                                 SyntaxNode documentOwner,
+                                                 Dictionary<AttributeListSyntax, string> indentations,
                                                  string endOfLine)
     {
-        var documentLists = AttributeTargetUtilities.GetAttributeLists(reportedLists[0].Parent);
-        var updatedLists = AttributeTargetUtilities.GetAttributeLists(owner)
-                                                   .SelectMany((list, index) => reportedLists.Contains(documentLists[index])
-                                                                                    ? AttributeTargetUtilities.CreateSplitAttributeLists(list,
-                                                                                                                                         CreateSplitSeparator(documentLists[index],
-                                                                                                                                                              sourceText,
-                                                                                                                                                              endOfLine),
-                                                                                                                                         false)
-                                                                                    : [list]);
+        var documentLists = documentOwner.ChildNodes().OfType<AttributeListSyntax>().ToArray();
 
-        return AttributeTargetUtilities.WithAttributeLists(owner, SyntaxFactory.List(updatedLists));
+        // From the last list to the first, so that a split does not move the lists still to be split
+        for (var index = documentLists.Length - 1; index >= 0; index--)
+        {
+            if (indentations.TryGetValue(documentLists[index], out var indentation))
+            {
+                var list = owner.ChildNodes().OfType<AttributeListSyntax>().ElementAt(index);
+                var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine));
+
+                if (indentation.Length > 0)
+                {
+                    separator = separator.Add(SyntaxFactory.Whitespace(indentation));
+                }
+
+                owner = owner.ReplaceNode(list, AttributeTargetUtilities.CreateSplitAttributeLists(list, separator, false));
+            }
+        }
+
+        return owner;
     }
 
     /// <summary>
-    /// Creates the trivia between two lists the split of a reported list creates: a line break and the whitespace at the start
-    /// of the line on which the reported list starts
+    /// Gets the whitespace at the start of the line on which a position of the document stands once the lists in front of it
+    /// are split. That is the whitespace of its line in the document, unless a split removes the line break in front of that
+    /// line: the position then stands behind or inside the last attribute in front of it, which starts a line with the
+    /// indentation of the split list or, when it spans several lines, ends on a line of its own
     /// </summary>
-    /// <param name="attributeList">Reported list, in the document</param>
+    /// <param name="position">Position in the document</param>
+    /// <param name="indentations">Indentation of the further lists, by each list to split in front of the position</param>
+    /// <param name="root">Root of the document</param>
     /// <param name="sourceText">Text of the document</param>
-    /// <param name="endOfLine">Line ending of the document</param>
-    /// <returns>The trivia between two created lists</returns>
-    private static SyntaxTriviaList CreateSplitSeparator(AttributeListSyntax attributeList, SourceText sourceText, string endOfLine)
+    /// <returns>Whitespace at the start of the line</returns>
+    private static string GetIndentationBehindSplits(int position,
+                                                     Dictionary<AttributeListSyntax, string> indentations,
+                                                     SyntaxNode root,
+                                                     SourceText sourceText)
     {
-        var line = sourceText.Lines.GetLineFromPosition(attributeList.SpanStart);
-        var lineIndentation = BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, line);
-        var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine));
+        var line = sourceText.Lines.GetLineFromPosition(position);
+        var lineBreakPosition = line.Start - 1;
 
-        return lineIndentation.Length > 0
-                   ? separator.Add(SyntaxFactory.Whitespace(lineIndentation))
-                   : separator;
+        // From the outermost list on, because a list inside an attribute of another list moves with that attribute
+        foreach (var list in root.FindToken(line.Start)
+                                 .Parent
+                                 .AncestorsAndSelf()
+                                 .OfType<AttributeListSyntax>()
+                                 .Where(list => indentations.ContainsKey(list) && list.Span.Contains(lineBreakPosition))
+                                 .Reverse())
+        {
+            var attribute = list.Attributes.Last(attribute => attribute.SpanStart <= position);
+
+            if (attribute.Span.Contains(lineBreakPosition) == false)
+            {
+                var attributePosition = Math.Min(position, attribute.Span.End - 1);
+
+                return sourceText.Lines.GetLineFromPosition(attributePosition).Start <= attribute.SpanStart
+                           ? indentations[list]
+                           : GetIndentationBehindSplits(attributePosition, indentations, root, sourceText);
+            }
+        }
+
+        return BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, line);
     }
 
     /// <summary>
@@ -185,9 +216,9 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
 
     /// <summary>
     /// Applies the fixes of reported attribute lists to a document in one pass over their owners. The result is that of the
-    /// single fixes applied one after another (SHARED-FIX-002): the fixes of two owners change separate code, a list behind a
-    /// split list on its line gets the same indentation in front of it as that line had, and the merges of one owner run one
-    /// after another
+    /// single fixes applied one after another (SHARED-FIX-002): the fixes of two owners change separate code, the indentation of
+    /// each split is that of the line the splits in front of it leave its list on, and the merges of one owner run one after
+    /// another
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeLists">Attribute lists whose fix is offered, in document order</param>
@@ -210,13 +241,20 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var listsByOwner = attributeLists.GroupBy(static list => list.Parent)
                                          .ToDictionary(static lists => lists.Key, static lists => lists.ToArray());
+        var indentations = new Dictionary<AttributeListSyntax, string>();
+
+        foreach (var attributeList in attributeLists.Where(list => analyzer.ResolveListShapeMode(list) == TargetAttributeListShapeMode.SplitLists))
+        {
+            indentations[attributeList] = GetIndentationBehindSplits(attributeList.SpanStart, indentations, root, sourceText);
+        }
+
         var updatedRoot = root.ReplaceNodes(listsByOwner.Keys,
                                             (original, rewritten) =>
                                             {
                                                 var reportedLists = listsByOwner[original];
 
-                                                return analyzer.ResolveListShapeMode(reportedLists[0]) == TargetAttributeListShapeMode.SplitLists
-                                                           ? SplitReportedLists(rewritten, reportedLists, sourceText, endOfLine.Value)
+                                                return indentations.ContainsKey(reportedLists[0])
+                                                           ? SplitReportedLists(rewritten, original, indentations, endOfLine.Value)
                                                            : MergeReportedLists(rewritten, reportedLists);
                                             });
 
@@ -304,7 +342,14 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     {
         // The merges of several targets of one declaration change the same stretch, so the batch Fix All, which computes
         // each fix on the starting code, would drop some of them (SHARED-FIX-002)
-        return CreateFixAllProvider(ApplyFixAllAsync);
+        return CreateFixAllProvider(ApplyFixAllAsync,
+                                    [
+                                        FixAllScope.Document,
+                                        FixAllScope.Project,
+                                        FixAllScope.Solution,
+                                        FixAllScope.ContainingMember,
+                                        FixAllScope.ContainingType
+                                    ]);
     }
 
     #endregion // CodeFixProvider
