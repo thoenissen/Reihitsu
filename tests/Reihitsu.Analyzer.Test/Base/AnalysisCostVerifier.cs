@@ -14,7 +14,8 @@ namespace Reihitsu.Analyzer.Test.Base;
 /// <summary>
 /// Measures how the time an analyzer takes grows with its input, by the measuring policy of <see cref="LinearCostVerifier"/>,
 /// for an analyzer that judges the syntax tree as a whole and for one that judges single nodes of it. Each input is parsed
-/// before it is measured, so parsing it does not count
+/// before it is measured, so parsing it does not count. Every run gets a tree and a compilation that no run has read, so what an
+/// analyzer or a helper keeps per tree is computed in every measured run and not only in the first one
 /// </summary>
 internal static class AnalysisCostVerifier
 {
@@ -149,19 +150,19 @@ internal static class AnalysisCostVerifier
     }
 
     /// <summary>
-    /// Parses a source and creates a compilation of it
+    /// Parses a source
     /// </summary>
     /// <param name="source">Source with LF line endings</param>
     /// <param name="endOfLine">Line ending of the parsed text</param>
     /// <param name="documentationMode">Whether the compiler parses documentation comments</param>
-    /// <returns>The compilation</returns>
-    private static CSharpCompilation Parse(string source, string endOfLine, DocumentationMode documentationMode)
+    /// <returns>The syntax tree</returns>
+    private static SyntaxTree Parse(string source, string endOfLine, DocumentationMode documentationMode)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(source.Replace("\n", endOfLine), new CSharpParseOptions(documentationMode: documentationMode));
 
         Assert.IsEmpty(syntaxTree.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
-        return CSharpCompilation.Create("Cost", [syntaxTree]);
+        return syntaxTree;
     }
 
     /// <summary>
@@ -196,23 +197,27 @@ internal static class AnalysisCostVerifier
     }
 
     /// <summary>
-    /// Analyzes the tree of a compilation and asserts that the analyzer reports nothing but its own diagnostic
+    /// Analyzes a new tree with the content of a parsed one and asserts that the analyzer reports nothing but its own diagnostic
     /// </summary>
     /// <typeparam name="TAnalyzer">Analyzer that is measured</typeparam>
-    /// <param name="compilation">Compilation with one syntax tree</param>
+    /// <param name="parsedTree">Parsed syntax tree, which is not analyzed itself</param>
     /// <param name="getDiagnostics">Runs the analyzer on the tree of a compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The number of reported diagnostics</returns>
-    private static async Task<int> AnalyzeAsync<TAnalyzer>(CSharpCompilation compilation,
+    private static async Task<int> AnalyzeAsync<TAnalyzer>(SyntaxTree parsedTree,
                                                            Func<CompilationWithAnalyzers, SyntaxTree, CancellationToken, Task<ImmutableArray<Diagnostic>>> getDiagnostics,
                                                            CancellationToken cancellationToken)
         where TAnalyzer : DiagnosticAnalyzer, new()
     {
         var analyzer = new TAnalyzer();
-        var compilationWithAnalyzers = new CompilationWithAnalyzers(compilation,
+
+        // Unlike WithRootAndOptions, which returns the same tree for the same root and options, this always creates a new tree
+        var syntaxTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)await parsedTree.GetRootAsync(cancellationToken).ConfigureAwait(false),
+                                                 (CSharpParseOptions)parsedTree.Options);
+        var compilationWithAnalyzers = new CompilationWithAnalyzers(CSharpCompilation.Create("Cost", [syntaxTree]),
                                                                     ImmutableArray.Create<DiagnosticAnalyzer>(analyzer),
                                                                     new CompilationWithAnalyzersOptions(null, null, false, false));
-        var diagnostics = await getDiagnostics(compilationWithAnalyzers, compilation.SyntaxTrees.Single(), cancellationToken).ConfigureAwait(false);
+        var diagnostics = await getDiagnostics(compilationWithAnalyzers, syntaxTree, cancellationToken).ConfigureAwait(false);
         var expectedId = analyzer.SupportedDiagnostics.Single().Id;
 
         Assert.IsTrue(diagnostics.All(diagnostic => diagnostic.Id == expectedId), $"Only {expectedId} may be reported.");

@@ -71,7 +71,7 @@ public class RegionDirectiveUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that only method-body regions are treated as element-body directives
+    /// Verifies that a region between the members of a type is not inside an element and that a region in a method body is
     /// </summary>
     [TestMethod]
     public void IsInsideElementOrTopLevelStatementDistinguishesTypeAndMethodBodyRegions()
