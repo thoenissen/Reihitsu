@@ -9,7 +9,7 @@ Delta f70b560..def49dc: the structural change of decision 24 (`PlaygroundUnknown
 Run outside the repository and removed:
 
 - about 260 written codes and 4000 generated members through `PlaygroundComplexityCounter` of the cleaner's Release build, the generated ones and many of the others also with the unknown types declared behind them ("project"), so "the total differs" is measured
-- 53 of the written codes also through a build of f70b560
+- 68 of the written codes also through a build of f70b560
 - the page, published in Release from def49dc, in the preinstalled Chromium
 
 No `scripts/build.sh` or `scripts/test.sh` run was needed.
@@ -57,7 +57,7 @@ Members of #5; every total was measured, and the unknown name is the only one in
 
 **Is #5 a repeat?** By `findings.md`, no: #3 was about which expression counts as unknown, a question that is gone; here the name is asked correctly and the search never reaches it. The code is new. In kind it is what decision 24 removed, an assumption about the compiler (where it puts its errors) instead of its answer; the suggested change removes the assumption.
 
-Members of #6: `global::Kind`, `global::Ns.Kind`, `using K = Ns.Kind;` with `K k` and `K.A`, `Sub.Kind` where the code declares the namespace `App.Sub`, and a comment inside the name all show the line. `Flags<int,string>` does not on the page, because the output is formatted. The first four existed at f70b560. Holds: `Kind?`, `kind.Value`, `#nullable enable` in ten forms, `@Kind`, nested types, generic types, `Ns.Kind`.
+Members of #6: `global::Kind`, `global::Ns.Kind`, `using K = Ns.Kind;` with `K k` and `K.A`, `Sub.Kind` where the code declares the namespace `App.Sub`, and a comment inside the name all show the line. `Flags<int,string>` does not on the page, because the output is formatted. All of them did so at f70b560 already. Holds: `Kind?`, `kind.Value`, `#nullable enable` in eleven forms, `@Kind`, nested types, generic types, `Ns.Kind`.
 
 Findings 1 to 3 of `37-spec-checker.md` hold too and are not numbered again. On its finding 1, the output is right and only the text and a test are missing: no call can bind to an explicit implementation, so the total never differs. Its finding 2 has a second member: `Foo` in `var f = x => x.Foo;`.
 
