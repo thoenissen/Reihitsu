@@ -679,6 +679,45 @@ public sealed class TestScriptTimingLogTests
     }
 
     /// <summary>
+    /// Verifies that a run that ends with neither a summary line nor totals, because it was killed after a test result, does
+    /// not record the numbers of a summary line inside a test's display name
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task SummaryInADisplayNameIsNotRecordedForAKilledRun()
+    {
+        await AssertUnknownCountsForAKilledRunAsync($"""
+                                                     Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                                                     A total of 1 test files matched the specified pattern.
+                                                       Passed FirstTest [50 ms]
+                                                       Passed SecondTest ("{TimingLogFixture.FailedSummary}",3) [61 ms]
+                                                     """);
+    }
+
+    /// <summary>
+    /// Verifies that a run that ends with neither a summary line nor totals, because it was killed after a test result, does
+    /// not record the numbers of a summary line in a failed test's captured output, where only one space stands in front
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task SummaryInCapturedTestOutputIsNotRecordedForAKilledRun()
+    {
+        await AssertUnknownCountsForAKilledRunAsync($"""
+                                                     Test run for Reihitsu.Tooling.Test.dll (.NETCoreApp,Version=v11.0)
+                                                     A total of 1 test files matched the specified pattern.
+                                                       Failed FirstTest [7 ms]
+                                                       Error Message:
+                                                        Assertion failed.
+                                                       Stack Trace:
+                                                          at FirstTest() in FirstTests.cs:line 8
+
+                                                       Standard Output Messages:
+                                                      first line
+                                                      {TimingLogFixture.FailedSummary}
+                                                     """);
+    }
+
+    /// <summary>
     /// Verifies that the run's own summary line is recorded when a failed test's message holds another one in front of it
     /// and further output of the test platform follows it
     /// </summary>
@@ -721,6 +760,19 @@ public sealed class TestScriptTimingLogTests
         var counts = await RunAndReadCountsAsync(output, dotnetExitCode, ["--logger", "console;verbosity=normal"]);
 
         Assert.IsTrue(counts == ownCounts || counts == "-,-,-", $"The logged counts '{counts}' are neither the run's own '{ownCounts}' nor unknown.");
+    }
+
+    /// <summary>
+    /// Runs the script with a console logger of normal verbosity for a test run that was killed and asserts that every
+    /// logged count is unknown, as the run printed no counts of its own
+    /// </summary>
+    /// <param name="output">Output of the test run up to its end</param>
+    /// <returns>A task representing the asynchronous operation</returns>
+    private async Task AssertUnknownCountsForAKilledRunAsync(string output)
+    {
+        var counts = await RunAndReadCountsAsync(output, 137, ["--logger", "console;verbosity=normal"]);
+
+        Assert.AreEqual("-,-,-", counts);
     }
 
     /// <summary>
