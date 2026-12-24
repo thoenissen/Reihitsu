@@ -35,6 +35,7 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 | 5 | Skeptic | `GetFirstDocumentingTag` loses both callers | Deleted with the change, remarks that describe the old behavior updated | Dead code | Internal helper | - |
 | 6 | Implementer | Both providers now hold the same three-statement `ApplyCodeFixAsync` | Left as it is; a cleanup for the register | A shared method saves about five lines; the removal rule itself already has one owner | Structure only | - |
 | 7 | Spec check | The change doc does not show the RH8107 Fix All change | Repair round 1, routed to the spec author; the cleaner is skipped in it | The repair changes only Markdown | Decided by answer 1A and SHARED-FIX-002 | - |
+| 8 | Validation | One default run, or its projects in two parallel streams? | Two streams: tooling tests in a worktree of the same commit, every other project of the default set in the shared tree | The session asks for slow suites to be split and run at the same time; the set of tests is the same, and separate trees keep the builds apart | Process only | - |
 
 ## Follow-up candidates
 
@@ -43,4 +44,4 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 
 ## Next step
 
-Audit passed on 69684ff (e94b805), text cleanup only: finding 1 of `11-auditor.md` with the cleaner, proven with `scripts/verify-text-only.sh --base 69684ff --head worktree`. Then the validator, publish.
+Audit passed (audited 69684ff); comment fixed and proven text-only (d9b2f38). Validator running; then publish (`squad/lead.md`, section 8).
