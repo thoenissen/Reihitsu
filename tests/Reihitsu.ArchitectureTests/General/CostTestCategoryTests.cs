@@ -237,7 +237,9 @@ public sealed class CostTestCategoryTests
 
         Assert.IsTrue(File.Exists(assemblyPath), $"The test assembly '{assemblyPath}' is not built; build the solution first.");
 
+#pragma warning disable S3885 // Assembly.Load cannot load by path, and LoadFrom also finds the dependencies next to the assembly
         return Assembly.LoadFrom(assemblyPath);
+#pragma warning restore S3885
     }
 
     /// <summary>

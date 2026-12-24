@@ -87,10 +87,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixCostT
                                                                   endingName,
                                                                   $"Applying the fix to {BaseLength} and {longLength} elements under {endingName} line endings must take time in proportion to their number",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  1,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, true),
                                                                   () => ApplyAsync(baseInput),
                                                                   () => ApplyAsync(longInput))
                                         .ConfigureAwait(false);

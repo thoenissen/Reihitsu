@@ -125,7 +125,10 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     [DataRow(int.MaxValue)]
     public void ContextCarriesTheMaximumLineLengthItIsBuiltWith(int maximumLineLength)
     {
-        var context = new FormattingContext("\n", maximumLineLength: maximumLineLength);
+        var context = new FormattingContext("\n")
+                      {
+                          MaximumLineLength = maximumLineLength
+                      };
 
         Assert.AreEqual(maximumLineLength, context.MaximumLineLength);
     }
@@ -137,7 +140,10 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     [Requirement("FMT-PIPE-040")]
     public void CopyForKeptPartsKeepsTheMaximumLineLength()
     {
-        var context = new FormattingContext("\r\n", baseIndentLevel: 2, maximumLineLength: 40);
+        var context = new FormattingContext("\r\n", baseIndentLevel: 2)
+                      {
+                          MaximumLineLength = 40
+                      };
 
         var copy = context.WithKeptParts(null);
 
@@ -406,7 +412,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(input, ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, 40).Output.ToString());
+        Assert.AreEqual(input, ReihitsuFormatter.FormatSyntaxTree(tree, 40, TestContext.CancellationToken).Output.ToString());
     }
 
     /// <summary>
@@ -559,7 +565,10 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
             using (FormattingPipeline.ObserveContexts(contexts.Enqueue))
             {
                 result = maximumLineLength == null
-                             ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, target, context, TestContext.CancellationToken)
+                             ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                            target,
+                                                                                            context,
+                                                                                            cancellationToken: TestContext.CancellationToken)
                              : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                             target,
                                                                                             context,
@@ -630,7 +639,9 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                         if (entryPoint == nameof(ReihitsuFormatter.FormatNodeInDocumentAsync))
                         {
                             result = maximumLineLength == null
-                                         ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)
+                                         ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                             method,
+                                                                                             cancellationToken: TestContext.CancellationToken)
                                          : await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
                                                                                              method,
                                                                                              cancellationToken: TestContext.CancellationToken,
@@ -642,7 +653,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                                          ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                         method,
                                                                                                         context,
-                                                                                                        TestContext.CancellationToken)
+                                                                                                        cancellationToken: TestContext.CancellationToken)
                                          : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                         method,
                                                                                                         context,
@@ -671,7 +682,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
         var result = maximumLineLength == null
-                         ? ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                         ? ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                          : ReihitsuFormatter.FormatSyntaxTree(tree,
                                                               cancellationToken: TestContext.CancellationToken,
                                                               maximumLineLength: maximumLineLength.Value);
@@ -693,7 +704,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
         {
             var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
             var result = maximumLineLength == null
-                             ? await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)
+                             ? await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)
                              : await ReihitsuFormatter.FormatDocumentAsync(document,
                                                                            cancellationToken: TestContext.CancellationToken,
                                                                            maximumLineLength: maximumLineLength.Value);

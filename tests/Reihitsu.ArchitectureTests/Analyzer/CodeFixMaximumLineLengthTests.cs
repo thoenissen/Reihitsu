@@ -76,12 +76,12 @@ public class CodeFixMaximumLineLengthTests
     /// <summary>
     /// The names of the entry points SHARED-FIX-014 names
     /// </summary>
-    private static readonly HashSet<string> _entryPointNames = new(StringComparer.Ordinal)
-                                                               {
+    private static readonly HashSet<string> _entryPointNames = [
+                                                                   with(StringComparer.Ordinal),
                                                                    "FormatNode",
                                                                    "FormatNodeInDocumentAsync",
                                                                    "FormatNodeInDocumentWithContextAsync"
-                                                               };
+                                                               ];
 
     /// <summary>
     /// The characters that separate the segments of a path
@@ -135,14 +135,18 @@ public class CodeFixMaximumLineLengthTests
     [DataRow("_ = ReihitsuFormatter.FormatNode(node, cancellationToken: cancellationToken, maximumLineLength: 150)")]
     [DataRow("_ = ReihitsuFormatter.FormatNode(node, cancellationToken: cancellationToken, maximumLineLength: int.MaxValue - 1)")]
     [DataRow("_ = ReihitsuFormatter.FormatNode(node, cancellationToken: cancellationToken, maximumLineLength: length)")]
-    [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken)")]
+    [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken: cancellationToken)")]
     [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, parts, cancellationToken: cancellationToken)")]
     [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, parts, keepsLinesAboveParts: true, keepsLineBreaksInParts: false, cancellationToken: cancellationToken)")]
-    [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, node, node.Parent, cancellationToken)")]
+    [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, node, node.Parent, cancellationToken: cancellationToken)")]
     [DataRow("Delegate format = ReihitsuFormatter.FormatNodeInDocumentWithContextAsync")]
     public void CheckerReportsACallThatDoesNotPassTheLargestLength(string statement)
     {
-        var violations = FindCallsThatDoNotPassTheLargestLength(CreateFixtureCompilation(statement, out _), null, out _);
+        var compilation = CreateFixtureCompilation(statement, out var errors);
+
+        Assert.IsEmpty(errors, string.Join(Environment.NewLine, errors));
+
+        var violations = FindCallsThatDoNotPassTheLargestLength(compilation, null, out _);
 
         Assert.HasCount(1, violations, statement);
     }
@@ -163,8 +167,8 @@ public class CodeFixMaximumLineLengthTests
     [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, parts, keepsLinesAboveParts: true, keepsLineBreaksInParts: false, cancellationToken: cancellationToken, maximumLineLength: int.MaxValue)", 1)]
     [DataRow("_ = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, node, node.Parent, cancellationToken: cancellationToken, maximumLineLength: int.MaxValue)", 1)]
     [DataRow("_ = nameof(ReihitsuFormatter.FormatNode)", 0)]
-    [DataRow("_ = await FormatNodeInDocumentAsync(document, node, cancellationToken)", 0)]
-    [DataRow("_ = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken)", 0)]
+    [DataRow("_ = await FormatNodeInDocumentAsync(document, node, cancellationToken: cancellationToken)", 0)]
+    [DataRow("_ = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: cancellationToken)", 0)]
     public void CheckerAcceptsACallThatPassesTheLargestLength(string statement, int expectedCallCount)
     {
         var compilation = CreateFixtureCompilation(statement, out var errors);

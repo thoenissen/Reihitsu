@@ -35,7 +35,7 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedCodeFixProvider : R
                                                           LambdaExpressionSyntax lambdaExpression,
                                                           CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, cancellationToken, CodeFixLineLength.NoLimit)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, lambdaExpression, CodeFixLineLength.NoLimit, cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

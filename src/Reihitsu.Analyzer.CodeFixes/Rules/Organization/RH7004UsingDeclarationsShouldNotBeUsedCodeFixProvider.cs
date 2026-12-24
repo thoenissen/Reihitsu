@@ -216,8 +216,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
                || closeBraceToken.LeadingTrivia.Any(trivia => SyntaxTriviaUtilities.IsConditionalDirective(trivia)
                                                               && trivia.GetStructure() is DirectiveTriviaSyntax directive
                                                               && directive.GetRelatedDirectives()
-                                                                          .Any(related => related.IsKind(SyntaxKind.IfDirectiveTrivia)
-                                                                                          && related.SpanStart > declarationEnd));
+                                                                          .Exists(related => related.IsKind(SyntaxKind.IfDirectiveTrivia)
+                                                                                             && related.SpanStart > declarationEnd));
     }
 
     #endregion // Methods

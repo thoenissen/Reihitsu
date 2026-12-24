@@ -61,13 +61,13 @@ internal static class FluentChainCodeFixHelper
     {
         var contextNode = GetContextNode(chainNode);
         var result = contextNode == null
-                         ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document, chainNode, cancellationToken, CodeFixLineLength.NoLimit)
+                         ? await ReihitsuFormatter.FormatNodeInDocumentAsync(document, chainNode, CodeFixLineLength.NoLimit, cancellationToken)
                                                   .ConfigureAwait(false)
                          : await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                         chainNode,
                                                                                         contextNode,
-                                                                                        cancellationToken,
-                                                                                        CodeFixLineLength.NoLimit)
+                                                                                        CodeFixLineLength.NoLimit,
+                                                                                        cancellationToken)
                                                   .ConfigureAwait(false);
 
         return result.Output;

@@ -180,8 +180,8 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         // out: a block body on lines of its own, aligned under the lambda's anchor
         var formattedDocument = (await ReihitsuFormatter.FormatNodeInDocumentAsync(updatedDocument,
                                                                                    lambdaExpression,
-                                                                                   cancellationToken,
-                                                                                   CodeFixLineLength.NoLimit)
+                                                                                   CodeFixLineLength.NoLimit,
+                                                                                   cancellationToken)
                                                         .ConfigureAwait(false)).Output;
 
         if (expressionBody != null)
@@ -466,7 +466,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         var carrierSpans = SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines(anonymousMethodExpression, anonymousMethodExpression.Span)
                                               .ToList();
 
-        if (carrierSpans.Any(carrierSpan => ContainsLineStartingWithHash(text, carrierSpan)))
+        if (carrierSpans.Exists(carrierSpan => ContainsLineStartingWithHash(text, carrierSpan)))
         {
             return true;
         }
@@ -486,7 +486,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         }
 
         if (anonymousMethodExpression.ParameterList is { } parameterList
-            && carrierSpans.Any(carrierSpan => carrierSpan.OverlapsWith(parameterList.Span)))
+            && carrierSpans.Exists(carrierSpan => carrierSpan.OverlapsWith(parameterList.Span)))
         {
             return true;
         }

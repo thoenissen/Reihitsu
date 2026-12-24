@@ -424,7 +424,7 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
                              .Single(invocation => invocation.Expression is IdentifierNameSyntax { Identifier.ValueText: "Outer" })
                              .ArgumentList;
             var parts = target.Arguments.Select(argument => argument.Span).ToList();
-            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, cancellationToken: TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }
@@ -476,7 +476,7 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
                              .Single(method => method.Identifier.ValueText == "M")
                              .ParameterList;
             var parts = target.Parameters.Select(parameter => parameter.Span).ToList();
-            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, parts, cancellationToken: TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

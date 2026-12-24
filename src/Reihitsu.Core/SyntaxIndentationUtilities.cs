@@ -814,7 +814,7 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if the line starts inside such content</returns>
     private static bool StartsInsideContent(SyntaxNode root, List<TextSpan> spanningContent, int position)
     {
-        if (spanningContent.Any(contentSpan => contentSpan.Start < position && position < contentSpan.End))
+        if (spanningContent.Exists(contentSpan => contentSpan.Start < position && position < contentSpan.End))
         {
             return true;
         }

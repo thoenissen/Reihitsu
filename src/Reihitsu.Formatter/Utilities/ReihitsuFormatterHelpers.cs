@@ -132,11 +132,12 @@ internal static class ReihitsuFormatterHelpers
             return false;
         }
 
-        return GetOutermostConditionalGroups(root).Any(group => root.DescendantTokens(group)
-                                                                    .Any(token => IsHidingCarrier(token, group)
-                                                                                  || token.LeadingTrivia.Any(trivia => IsHidingCarrier(trivia, group))
-                                                                                  || token.TrailingTrivia.Any(trivia => IsHidingCarrier(trivia,
-                                                                                                                                        group))));
+        return GetOutermostConditionalGroups(root).Exists(group => root.DescendantTokens(group)
+                                                                       .Any(token => IsHidingCarrier(token, group)
+                                                                                     || token.LeadingTrivia.Any(trivia => IsHidingCarrier(trivia,
+                                                                                                                                          group))
+                                                                                     || token.TrailingTrivia.Any(trivia => IsHidingCarrier(trivia,
+                                                                                                                                           group))));
     }
 
     /// <summary>
@@ -146,9 +147,9 @@ internal static class ReihitsuFormatterHelpers
     /// </summary>
     /// <param name="target">The target or the context, still part of its document</param>
     /// <returns>The facts</returns>
-    internal static RootConstruct CaptureRootConstruct(SyntaxNode target)
+    internal static RootConstructs CaptureRootConstruct(SyntaxNode target)
     {
-        var facts = RootConstruct.None;
+        var facts = RootConstructs.None;
 
         if (target.Parent == null)
         {
@@ -158,47 +159,47 @@ internal static class ReihitsuFormatterHelpers
         if (target is AccessorDeclarationSyntax or AccessorListSyntax
             && AttributeTargetFormattingRewriter.StandsInOneLineProperty(target))
         {
-            facts |= RootConstruct.OneLineProperty;
+            facts |= RootConstructs.OneLineProperty;
         }
 
         if (ListElementInteriorUtilities.LiesInListElement(target))
         {
-            facts |= RootConstruct.ListElement;
+            facts |= RootConstructs.ListElement;
         }
 
         if (target is BracketedArgumentListSyntax argumentList
-            && LineBreakListRewriter.IsElementAccessArgumentList(argumentList, RootConstruct.None))
+            && LineBreakListRewriter.IsElementAccessArgumentList(argumentList, RootConstructs.None))
         {
-            facts |= RootConstruct.ElementAccessArguments;
+            facts |= RootConstructs.ElementAccessArguments;
         }
 
         if (target is PatternSyntax
-            && PatternLineStartUtilities.IsIntroducedByCaseLabel(target, RootConstruct.None))
+            && PatternLineStartUtilities.IsIntroducedByCaseLabel(target, RootConstructs.None))
         {
-            facts |= RootConstruct.CaseLabelPattern;
+            facts |= RootConstructs.CaseLabelPattern;
         }
 
         if (target is InitializerExpressionSyntax initializer
-            && LineBreakInitializerRewriter.IsAssignedCollectionInitializer(initializer, RootConstruct.None))
+            && LineBreakInitializerRewriter.IsAssignedCollectionInitializer(initializer, RootConstructs.None))
         {
-            facts |= RootConstruct.AssignedCollectionInitializer;
+            facts |= RootConstructs.AssignedCollectionInitializer;
         }
 
         var surroundings = WidthConstructSurroundings.Of(target);
 
         if (surroundings.IsInTuple || surroundings.IsInForHeader)
         {
-            facts |= RootConstruct.JoinedConstruct;
+            facts |= RootConstructs.JoinedConstruct;
         }
 
         if (surroundings.IsInForHeader)
         {
-            facts |= RootConstruct.ForHeader;
+            facts |= RootConstructs.ForHeader;
         }
 
         if (surroundings.IsInIndexOrSize)
         {
-            facts |= RootConstruct.IndexOrSize;
+            facts |= RootConstructs.IndexOrSize;
         }
 
         return facts;

@@ -140,7 +140,7 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the class <c>Generated</c> in a document with the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the class <c>Generated</c> in a document with the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">The document text</param>
     /// <returns>The document's text after formatting</returns>
@@ -158,7 +158,7 @@ public class LargeFileFullPipelineTests : FormatterTestsBase
             }
 
             var target = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
-            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken);
+            var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken: TestContext.CancellationToken);
 
             return (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

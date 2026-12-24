@@ -80,7 +80,12 @@ internal static class AnalysisCostVerifier
                                                           createSource,
                                                           getExpectedCount,
                                                           readsSymbols,
-                                                          readsSymbols ? GetAllDiagnosticsAsync : GetSyntaxTreeDiagnosticsAsync).ConfigureAwait(false);
+                                                          readsSymbols
+                                                              ? static (compilationWithAnalyzers,
+                                                                        _,
+                                                                        token) => GetAllDiagnosticsAsync(compilationWithAnalyzers,
+                                                                                                         token)
+                                                              : GetSyntaxTreeDiagnosticsAsync).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -151,12 +156,15 @@ internal static class AnalysisCostVerifier
                                                               endingName,
                                                               $"Analyzing inputs of size {baseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size",
                                                               "analysis",
-                                                              MaximumCostRatio,
-                                                              MaximumRounds,
-                                                              1,
-                                                              true,
-                                                              () => AnalyzeAsync<TAnalyzer>(baseInput, withReferences, getDiagnostics, cancellationToken),
-                                                              () => AnalyzeAsync<TAnalyzer>(largeInput, withReferences, getDiagnostics, cancellationToken))
+                                                              new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, true),
+                                                              () => AnalyzeAsync<TAnalyzer>(baseInput,
+                                                                                            withReferences,
+                                                                                            getDiagnostics,
+                                                                                            cancellationToken),
+                                                              () => AnalyzeAsync<TAnalyzer>(largeInput,
+                                                                                            withReferences,
+                                                                                            getDiagnostics,
+                                                                                            cancellationToken))
                                     .ConfigureAwait(false);
         }
     }
@@ -195,11 +203,9 @@ internal static class AnalysisCostVerifier
     /// Runs every action of an analyzer
     /// </summary>
     /// <param name="compilationWithAnalyzers">Compilation with the analyzer</param>
-    /// <param name="syntaxTree">Syntax tree, the only one of the compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The reported diagnostics</returns>
     private static async Task<ImmutableArray<Diagnostic>> GetAllDiagnosticsAsync(CompilationWithAnalyzers compilationWithAnalyzers,
-                                                                                 SyntaxTree syntaxTree,
                                                                                  CancellationToken cancellationToken)
     {
         return await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken).ConfigureAwait(false);
@@ -242,7 +248,9 @@ internal static class AnalysisCostVerifier
         // Unlike WithRootAndOptions, which returns the same tree for the same root and options, this always creates a new tree
         var syntaxTree = CSharpSyntaxTree.Create((CSharpSyntaxNode)await parsedTree.GetRootAsync(cancellationToken).ConfigureAwait(false),
                                                  (CSharpParseOptions)parsedTree.Options);
-        var compilationWithAnalyzers = new CompilationWithAnalyzers(CSharpCompilation.Create("Cost", [syntaxTree], withReferences ? HostMetadataReferences.Create() : []),
+        var compilationWithAnalyzers = new CompilationWithAnalyzers(CSharpCompilation.Create("Cost",
+                                                                                             [syntaxTree],
+                                                                                             withReferences ? HostMetadataReferences.Create() : []),
                                                                     ImmutableArray.Create<DiagnosticAnalyzer>(analyzer),
                                                                     new CompilationWithAnalyzersOptions(null, null, false, false));
         var diagnostics = await getDiagnostics(compilationWithAnalyzers, syntaxTree, cancellationToken).ConfigureAwait(false);

@@ -41,8 +41,8 @@ public class RH7101DoNotCombineFieldsCodeFixProvider : ReihitsuCodeFixProviderBa
         return (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                              fieldDeclaration,
                                                                              fieldDeclaration.Parent,
-                                                                             cancellationToken,
-                                                                             CodeFixLineLength.NoLimit)
+                                                                             CodeFixLineLength.NoLimit,
+                                                                             cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

@@ -166,7 +166,7 @@ internal static class TriviaFreeMeasurement
                       == Normalize(triviaFreeText);
 
         return new TriviaFreeFileResult(path,
-                                        isEqual && differences.All(difference => difference.IsAccepted)
+                                        isEqual && differences.TrueForAll(difference => difference.IsAccepted)
                                             ? TriviaFreeFileStatus.Passed
                                             : TriviaFreeFileStatus.Differs,
                                         null,
@@ -193,7 +193,7 @@ internal static class TriviaFreeMeasurement
                 return (null, TriviaFreeFileStatus.FormatterError, $"skipped by the formatter ({skipReason})");
             }
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: cancellationToken);
 
             if (result.Unsupported != null)
             {

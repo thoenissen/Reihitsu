@@ -254,7 +254,7 @@ internal static class BlankLineCodeFixUtilities
     /// <returns>The document with the formatted node</returns>
     public static async Task<Document> FormatNodeInDocumentAsync(Document document, SyntaxNode node, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken, CodeFixLineLength.NoLimit)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, CodeFixLineLength.NoLimit, cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

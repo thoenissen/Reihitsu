@@ -181,9 +181,9 @@ public class ReihitsuFormatterNodeJoinedConstructTests : FormatterTestsBase
                                  ? await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                 target,
                                                                                                 context,
-                                                                                                TestContext.CancellationToken,
-                                                                                                int.MaxValue)
-                                 : await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken, int.MaxValue);
+                                                                                                int.MaxValue,
+                                                                                                TestContext.CancellationToken)
+                                 : await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, int.MaxValue, TestContext.CancellationToken);
                 var output = await result.Output.GetTextAsync(TestContext.CancellationToken);
 
                 Assert.IsNull(result.Unsupported);

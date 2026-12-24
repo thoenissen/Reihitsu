@@ -11,7 +11,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and
+/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> and
 /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> lay out the node they format at its own column, with
 /// every line in the column the indentation phase gives it and no line moved after the last phase, apart from the leading
 /// trivia <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> writes back as in the document
@@ -1194,7 +1194,7 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> under LF and CRLF and
+    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> under LF and CRLF and
     /// asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -1300,11 +1300,13 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
 
             var target = selectTarget(root);
             var result = selectContext == null
-                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
+                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                  target,
+                                                                                  cancellationToken: TestContext.CancellationToken)).Output
                              : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                              target,
                                                                                              selectContext(root),
-                                                                                             TestContext.CancellationToken)).Output;
+                                                                                             cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

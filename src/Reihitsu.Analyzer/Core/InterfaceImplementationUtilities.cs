@@ -32,7 +32,9 @@ internal static class InterfaceImplementationUtilities
     /// <returns>Name of the implemented interface, or an empty string when the member does not implement an interface member</returns>
     internal static string GetImplementedInterfaceName(ISymbol memberSymbol)
     {
-        return GetImplementedInterfaceNames(memberSymbol).FirstOrDefault() ?? string.Empty;
+        var interfaceNames = GetImplementedInterfaceNames(memberSymbol);
+
+        return interfaceNames.Count > 0 ? interfaceNames[0] : string.Empty;
     }
 
     /// <summary>
@@ -41,7 +43,7 @@ internal static class InterfaceImplementationUtilities
     /// </summary>
     /// <param name="memberSymbol">Member symbol</param>
     /// <returns>Names of the implemented interfaces in the order of the type's interfaces</returns>
-    private static IReadOnlyList<string> GetImplementedInterfaceNames(ISymbol memberSymbol)
+    private static List<string> GetImplementedInterfaceNames(ISymbol memberSymbol)
     {
         var explicitInterfaceName = GetExplicitInterfaceName(memberSymbol);
 

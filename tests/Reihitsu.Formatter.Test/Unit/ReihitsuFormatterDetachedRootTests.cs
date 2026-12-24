@@ -69,7 +69,7 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> with a statement behind a blank line
+    /// Verifies the spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> with a statement behind a blank line
     /// keeps the blank line and returns the document as it is, the tab replaced by one space
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -670,7 +670,7 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     /// <summary>
     /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> with the statement behind a <c>case</c>
     /// label and a label as target and the labeled statement of that label as context gives the columns of
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>,
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>,
     /// with and without a tab in the target
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1075,13 +1075,13 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
                                                       cancellationToken: TestContext.CancellationToken);
                 var node = selectNode(tree.GetRoot(TestContext.CancellationToken));
 
-                var firstPass = ReihitsuFormatter.FormatNode(node, indentLevel, TestContext.CancellationToken).Output;
+                var firstPass = ReihitsuFormatter.FormatNode(node, indentLevel, cancellationToken: TestContext.CancellationToken).Output;
 
                 Assert.AreEqual(NormalizeLineEndings(expectedWithLf, endOfLine),
                                 firstPass.ToFullString(),
                                 $"Unexpected first pass under {description}.");
 
-                var secondPass = ReihitsuFormatter.FormatNode(firstPass, depth, TestContext.CancellationToken).Output;
+                var secondPass = ReihitsuFormatter.FormatNode(firstPass, depth, cancellationToken: TestContext.CancellationToken).Output;
 
                 Assert.AreEqual(firstPass.ToFullString(),
                                 secondPass.ToFullString(),
@@ -1112,7 +1112,9 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
                 Assert.IsNull(nodeWithoutParent.Parent, "The copy must have no parent.");
 
                 var attached = ReihitsuFormatter.FormatNode(node, cancellationToken: TestContext.CancellationToken).Output.ToFullString();
-                var detached = ReihitsuFormatter.FormatNode(nodeWithoutParent, depth, TestContext.CancellationToken).Output.ToFullString();
+                var detached = ReihitsuFormatter.FormatNode(nodeWithoutParent, depth, cancellationToken: TestContext.CancellationToken)
+                                                .Output
+                                                .ToFullString();
 
                 Assert.AreEqual(detached,
                                 attached,
@@ -1176,11 +1178,13 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
 
             var target = selectTarget(root);
             var result = selectContext == null
-                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
+                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                  target,
+                                                                                  cancellationToken: TestContext.CancellationToken)).Output
                              : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                              target,
                                                                                              selectContext(root),
-                                                                                             TestContext.CancellationToken)).Output;
+                                                                                             cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

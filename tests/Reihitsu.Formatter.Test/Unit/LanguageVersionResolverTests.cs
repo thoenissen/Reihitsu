@@ -139,7 +139,8 @@ public class LanguageVersionResolverTests
         Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion, new FormattingContext("\n").LanguageVersion);
         Assert.AreEqual(LanguageVersionResolver.MaxSupportedLanguageVersion,
                         new FormattingContext("\n", languageVersion: LanguageVersion.Preview).LanguageVersion);
-        Assert.AreEqual(LanguageVersion.CSharp11, new FormattingContext("\n", languageVersion: LanguageVersion.CSharp11).LanguageVersion);
+        Assert.AreEqual(LanguageVersion.CSharp11,
+                        new FormattingContext("\n", languageVersion: LanguageVersion.CSharp11).LanguageVersion);
     }
 
     /// <summary>
