@@ -48,7 +48,7 @@ scripts/test.sh --project architecture
 
 Results: cost 21 passed; core 13 passed; architecture 367 passed; none failed or skipped. `scripts/format.sh` on the two changed files: 0 of 2 changed. `scripts/build.sh`: Release, 0 warnings, 0 errors.
 
-The throwaway worktree is removed. The failed builds and tests in `timing.log` of this round come from it; one test run there was stopped at its time limit, and three attempts did not compile.
+The throwaway worktree is removed. The failed builds and tests in `timing.log` of this round come from it; two test runs there were stopped at their time limit, and three attempts did not compile.
 
 ## Follow-up candidates
 
