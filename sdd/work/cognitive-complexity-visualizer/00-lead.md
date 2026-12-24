@@ -68,6 +68,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: spec amended (`07-spec-author.md`).
-- Next: fresh test implementer (`08`: the wait of decision 10, tests of the third batch), fresh implementer (`09`); then cleaner, spec checker, merge of main, auditor, validator.
+- Last step: tests of the third batch and the wait written (`08-test-implementer.md`, 4cd20cf); 325 of 365 Playground tests pass, 40 await the implementer.
+- Next: fresh implementer (`09`); then cleaner, spec checker, merge of main, auditor, validator.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
