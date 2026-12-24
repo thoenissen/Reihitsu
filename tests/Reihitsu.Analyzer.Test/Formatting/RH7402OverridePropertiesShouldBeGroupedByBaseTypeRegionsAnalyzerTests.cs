@@ -352,6 +352,44 @@ public class RH7402OverridePropertiesShouldBeGroupedByBaseTypeRegionsAnalyzerTes
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends between its members holds the
+    /// override, and one that ends behind the type does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task OverrideInARegionThatStartsInTheHeaderIsReportedOnlyWhenTheRegionEndsBehindTheType()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class A : Event
+                                #region Event
+                                {
+                                    public override string Name => "";
+
+                                    public string Path => "";
+
+                                    #endregion
+                                }
+
+                                class B : Event
+                                #region Event
+                                {
+                                    public override string {|RH7402:Name|} => "";
+
+                                    public string Path => "";
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

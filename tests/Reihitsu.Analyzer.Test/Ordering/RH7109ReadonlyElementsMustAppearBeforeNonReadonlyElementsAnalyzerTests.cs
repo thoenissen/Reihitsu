@@ -2160,6 +2160,31 @@ public class RH7109ReadonlyElementsMustAppearBeforeNonReadonlyElementsAnalyzerTe
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type does not count, so a readonly field behind its end is compared with the
+    /// field in front of it. No fix is offered, because the move would cross the end of the region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-ORDER-004")]
+    public async Task MembersOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Members
+                                {
+                                    private int _a;
+
+                                    #endregion
+
+                                    private readonly int {|RH7109:_b|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

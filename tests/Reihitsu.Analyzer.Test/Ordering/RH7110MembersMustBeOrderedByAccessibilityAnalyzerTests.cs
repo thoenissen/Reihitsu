@@ -498,6 +498,30 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzerTests : AnalyzerTe
         await Verify(testCode, Diagnostics(RH7110MembersMustBeOrderedByAccessibilityAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type does not count, so a public field behind its end is compared with the
+    /// field in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MembersOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Members
+                                {
+                                    private int _a;
+
+                                    #endregion
+
+                                    public int {|RH7110:B|};
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Diagnostic cases
 
     #region Non-diagnostic cases

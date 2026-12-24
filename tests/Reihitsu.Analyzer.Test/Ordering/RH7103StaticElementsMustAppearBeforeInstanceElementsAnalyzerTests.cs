@@ -2943,6 +2943,31 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzerTests :
                      });
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type does not count, so a static field behind its end is compared with the
+    /// field in front of it. No fix is offered, because the move would cross the end of the region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-ORDER-004")]
+    public async Task MembersOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Members
+                                {
+                                    private int _a;
+
+                                    #endregion
+
+                                    private static int {|RH7103:_b|};
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
     #endregion // Tests
 
     #region Methods
