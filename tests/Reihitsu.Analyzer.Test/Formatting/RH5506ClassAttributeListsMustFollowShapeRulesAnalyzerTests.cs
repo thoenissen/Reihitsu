@@ -1050,18 +1050,18 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that Fix All gives the result of the single fixes when the second type's list starts on a line that begins
-    /// inside the first one: its further list stands behind the indentation of the line the first split leaves it on, under LF
-    /// and CRLF
+    /// Verifies that the fix of the second type's list, whose line begins inside the first one, is not offered until
+    /// the first list is split, and that Fix All gives the result of the single fixes, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
     [Requirement("SHARED-FIX-002")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixAllSplitsAListBehindASplitListOverSeveralLinesOfTheTypeInFrontOfIt(string endOfLine)
+    public async Task VerifySplitFixWaitsForTheSplitOfTheListOfTheTypeInFrontOfIt(string endOfLine)
     {
         const string testData = """
                                 namespace N
@@ -1078,6 +1078,21 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
                                 {
                                 }
                                 """;
+        const string firstFixedData = """
+                                      namespace N
+                                      {
+                                          [A]
+                                          [B] class X { } {|RH5506:[A, B]|} class Y { }
+                                      }
+
+                                      sealed class A : System.Attribute
+                                      {
+                                      }
+
+                                      sealed class B : System.Attribute
+                                      {
+                                      }
+                                      """;
         const string fixedData = """
                                  namespace N
                                  {
@@ -1095,7 +1110,7 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyEachFixAllApplicationWithEndOfLine([testData, firstFixedData, fixedData], endOfLine);
     }
 
     #endregion // Tests

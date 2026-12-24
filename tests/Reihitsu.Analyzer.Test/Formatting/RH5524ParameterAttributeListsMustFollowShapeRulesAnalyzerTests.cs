@@ -2135,6 +2135,57 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
         }
     }
 
+    /// <summary>
+    /// Verifies that the merge fix is offered for a list whose line begins inside a list with several attributes, because only
+    /// a split is withheld there, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-ATTR-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyMergeFixIsOfferedOnALineThatBeginsInsideAListWithSeveralAttributes(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M([A,
+                                            B] int x, [A] {|RH5524:[B]|} int y)
+                                    {
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M([A,
+                                             B] int x, [A, B] int y)
+                                     {
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

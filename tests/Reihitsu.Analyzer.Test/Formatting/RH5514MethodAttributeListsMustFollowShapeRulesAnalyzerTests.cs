@@ -2845,18 +2845,18 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that Fix All gives the result of the single fixes when the second method's list starts on a line that begins
-    /// inside the first one: its further list stands behind the indentation of the line the first split leaves it on, under LF
-    /// and CRLF
+    /// Verifies that the fix of the second method's list, whose line begins inside the first one, is not offered until
+    /// the first list is split, and that Fix All gives the result of the single fixes, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
     [Requirement("SHARED-FIX-002")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixAllSplitsAListBehindASplitListOverSeveralLinesOfTheMethodInFrontOfIt(string endOfLine)
+    public async Task VerifySplitFixWaitsForTheSplitOfTheListOfTheMethodInFrontOfIt(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -2873,6 +2873,21 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                 {
                                 }
                                 """;
+        const string firstFixedData = """
+                                      class C
+                                      {
+                                          [A]
+                                          [B] void M() { } {|RH5514:[A, B]|} void N() { }
+                                      }
+
+                                      sealed class A : System.Attribute
+                                      {
+                                      }
+
+                                      sealed class B : System.Attribute
+                                      {
+                                      }
+                                      """;
         const string fixedData = """
                                  class C
                                  {
@@ -2890,47 +2905,108 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyEachFixAllApplicationWithEndOfLine([testData, firstFixedData, fixedData], endOfLine);
     }
 
     /// <summary>
-    /// Verifies that Fix All gives the result of the single fixes when a reported list starts on a line that begins inside a
-    /// list in front of it. When the split of that list ends the line, because it begins between two attributes, in front of
-    /// the <c>]</c>, or inside an attribute that is not the last one, the reported list's further lists stand behind the
-    /// indentation the split writes; when the line begins inside the last attribute, or inside a list that is not split, it
-    /// stays, and they stand behind its own whitespace, under LF and CRLF
+    /// Verifies that the fix of a list whose line begins inside a list with several attributes, wherever the line break in
+    /// front of that line stands in that list, is not offered until that list is split, and that Fix All, applied once, gives
+    /// the result of the one fix offered at a time, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">The lists of the method with markup, before the first and after each application, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("{|RH5514:[A,\n        B]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakBetweenTheAttributes")]
+    [DataRow("{|RH5514:[A\n         , B]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakInFrontOfTheComma")]
+    [DataRow("{|RH5514:[A, B\n         ]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakInFrontOfTheClosingBracket")]
+    [DataRow("{|RH5514:[A(\n         1), B]|} {|RH5514:[D, E]|}",
+             "[A(\n         1)]\n    [B] {|RH5514:[D, E]|}",
+             "[A(\n         1)]\n    [B] [D]\n    [E]",
+             DisplayName = "LineBreakInsideTheFirstAttribute")]
+    [DataRow("{|RH5514:[A, B(\n         1)]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] [D]\n         [E]",
+             DisplayName = "LineBreakInsideTheLastAttribute")]
+    [DataRow("{|RH5514:[A,\n       B(\n         1)]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] {|RH5514:[D, E]|}",
+             "[A]\n    [B(\n         1)] [D]\n         [E]",
+             DisplayName = "LineBreaksInFrontOfAndInsideTheLastAttribute")]
+    [DataRow("{|RH5514:[A,\n         B]|} [F] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [F] {|RH5514:[D, E]|}",
+             "[A]\n    [B] [F] [D]\n    [E]",
+             DisplayName = "ListWithOneAttributeInBetween")]
+    [DataRow("{|RH5514:[A,\n         B]|} {|RH5514:[D,\n         E]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] {|RH5514:[D,\n         E]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E] {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E] [F]\n    [G]",
+             DisplayName = "ThreeListsOfWhichTwoBreakBetweenTheirAttributes")]
+    [DataRow("{|RH5514:[A,\n       B]|} {|RH5514:[D, E(\n         1)]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] {|RH5514:[D, E(\n         1)]|} {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E(\n         1)] {|RH5514:[F, G]|}",
+             "[A]\n    [B] [D]\n    [E(\n         1)] [F]\n         [G]",
+             DisplayName = "ThreeListsOfWhichTheSecondBreaksInsideItsLastAttribute")]
+    public async Task VerifySplitFixWaitsForTheSplitOfTheListItsLineBeginsInside(params string[] lists)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyEachFixAllApplicationWithEndOfLine(lists.Select(CreateMethodWithLists).ToArray(), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application splits a list whose line begins inside a list with one attribute, with the
+    /// <c>[</c> of a list with several attributes, or behind its <c>]</c>, with the whitespace at the start of that line, under
+    /// LF and CRLF
     /// </summary>
     /// <param name="lists">The lists of the method with markup, with LF line endings</param>
     /// <param name="fixedLists">The lists the fixes write, with LF line endings</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
     [Requirement("SHARED-FIX-002")]
-    [DataRow("{|RH5514:[A,\n         B]|} {|RH5514:[D,\n         E]|} {|RH5514:[F, G]|}",
-             "[A]\n    [B] [D]\n    [E] [F]\n    [G]",
-             DisplayName = "ThreeListsOfWhichTwoBreakBetweenTheirAttributes")]
-    [DataRow("{|RH5514:[A\n         , B]|} {|RH5514:[D, E]|}", "[A]\n    [B] [D]\n    [E]", DisplayName = "LineBreakInFrontOfTheComma")]
-    [DataRow("{|RH5514:[A, B\n         ]|} {|RH5514:[D, E]|}", "[A]\n    [B] [D]\n    [E]", DisplayName = "LineBreakInFrontOfTheClosingBracket")]
-    [DataRow("{|RH5514:[A(\n         1), B]|} {|RH5514:[D, E]|}",
-             "[A(\n         1)]\n    [B] [D]\n    [E]",
-             DisplayName = "LineBreakInsideTheFirstAttribute")]
-    [DataRow("{|RH5514:[A, B(\n         1)]|} {|RH5514:[D, E]|}",
-             "[A]\n    [B(\n         1)] [D]\n         [E]",
-             DisplayName = "LineBreakInsideTheLastAttribute")]
-    [DataRow("{|RH5514:[A,\n       B(\n         1)]|} {|RH5514:[D, E]|}",
-             "[A]\n    [B(\n         1)] [D]\n         [E]",
-             DisplayName = "LineBreaksInFrontOfAndInsideTheLastAttribute")]
-    [DataRow("{|RH5514:[A,\n       B]|} {|RH5514:[D, E(\n         1)]|} {|RH5514:[F, G]|}",
-             "[A]\n    [B] [D]\n    [E(\n         1)] [F]\n         [G]",
-             DisplayName = "ThreeListsOfWhichTheSecondBreaksInsideItsLastAttribute")]
     [DataRow("[A(\n         1)] {|RH5514:[B, D]|} {|RH5514:[E, F]|}",
              "[A(\n         1)] [B]\n         [D] [E]\n         [F]",
-             DisplayName = "FirstListWithOneAttribute")]
-    public async Task VerifyFixAllSplitsAListThatStartsOnALineBegunInsideAnotherList(string lists, string fixedLists)
+             DisplayName = "InsideTheArgumentsOfAListWithOneAttribute")]
+    [DataRow("[A\n         ] {|RH5514:[D, E]|}",
+             "[A\n         ] [D]\n         [E]",
+             DisplayName = "InFrontOfTheClosingBracketOfAListWithOneAttribute")]
+    [DataRow("[A,\n         ] {|RH5514:[D, E]|}",
+             "[A,\n         ] [D]\n         [E]",
+             DisplayName = "BehindTheTrailingCommaOfAListWithOneAttribute")]
+    [DataRow("{|RH5514:[A, B]|} {|RH5514:[D, E]|}",
+             "[A]\n    [B] [D]\n    [E]",
+             DisplayName = "WithTheOpeningBracketOfAListWithSeveralAttributes")]
+    [DataRow("{|RH5514:[A, B]|} /* c\n         */ {|RH5514:[D, E]|}",
+             "[A]\n    [B] /* c\n         */ [D]\n         [E]",
+             DisplayName = "InsideACommentBehindAListWithSeveralAttributes")]
+    public async Task VerifySplitFixIsOfferedOnALineThatBeginsInsideNoListWithSeveralAttributes(string lists, string fixedLists)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
-            await VerifyFixAllInOneIterationWithEndOfLine(CreateMethodWithLists(lists), CreateMethodWithLists(fixedLists), endOfLine);
+            var source = CreateMethodWithLists(lists);
+            var fixedSource = CreateMethodWithLists(fixedLists);
+
+            if (lists.Split("{|").Length > 2)
+            {
+                await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+            }
+            else
+            {
+                await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+            }
         }
     }
 
@@ -2941,6 +3017,7 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-ATTR-030")]
     [Requirement("SHARED-FIX-002")]
     public async Task VerifyFixAllSplitsAListWhoseLineBeginsBehindASplitListOverSeveralLines()
     {
@@ -2954,30 +3031,82 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that Fix All splits a list whose line begins inside a list the fix is withheld for, because it holds a
-    /// comment, with the whitespace at the start of that line, and leaves the list with the comment reported, under LF and CRLF
+    /// Verifies the second example of SHARED-ATTR-030: no fix is offered for a list whose line begins inside the last
+    /// attribute of a list, inside a list whose own fix is withheld, inside a list another rule checks, or inside a list of
+    /// another declaration, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-ATTR-017")]
     [Requirement("SHARED-ATTR-019")]
-    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-ATTR-030")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixAllSplitsAListWhoseLineBeginsInsideAListTheFixIsWithheldFor(string endOfLine)
+    public async Task VerifyNoSplitFixOnALineThatBeginsInsideAListTheRuleDoesNotSplit(string endOfLine)
     {
-        const string lists = "{|RH5514:[A, /* keep */\n         B]|} {|RH5514:[D, E]|}";
-        const string fixedLists = "{|RH5514:[A, /* keep */\n         B]|} [D]\n         [E]";
+        const string testData = """
+                                class C
+                                {
+                                    [return: A, B(
+                                        1)] {|RH5514:[D, E]|}
+                                    int M() => 0;
 
-        await Verify(ConvertEndOfLine(CreateMethodWithLists(lists), endOfLine),
-                     ConvertEndOfLine(CreateMethodWithLists(fixedLists), endOfLine),
-                     test =>
-                     {
-                         // The diagnostic whose fix is withheld stays and is marked in the expected source
-                         test.FixedState.MarkupHandling = MarkupMode.Allow;
-                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
-                     });
+                                    {|RH5514:[A, // c
+                                        B]|} {|RH5514:[D, E]|}
+                                    void N()
+                                    {
+                                    }
+
+                                    void O([A,
+                                        B] int x) { } {|RH5514:[D, E]|} void P() { }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                    public B(int value = 0)
+                                    {
+                                    }
+                                }
+
+                                sealed class D : System.Attribute
+                                {
+                                }
+
+                                sealed class E : System.Attribute
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a list whose line begins inside a list with several attributes that holds a
+    /// comment or a directive, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">The lists of the method with markup, with LF line endings</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    [Requirement("SHARED-ATTR-030")]
+    [DataRow("{|RH5514:[A, /* keep */\n         B]|} {|RH5514:[D, E]|}",
+             DisplayName = "CommentInFrontOfTheLineBreak")]
+    [DataRow("{|RH5514:[A, /* c\n         */ B]|} {|RH5514:[D, E]|}",
+             DisplayName = "LineBreakInsideAComment")]
+    [DataRow("{|RH5514:[A,\n#pragma warning disable CS0001\n         B]|} {|RH5514:[D, E]|}",
+             DisplayName = "Pragma")]
+    [DataRow("{|RH5514:[A\n#if false\n         , F\n#endif\n         , B]|} {|RH5514:[D, E]|}",
+             DisplayName = "InactiveConditional")]
+    public async Task VerifyNoSplitFixOnALineThatBeginsInsideAListWithACommentOrDirective(string lists)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(CreateMethodWithLists(lists), endOfLine));
+        }
     }
 
     #endregion // Tests
