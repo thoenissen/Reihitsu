@@ -34,4 +34,4 @@ None yet.
 
 - Done: spec author, full draft (`02-spec-author.md`, 33172ad); skeptic (`03-skeptic.md`): the change can proceed.
 - Amended (`04-spec-author.md`, 9c9b6dc). Rule page answered: C. No output question is open.
-- Answer written, change doc `Accepted` (`05-spec-author.md`, ba70b2d). Tests written (`06-test-implementer.md`, 7d8692a): 77 of 261 `~RH5308` tests fail as intended. Implemented (`07-implementer.md`, f403255), focused tests green. Direct Core tests added (`08-test-implementer.md`, eb2e55d). Next: cleaner, spec checker, auditor, validator.
+- Answer written, change doc `Accepted` (`05-spec-author.md`, ba70b2d). Tests written (`06-test-implementer.md`, 7d8692a): 77 of 261 `~RH5308` tests fail as intended. Implemented (`07-implementer.md`, f403255), focused tests green. Direct Core tests added (`08-test-implementer.md`, eb2e55d). Cleaned (`09-cleaner.md`, 9c86133). Merged `origin/main` ffdb18c as 45ac431 without a conflict; Release build and `~RH5308` and architecture tests green on it. Next: spec checker, auditor, validator.
