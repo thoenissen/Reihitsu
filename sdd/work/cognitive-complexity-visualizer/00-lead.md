@@ -99,14 +99,16 @@ Request during the run, not a change of its scope: the run's final message repor
 | 31 | auditor | Finding 7 of `45-auditor.md`: the compiler rejects some lambdas only as a whole (right side of `??=` or `??`, in a tuple argument, in a `?:` or `switch` argument) and reports no error for a name in them. When that is the only unknown name of the code, the total can be wrong without the line | narrowed: a limit that PLAY-022 states by its cause, corrected in its reason; no code. Listed in the PR and the final report | no repair round is left; repeats the class of finding 5; the forms are rare | standing answer | – |
 | 32 | spec checker, auditor | The two findings of `44-spec-checker.md` and the hints of `45-auditor.md`: the line also shows for some mistakes in the code itself, such as a declared name that does not fit | as built; PLAY-022 states it | in doubt the line appears | standing answer; fifth batch | – |
 | 33 | auditor | Findings 8 to 10 of `45-auditor.md` | 8: tests; 9: the two dead arms are deleted; 10: comments corrected | no visible output changes | internal | – |
+| 34 | auditor | Findings 11 and 12 of `51-auditor.md` (text only): PLAY-022's "at an access that ends in it" is wider than the code (`T.Item` on a type parameter, `value?.Refresh;` on a value without a type show no line); a comment says the same; the *Why* of PLAY-024 leaves out declarations used without a name | the text is narrowed, no code; decision 33's "no visible output changes" is wrong for `T.Item`, which no project can declare | no total can be wrong through finding 11 | standing answer | – |
 
 ## Follow-up candidates
 
+- The limit of decision 31: a name in a lambda that the compiler rejects as a whole is not seen, so the line about unknown types can be missing. The page damages no code; one shape in `src/` (`GenericConstraintLineBreakRewriter`), only with a name taken away: `register`.
 - `[GeneratedCode]` on a type with several parts, and on a local function, does not keep RH2009 (perhaps other rules) from reporting, against SHARED-DIAG-001 (`03-skeptic.md`). No user code damaged; `no corpus hit` in `src/`, Scruffy not searched: `register`, unless a corpus hit is found.
 
 ## State
 
-- Audited SHA: none. Open worklist: none.
-- Last step: spec checker (`44`) and auditor (`45-auditor.md`, head f9aeb96): no high finding; three repair rounds used, so the rest is one final narrowing round. Worklist: decisions 31 to 33.
-- Next: spec author (`46`) and implementer (`47`) at the same time, test implementer (`48`), cleaner (`49`), spec checker (`50`) and auditor on the round (`51`), validator (`52`), publish.
+- Audited SHA: bab680f4e751cb401db15acf136879f17f983df0 (`51-auditor.md`: pass, text cleanup). Spec check `50`: consistent.
+- Last step: text cleanup of decision 34, by the spec author (`52`) and the cleaner (`53`); prove with `scripts/verify-text-only.sh --base bab680f --head worktree`.
+- Next: validator (`54`), publish.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
