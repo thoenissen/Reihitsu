@@ -77,7 +77,7 @@ internal static class PlaygroundComplexityCounter
         await compilation.WithAnalyzers([new RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer(judgments.Add)], options)
                          .GetAnalyzerDiagnosticsAsync(CancellationToken.None);
 
-        return new PlaygroundComplexity(CreateRows(tree.ToString(), judgments), judgments.Exists(PlaygroundUnknownNames.CanChangeTotal));
+        return new PlaygroundComplexity(CreateRows(tree.ToString(), judgments), PlaygroundUnknownNames.CanTotalDiffer(judgments));
     }
 
     /// <summary>

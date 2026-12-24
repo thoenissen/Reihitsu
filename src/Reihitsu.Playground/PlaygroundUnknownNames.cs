@@ -1,7 +1,5 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -12,9 +10,9 @@ using Reihitsu.Analyzer.Core;
 namespace Reihitsu.Playground;
 
 /// <summary>
-/// Decides whether a name the compiler does not know can change the total of a judged member (PLAY-024): it looks for the
-/// operators and calls that do not bind because of such a name and could bind with a declaration of it, and lets the shared
-/// counting count the member again as if they did
+/// Decides whether the page says that a total can differ (PLAY-024): the code uses an unknown name, and a judged member holds
+/// an operator or a call by its own name that the compiler does not resolve. It reads what the compiler reports and how the
+/// code is written, and never what a missing declaration would change
 /// </summary>
 internal sealed class PlaygroundUnknownNames
 {
@@ -26,27 +24,10 @@ internal sealed class PlaygroundUnknownNames
     private readonly SemanticModel _semanticModel;
 
     /// <summary>
-    /// Decides which names and types of the code are unknown
-    /// </summary>
-    private readonly PlaygroundUnknownTypes _types;
-
-    /// <summary>
-    /// The result of <see cref="CanBeBoolean"/> for each operand asked for, because the operators of a sequence hold each
+    /// The result of <see cref="ReadOperand"/> for each unresolved operator, because the operators of a sequence hold each
     /// other
     /// </summary>
-    private readonly Dictionary<ExpressionSyntax, (bool CanBeBoolean, HashSet<string> Unknown)> _operands = [];
-
-    /// <summary>
-    /// The result of <see cref="IsPartOfNumericTest"/> for each operator asked for, because an operator belongs to the test
-    /// of the operator around it
-    /// </summary>
-    private readonly Dictionary<BinaryExpressionSyntax, bool> _numericTests = [];
-
-    /// <summary>
-    /// The result of <see cref="GetUndeclaredType"/> for each operator asked for, because the operators of a sequence hold
-    /// each other
-    /// </summary>
-    private readonly Dictionary<BinaryExpressionSyntax, string> _undeclaredTypes = [];
+    private readonly Dictionary<ExpressionSyntax, (bool CannotBeBoolean, string UndeclaredType)> _operators = [];
 
     #endregion // Fields
 
@@ -59,7 +40,6 @@ internal sealed class PlaygroundUnknownNames
     private PlaygroundUnknownNames(SemanticModel semanticModel)
     {
         _semanticModel = semanticModel;
-        _types = new PlaygroundUnknownTypes(semanticModel);
     }
 
     #endregion // Constructor
@@ -67,168 +47,287 @@ internal sealed class PlaygroundUnknownNames
     #region Methods
 
     /// <summary>
-    /// Determines whether an unknown name can change the total of a member. Each operator or call that could bind needs the
-    /// expressions with unknown names below it to have a fitting type. For each of them, everything that binds once these
-    /// expressions fit is counted, so operators that join into one sequence are seen together. An operator on enum flags is
-    /// left out, or fits only together with the operator it is an operand of
+    /// Determines whether a total can differ from the one RH2009 computes in the project
+    /// </summary>
+    /// <param name="judgments">The judged members of one code</param>
+    /// <returns><see langword="true"/> when the page shows the line; otherwise <see langword="false"/></returns>
+    internal static bool CanTotalDiffer(IReadOnlyList<CognitiveComplexityJudgment> judgments)
+    {
+        if (judgments.Count == 0)
+        {
+            return false;
+        }
+
+        var names = new PlaygroundUnknownNames(judgments[0].SemanticModel);
+
+        return judgments.Any(names.HasUnresolvedPart)
+               && names.UsesUnknownName();
+    }
+
+    /// <summary>
+    /// Gets the <c>&amp;</c>, <c>|</c>, or <c>^</c> an expression is an operand of, directly or through parentheses and
+    /// <c>~</c>
+    /// </summary>
+    /// <param name="operand">The expression</param>
+    /// <returns>The operator; <see langword="null"/> when the expression is no such operand</returns>
+    private static BinaryExpressionSyntax GetEnclosingOperator(ExpressionSyntax operand)
+    {
+        var parent = operand.Parent;
+
+        while (parent.Kind() is SyntaxKind.ParenthesizedExpression or SyntaxKind.BitwiseNotExpression)
+        {
+            parent = parent.Parent;
+        }
+
+        return parent is BinaryExpressionSyntax binary && IsBitwiseOperator(binary)
+                   ? binary
+                   : null;
+    }
+
+    /// <summary>
+    /// Determines whether an expression is a <c>&amp;</c>, <c>|</c>, or <c>^</c>
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns><see langword="true"/> for one of the three operators; otherwise <see langword="false"/></returns>
+    private static bool IsBitwiseOperator(ExpressionSyntax expression)
+    {
+        return expression.Kind() is SyntaxKind.BitwiseAndExpression
+                                 or SyntaxKind.BitwiseOrExpression
+                                 or SyntaxKind.ExclusiveOrExpression;
+    }
+
+    /// <summary>
+    /// Determines whether a type is one of the numeric types of C#
+    /// </summary>
+    /// <param name="type">The type, or <see langword="null"/></param>
+    /// <returns><see langword="true"/> for a numeric type; otherwise <see langword="false"/></returns>
+    private static bool IsNumeric(ITypeSymbol type)
+    {
+        return type?.SpecialType is (>= SpecialType.System_SByte and <= SpecialType.System_Double)
+                                 or SpecialType.System_IntPtr
+                                 or SpecialType.System_UIntPtr;
+    }
+
+    /// <summary>
+    /// Determines whether a type is one that the code names and the compiler finds no declaration for. Where the compiler cannot
+    /// infer a type, it reports an error type without a name or one named <c>var</c>
+    /// </summary>
+    /// <param name="type">The type, or <see langword="null"/></param>
+    /// <returns><see langword="true"/> for an undeclared type; otherwise <see langword="false"/></returns>
+    private static bool IsUndeclaredType(ITypeSymbol type)
+    {
+        return type is IErrorTypeSymbol { Name: not ("" or "var") };
+    }
+
+    /// <summary>
+    /// Determines whether the scored part of a member holds an operator or a call by the member's own name that the compiler
+    /// does not resolve and that is under no exception
     /// </summary>
     /// <param name="judgment">The judged member</param>
-    /// <returns><see langword="true"/> when a declaration of an unknown name can give another total; otherwise <see langword="false"/></returns>
-    internal static bool CanChangeTotal(CognitiveComplexityJudgment judgment)
+    /// <returns><see langword="true"/> when the member holds one; otherwise <see langword="false"/></returns>
+    private bool HasUnresolvedPart(CognitiveComplexityJudgment judgment)
     {
-        var names = new PlaygroundUnknownNames(judgment.SemanticModel);
-        var candidates = new Dictionary<SyntaxNode, HashSet<string>>();
+        // The increment of a recursion is the only one for a name. It counts once, however many calls there are
+        var calledName = judgment.Complexity.Increments.Any(increment => increment.Token.IsKind(SyntaxKind.IdentifierToken))
+                             ? null
+                             : judgment.Member?.Name;
 
         // A local function in the body is judged on its own
-        foreach (var node in judgment.Body.DescendantNodesAndSelf(static node => node is not LocalFunctionStatementSyntax))
-        {
-            if (node is BinaryExpressionSyntax binary
-                && names.IsUnboundBitwiseOperator(binary))
-            {
-                if (names.IsPartOfNumericTest(binary)
-                    || names.CanBeBoolean(binary, out var unknown) == false
-                    || unknown.Count == 0)
-                {
-                    continue;
-                }
-
-                if (names.GetUndeclaredType(binary) == null)
-                {
-                    candidates.Add(node, unknown);
-                }
-                else if (candidates.TryGetValue(GetOutermostInParentheses(binary).Parent, out var enclosing))
-                {
-                    candidates.Add(node, enclosing);
-                }
-            }
-            else if (node is InvocationExpressionSyntax invocation
-                     && judgment.Member != null
-                     && names.CanBeRecursion(invocation, judgment.Member))
-            {
-                candidates.Add(node, [GetKey(invocation)]);
-            }
-        }
-
-        return candidates.Values
-                         .Distinct(HashSet<string>.CreateSetComparer())
-                         .Any(fitting =>
-                              {
-                                  var assumed = candidates.Where(candidate => candidate.Value.IsSubsetOf(fitting))
-                                                          .Select(candidate => candidate.Key)
-                                                          .ToHashSet();
-
-                                  return CognitiveComplexityWalker.Compute(judgment.Body,
-                                                                           judgment.SemanticModel,
-                                                                           judgment.Member,
-                                                                           CancellationToken.None,
-                                                                           assumed).Total != judgment.Complexity.Total;
-                              });
+        return judgment.Body
+                       .DescendantNodesAndSelf(static node => node is not LocalFunctionStatementSyntax)
+                       .Any(node => node switch
+                                    {
+                                        BinaryExpressionSyntax binary => IsUnresolvedOperator(binary)
+                                                                         && ReadOperand(binary) is (false, null)
+                                                                         && IsPartOfNumericTest(binary) == false,
+                                        InvocationExpressionSyntax invocation => IsUnresolvedCall(invocation, calledName),
+                                        _ => false
+                                    });
     }
 
     /// <summary>
-    /// Gets the text that identifies an expression with an unknown name, so the same expression has the same type wherever it
-    /// stands in the member
+    /// Determines whether the code uses an unknown name anywhere. The compiler reports an error at each. Without one, a name
+    /// needs no declaration, as <c>nameof</c>, or belongs to a value whose type the compiler cannot infer
+    /// </summary>
+    /// <returns><see langword="true"/> when the code uses an unknown name; otherwise <see langword="false"/></returns>
+    private bool UsesUnknownName()
+    {
+        var root = _semanticModel.SyntaxTree.GetRoot();
+
+        return _semanticModel.GetDiagnostics()
+                             .Any(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error
+                                                && root.FindNode(diagnostic.Location.SourceSpan,
+                                                                 getInnermostNodeForTie: true) is SimpleNameSyntax name
+                                                && IsUnknown(name));
+    }
+
+    /// <summary>
+    /// Determines whether the compiler finds no declaration for a name, or more than one that it cannot choose between
+    /// (PLAY-022)
+    /// </summary>
+    /// <param name="name">The name</param>
+    /// <returns><see langword="true"/> for an unknown name; otherwise <see langword="false"/></returns>
+    private bool IsUnknown(SimpleNameSyntax name)
+    {
+        var symbolInfo = _semanticModel.GetSymbolInfo(name);
+
+        return symbolInfo.Symbol == null
+               && (symbolInfo.CandidateSymbols.IsEmpty || symbolInfo.CandidateReason == CandidateReason.Ambiguous);
+    }
+
+    /// <summary>
+    /// Determines whether the compiler reports the operator or method that is used, or leaves the choice to run time
+    /// </summary>
+    /// <param name="expression">The operator or call</param>
+    /// <returns><see langword="true"/> when it is resolved; otherwise <see langword="false"/></returns>
+    private bool IsResolved(ExpressionSyntax expression)
+    {
+        var symbolInfo = _semanticModel.GetSymbolInfo(expression);
+
+        return symbolInfo.Symbol != null || symbolInfo.CandidateReason == CandidateReason.LateBound;
+    }
+
+    /// <summary>
+    /// Determines whether an expression is a <c>&amp;</c>, <c>|</c>, or <c>^</c> that the compiler does not resolve
     /// </summary>
     /// <param name="expression">The expression</param>
-    /// <returns>The text</returns>
-    private static string GetKey(ExpressionSyntax expression)
+    /// <returns><see langword="true"/> for an unresolved operator; otherwise <see langword="false"/></returns>
+    private bool IsUnresolvedOperator(ExpressionSyntax expression)
     {
-        return expression.ToString();
+        return IsBitwiseOperator(expression) && IsResolved(expression) == false;
     }
 
     /// <summary>
-    /// Gets an expression with every pair of parentheses around it
-    /// </summary>
-    /// <param name="expression">The expression</param>
-    /// <returns>The outermost parentheses; the expression itself when it stands in none</returns>
-    private static ExpressionSyntax GetOutermostInParentheses(ExpressionSyntax expression)
-    {
-        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized)
-        {
-            expression = parenthesized;
-        }
-
-        return expression;
-    }
-
-    /// <summary>
-    /// Gets the expression a member is called on
+    /// Determines whether a call has a name, is not on <c>base</c>, and is not resolved
     /// </summary>
     /// <param name="invocation">The call</param>
-    /// <returns>The receiver; <see langword="null"/> for a call by the name alone</returns>
-    private static ExpressionSyntax GetReceiver(InvocationExpressionSyntax invocation)
+    /// <param name="name">The name, or <see langword="null"/> when no call counts</param>
+    /// <returns><see langword="true"/> for such a call; otherwise <see langword="false"/></returns>
+    private bool IsUnresolvedCall(InvocationExpressionSyntax invocation, string name)
     {
-        return CognitiveComplexityWalker.StripParentheses(invocation.Expression) switch
+        return CognitiveComplexityWalker.GetInvokedName(invocation.Expression).ValueText == name
+               && CognitiveComplexityWalker.StripParentheses(invocation.Expression) is not MemberAccessExpressionSyntax { Expression: BaseExpressionSyntax }
+               && IsResolved(invocation) == false;
+    }
+
+    /// <summary>
+    /// Gets the type the compiler reports for an expression
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns>The type, <c>T</c> for a <c>T?</c>; <see langword="null"/> when there is none</returns>
+    private ITypeSymbol GetReportedType(ExpressionSyntax expression)
+    {
+        return CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type);
+    }
+
+    /// <summary>
+    /// Reads off an operand what two of the exceptions need. <c>~</c> on an operand, and an unresolved operator, are judged by
+    /// their own operands
+    /// </summary>
+    /// <param name="expression">The operand of a <c>&amp;</c>, <c>|</c>, or <c>^</c>, or such an operator itself</param>
+    /// <returns>Whether the operand cannot be a <c>bool</c>, because it has another built-in type or a known enum, and the undeclared type it is a value of as the code writes it, <see langword="null"/> when nothing names one</returns>
+    private (bool CannotBeBoolean, string UndeclaredType) ReadOperand(ExpressionSyntax expression)
+    {
+        expression = CognitiveComplexityWalker.StripParentheses(expression);
+
+        if (expression is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.BitwiseNotExpression } complement)
+        {
+            return ReadOperand(complement.Operand);
+        }
+
+        if (IsUnresolvedOperator(expression) == false)
+        {
+            return (HasOtherBuiltInType(expression), GetUndeclaredType(expression));
+        }
+
+        if (_operators.TryGetValue(expression, out var result) == false)
+        {
+            var binary = (BinaryExpressionSyntax)expression;
+            var left = ReadOperand(binary.Left);
+            var right = ReadOperand(binary.Right);
+
+            result = (left.CannotBeBoolean || right.CannotBeBoolean, left.UndeclaredType == right.UndeclaredType ? left.UndeclaredType : null);
+
+            _operators.Add(expression, result);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Determines whether the compiler reports a built-in type other than <c>bool</c>, or an enum it knows, for an expression
+    /// </summary>
+    /// <param name="expression">The expression</param>
+    /// <returns><see langword="true"/> for such a type or its nullable form; otherwise <see langword="false"/></returns>
+    private bool HasOtherBuiltInType(ExpressionSyntax expression)
+    {
+        var type = GetReportedType(expression);
+
+        return IsNumeric(type)
+               || type?.SpecialType is SpecialType.System_Char or SpecialType.System_String or SpecialType.System_Object
+               || type?.TypeKind is TypeKind.Enum or TypeKind.Dynamic;
+    }
+
+    /// <summary>
+    /// Gets the undeclared type an expression is a value of, as an enum in another file is: the compiler reports this type, or
+    /// the code writes the value as a member of the type
+    /// </summary>
+    /// <param name="expression">The expression, which is none of the three operators and no <c>~</c></param>
+    /// <returns>The type as the code writes it; <see langword="null"/> when nothing names an undeclared type</returns>
+    private string GetUndeclaredType(ExpressionSyntax expression)
+    {
+        var type = GetReportedType(expression);
+
+        if (IsUndeclaredType(type))
+        {
+            return type.ToDisplayString();
+        }
+
+        return expression is MemberAccessExpressionSyntax memberAccess
+               && NamesUndeclaredType(memberAccess.Expression)
+                   ? memberAccess.Expression.ToString()
+                   : null;
+    }
+
+    /// <summary>
+    /// Determines whether the receiver of a member is written as the name of an undeclared type: its last name is unknown and
+    /// no name in front of it is a value, or it is a value that has the name of its type
+    /// </summary>
+    /// <param name="receiver">The receiver</param>
+    /// <returns><see langword="true"/> for the name of an undeclared type; otherwise <see langword="false"/></returns>
+    private bool NamesUndeclaredType(ExpressionSyntax receiver)
+    {
+        return receiver switch
                {
-                   MemberAccessExpressionSyntax memberAccess => memberAccess.Expression,
-                   MemberBindingExpressionSyntax => invocation.Ancestors()
-                                                              .OfType<ConditionalAccessExpressionSyntax>()
-                                                              .First(access => access.WhenNotNull.Span.Contains(invocation.Span))
-                                                              .Expression,
-                   _ => null
+                   IdentifierNameSyntax name when _semanticModel.GetSymbolInfo(name).Symbol is { } value => GetReportedType(name) is var type
+                                                                                                            && IsUndeclaredType(type)
+                                                                                                            && type.Name == value.Name,
+                   SimpleNameSyntax name => IsUnknown(name),
+                   AliasQualifiedNameSyntax name => IsUnknown(name.Name),
+                   MemberAccessExpressionSyntax memberAccess => IsUnknown(memberAccess.Name)
+                                                                && (_semanticModel.GetSymbolInfo(memberAccess.Expression).Symbol is INamespaceOrTypeSymbol
+                                                                    || NamesUndeclaredType(memberAccess.Expression)),
+                   _ => false
                };
     }
 
     /// <summary>
-    /// Creates an expression that names a parameter of the judged member, which has exactly the type the parameter needs
-    /// </summary>
-    /// <param name="parameter">The parameter</param>
-    /// <returns>The expression</returns>
-    private static ExpressionSyntax CreateParameterReference(IParameterSymbol parameter)
-    {
-        return SyntaxFactory.IdentifierName(SyntaxFactory.VerbatimIdentifier(default, parameter.Name, parameter.Name, default));
-    }
-
-    /// <summary>
-    /// Creates a member access
-    /// </summary>
-    /// <param name="receiver">The receiver</param>
-    /// <param name="name">The name of the member</param>
-    /// <returns>The member access</returns>
-    private static MemberAccessExpressionSyntax CreateMemberAccess(ExpressionSyntax receiver, SimpleNameSyntax name)
-    {
-        return SyntaxFactory.MemberAccessExpression(SyntaxKind.SimpleMemberAccessExpression, receiver, name);
-    }
-
-    /// <summary>
-    /// Determines whether an expression is a <c>&amp;</c>, <c>|</c>, or <c>^</c> the compiler does not bind
-    /// </summary>
-    /// <param name="expression">The expression</param>
-    /// <returns><see langword="true"/> for an operator that does not bind; otherwise <see langword="false"/></returns>
-    private bool IsUnboundBitwiseOperator(ExpressionSyntax expression)
-    {
-        return expression.Kind() is SyntaxKind.BitwiseAndExpression
-                                 or SyntaxKind.BitwiseOrExpression
-                                 or SyntaxKind.ExclusiveOrExpression
-               && _semanticModel.GetSymbolInfo(expression).Symbol == null;
-    }
-
-    /// <summary>
-    /// Determines whether an operator is a test of enum flags against a number, or is itself an operand of one: directly or
-    /// through parentheses, <c>~</c>, and other such operators. One inside a call, an index, or a lambda in an operand is not
+    /// Determines whether the result of an operator is compared with a number, or the operator is an operand of one whose
+    /// result is
     /// </summary>
     /// <param name="binary">The operator</param>
-    /// <returns><see langword="true"/> when the result of the operator, or of one it is an operand of, is compared with a number; otherwise <see langword="false"/></returns>
+    /// <returns><see langword="true"/> for a part of such a test; otherwise <see langword="false"/></returns>
     private bool IsPartOfNumericTest(BinaryExpressionSyntax binary)
     {
-        if (_numericTests.TryGetValue(binary, out var isPart) == false)
+        for (var current = binary; current != null; current = GetEnclosingOperator(current))
         {
-            var parent = binary.Parent;
-
-            while (parent.Kind() is SyntaxKind.ParenthesizedExpression or SyntaxKind.BitwiseNotExpression)
+            if (IsComparedWithNumber(current))
             {
-                parent = parent.Parent;
+                return true;
             }
-
-            isPart = IsComparedWithNumber(binary)
-                     || (parent is BinaryExpressionSyntax enclosing
-                         && IsUnboundBitwiseOperator(enclosing)
-                         && IsPartOfNumericTest(enclosing));
-
-            _numericTests.Add(binary, isPart);
         }
 
-        return isPart;
+        return false;
     }
 
     /// <summary>
@@ -239,9 +338,12 @@ internal sealed class PlaygroundUnknownNames
     /// <returns><see langword="true"/> for a comparison with a number; otherwise <see langword="false"/></returns>
     private bool IsComparedWithNumber(ExpressionSyntax expression)
     {
-        var compared = GetOutermostInParentheses(expression);
+        while (expression.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            expression = parenthesized;
+        }
 
-        return compared.Parent switch
+        return expression.Parent switch
                {
                    BinaryExpressionSyntax
                    {
@@ -251,7 +353,7 @@ internal sealed class PlaygroundUnknownNames
                                 or (int)SyntaxKind.LessThanOrEqualExpression
                                 or (int)SyntaxKind.GreaterThanExpression
                                 or (int)SyntaxKind.GreaterThanOrEqualExpression
-                   } comparison => IsNumber(comparison.Left == compared ? comparison.Right : comparison.Left),
+                   } comparison => IsNumber(comparison.Left == expression ? comparison.Right : comparison.Left),
 
                    // A constant that is a name parses as a type
                    BinaryExpressionSyntax { RawKind: (int)SyntaxKind.IsExpression } test => _semanticModel.GetConstantValue(test.Right).HasValue
@@ -269,314 +371,7 @@ internal sealed class PlaygroundUnknownNames
     /// <returns><see langword="true"/> for a number; otherwise <see langword="false"/></returns>
     private bool IsNumber(ExpressionSyntax expression)
     {
-        var type = CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type);
-
-        return type?.SpecialType is SpecialType.System_SByte
-                                 or SpecialType.System_Byte
-                                 or SpecialType.System_Int16
-                                 or SpecialType.System_UInt16
-                                 or SpecialType.System_Int32
-                                 or SpecialType.System_UInt32
-                                 or SpecialType.System_Int64
-                                 or SpecialType.System_UInt64
-                                 or SpecialType.System_IntPtr
-                                 or SpecialType.System_UIntPtr
-                                 or SpecialType.System_Decimal
-                                 or SpecialType.System_Single
-                                 or SpecialType.System_Double;
-    }
-
-    /// <summary>
-    /// Gets the undeclared type an expression is a value of, as an enum in another file is: the compiler gives the expression
-    /// this type, or the code writes it as a member of the type. <c>~</c> on such a value, and a <c>&amp;</c>, <c>|</c>, or
-    /// <c>^</c> on two of them, gives such a value again
-    /// </summary>
-    /// <param name="expression">The expression</param>
-    /// <returns>The type as the code writes it; <see langword="null"/> when nothing names an undeclared type</returns>
-    private string GetUndeclaredType(ExpressionSyntax expression)
-    {
-        expression = CognitiveComplexityWalker.StripParentheses(expression);
-
-        if (expression is PrefixUnaryExpressionSyntax { RawKind: (int)SyntaxKind.BitwiseNotExpression } complement)
-        {
-            return GetUndeclaredType(complement.Operand);
-        }
-
-        if (expression is BinaryExpressionSyntax binary
-            && IsUnboundBitwiseOperator(binary))
-        {
-            if (_undeclaredTypes.TryGetValue(binary, out var type) == false)
-            {
-                type = GetUndeclaredType(binary.Left);
-                type = type == GetUndeclaredType(binary.Right) ? type : null;
-
-                _undeclaredTypes.Add(binary, type);
-            }
-
-            return type;
-        }
-
-        var expressionType = CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(expression).Type);
-
-        if (PlaygroundUnknownTypes.IsUndeclaredType(expressionType))
-        {
-            return expressionType.ToDisplayString();
-        }
-
-        return expression is MemberAccessExpressionSyntax memberAccess
-               && _semanticModel.GetSymbolInfo(memberAccess.Expression).Symbol is not INamespaceOrTypeSymbol
-               && CanNameType(memberAccess.Expression)
-                   ? memberAccess.Expression.ToString()
-                   : null;
-    }
-
-    /// <summary>
-    /// Determines whether the receiver of a member can be the name of a type: it is one, or no part of it is declared as
-    /// something else, except as a value that has the name of its type
-    /// </summary>
-    /// <param name="receiver">The receiver</param>
-    /// <returns><see langword="true"/> when the receiver can name a type; otherwise <see langword="false"/></returns>
-    private bool CanNameType(ExpressionSyntax receiver)
-    {
-        return _semanticModel.GetSymbolInfo(receiver).Symbol switch
-               {
-                   INamespaceOrTypeSymbol => true,
-                   null => receiver switch
-                           {
-                               SimpleNameSyntax name => _types.IsUnknownName(name),
-                               MemberAccessExpressionSyntax memberAccess => _types.IsUnknownName(memberAccess.Name)
-                                                                            && CanNameType(memberAccess.Expression),
-                               _ => receiver is AliasQualifiedNameSyntax
-                           },
-                   var value => _semanticModel.GetTypeInfo(receiver).Type is { } type
-                                && PlaygroundUnknownTypes.IsUndeclaredType(type)
-                                && type.Name == value.Name
-                                && receiver is IdentifierNameSyntax
-               };
-    }
-
-    /// <summary>
-    /// Determines whether an expression is a <c>bool</c>, or can be one with a declaration of the unknown names in it
-    /// </summary>
-    /// <param name="expression">The operand of a <c>&amp;</c>, <c>|</c>, or <c>^</c>, or such an operator itself</param>
-    /// <param name="unknown">The texts of the operands with an unknown name that have to be a <c>bool</c> for it</param>
-    /// <returns><see langword="true"/> when the expression can be a <c>bool</c>; otherwise <see langword="false"/></returns>
-    private bool CanBeBoolean(ExpressionSyntax expression, out HashSet<string> unknown)
-    {
-        expression = CognitiveComplexityWalker.StripParentheses(expression);
-
-        if (_operands.TryGetValue(expression, out var result) == false)
-        {
-            if (expression is BinaryExpressionSyntax binary
-                && IsUnboundBitwiseOperator(binary))
-            {
-                // The operator of bool needs a bool on both sides
-                var canLeftBeBoolean = CanBeBoolean(binary.Left, out var left);
-                var canRightBeBoolean = CanBeBoolean(binary.Right, out var right);
-
-                result = (canLeftBeBoolean && canRightBeBoolean, [.. left, .. right]);
-            }
-            else
-            {
-                var isUnknown = _types.HasUnknownName(expression);
-
-                result = (CanOperandBeBoolean(expression, isUnknown), isUnknown ? [GetKey(expression)] : []);
-            }
-
-            _operands.Add(expression, result);
-        }
-
-        unknown = result.Unknown;
-
-        return result.CanBeBoolean;
-    }
-
-    /// <summary>
-    /// Determines whether an operand that is no unbound operator itself is a <c>bool</c>, or can be one
-    /// </summary>
-    /// <param name="operand">The operand</param>
-    /// <param name="isUnknown">Whether the operand holds an unknown name</param>
-    /// <returns><see langword="true"/> when the operand can be a <c>bool</c>; otherwise <see langword="false"/></returns>
-    private bool CanOperandBeBoolean(ExpressionSyntax operand, bool isUnknown)
-    {
-        if (operand.Kind() is SyntaxKind.NullLiteralExpression or SyntaxKind.DefaultLiteralExpression)
-        {
-            return true;
-        }
-
-        var type = CognitiveComplexityWalker.StripNullable(_semanticModel.GetTypeInfo(operand).Type);
-
-        return type == null || PlaygroundUnknownTypes.IsUndeclaredType(type) || _types.IsStandIn(type, operand)
-                   ? isUnknown
-                   : CognitiveComplexityWalker.IsBooleanOrNullableBoolean(type);
-    }
-
-    /// <summary>
-    /// Determines whether a call that does not bind can reach the judged member with a declaration of an unknown name: the
-    /// compiler binds the call to the member once every part of an unknown type has a fitting one
-    /// </summary>
-    /// <param name="invocation">The call</param>
-    /// <param name="member">The judged member</param>
-    /// <returns><see langword="true"/> when the call can be recursion; otherwise <see langword="false"/></returns>
-    private bool CanBeRecursion(InvocationExpressionSyntax invocation, IMethodSymbol member)
-    {
-        if (CognitiveComplexityWalker.GetInvokedName(invocation.Expression) is not { Parent: SimpleNameSyntax name }
-            || name.Identifier.ValueText != member.Name
-            || _semanticModel.GetSymbolInfo(invocation).Symbol != null)
-        {
-            return false;
-        }
-
-        // The parameter of a generic method has the type parameter as its type, which fits only where the call names or infers
-        // no other type; a default value fits there
-        return CanBind(invocation, name, member, CreateParameterReference)
-               || CanBind(invocation, name, member, static _ => SyntaxFactory.LiteralExpression(SyntaxKind.DefaultLiteralExpression));
-    }
-
-    /// <summary>
-    /// Determines whether the compiler binds a call to the judged member once every part of an unknown type has a fitting one
-    /// </summary>
-    /// <param name="invocation">The call</param>
-    /// <param name="name">The name of the called method</param>
-    /// <param name="member">The judged member</param>
-    /// <param name="createArgument">Creates the argument that fits a parameter</param>
-    /// <returns><see langword="true"/> when the call binds to the member; otherwise <see langword="false"/></returns>
-    private bool CanBind(InvocationExpressionSyntax invocation,
-                         SimpleNameSyntax name,
-                         IMethodSymbol member,
-                         Func<IParameterSymbol, ExpressionSyntax> createArgument)
-    {
-        return CreateFittingCall(invocation, name, member, createArgument) is { } call
-               && _semanticModel.GetSpeculativeSymbolInfo(invocation.SpanStart,
-                                                          call,
-                                                          SpeculativeBindingOption.BindAsExpression).Symbol is IMethodSymbol method
-               && CognitiveComplexityWalker.IsSameMethod(method, member);
-    }
-
-    /// <summary>
-    /// Creates the call that a declaration of the unknown names in a call would make possible: each argument of an unknown
-    /// type is one that fits the parameter it belongs to, and a receiver of an unknown type is one that has the member
-    /// </summary>
-    /// <param name="invocation">The call</param>
-    /// <param name="name">The name of the called method</param>
-    /// <param name="member">The judged member</param>
-    /// <param name="createArgument">Creates the argument that fits a parameter</param>
-    /// <returns>The call; <see langword="null"/> when nothing in it is unknown or no declaration can make it reach the member</returns>
-    private InvocationExpressionSyntax CreateFittingCall(InvocationExpressionSyntax invocation,
-                                                         SimpleNameSyntax name,
-                                                         IMethodSymbol member,
-                                                         Func<IParameterSymbol, ExpressionSyntax> createArgument)
-    {
-        var receiver = GetReceiver(invocation);
-        var isReceiverValue = receiver != null && IsValue(receiver);
-        var isExtensionCall = member.IsExtensionMethod && isReceiverValue;
-        var arguments = GetFittingArguments(invocation.ArgumentList,
-                                            isExtensionCall ? member.Parameters.RemoveAt(0) : member.Parameters,
-                                            createArgument);
-
-        if (arguments == null)
-        {
-            return null;
-        }
-
-        if (receiver == null || _types.IsUnknownReceiver(receiver) == false)
-        {
-            if (arguments == invocation.ArgumentList)
-            {
-                return null;
-            }
-
-            // The part of a conditional access behind its question mark cannot be bound alone
-            return SyntaxFactory.InvocationExpression(invocation.Expression is MemberBindingExpressionSyntax
-                                                          ? CreateMemberAccess(receiver, name)
-                                                          : invocation.Expression,
-                                                      arguments);
-        }
-
-        if (isExtensionCall)
-        {
-            var extended = SyntaxFactory.Argument(CreateParameterReference(member.Parameters[0]));
-
-            return SyntaxFactory.InvocationExpression(name, arguments.WithArguments(arguments.Arguments.Insert(0, extended)));
-        }
-
-        if (member.ContainingType.ExtensionParameter is { Name.Length: > 0 } extensionParameter)
-        {
-            return SyntaxFactory.InvocationExpression(CreateMemberAccess(CreateParameterReference(extensionParameter), name), arguments);
-        }
-
-        // A static member cannot be called on a value; any other member of the type can be called by its name alone
-        return member.IsStatic && isReceiverValue
-                   ? null
-                   : SyntaxFactory.InvocationExpression(name, arguments);
-    }
-
-    /// <summary>
-    /// Determines whether a receiver is certainly a value and not a type, so that no static member can be called on it
-    /// </summary>
-    /// <param name="receiver">The receiver</param>
-    /// <returns><see langword="true"/> for a value; <see langword="false"/> for a type or a name that can be one</returns>
-    private bool IsValue(ExpressionSyntax receiver)
-    {
-        var current = receiver;
-
-        while (current is MemberAccessExpressionSyntax memberAccess
-               && _semanticModel.GetSymbolInfo(current).Symbol == null)
-        {
-            current = memberAccess.Expression;
-        }
-
-        return current is not NameSyntax
-               || _semanticModel.GetSymbolInfo(current).Symbol is not (null or INamespaceOrTypeSymbol);
-    }
-
-    /// <summary>
-    /// Replaces each argument that is of an unknown type, or belongs to a parameter of one, by an argument that fits this
-    /// parameter
-    /// </summary>
-    /// <param name="argumentList">The arguments</param>
-    /// <param name="parameters">The parameters</param>
-    /// <param name="createArgument">Creates the argument that fits a parameter</param>
-    /// <returns>The arguments, the same list when nothing is unknown; <see langword="null"/> when an argument of an unknown type has no parameter</returns>
-    private ArgumentListSyntax GetFittingArguments(ArgumentListSyntax argumentList,
-                                                   IReadOnlyList<IParameterSymbol> parameters,
-                                                   Func<IParameterSymbol, ExpressionSyntax> createArgument)
-    {
-        var replacements = new Dictionary<ExpressionSyntax, ExpressionSyntax>();
-
-        foreach (var (index, argument) in argumentList.Arguments.Index())
-        {
-            var parameter = PlaygroundUnknownTypes.GetParameter(argument, index, parameters);
-
-            if (_types.IsUnknownArgument(argument.Expression, parameter) == false)
-            {
-                continue;
-            }
-
-            if (parameter == null)
-            {
-                return null;
-            }
-
-            var replacement = createArgument(parameter);
-
-            // More arguments than parameters are the elements of a parameter collection
-            if (parameter.IsParams
-                && replacement is IdentifierNameSyntax
-                && argumentList.Arguments.Count > parameters.Count)
-            {
-                var firstIndex = SyntaxFactory.LiteralExpression(SyntaxKind.NumericLiteralExpression, SyntaxFactory.Literal(0));
-
-                replacement = SyntaxFactory.ElementAccessExpression(replacement,
-                                                                    SyntaxFactory.BracketedArgumentList([SyntaxFactory.Argument(firstIndex)]));
-            }
-
-            replacements.Add(argument.Expression, replacement);
-        }
-
-        return replacements.Count == 0
-                   ? argumentList
-                   : argumentList.ReplaceNodes(replacements.Keys, (original, _) => replacements[original]);
+        return IsNumeric(GetReportedType(expression));
     }
 
     #endregion // Methods

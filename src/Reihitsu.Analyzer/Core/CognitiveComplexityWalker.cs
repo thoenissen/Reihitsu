@@ -35,11 +35,6 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     private readonly CancellationToken _cancellationToken;
 
     /// <summary>
-    /// Operators and invocations that do not bind and are counted as if they did, or <see langword="null"/>
-    /// </summary>
-    private readonly ICollection<SyntaxNode> _assumedNodes;
-
-    /// <summary>
     /// Increments counted so far, recursion left out
     /// </summary>
     private readonly List<CognitiveComplexityIncrement> _increments = [];
@@ -82,16 +77,11 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// </summary>
     /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
     /// <param name="member">The judged method or local function, or <see langword="null"/> for another member</param>
-    /// <param name="assumedNodes">Operators and invocations that are counted as if they bound, or <see langword="null"/></param>
     /// <param name="cancellationToken">Cancellation token</param>
-    private CognitiveComplexityWalker(SemanticModel semanticModel,
-                                      IMethodSymbol member,
-                                      ICollection<SyntaxNode> assumedNodes,
-                                      CancellationToken cancellationToken)
+    private CognitiveComplexityWalker(SemanticModel semanticModel, IMethodSymbol member, CancellationToken cancellationToken)
     {
         _semanticModel = semanticModel;
         _member = member == null ? null : Normalize(member);
-        _assumedNodes = assumedNodes;
         _cancellationToken = cancellationToken;
     }
 
@@ -106,15 +96,13 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <param name="semanticModel">Semantic model of the body's syntax tree</param>
     /// <param name="member">The judged method or local function, whose invocations count as recursion, or <see langword="null"/> for a member that cannot be invoked</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <param name="assumedNodes">Binary <c>&amp;</c>, <c>|</c>, and <c>^</c> expressions that are counted as operators of <c>bool</c>, and invocations that are counted as recursion, although the compiler does not bind them; <see langword="null"/> to count what the compiler binds</param>
     /// <returns>Cognitive complexity</returns>
     internal static CognitiveComplexity Compute(SyntaxNode body,
                                                 SemanticModel semanticModel,
                                                 IMethodSymbol member,
-                                                CancellationToken cancellationToken,
-                                                ICollection<SyntaxNode> assumedNodes = null)
+                                                CancellationToken cancellationToken)
     {
-        var walker = new CognitiveComplexityWalker(semanticModel, member, assumedNodes, cancellationToken);
+        var walker = new CognitiveComplexityWalker(semanticModel, member, cancellationToken);
 
         walker.Visit(body);
 
@@ -124,17 +112,6 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
         }
 
         return new CognitiveComplexity(walker._increments, walker._hasNestedStructure);
-    }
-
-    /// <summary>
-    /// Determines whether a called method is the member: every reference to one method compares equal, whatever its form
-    /// </summary>
-    /// <param name="target">Called method</param>
-    /// <param name="member">Member</param>
-    /// <returns><see langword="true"/> when both are the same method; otherwise <see langword="false"/></returns>
-    internal static bool IsSameMethod(IMethodSymbol target, IMethodSymbol member)
-    {
-        return SymbolEqualityComparer.Default.Equals(Normalize(target), Normalize(member));
     }
 
     /// <summary>
@@ -182,16 +159,6 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Determines whether a type is <c>bool</c> or <c>bool?</c>
-    /// </summary>
-    /// <param name="type">Type</param>
-    /// <returns><see langword="true"/> for <c>bool</c> or <c>bool?</c>; otherwise <see langword="false"/></returns>
-    internal static bool IsBooleanOrNullableBoolean(ITypeSymbol type)
-    {
-        return StripNullable(type).SpecialType == SpecialType.System_Boolean;
-    }
-
-    /// <summary>
     /// Normalizes a method symbol so that every reference to one method compares equal: the defining part of a partial
     /// method, the declared form of a reduced extension method, and the original definition of a constructed method
     /// </summary>
@@ -203,6 +170,16 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
         method = method.OriginalDefinition;
 
         return method.PartialDefinitionPart ?? method;
+    }
+
+    /// <summary>
+    /// Determines whether a type is <c>bool</c> or <c>bool?</c>
+    /// </summary>
+    /// <param name="type">Type</param>
+    /// <returns><see langword="true"/> for <c>bool</c> or <c>bool?</c>; otherwise <see langword="false"/></returns>
+    private static bool IsBooleanOrNullableBoolean(ITypeSymbol type)
+    {
+        return StripNullable(type).SpecialType == SpecialType.System_Boolean;
     }
 
     /// <summary>
@@ -319,7 +296,7 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     /// <summary>
     /// Determines whether a binary expression is a binary logical operator: <c>&amp;&amp;</c> and <c>||</c>, and
     /// <c>&amp;</c>, <c>|</c>, and <c>^</c> when the operator is the logical operator of <c>bool</c> or <c>bool?</c>
-    /// operands or is assumed to be
+    /// operands
     /// </summary>
     /// <param name="expression">Expression</param>
     /// <returns><see langword="true"/> for a binary logical operator; otherwise <see langword="false"/></returns>
@@ -334,10 +311,9 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
             case SyntaxKind.BitwiseAndExpression:
             case SyntaxKind.BitwiseOrExpression:
             case SyntaxKind.ExclusiveOrExpression:
-                return (_semanticModel.GetSymbolInfo(expression,
-                                                     _cancellationToken).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator } method
-                        && IsBooleanOrNullableBoolean(method.ReturnType))
-                       || IsAssumed(expression);
+                return _semanticModel.GetSymbolInfo(expression,
+                                                    _cancellationToken).Symbol is IMethodSymbol { MethodKind: MethodKind.BuiltinOperator } method
+                       && IsBooleanOrNullableBoolean(method.ReturnType);
 
             default:
                 return false;
@@ -345,25 +321,14 @@ internal sealed class CognitiveComplexityWalker : CSharpSyntaxWalker
     }
 
     /// <summary>
-    /// Determines whether an expression that the compiler does not bind is counted as if it did
-    /// </summary>
-    /// <param name="expression">Expression</param>
-    /// <returns><see langword="true"/> when the expression is counted; otherwise <see langword="false"/></returns>
-    private bool IsAssumed(ExpressionSyntax expression)
-    {
-        return _assumedNodes?.Contains(expression) == true;
-    }
-
-    /// <summary>
-    /// Determines whether an invocation calls the judged member itself or is assumed to
+    /// Determines whether an invocation calls the judged member itself
     /// </summary>
     /// <param name="node">Invocation</param>
     /// <returns><see langword="true"/> for a call of the judged member; otherwise <see langword="false"/></returns>
     private bool IsRecursion(InvocationExpressionSyntax node)
     {
-        return (_semanticModel.GetSymbolInfo(node, _cancellationToken).Symbol is IMethodSymbol target
-                && SymbolEqualityComparer.Default.Equals(Normalize(target), _member))
-               || IsAssumed(node);
+        return _semanticModel.GetSymbolInfo(node, _cancellationToken).Symbol is IMethodSymbol target
+               && SymbolEqualityComparer.Default.Equals(Normalize(target), _member);
     }
 
     /// <summary>
