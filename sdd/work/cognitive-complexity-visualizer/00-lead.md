@@ -87,7 +87,9 @@ Request during the run, not a change of its scope: the run's final message repor
 | 21 | auditor | Finding 2 of `25-auditor.md`: a generic call whose type argument cannot be inferred loses the line. Repeat of finding 1's class? | repair round 2, treated by its cause: findings 1 and 2 both take a type the compiler invents for something it could not bind for a real type. One place decides whether a type is such a stand-in, for every reader of a type in the class; the tests cover each stand-in at each reader | the predicates differ, but the mechanism is related; a repair of one predicate would leave the next | PLAY-024 demands the line | – |
 | 22 | implementer | An unknown type can make a self-call bind to another overload (`M(Id(o[0].X))` binds to `M(object)`): wrong total, no line | as built, no line | PLAY-024 names only calls that do not bind because of an unknown name; this one binds, and the page has no sign that another overload would win | same as the answered `partial` row ("where the page can tell"); named in the PR and the final report | 27 |
 | 23 | implementer | Three results of repair 2 without a test: a recursive generic call as an operand (line), a call of a method with an undeclared return type (line), `var a = null` (no line) | tests added before the audit | PLAY-024 decides each | unchanged requirement | – |
-| 24 | auditor | Findings 3 and 4 of `31-auditor.md`: the line about unknown types is again wrong; all four audit findings come from modelling what the compiler would do with declarations it does not have | an architecture finding, not repair round 3: the model is dropped for a cheap check on the cause, an operator or self-call that the compiler does not bind. It shows the line in more cases, so it is an output question (fifth batch); no role runs until the answer | `findings.md`, *Refuse by the cause* (FC-044) | answered: fifth batch, A | – |
+| 24 | auditor | Findings 3 and 4 of `31-auditor.md`: the line about unknown types is again wrong; all four audit findings come from modelling what the compiler would do with declarations it does not have | an architecture finding, not repair round 3: the model is dropped for a cheap check on the cause, an operator or self-call that the compiler does not bind. It shows the line in more cases, so it is an output question (fifth batch); no role runs until the answer | `findings.md`, *Refuse by the cause* (FC-044) | answered: fifth batch, A | 34f1cc2 |
+| 25 | implementer | Explicit interface implementation `I.M` that calls `_order.M(i)`: no line | as built | the call can only reach the interface's method, never the explicit implementation itself, so it is no recursion, as with `base` | standing answer; same reason as the sixth batch | 34f1cc2 |
+| 26 | implementer | `v.Len()` on `var v = null` is no unknown name | as built | the mistake is in the code itself, which the project has too | PLAY-022's definition | 34f1cc2 |
 
 ## Follow-up candidates
 
@@ -96,7 +98,6 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: sixth batch answered (A), with the standing answer above.
-- Next: spec author (`33`) and test implementer (`34`) at the same time, implementer (`35`, deletes the model), cleaner (`36`), spec checker (`37`), auditor (`38`), validator (`39`).
-- Note for the final report: the line about unknown types costs about 1000 production lines as built; all of it exists only because RH2009 asks the compiler for types.
+- Last step: simple rule built (`35-implementer.md`, 34f1cc2); 514 Playground tests pass; the line's code went from 1011 to 377 lines, one class.
+- Next: cleaner (`36`), spec checker (`37`) and auditor (`38`) at the same time, validator (`39`), publish.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
