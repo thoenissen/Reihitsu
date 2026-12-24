@@ -47,6 +47,13 @@ Fourth batch (raised by `14-spec-checker.md`). The maintainer took both recommen
 1. A: coming back to the margin with Tab keeps the line that was current; clicking or tapping a line of notes makes it the current one, so an arrow key goes on from it; unticking and ticking the box without "Format" starts at the first line of notes. New notes after "Format" start at the first line, as specified.
 2. A: a screen reader says `Cognitive complexity` as the margin's name, together with the current line of notes.
 
+Fifth batch (decision 24). The maintainer took the recommendation, A, the simple rule for the line about unknown types; it replaces "exactly when an unknown name can change a total" of the second batch's answer 6:
+
+- The line appears when the code uses an unknown name and the compiler cannot resolve a `&`, `|`, `^`, or a call by the member's own name. If in doubt, it appears.
+- The answered exceptions stay: enum flags (third batch, 1A: both sides values of the same undeclared type, written as a variable of that type or as `Type.Member`), a result compared with a number, an operand that cannot be a `bool` (`order.Flags & 4`), and recursion that already counted (`Find(id - 1) + _order.Find(id)`).
+- Shown as the price: the line also appears for `(a & b) & order.IsPaid`, and for `Text("a")` with a wrong argument when an unknown type stands elsewhere in the code. The totals do not change.
+- Reason given: an unneeded warning does little harm, a wrong total without one misleads; the model of the compiler is deleted.
+
 Request during the run, not a change of its scope: the run's final message reports to the maintainer which types (and other causes) can make a page total differ from the real RH2009 diagnostic. The maintainer holds that cognitive complexity should not depend on types at all and wants to look at that separately, after this run. Facts for it: RH2009 asks the compiler in two places, whether `&`, `|`, `^` is the operator of `bool`, and which method a call binds to (recursion). Other causes: `#if` symbols, members in another part of a partial type, ambiguous implicit usings, a configured limit.
 
 ## Decisions taken
@@ -76,7 +83,7 @@ Request during the run, not a change of its scope: the run's final message repor
 | 21 | auditor | Finding 2 of `25-auditor.md`: a generic call whose type argument cannot be inferred loses the line. Repeat of finding 1's class? | repair round 2, treated by its cause: findings 1 and 2 both take a type the compiler invents for something it could not bind for a real type. One place decides whether a type is such a stand-in, for every reader of a type in the class; the tests cover each stand-in at each reader | the predicates differ, but the mechanism is related; a repair of one predicate would leave the next | PLAY-024 demands the line | – |
 | 22 | implementer | An unknown type can make a self-call bind to another overload (`M(Id(o[0].X))` binds to `M(object)`): wrong total, no line | as built, no line | PLAY-024 names only calls that do not bind because of an unknown name; this one binds, and the page has no sign that another overload would win | same as the answered `partial` row ("where the page can tell"); named in the PR and the final report | 27 |
 | 23 | implementer | Three results of repair 2 without a test: a recursive generic call as an operand (line), a call of a method with an undeclared return type (line), `var a = null` (no line) | tests added before the audit | PLAY-024 decides each | unchanged requirement | – |
-| 24 | auditor | Findings 3 and 4 of `31-auditor.md`: the line about unknown types is again wrong; all four audit findings come from modelling what the compiler would do with declarations it does not have | an architecture finding, not repair round 3: the model is dropped for a cheap check on the cause, an operator or self-call that the compiler does not bind. It shows the line in more cases, so it is an output question (fifth batch); no role runs until the answer | `findings.md`, *Refuse by the cause* (FC-044) | it is in question | – |
+| 24 | auditor | Findings 3 and 4 of `31-auditor.md`: the line about unknown types is again wrong; all four audit findings come from modelling what the compiler would do with declarations it does not have | an architecture finding, not repair round 3: the model is dropped for a cheap check on the cause, an operator or self-call that the compiler does not bind. It shows the line in more cases, so it is an output question (fifth batch); no role runs until the answer | `findings.md`, *Refuse by the cause* (FC-044) | answered: fifth batch, A | – |
 
 ## Follow-up candidates
 
@@ -85,7 +92,7 @@ Request during the run, not a change of its scope: the run's final message repor
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: audit of repair 2 (`31-auditor.md`, head f70b560): two high findings, decision 24. Fifth batch posted to the maintainer, waiting: A, the line at every `&`, `|`, `^` and self-call that does not bind while the code holds an unknown name, except the answered flag, number, and already-counted cases; B, keep the exact condition and repair the model.
-- Next with A: spec author (PLAY-024, change doc, guide), test implementer, implementer (delete the model), cleaner, spec checker, auditor, validator. With B: repair round 3.
+- Last step: fifth batch answered (A). Findings 3 and 4 of `31-auditor.md` are resolved by the structural change of decision 24, which is no repair round (2 of 3 used).
+- Next: spec author (`32`), test implementer (`33`), implementer (`34`, deletes the model), cleaner (`35`), spec checker (`36`), auditor (`37`), validator (`38`).
 - Note for the final report: the line about unknown types costs about 1000 production lines as built; all of it exists only because RH2009 asks the compiler for types.
 - For every role: the user asked that slow commands finish sooner without dropping any check: split slow test runs into independent parts and run them at the same time (build once first; parallel builds of one tree collide), and keep measuring scripts to about a minute.
