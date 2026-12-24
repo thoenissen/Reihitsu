@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-BREAK-102 (new), SHARED-JOIN-003 (new), FMT-BREAK-076, FMT-BREAK-097, FMT-BREAK-100, RH5401-001, RH5401-003, RH5401-004, RH5408-001, RH5408-002, RH5408-003, RH5408-005, RH5419-001, RH5419-003, RH5419-004, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-063, FMT-BREAK-083, FMT-BLANK-019, FMT-INDENT-034, FMT-SPACE-043 (reach, examples, or the owner they name), FMT-BREAK-011, FMT-BREAK-024, FMT-BREAK-026, FMT-UNSUP-017 (rationale only) |
+| Affected requirements | FMT-BREAK-102 (new), SHARED-JOIN-003 (new), FMT-BREAK-076, FMT-BREAK-097, FMT-BREAK-100, RH5401-001, RH5401-003, RH5401-004, RH5408-001, RH5408-002, RH5408-003, RH5408-005, RH5419-001, RH5419-003, RH5419-004, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-031, FMT-BREAK-037, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-059, FMT-BREAK-063, FMT-BREAK-083, FMT-BLANK-019, FMT-INDENT-034, FMT-SPACE-043 (reach, examples, or the owner they name), FMT-BREAK-011, FMT-BREAK-024, FMT-BREAK-026, FMT-UNSUP-017 (rationale only) |
 | Depends on | [The formatter wraps lines over the maximum line length at operators, conditional expressions, patterns, collections, and base lists, and lays out `for` headers and tuples whoever wrote their line breaks](wrap-remaining-constructs.md), [A declaration's head joins its type and its name, and the keywords of a delegate, an event, and an operator head](declaration-head-joins.md), [A comment or directive in a declaration's head is unsupported](unsupported-declaration-head-trivia.md), [RH5419's fix joins an indexer's parameter list only where the formatter does](rh5419-fix-follows-formatter.md) |
 
 ## What
@@ -818,6 +818,15 @@ The maintainer chose to report the whole declaration when its accessors stand on
 ### A comment or a directive inside the initializer's value (maintainer)
 
 The maintainer chose to report the property and to leave the comment inside the value: what the value looks like says nothing about the accessors, as decided for its line breaks. A comment between the accessors or in front of the value keeps the rule silent.
+
+### The rule pages say what counts (maintainer)
+
+The new texts of the rule pages follow the answers that change the reports, and the maintainer chose those answers with their effect on the pages stated:
+
+- The pages of RH5401 and RH5419 say that the line breaks in front of the name count, as *A line break in the head is reported* decides. On the page of RH5419 this includes the line break between `this` and the `[`.
+- The page of RH5408 says that line breaks inside the initializer's value do not count, as *Accessors in front of a wrapped value* decides.
+
+The page of RH5408 also names the modifiers, the type, and the name as parts of the line. The question named only the other two pages for this; the text follows the same answer, which holds for all three rules.
 
 ### Tuple types are not wrapped (maintainer)
 
