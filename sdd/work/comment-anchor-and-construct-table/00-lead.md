@@ -62,7 +62,8 @@ None open. Batch 2, answered above, was: `04-spec-author.md` names the places ea
 
 - RH5206, two switch expressions behind each other on one line: the fix makes no progress (`03-skeptic.md`) — `register`: damages no code, no corpus hit.
 - Analyzer cost of a comment in front of every link of a long chain, more than linear on `main` already (`06-test-implementer.md`) — `register` unless the run's change removes or worsens it: damages no code, no corpus hit named.
+- Cleanup: the tokens that form a link operator are stated in `FluentChain.GetLinkOperatorTokens`, `FluentChainUtilities.GetLinkOperator`, and `FluentChainAnalysisHelper` (`12-auditor.md`) — `register`, cleanup, exists on `main`.
 
 ## State
 
-Implemented (07, 09), main merged at 2ad336e (08). Cleaned (10, no change). Spec check consistent (11). Auditor (12, full) next, then the validator (13).
+Audit passed (12), audited SHA 4b1d7c96330e68c59a457d430fe2e2afe1a79f6d, no findings. Validator (13) running, then publish (section 8). No candidate is marked `issue`, so no issue manager. The PR must state decision 1's departure.
