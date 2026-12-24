@@ -3,11 +3,12 @@
 /// <summary>
 /// The gaps between two tokens that the line-break phase joins onto one line (FMT-BREAK-009, FMT-BREAK-016, FMT-BREAK-017,
 /// FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070 to
-/// FMT-BREAK-072, FMT-BREAK-076), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
+/// FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-102), and the gaps in front of the opening delimiter of a parameter list that the line-break phase joins onto the
 /// declaration's line (FMT-BREAK-011, FMT-BREAK-045). The precheck refuses each of them when it holds a comment, a directive,
 /// or disabled text (FMT-UNSUP-017) — in front of a statement's, a declaration's, or a directive's <c>;</c> and of the <c>;</c>
 /// of an expression body only a comment —, except the gaps inside a <c>ref</c> or <c>scoped</c> type, which it refuses wherever
-/// the type stands (FMT-UNSUP-024)
+/// the type stands (FMT-UNSUP-024), and the gaps inside a function-pointer type and between the brackets of an array rank
+/// specifier, which it refuses only inside the type of a declaration or a parameter (FMT-UNSUP-004, FMT-UNSUP-024)
 /// </summary>
 internal enum JoinedGap
 {
@@ -219,6 +220,17 @@ internal enum JoinedGap
     /// FMT-BREAK-076
     /// </summary>
     TypeArgumentList,
+
+    /// <summary>
+    /// Inside a function-pointer type, from its <c>delegate</c> through the <c>&lt;</c> of its parameter list, the brackets of its
+    /// calling conventions included; joined by FMT-BREAK-102
+    /// </summary>
+    FunctionPointerType,
+
+    /// <summary>
+    /// Between the <c>[</c> and the <c>]</c> of an array rank specifier that holds no size; joined by FMT-BREAK-102
+    /// </summary>
+    ArrayBrackets,
 
     /// <summary>
     /// Between the last token of a declaration's type, or the <c>var</c> of a <c>var</c> pattern, and the token behind it that

@@ -12,7 +12,7 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 /// <summary>
 /// Shared decisions about the constructs whose authored line breaks are all joined: the header of a <c>for</c> statement
-/// (FMT-BREAK-099), and a tuple expression and the parenthesized names behind a <c>var</c> (FMT-BREAK-100). The code between
+/// (FMT-BREAK-099), and a tuple expression, a tuple type, and the parenthesized names behind a <c>var</c> (FMT-BREAK-100). The code between
 /// the braces of a block, of an initializer that always stands on several lines, or of a switch expression is no part of the
 /// construct around the braces and is laid out as anywhere else
 /// </summary>
@@ -21,13 +21,13 @@ internal static class JoinedConstructUtilities
     #region Methods
 
     /// <summary>
-    /// Determines whether a node is a tuple expression or the parenthesized names behind a <c>var</c>
+    /// Determines whether a node is a tuple expression, a tuple type, or the parenthesized names behind a <c>var</c>
     /// </summary>
     /// <param name="node">The node</param>
-    /// <returns><see langword="true"/> if the node is one of them; a tuple type and a positional pattern are not</returns>
+    /// <returns><see langword="true"/> if the node is one of them; a positional pattern is not</returns>
     public static bool IsTuple(SyntaxNode node)
     {
-        return node is TupleExpressionSyntax or ParenthesizedVariableDesignationSyntax;
+        return node is TupleExpressionSyntax or TupleTypeSyntax or ParenthesizedVariableDesignationSyntax;
     }
 
     /// <summary>

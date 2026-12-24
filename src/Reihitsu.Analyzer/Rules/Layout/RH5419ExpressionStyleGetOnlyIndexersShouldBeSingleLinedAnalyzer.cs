@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Layout;
 
@@ -49,9 +50,10 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzer : D
 
     /// <summary>
     /// Analyzing all <see cref="SyntaxKind.IndexerDeclaration"/> occurrences. An expression-bodied indexer is reported when
+    /// its head, through the <c>[</c> of its parameter list, is wrapped (<see cref="SyntaxNodeUtilities.IsHeadWrapped"/>), when
     /// the <c>[</c> and the <c>]</c> of its parameter list are on different lines, or when its <c>=&gt;</c> or the first
-    /// token of its expression is not on the line of the <c>]</c> (RH5419-001). The line of <c>this</c> does not count, and
-    /// the expression may continue on later lines
+    /// token of its expression is not on the line of the <c>]</c> (RH5419-001). The
+    /// expression may continue on later lines
     /// </summary>
     /// <param name="context">Context</param>
     private void OnIndexerDeclaration(SyntaxNodeAnalysisContext context)
@@ -64,7 +66,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzer : D
 
         var closeBracketLine = GetStartLine(indexerDeclaration.ParameterList.CloseBracketToken);
 
-        if (GetStartLine(indexerDeclaration.ParameterList.OpenBracketToken) != closeBracketLine
+        if (SyntaxNodeUtilities.IsHeadWrapped(indexerDeclaration, indexerDeclaration.ParameterList.OpenBracketToken)
+            || GetStartLine(indexerDeclaration.ParameterList.OpenBracketToken) != closeBracketLine
             || GetStartLine(indexerDeclaration.ExpressionBody.ArrowToken) != closeBracketLine
             || GetStartLine(indexerDeclaration.ExpressionBody.Expression.GetFirstToken()) != closeBracketLine)
         {
