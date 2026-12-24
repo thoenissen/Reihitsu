@@ -22,6 +22,7 @@ _None._
 ## Internal choices
 - The accessible name stands in PLAY-025, which already holds what assistive technology reads; the alternative was PLAY-017.
 - "Format" always starts at the first line, also when it gives the same notes; the answer speaks of new notes "after Format".
+- Repair after `18-spec-checker.md`, finding 1 (decision 16): PLAY-017 now says that every "Format" starts at the first line of notes, also with the same notes; the change doc already says so and is unchanged.
 
 ## Follow-up candidates
 _None._
