@@ -76,20 +76,20 @@ internal static class ConstructPartsCodeFixUtilities
     /// <returns>The spans of the parts</returns>
     public static IEnumerable<TextSpan> GetParameterParts(SyntaxNode parameterList)
     {
-        return ((ParameterListSyntax)parameterList).Parameters.Select(static parameter => parameter.Span);
+        return ((BaseParameterListSyntax)parameterList).Parameters.Select(static parameter => parameter.Span);
     }
 
     /// <summary>
     /// Determines whether a fix may lay out a parameter list through the formatter: not when a comment, a preprocessor
     /// directive, or disabled text sits in the list (RH5107-004, RH5108-004, RH5109-004), or when the list holds syntax the
-    /// formatter does not support (SHARED-FIX-010). The trailing side of the closing parenthesis is not checked, because the
-    /// formatter restores the last token's trailing trivia unconditionally, so a comment behind the closing parenthesis is
-    /// never crossed. The leading side of the opening parenthesis is checked, because the same entry point restores the first
+    /// formatter does not support (SHARED-FIX-010). The trailing side of the closing token is not checked, because the
+    /// formatter restores the last token's trailing trivia unconditionally, so a comment behind the closing token is
+    /// never crossed. The leading side of the opening token is checked, because the same entry point restores the first
     /// token's leading trivia only when the token does not start a line
     /// </summary>
     /// <param name="parameterList">The parameter list</param>
     /// <returns><see langword="true"/> if the fix may lay out the list; otherwise, <see langword="false"/></returns>
-    public static bool MayLayOutParameterList(ParameterListSyntax parameterList)
+    public static bool MayLayOutParameterList(BaseParameterListSyntax parameterList)
     {
         return SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(parameterList) == false
                && ReihitsuFormatter.FindUnsupportedSyntax(parameterList) == null;

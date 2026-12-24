@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-JOIN |
 | Status | Active |
-| Code owners | `SyntaxTreeErrorVerdictCache` |
+| Code owners | `SyntaxTreeErrorVerdictCache`, `ParameterListLayoutPolicy` |
 | Uses | FMT-BREAK-001, FMT-BREAK-058, FMT-BREAK-100, FMT-BREAK-102, FMT-PIPE-005, FMT-UNSUP-017, FMT-UNSUP-024, RH5105-005, RH5419-001, SHARED-DIAG-010, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-013 |
 
 This spec covers the rules that report a token or an element that belongs on the line of the token in front of it, such as an opening parenthesis below a declaration's name, a first argument below its opening parenthesis, or a semicolon below its declaration: when the gap in front of it keeps such a rule from reporting, and when a whole file is not analyzed. It also states when the head of a property or an indexer counts as wrapped for the rules that ask for such a member on one line, and which indexers the rules about the line breaks of a parameter list check, and how their fixes lay out such a list. Each rule that uses this spec states which tokens it reports and names the requirements of this spec it follows.

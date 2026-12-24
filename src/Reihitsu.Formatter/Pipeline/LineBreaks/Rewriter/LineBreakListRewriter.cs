@@ -80,9 +80,9 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Collapses a parameter-list opener — the opening parenthesis, or the opening bracket of an indexer's parameter list
     /// (FMT-BREAK-011) — when the owning declaration contains the previous token whose trailing trivia owns the line
-    /// break. This is the single collapse policy for every parameter-list owner covered by
-    /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c>'s <c>ParameterListParentPolicy</c>, for indexers, and
-    /// for a parenthesized lambda with an explicit return type (FMT-BREAK-045):
+    /// break. This is the single collapse policy for every owner of a parameter list that
+    /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c> checks, for every indexer, and for a
+    /// parenthesized lambda with an explicit return type (FMT-BREAK-045):
     /// unlike a policy scoped to the parameter list alone, resolving the previous token from the owning declaration
     /// reaches it even when a type-parameter list separates the declaration token from the opening parenthesis. The owner
     /// holds both tokens of the gap, and the precheck refuses an input that holds a comment, a directive, or disabled text
@@ -96,7 +96,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                                                                          BaseParameterListSyntax parameterList)
         where TNode : SyntaxNode
     {
-        var openParenToken = GetOpenToken(parameterList);
+        var openParenToken = SyntaxNodeUtilities.GetOpeningToken(parameterList);
         var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(openParenToken);
 
         if (previousToken == default
@@ -113,32 +113,6 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                                   (original, _) => original == previousToken
                                                        ? newPreviousToken
                                                        : newOpenParen);
-    }
-
-    /// <summary>
-    /// Returns the opening delimiter of a parameter list: the opening parenthesis, or the opening bracket of an indexer's
-    /// parameter list
-    /// </summary>
-    /// <param name="parameterList">The parameter list</param>
-    /// <returns>The opening delimiter</returns>
-    private static SyntaxToken GetOpenToken(BaseParameterListSyntax parameterList)
-    {
-        return parameterList is BracketedParameterListSyntax bracketedParameterList
-                   ? bracketedParameterList.OpenBracketToken
-                   : ((ParameterListSyntax)parameterList).OpenParenToken;
-    }
-
-    /// <summary>
-    /// Returns the closing delimiter of a parameter list: the closing parenthesis, or the closing bracket of an indexer's
-    /// parameter list
-    /// </summary>
-    /// <param name="parameterList">The parameter list</param>
-    /// <returns>The closing delimiter</returns>
-    private static SyntaxToken GetCloseToken(BaseParameterListSyntax parameterList)
-    {
-        return parameterList is BracketedParameterListSyntax bracketedParameterList
-                   ? bracketedParameterList.CloseBracketToken
-                   : ((ParameterListSyntax)parameterList).CloseParenToken;
     }
 
     /// <summary>
@@ -206,7 +180,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     private static TList CollapseCloseParenToParameterLine<TList>(TList node)
         where TList : BaseParameterListSyntax
     {
-        var closeToken = GetCloseToken(node);
+        var closeToken = SyntaxNodeUtilities.GetClosingToken(node);
 
         if (TokenLocator.TryGetPreviousToken(node, closeToken, out var previousToken) == false
             || TokenGapUtilities.HasLineBreakBetween(previousToken, closeToken) == false)
