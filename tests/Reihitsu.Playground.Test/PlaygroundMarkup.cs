@@ -296,6 +296,19 @@ internal static class PlaygroundMarkup
     }
 
     /// <summary>
+    /// Checks whether an element is a stop in the keyboard's tab order: a control or an element with a <c>tabindex</c>, unless
+    /// that is negative
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <returns><see langword="true"/> when the element is a stop</returns>
+    internal static bool IsTabStop(IElement element)
+    {
+        return int.TryParse(element.GetAttribute("tabindex"), out var index)
+                   ? index >= 0
+                   : element.Matches("a[href], button, input, textarea, select");
+    }
+
+    /// <summary>
     /// Enters a text into the input and presses "Format", and waits until the page has finished the work both started
     /// </summary>
     /// <param name="page">The rendered page</param>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 
 using AngleSharp.Dom;
@@ -145,6 +146,36 @@ public class ComplexityCheckboxTests
             page.Format(ComplexitySamples.Marked);
 
             Assert.AreEqual(ComplexitySamples.MarkedNotes, page.GetNotes());
+        }
+    }
+
+    /// <summary>
+    /// Verifies that "Format" replaces the output and the notes together: the page never shows the one with the notes of the
+    /// other, nor without notes, while it counts
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-017")]
+    public void FormatReplacesTheOutputAndTheNotesTogether()
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            var states = new List<string>();
+
+            page.Page.OnMarkupUpdated += (_, _) =>
+                                         {
+                                             lock (states)
+                                             {
+                                                 states.Add(page.GetNotes());
+                                             }
+                                         };
+
+            page.Format(ComplexitySamples.Marked);
+
+            lock (states)
+            {
+                Assert.AreSequenceEqual(new[] { ComplexitySamples.SumNotes, ComplexitySamples.MarkedNotes },
+                                        states.Prepend(ComplexitySamples.SumNotes).Distinct().ToList());
+            }
         }
     }
 

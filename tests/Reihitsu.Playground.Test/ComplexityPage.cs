@@ -35,6 +35,15 @@ namespace Reihitsu.Playground.Test;
 /// element <c>.playground-note</c>, with <c>", "</c> between them.
 /// </description>
 /// </item>
+/// <item>
+/// <description>
+/// Exactly one element of the margin, the margin itself included, is a tab stop (<c>tabindex="0"</c>): the margin as a whole, or
+/// the current line of notes; anything else in it that takes the focus has <c>tabindex="-1"</c>. Exactly one element of the
+/// margin has <c>aria-current="true"</c>, also while the margin does not have the focus: the current line of notes, whose text
+/// is all the notes of its row. The component handles the <c>keydown</c> event of the tab stop, with the keys
+/// <c>ArrowDown</c> and <c>ArrowUp</c>. It may call JavaScript, to move the focus or to scroll, and must not need an answer.
+/// </description>
+/// </item>
 /// <item><description>A line about the complexity is the text of an element with the role <c>status</c>; without a line, that element is missing or empty.</description></item>
 /// </list>
 /// </summary>
@@ -81,6 +90,16 @@ internal sealed class ComplexityPage : IDisposable
     /// </summary>
     private readonly BunitContext _context = new();
 
+    /// <summary>
+    /// What the last "Format" gives; <see langword="null"/> until it is pressed
+    /// </summary>
+    private PlaygroundFormatResult? _formatted;
+
+    /// <summary>
+    /// Whether the checkbox is ticked
+    /// </summary>
+    private bool _isTicked;
+
     #endregion // Fields
 
     #region Constructor
@@ -94,6 +113,9 @@ internal sealed class ComplexityPage : IDisposable
                                             {
                                                 BaseAddress = PlaygroundSite.Address
                                             });
+
+        // The margin may move the focus and scroll through JavaScript, which only a browser runs
+        _context.JSInterop.Mode = JSRuntimeMode.Loose;
 
         Page = _context.Render<Home>();
     }
@@ -196,21 +218,28 @@ internal sealed class ComplexityPage : IDisposable
     }
 
     /// <summary>
-    /// Enters a text into the input and presses "Format"
+    /// Enters a text into the input, presses "Format", and waits until the page shows the new output and, with the checkbox
+    /// ticked, what it says about its complexity
     /// </summary>
     /// <param name="source">The text</param>
     internal void Format(string source)
     {
+        _formatted = PlaygroundFormatter.Format(source);
+
         PlaygroundMarkup.Format(Page, source);
+        WaitForCount();
     }
 
     /// <summary>
-    /// Ticks the checkbox
+    /// Ticks the checkbox, and waits until the page shows the notes of the output or a line that says why there are none
     /// </summary>
     internal void Tick()
     {
         Checkbox.Change(true);
+        _isTicked = true;
+
         PlaygroundMarkup.Settle(Page);
+        WaitForCount();
     }
 
     /// <summary>
@@ -219,7 +248,46 @@ internal sealed class ComplexityPage : IDisposable
     internal void Untick()
     {
         Checkbox.Change(false);
+        _isTicked = false;
+
         PlaygroundMarkup.Settle(Page);
+    }
+
+    /// <summary>
+    /// Presses a key in the margin's tab stop
+    /// </summary>
+    /// <param name="key">The key</param>
+    /// <param name="times">How often the key is pressed</param>
+    internal void Press(string key, int times = 1)
+    {
+        for (var press = 0; press < times; press++)
+        {
+            GetMarginStop().KeyDown(key);
+            PlaygroundMarkup.Settle(Page);
+        }
+    }
+
+    /// <summary>
+    /// Gets the notes of the current line, and asserts that the margin marks one whole line of notes as the current one and that
+    /// its tab stop is this line or the margin as a whole
+    /// </summary>
+    /// <returns>The notes</returns>
+    internal string GetCurrentNotes()
+    {
+        var margin = Page.Find(".playground-notes");
+        var marked = margin.QuerySelectorAll("[aria-current='true']");
+
+        Assert.HasCount(1, marked, "The margin must mark exactly one line of notes as the current one.");
+
+        var row = margin.Children.Single(row => row.Contains(marked[0]));
+        var stop = GetMarginStop();
+
+        Assert.IsNotEmpty(row.TextContent.Trim(), "A line without notes must not be the current one.");
+        Assert.AreEqual(row.TextContent.Trim(), marked[0].TextContent.Trim(), "The whole line of notes must be marked.");
+        Assert.IsTrue(stop.ClassList.Contains("playground-notes") || row.Contains(stop),
+                      $"The tab stop must be the margin or its current line: {stop.OuterHtml}");
+
+        return marked[0].TextContent.Trim();
     }
 
     /// <summary>
@@ -346,6 +414,58 @@ internal sealed class ComplexityPage : IDisposable
         }
 
         return totals;
+    }
+
+    /// <summary>
+    /// Gets the one element of the margin, the margin itself included, that is a stop in the tab order
+    /// </summary>
+    /// <returns>The element</returns>
+    private IElement GetMarginStop()
+    {
+        var stops = Page.FindAll(".playground-notes, .playground-notes *").Where(PlaygroundMarkup.IsTabStop).ToList();
+
+        Assert.HasCount(1, stops, "The margin must be one tab stop.");
+
+        return stops[0];
+    }
+
+    /// <summary>
+    /// Waits until the page is done with what the last action started, as far as the site lets it: the count runs outside the
+    /// renderer's dispatcher. The state is read on the dispatcher, so no rendering changes it meanwhile
+    /// </summary>
+    private void WaitForCount()
+    {
+        Assert.IsTrue(SpinWait.SpinUntil(() => Page.InvokeAsync(IsUpToDate).GetAwaiter().GetResult(), _patience),
+                      "The page must show the new output with its notes, or a line that says why there are none.");
+    }
+
+    /// <summary>
+    /// Checks whether the page shows the result of the last "Format" and, with the checkbox ticked, notes or a line, unless the
+    /// output is one without either: code with a syntax error, or marked as generated. The line about the download is final only
+    /// while the site still has to answer
+    /// </summary>
+    /// <returns><see langword="true"/> when the page is up to date</returns>
+    private bool IsUpToDate()
+    {
+        if (_formatted != null
+            && Output != _formatted.Value.Text)
+        {
+            return false;
+        }
+
+        if (_isTicked == false
+            || _formatted?.IsGenerated == true
+            || _formatted?.Errors?.Count > 0)
+        {
+            return true;
+        }
+
+        return Line switch
+               {
+                   LoadingLine => Site.IsIdle == false,
+                   "" => Page.FindAll(".playground-notes").Count > 0,
+                   _ => true
+               };
     }
 
     #endregion // Methods

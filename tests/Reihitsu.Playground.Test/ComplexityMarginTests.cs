@@ -17,6 +17,15 @@ namespace Reihitsu.Playground.Test;
 [TestClass]
 public class ComplexityMarginTests
 {
+    #region Constants
+
+    /// <summary>
+    /// The note of <see cref="ComplexitySamples.Flat"/> that is longer than the margin
+    /// </summary>
+    private const string LongNote = "Validate: total 17, not reported: nothing is nested";
+
+    #endregion // Constants
+
     #region Methods
 
     /// <summary>
@@ -111,8 +120,9 @@ public class ComplexityMarginTests
     }
 
     /// <summary>
-    /// Verifies that a note that can be cut off is a focus stop, so the keyboard and a tap reach it, and that the stylesheet has
-    /// a rule for a note that is pointed at and one for a note that has the focus
+    /// Verifies that the stylesheet has a rule for a line of notes that is pointed at and one for the current line while the
+    /// margin has the focus, and that a tap reaches a long line that is not the current one: it takes the focus, or it becomes
+    /// the current line
     /// </summary>
     [TestMethod]
     [Requirement("PLAY-017")]
@@ -120,16 +130,24 @@ public class ComplexityMarginTests
     {
         using (var page = ComplexityPage.Show(ComplexitySamples.Flat))
         {
-            var row = GetLongRow(PlaygroundStyles.CreateDocument(page.Page.Markup, false));
             var rules = PlaygroundStyles.GetRulesNaming("playground-note");
 
-            Assert.Contains(element => int.TryParse(element.GetAttribute("tabindex"), out var index) && index >= 0,
-                            row.QuerySelectorAll("*").Prepend(row),
-                            $"A long note must be a focus stop: {row.OuterHtml}");
             Assert.IsTrue(Array.Exists(rules, rule => rule.Contains(":hover", StringComparison.Ordinal)),
                           "A note that is pointed at must be shown in full.");
             Assert.IsTrue(Array.Exists(rules, rule => rule.Contains(":focus", StringComparison.Ordinal)),
-                          "A note that has the focus must be shown in full.");
+                          "The current line must be shown in full while the margin has the focus.");
+
+            page.Press("ArrowDown");
+
+            Assert.AreNotEqual(LongNote, page.GetCurrentNotes());
+
+            if (GetLongRow(PlaygroundStyles.CreateDocument(page.Page.Markup, false)).QuerySelector("[tabindex]") == null)
+            {
+                page.Page.FindAll(".playground-note").Single(note => note.TextContent == LongNote).Click();
+                PlaygroundMarkup.Settle(page.Page);
+
+                Assert.AreEqual(LongNote, page.GetCurrentNotes(), "A tapped line of notes must be shown in full.");
+            }
         }
     }
 
@@ -174,7 +192,7 @@ public class ComplexityMarginTests
     {
         return document.QuerySelector(".playground-notes")
                        .Children
-                       .Single(row => row.TextContent.Trim() == "Validate: total 17, not reported: nothing is nested");
+                       .Single(row => row.TextContent.Trim() == LongNote);
     }
 
     /// <summary>

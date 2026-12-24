@@ -67,7 +67,7 @@ public class ComplexityUnknownTypeTests
     [DataRow("int M(int id, bool deep = false) { return _order.M(id); }", 0, DisplayName = "optional parameter")]
     [DataRow("int M(params int[] ids) { return _order.M(1, 2, 3); }", 0, DisplayName = "params")]
     [DataRow("void M() { void Visit(Order order) { Visit(order.Next); } }", 0, DisplayName = "local function")]
-    [DataRow("private bool _paid = Order.IsPaid & Order.IsOpen;", 0, DisplayName = "initializer")]
+    [DataRow("private bool _paid = Order.IsPaid & true;", 0, DisplayName = "initializer")]
     public void UnknownNameThatCanChangeATotalShowsTheLine(string member, int total)
     {
         AssertLine(member, total, true);
@@ -75,8 +75,8 @@ public class ComplexityUnknownTypeTests
 
     /// <summary>
     /// Verifies the further shapes in which an unknown name cannot change a total: an operand that is never a <c>bool</c>, a
-    /// compound assignment, a call by another name or with too many arguments, a recursion that counts already, and
-    /// <c>dynamic</c>, which is no unknown name
+    /// compound assignment, a call by another name or with too many arguments, a recursion that counts already,
+    /// <c>dynamic</c>, which is no unknown name, and two members of one undeclared type
     /// </summary>
     /// <param name="member">The member</param>
     /// <param name="total">The total of the member</param>
@@ -91,9 +91,151 @@ public class ComplexityUnknownTypeTests
     [DataRow("int M(int id) { return _order.M(id) + M(id - 1); }", 1, DisplayName = "counted by a later call")]
     [DataRow("bool M(dynamic item, bool a) { return item & a; }", 0, DisplayName = "dynamic")]
     [DataRow("int M(Order order) { return order == null ? 1 : 0; }", 1, DisplayName = "condition")]
+    [DataRow("private bool _paid = Order.IsPaid & Order.IsOpen;", 0, DisplayName = "two members of one type")]
     public void UnknownNameThatChangesNoTotalShowsNoLine(string member, int total)
     {
         AssertLine(member, total, false);
+    }
+
+    /// <summary>
+    /// Verifies the specification examples, each method on its own: an operator on two values of the same undeclared type, or one
+    /// whose result is compared with a number, does not cause the line
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("bool Number(Kind kind) { return (kind & Kind.A) != 0; }", DisplayName = "Number")]
+    [DataRow("bool Same(Kind kind) { return (kind & Kind.A) == Kind.A; }", DisplayName = "Same")]
+    [DataRow("Kind Members() { return Kind.A | Kind.B | Kind.C; }", DisplayName = "Members")]
+    [DataRow("Kind Variables(Kind first, Kind second) { return first ^ second; }", DisplayName = "Variables")]
+    [DataRow("Kind Without(Kind kind) { return kind & ~(Kind.A | Kind.B); }", DisplayName = "Without")]
+    [DataRow("bool Unknown(Order order) { return ((order.Flags | order.More) & order.Mask) != 0; }", DisplayName = "Unknown")]
+    [DataRow("bool Pattern(Kind kind) { return (kind & Kind.A) is 0; }", DisplayName = "Pattern")]
+    [DataRow("public Kind Kind { get; set; } bool IsA() { return (Kind & Kind.A) == Kind.A; }", DisplayName = "IsA")]
+    [DataRow("bool Settled() { return Settings.Enabled & Settings.Visible; }", DisplayName = "Settled")]
+    public void SpecExampleEnumFlagsShowNoLine(string members)
+    {
+        AssertLineInPlainClass(members, 0, false);
+    }
+
+    /// <summary>
+    /// Verifies the specification examples of the other side, each method on its own: every other operator with an unknown name
+    /// causes the line
+    /// </summary>
+    /// <param name="member">The method</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("bool Setting(bool strict) { return strict & Settings.Enabled; }", DisplayName = "Setting")]
+    [DataRow("bool Members(Order order) { return order.IsPaid & order.IsOpen; }", DisplayName = "Members")]
+    [DataRow("bool Mixed(Order order) { return (order.Kind & Kind.A) == Kind.A; }", DisplayName = "Mixed")]
+    [DataRow("bool Checked(Kind kind, bool strict) { return (kind & Kind.A) != 0 & strict; }", DisplayName = "Checked")]
+    [DataRow("bool Nested(bool strict) { return strict & (Settings.Enabled | Settings.Visible); }", DisplayName = "Nested")]
+    public void SpecExampleOperatorThatIsNoFlagTestShowsTheLine(string member)
+    {
+        AssertLineInPlainClass(member, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies the further forms of a value of an undeclared type: <c>~</c> on a member, <c>T?</c>, a cast, a call of a method
+    /// that returns it, a local variable, a type nested in another one, and a property with the name of its type
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("Kind M(Kind kind) { return kind & ~Kind.A; }", DisplayName = "~ on a member")]
+    [DataRow("Kind M(Kind kind) { return ~kind & Kind.A; }", DisplayName = "~ on a variable")]
+    [DataRow("Kind? M(Kind? first, Kind? second) { return first & second; }", DisplayName = "both T?")]
+    [DataRow("Kind? M(Kind? first, Kind second) { return first | second; }", DisplayName = "T? and T")]
+    [DataRow("Kind M(int value) { return (Kind)value & Kind.A; }", DisplayName = "cast")]
+    [DataRow("Kind Get() { return Kind.A; } Kind M() { return Get() & Kind.A; }", DisplayName = "declared method")]
+    [DataRow("private Kind _kind; bool M() { Kind kind = _kind; return (kind & this._kind) == kind; }", DisplayName = "local variable and field")]
+    [DataRow("bool M() { return Settings.Current.A & Settings.Current.B; }", DisplayName = "longer name")]
+    [DataRow("public Order Order { get; set; } bool M() { return Order.IsPaid & Order.IsOpen; }", DisplayName = "property with the name of its type")]
+    public void ValuesOfOneUndeclaredTypeShowNoLine(string members)
+    {
+        AssertLineInPlainClass(members, 0, false);
+    }
+
+    /// <summary>
+    /// Verifies the boundary of the first case: operands of two undeclared types, of a type whose name the code writes in two
+    /// ways, or of one operand whose type nothing names cause the line, also next to values of one type
+    /// </summary>
+    /// <param name="members">The members of the class; the last one is the method</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("bool M(Kind kind, Mode mode) { return kind & mode; }", DisplayName = "variables of two types")]
+    [DataRow("bool M() { return Kind.A & Mode.A; }", DisplayName = "members of two types")]
+    [DataRow("bool M(Model.Kind kind) { return (kind & Kind.A) == Kind.A; }", DisplayName = "one type written in two ways")]
+    [DataRow("bool M(Order order) { var kind = order.Kind; return (kind & Kind.A) == Kind.A; }", DisplayName = "var")]
+    [DataRow("bool M(Order order) { return Kind.A | Kind.B | order.Kind; }", DisplayName = "unknown type behind two values")]
+    [DataRow("bool M(bool strict) { return strict & Settings.Enabled & Settings.Visible; }", DisplayName = "bool in front of two values")]
+    [DataRow("bool M(Order order) { return ~order.Kind & Kind.A; }", DisplayName = "~ on an unknown type")]
+    [DataRow("public Order Kind { get; set; } bool M(Kind kind) { return (kind & Kind.A) == Kind.A; }", DisplayName = "property with the name of another type")]
+    public void ValuesThatAreNotOfOneUndeclaredTypeShowTheLine(string members)
+    {
+        AssertLineInPlainClass(members, 0, true);
+    }
+
+    /// <summary>
+    /// Verifies every way to compare with a number: a <c>&amp;</c> of two unknown types does not cause the line
+    /// </summary>
+    /// <param name="comparison">The comparison; <c>#</c> stands for the operator in its parentheses</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("# == 0")]
+    [DataRow("# != 0")]
+    [DataRow("# < 1")]
+    [DataRow("# <= 1")]
+    [DataRow("# > 0")]
+    [DataRow("# >= 1")]
+    [DataRow("# is 0")]
+    [DataRow("# is not 0")]
+    [DataRow("0 != #", DisplayName = "number in front")]
+    [DataRow("(#) != 0", DisplayName = "two pairs of parentheses")]
+    [DataRow("# != 0x4u", DisplayName = "unsigned number")]
+    [DataRow("# == mask", DisplayName = "variable")]
+    public void ComparisonWithANumberShowsNoLine(string comparison)
+    {
+        AssertLineInPlainClass($"bool M(Order order, int mask) {{ return {comparison.Replace("#", "(order.Flags & order.Mask)", StringComparison.Ordinal)}; }}",
+                               0,
+                               false);
+    }
+
+    /// <summary>
+    /// Verifies the boundary of the second case: a comparison with anything but a number does not make an operator a test of
+    /// flags
+    /// </summary>
+    /// <param name="comparison">The comparison; <c>#</c> stands for the operator in its parentheses</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("# == true", DisplayName = "== true")]
+    [DataRow("# is true", DisplayName = "is true")]
+    [DataRow("# != strict", DisplayName = "bool variable")]
+    [DataRow("# == order.Mask", DisplayName = "unknown type")]
+    public void ComparisonWithAnythingElseShowsTheLine(string comparison)
+    {
+        AssertLineInPlainClass($"bool M(Order order, bool strict) {{ return {comparison.Replace("#", "(order.Flags & order.Mask)", StringComparison.Ordinal)}; }}",
+                               0,
+                               true);
+    }
+
+    /// <summary>
+    /// Verifies that a test of flags leaves the count of the code around it alone, and that it does not hide another unknown name
+    /// that can change the total
+    /// </summary>
+    /// <param name="member">The method</param>
+    /// <param name="total">The total the page shows</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    [TestMethod]
+    [Requirement("PLAY-024")]
+    [DataRow("int M(Kind kind) { return (kind & Kind.A) != 0 ? 1 : 0; }", 1, false, DisplayName = "condition")]
+    [DataRow("bool M(Kind kind, bool strict) { return (kind & Kind.A) != 0 && strict; }", 1, false, DisplayName = "&&")]
+    [DataRow("bool M(Kind kind, Order order) { return (kind & Kind.A) != 0 && M(kind, order.Next); }", 1, true, DisplayName = "recursion")]
+    [DataRow("bool M(Kind kind, Order order, bool a) { return (kind & Kind.A) != 0 && (a & order.IsPaid); }", 1, true, DisplayName = "another operator")]
+    [DataRow("bool M(Order order, bool a) { if ((order.Flags & order.Mask) != 0) { return a | order.IsPaid; } return a; }", 1, true, DisplayName = "another statement")]
+    public void FlagTestLeavesTheCodeAroundItAlone(string member, int total, bool isShown)
+    {
+        AssertLineInPlainClass(member, total, isShown);
     }
 
     /// <summary>
@@ -140,7 +282,30 @@ public class ComplexityUnknownTypeTests
     /// <param name="isShown">Whether the line is shown</param>
     private static void AssertLine(string member, int total, bool isShown)
     {
-        using (var page = ComplexityPage.Show($"class C : Entity {{ private Order _order; {member} }}"))
+        AssertLineOfSource($"class C : Entity {{ private Order _order; {member} }}", total, isShown);
+    }
+
+    /// <summary>
+    /// Shows members in a class without a base class, so every name but those of the members is the name of a type, and asserts
+    /// the total and the line
+    /// </summary>
+    /// <param name="members">The members</param>
+    /// <param name="total">The total of the last scored member</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    private static void AssertLineInPlainClass(string members, int total, bool isShown)
+    {
+        AssertLineOfSource($"class C {{ {members} }}", total, isShown);
+    }
+
+    /// <summary>
+    /// Shows a source and asserts the total of its last scored member and the line
+    /// </summary>
+    /// <param name="source">The source</param>
+    /// <param name="total">The total</param>
+    /// <param name="isShown">Whether the line is shown</param>
+    private static void AssertLineOfSource(string source, int total, bool isShown)
+    {
+        using (var page = ComplexityPage.Show(source))
         {
             Assert.AreEqual(total, page.GetTotals()[^1].Total, string.Join(Environment.NewLine, page.GetNoteTexts()));
             Assert.AreEqual(isShown ? ComplexityPage.UnknownTypesLine : string.Empty, page.Line);
