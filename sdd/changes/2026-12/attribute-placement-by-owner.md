@@ -23,7 +23,7 @@ The formatter's output does not change.
 
 The formatter lays out a declaration's attribute lists by the node they are attached to, not by the target they name (FMT-BREAK-027, FMT-STRUCT-028, FMT-BREAK-032). The rules still decided by the target in three places, so the same layout was reported for one target and not for another, and RH5531 asked for a merge on `int S { [A] [B] get => 1; }` that the formatter splits again. The rules now give the same layout the same verdict.
 
-The split fix gives a further list the whitespace at the start of the reported list's line. Where that line begins inside another list with several attributes, the split of that other list removes the line, so Fix All and the single fixes applied one after another gave different results, which SHARED-FIX-002 forbids.
+The split fix gives a further list the whitespace at the start of the reported list's line. Where that line begins inside another list with several attributes, that is the whitespace in front of a continuation of that other list, not the indentation of the declaration. Where the split of the other list also removes the line, Fix All and the single fixes applied one after another gave different results, which SHARED-FIX-002 forbids.
 
 ## Visible output changes
 
