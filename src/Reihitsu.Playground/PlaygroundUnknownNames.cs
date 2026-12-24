@@ -86,8 +86,8 @@ internal sealed class PlaygroundUnknownNames
 
     /// <summary>
     /// Gets the name an error is about. The compiler marks the name itself, or it with what stands in front of it: <c>.Name</c>
-    /// behind a <c>?</c>, the namespace of a type in an expression, or the whole operand. Where a type is written, it marks only
-    /// the name itself
+    /// behind a <c>?</c>, the namespace of a type in an expression, or the whole operand. Where a type is written, it marks the name
+    /// itself, but the whole <c>T.Item</c> for a member of a type parameter, which gives no name here
     /// </summary>
     /// <param name="node">The node the compiler marks</param>
     /// <returns>The last name of the node; <see langword="null"/> when the node is no simple name and no access to a member</returns>
