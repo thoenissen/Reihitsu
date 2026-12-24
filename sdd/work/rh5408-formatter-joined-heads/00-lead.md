@@ -69,4 +69,5 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: `origin/main` (2ad336e) merged, daac6a0; decision 13 in the specs, 5c05175.
 - Done: test implementer (05), 4b5b0c1, `tests written`.
 - Done: implementer (06), bb691a1, `tests pass`; +167/-61 under `src/`, no new type.
-- Next: cleaner (07), then the spec checker (08), then the auditor.
+- Done: cleaner (07), e339d11, `clean`; Release build without warnings.
+- Next: spec checker (08), then the auditor (09, full audit).
