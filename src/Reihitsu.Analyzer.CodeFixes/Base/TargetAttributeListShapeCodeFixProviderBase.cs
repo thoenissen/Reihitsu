@@ -48,82 +48,39 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     /// <summary>
     /// Splits the reported attribute lists of one owner. Each one is replaced by the lists the shared split construction
     /// creates (<see cref="AttributeTargetUtilities.CreateSplitAttributeLists"/>), one per attribute, and nothing else changes
-    /// (SHARED-ATTR-017): the first list stays where the reported list starts, each further list starts a new line, and each
-    /// list holds nothing between its brackets but the reported list's specifier and its attribute. The lists are read as the
-    /// owner's child nodes, because a list with a specifier is reported on any owner, a statement included
+    /// (SHARED-ATTR-017): the first list stays where the reported list starts, each further list starts a new line, behind a
+    /// copy of the whitespace at the start of the line on which the reported list starts, and each list holds nothing between
+    /// its brackets but the reported list's specifier and its attribute. The lists are read as the owner's child nodes, because
+    /// a list with a specifier is reported on any owner, a statement included
     /// </summary>
     /// <param name="owner">Owner node, its lists as many and in the same order as in the document</param>
-    /// <param name="documentOwner">Owner node, in the document</param>
-    /// <param name="indentations">Indentation of the further lists, by each list of the document to split</param>
+    /// <param name="reportedLists">Reported lists of the owner, in the document and in its order</param>
+    /// <param name="sourceText">Text of the document</param>
     /// <param name="endOfLine">Line ending of the document (SHARED-FIX-008)</param>
     /// <returns>Updated owner node</returns>
     private static SyntaxNode SplitReportedLists(SyntaxNode owner,
-                                                 SyntaxNode documentOwner,
-                                                 Dictionary<AttributeListSyntax, string> indentations,
+                                                 IReadOnlyList<AttributeListSyntax> reportedLists,
+                                                 SourceText sourceText,
                                                  string endOfLine)
     {
-        var documentLists = documentOwner.ChildNodes().OfType<AttributeListSyntax>().ToArray();
+        var documentLists = reportedLists[0].Parent.ChildNodes().OfType<AttributeListSyntax>().ToList();
 
         // From the last list to the first, so that a split does not move the lists still to be split
-        for (var index = documentLists.Length - 1; index >= 0; index--)
+        foreach (var reportedList in reportedLists.Reverse())
         {
-            if (indentations.TryGetValue(documentLists[index], out var indentation))
+            var list = owner.ChildNodes().OfType<AttributeListSyntax>().ElementAt(documentLists.IndexOf(reportedList));
+            var indentation = BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, sourceText.Lines.GetLineFromPosition(reportedList.SpanStart));
+            var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine));
+
+            if (indentation.Length > 0)
             {
-                var list = owner.ChildNodes().OfType<AttributeListSyntax>().ElementAt(index);
-                var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine));
-
-                if (indentation.Length > 0)
-                {
-                    separator = separator.Add(SyntaxFactory.Whitespace(indentation));
-                }
-
-                owner = owner.ReplaceNode(list, AttributeTargetUtilities.CreateSplitAttributeLists(list, separator, false));
+                separator = separator.Add(SyntaxFactory.Whitespace(indentation));
             }
+
+            owner = owner.ReplaceNode(list, AttributeTargetUtilities.CreateSplitAttributeLists(list, separator, false));
         }
 
         return owner;
-    }
-
-    /// <summary>
-    /// Gets the whitespace at the start of the line on which a position of the document stands once the lists in front of it
-    /// are split. That is the whitespace of its line in the document, unless a split removes the line break in front of that
-    /// line: the position then stands behind or inside the last attribute in front of it, which starts a line with the
-    /// indentation of the split list or, when it spans several lines, ends on a line of its own
-    /// </summary>
-    /// <param name="position">Position in the document</param>
-    /// <param name="indentations">Indentation of the further lists, by each list to split in front of the position</param>
-    /// <param name="root">Root of the document</param>
-    /// <param name="sourceText">Text of the document</param>
-    /// <returns>Whitespace at the start of the line</returns>
-    private static string GetIndentationBehindSplits(int position,
-                                                     Dictionary<AttributeListSyntax, string> indentations,
-                                                     SyntaxNode root,
-                                                     SourceText sourceText)
-    {
-        var line = sourceText.Lines.GetLineFromPosition(position);
-        var lineBreakPosition = line.Start - 1;
-
-        // From the outermost list on, because a list inside an attribute of another list moves with that attribute
-        foreach (var list in root.FindToken(line.Start)
-                                 .Parent
-                                 .AncestorsAndSelf()
-                                 .OfType<AttributeListSyntax>()
-                                 .Where(list => indentations.ContainsKey(list) && list.Span.Contains(lineBreakPosition))
-                                 .Reverse())
-        {
-            var attribute = list.Attributes.Last(attribute => attribute.SpanStart <= position);
-
-            if (attribute.Span.Contains(lineBreakPosition) == false)
-            {
-                var attributePosition = Math.Min(position, attribute.Span.End - 1);
-
-                return sourceText.Lines.GetLineFromPosition(attributePosition).Start <= attribute.SpanStart
-                           ? indentations[list]
-                           : GetIndentationBehindSplits(attributePosition, indentations, root, sourceText);
-            }
-        }
-
-        return BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, line);
     }
 
     /// <summary>
@@ -215,10 +172,31 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
+    /// Determines whether the line on which the attribute list starts begins inside an attribute list with several
+    /// attributes, the line break in front of the line standing between the brackets of that list (SHARED-ATTR-030). The
+    /// split of that list moves the attribute list to another line, so the whitespace at the start of its line is not the
+    /// indentation of a further list
+    /// </summary>
+    /// <param name="attributeList">Attribute list</param>
+    /// <returns><see langword="true"/> when the split fix is withheld for the list</returns>
+    private static bool StartsOnALineBegunInsideAListWithSeveralAttributes(AttributeListSyntax attributeList)
+    {
+        var tree = attributeList.SyntaxTree;
+        var lineStart = tree.GetText().Lines.GetLineFromPosition(attributeList.SpanStart).Start;
+
+        return tree.GetRoot()
+                   .FindToken(lineStart)
+                   .Parent
+                   .AncestorsAndSelf()
+                   .OfType<AttributeListSyntax>()
+                   .Any(list => list.Attributes.Count > 1 && list.Span.Contains(lineStart - 1));
+    }
+
+    /// <summary>
     /// Applies the fixes of reported attribute lists to a document in one pass over their owners. The result is that of the
-    /// single fixes applied one after another (SHARED-FIX-002): the fixes of two owners change separate code, the indentation of
-    /// each split is that of the line the splits in front of it leave its list on, and the merges of one owner run one after
-    /// another
+    /// single fixes applied one after another (SHARED-FIX-002): the fixes of two owners change separate code, a list behind a
+    /// split list stands on a line with the same whitespace at its start as before, because its fix is withheld when its line
+    /// begins inside a list a split could take apart (SHARED-ATTR-030), and the merges of one owner run one after another
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="attributeLists">Attribute lists whose fix is offered, in document order</param>
@@ -241,20 +219,13 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var listsByOwner = attributeLists.GroupBy(static list => list.Parent)
                                          .ToDictionary(static lists => lists.Key, static lists => lists.ToArray());
-        var indentations = new Dictionary<AttributeListSyntax, string>();
-
-        foreach (var attributeList in attributeLists.Where(list => analyzer.ResolveListShapeMode(list) == TargetAttributeListShapeMode.SplitLists))
-        {
-            indentations[attributeList] = GetIndentationBehindSplits(attributeList.SpanStart, indentations, root, sourceText);
-        }
-
         var updatedRoot = root.ReplaceNodes(listsByOwner.Keys,
                                             (original, rewritten) =>
                                             {
                                                 var reportedLists = listsByOwner[original];
 
-                                                return indentations.ContainsKey(reportedLists[0])
-                                                           ? SplitReportedLists(rewritten, original, indentations, endOfLine.Value)
+                                                return analyzer.ResolveListShapeMode(reportedLists[0]) == TargetAttributeListShapeMode.SplitLists
+                                                           ? SplitReportedLists(rewritten, reportedLists, sourceText, endOfLine.Value)
                                                            : MergeReportedLists(rewritten, reportedLists);
                                             });
 
@@ -318,11 +289,13 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
         {
             // A list with a comment or directive inside is withheld (SHARED-ATTR-019), and so are a list behind a brace on
             // its line that is still open there (SHARED-ATTR-022), a list with a line break the split would copy or keep in
-            // another line ending (SHARED-ATTR-023), and a list that holds a syntax error (SHARED-ATTR-025)
+            // another line ending (SHARED-ATTR-023), a list that holds a syntax error (SHARED-ATTR-025), and a list on a line
+            // that begins inside a list with several attributes (SHARED-ATTR-030)
             return attributeList.Attributes.Count > 1
                    && SyntaxNodeUtilities.InteriorContainsSyntaxError(attributeList) == false
                    && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(attributeList) == false
                    && StartsBehindAnOpenBraceOnItsLine(attributeList) == false
+                   && StartsOnALineBegunInsideAListWithSeveralAttributes(attributeList) == false
                    && HoldsLineBreakTheSplitCannotWrite(attributeList, endOfLine.Value) == false;
         }
 
