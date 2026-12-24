@@ -17,12 +17,13 @@ The specs of RH5105, RH5106, RH5107, RH5108, and RH5109 name an indexer's list a
 
 ## Maintainer answers
 
-None yet.
+First batch (shape questions 1 to 4 of `01-spec-author.md`, same labels) asked on 2026-12-24; waiting.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | One change doc for all rules the answers name, or one per rule | One | They share one cause | Structure of the record only | – |
 
 ## Follow-up candidates
 
@@ -30,4 +31,4 @@ None yet.
 
 ## Next step
 
-Spec author.
+Wait for the maintainer's answers, record them above, then route them to the spec author for the full draft.
