@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | FMT-SPACE-046, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-004, FMT-DOC-015 |
+| Uses | FMT-SPACE-046, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-004, FMT-DOC-015 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -618,7 +618,7 @@ class C
 
 The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none.
 
-The one exception is the blank line of FMT-USING-010 (*Two `///` comments that would become one*): where the last comment behind the directive that becomes the last one is a `///` comment, and the first comment that leads the token behind the block is a `///` comment on the next line, the formatter MUST write one blank line between the two, behind the ending. The other side: where the first comment behind the block is a `//` or `/** */` comment, where the block's last directive stays the last one, or where the ending already holds a blank line, the ending stays as it is.
+The one exception is the blank line of FMT-USING-010 (*Two `///` comments directly below each other*): where the last comment behind the directive that becomes the last one is a `///` comment, and the first comment that leads the token behind the block is a `///` comment on the next line, the formatter MUST write one blank line between the two, behind the ending. The other side: where the first comment behind the block is a `//` or `/** */` comment, where the block's last directive stays the last one, or where the ending already holds a blank line, the ending stays as it is.
 
 Why: What follows the block (a blank line, a namespace, the end of the file, a closing brace) was laid out for the end of the block, not for one particular directive. Moving the ending with the directive would leave the rest of the file with a layout it never had. The blank line of the exception keeps the comment behind the block a comment of its own, for the reason FMT-USING-010 gives.
 
@@ -867,15 +867,17 @@ class C
 
 ### FMT-USING-010 — The blank line above a comment that leads a directive of the same group is kept
 
-In a block it reorders, the formatter MUST place exactly one blank line above the first comment that leads a directive continuing the group of its predecessor when, in the source, a blank line stood directly above that comment, and MUST place none when no blank line stood there. There are two exceptions: a comment that FMT-USING-006 puts on a line of its own as the first comment of its directive, which has no line in the source and gets the blank line, and a `///` comment that would become part of the one above it, below. Every comment counts, on a line of its own or on the directive's line (SHARED-USING-011); a documentation comment behind the previous directive trails that directive and does not lead this one (SHARED-USING-008). This applies whether the directive moves or stays, and whether or not the order changed. When the directive is the block's original first directive and the comment is the first that moves with it (FMT-USING-009), the blank line that ends the header kept at the top stood directly above the comment and counts. The trivia from that comment to the directive is kept as written (FMT-USING-008).
+In a block it reorders, the formatter MUST place exactly one blank line above the first comment that leads a directive continuing the group of its predecessor when, in the source, a blank line stood directly above that comment, and MUST place none when no blank line stood there. There are two exceptions: a comment that FMT-USING-006 puts on a line of its own as the first comment of its directive, which has no line in the source and gets the blank line, and a `///` comment that the reorder puts below another one behind a token, as stated below. Every comment counts, on a line of its own or on the directive's line (SHARED-USING-011); a documentation comment behind the previous directive trails that directive and does not lead this one (SHARED-USING-008). This applies whether the directive moves or stays, and whether or not the order changed. When the directive is the block's original first directive and the comment is the first that moves with it (FMT-USING-009), the blank line that ends the header kept at the top stood directly above the comment and counts. The trivia from that comment to the directive is kept as written (FMT-USING-008).
 
-**Two `///` comments that would become one.** The compiler reads `///` lines directly below each other as one comment, also when the first of them stands behind code. Where the reorder puts a directive on the line below another token of the file, the last comment behind that token is a `///` comment, and the first comment that leads the directive is a `///` comment too, the formatter MUST write exactly one blank line between the two, although none stood above the second in the source. The conditions, each with its other side:
+**Two `///` comments directly below each other.** The compiler reads `///` lines directly below each other as one comment, also when the first of them stands behind code. Where the reorder puts two `///` comments below each other that did not stand so in the source, the place of the first one decides, with only whitespace and line breaks between the two:
 
-- **Which token stands in front.** It is the directive in front, or, for the directive that takes the block's first position, the token in front of the block, such as the `;` of an extern alias directive. FMT-USING-007 states the same for the line behind the block.
-- **Both are `///` comments.** A `//`, `/* */`, or `/** */` comment on either side ends or starts a comment of its own, so no blank line is written for it.
-- **The reorder brought them together.** `///` lines that already stand directly below a `///` comment behind a directive in the source are part of that comment: they trail that directive, move with it, and get no blank line (FMT-USING-006, FMT-DOC-003).
+- **Both lead the same directive: they become one comment.** Where nothing but the reorder's own layout stands between them, the formatter MUST treat them as one comment from then on, in the tree (FMT-PIPE-021) and when it lays out their text (FMT-DOC-004). This is a comment that FMT-USING-006 moves below the comments that lead its directive, and a header without a blank line at its end (FMT-USING-009, FMT-USING-012) above the comment that leads the new first directive.
+- **The first stands behind another token: a blank line keeps them apart.** The formatter MUST write exactly one blank line between the two, although none stood above the second in the source. The token is the directive in front or, for the directive that takes the block's first position, the token in front of the block, such as the `;` of an extern alias directive. FMT-USING-007 states the same for the line behind the block.
+- **That token is an opening brace: neither.** No blank line may stand below the brace (FMT-BLANK-007, RH5022), so the formatter MUST write none, and the two stay two comments, each with its own layout (FMT-PIPE-021).
 
-Why: SHARED-USING-011 accepts this blank line; removing it would make this phase undo the blank-line phase (FMT-BLANK-011) in every pass and leave the RH7201–RH7207 code fixes with an output that RH5020 reports for an ordinary comment. The phase keeps what the author wrote instead of inserting the blank line itself, so the blank line above a comment keeps one owner, the blank-line phase, which inserts it where none stood. Where none stood, the code fixes therefore leave the comment without one, and formatting their result may add it: that blank line lies between the comment and the code above, which is not what the using rules report, so SHARED-FIX-006 and the *Blank lines* bullet of SHARED-FIX-007 keep it as the author wrote it. Several blank lines become one, as at a group boundary (FMT-USING-002). Between two `///` comments, the phase cannot leave the blank line to the blank-line phase: without it, the text reads as one comment that trails the directive above, so the second comment would leave its directive (FMT-USING-008), and the tree the phase returns would not be the one its text parses back to (FMT-PIPE-021). Whole-document formatting gives the same output, because the blank-line phase would write that line too (FMT-BLANK-011).
+A `//`, `/* */`, or `/** */` comment on either side is always a comment of its own, so no blank line is written for it. `///` lines that already stand directly below a `///` comment behind a directive in the source are part of that comment and move with it (FMT-USING-006, FMT-DOC-003). No other phase joins or separates two `///` comments for this reason.
+
+Why: SHARED-USING-011 accepts this blank line; removing it would make this phase undo the blank-line phase (FMT-BLANK-011) in every pass and leave the RH7201–RH7207 code fixes with an output that RH5020 reports for an ordinary comment. The phase keeps what the author wrote instead of inserting the blank line itself, so the blank line above a comment keeps one owner, the blank-line phase, which inserts it where none stood. Where none stood, the code fixes therefore leave the comment without one, and formatting their result may add it: that blank line lies between the comment and the code above, which is not what the using rules report, so SHARED-FIX-006 and the *Blank lines* bullet of SHARED-FIX-007 keep it as the author wrote it. Several blank lines become one, as at a group boundary (FMT-USING-002). Below a `///` comment behind a token, the phase cannot leave the blank line to the blank-line phase: without it, the text reads as one comment that trails that token, so the second comment would leave its directive (FMT-USING-008). Behind an opening brace that is accepted, because the line would be removed again (FMT-BLANK-007), and the code fixes would write what RH5022 reports. Two comments in front of the same directive lead it either way; as one comment, an XML element that spans both is laid out in the first run and not only in the second (FMT-PIPE-004).
 
 Example — the blank line stays, also when the block is reordered around it:
 
@@ -1097,6 +1099,66 @@ extern alias A; /// a
 /// io
 using System.IO;
 using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+Example — behind the opening brace of a namespace, no blank line is written, and `/// v` is placed like the directive it leads; the output is that of the formatter and of the RH7201–RH7207 code fixes:
+
+```csharp
+namespace N
+{ /// t
+    using Microsoft.Win32;
+    /// v
+    using System.Text;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{ /// t
+    /// v
+    using System.Text;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+Example — the header stays at the top, above the comment that leads `using System;`, and the two become one comment, whose element the formatter lays out. The code fixes leave the text of the two lines as written:
+
+```csharp
+/// <summary>h
+using Microsoft.Win32;
+/// v</summary>
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/// <summary>
+/// h
+/// v
+/// </summary>
+using System;
+
+using Microsoft.Win32;
 
 class C
 {

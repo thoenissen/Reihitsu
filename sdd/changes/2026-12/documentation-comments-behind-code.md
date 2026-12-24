@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-008, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-007, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011, FMT-STRUCT-006, FMT-USING-002, RH7201-004, RH7202-004, RH7203-004, RH7204-004, RH7205-004, RH7206-004, RH7207-004 (all clarified) |
+| Affected requirements | FMT-DOC-014, FMT-DOC-015 (both added), FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-004, FMT-DOC-012, FMT-DOC-013, FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-012, FMT-BLANK-018, FMT-BREAK-003, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-038, FMT-BREAK-044, FMT-BREAK-073, FMT-BREAK-075, FMT-INDENT-006, FMT-PIPE-021, FMT-PIPE-026, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-037, FMT-SPACE-008, FMT-SPACE-014, FMT-SPACE-042, FMT-SPACE-045, FMT-STRUCT-026, FMT-SWITCH-007, FMT-USING-005, FMT-USING-006, FMT-USING-007, FMT-USING-010, SHARED-USING-008, SHARED-USING-011, RH7207-001, RH7207-002, RH8301-002, RH8302-002, RH8303-001, RH8304-002, RH8305-002, RH8307-002 (all changed), SHARED-BLANK-011, FMT-STRUCT-006, FMT-USING-002, RH7201-004, RH7202-004, RH7203-004, RH7204-004, RH7205-004, RH7206-004, RH7207-004 (all clarified) |
 | Depends on | [Every switch section, label, and first statement starts its own line](../2026-11/switch-section-line-start.md), [A comment does not touch code](comment-touches-code.md) |
 
 ## What
@@ -1409,7 +1409,7 @@ Unchanged by this: the blank line below `{ /** a */` alone goes too, and the one
 
 ### 19. Two `///` comments that sorting using directives brings together
 
-Sorting puts `/// linq`, which stays behind its directive (entry 5), directly above `/// text`, and a blank line keeps the two comments apart. The formatter writes one there anyway; the fixes of RH7201 to RH7207 now write it too.
+Sorting puts `/// linq`, which stays behind its directive (entry 5), directly above `/// text`, and a blank line keeps the two comments apart, in the output of the formatter and of the fixes of RH7201 to RH7207. Behind an opening brace there is none, as shown below.
 
 ```csharp
 using System.Linq; /// linq
@@ -1535,6 +1535,103 @@ class C
 }
 ```
 
+Behind the opening brace of a namespace, no blank line is written, because RH5022 reports it:
+
+```csharp
+namespace N
+{ /// t
+    using Microsoft.Win32;
+    /// v
+    using System.Text;
+
+    class C
+    {
+        int _a;
+    }
+}
+```
+
+Before, for the formatter; the fixes write what is shown under *After*:
+
+```csharp
+namespace N
+{
+    /// t
+    /// v
+    using System.Text;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int _a;
+    }
+}
+```
+
+After, for the fixes and the formatter alike:
+
+```csharp
+namespace N
+{ /// t
+    /// v
+    using System.Text;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int _a;
+    }
+}
+```
+
+A header that stays at the top and the comment that leads the new first directive become one comment. Where an XML element spans both, the first run of the formatter now lays it out, as only the second did:
+
+```csharp
+/// <summary>h
+using Microsoft.Win32;
+/// v</summary>
+using System;
+
+class C
+{
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+/// <summary>h
+/// v</summary>
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int _a;
+}
+```
+
+After:
+
+```csharp
+/// <summary>
+/// h
+/// v
+/// </summary>
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int _a;
+}
+```
+
 ## Decisions
 
 ### Maintainer answers
@@ -1588,9 +1685,11 @@ Answer 13 follows the `/* */` comment. In front of a `/* */` comment behind whic
 
 [A comment does not touch code](comment-touches-code.md) puts one space between code and every ordinary comment that touches it, a `///` or `/** */` comment that documents nothing included. Answers 13 and 18 were given without it and left a comment without a space where the author wrote none. Answer 13 gave `/* */` as its model, and a `/* */` comment gets that space now, so the formatter writes `N(1, /** x */ 2)` for `N(1,/** x */ 2)` as well; RH6025 would report the other output. The same holds for the ordinary comment that stays behind a sorted using directive (answer 18). The fixes of RH7201 to RH7207 only sort and add no space there.
 
-### Two `///` comments stay two comments when sorting brings them together
+### Only sorting joins or separates two `///` comments
 
-The compiler reads `///` lines directly below each other as one comment. When sorting puts a directive with `/// s` behind it directly above another one that `/// v` leads, `/// v` would leave its directive without a blank line between them, against FMT-USING-008 and FMT-PIPE-021. The sorting therefore writes that blank line itself, also next to the code in front of the block and behind it (FMT-USING-007, FMT-USING-010). No answer was needed: the two unchanged requirements decide it, and the fixes of RH7201 to RH7207 now give the formatter's output (entry 19).
+The compiler reads `///` lines directly below each other as one comment. When sorting puts a directive with `/// s` behind it directly above another one that `/// v` leads, `/// v` would leave its directive without a blank line between them, against FMT-USING-008. The sorting therefore writes that blank line itself, also next to the code in front of the block and behind it (FMT-USING-007, FMT-USING-010). Two comments that sorting puts in front of the same directive become one, so one run lays out their text (FMT-PIPE-004). Behind an opening brace, FMT-BLANK-007 and RH5022 allow no blank line, so none is written there. No answer was needed: unchanged requirements decide each case (entry 19).
+
+Everywhere else two comments stay two, also where a phase removes the blank line between them. Joined to a comment behind a brace, the second would keep the column it was written in, although it starts its own line in the source and a `//` comment there is placed with the block. The tree then differs from the one its text parses back to, which FMT-PIPE-021 names as its one exception.
 
 ### An interpolation before C# 11 keeps its spaces
 
