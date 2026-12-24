@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
@@ -45,23 +46,26 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer : Di
     #region Methods
 
     /// <summary>
-    /// Returns the location of the first misaligned <c>?</c> or <c>:</c> token within the conditional
+    /// Returns the location of the first misplaced <c>?</c> or <c>:</c> token within the conditional
     /// chain, indenting each nested level one further step just like the formatter, or
     /// <see langword="null"/> when the whole chain is laid out correctly
     /// </summary>
     /// <param name="conditional">The conditional expression to check</param>
     /// <param name="operatorColumn">The column the <c>?</c> and <c>:</c> tokens must start at</param>
-    /// <returns>The location of the first misaligned operator token, or <see langword="null"/></returns>
+    /// <returns>The location of the first misplaced operator token, or <see langword="null"/></returns>
     private static Location FindFirstMisalignment(ConditionalExpressionSyntax conditional, int operatorColumn)
     {
-        var questionMisalignment = GetMisalignment(conditional.QuestionToken, conditional.Condition.GetLastToken(), operatorColumn);
+        var questionMisalignment = GetMisalignment(conditional.QuestionToken,
+                                                   conditional.Condition.GetLastToken(),
+                                                   conditional.WhenTrue,
+                                                   operatorColumn);
 
         if (questionMisalignment != null)
         {
             return questionMisalignment;
         }
 
-        var colonMisalignment = GetMisalignment(conditional.ColonToken, conditional.WhenTrue.GetLastToken(), operatorColumn);
+        var colonMisalignment = GetMisalignment(conditional.ColonToken, conditional.WhenTrue.GetLastToken(), conditional.WhenFalse, operatorColumn);
 
         if (colonMisalignment != null)
         {
@@ -89,19 +93,29 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer : Di
     }
 
     /// <summary>
-    /// Returns the operator token's location when it does not start its own line or is not indented to
-    /// the expected column, otherwise <see langword="null"/>
+    /// Returns the operator token's location when it does not start its own line, is not indented to the
+    /// expected column, or does not have the start of its branch on its line, otherwise
+    /// <see langword="null"/>
     /// </summary>
     /// <param name="operatorToken">The <c>?</c> or <c>:</c> token</param>
     /// <param name="previousToken">The last token of the preceding operand</param>
+    /// <param name="branch">The branch behind the operator token</param>
     /// <param name="operatorColumn">The column the operator token must start at</param>
-    /// <returns>The misaligned token's location, or <see langword="null"/></returns>
-    private static Location GetMisalignment(SyntaxToken operatorToken, SyntaxToken previousToken, int operatorColumn)
+    /// <returns>The misplaced token's location, or <see langword="null"/></returns>
+    private static Location GetMisalignment(SyntaxToken operatorToken, SyntaxToken previousToken, ExpressionSyntax branch, int operatorColumn)
     {
         var previousEndLine = previousToken.GetLocation().GetLineSpan().EndLinePosition.Line;
-        var operatorLineSpan = operatorToken.GetLocation().GetLineSpan();
+        var operatorLine = operatorToken.GetLocation().GetLineSpan().StartLinePosition.Line;
 
-        if (operatorLineSpan.StartLinePosition.Line == previousEndLine)
+        if (operatorLine == previousEndLine)
+        {
+            return operatorToken.GetLocation();
+        }
+
+        // Only the start is read: finding a branch's end on every level of a nesting costs quadratic time
+        var branchLine = branch.SyntaxTree.GetLineSpan(new TextSpan(branch.SpanStart, 0)).StartLinePosition.Line;
+
+        if (branchLine > operatorLine)
         {
             return operatorToken.GetLocation();
         }
