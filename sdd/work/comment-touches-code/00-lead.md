@@ -95,5 +95,6 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - RH5111-007 written (`26-spec-author.md`, f1371a7)
 - Tests and code of RH5111-007 done (`27-test-implementer.md`, `28-implementer.md`, ea2936d); its boundary widened by row 18
 - Row 18 specified (`29-spec-author.md`) and tested (`30-test-implementer.md`)
-- Next: implementer (`31`), cleaner (`32`), spec checker (`33`), auditor on this repair only (`34`), validator, publish
+- Repair of finding 2 done and clean (`31`, `32`); spec check `33` had one wording finding, corrected in `34-spec-author.md` (56ffa50): repair round 2
+- Next: spec recheck (`35`) and auditor on this repair only (`36`), validator, publish
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
