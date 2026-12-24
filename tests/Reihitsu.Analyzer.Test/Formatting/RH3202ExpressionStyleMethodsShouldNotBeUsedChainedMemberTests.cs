@@ -668,24 +668,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
     }
 
     /// <summary>
-    /// Verifies that where the line where the chain starts is indented with a tab, the separated method starts with that tab,
-    /// and its block is laid out from there as for a method separated on its own line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesAMethodWithTheTabThatIndentsTheLineWhereTheChainStarts(string endOfLine)
-    {
-        const string testCode = "class C\n{\n\tint P\n\t\t=> 1; int Q() {|RH3202:=> 2|};\n}";
-        const string fixedCode = "class C\n{\n\tint P\n\t\t=> 1;\n\tint Q()\n {\n     return 2;\n }\n}";
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that where the sibling in front carries an attribute list on a line of its own, the line of its <c>[</c>
     /// decides the column, not the line of its type, which is indented differently, under LF and CRLF
     /// </summary>

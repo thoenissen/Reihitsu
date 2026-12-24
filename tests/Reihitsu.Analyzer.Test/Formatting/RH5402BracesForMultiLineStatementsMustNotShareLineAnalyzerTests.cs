@@ -406,6 +406,48 @@ public class RH5402BracesForMultiLineStatementsMustNotShareLineAnalyzerTests : B
                      test => test.FixedState.MarkupHandling = MarkupMode.Allow);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the line of the statement begins inside a comment, behind a tab, so the moved
+    /// brace starts behind one space, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5402-003")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task SpecExampleTheMovedBraceCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      /* a
+                              →*/ if (a > 0) {|RH5402:{|}
+                                          a++;
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           /* a
+                                   →*/ if (a > 0)
+                                    {
+                                               a++;
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

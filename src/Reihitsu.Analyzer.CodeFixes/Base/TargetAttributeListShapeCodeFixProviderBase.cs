@@ -8,6 +8,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
 using Reihitsu.Formatter.Utilities;
@@ -93,7 +94,7 @@ public abstract class TargetAttributeListShapeCodeFixProviderBase : ReihitsuCode
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var line = sourceText.Lines.GetLineFromPosition(attributeList.SpanStart);
-        var lineIndentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
+        var lineIndentation = BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, line);
         var separator = SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(ReihitsuFormatterHelpers.DetectEndOfLine(root)));
 
         if (lineIndentation.Length > 0)

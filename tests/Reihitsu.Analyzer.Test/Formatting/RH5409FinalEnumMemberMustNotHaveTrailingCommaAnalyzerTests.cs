@@ -1371,6 +1371,35 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that the closing brace that takes the place of the comma starts behind one space where the line of the
+    /// opening brace begins inside a comment, behind a tab, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-TRAIL-003")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task TheBraceCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              enum E /* a
+                              →*/ {
+                                  A
+                                  {|RH5409:,|} }
+                              """;
+        const string fixedSource = """
+                                   enum E /* a
+                                   →*/ {
+                                       A
+                                    }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and the fix result in a build that defines the given preprocessor
     /// symbols
     /// </summary>

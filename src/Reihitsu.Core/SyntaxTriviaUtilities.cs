@@ -285,6 +285,17 @@ public static class SyntaxTriviaUtilities
     {
         var trivia = root.FindTrivia(position);
 
+        return IsCommentOrDisabledTextTrivia(trivia);
+    }
+
+    /// <summary>
+    /// Determines whether a trivia is a comment, a documentation comment included, or disabled text. A comment on the line of
+    /// a directive is part of the directive's trivia and is none
+    /// </summary>
+    /// <param name="trivia">Trivia to inspect</param>
+    /// <returns><see langword="true"/> if the trivia is a comment or disabled text; otherwise, <see langword="false"/></returns>
+    public static bool IsCommentOrDisabledTextTrivia(SyntaxTrivia trivia)
+    {
         return IsCommentTrivia(trivia)
                || trivia.IsKind(SyntaxKind.DisabledTextTrivia);
     }

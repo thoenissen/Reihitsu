@@ -19,17 +19,30 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// statement blank-line fixes, the RH3208 fix, and the RH5030 fix put in front of a statement (SHARED-STMT-004,
 /// SHARED-AFTERBRACE-001, SHARED-AFTERBRACE-002); the RH5011 fix still inserts its blank line below <c>break</c> with its
 /// own code. It also owns the indentation of a statement that these fixes, the RH5103 fix, and the RH5011 fix move to a
-/// line of its own (SHARED-STMT-007)
+/// line of its own (SHARED-STMT-007), and the copy of a line's indentation that every fix writes in front of code
+/// (SHARED-FIX-016)
 /// </summary>
 internal static class BlankLineCodeFixUtilities
 {
     #region Methods
 
     /// <summary>
+    /// Copies the whitespace at the start of a line for a line of code that a fix writes (SHARED-FIX-016): each tab in it
+    /// becomes one space, and every other character is copied as written. Such a tab stands inside a comment or a string that
+    /// starts on an earlier line, where RH5601 does not report it; in the copy it would be code
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="line">Line the whitespace is copied from</param>
+    /// <returns>The copy of the whitespace in front of the line's first character that is not whitespace</returns>
+    public static string CopyLineIndentation(SourceText sourceText, TextLine line)
+    {
+        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line)).Replace('\t', ' ');
+    }
+
+    /// <summary>
     /// Gets the indentation of a statement of a block or of a switch section that a code fix moves to the start of a new
     /// line (SHARED-STMT-007): the whitespace in front of the first character that is not whitespace on the line on which
-    /// the statement's list opens, as that line stands in the text and with a tab kept as written, followed by one
-    /// indentation level. That line is the line of the block's <c>{</c>, or the line of the first token of the section's
+    /// the statement's list opens, copied as <see cref="CopyLineIndentation"/> states, followed by one indentation level. That line is the line of the block's <c>{</c>, or the line of the first token of the section's
     /// first label, its <c>case</c> or <c>default</c> keyword. The first character of that line counts whatever it belongs
     /// to, so every statement list has a column. A statement that belongs to no block and no switch section, such as a
     /// top-level statement, gets no indentation
@@ -53,7 +66,7 @@ internal static class BlankLineCodeFixUtilities
 
         var openingLine = sourceText.Lines.GetLineFromPosition(openingToken.SpanStart);
 
-        return GetLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
+        return CopyLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
     }
 
     /// <summary>
@@ -201,7 +214,7 @@ internal static class BlankLineCodeFixUtilities
         {
             if (BeginsWithMemberOf(sourceText, root, line, member.Parent))
             {
-                indentation = GetLineIndentation(sourceText, line);
+                indentation = CopyLineIndentation(sourceText, line);
 
                 return true;
             }
@@ -254,7 +267,7 @@ internal static class BlankLineCodeFixUtilities
     /// <returns>The document with the formatted node</returns>
     public static async Task<Document> FormatNodeInDocumentAsync(Document document, SyntaxNode node, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, CodeFixLineLength.NoLimit, cancellationToken)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, CodeFixLineLength.NoLimit, cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 
@@ -567,17 +580,6 @@ internal static class BlankLineCodeFixUtilities
         return lineStartToken.SpanStart < line.Start
                    ? lineStartToken.GetNextToken()
                    : lineStartToken;
-    }
-
-    /// <summary>
-    /// Gets the leading whitespace of a line
-    /// </summary>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="line">Line</param>
-    /// <returns>The whitespace in front of the line's first character that is not whitespace</returns>
-    private static string GetLineIndentation(SourceText sourceText, TextLine line)
-    {
-        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
     }
 
     #endregion // Methods

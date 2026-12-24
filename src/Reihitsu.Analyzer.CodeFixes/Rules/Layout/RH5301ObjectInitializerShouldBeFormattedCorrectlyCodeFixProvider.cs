@@ -35,7 +35,10 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyCodeFixProvider : 
                                                           ExpressionSyntax objectCreationExpression,
                                                           CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, objectCreationExpression, CodeFixLineLength.NoLimit, cancellationToken)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                  objectCreationExpression,
+                                                                  CodeFixLineLength.NoLimit,
+                                                                  cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

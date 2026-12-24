@@ -1705,6 +1705,51 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a Fix All, at every scope, which changes the whole solution, corrects the diagnostic of the document
+    /// without a tab and leaves the one of the document that holds a tab, with its diagnostic still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesADocumentWithATabUnchanged()
+    {
+        const string source = """
+                              internal class C
+                              {
+                                  private bool {|RH2001:Value|} { get; set; }
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class C
+                                   {
+                                       private bool _value;
+                                   }
+                                   """;
+        const string otherSource = """
+                                   internal class D
+                                   {
+                                   →private bool {|RH2001:Value|} { get; set; }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+
+                         // The diagnostic in the document that holds the tab stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

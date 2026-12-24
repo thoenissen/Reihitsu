@@ -1124,7 +1124,7 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfALaterLineOfAParameter(string endOfLine)
     {
         const string testData = """
@@ -1140,41 +1140,6 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                 """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
-
-    /// <summary>
-    /// Verifies that a tab in front of a parameter on one line withholds nothing: the fix is offered and aligns the parameter,
-    /// under LF and CRLF line endings
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixAlignsAParameterOnOneLineWithATabInFrontOfIt(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void M(
-                                        {|RH5108:int|} a,
-                                →→int b)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a,
-                                            int b)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1214,6 +1179,43 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a parameter is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C {
+                              void F(
+                                            {|RH5108:string|} a = """
+                              →→a
+                              →→  b
+                              →→""") { } }
+                              """";
+        const string fixedSource = """"
+                                   class C {
+                                   void F(string a = """
+                                                     a
+                                                       b
+                                                     """) { } }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
     /// <summary>

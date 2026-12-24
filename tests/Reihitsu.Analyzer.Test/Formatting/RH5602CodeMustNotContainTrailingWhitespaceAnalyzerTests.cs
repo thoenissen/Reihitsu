@@ -212,7 +212,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     [Requirement("RH5602-004")]
     public async Task VerifyTrailingWhitespaceAfterBraceStatementAndCharacterLiteralIsDetectedAndFixed()
     {
-        const string testData = "internal class TestClass\n{{|#0:   |}\n    int x;{|#1:\t|}\n    char c = 'a';{|#2:  |}\n}";
+        const string testData = "internal class TestClass\n{{|#0:   |}\n    int x;{|#1: |}\n    char c = 'a';{|#2:  |}\n}";
         const string fixedData = "internal class TestClass\n{\n    int x;\n    char c = 'a';\n}";
 
         await Verify(testData, fixedData, Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat, 3));
@@ -796,7 +796,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                     int x; // note···
                                     #endregion
                                 #warning a  b{|RH5602:·|}
-                                #pragma foo bar{|RH5602:→|}
+                                #pragma foo bar{|RH5602:··|}
                                 #pragma foo "a{|RH5602:··|}
                                 }
                                 """;

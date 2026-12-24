@@ -413,6 +413,38 @@ public class RH7309RegionsShouldFollowCategoryOrderRegionDirectiveTests : BatchC
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies the specification example: an interface region that starts in the header of the type does not count, so the region
+    /// behind it follows no interface region
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionBehindAnInterfaceRegionThatStartsInTheHeaderIsNotReported()
+    {
+        const string testData = """
+                                class C : System.IDisposable
+                                #region IDisposable
+                                {
+                                    public void Dispose()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    public void M()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

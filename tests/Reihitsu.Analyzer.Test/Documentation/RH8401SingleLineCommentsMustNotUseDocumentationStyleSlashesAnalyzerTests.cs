@@ -266,12 +266,12 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
                                    "\n",
                                    "internal class TestClass\n",
                                    "{\n",
-                                   "\t///  spaced /// content\n",
+                                   "    ///  spaced /// content\n",
                                    "    internal void TestMethod()\n",
                                    "    {\n",
                                    "    }\n",
                                    "}\n");
-        var expected = source.Replace("\t///  spaced", "\t//  spaced");
+        var expected = source.Replace("    ///  spaced", "    //  spaced");
 
         var actual = await ApplyCodeFixAsync(source);
 

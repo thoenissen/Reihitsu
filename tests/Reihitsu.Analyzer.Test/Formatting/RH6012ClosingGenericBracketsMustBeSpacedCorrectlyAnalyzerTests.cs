@@ -102,30 +102,24 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that a tab before a closing generic bracket is detected and fixed
+    /// Verifies that a tab before a closing generic bracket is reported, and that no fix is offered, because RH5601
+    /// reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6012-001")]
-    [Requirement("RH6012-004")]
-    public async Task VerifyTabBeforeClosingGenericBracketIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyTabBeforeClosingGenericBracketIsDetectedAndNotFixed()
     {
         const string testData = """
                                 using System.Collections.Generic;
                                 internal class TestClass
                                 {
-                                    List<int{|#0:	|}> Method() => new();
+                                    List<int{|RH6012:	|}> Method() => new();
                                 }
                                 """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
-                                 internal class TestClass
-                                 {
-                                     List<int> Method() => new();
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -401,7 +395,7 @@ public class RH6012ClosingGenericBracketsMustBeSpacedCorrectlyAnalyzerTests : Ba
                                 internal class TestClass
                                 {
                                     List<int{|#0: |}> First() => new();
-                                    List<string{|#1:	|}> Second() => new();
+                                    List<string{|#1:  |}> Second() => new();
                                 }
                                 """;
         const string fixedData = """

@@ -193,39 +193,43 @@ public class RH5202RawStringLiteralsShouldBeFormattedCorrectlyTabIndentationTest
     }
 
     /// <summary>
-    /// Verifies the specification example: a literal written with two tabs for the indentation and eight spaces for the
-    /// alignment, standing in the column of the opening quotes counted in characters, is reported, and the fix writes the
-    /// whitespace in front of <c>x</c> and of the closing quotes as 10 spaces and keeps the tabs on the lines outside the literal
+    /// Verifies the specification example: a literal indented with one tab and 15 spaces, standing in the column of the
+    /// opening quotes counted in characters, is reported, and the fix writes the whitespace in front of <c>x</c> and of the
+    /// closing quotes as 16 spaces, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5202-007")]
     [Requirement("RH5202-009")]
-    public async Task VerifyLiteralIndentedWithTabsAndAlignedWithSpacesIsReportedAndItsTabsAreWrittenAsSpaces()
+    public async Task VerifyLiteralIndentedWithATabAndSpacesIsReportedAndItsWhitespaceIsWrittenAsSpaces(string endOfLine)
     {
-        const string testData = """"
-                                class C
-                                {
-                                →void M()
-                                →{
-                                →→var a = {|RH5202:"""
-                                →→        x
-                                →→        """|};
-                                →}
-                                }
-                                """";
-        const string resultData = """"
-                                  class C
+        const string source = """"
+                              class C
+                              {
+                                  void M()
                                   {
-                                  →void M()
-                                  →{
-                                  →→var a = """
-                                            x
-                                            """;
-                                  →}
+                                      var a = {|RH5202:"""
+                              →               x
+                              →               """|};
                                   }
-                                  """";
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           var a = """
+                                                   x
+                                                   """;
+                                       }
+                                   }
+                                   """";
 
-        await VerifyFixUnderBothLineEndings(testData, resultData);
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
     }
 
     /// <summary>

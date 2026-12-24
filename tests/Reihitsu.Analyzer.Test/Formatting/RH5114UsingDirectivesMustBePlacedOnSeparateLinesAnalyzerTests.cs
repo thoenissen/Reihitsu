@@ -100,32 +100,24 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a directive separated from the previous one by a tab is reported and moved
+    /// Verifies that a directive separated from the previous one by a tab is reported, and that no fix is offered,
+    /// because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5114-001")]
-    [Requirement("RH5114-002")]
-    [Requirement("RH5114-003")]
-    public async Task TabSeparatedPairIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-015")]
+    public async Task TabSeparatedPairIsDetectedAndNotFixed()
     {
         const string testData = """
-                                using System;	{|#0:using System.Linq;|}
+                                using System;	{|RH5114:using System.Linq;|}
 
                                 internal class TestClass
                                 {
                                 }
                                 """;
-        const string fixedData = """
-                                 using System;
-                                 using System.Linq;
 
-                                 internal class TestClass
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>

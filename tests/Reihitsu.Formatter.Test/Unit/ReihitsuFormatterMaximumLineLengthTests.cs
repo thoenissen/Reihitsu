@@ -412,7 +412,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        Assert.AreEqual(input, ReihitsuFormatter.FormatSyntaxTree(tree, 40, TestContext.CancellationToken).Output.ToString());
+        Assert.AreEqual(input, ReihitsuFormatter.FormatSyntaxTree(tree, 40, cancellationToken: TestContext.CancellationToken).Output.ToString());
     }
 
     /// <summary>

@@ -148,7 +148,6 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -158,11 +157,6 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyCodeFixProvid
 
                 if (operatorToken.Parent is ConditionalExpressionSyntax conditional
                     && IsParenthesizedBranchInJoinedConstruct(GetFormatTarget(conditional)) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
-                                                                                    text,
-                                                                                    GetFormatTarget(conditional),
-                                                                                    GetParts,
-                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(GetFormatTarget(conditional)) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5308Title,

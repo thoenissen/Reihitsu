@@ -126,7 +126,7 @@ public class RH5105OpeningParenthesisMustBeOnDeclarationLineCodeFixProvider : Re
                 || SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.OpenParenToken.GetPreviousToken(),
                                                                          parameterList.OpenParenToken)
                 || HoldsParameterThatSpansLinesFromTheParenthesisLine(text, parameterList)
-                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
+                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
             {
                 continue;
             }

@@ -203,57 +203,30 @@ public static class RegionDirectiveUtilities
     }
 
     /// <summary>
-    /// Gets the top-level region pairs declared for the current type
+    /// Gets the top-level region pairs declared for the current type. A pair that starts in the type's header and ends between
+    /// its members counts only for some rules, so the caller states whether it does (SHARED-TYPEREGION-006)
     /// </summary>
     /// <param name="typeDeclaration">Type declaration</param>
+    /// <param name="includeHeaderRegions">Whether a pair that starts in the type's header and ends between its members counts</param>
     /// <returns>Region pairs</returns>
-    public static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> GetTopLevelRegions(TypeDeclarationSyntax typeDeclaration)
+    public static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> GetTopLevelRegions(TypeDeclarationSyntax typeDeclaration,
+                                                                                         bool includeHeaderRegions = false)
     {
-        return GetTypeRegions(typeDeclaration).Where(pair => pair.NestingDepth == 1)
-                                              .Select(pair => (pair.Region, pair.EndRegion))
-                                              .ToList();
+        return ReadTypeRegions(typeDeclaration, includeHeaderRegions).Where(pair => pair.NestingDepth == 1)
+                                                                     .Select(pair => (pair.Region, pair.EndRegion))
+                                                                     .ToList();
     }
 
     /// <summary>
-    /// Gets every region pair that belongs to the current type (<see cref="GetOwningTypeDeclaration"/>): its top-level
-    /// regions and the regions nested in them, each with its nesting depth, <c>1</c> for a top-level region. A pair with one
-    /// directive elsewhere is left out as a whole, so it neither closes nor nests a region of the type, while a
-    /// <c>#region</c> of the type that nothing in the file closes nests everything behind it (SHARED-TYPEREGION-006)
+    /// Gets every region pair by whose description the members of the current type are judged: its top-level regions and the
+    /// regions nested in them, each with its nesting depth, <c>1</c> for a top-level region. A pair that starts in the type's
+    /// header and ends between its members counts (SHARED-TYPEREGION-006)
     /// </summary>
     /// <param name="typeDeclaration">Type declaration</param>
     /// <returns>Region pairs with their nesting depth in closing-directive traversal order</returns>
     public static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> GetTypeRegions(TypeDeclarationSyntax typeDeclaration)
     {
-        var ownDirectives = typeDeclaration.DescendantTrivia(descendIntoTrivia: true)
-                                           .Where(trivia => SyntaxTriviaUtilities.IsRegionDirective(trivia)
-                                                            && GetOwningTypeDeclaration(trivia) == typeDeclaration
-                                                            && IsInsideElement(trivia.Token) == false)
-                                           .ToList();
-
-        if (ownDirectives.Count == 0)
-        {
-            return [];
-        }
-
-        var fileRegions = _fileRegions.GetValue(typeDeclaration.SyntaxTree, static syntaxTree => ReadFileRegions(syntaxTree.GetRoot()));
-        var ownPositions = new HashSet<int>(ownDirectives.Select(static trivia => trivia.SpanStart));
-        var includedPositions = new HashSet<int>();
-
-        foreach (var regionStart in ownDirectives.Where(static trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia))
-                                                 .Select(static trivia => trivia.SpanStart))
-        {
-            if (fileRegions.TryGetValue(regionStart, out var fileRegion) == false)
-            {
-                includedPositions.Add(regionStart);
-            }
-            else if (fileRegion.IsAmongStatements == false && ownPositions.Contains(fileRegion.EndRegionStart))
-            {
-                includedPositions.Add(regionStart);
-                includedPositions.Add(fileRegion.EndRegionStart);
-            }
-        }
-
-        return GetRegionPairsWithDepth(typeDeclaration, trivia => includedPositions.Contains(trivia.SpanStart));
+        return ReadTypeRegions(typeDeclaration, includeHeaderRegions: true);
     }
 
     /// <summary>
@@ -483,6 +456,69 @@ public static class RegionDirectiveUtilities
 
         return GetRegionPairs(syntaxRoot, includeDirective: null).ToDictionary(static pair => pair.Region.SpanStart,
                                                                                pair => (pair.EndRegion.SpanStart, IsAmongTopLevelStatements(pair, statementRange)));
+    }
+
+    /// <summary>
+    /// Reads every region pair that belongs to a type (<see cref="GetOwningTypeDeclaration"/>), each with its nesting depth. A
+    /// pair with one directive elsewhere is left out as a whole, so it neither closes nor nests a region of the type, while a
+    /// <c>#region</c> inside the type's braces that nothing in the file closes nests everything behind it. A pair that starts in
+    /// the type's header and ends between its members is such a pair with one directive elsewhere, unless the caller includes it
+    /// (SHARED-TYPEREGION-006)
+    /// </summary>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <param name="includeHeaderRegions">Whether a pair that starts in the type's header and ends between its members counts</param>
+    /// <returns>Region pairs with their nesting depth in closing-directive traversal order</returns>
+    private static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion, int NestingDepth)> ReadTypeRegions(TypeDeclarationSyntax typeDeclaration,
+                                                                                                         bool includeHeaderRegions)
+    {
+        var ownDirectives = typeDeclaration.DescendantTrivia(descendIntoTrivia: true)
+                                           .Where(trivia => SyntaxTriviaUtilities.IsRegionDirective(trivia)
+                                                            && GetOwningTypeDeclaration(trivia) == typeDeclaration
+                                                            && (IsInsideElement(trivia.Token) == false
+                                                                || (includeHeaderRegions && IsRegionInHeader(trivia, typeDeclaration))))
+                                           .ToList();
+
+        if (ownDirectives.Count == 0)
+        {
+            return [];
+        }
+
+        var fileRegions = _fileRegions.GetValue(typeDeclaration.SyntaxTree, static syntaxTree => ReadFileRegions(syntaxTree.GetRoot()));
+        var ownPositions = new HashSet<int>(ownDirectives.Select(static trivia => trivia.SpanStart));
+        var includedPositions = new HashSet<int>();
+
+        foreach (var region in ownDirectives.Where(static trivia => trivia.IsKind(SyntaxKind.RegionDirectiveTrivia)))
+        {
+            var regionStart = region.SpanStart;
+
+            if (fileRegions.TryGetValue(regionStart, out var fileRegion) == false)
+            {
+                // An unclosed #region encloses what is behind it only when it stands inside the braces
+                if (IsRegionInHeader(region, typeDeclaration) == false)
+                {
+                    includedPositions.Add(regionStart);
+                }
+            }
+            else if (fileRegion.IsAmongStatements == false && ownPositions.Contains(fileRegion.EndRegionStart))
+            {
+                includedPositions.Add(regionStart);
+                includedPositions.Add(fileRegion.EndRegionStart);
+            }
+        }
+
+        return GetRegionPairsWithDepth(typeDeclaration, trivia => includedPositions.Contains(trivia.SpanStart));
+    }
+
+    /// <summary>
+    /// Determines whether a directive that belongs to a type is a <c>#region</c> in the type's header, in front of its opening brace
+    /// </summary>
+    /// <param name="directiveTrivia">Directive that belongs to the type (<see cref="GetOwningTypeDeclaration"/>)</param>
+    /// <param name="typeDeclaration">Type declaration</param>
+    /// <returns><see langword="true"/> if the directive is such a <c>#region</c></returns>
+    private static bool IsRegionInHeader(SyntaxTrivia directiveTrivia, TypeDeclarationSyntax typeDeclaration)
+    {
+        return directiveTrivia.IsKind(SyntaxKind.RegionDirectiveTrivia)
+               && directiveTrivia.SpanStart < typeDeclaration.OpenBraceToken.SpanStart;
     }
 
     /// <summary>

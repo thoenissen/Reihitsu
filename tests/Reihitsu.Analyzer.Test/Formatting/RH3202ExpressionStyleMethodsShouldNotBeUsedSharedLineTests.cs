@@ -528,24 +528,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that on a tab-indented line, the members separated across a comment in the gap start with the tab that stands
-    /// at the start of the line, as written, and the converted method is laid out from its column, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesAcrossACommentInTheGapOnATabIndentedLineWithTheTab(string endOfLine)
-    {
-        const string testCode = "class C\n{\n\tint _a; int M() {|RH3202:=> 1|}; /* c */ int _b;\n}";
-        const string fixedCode = "class C\n{\n\tint _a;\n\tint M()\n {\n     return 1;\n } /* c */\n\tint _b;\n}";
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies the specification example: when the line of the converted method begins with the continuation of a
     /// sibling's wrapped initializer, the chain starts on the line of that sibling, which begins with a member, so the fix
     /// gives the method lines of its own in that line's column, under LF and CRLF

@@ -5,7 +5,7 @@
 | ID prefix | FMT-INDENT |
 | Status | Active |
 | Code owners | `IndentationPhase`, `LayoutComputer`, `LayoutModel`, `TokenLayout`, `IndentationRewriter`, `ListElementAligner`, `LineStartOwners`, `SyntaxIndentationUtilities`, `ArgumentAlignmentContributor`, `AngleBracketListAlignmentContributor`, `AnonymousObjectContributor`, `BaseTypeListContributor`, `BinaryExpressionContributor`, `CaseWhenClauseContributor`, `CollectionExpressionContributor`, `CommentIndentationContributor`, `ConditionalExpressionContributor`, `ConstructorInitializerContributor`, `ContinuationLineContributor`, `ForHeaderContributor`, `GenericConstraintContributor`, `LambdaAlignmentContributor`, `ListPatternContributor`, `MethodChainAlignmentContributor`, `ObjectInitializerContributor`, `ParenthesizedPatternContributor`, `PatternAnchor`, `QueryClauseContributor`, `RecursivePatternContributor`, `SwitchExpressionContributor` |
-| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-009, FMT-BREAK-014, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-075, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-088, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-102, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, FMT-UNSUP-024, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007 |
+| Uses | FMT-BLANK-011, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-009, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-022, FMT-BREAK-037, FMT-BREAK-038, FMT-BREAK-041, FMT-BREAK-042, FMT-BREAK-043, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-075, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-088, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-102, FMT-DOC-003, FMT-DOC-012, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-015, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-024, FMT-PIPE-035, FMT-PIPE-037, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-REGION-006, FMT-REGION-007, FMT-STRUCT-031, FMT-SWITCH-001, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-004, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-018, FMT-UNSUP-020, FMT-UNSUP-021, FMT-UNSUP-022, FMT-UNSUP-023, FMT-UNSUP-024, SHARED-BLANK-002, SHARED-BLANK-007, SHARED-BLANK-008, SHARED-CHAIN-007, SHARED-COMMENT-006 |
 
 This spec covers the indentation phase: the column at which every line that starts with a token begins — block indentation by scope depth, the alignment of wrapped constructs to an anchor token, and the re-indentation of comments and directives that start a line. Line breaks are already decided when this phase runs (FMT-PIPE-001); it only changes the whitespace in front of the first token or trivia of a line. The same phase moves the lines of multi-line raw string literals as FMT-RAW specifies, so the column it gives a line is final (FMT-PIPE-015).
 
@@ -929,7 +929,9 @@ unsafe struct S
 
 When a line starts inside an element of a list from FMT-INDENT-012, FMT-INDENT-015, or FMT-INDENT-016 at a token other than the element's first token, the formatter MUST indent it to the column of the element's first token. A line inside a construct that lays out its own lines — such as a nested list, an initializer, a switch expression, a lambda body, or an interpolation hole — MUST be left to that construct; the clauses of a query expression are placed by FMT-INDENT-035, and the later orderings of a wrapped `orderby` clause by FMT-INDENT-041.
 
-Why: Such a line exists only because a comment, a directive, or disabled text kept FMT-BREAK from joining it. Without this rule it would be laid out as a continuation of the whole statement (FMT-INDENT-034), away from the element it belongs to.
+For this requirement, a construct holds every token of its own syntax, also one in front of its opening delimiter or behind its closing one: a switch expression from the first token of the expression it switches on, an anonymous object from its `new`, a pattern from the first token of its type through its designation, and an initializer from its `{`. The one exception is a collection expression, which holds the tokens behind its `[`. A query holds the clauses behind its first `from` clause. This boundary is wider than the one that decides which line breaks are joined (SHARED-COMMENT-006, FMT-BREAK-015).
+
+Why: Such a line exists only because a comment, a directive, or disabled text kept FMT-BREAK from joining it. Without this rule it would be laid out as a continuation of the whole statement (FMT-INDENT-034), away from the element it belongs to. A line in front of a construct's opening delimiter, or its opening brace, belongs to the construct's layout, whose anchor can stand behind the element's first token, so the requirements of the construct place it.
 
 Example:
 
@@ -961,6 +963,46 @@ class C
     void N(out int v)
     {
         v = 0;
+    }
+}
+```
+
+Example — a comment keeps the line break; the `(` of `checked` aligns with the element, and the brace of the anonymous object, a token of the construct, with its `new`:
+
+```csharp
+class C
+{
+    void M(object o, long a)
+    {
+        Use(o ?? (object)checked // c
+        ((int)a));
+        Use(o ?? new // c
+        {
+            A = 1
+        });
+    }
+
+    void Use(object value)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(object o, long a)
+    {
+        Use(o ?? (object)checked // c
+            ((int)a));
+        Use(o ?? new // c
+                 {
+                     A = 1
+                 });
+    }
+
+    void Use(object value)
+    {
     }
 }
 ```
@@ -3703,9 +3745,9 @@ Status: Retired in the change that added it — no semicolon stays behind the cl
 
 ### FMT-INDENT-040 — A semicolon kept behind a declaration's closing brace starts its line in the brace's column
 
-The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. A kept semicolon on the brace's line, which only a conditional directive inside the declaration keeps (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`), begins no line, and this requirement does not place it.
+The formatter MUST begin the line of a semicolon that FMT-STRUCT-031 keeps behind the closing brace of a type declaration, an enum, an extension block, or a block-scoped namespace at the column at which the line of that closing brace begins. This holds whether the semicolon starts its line or a comment in front of it on its line does: that comment starts the line in that column, and the semicolon keeps its place behind it. It holds for both cases in which FMT-STRUCT-031 keeps the semicolon. A kept semicolon on the brace's line — one a conditional directive inside the declaration keeps (`{⏎#if DEBUG⏎    int _x;⏎#endif⏎};`), or one a comment on that line keeps where a code fix formats the declaration (`} /* c */;`) — begins no line, and this requirement does not place it.
 
-Why: The semicolon ends the code in front of it in every build that compiles it — this declaration, or the code that disabled text or another branch puts there, which may end with this closing brace — so it belongs in the column of the closing brace. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
+Why: The semicolon ends the code in front of it in every build that compiles it — this declaration, or the code that disabled text or another branch puts there, which may end with this closing brace — so it belongs in the column of the closing brace. The same holds for one that a code fix leaves behind the declaration it formats. Placed one level deeper, as FMT-INDENT-034 places a continuation line, it would read like an empty statement inside a block. The maintainer chose the brace's column over that continuation indent.
 
 Example — nested in a namespace and a class, parsed without a symbol `X`:
 

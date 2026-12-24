@@ -22,8 +22,8 @@ internal enum RootConstructs
     OneLineProperty = 2,
 
     /// <summary>
-    /// The root is, or lies inside, an element of an argument-like list, with no construct between the root and that element
-    /// that lays out the lines inside it
+    /// The root is, or lies inside, an element of an argument-like list, and its first token does not stand between
+    /// the delimiters of a construct inside that element that lays out its own lines
     /// </summary>
     ListElement = 4,
 

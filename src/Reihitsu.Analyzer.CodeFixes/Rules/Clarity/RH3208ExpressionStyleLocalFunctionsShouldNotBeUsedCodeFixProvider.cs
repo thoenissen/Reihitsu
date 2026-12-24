@@ -111,7 +111,10 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
 
         if (contextNode == localFunction)
         {
-            return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, localFunction, CodeFixLineLength.NoLimit, cancellationToken)
+            return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                      localFunction,
+                                                                      CodeFixLineLength.NoLimit,
+                                                                      cancellationToken: cancellationToken)
                                            .ConfigureAwait(false)).Output;
         }
 
@@ -119,7 +122,7 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedCodeFixProvider :
                                                                              localFunction,
                                                                              contextNode,
                                                                              CodeFixLineLength.NoLimit,
-                                                                             cancellationToken)
+                                                                             cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

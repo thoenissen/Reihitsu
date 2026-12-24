@@ -52,7 +52,7 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzer : Diagnosti
             return;
         }
 
-        var regions = RegionDirectiveUtilities.GetTopLevelRegions(typeDeclaration);
+        var regions = RegionDirectiveUtilities.GetTopLevelRegions(typeDeclaration, includeHeaderRegions: true);
 
         if (regions.Count < 2)
         {

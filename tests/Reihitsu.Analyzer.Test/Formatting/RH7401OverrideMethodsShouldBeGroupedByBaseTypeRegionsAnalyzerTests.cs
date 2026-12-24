@@ -1210,6 +1210,43 @@ public class RH7401OverrideMethodsShouldBeGroupedByBaseTypeRegionsAnalyzerTests 
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a part of a <see langword="partial"/> override in a matching region that starts in the header of its type lies in
+    /// that region, so the other part, which lies in no region, is the reported one
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-DIAG-012")]
+    public async Task PartOfAPartialOverrideInARegionThatStartsInTheHeaderLiesInThatRegion()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                partial class C : B
+                                #region B
+                                {
+                                    public override partial void M();
+
+                                    #endregion
+                                }
+
+                                partial class C
+                                {
+                                    public override partial void {|RH7401:M|}()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

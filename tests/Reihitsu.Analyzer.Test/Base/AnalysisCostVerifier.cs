@@ -83,8 +83,7 @@ internal static class AnalysisCostVerifier
                                                           readsSymbols
                                                               ? static (compilationWithAnalyzers,
                                                                         _,
-                                                                        token) => GetAllDiagnosticsAsync(compilationWithAnalyzers,
-                                                                                                         token)
+                                                                        token) => compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(token)
                                                               : GetSyntaxTreeDiagnosticsAsync).ConfigureAwait(false);
     }
 
@@ -197,18 +196,6 @@ internal static class AnalysisCostVerifier
                                                                                         CancellationToken cancellationToken)
     {
         return await compilationWithAnalyzers.GetAnalyzerSyntaxDiagnosticsAsync(syntaxTree, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Runs every action of an analyzer
-    /// </summary>
-    /// <param name="compilationWithAnalyzers">Compilation with the analyzer</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The reported diagnostics</returns>
-    private static async Task<ImmutableArray<Diagnostic>> GetAllDiagnosticsAsync(CompilationWithAnalyzers compilationWithAnalyzers,
-                                                                                 CancellationToken cancellationToken)
-    {
-        return await compilationWithAnalyzers.GetAnalyzerDiagnosticsAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>

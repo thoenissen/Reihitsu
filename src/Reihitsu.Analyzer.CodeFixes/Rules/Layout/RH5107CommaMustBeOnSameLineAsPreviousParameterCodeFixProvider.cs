@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
@@ -58,16 +57,14 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     /// <summary>
     /// Determines whether the fix may be offered for a parameter list, as
     /// <see cref="ConstructPartsCodeFixUtilities.MayLayOutParameterList"/> decides it for every fix that lays out a parameter
-    /// list (RH5107-004, SHARED-FIX-010, SHARED-FIX-013), once per list
+    /// list (RH5107-004, SHARED-FIX-010), once per list
     /// </summary>
-    /// <param name="root">Syntax root of the document</param>
-    /// <param name="text">Text of the document</param>
     /// <param name="parameterList">Parameter list that holds the reported comma</param>
     /// <returns><see langword="true"/> if the fix may be offered; otherwise, <see langword="false"/></returns>
-    private static bool MayOfferFix(SyntaxNode root, SourceText text, ParameterListSyntax parameterList)
+    private static bool MayOfferFix(ParameterListSyntax parameterList)
     {
         return _offerVerdicts.GetValue(parameterList,
-                                       list => new StrongBox<bool>(ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, list)))
+                                       static list => new StrongBox<bool>(ConstructPartsCodeFixUtilities.MayLayOutParameterList(list)))
                              .Value;
     }
 
@@ -95,7 +92,6 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -107,7 +103,7 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixProvider : Rei
             var parameterList = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
 
             if (parameterList == null
-                || MayOfferFix(root, text, parameterList) == false)
+                || MayOfferFix(parameterList) == false)
             {
                 continue;
             }

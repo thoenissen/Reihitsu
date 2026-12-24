@@ -42,7 +42,7 @@ public class RH7101DoNotCombineFieldsCodeFixProvider : ReihitsuCodeFixProviderBa
                                                                              fieldDeclaration,
                                                                              fieldDeclaration.Parent,
                                                                              CodeFixLineLength.NoLimit,
-                                                                             cancellationToken)
+                                                                             cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

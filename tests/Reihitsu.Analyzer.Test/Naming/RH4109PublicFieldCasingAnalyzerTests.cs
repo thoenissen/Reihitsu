@@ -572,6 +572,77 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
     }
 
     /// <summary>
+    /// Verifies the specification example: only the document of the diagnostic decides, so the rename is offered where the
+    /// other document holds the tabs, and changes the use there and keeps the tabs
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInAnotherDocumentTheRenameChangesWithholdsNothing()
+    {
+        const string source = """
+                              class A
+                              {
+                                  public int {|RH4109:count|};
+                              }
+                              """;
+        const string fixedSource = """
+                                   class A
+                                   {
+                                       public int Count;
+                                   }
+                                   """;
+        const string otherSource = """
+                                   class B
+                                   {
+                                   →int M(A a)
+                                   →{
+                                   →→return a.count;
+                                   →}
+                                   }
+                                   """;
+        const string fixedOtherSource = """
+                                        class B
+                                        {
+                                        →int M(A a)
+                                        →{
+                                        →→return a.Count;
+                                        →}
+                                        }
+                                        """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(otherSource)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ExpandWhitespaceMarkers(fixedOtherSource)));
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the other side of the specification example: a tab in front of the field in the document of the diagnostic
+    /// withholds the rename, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInTheDocumentOfTheFieldWithholdsTheRename(string endOfLine)
+    {
+        const string source = """
+                              class A
+                              {
+                              →public int {|RH4109:count|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
     /// Asserts that the fix was withheld, or that it renamed the field and every reference in every project without a
     /// compile error that the solution did not have
     /// </summary>

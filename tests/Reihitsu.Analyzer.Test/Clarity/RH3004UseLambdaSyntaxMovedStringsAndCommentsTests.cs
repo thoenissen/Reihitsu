@@ -575,33 +575,55 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that a tab in front of the content line and the closing quotes of a raw string literal that moves with the
-    /// block withholds the fix
+    /// Verifies the specification example: each line of a raw string literal indented with tabs gets the columns of the shift
+    /// in front of its whitespace, so the literal moves with the block and keeps its value, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH3004-006")]
-    public async Task FixWithheldForATabInFrontOfTheLinesOfARawStringLiteralThatMoves()
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleARawStringLiteralIndentedWithTabsMovesWithTheBlock(string endOfLine)
     {
-        var testCode = ExpandWhitespaceMarkers(""""
-                                               using System;
+        const string source = """"
+                              using System;
 
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine("""
-                                               →→→→a
-                                               →→→→""");
-                                                       };
-                                                   }
-                                               }
-                                               """");
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Action b = {|RH3004:delegate|} ()
+                                      {
+                                          var t = """
+                              →→a
+                              →→""";
+                                          Console.WriteLine(t);
+                                      };
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
 
-        await VerifyNoCodeFixIsOffered(testCode);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Action b = () =>
+                                                      {
+                                                          var t = """
+                                              →→a
+                                              →→""";
+                                                          Console.WriteLine(t);
+                                                      };
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
