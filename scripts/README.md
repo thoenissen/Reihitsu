@@ -259,10 +259,10 @@ On Linux, `dotnet test` creates a private directory for each run under `/run/use
 | `configuration` | `Release` or `Debug` |
 | `scope` | `full` for a whole test project, `focused` with `--filter`; `-` for a build |
 | `result` | `success` when `dotnet` exited with 0, otherwise `failure` |
-| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile, and always `-` for a build |
+| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile or a run with `--logger "console;verbosity=normal"`, and always `-` for a build |
 | `role` | The value of `SQUAD_ROLE` |
 
-With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
+With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. At `normal` and `detailed` verbosity, whether of the console logger or of `dotnet test`, the run prints a `Total tests:` block instead of the summary line; `test.sh` then logs `-` and never the numbers of a summary-shaped line in a test's own output. One limit remains: when the test host crashes and the run ends with neither, such a line that starts in the first column is still taken for the summary; `result` is `failure` then. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
 
 ## The text-only proof
 
