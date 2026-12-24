@@ -158,6 +158,28 @@ class C
 }
 ```
 
+An unclosed element whose name has a prefix has another name, so the inner element is reported.
+
+Before:
+
+```csharp
+class C
+{
+    /// <remarks xmlns:x="urn:x"><x:para>One <{|RH8205:Para|}>Two</Para></remarks>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <remarks xmlns:x="urn:x"><x:para>One <para>Two</para></remarks>
+    int A;
+}
+```
+
 ### Inside `<code>` and `<c>`
 
 Before — the content is not reported, the tag itself is:
@@ -267,6 +289,8 @@ Decided by the maintainer: an element without an end tag, or with an end tag of 
 Decided by the maintainer: in `<summary>Repository for IList<Summary></summary>`, nothing is reported. The parser gives the one end tag to the type name, so the element around it is not closed, and which start tag the end tag belongs to cannot be decided. Lower case would damage the type name and leave the XML malformed. `<remarks><Para>One <Para>Two</Para></remarks>` stays unreported for the same reason until the missing `</Para>` is written. When the outer element has its own end tag, the inner one is reported and fixed.
 
 One case follows from this decision: in `<remarks>One <see cref="C"> and <See cref="C"/></remarks>`, `See` is reported and fixed although the `<see>` around it is not closed. An empty element is not a type written without escaping, and it needs no end tag, so no end tag is in doubt.
+
+Another case follows from this decision and from *A tag in an XML namespace is not a documentation tag*: in `<remarks xmlns:x="urn:x"><x:para>One <Para>Two</Para></remarks>`, `Para` is reported and fixed although the `<x:para>` around it is not closed. `<x:para>` has another name and is not a documentation tag, so `</Para>` can only belong to `<Para>`.
 
 ### The content of `<code>` and `<c>` is not reported
 
