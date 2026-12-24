@@ -73,7 +73,7 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer : Di
         }
 
         return FindFirstMisalignmentInBranch(conditional.WhenTrue, operatorColumn)
-               ?? FindFirstMisalignmentInBranch(conditional.WhenFalse, operatorColumn);
+                   ?? FindFirstMisalignmentInBranch(conditional.WhenFalse, operatorColumn);
     }
 
     /// <summary>
