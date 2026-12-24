@@ -308,6 +308,522 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
                      test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes no blank line below the opening brace of a namespace, for a comment written in the column of the directives
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineBelowANamespaceBrace(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                { /// t
+                                    using {|RH7207:Microsoft.Win32|};
+                                    /// v
+                                    using System.Text;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 { /// t
+                                     /// v
+                                     using System.Text;
+
+                                     using Microsoft.Win32;
+
+                                     class C
+                                     {
+                                         int x;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line below the opening brace of a namespace, for a comment written left of the directives
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("RH7207-004")]
+    [Requirement("FMT-USING-011")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineBelowANamespaceBraceForACommentWrittenLeftOfItsPlace(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                { /// t
+                                    using {|RH7207:Microsoft.Win32|};
+                                /// v
+                                    using System.Text;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 { /// t
+                                     /// v
+                                     using System.Text;
+
+                                     using Microsoft.Win32;
+
+                                     class C
+                                     {
+                                         int x;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line below the opening brace of a namespace, for a comment written right of the directives
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("RH7207-004")]
+    [Requirement("FMT-USING-011")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineBelowANamespaceBraceForACommentWrittenRightOfItsPlace(string endOfLine)
+    {
+        const string testData = """
+                                namespace N
+                                { /// t
+                                    using {|RH7207:Microsoft.Win32|};
+                                          /// v
+                                    using System.Text;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 namespace N
+                                 { /// t
+                                     /// v
+                                     using System.Text;
+
+                                     using Microsoft.Win32;
+
+                                     class C
+                                     {
+                                         int x;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line where a header and the comment that leads the new first directive become one comment, where a comment stood behind the directive between them
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesHeaderAndLeadBetweenWhichACommentTrailedADirectiveDirectlyBelowEachOther(string endOfLine)
+    {
+        const string testData = """
+                                /// h
+                                using {|RH7207:Microsoft.Win32|}; /** t */ // u
+                                /// v
+                                using System;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 /// h
+                                 /// v
+                                 using System;
+
+                                 /** t */
+                                 using Microsoft.Win32; // u
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line where an XML element that spans a header and the comment that leads the new first directive belongs to one comment, where a comment stood
+    /// behind the directive between them
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesHeaderAndLeadWithACommonElementBetweenWhichACommentTrailedADirectiveDirectlyBelowEachOther(string endOfLine)
+    {
+        const string testData = """
+                                /// <summary>h
+                                using {|RH7207:Microsoft.Win32|}; /** t */
+                                /// v</summary>
+                                using System;
+
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 /// <summary>h
+                                 /// v</summary>
+                                 using System;
+
+                                 using Microsoft.Win32; /** t */
+
+                                 namespace N;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line where a header and the comment that leads the new first directive become one comment
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesHeaderAndLeadDirectlyBelowEachOther(string endOfLine)
+    {
+        const string testData = """
+                                /// h
+                                using {|RH7207:Microsoft.Win32|};
+                                /// v
+                                using System;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 /// h
+                                 /// v
+                                 using System;
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line where an XML element that spans a header and the comment that leads the new first directive belongs to one comment
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesHeaderAndLeadWithACommonElementDirectlyBelowEachOther(string endOfLine)
+    {
+        const string testData = """
+                                /// <summary>h
+                                using {|RH7207:Microsoft.Win32|};
+                                /// v</summary>
+                                using System;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 /// <summary>h
+                                 /// v</summary>
+                                 using System;
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix separates the comment behind the new last directive from the one that leads an attribute list
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-007")]
+    [Requirement("FMT-USING-010")]
+    [Requirement("RH7207-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixSeparatesTheCommentThatLeadsAnAttributeListFromTheOneBehindTheNewLastDirective(string endOfLine)
+    {
+        const string testData = """
+                                using {|RH7207:System.Linq|}; /// linq
+                                using System.IO;
+                                /// a
+                                [assembly: System.CLSCompliant(false)]
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.IO;
+                                 using System.Linq; /// linq
+
+                                 /// a
+                                 [assembly: System.CLSCompliant(false)]
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line above a delimited comment that leads a directive
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineAboveADelimitedCommentThatLeadsADirective(string endOfLine)
+    {
+        const string testData = """
+                                using {|RH7207:System.Linq|}; /// linq
+                                using System.IO;
+                                /* text */
+                                using System.Text;
+
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.IO;
+                                 using System.Linq; /// linq
+                                 /* text */
+                                 using System.Text;
+
+                                 namespace N;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line above a delimited comment that leads a namespace
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-007")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineAboveADelimitedCommentThatLeadsANamespace(string endOfLine)
+    {
+        const string testData = """
+                                using {|RH7207:System.Linq|}; /// linq
+                                using System.IO;
+                                /* text */
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.IO;
+                                 using System.Linq; /// linq
+                                 /* text */
+                                 namespace N;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line above a delimited documentation comment that leads a directive
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineAboveADelimitedDocumentationCommentThatLeadsADirective(string endOfLine)
+    {
+        const string testData = """
+                                using {|RH7207:System.Linq|}; /// linq
+                                using System.IO;
+                                /** text */
+                                using System.Text;
+
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.IO;
+                                 using System.Linq; /// linq
+                                 /** text */
+                                 using System.Text;
+
+                                 namespace N;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes no blank line above a delimited documentation comment that leads a namespace
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-007")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixWritesNoBlankLineAboveADelimitedDocumentationCommentThatLeadsANamespace(string endOfLine)
+    {
+        const string testData = """
+                                using {|RH7207:System.Linq|}; /// linq
+                                using System.IO;
+                                /** text */
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System.IO;
+                                 using System.Linq; /// linq
+                                 /** text */
+                                 namespace N;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                                 """;
+
+        await Verify(testData.Replace("\n", endOfLine),
+                     fixedData.Replace("\n", endOfLine),
+                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

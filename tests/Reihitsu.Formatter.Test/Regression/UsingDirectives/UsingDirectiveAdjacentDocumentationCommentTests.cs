@@ -171,5 +171,336 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that behind the opening brace of a namespace no blank line separates the comments, and that a comment written in the column of the directives is
+    /// placed like the directive it leads
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-PIPE-021")]
+    public void CommentThatLeadsTheFirstDirectiveStandsDirectlyBelowTheOneBehindANamespaceBrace()
+    {
+        // Arrange
+        const string input = """
+                             namespace N
+                             { /// t
+                                 using Microsoft.Win32;
+                                 /// v
+                                 using System.Text;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                { /// t
+                                    /// v
+                                    using System.Text;
+
+                                    using Microsoft.Win32;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that behind the opening brace of a namespace no blank line separates the comments, and that a comment written left of the directives is
+    /// placed like the directive it leads
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-DOC-003")]
+    public void CommentThatLeadsTheFirstDirectiveStandsDirectlyBelowTheOneBehindANamespaceBraceWrittenLeftOfItsPlace()
+    {
+        // Arrange
+        const string input = """
+                             namespace N
+                             { /// t
+                                 using Microsoft.Win32;
+                             /// v
+                                 using System.Text;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                { /// t
+                                    /// v
+                                    using System.Text;
+
+                                    using Microsoft.Win32;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that behind the opening brace of a namespace no blank line separates the comments, and that a comment written right of the directives is
+    /// placed like the directive it leads
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-DOC-003")]
+    public void CommentThatLeadsTheFirstDirectiveStandsDirectlyBelowTheOneBehindANamespaceBraceWrittenRightOfItsPlace()
+    {
+        // Arrange
+        const string input = """
+                             namespace N
+                             { /// t
+                                 using Microsoft.Win32;
+                                       /// v
+                                 using System.Text;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                { /// t
+                                    /// v
+                                    using System.Text;
+
+                                    using Microsoft.Win32;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a header and the comment that leads the new first directive become one comment, where a comment stood behind the directive between them
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    public void HeaderAndLeadBetweenWhichACommentTrailedADirectiveBecomeOneComment()
+    {
+        // Arrange
+        const string input = """
+                             /// h
+                             using Microsoft.Win32; /** t */ // u
+                             /// v
+                             using System;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                /// h
+                                /// v
+                                using System;
+
+                                /** t */
+                                using Microsoft.Win32; // u
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an XML element that spans a header and the comment that leads the new first directive belongs to one comment, where a comment stood
+    /// behind the directive between them
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-PIPE-004")]
+    public void HeaderAndLeadWithACommonElementBetweenWhichACommentTrailedADirectiveBecomeOneComment()
+    {
+        // Arrange
+        const string input = """
+                             /// <summary>h
+                             using Microsoft.Win32; /** t */
+                             /// v</summary>
+                             using System;
+
+                             namespace N;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                /// <summary>
+                                /// h
+                                /// v
+                                /// </summary>
+                                using System;
+
+                                using Microsoft.Win32; /** t */
+
+                                namespace N;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a header and the comment that leads the new first directive become one comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    public void HeaderAndLeadBecomeOneComment()
+    {
+        // Arrange
+        const string input = """
+                             /// h
+                             using Microsoft.Win32;
+                             /// v
+                             using System;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                /// h
+                                /// v
+                                using System;
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an XML element that spans a header and the comment that leads the new first directive belongs to one comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-PIPE-004")]
+    public void HeaderAndLeadWithACommonElementBecomeOneComment()
+    {
+        // Arrange
+        const string input = """
+                             /// <summary>h
+                             using Microsoft.Win32;
+                             /// v</summary>
+                             using System;
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                /// <summary>
+                                /// h
+                                /// v
+                                /// </summary>
+                                using System;
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line separates the comment behind the new last directive from the one that leads an attribute list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-007")]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-PIPE-021")]
+    public void CommentThatLeadsAnAttributeListIsSeparatedFromTheOneBehindTheNewLastDirective()
+    {
+        // Arrange
+        const string input = """
+                             using System.Linq; /// linq
+                             using System.IO;
+                             /// a
+                             [assembly: System.CLSCompliant(false)]
+
+                             class C
+                             {
+                                 int x;
+                             }
+                             """;
+        const string expected = """
+                                using System.IO;
+                                using System.Linq; /// linq
+
+                                /// a
+                                [assembly: System.CLSCompliant(false)]
+
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Tests
 }

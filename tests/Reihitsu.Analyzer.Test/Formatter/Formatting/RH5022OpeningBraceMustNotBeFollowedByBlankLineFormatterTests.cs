@@ -254,5 +254,46 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineFormatterTests : Form
         await VerifyFormatterKeepsReportedShape(source);
     }
 
+    /// <summary>
+    /// Verifies that the rule reports nothing in the result where sorting puts a <c>///</c> comment directly below the one behind the
+    /// opening brace of a namespace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-010")]
+    [Requirement("FMT-BLANK-007")]
+    public async Task FormatterOutputWithSortedCommentsBelowANamespaceBraceIsNotReported()
+    {
+        const string source = """
+                              namespace N
+                              { /// t
+                                  using Microsoft.Win32;
+                                  /// v
+                                  using System.Text;
+
+                                  class C
+                                  {
+                                      int x;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   namespace N
+                                   { /// t
+                                       /// v
+                                       using System.Text;
+
+                                       using Microsoft.Win32;
+
+                                       class C
+                                       {
+                                           int x;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFormatter(source, fixedSource);
+    }
+
     #endregion // Tests
 }
