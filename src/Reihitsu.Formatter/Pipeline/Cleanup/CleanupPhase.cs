@@ -256,13 +256,13 @@ internal sealed class CleanupPhase : IFormattingPhase
 
         var result = new List<SyntaxTrivia>(triviaList.Count);
         var changed = false;
+        var isInFrontOfLineBreak = false;
 
-        for (var triviaIndex = 0; triviaIndex < triviaList.Count; triviaIndex++)
+        // Walking from the end, one flag tells what stands behind a run of whitespace, so the cost stays linear
+        for (var triviaIndex = triviaList.Count - 1; triviaIndex >= 0; triviaIndex--)
         {
-            if (triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia)
-                && triviaList.Skip(triviaIndex + 1)
-                             .FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-                             .IsKind(SyntaxKind.EndOfLineTrivia))
+            if (isInFrontOfLineBreak
+                && triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia))
             {
                 if (startsText
                     && triviaIndex == 0
@@ -285,8 +285,11 @@ internal sealed class CleanupPhase : IFormattingPhase
                 continue;
             }
 
+            isInFrontOfLineBreak = triviaList[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia);
             result.Add(triviaList[triviaIndex]);
         }
+
+        result.Reverse();
 
         return changed
                    ? SyntaxFactory.TriviaList(result)

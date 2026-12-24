@@ -108,8 +108,8 @@ internal static class KeptDocumentationComments
 
     /// <summary>
     /// Turns every settled comment back into a documentation comment and gives it, with everything behind it on its line, to the
-    /// token behind it, where the parser gives it. <c>///</c> lines that a rewrite brought directly below each other become one
-    /// comment, as <see cref="JoinDocumentationLines"/> states
+    /// token behind it, where the parser gives it. Two <c>///</c> comments that lost the blank line between them stay two, so
+    /// each is still laid out by its own line of the source (FMT-PIPE-021)
     /// </summary>
     /// <param name="root">Root node</param>
     /// <returns>The root with the comments restored</returns>
@@ -192,8 +192,7 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
-    /// Restores the settled comments of a sequence of trivia. A <c>///</c> comment holds the line break behind it again and
-    /// forms one comment with the <c>///</c> lines directly around it (<see cref="JoinDocumentationLines"/>)
+    /// Restores the settled comments of a sequence of trivia. A <c>///</c> comment holds the line break behind it again
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns>The trivia with the comments restored</returns>
@@ -234,40 +233,6 @@ internal static class KeptDocumentationComments
         if (pendingComment.IsKind(SyntaxKind.SingleLineCommentTrivia))
         {
             result.AddRange(ParseDocumentation(pendingComment, string.Empty));
-        }
-
-        return JoinDocumentationLines(result);
-    }
-
-    /// <summary>
-    /// Makes one comment of <c>///</c> comments with nothing but whitespace between them. The parser reads such a run of lines
-    /// as one comment, so where trivia is put together from several places, only the run parsed as a whole is what the text
-    /// parses back to (FMT-PIPE-021)
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns>The trivia with one comment for each run of <c>///</c> lines</returns>
-    private static List<SyntaxTrivia> JoinDocumentationLines(List<SyntaxTrivia> trivia)
-    {
-        var result = new List<SyntaxTrivia>(trivia.Count);
-
-        foreach (var item in trivia)
-        {
-            var contentIndex = item.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
-                                   ? result.FindLastIndex(static previous => previous.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-                                   : -1;
-
-            if (contentIndex < 0
-                || result[contentIndex].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
-            {
-                result.Add(item);
-
-                continue;
-            }
-
-            var linesAbove = string.Concat(result.Skip(contentIndex).Select(static line => line.ToFullString()));
-
-            result.RemoveRange(contentIndex, result.Count - contentIndex);
-            result.AddRange(SyntaxFactory.ParseLeadingTrivia(linesAbove + item.ToFullString()));
         }
 
         return result;

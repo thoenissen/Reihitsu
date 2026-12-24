@@ -53,7 +53,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     /// Organizes the provided using directives into grouped canonical order, with one blank line between two
     /// groups and none within a group other than one kept above a comment that leads a directive, where one
     /// stood in the source (FMT-USING-010), and one that keeps two <c>///</c> comments apart, see
-    /// <see cref="SeparateDocumentationComments"/>. A block that cannot be
+    /// <see cref="JoinOrSeparateDocumentationComments"/>. A block that cannot be
     /// reordered safely keeps its order and blank lines, and only has directives that share a line
     /// separated, see <see cref="SeparateDirectivesSharingALine"/>
     /// </summary>
@@ -139,35 +139,39 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                               .WithTrailingTrivia(trailingTrivia));
         }
 
-        return SeparateDocumentationComments(result, originalFirst.GetFirstToken().GetPreviousToken(), tokenBehindBlock, endOfLine);
+        return JoinOrSeparateDocumentationComments(result, originalFirst.GetFirstToken().GetPreviousToken(), tokenBehindBlock, endOfLine);
     }
 
     /// <summary>
-    /// Writes a blank line between a <c>///</c> comment behind a token and <c>///</c> lines directly below it that the reorder
-    /// brought there. Without it, the parser would read those lines as part of the comment above, so they would leave the
-    /// directive or the declaration they lead (FMT-USING-008, FMT-PIPE-021)
+    /// Settles what becomes of two <c>///</c> comments that the reorder brought directly below each other. This is the only
+    /// place that joins or separates such comments (FMT-USING-010, FMT-PIPE-021). Two that lead the same directive become one.
+    /// One behind another token is kept apart by a blank line, because the parser would otherwise take the lines below it from
+    /// what they lead, except behind an opening brace, where no blank line stands (FMT-BLANK-007)
     /// </summary>
     /// <param name="directives">The organized directives</param>
     /// <param name="tokenInFrontOfBlock">The token in front of the block</param>
     /// <param name="tokenBehindBlock">The token behind the block</param>
     /// <param name="endOfLine">Preferred end-of-line sequence</param>
-    /// <returns>The organized directives with the blank lines</returns>
-    private static SyntaxList<UsingDirectiveSyntax> SeparateDocumentationComments(List<UsingDirectiveSyntax> directives,
-                                                                                  SyntaxToken tokenInFrontOfBlock,
-                                                                                  SyntaxToken tokenBehindBlock,
-                                                                                  string endOfLine)
+    /// <returns>The organized directives with the comments joined or separated</returns>
+    private static SyntaxList<UsingDirectiveSyntax> JoinOrSeparateDocumentationComments(List<UsingDirectiveSyntax> directives,
+                                                                                        SyntaxToken tokenInFrontOfBlock,
+                                                                                        SyntaxToken tokenBehindBlock,
+                                                                                        string endOfLine)
     {
-        var triviaInFront = tokenInFrontOfBlock.TrailingTrivia;
+        var triviaInFront = tokenInFrontOfBlock.IsKind(SyntaxKind.OpenBraceToken)
+                                ? SyntaxFactory.TriviaList()
+                                : tokenInFrontOfBlock.TrailingTrivia;
 
         for (var usingIndex = 0; usingIndex < directives.Count; usingIndex++)
         {
-            var leadingTrivia = directives[usingIndex].GetLeadingTrivia();
+            var leadingTrivia = JoinDocumentationComments(directives[usingIndex].GetLeadingTrivia());
 
             if (ContinuesDocumentationComment(triviaInFront, leadingTrivia))
             {
-                directives[usingIndex] = directives[usingIndex].WithLeadingTrivia(leadingTrivia.Insert(0, SyntaxFactory.EndOfLine(endOfLine)));
+                leadingTrivia = leadingTrivia.Insert(0, SyntaxFactory.EndOfLine(endOfLine));
             }
 
+            directives[usingIndex] = directives[usingIndex].WithLeadingTrivia(leadingTrivia);
             triviaInFront = directives[usingIndex].GetTrailingTrivia();
         }
 
@@ -177,6 +181,38 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
         }
 
         return SyntaxFactory.List(directives);
+    }
+
+    /// <summary>
+    /// Makes one comment of <c>///</c> comments with nothing but whitespace between them, as the parser reads them. The
+    /// settled comments, such as a <c>///</c> comment behind a <c>/** */</c> comment on its line, are restored first
+    /// </summary>
+    /// <param name="leadingTrivia">The leading trivia of a directive</param>
+    /// <returns>The trivia with its comments restored and one comment for each run of <c>///</c> lines</returns>
+    private static SyntaxTriviaList JoinDocumentationComments(SyntaxTriviaList leadingTrivia)
+    {
+        var result = new List<SyntaxTrivia>(leadingTrivia.Count);
+
+        foreach (var trivia in KeptDocumentationComments.RestoreComments(leadingTrivia))
+        {
+            var contentIndex = result.FindLastIndex(static previous => previous.IsKind(SyntaxKind.WhitespaceTrivia) == false);
+
+            if (contentIndex >= 0
+                && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                && result[contentIndex].IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+            {
+                var text = string.Concat(result.Skip(contentIndex).Append(trivia).Select(static line => line.ToFullString()));
+
+                result.RemoveRange(contentIndex, result.Count - contentIndex);
+                result.AddRange(SyntaxFactory.ParseLeadingTrivia(text));
+            }
+            else
+            {
+                result.Add(trivia);
+            }
+        }
+
+        return SyntaxFactory.TriviaList(result);
     }
 
     /// <summary>

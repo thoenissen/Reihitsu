@@ -5,7 +5,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
-using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.UsingDirectives.Utilities;
 
@@ -138,11 +137,10 @@ internal static class UsingLeadingTriviaBuilder
 
     /// <summary>
     /// Inserts documentation comments, each on a line of its own, directly above the line of a using directive and at the
-    /// directive's indentation, below the comments on lines of their own that already lead it (FMT-USING-006). A <c>///</c>
-    /// comment directly below a <c>///</c> comment there forms one comment with it, as the parser reads the two
+    /// directive's indentation, below the comments on lines of their own that already lead it (FMT-USING-006)
     /// </summary>
     /// <param name="leadingTrivia">Leading trivia of the directive</param>
-    /// <param name="documentationComments">The comments, in the order of their lines</param>
+    /// <param name="documentationComments">The settled comments, in the order of their lines</param>
     /// <param name="lineIndentation">The indentation of a directive that did not start its line, or <see langword="null"/> to keep the directive's own</param>
     /// <param name="endOfLine">Preferred end-of-line sequence</param>
     /// <param name="isLedByInsertedLine">Whether the first inserted comment is the first trivia that leads the directive</param>
@@ -185,7 +183,7 @@ internal static class UsingLeadingTriviaBuilder
         result.AddRange(indentation);
         result.AddRange(directiveLine.SkipWhile(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)));
 
-        return SyntaxFactory.TriviaList(KeptDocumentationComments.RestoreComments(result));
+        return SyntaxFactory.TriviaList(result);
     }
 
     /// <summary>
