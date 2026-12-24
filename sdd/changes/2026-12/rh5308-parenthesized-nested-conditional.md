@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH5308-001, RH5308-002, RH5308-003, RH5308-004, RH5308-005, RH5308-008, and RH5308-007 (retired) |
 | Depends on | [Parenthesized nested conditionals are spread, and a `case` label keeps the parenthesis of its pattern](parenthesized-conditionals-and-case-patterns.md), [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md) |
@@ -397,7 +397,7 @@ A conditional that fits on a single line is never reported.
 After:
 
 ```text
-A conditional that is itself a branch, with or without parentheses around it, is checked in the same way, even when it fits on a single line. A conditional that fits on a single line as a whole is never reported.
+A conditional that fits on a single line is not reported, unless it is a branch of a conditional that spans multiple lines, with or without parentheses around it.
 ```
 
 ## Decisions
@@ -411,6 +411,10 @@ The maintainer decided that a branch that is a one-line conditional in parenthes
 The maintainer decided that the whole conditional has one diagnostic, on the first misplaced operator, and one fix that lays out all of it, the parts in parentheses included, also in a tuple and in a `for` header (question 2, answer A). This replaces the outcome of [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md), change 7, for the conditional in parentheses, which the fix kept on one line there. Changes 2, 3, and 4 and the second input of change 5 follow from it.
 
 Change 6 follows from the same answer: its reason is that the form with parentheses behaves exactly like the one without, and without parentheses the fix is withheld for these inputs today. The one fix lays out the whole conditional, which the formatter refuses, so there is nothing it could write. The inputs are rare.
+
+### The sentence on the rule page
+
+The maintainer chose the single sentence of change 7: it gives the rule and its one exception, so no reader of a reported one-line conditional in a branch finds a sentence that denies the report.
 
 ### Nested means the same for the rule and for the formatter
 
