@@ -2,16 +2,16 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-ATTR-028 (changed: a `param:` or `typevar:` list on a declaration or accessor is checked by the owner's rules instead of by none), RH5505-001, RH5506-001, RH5507-001, RH5508-001, RH5509-001, RH5510-001, RH5511-001, RH5512-001, RH5513-001, RH5514-001, RH5515-001, RH5516-001, RH5517-001, RH5518-001, RH5519-001, RH5520-001, RH5521-001, RH5522-001, RH5525-001, RH5526-001 (changed: they check such lists), RH5530-001 (changed: such lists, and a declaration on one line that is no inline auto-property), RH5531-001 (changed: the same), RH5531-002 (changed: the lists of every target), SHARED-ATTR-014 (clarified: a list on an accessor of a declaration on one line that is no inline auto-property), SHARED-ATTR-001, SHARED-ATTR-015 (pointers only), RH5530-004, RH5531-005, RH5531-006 (examples only), RH5513-002, FMT-BREAK-027 (`Why:` only) |
+| Affected requirements | SHARED-ATTR-028 (changed: a `param:` or `typevar:` list on a declaration or accessor is checked by the owner's rules instead of by none), RH5505-001, RH5506-001, RH5507-001, RH5508-001, RH5509-001, RH5510-001, RH5511-001, RH5512-001, RH5513-001, RH5514-001, RH5515-001, RH5516-001, RH5517-001, RH5518-001, RH5519-001, RH5520-001, RH5521-001, RH5522-001, RH5525-001, RH5526-001 (changed: they check such lists), RH5530-001 (changed: such lists, and a declaration on one line that SHARED-ATTR-006 does not exempt), RH5531-001 (changed: the same), RH5531-002 (changed: the lists of every target), SHARED-ATTR-006 (clarified: it exempts an event on one line without accessor bodies too), SHARED-ATTR-014 (clarified: every accessor list SHARED-ATTR-006 does not exempt is checked), SHARED-ATTR-001, SHARED-ATTR-015 (pointers only), RH5530-004, RH5531-005, RH5531-006 (examples only), RH5513-002, FMT-BREAK-027 (`Why:` only) |
 | Depends on | [A `param:` or `typevar:` list on a declaration is laid out like every other list](param-typevar-lists-on-declarations.md) |
 
 ## What
 
 **`param:` and `typevar:` lists on declarations** (SHARED-ATTR-028 and the first requirement of each rule above). On a declaration, and on an accessor, a list whose specifier is `param:` or `typevar:` is checked by the rules that check the declaration's lists without a specifier: RH5513 and RH5514 on a method, RH5505 and RH5506 on a class, RH5530 and RH5531 on an accessor, and so on. Before, no rule checked such a list. The lists of a parameter, a type parameter, and a lambda, and lists with another specifier, such as `return:` or `field:`, keep their rules.
 
-**Accessors on one line** (RH5530-001, RH5531-001). RH5530 and RH5531 leave an accessor's lists on the declaration's line for exactly the declarations SHARED-ATTR-006 names: a property or indexer on one line whose accessors have no body and whose accessor list holds no comment or directive. Every other accessor list is judged as one over several lines, as RH5527 and RH5528 already judge its `return:` lists. Before, RH5530 and RH5531 took every property, indexer, and event on one line for such a declaration.
+**Accessors on one line** (RH5530-001, RH5531-001). RH5530 and RH5531 leave an accessor's lists on the declaration's line for exactly the declarations SHARED-ATTR-006 names: a property, indexer, or event on one line whose accessors have no body and whose accessor list holds no comment or directive. Every other accessor list is judged as one over several lines, as RH5527 and RH5528 already judge its `return:` lists. Before, RH5530 and RH5531 took every property, indexer, and event on one line for such a declaration.
 
 **Several lists of one target on an inline auto-property** (RH5531-002). RH5531 reports the second and every further list of one target on an accessor whose lists stay on the declaration's line, whatever that target is. Before, it did so only for lists of the method target.
 

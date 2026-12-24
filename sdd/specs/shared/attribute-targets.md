@@ -475,9 +475,9 @@ is not reported by RH5523.
 
 ### SHARED-ATTR-006 — Accessor lists of an inline auto-property stay on its line
 
-A rule that requires the list on its own line MUST NOT report an attribute list of an accessor when the property or indexer that owns the accessor is on one line, apart from its own attribute lists and from what follows its accessor list, no accessor of it has a body or an expression body, and its accessor list contains no comment or directive. A property attribute list on a line of its own and a comment after the accessor list do not change this, and neither does a property's initializer — from its `=` through its value and the `;` — however many lines it spans: `int U { [return: A] get; set; } = Compute(1,⏎2);` is not reported, nor is `int V { [return: A] get; set; }⏎= 1;`. The rule judges the code as written: a property written over several lines in front of its accessor list (`int⏎W { [return: A] get; set; }`) is reported, also where the formatter joins it.
+A rule that requires the list on its own line MUST NOT report an attribute list of an accessor when the property, indexer, or event that owns the accessor is on one line, apart from its own attribute lists and from what follows its accessor list, no accessor of it has a body or an expression body, and its accessor list contains no comment or directive. A property attribute list on a line of its own and a comment after the accessor list do not change this, and neither does a property's initializer — from its `=` through its value and the `;` — however many lines it spans: `int U { [return: A] get; set; } = Compute(1,⏎2);` is not reported, nor is `int V { [return: A] get; set; }⏎= 1;`. The rule judges the code as written: a property written over several lines in front of its accessor list (`int⏎W { [return: A] get; set; }`) is reported, also where the formatter joins it.
 
-Why: Such a property is a one-line declaration whose accessor attributes stay as written (FMT-BREAK-024); breaking the line after an accessor attribute would turn it into a multi-line property for a single marker. The initializer follows the accessor list and says nothing about its accessors, so the formatter keeps the list on the property's line however many lines the initializer spans (FMT-BREAK-024), as the maintainer decided; reporting the list there would ask for a layout the formatter does not give. Once an accessor has a body, or a comment sits between the accessors, the accessor list is laid out over several lines anyway.
+Why: Such a property is a one-line declaration whose accessor attributes stay as written (FMT-BREAK-024); breaking the line after an accessor attribute would turn it into a multi-line property for a single marker. The initializer follows the accessor list and says nothing about its accessors, so the formatter keeps the list on the property's line however many lines the initializer spans (FMT-BREAK-024), as the maintainer decided; reporting the list there would ask for a layout the formatter does not give. An event whose accessors have no body, such as `event Action E { [return: A] add; remove; }`, does not compile, but the rules also see code that is still being typed; the formatter keeps its lists on the event's line (FMT-BREAK-032), so it is exempt like a property. Once an accessor has a body, or a comment sits between the accessors, the accessor list is laid out over several lines anyway.
 
 Example — RH5527:
 
@@ -991,7 +991,7 @@ class C
 
 ### SHARED-ATTR-014 — Accessor lists of an inline auto-property are not split
 
-A rule that requires one attribute per list MUST NOT report an attribute list of an accessor whose lists SHARED-ATTR-006 exempts from the separate-line placement. It MUST report every other list of its target that is attached to an accessor and holds more than one attribute, as SHARED-ATTR-013 specifies for other lists: when the property, indexer, or event that owns the accessor spans more than one line, apart from its own attribute lists and from what follows its accessor list, and also when it is on one line and an accessor has a body or an expression body, or its accessor list contains a comment or directive.
+A rule that requires one attribute per list MUST NOT report an attribute list of an accessor whose lists SHARED-ATTR-006 exempts from the separate-line placement. It MUST report every other list of its target that is attached to an accessor and holds more than one attribute, as SHARED-ATTR-013 specifies for other lists.
 
 Why: Such an accessor list stays on the property's line (FMT-BREAK-024), so a second list would sit on the same line and only repeat the brackets; one list there says the same in less space. In an accessor list over several lines, each attribute has a line of its own to take, as on any other declaration; an accessor list with a body or a comment in it is laid out that way also where it was written on one line (SHARED-ATTR-006).
 
@@ -1015,6 +1015,8 @@ class C
     int S { {|RH5528:[return: A, B]|} get => 1; }
 
     int T { {|RH5528:[return: A, B]|} get; /* c */ set; }
+
+    event System.Action E { {|RH5528:[return: A, B]|} add { } remove { } }
 }
 ```
 
