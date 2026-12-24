@@ -19,7 +19,10 @@ Questions as worded in `01-spec-author.md`, *Output questions*.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Spec author's follow-up: continue or fresh | Fresh | Context growth 86k with a cold cache | Process only | – |
-| 2 | Spec author | A comment behind an operator of the outer conditional (`? /* note */ 1`) now also withholds the fix for a diagnostic inside the parentheses, where a fix is offered on `main` (change 6 of the change doc) | Withheld, as drafted | Follows answer 2A: one diagnostic and one fix for the whole conditional, so that the form with parentheses behaves exactly like the one without, for which RH5308-005 withholds the fix | Covered by an answered pattern (2A); listed in the PR with *Before* and *After* | 33172ad |
+| 2 | Spec author, skeptic | The fix asks the formatter about the outermost conditional, so every shape the formatter refuses anywhere in it withholds the fix for a diagnostic inside the parentheses, where `main` offers one: a comment behind an outer operator (`? /* note */ 1`) as well as `i + /* n */ i` in the outer condition or a branch | Withheld for the whole class, stated by its cause | Follows answer 2A: the form with parentheses behaves exactly like the one without, whose fix is withheld for these inputs on `main` | Covered by an answered pattern (2A); listed in the PR with *Before* and *After* | 33172ad, amendment pending |
+| 3 | Skeptic | A fix for an operator inside the parentheses now also lays out the outer conditional: it joins `s⏎.Length` in another branch and writes a blank line above a comment above the outer `?` | As the fix gives it; the change doc lists it | Follows answer 2A: one fix lays out the whole conditional, and the form without parentheses gives the same output on `main` | Covered by an answered pattern (2A); listed in the PR with *Before* and *After* | amendment pending |
+| 4 | Skeptic | Architecture finding: the analyzer, the code fix, and the formatter's `TernaryLineBreakRewriter` would each decide what a nested conditional is (FC-015) | Change the structure in this run: the decision gets one owner in an existing type of `Reihitsu.Core`, which all three use; no new type, well under 100 lines; the formatter's output does not change | The change would otherwise add private copies of a decision whose drift the issue reports, and all three are components the run changes or their counterparts | Internal; the outputs are fixed by the specs, and the formatter's stay as they are | pending |
+| 5 | Skeptic | Its recommendation on the remaining internal choices (3, 4, 5) | Accepted | No text or behavior changes | Nothing changes | – |
 
 ## Follow-up candidates
 
@@ -27,6 +30,6 @@ None yet.
 
 ## State
 
-- Done: spec author, full draft (`02-spec-author.md`, 33172ad); change doc is `Draft`.
-- Open for the next batch: the rule page's *Description* sentence (`02-spec-author.md`).
-- Next: skeptic, then the batch of output questions, then the test implementer.
+- Done: spec author, full draft (`02-spec-author.md`, 33172ad); skeptic (`03-skeptic.md`): the change can proceed.
+- Open for the next batch: the rule page's *Description* sentence. Labels stay as the spec author drafted them: A = the drafted text, B = the page unchanged; the skeptic's text is C and is recommended.
+- Next: a fresh spec author amends the change doc for the skeptic's internal choices 1 and 2; then the batch; then the test implementer.
