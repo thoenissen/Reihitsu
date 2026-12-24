@@ -81,11 +81,11 @@ Batch 2: the maintainer chose the recommended option for both questions.
 |---|---|---|
 | ~~RH5111 with extra whitespace in the receiver~~ | `14-auditor.md` | fixed in the run (row 15) |
 | The formatter refuses its own output for `$"{a/** d */,5}"` | `14-auditor.md` | register (comment text and order kept; no corpus hit known) |
-| RH5111 fix misplaces a wrapped link when the receiver holds a line break that the layout joins (`(a +⏎ a)?.B`, `a[0, /** d */1]?.B`, a one-line `switch` expression as receiver); wrong on `main` too, by the same or a larger amount | `17-spec-author.md`, `25-auditor.md` | register (damages no code; no corpus hit known) |
+| RH5111 fix misplaces a wrapped link when the receiver holds a line break that the layout joins or moves (`(a +⏎ a)?.B`, `a[0, /** d */1]?.B`, a one-line `switch` expression as receiver); wrong on `main` too, by the same or a larger amount | `17-spec-author.md`, `25-auditor.md` | register (damages no code; no corpus hit known) |
 
 ## Progress
 
-- Audited SHA: aed5b48 (full audit), one finding, decided as row 14; an architecture finding uses no repair round
+- Audited SHA: 28bdf59 (repair audits after the full audit of aed5b48), passed (`36-auditor.md`)
 - Repair of row 14 done (`15-test-implementer.md`, `16-implementer.md`, 224d290)
 - Follow-ups of the repair done (`17-spec-author.md`, 1a3cb0a; `18-test-implementer.md`, 2c68f92)
 - `origin/main` (2ad336e) merged, conflicts resolved (`19-spec-author.md`, `20-test-implementer.md`)
@@ -96,5 +96,5 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - Tests and code of RH5111-007 done (`27-test-implementer.md`, `28-implementer.md`, ea2936d); its boundary widened by row 18
 - Row 18 specified (`29-spec-author.md`) and tested (`30-test-implementer.md`)
 - Repair of finding 2 done and clean (`31`, `32`); spec check `33` had one wording finding, corrected in `34-spec-author.md` (56ffa50): repair round 2
-- Next: spec recheck (`35`) and auditor on this repair only (`36`), validator, publish
+- Next: validator (`37`), publish; no candidate is marked `issue`, so no issue manager
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
