@@ -34,8 +34,9 @@
 | 3 | Skeptic | Reason for leaving out the HTML tags | Remove or correct it, by the answer to batch question 4 | Quick info does distinguish the casing of these tags | Reasoning text only | b331ff2 |
 | 4 | Spec author | Empty element in an unclosed element of the same name: `<remarks>One <see cref="C"> and <See cref="C"/></remarks>` | `See` is reported, fix writes `see`; follows answer 2, list in the PR's Review notes | The answer's reason is a type written without escaping; `<See .../>` is no type and claims no end tag | Answered pattern (answer 2) | b331ff2 |
 | 5 | Implementer | `FixIsOneActionWithItsTitle` quotes the code-fix title as a literal | The test reads the resource instead, as the architecture test demands | Test form only | The title is unchanged (answer 7) | e91c629 |
-| 6 | Spec checker | `<x:code xmlns:x="u"><Para>t</Para></x:code>` | `Para` is reported, fix writes `para`; follows answer 6, list in the PR's Review notes | The answer's reason: a tag in a namespace is no documentation tag, so `x:code` is not `<code>` | Answered pattern (answer 6) | repair round 1 |
+| 6 | Spec checker | `<x:code xmlns:x="u"><Para>t</Para></x:code>` | `Para` is reported, fix writes `para`; follows answer 6, list in the PR's Review notes | The answer's reason: a tag in a namespace is no documentation tag, so `x:code` is not `<code>` | Answered pattern (answer 6) | 5366d34 |
 | 7 | Spec checker | Cleaner in repair round 1 | Skipped when the repair touches only Markdown | Nothing to format or build | Process only | - |
+| 8 | Spec author | Add a fix assertion for an empty element in an unclosed element of the same name | No | The report is pinned there, and the fix of empty elements is pinned elsewhere; the fix does not read the surrounding elements | Output is specified and shown by script | - |
 
 ## Follow-up candidates
 
