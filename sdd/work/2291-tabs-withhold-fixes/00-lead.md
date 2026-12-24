@@ -92,4 +92,6 @@ Third batch, answered "as recommended":
 
 Repair round 1 is closed. Audit 1 (`19-auditor.md`, audited 76c629a): one finding, repair round 2 (decisions 24 and 26). Tests written (`20-test-implementer.md`, 591d620); their expected values follow decision 24 and change with decision 26. Order now: spec author (`21-spec-author.md`), test implementer (`22-test-implementer.md`), implementer (`23-implementer.md`), cleaner (`24-cleaner.md`), spec checker (`25-spec-checker.md`), auditor on the repair only (`26-auditor.md`), validator (`27-validator.md`).
 
+Repair round 2 is closed: audit 2 (`26-auditor.md`) passes on da6dff3, no new candidates. Next: validator (`27-validator.md`) and issue manager (`28-issue-manager.md`), then publish.
+
 With the run's note: update `squad/deferred/rh5404-rh5110-trivia-between-type-brace-and-semicolon.md` (its RH5110 output); delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
