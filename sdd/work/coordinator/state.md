@@ -17,17 +17,17 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 23 on milestone 18 (2026-12-24, after moving #2135 #1650 #1448).
+Open issues: 18 on milestone 18 (2026-12-24, after moving #1157 #2449 #2145 #2144).
 
-Merged since (c): #2462 (#1265), #2458 (#1711), #2454 (R10 #2291). Main green at 9d4b0ffd.
+Merged since (e): #2452 (R1), #2474 (#1650), #2477 (#2439), #2478 (#1709), #2479 (`#1445 #1033`), #2480 (#1356, new-rule chain head). Main green.
 
-Runs in progress: #2452 (R1 `#962 #1533 #2111`), #2453 (R4 `#1097 #1098`). Given, no PR yet: #1709, #2439.
+Runs in progress: none with a PR in 1.10.0 (#2481 is vNext #2047). Given, no PR yet: #2483, #2482.
 
-Start-now set (given 2026-12-24 (d)): #1448 (from 1.11.0; element-documentation.md, RH8017/18) · #2135 (from 1.12.0; RH5308) · #1650 (from 1.12.0; RH5106/07, ConstructPartsCodeFixUtilities) · #2469 (from 1.10.0 triage; RH7309 fix).
+Start-now set (given 2026-12-24 (h)): R12 #1148 · R13 #961 · R15 #1563 · R16 #1661 · R17 #2290 · R18 #1077 · #2447 (from 1.10.0 triage) · #1157 (from 1.12.0) · #2449 (from 1.12.0) · `#2145 #2144` (from 1.12.0; new-rule chain, registries).
 
-Waiting on open PRs: after #2452 — R12 #1148, R13 #961, R15 #1563, R18 #1077, #2447 (RH8302), #1157, #2449, R17 #2290 (gate rests on RH5104's report set, which #2452 changes; RH5104 fix); after #2453 — R16 #1661, #1445 (TargetAttributePlacementCodeFixProviderBase); after #2452 + #2453 — #1356 (spec index; new-rule chain head); after R17 — #2470.
+After-merge list: R12 → R19 #2363; R13 → R20 #959 (R14 R6 merged); R13 → #1091 doc chain (→ #1449 → #1092 → #1341); R17 → #2470; R1 + R12 → #1272; R18 → #1444 → #1083 (also R20); R20 → #1355; R20 + R21 → #1585; R21 → `#1154 #1844`; R17 + R21 → `#1864 #2074`; R16 + R19 + R15 + R20 → R21 #1572; new-rule chain after `#2145 #2144`: `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; #2254 alone, last; #2340 blocked (SDK 11.0.101).
 
-Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124 2135 1650 1445 1033; Backlog — 2439; 1.11.0 also 1709 1448.
+Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124 2135 1650 1445 1033 1157 2449 2145 2144; Backlog — 2439; 1.11.0 also 1709 1448.
 
 P runs (inventory/plan-parallel.md) next: after #1293 + #1292 → #1709; after #1292 → #1448; after #1273 → #2135; after R10 → #1650, #1445; after R1 → #1157, #2449; after R1 + R12 → #1272; after R20 → #1355; after R6 R20 R21 → #1585; after R10 R21 → `#1154 #1844`; after R17 R21 → `#1864 #2074`; new-rule chain after R11, one at a time: #1356 → `#2145 #2144` → `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; doc chain #1091 (after #1294 #1293 #1711 #1352 #1292 #1349, #1709, #1448, R13) → #1449 → #1092 → #1341; #1444 (after #1354, R10, R11, R18) → #1083 (also R14, R20); #2254 alone, last.
 
@@ -45,6 +45,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-24 (h): batch — 6 PRs merged; given ten runs (six R runs, #2447, #1157, #2449, `#2145 #2144`); moved #1157 #2449 #2145 #2144 from 1.12.0.
 Status 2026-12-24 (g): triage answered 1A, applied; given #2483, #2482.
 Status 2026-12-24 (f): triage asked — #2483 (using-block comment, RH7201/RH7207 fixes and formatter) → 1.10.0 own run, start now; #2482 (RH5405 brace fixes, comment behind body) → 1.10.0 own run, start now. 1A apply / 1B change; recommended 1A.
 Status 2026-12-24 (e): batch — merged #2471 (#2135), #2472 (#1448), #2473 (#2469), #2453 (R4), #2475 #2476 (CI); open #2474 (#1650), #2452 (R1). Given `#1445 #1033` (from 1.12.0, moved; one run: TargetAttributePlacementCodeFixProviderBase, attribute-targets.md). #1661 waits for #2452 (comment-placement.md, CommentPositionUtilities). Offered: #1356 now with the spec index / package README as a merge-time one-line conflict (exception, maintainer to say). #1709, #2439 given, no PR yet.
