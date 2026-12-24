@@ -143,18 +143,7 @@ public static class SyntaxIndentationUtilities
     /// <returns><see langword="true"/> if the node is such a brace scope and its braces enclose the position</returns>
     public static bool TryGetEnclosingBraces(SyntaxNode node, int position, out SyntaxToken openBrace, out SyntaxToken closeBrace)
     {
-        (openBrace, closeBrace) = node switch
-                                  {
-                                      BlockSyntax block => (block.OpenBraceToken, block.CloseBraceToken),
-                                      TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
-                                      NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
-                                      EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
-                                      SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
-                                      AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
-                                      InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
-                                      AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
-                                      _ => (default, default)
-                                  };
+        (openBrace, closeBrace) = GetBraces(node);
 
         return openBrace.IsKind(SyntaxKind.None) == false
                && position >= openBrace.Span.End
@@ -162,12 +151,34 @@ public static class SyntaxIndentationUtilities
     }
 
     /// <summary>
-    /// Determines whether a node on the path from a token to the construct around it lays out the token's line itself -
-    /// an indenting scope (<see cref="IsIndentingScope"/>), an initializer, an anonymous object, a switch expression, the
-    /// interior of a collection expression behind its <c>[</c>, a recursive, list, or parenthesized pattern, an accessor
-    /// list, an interpolation hole, or the clauses of a query. The analyzers decide with it which gaps of a comment region
-    /// belong to a nested construct, and the formatter decides with it which lines inside a list element it joins and
-    /// aligns with the element, so both draw the same boundary
+    /// Determines whether a token stands between the delimiters of a construct that lays out its own lines
+    /// (<see cref="GetConstructDelimiters"/>): behind the opening delimiter, up to and including the closing one. A query body
+    /// has no delimiters and holds all its tokens. The analyzers decide with it which comments of a comment region belong to
+    /// a nested construct, and the line-break phase decides with it which lines inside a list element it leaves to one
+    /// </summary>
+    /// <param name="node">Node on the path from the token to the construct around it</param>
+    /// <param name="token">Token inside the node</param>
+    /// <returns><see langword="true"/> if the node is such a construct and holds the token between its delimiters</returns>
+    public static bool StandsBetweenDelimiters(SyntaxNode node, SyntaxToken token)
+    {
+        if (node is QueryBodySyntax)
+        {
+            return true;
+        }
+
+        var (open, close) = GetConstructDelimiters(node);
+
+        return open.IsKind(SyntaxKind.None) == false
+               && token.SpanStart >= open.Span.End
+               && token.SpanStart <= close.SpanStart;
+    }
+
+    /// <summary>
+    /// Determines whether a node on the path from a token to the construct around it lays out the token's line itself. The
+    /// constructs are those of <see cref="StandsBetweenDelimiters"/>, but each holds every token of its own syntax, also one
+    /// in front of its opening delimiter or behind its closing one; a recursive pattern holds the tokens around its clauses,
+    /// and only a collection expression does not hold its <c>[</c>. The indentation phase decides with it which kept lines
+    /// inside a list element it aligns with the element (FMT-INDENT-013)
     /// </summary>
     /// <param name="node">Node on the path from the token to the construct around it</param>
     /// <param name="token">Token</param>
@@ -177,16 +188,8 @@ public static class SyntaxIndentationUtilities
         return node switch
                {
                    CollectionExpressionSyntax collection => token != collection.OpenBracketToken,
-                   InitializerExpressionSyntax
-                   or AnonymousObjectCreationExpressionSyntax
-                   or SwitchExpressionSyntax
-                   or RecursivePatternSyntax
-                   or ListPatternSyntax
-                   or ParenthesizedPatternSyntax
-                   or AccessorListSyntax
-                   or InterpolationSyntax
-                   or QueryBodySyntax => true,
-                   _ => IsIndentingScope(node)
+                   RecursivePatternSyntax or QueryBodySyntax => true,
+                   _ => GetConstructDelimiters(node).Open.IsKind(SyntaxKind.None) == false
                };
     }
 
@@ -519,6 +522,51 @@ public static class SyntaxIndentationUtilities
         return TryGetEnclosingBraces(node, spanStart, out var openBrace, out var closeBrace)
                && openBrace.IsMissing == false
                && closeBrace.IsMissing == false;
+    }
+
+    /// <summary>
+    /// Gets the delimiters of a construct that lays out the lines between them: the braces of a brace scope, an initializer,
+    /// or an anonymous object (<see cref="GetBraces"/>), the braces around the arms of a switch expression, the delimiters of
+    /// a pattern's property clause, its positional clause, a list pattern, or a parenthesized pattern, the brackets of a
+    /// collection expression, and the braces of an interpolation. It is the one list of these constructs
+    /// </summary>
+    /// <param name="node">Node to inspect</param>
+    /// <returns>The delimiters, or default tokens if the node is no such construct</returns>
+    private static (SyntaxToken Open, SyntaxToken Close) GetConstructDelimiters(SyntaxNode node)
+    {
+        return node switch
+               {
+                   SwitchExpressionSyntax switchExpression => (switchExpression.OpenBraceToken, switchExpression.CloseBraceToken),
+                   PropertyPatternClauseSyntax propertyClause => (propertyClause.OpenBraceToken, propertyClause.CloseBraceToken),
+                   PositionalPatternClauseSyntax positionalClause => (positionalClause.OpenParenToken, positionalClause.CloseParenToken),
+                   ListPatternSyntax listPattern => (listPattern.OpenBracketToken, listPattern.CloseBracketToken),
+                   ParenthesizedPatternSyntax parenthesizedPattern => (parenthesizedPattern.OpenParenToken, parenthesizedPattern.CloseParenToken),
+                   CollectionExpressionSyntax collection => (collection.OpenBracketToken, collection.CloseBracketToken),
+                   InterpolationSyntax interpolation => (interpolation.OpenBraceToken, interpolation.CloseBraceToken),
+                   _ => GetBraces(node)
+               };
+    }
+
+    /// <summary>
+    /// Gets the braces of a block, a type, a block-scoped namespace, an enum, a switch statement, an accessor list, an
+    /// initializer of any kind, or an anonymous object
+    /// </summary>
+    /// <param name="node">Node to inspect</param>
+    /// <returns>The braces, or default tokens if the node has none</returns>
+    private static (SyntaxToken Open, SyntaxToken Close) GetBraces(SyntaxNode node)
+    {
+        return node switch
+               {
+                   BlockSyntax block => (block.OpenBraceToken, block.CloseBraceToken),
+                   TypeDeclarationSyntax typeDeclaration => (typeDeclaration.OpenBraceToken, typeDeclaration.CloseBraceToken),
+                   NamespaceDeclarationSyntax namespaceDeclaration => (namespaceDeclaration.OpenBraceToken, namespaceDeclaration.CloseBraceToken),
+                   EnumDeclarationSyntax enumDeclaration => (enumDeclaration.OpenBraceToken, enumDeclaration.CloseBraceToken),
+                   SwitchStatementSyntax switchStatement => (switchStatement.OpenBraceToken, switchStatement.CloseBraceToken),
+                   AccessorListSyntax accessorList => (accessorList.OpenBraceToken, accessorList.CloseBraceToken),
+                   InitializerExpressionSyntax initializer => (initializer.OpenBraceToken, initializer.CloseBraceToken),
+                   AnonymousObjectCreationExpressionSyntax anonymousObject => (anonymousObject.OpenBraceToken, anonymousObject.CloseBraceToken),
+                   _ => (default, default)
+               };
     }
 
     /// <summary>

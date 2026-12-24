@@ -311,8 +311,8 @@ internal static class CommentPositionUtilities
     /// <summary>
     /// Determines whether a gap inside a region belongs to a construct nested in the region rather than to the region
     /// itself. A gap directly before one of the region's own tokens, or before the first token of one of its
-    /// elements, always belongs to the region. Any other gap belongs to the innermost construct between the token after
-    /// it and the region that lays out its own lines, as decided by <see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>
+    /// elements, always belongs to the region. Any other gap belongs to a nested construct that lays out its own lines when
+    /// it stands between the delimiters of that construct, as decided by <see cref="SyntaxIndentationUtilities.StandsBetweenDelimiters"/>
     /// </summary>
     /// <param name="region">Region node</param>
     /// <param name="nextToken">Token after the gap</param>
@@ -340,7 +340,7 @@ internal static class CommentPositionUtilities
 
         for (var node = nextToken.Parent; node != null && node != region; node = node.Parent)
         {
-            if (SyntaxIndentationUtilities.IsOwningConstruct(node, nextToken))
+            if (SyntaxIndentationUtilities.StandsBetweenDelimiters(node, nextToken))
             {
                 return true;
             }
@@ -350,27 +350,39 @@ internal static class CommentPositionUtilities
     }
 
     /// <summary>
-    /// Determines whether the token is the operator of a binary expression
+    /// Determines whether the token is the operator of a binary expression other than <see langword="is"/> and
+    /// <see langword="as"/>, which count as no binary operator in any form (SHARED-COMMENT-007)
     /// </summary>
     /// <param name="token">Token</param>
     /// <returns><see langword="true"/> if the token is a binary operator</returns>
     internal static bool IsBinaryOperator(SyntaxToken token)
     {
-        return token.Parent is BinaryExpressionSyntax binaryExpression
-               && binaryExpression.OperatorToken == token;
+        return token.Parent is BinaryExpressionSyntax
+               && IsTypeTestOrConversion(token) == false;
+    }
+
+    /// <summary>
+    /// Determines whether the token is the <see langword="is"/> of a type test or a pattern match or the
+    /// <see langword="as"/> of a conversion, whatever stands behind it
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token is an <see langword="is"/> or an <see langword="as"/></returns>
+    internal static bool IsTypeTestOrConversion(SyntaxToken token)
+    {
+        return token.Kind() is SyntaxKind.IsKeyword or SyntaxKind.AsKeyword;
     }
 
     /// <summary>
     /// Determines whether a comment directly before the token stays valid inside a list or a statement header: a
-    /// comment before a binary operator or before a later call of a fluent chain describes the operand or call that
-    /// follows it
+    /// comment before a binary operator or before a link of a member-access chain that another link of the chain precedes
+    /// describes the operand or link that follows it
     /// </summary>
     /// <param name="nextToken">Token after the comment</param>
     /// <returns><see langword="true"/> if the comment position stays valid</returns>
     internal static bool IsValidInsideRegion(SyntaxToken nextToken)
     {
         return IsBinaryOperator(nextToken)
-               || FluentChainAnalysisHelper.IsLaterChainLink(nextToken);
+               || FluentChainAnalysisHelper.IsAnchoredLink(nextToken);
     }
 
     /// <summary>
