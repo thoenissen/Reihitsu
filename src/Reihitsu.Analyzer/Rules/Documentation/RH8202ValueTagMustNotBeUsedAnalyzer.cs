@@ -38,7 +38,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Analyzes a declaration
+    /// Analyzes a declaration and reports each of its <c>&lt;value&gt;</c> elements
     /// </summary>
     /// <param name="context">Analysis context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
@@ -50,19 +50,10 @@ public class RH8202ValueTagMustNotBeUsedAnalyzer : DiagnosticAnalyzerBase
 
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
-        if (documentationComment == null)
+        foreach (var valueNode in DirectDocumentationSyntaxChecker.GetDocumentingTags(documentationComment, "value"))
         {
-            return;
+            context.ReportDiagnostic(CreateDiagnostic(valueNode.GetLocation()));
         }
-
-        var valueNode = DirectDocumentationSyntaxChecker.GetFirstDocumentingTag(documentationComment, "value");
-
-        if (valueNode == null)
-        {
-            return;
-        }
-
-        context.ReportDiagnostic(CreateDiagnostic(valueNode.GetLocation()));
     }
 
     #endregion // Methods
