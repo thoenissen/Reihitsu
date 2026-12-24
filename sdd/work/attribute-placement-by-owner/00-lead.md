@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: repair round 1 done; audit running
+Verdict: repair round 2 running
 
 # Run
 
@@ -43,6 +43,8 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | 13 | Implementer | Delete the two deferred entries whose behavior this run changes? | Not deleted: the register lets only the maintainer drop an entry. Their `Output today` and `Sightings` are corrected with the run's note, and the maintainer is asked in the final message | `squad/deferred/README.md`, *Rules* | Register only | – |
 | 14 | Spec checker | Repair round 1: one wrong sentence of the change doc (RH5524 and RH5529 Fix All results change too) | Routed to the spec author; the cleaner is skipped (no C# file changes), and the repeated spec check runs next to the auditor | One Markdown sentence | SHARED-FIX-002, unchanged, demands the Fix All result | – |
 | 15 | Spec author | Is the changed Fix All result of RH5524 and RH5529 (change doc, section 6) an output question? | No; the PR names it | SHARED-FIX-002 is unchanged and gives exactly this output | Resolved by an unchanged requirement | 41faa80 |
+| 16 | Auditor (59d5656c) | Repair round 2, worklist: finding 1 (split fix without effect on a statement's list), finding 2 (Fix All differs from the single fixes behind an earlier split list), finding 3 (Fix All scopes lost) | All three are repaired: tests by the test implementer, code by the implementer, then cleaner, spec checker, auditor on the repair | PR-introduced or the same requirement | SHARED-FIX-002 and SHARED-FIX-005 are unchanged | – |
+| 17 | Auditor | Finding 3: keep or drop the scopes "containing member" and "containing type"? | Keep: the shape rules offer every scope they offer on `main` | No change of the scopes was asked for | Output of `main` stays | – |
 
 ## Follow-up candidates
 
@@ -55,4 +57,4 @@ None. (The one-line event candidate is resolved by decision 6.)
 
 ## Next step
 
-Spec checker again (09) next to the auditor (10); then validator (11). With the note: update the deferred entries of decision 13.
+Repair round 2: test implementer (11), implementer (12), cleaner (13), spec checker (14), auditor on the repair (15); then validator (16). Audited so far: 59d5656c65253f73a491695b90c84a590548f846 (findings). With the note: update the deferred entries of decision 13.
