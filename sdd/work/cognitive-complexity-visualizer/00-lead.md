@@ -50,6 +50,7 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 | 7 | spec author | Change doc | accepted | carries both answer batches | every visible change is answered | f5486cf |
 | 8 | spec author | Seven cases the answers do not name (table under *Output questions* in `04-spec-author.md`) | as listed there | each follows the stated reason of the answer named in its row | covered by an answered pattern; list them in the PR's review notes | f5486cf |
 | 9 | test implementer | Loosened box-structure assertions in nine existing Playground tests | accepted | the answered checkbox and margin need the room; no asserted output text changed | answers 1A and 3B demand the new elements | 773964a |
+| 10 | implementer | Eight tests read the notes before the asynchronous count is done | the test helper gets a wait; the asserted outputs stay | running RH2009 itself keeps one owner of what is judged; a copy of the compiler's generated-code rule is FC-044 | no asserted output changes | – |
 
 ## Follow-up candidates
 
@@ -58,5 +59,6 @@ Second batch (questions 1 to 7 of `02-spec-author.md` and 8 of `03-skeptic.md` w
 ## State
 
 - Audited SHA: none. Open worklist: none.
-- Last step: tests written (`05-test-implementer.md`, 773964a).
-- Next: implementer (`06`), who also checks the browser-only points in Chromium; then cleaner, spec checker, merge of main, auditor, validator.
+- Last step: implementer (`06-implementer.md`, a39f8c3), feature complete, `test disputed` (decision 10).
+- Third batch posted to the maintainer, waiting, because both answers need tests: 1 the line about unknown types for flags of an undeclared enum; 2 how the notes are reached with the keyboard.
+- Next: fresh test implementer (the wait, and tests of the two answers), fresh implementer, cleaner, spec checker, merge of main, auditor, validator. The spec author amends the change doc and spec first if an answer changes them.
