@@ -78,6 +78,8 @@ Third batch, answered "as recommended":
 | 21 | Spec checker | Finding 2: the casing Fix All drops a withheld name from its same-new-name group, so it renames the clean counterpart. Replaces decision 16 | The code is brought back to SHARED-CASING-010: a withheld name stays a member of its group, for a reported tab and for a hiding carrier, and is itself not renamed. Routed to the test implementer and the implementer, not to the spec author | The unchanged requirement says to skip every member of the group; accepting the side effect in decision 16 was wrong | The unchanged requirement gives exactly this output | _pending_ |
 | 22 | Repair 1 | A group in clean documents, one of whose names is used in a third document with a hiding carrier, now follows SHARED-CASING-010 as well | Accepted, with a test (`16-test-implementer.md`) | The carrier says nothing about a conflict of the two names | The unchanged requirement gives this output | efc4e98 |
 | 23 | Repair 1 | Adjacent fix offered: a second rename that is unsafe on its own counts as a conflict and blocks a safe overload, also on `main` | Not taken in; follow-up candidate | Unrelated to tabs, needs more trial renames, read and not run | `main`'s output stays | _none_ |
+| 24 | Audit 1 | Finding 1: the RH5110 fix deletes the text between a type's closing brace and its `;` when the body is laid out in full. Withhold the fix for text in that gap, or keep the text? | The text is kept and the fix stays offered, for every member of the class; repair round 2, test first. A repair that needs more than a small change comes back to the lead before it is built | RH5110-003, unchanged in this point, demands the layout that formatting gives, and formatting keeps the text; withholding would also take the fix from declarations whose body keeps its lines, where it is correct today | The unchanged requirement gives this output | _pending_ |
+| 25 | Audit 1 | Hint: RH5104 and RH8401 can turn a tab in front of a later `///` line into one RH5601 reports | Left as it is | The fix writes no tab; the output is `main`'s, and RH5601's fix is the way out (`03-skeptic.md`) | No output changes | _none_ |
 
 ## Follow-up candidates
 
@@ -87,6 +89,6 @@ Third batch, answered "as recommended":
 
 ## State
 
-Repair round 1 is closed: spec check consistent (`18-spec-checker.md`), cleaner clean with a green Release build (`17-cleaner.md`). Running: full audit (`19-auditor.md`). Then the validator (`20-validator.md`).
+Repair round 1 is closed. Audit 1 (`19-auditor.md`, audited 76c629a): one finding, repair round 2 (decision 24). Order: test implementer (`20-test-implementer.md`), implementer (`21-implementer.md`), cleaner (`22-cleaner.md`), spec checker (`23-spec-checker.md`), auditor on the repair only (`24-auditor.md`), validator (`25-validator.md`).
 
 With the run's note: delete `squad/deferred/tab-refusal-for-kept-parts-stated-twice.md`; update the entry `argument-list-parts-and-guard-copies.md`, which quotes a deleted check.
