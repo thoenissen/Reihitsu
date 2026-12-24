@@ -526,6 +526,47 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignedInitializerTests :
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a comment inside the assignment gets its missing space, and one that touches the assignment from outside
+    /// stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task CommentThatTouchesCodeInsideTheAssignmentGetsItsSpace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int[] A { get; } = new int[1];
+
+                                  void M()
+                                  {
+                                      /* b */{|RH5111:A[0/* i */]
+                                          = 1|};// d
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int[] A { get; } = new int[1];
+
+                                       void M()
+                                       {
+                                           /* b */A[0 /* i */] = 1;// d
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

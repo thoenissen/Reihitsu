@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Kind | rare shape |
-| Component | RH5034, through `CommentPositionUtilities.IsDocumentationComment` |
+| Component | RH5034, through `DocumentingCommentUtilities.IsDocumentationComment` |
 
 ## Input
 
@@ -25,3 +25,4 @@ Not reported. With `/* note */` in the same place, RH5034 reports the comment. T
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | rh5104-comment-kinds | #2441 |
+| 2026-12-24 | comment-touches-code | #2451 |

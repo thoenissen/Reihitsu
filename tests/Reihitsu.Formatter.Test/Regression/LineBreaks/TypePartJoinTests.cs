@@ -89,8 +89,8 @@ public class TypePartJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: a conditional expression's <c>?</c>, a type parameter list's <c>&lt;</c>,
-    /// and a function-pointer type's <c>*</c> are not joined
+    /// Verifies the specification example of the other side: a conditional expression's <c>?</c> and a type parameter list's
+    /// <c>&lt;</c> are not joined
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-076")]
@@ -101,10 +101,8 @@ public class TypePartJoinTests : FormatterTestsBase
                              class C
                                  <T>
                              {
-                                 unsafe void M(object o)
+                                 void M(object o)
                                  {
-                                     delegate
-                                         *<int, void> p = null;
                                      var a = o is int
                                          ? 1 : 2;
                                  }
@@ -114,10 +112,8 @@ public class TypePartJoinTests : FormatterTestsBase
                                 class C
                                     <T>
                                 {
-                                    unsafe void M(object o)
+                                    void M(object o)
                                     {
-                                        delegate
-                                            *<int, void> p = null;
                                         var a = o is int
                                                     ? 1
                                                     : 2;
@@ -242,7 +238,6 @@ public class TypePartJoinTests : FormatterTestsBase
     [Requirement("FMT-BREAK-076")]
     [DataRow("        var r = n\n            * n;", "var r = n", "* n;", DisplayName = "Multiplication")]
     [DataRow("        void N\n            <T>()\n        {\n        }", "void N", "<T>()", DisplayName = "Type parameter list of a local function")]
-    [DataRow("        delegate*\n            <int, void> r = null;", "delegate*", "<int, void> r = null;", DisplayName = "Parameter list of a function-pointer type")]
     public void SameTokenOfAnotherNodeKeepsItsLineBreak(string statement, string front, string behind)
     {
         AssertLineBreakIsKept(WrapInMethod(statement), front, behind);

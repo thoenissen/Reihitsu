@@ -365,5 +365,161 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedFormatterTests : Forma
         Assert.AreEqual(source, result.Output.ToString());
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins every line break of a wrapped head the rule reports, so its output is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-001")]
+    [Requirement("SHARED-JOIN-003")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterJoinsAWrappedHead()
+    {
+        const string input = """
+                             unsafe class C
+                             {
+                                 {|RH5408:public int
+                                     A
+                                 {
+                                     get;
+                                     set;
+                                 }|}
+
+                                 {|RH5408:public
+                                     int B { get; set; }|}
+
+                                 {|RH5408:public (int X,
+                                         int Y) D
+                                 {
+                                     get;
+                                     set;
+                                 }|}
+
+                                 {|RH5408:(int X,
+                                  int Y) E { get; set; }|}
+
+                                 {|RH5408:int[
+                                     ] F { get; set; }|}
+
+                                 {|RH5408:delegate* unmanaged[Cdecl,
+                                                     SuppressGCTransition]<int, void> G
+                                 {
+                                     get;
+                                     set;
+                                 }|}
+                             }
+                             """;
+        const string fixedData = """
+                                 unsafe class C
+                                 {
+                                     public int A { get; set; }
+
+                                     public int B { get; set; }
+
+                                     public (int X, int Y) D { get; set; }
+
+                                     (int X, int Y) E { get; set; }
+
+                                     int[] F { get; set; }
+
+                                     delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> G { get; set; }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that the formatter puts the declaration on one line around a value that keeps a line break, a comment, or a directive, and
+    /// that the rule does not report the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5408-002")]
+    [Requirement("RH5408-003")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterPutsADeclarationOnOneLineAroundAWrappedValue()
+    {
+        const string input = """
+                             using System.Collections.Generic;
+
+                             class C
+                             {
+                                 {|RH5408:int A
+                                 {
+                                     get;
+                                     set;
+                                 } = N(1,
+                                       2);|}
+
+                                 {|RH5408:int
+                                     B { get; set; } = N(1,
+                                                         2);|}
+
+                                 {|RH5408:public Dictionary<int, string> D
+                                 {
+                                     get;
+                                     set;
+                                 } = new Dictionary<int, string>
+                                     {
+                                         // The default name
+                                         [0] = "none"
+                                     };|}
+
+                                 {|RH5408:int E
+                                 {
+                                     get;
+                                     set;
+                                 } = N(/* first */ 1, 2);|}
+
+                                 {|RH5408:int F
+                                 {
+                                     get;
+                                     set;
+                                 } = N(1,
+                             #pragma warning disable CS0618
+                                       2);|}
+                             #pragma warning restore CS0618
+
+                                 static int N(int a, int b)
+                                 {
+                                     return a;
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     int A { get; set; } = N(1,
+                                                             2);
+
+                                     int B { get; set; } = N(1,
+                                                             2);
+
+                                     public Dictionary<int, string> D { get; set; } = new Dictionary<int, string>
+                                                                                      {
+                                                                                          // The default name
+                                                                                          [0] = "none"
+                                                                                      };
+
+                                     int E { get; set; } = N(/* first */ 1, 2);
+
+                                     int F { get; set; } = N(1,
+                                 #pragma warning disable CS0618
+                                                             2);
+                                 #pragma warning restore CS0618
+
+                                     static int N(int a, int b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

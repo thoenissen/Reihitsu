@@ -45,7 +45,7 @@ public class RH5048CommentsMustNotBePlacedBeforeFirstCallOfWrappedChainAnalyzer 
         }
 
         foreach (var location in chain.RootLastToken.TrailingTrivia.Concat(chain.FirstLink.OperatorToken.LeadingTrivia)
-                                                                   .Where(CommentPositionUtilities.IsOrdinaryComment)
+                                                                   .Where(DocumentingCommentUtilities.IsOrdinaryComment)
                                                                    .SelectMany(CommentPositionUtilities.GetCommentLocations))
         {
             context.ReportDiagnostic(CreateDiagnostic(location));

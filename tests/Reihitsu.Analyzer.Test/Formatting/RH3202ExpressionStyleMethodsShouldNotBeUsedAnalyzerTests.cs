@@ -3254,6 +3254,49 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix keeps the signature of the method as written, a line break inside a tuple type and between the brackets of an
+    /// array type included
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAWrappedTupleTypeAndArrayBracketsOfTheSignature(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private (int X,
+                                             int Y) M(int a) {|RH3202:=> (1, 2)|};
+
+                                    private int[
+                                        ] N((int A,
+                                             int B) p) {|RH3202:=> null|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private (int X,
+                                              int Y) M(int a)
+                                     {
+                                         return (1, 2);
+                                     }
+
+                                     private int[
+                                         ] N((int A,
+                                              int B) p)
+                                     {
+                                         return null;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

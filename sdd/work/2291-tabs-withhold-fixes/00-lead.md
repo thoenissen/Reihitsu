@@ -1,0 +1,32 @@
+# 00 — Lead: merge of `main` after publishing
+
+| | |
+|---|---|
+| Issues | thoenissen/Reihitsu#2291 |
+| Slug | `2291-tabs-withhold-fixes` |
+| Branch | `claude/awesome-edison-57fb91` |
+| Pull request | thoenissen/Reihitsu#2454 (ready for review, CI green on bc0e8e3) |
+| Lane | `behavior-change` |
+| Run's note | `squad/notes/2026-12-24-2291-tabs-withhold-fixes.md` |
+
+The maintainer asked in the chat: "fix conflicts". `main` moved from 2ad336e to e810b12 (five pull requests). Handled like a repair round.
+
+## Maintainer answers
+
+The answers of the run are in `sdd/changes/2026-12/tabs-withhold-fixes.md`, *Decisions*. The one that matters here: while a file holds a tab RH5601 reports, no code fix but RH5601's is offered in it, and the exception list is complete; a tab RH5601 does not report withholds nothing.
+
+## Decisions taken
+
+| # | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|
+| 27 | Textual conflicts: four specs, two test files | Both sides are kept | The entries are independent | Nothing changes | _pending_ |
+| 28 | `main` added RH5111-007 (e810b12), which withholds the RH5111 fix for some tabs in the code and keeps it for tabs that only indent lines | RH5111-007 is retired, and its check goes; SHARED-FIX-015 decides both sides | The change's own answer: no fix decides about a tab in the code, and the exception list is complete | The maintainer's answer gives exactly this output | _pending_ |
+| 29 | `main`'s new tests expect a fix with a tab in the code: 19 cases of RH5111 and 2 of RH5308 (`02-test-implementer.md`) | They expect none; the RH5308 test of the other side is tagged by the requirement that decides now. A test for a tab in the code is added for the RH6025 fix | SHARED-FIX-015 | The maintainer's answer gives this output | _pending_ |
+
+## Follow-up candidates
+
+_None._
+
+## State
+
+Order: conflict resolution (`01-spec-author.md`, `02-test-implementer.md`), then the merge commit; then the effects of the merge: spec author (`03-spec-author.md`), test implementer (`04-test-implementer.md`), implementer (`05-implementer.md`), cleaner (`06-cleaner.md`), spec checker (`07-spec-checker.md`), auditor (`08-auditor.md`), validator (`09-validator.md`). Then publish as `squad/lead.md` section 8 states, with the note updated and this folder deleted.

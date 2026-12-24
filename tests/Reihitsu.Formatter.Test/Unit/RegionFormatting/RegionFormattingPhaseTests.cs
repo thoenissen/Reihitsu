@@ -25,11 +25,11 @@ public class RegionFormattingPhaseTests
     #region Methods
 
     /// <summary>
-    /// Verifies that a lowercase region description is capitalized
+    /// Verifies that a region description that starts with a lower-case letter is kept
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
-    public void CapitalizesRegionDescription()
+    [Requirement("FMT-REGION-008")]
+    public void KeepsLowerCaseRegionDescription()
     {
         // Arrange
         const string input = """
@@ -45,11 +45,11 @@ public class RegionFormattingPhaseTests
         const string expected = """
                                 class C
                                 {
-                                #region Methods
+                                #region methods
 
                                     void M() { }
 
-                                #endregion // Methods
+                                #endregion // methods
                                 }
                                 """;
 
@@ -103,7 +103,7 @@ public class RegionFormattingPhaseTests
     }
 
     /// <summary>
-    /// Verifies that a region that is already correctly capitalized and has a matching endregion comment is not modified
+    /// Verifies that a region that starts with an upper-case letter and has a matching endregion comment is not modified
     /// </summary>
     [TestMethod]
     public void PreservesAlreadyCorrectRegion()
@@ -156,17 +156,17 @@ public class RegionFormattingPhaseTests
         const string expected = """
                                 class C
                                 {
-                                #region Fields
+                                #region fields
 
                                     int _x;
 
-                                #endregion // Fields
+                                #endregion // fields
 
-                                #region Methods
+                                #region methods
 
                                     void M() { }
 
-                                #endregion // Methods
+                                #endregion // methods
                                 }
                                 """;
 
@@ -181,7 +181,7 @@ public class RegionFormattingPhaseTests
     }
 
     /// <summary>
-    /// Verifies that nested regions are correctly paired and each receives the correct capitalization and endregion comment
+    /// Verifies that nested regions are correctly paired and each receives its own endregion comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-REGION-003")]
@@ -205,15 +205,15 @@ public class RegionFormattingPhaseTests
         const string expected = """
                                 class C
                                 {
-                                #region Outer
+                                #region outer
 
-                                #region Inner
+                                #region inner
 
                                     void M() { }
 
-                                #endregion // Inner
+                                #endregion // inner
 
-                                #endregion // Outer
+                                #endregion // outer
                                 }
                                 """;
 
@@ -299,7 +299,7 @@ public class RegionFormattingPhaseTests
     /// Verifies that a region whose description already starts with an uppercase letter is not modified
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
+    [Requirement("FMT-REGION-008")]
     public void PreservesRegionWithCorrectCasing()
     {
         // Arrange

@@ -376,6 +376,44 @@ public class ReihitsuFormatterLayoutOnlyModeTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a line break inside a tuple type and between the brackets of an array type inside a part is joined, while the code of
+    /// the part around it keeps its spacing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-BREAK-100")]
+    [Requirement("FMT-BREAK-102")]
+    public async Task TypesInsideAPartAreJoined()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void Use()
+                                 {
+                                     Outer(
+                                         new List<(int A,
+                                                   int B)>(1+2),
+                                         new int[
+                                             ] { 1+2 });
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void Use()
+                                    {
+                                        Outer(new List<(int A, int B)>(1+2),
+                                              new int[] { 1+2 });
+                                    }
+                                }
+                                """;
+
+        await AssertFormatsArgumentListOfOuterAroundItsArguments(input, expected);
+    }
+
+    /// <summary>
     /// Formats the argument list of the invocation of <c>Outer</c> in the layout-only mode, with its arguments as parts, under
     /// LF and CRLF, and asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>

@@ -123,12 +123,14 @@ public class FunctionPointerCallingConventionSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the <c>*</c> carries keeps its place, and the calling convention follows it after one space, in
-    /// the function-pointer type of a cast; inside a parameter's type the comment is refused (FMT-UNSUP-024)
+    /// Verifies that a comment that touches the <c>*</c> in front of it gets one space there, and the calling convention
+    /// follows it after one space, in the function-pointer type of a cast; inside a parameter's type the comment is refused
+    /// (FMT-UNSUP-024)
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-027")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindTheAsteriskKeepsItsPlace()
     {
         // Arrange
@@ -146,7 +148,7 @@ public class FunctionPointerCallingConventionSpacingTests : FormatterTestsBase
                                 {
                                     void M(void* p)
                                     {
-                                        var f = (delegate*/* a */ unmanaged<int>)p;
+                                        var f = (delegate* /* a */ unmanaged<int>)p;
                                     }
                                 }
                                 """;

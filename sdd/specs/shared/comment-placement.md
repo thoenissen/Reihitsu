@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-COMMENT |
 | Status | Active |
-| Code owners | `CommentPositionAnalyzerBase`, `CommentRegionAnalyzerBase`, `CommentPositionUtilities`, `FluentChainAnalysisHelper` |
+| Code owners | `CommentPositionAnalyzerBase`, `CommentRegionAnalyzerBase`, `CommentPositionUtilities`, `DocumentingCommentUtilities`, `FluentChainAnalysisHelper` |
 | Uses | SHARED-BLANK-002, SHARED-CHAIN-004, FMT-BREAK-006, FMT-BREAK-033, FMT-BREAK-034 |
 
 This spec covers the rules that report a comment placed in a position inside a declaration or a statement: which comments they check, where the diagnostic is, and, for the rules that report every comment inside a delimited region such as an argument list or a statement header, which gaps of the region count and which comment positions inside it stay valid. Each rule that uses this spec states the positions it reports, or the regions it checks, and any exception of its own.
