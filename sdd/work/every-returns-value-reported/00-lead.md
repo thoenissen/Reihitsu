@@ -40,4 +40,4 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 
 ## Next step
 
-Change doc accepted (fbbf94b). Test implementer running; then the implementer.
+Tests written (90d4304). Implementer running; then the cleaner.
