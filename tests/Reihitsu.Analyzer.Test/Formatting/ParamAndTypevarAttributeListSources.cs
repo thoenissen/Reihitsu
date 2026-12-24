@@ -8,7 +8,7 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// Sources shared by the attribute rules' tests of SHARED-ATTR-028: <c>param:</c> and <c>typevar:</c> lists on every node that
 /// is neither a parameter, a type parameter, nor a lambda, each marked with the rule that checks it
 /// </summary>
-internal static partial class ParamAndTypevarAttributeListSources
+internal static class ParamAndTypevarAttributeListSources
 {
     #region Constants
 
@@ -279,6 +279,17 @@ internal static partial class ParamAndTypevarAttributeListSources
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// Matches a marked attribute list
+    /// </summary>
+    private static readonly Regex _markRegex = new(@"\{\|(?<id>RH\d{4}):(?<list>\[[^\]]*\])\|\}",
+                                                   RegexOptions.ExplicitCapture,
+                                                   Regex.InfiniteMatchTimeout);
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -291,18 +302,11 @@ internal static partial class ParamAndTypevarAttributeListSources
     {
         Assert.Contains($"{{|{diagnosticId}:", source, "The source must mark a list for the rule.");
 
-        return MarkRegex().Replace(source,
-                                   match => match.Groups["id"].Value == diagnosticId
-                                                ? match.Value
-                                                : match.Groups["list"].Value);
+        return _markRegex.Replace(source,
+                                  match => match.Groups["id"].Value == diagnosticId
+                                               ? match.Value
+                                               : match.Groups["list"].Value);
     }
-
-    /// <summary>
-    /// Matches a marked attribute list
-    /// </summary>
-    /// <returns>The regular expression</returns>
-    [GeneratedRegex(@"\{\|(?<id>RH\d{4}):(?<list>\[[^\]]*\])\|\}", RegexOptions.ExplicitCapture)]
-    private static partial Regex MarkRegex();
 
     #endregion // Methods
 }
