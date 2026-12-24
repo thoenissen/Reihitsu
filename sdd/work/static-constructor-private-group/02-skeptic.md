@@ -31,7 +31,7 @@ Classes that reach the change: FC-002, FC-003, FC-015, FC-016, FC-024, FC-027, F
 | 6 | interface: `static X() => ...;`, `static extern IEx();`, attribute in front, `partial` and generic interface, header over several lines | yes | RH8017 | RH8018 | none found; same condition as 1, one of them suffices |
 | 7 | interface: `static R()` with only `<remarks>` | yes | RH8017 | RH8018 | none found; the documentation check is unchanged |
 | 8 | interface: `static D()` with `<summary>` | yes | none | none | none found |
-| 9 | boundary: `static void Run()` in the same interface | yes | RH8020 | RH8020 | none found for `static`; see the SHARED-DOC-002 example |
+| 9 | boundary: `static void Run()` in the same interface | yes | RH8020 | RH8020 | the RH8020 test with `static abstract TSelf Create()` in an interface pins the group; no new test needed for RH8020 |
 | 10 | `public static C()`, `private protected static C()` in a class | CS0515 | RH8017 | RH8018 | none found |
 | 11 | `public static I()` in an interface | CS0515 | RH8017 | RH8018 | none found |
 | 12 | `private static I()` in an interface | CS0515 | RH8018 | same | none found |
@@ -41,7 +41,7 @@ Classes that reach the change: FC-002, FC-003, FC-015, FC-016, FC-024, FC-027, F
 | 16 | `static Other()` in an interface, and `static C()` directly in a namespace (a method still missing its return type) | CS1520 | RH8017 | RH8018 | none found |
 | 17 | `static S()` in an extension block | CS9282 | RH8018 | same | none found |
 
-Needed tests: 1 for both rules (RH8018 reports, RH8017 does not), 9, 10, and 13. 3 and 5 are cheap additions to the same fixtures. 14 to 17 do not compile and follow from the condition; no test of their own.
+Needed tests: 1 for both rules (RH8018 reports, RH8017 does not), 10, and 13. 3 and 5 are cheap additions to the same fixtures. 14 to 17 do not compile and follow from the condition; no test of their own.
 
 Fixture of row 1, 5 and 9, reduced:
 
