@@ -136,4 +136,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-Repair round 1 of 3 on the first audit (7252c77, `25-auditor.md`): code repaired, all 21 red tests green (`27-implementer.md`, 811873a). The merge of `origin/main` (ffdb18c) is uncommitted in the shared tree; its specs are resolved (`28-spec-author.md`) and `src` needs nothing (`29-implementer.md`). Running: the test implementer (`30-test-implementer.md`, with tests for the three untested changes of 27), who commits it. If the merge is lost, start it again from this commit. Then cleaner, spec checker on the delta, auditor on the repair and the merge against 7252c77, validator, publishing.
+Repair round 1 of 3 on the first audit (7252c77, `25-auditor.md`): code repaired (811873a), tests added (`30-test-implementer.md`), `origin/main` merged up to 62a9563 (`28-spec-author.md` to `31-spec-author.md`). Running: cleaner (`32-cleaner.md`), with main's stricter build (thoenissen/Reihitsu#2476). Then, at the same time, spec checker on the delta (`33-spec-checker.md`) and the auditor on the repair and the merges against 7252c77 (`34-auditor.md`); then validator and publishing.
