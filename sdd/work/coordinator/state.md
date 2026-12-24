@@ -63,4 +63,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`; answers grouped by source milestone; at each batch, move issues from other milestones that their merge closed to 1.10.0; open ones keep their milestone. #2452 frees R12 #1148, R13 #961, R15 #1563, R18 #1077 (after R11 merged), #2447, #1157, #2449; #2454 frees R17 #2290, #2135, #1650, #1445; #2453 frees R16 #1661 (R6 merged); #2458 frees #1448; #2462 frees #2469; all three of #2452 #2453 #2454 free #1356. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`; answers grouped by source milestone; at each batch, move issues from other milestones that their merge closed to 1.10.0; open ones keep their milestone. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
