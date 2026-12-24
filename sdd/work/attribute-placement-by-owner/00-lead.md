@@ -1,6 +1,6 @@
 Role: lead
 Commit: 62a95635
-Verdict: first batch answered; spec author next
+Verdict: spec written; skeptic next
 
 # Run
 
@@ -29,10 +29,13 @@ All four answered as recommended (2026-12-24). The inputs and outputs shown to t
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Ask the shape questions the intake check already shows before the spec author runs? | Yes, together with escalation 4 | One stop instead of two; every shown output was run or is that of the sibling rule | Asks, decides nothing | – |
+| 2 | Spec author | `int U { [A] get; /* c */ set; }`: a comment in a one-line accessor list | RH5530 reports `[A]`; RH5531 reports `[A, B]` there and no longer `[A] [B]` | Answered pattern of 2A: the `[return: ...]` variant is reported there today (SHARED-ATTR-006) | Covered by answer 2A | 3725b49 |
+| 3 | Spec author | `int T { get => 1; [param: A] set { } }`: a `param:` list on a one-line property whose accessor has a body | RH5530 reports it; `int P { get; [param: A] set; }` stays unreported | Answered pattern of 2A and 4A | Covered by answers 2A and 4A | 3725b49 |
+| 4 | Spec author | SHARED-ATTR-028 changed in place or retired; where the examples stand; which rule pages change | Changed in place; examples once in the shared spec; only the RH5530 and RH5531 pages | Recommended; the other pages stay true in the normal case | Spec structure only | 3725b49 |
 
 ## Follow-up candidates
 
-None.
+- `register` — SHARED-ATTR-006 names only a property or indexer, but RH5527 is also silent on the one-line `event Action E { [return: A] add; remove; }` (does not compile, CS0073; no damage, no corpus hit). From 01-spec-author.md.
 
 ## Notes for the run
 
@@ -41,4 +44,4 @@ None.
 
 ## Next step
 
-Spec author writes the change doc and spec diff.
+Skeptic reads the spec diff (02-skeptic.md); then status `Accepted` and the test implementer.
