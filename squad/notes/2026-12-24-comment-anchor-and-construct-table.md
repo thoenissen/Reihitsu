@@ -24,6 +24,7 @@
 - Repair rounds: none. The spec check, the audit, and the validator passed the first time.
 - Roles spawned more than once: the spec author five times (shape questions, full draft, amendments after the skeptic, answers of batch 2, a merge conflict in a spec), the implementer twice (the second time because the Release build failed on RH2111, which Debug only warns about, and for a rename).
 - Most expensive: the skeptic and the auditor by context, the spec author's full draft by time. The spec author and the skeptic checked the draft on a prototype outside the repository; the skeptic found two defects of the drafted structure there, before any test existed.
+- After publishing: `main` moved by seven commits and conflicted in seven spec files and one source comment. A fourteenth and a fifteenth spawn (spec author 0:35:28, implementer 0:18:42) resolved them; neither is in the tables below. There was no second audit: no compiled line of this run changed in the conflicts, and the spec author compared about 5,500 examples across both sides and the merge.
 
 ## Usage
 
