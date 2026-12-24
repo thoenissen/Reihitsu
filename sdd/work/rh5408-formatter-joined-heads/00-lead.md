@@ -66,4 +66,5 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: batch 2 answered.
 - Done: spec author amendment (04), 5d44025; change doc Accepted.
 - Done: `origin/main` (2ad336e) merged, daac6a0; decision 13 in the specs, 5c05175.
-- Next: test implementer (05), then the implementer (06).
+- Done: test implementer (05), 4b5b0c1, `tests written`.
+- Next: implementer (06), with the cleanup of decision 10; then the cleaner (07).
