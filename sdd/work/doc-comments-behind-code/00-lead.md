@@ -126,4 +126,6 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-`origin/main` is merged up to 59db1c6 and the tree is clean (`20-cleaner.md`). Running: spec checker (`21-spec-checker.md`). Then its worklist, and the auditor (`22-auditor.md` or later). The Release build is red because of `main` (decision 20), so the audit waits for main's fix or decision 20's fallback. thoenissen/Reihitsu#2453 also changes `CommentPositionUtilities` and comment rules, so check the merge against the run. Known test gaps, for the same worklist: `{a,  /** d */5}` under C# 10, and the RH7201 to RH7207 fixes leaving `using System.Text;// b`.
+`origin/main` is merged up to 59db1c6. The spec checker found no disagreement between the change doc, the specs, and the answers, and nine statements without a covering test (`21-spec-checker.md`). Running: test implementer for these nine (`22-test-implementer.md`). Then: merge main once thoenissen/Reihitsu#2453 is in, or decision 20's fallback; cleaner (`23-cleaner.md`); spec checker on the new tests only (`24-spec-checker.md`); auditor (`25-auditor.md`).
+
+The Release build is red because of `main` (decision 20), so the audit waits for it. thoenissen/Reihitsu#2453 also changes `CommentPositionUtilities` and comment rules, so check that merge against the run.
