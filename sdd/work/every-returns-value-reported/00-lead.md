@@ -29,6 +29,7 @@ Batch 1, answered 2026-12-24: 1A, 2A, 3A, 4A, all as recommended. 1A reverses th
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | Ask the close question alone, or with the shape questions? | Together, before the spec author | The issue names the output questions itself, and the answers decide the draft; one stop instead of two | Every visible output is asked, none decided | - |
+| 2 | Spec author | A closed element inside one of the same kind without an end tag: its own diagnostic with a fix? | Yes, as change 4 of the change doc; list it under the PR's Review notes | Answer 3A names an element inside another of the same kind; the inner one has its own end tag, so the unchanged SHARED-DOC-017 does not withhold its fix | Decided by answer 3A and an unchanged requirement | 9e276a5 |
 
 ## Follow-up candidates
 
@@ -36,4 +37,4 @@ None.
 
 ## Next step
 
-Spec author for the full draft, then the skeptic.
+Spec author done (9e276a5). Skeptic running; then amend and accept the change doc, then the test implementer.
