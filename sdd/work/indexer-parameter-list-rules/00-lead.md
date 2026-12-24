@@ -42,4 +42,4 @@ None yet.
 
 ## Next step
 
-Spec author amendment for S1 and S2 with `Status: Accepted` (`04-spec-author.md`); no output question is open; then the test implementer (`05-test-implementer.md`).
+Change doc accepted. Test implementer (`05-test-implementer.md`), then the implementer (`06-implementer.md`).
