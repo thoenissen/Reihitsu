@@ -20,11 +20,25 @@
     </div>
     <div class="playground-column">
         <label id="playground-output-label">Formatted output</label>
-        <pre id="playground-output" class="playground-code playground-output" role="region" tabindex="0" aria-labelledby="playground-output-label">@_outputContent</pre>
+        <div class="playground-output" role="group" tabindex="0" aria-labelledby="playground-output-label">
+            <div class="playground-output-layers">
+                @if (_isComplexityShown && _complexity?.Rows.Count > 0)
+                {
+                    <PlaygroundComplexityMargin Rows="_complexity.Rows" />
+                }
+                <pre id="playground-output" class="playground-code" role="region" aria-labelledby="playground-output-label">@_outputHighlighting.Content</pre>
+            </div>
+        </div>
     </div>
 </div>
 
-<button type="button" @onclick="FormatInput">Format</button>
+<div class="playground-actions">
+    <button type="button" @onclick="FormatAndCount">Format</button>
+    <label>
+        <input type="checkbox" @bind="_isComplexityShown" @bind:after="OnComplexityToggled" />
+        Show cognitive complexity
+    </label>
+</div>
 
 @if (_messageLines.Count > 0)
 {
@@ -35,3 +49,6 @@
         }
     </div>
 }
+
+@* Always present, because a screen reader announces only a change of a status that is already there *@
+<div class="playground-status" role="status">@GetComplexityLine()</div>

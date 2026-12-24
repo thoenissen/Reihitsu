@@ -178,6 +178,78 @@ html, body {
     outline-offset: -1px;
 }
 
+.playground-output {
+    /* The margin takes its share of the pane, not of the code */
+    container-type: inline-size;
+}
+
+/* As wide as the code, so the margin sticks to the left edge of the pane however far the code scrolls */
+.playground-output-layers {
+    display: flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 100%;
+    min-height: 100%;
+}
+
+.playground-output-layers pre {
+    flex: 1 0 auto;
+    margin: 0;
+}
+
+/* The margin shares the font size, the line height, and the padding of the code, so each row stands beside its line */
+.playground-notes {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    flex: none;
+    box-sizing: border-box;
+    max-width: 40cqw;
+    padding: 0.75rem 0.5rem;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-canvas-subtle);
+    color: var(--color-fg-muted);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.playground-notes-row,
+.playground-output .playground-line {
+    height: 1.5em;
+}
+
+.playground-notes-line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A line of notes that is pointed at, tapped, or reached with the keyboard lies in full above the code, on more lines when it
+   is wider than the pane; the margin keeps its width, because it is as wide as it may be whenever it cuts a line off */
+.playground-notes-line:hover,
+.playground-notes-line:focus {
+    position: relative;
+    z-index: 1;
+    width: max-content;
+    max-width: calc(100cqw - 1rem);
+    overflow: visible;
+    white-space: normal;
+    background: var(--color-canvas-subtle);
+    outline: 1px solid var(--color-border);
+}
+
+.playground-notes-line:focus-visible {
+    outline: 2px solid var(--color-accent);
+}
+
+.playground-note-reported {
+    color: var(--color-danger);
+}
+
 .playground-editor-layers {
     display: grid;
     min-width: 100%;
@@ -276,8 +348,23 @@ html, body {
                 linear-gradient(45deg, transparent 35%, var(--color-code-mark) 35%, var(--color-code-mark) 50%, transparent 50%) left bottom / 4px 4px repeat-x;
 }
 
-button[type="button"] {
+.playground-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
     margin-top: 1rem;
+}
+
+.playground-actions label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+button[type="button"] {
     padding: 0.5rem 1.1rem;
     font-size: 0.875rem;
     font-weight: 600;
@@ -311,6 +398,15 @@ button[type="button"]:hover {
     margin-top: 0.25rem;
     font-family: var(--font-mono);
     white-space: pre-wrap;
+}
+
+.playground-status {
+    color: var(--color-fg-muted);
+    font-size: 0.875rem;
+}
+
+.playground-status:not(:empty) {
+    margin-top: 1rem;
 }
 
 .valid.modified:not([type=checkbox]) {

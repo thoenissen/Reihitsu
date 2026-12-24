@@ -13,7 +13,54 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Reihitsu.Analyzer\Reihitsu.Analyzer.csproj" />
     <ProjectReference Include="..\Reihitsu.Formatter\Reihitsu.Formatter.csproj" />
   </ItemGroup>
+
+  <!--
+     The .NET type information the page downloads when it first shows the cognitive complexity: the reference assemblies
+     of the .NET base class library this project compiles against, packed into one file that a build serves and a publish
+     copies like a file of wwwroot.
+  -->
+  <Target Name="CollectTypeInformation" DependsOnTargets="ResolveTargetingPackAssets">
+    <PropertyGroup>
+      <TypeInformationDirectory>$(MSBuildProjectDirectory)\$(IntermediateOutputPath)type-information\</TypeInformationDirectory>
+      <TypeInformationFile>$(TypeInformationDirectory)wwwroot\dotnet-types.zip</TypeInformationFile>
+    </PropertyGroup>
+    <ItemGroup>
+      <TypeInformationAssembly Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <Error Condition="'@(TypeInformationAssembly)' == ''" Text="No reference assembly of Microsoft.NETCore.App was found." />
+  </Target>
+
+  <Target Name="PackTypeInformation" DependsOnTargets="CollectTypeInformation" Inputs="@(TypeInformationAssembly);$(MSBuildProjectFullPath)" Outputs="$(TypeInformationFile)">
+    <RemoveDir Directories="$(TypeInformationDirectory)" />
+    <MakeDir Directories="$(TypeInformationDirectory)wwwroot" />
+    <Copy SourceFiles="@(TypeInformationAssembly)" DestinationFolder="$(TypeInformationDirectory)assemblies" />
+    <ZipDirectory SourceDirectory="$(TypeInformationDirectory)assemblies" DestinationFile="$(TypeInformationFile)" />
+  </Target>
+
+  <Target Name="AddTypeInformationAsset" DependsOnTargets="PackTypeInformation" AfterTargets="ResolveProjectStaticWebAssets" Condition="'$(NoBuild)' != 'true'">
+    <ItemGroup>
+      <TypeInformationCandidate Include="$(TypeInformationFile)" RelativePath="dotnet-types.zip" />
+      <FileWrites Include="$(TypeInformationFile)" />
+    </ItemGroup>
+    <DefineStaticWebAssets CandidateAssets="@(TypeInformationCandidate)"
+                           SourceType="Computed"
+                           SourceId="$(PackageId)"
+                           ContentRoot="$(TypeInformationDirectory)wwwroot\"
+                           BasePath="$(StaticWebAssetBasePath)"
+                           AssetKind="All"
+                           AssetMode="All"
+                           AssetRole="Primary"
+                           CopyToOutputDirectory="Never"
+                           CopyToPublishDirectory="PreserveNewest">
+      <Output TaskParameter="Assets" ItemName="StaticWebAsset" />
+      <Output TaskParameter="Assets" ItemName="TypeInformationAsset" />
+    </DefineStaticWebAssets>
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(TypeInformationAsset)" ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+  </Target>
 
 </Project>
