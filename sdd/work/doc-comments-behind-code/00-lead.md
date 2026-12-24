@@ -117,6 +117,7 @@ The message also told the maintainer about decision 14.
 | 18 | Merge | `IsKeptBehindSource` and `DocumentationAnalysisUtilities` read whether a comment is documentation from the parsed tree, not from its text; it matters for a `/*** */` comment between a kept and a later documentation comment | Accept, with a test | SHARED-COMMENT-001 decides as the compiler reads it, and the compiler reads `/***` as an ordinary comment; both callers start from a parsed documentation comment | An unchanged requirement decides it | pending |
 | 19 | Before the audit | Main moved by two more commits after the cleaner (59db1c6, 31e55b9) | Merge without a second cleaner pass; the lead's Release build replaces it, and the validator runs everything | No conflict; the only file both sides change is the requirement-ID ledger | Process only | this merge |
 | 20 | Before the audit | The Release build fails on `main` since 31e55b9 (S1172 in `AnalysisCostVerifier.cs`), and so on the merged branch | No fix in this run and no follow-up: open pull request thoenissen/Reihitsu#2453 removes the parameter. Merge main once it is in; if it is not when the audit is due, take the same form-only change in as an adjacent fix | The helper is not part of the run, and a second fix would only conflict | Tests only | fallback taken: the file as of 0dcc5e57 |
+| 21 | Audit | Spec checker and auditor run at the same time | The spec checker's second pass covers only the tests of `22-test-implementer.md` and builds nothing; the auditor reads the whole diff | Both only read, and the architecture tests are green on this tree | Process only | this commit |
 
 ## Follow-up candidates
 
@@ -126,6 +127,6 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-`origin/main` is merged up to 59db1c6. The spec checker's nine test gaps are closed (`22-test-implementer.md`, fd50a49). thoenissen/Reihitsu#2453 is green in build and tests but not merged, so decision 20's fallback runs: the cleaner (`23-cleaner.md`) takes that pull request's version of `AnalysisCostVerifier.cs` unchanged, then formats and builds. Then the spec checker on the tests of `22-test-implementer.md` (`24-spec-checker.md`), and the auditor (`25-auditor.md`).
+`origin/main` is merged up to 59db1c6, the Release build is green, and the tree is clean (`23-cleaner.md`, 3a367cd). Running: spec checker on the new tests (`24-spec-checker.md`) and the first, full audit (`25-auditor.md`). Repair rounds used: 0 of 3.
 
 When thoenissen/Reihitsu#2453 lands, merging main conflicts in four files under `sdd/`: the architecture page, `indentation.md`, `line-breaks-lists-expressions.md`, and `pipeline.md`.
