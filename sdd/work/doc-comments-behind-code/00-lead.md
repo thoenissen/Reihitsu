@@ -124,4 +124,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-All answers are built and pinned (`16-test-implementer.md`, d0a822e). The specs and the code of the merge are resolved and staged (`18-implementer.md`; 8 red formatter tests, all explained by 17). Merging `origin/main` (e810b12), one uncommitted merge in the shared tree that three roles resolve in turn: the spec author (`17-spec-author.md`), the implementer (`18-implementer.md`), the test implementer (`19-test-implementer.md`), who commits it. If the merge is lost, start it again from this commit. Then the cleaner, the spec checker, and the auditor.
+`origin/main` (e810b12) is merged (8a34f84, `19-test-implementer.md`), and the classes run are green. Running: cleaner (`20-cleaner.md`). Then the spec checker (`21-spec-checker.md`) and the auditor (`22-auditor.md`). Known test gaps, for the spec checker's worklist: `{a,  /** d */5}` under C# 10, and the RH7201 to RH7207 fixes leaving `using System.Text;// b`.
