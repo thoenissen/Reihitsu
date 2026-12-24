@@ -4,7 +4,7 @@
 - Branch: `claude/issue-1711-partial-member-documentation`; draft PR: thoenissen/Reihitsu#2458
 - Slug: `partial-member-documentation`
 - Lane: behavior-change
-- Audited SHA: f48a93f99aa1e5b65ed7348fde31ed0cc7406ce7 (findings; repair round 1 of at most 3 follows)
+- Audited SHA: 6778bf267080599b4c48a0586c07aaa2fab0fefb (pass, `25-auditor.md`); the first audit was of f48a93f9; 2 repair rounds
 
 ## Lane reason
 
@@ -91,4 +91,4 @@ None.
 
 ## Next step
 
-Auditor on the repairs since f48a93f9 (`25`), then validator (`26`), then `squad/lead.md` section 8. Spawn the roles by their `subagent_type`.
+Validator (`26`), issue manager (`27`), then `squad/lead.md` section 8 from step 2. Spawn the roles by their `subagent_type`.
