@@ -768,13 +768,22 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether the declaration uses the pure <c>private</c> accessibility
+    /// Determines whether the declaration belongs to the private documentation group: a static constructor always does, every
+    /// other declaration when its accessibility, declared or by default, is purely <c>private</c>
     /// </summary>
     /// <param name="declaration">Declaration</param>
-    /// <returns><see langword="true"/> if the declaration is purely private</returns>
+    /// <returns><see langword="true"/> if the declaration belongs to the private documentation group</returns>
     private static bool IsPurePrivateDeclaration(MemberDeclarationSyntax declaration)
     {
         var modifiers = declaration.Modifiers;
+
+        // No code can call a static constructor, so neither its container nor a modifier C# rejects gives it an accessibility
+        if (declaration is ConstructorDeclarationSyntax
+            && modifiers.Any(SyntaxKind.StaticKeyword))
+        {
+            return true;
+        }
+
         var hasPrivateModifier = modifiers.Any(SyntaxKind.PrivateKeyword);
         var hasNonPrivateModifier = modifiers.Any(SyntaxKind.PublicKeyword)
                                     || modifiers.Any(SyntaxKind.InternalKeyword)
