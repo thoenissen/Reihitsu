@@ -85,7 +85,7 @@ Batch 2: the maintainer chose the recommended option for both questions.
 
 ## Progress
 
-- Audited SHA: 28bdf59 (repair audits after the full audit of aed5b48), passed (`36-auditor.md`)
+- Audited SHA: b6b51b1 (repair audits after the full audit of aed5b48), passed (`41-auditor.md`); lane check confirmed
 - Repair of row 14 done (`15-test-implementer.md`, `16-implementer.md`, 224d290)
 - Follow-ups of the repair done (`17-spec-author.md`, 1a3cb0a; `18-test-implementer.md`, 2c68f92)
 - `origin/main` (2ad336e) merged, conflicts resolved (`19-spec-author.md`, `20-test-implementer.md`)
@@ -98,5 +98,5 @@ Batch 2: the maintainer chose the recommended option for both questions.
 - Repair of finding 2 done and clean (`31`, `32`); spec check `33` had one wording finding, corrected in `34-spec-author.md` (56ffa50): repair round 2
 - Validator (`37-validator.md`): 1 failure of 18638 in the analyzer project, all other projects passed. `RH6021ColonsMustBeSpacedCorrectlyFormatterTests.VerifyFormatterOutputWithStrayDocumentationCommentBehindColonIsNotReported` is stale: the formatter now writes `: /// x` (SHARED-TOUCH-001, FMT-SPACE-046), as `05` did for its RH6001 siblings. Test implementer: repair round 3, the last
 - Stale test updated (`38-test-implementer.md`, 335dc9b)
-- Next: cleaner (`39`), spec checker (`40`), auditor on this repair only (`41`), validator (`42`), publish; no candidate is marked `issue`, so no issue manager
+- Next: validator (`42`, running), publish with the drafts under `/tmp/pub`; no candidate is marked `issue`, so no issue manager
 - Deferred register at publishing: a sighting in `three-star-comment-taken-for-documentation.md` if it still applies; two entries name `CommentPositionUtilities` for methods now in `DocumentingCommentUtilities` (`06-implementer.md`)
