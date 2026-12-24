@@ -56,6 +56,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 | 21 | 08 | Finding 3 of 08: the table in 05 omits tags that the tests carry | No repair | The tags are in the tests; `sdd/work/` is deleted before publishing | Internal record | |
 | 22 | 09 | The RH5408 page also says that the modifiers, the type, and the name belong on the line | Follows answer 1A | 1A reports these line breaks for RH5408 too, so the page describes what the rule reports | Answered pattern (1A); list in the PR | a391bfd |
 | 23 | 10 | Order of the spec checker on the repair and the auditor | They run at the same time on one commit | The repair changes only change-doc records; neither role changes the tree | Process | |
+| 24 | 13 | The failing tooling test uses a wrapped tuple type as a wrap the formatter keeps | Same requirement (FMT-BREAK-100); the test implementer owns it | The tuple rule removes the behavior the test's input relies on | The output is the one the maintainer answered | |
 
 ## Follow-up candidates
 
@@ -80,5 +81,7 @@ Both issues carry only agent-footer comments, which are proposals. They place th
 - Done: spec checker on the repair (10), 52df30f, `consistent`.
 - Done: auditor (11), full audit of fca97f2, `pass, text cleanup`: one comment finding.
 - Done: cleaner (12), a69f72a, the comment finding; `TEXT-ONLY PROOF: PASS` against fca97f2, so no second audit.
-- Running: validator (13)
-- Next: validator (13), then publishing (`lead.md` section 8).
+- Done: validator (13) on f0d5556, `fail`: six cases of `TriviaFreeCommandAcceptedGapTests.ExecuteAsyncAcceptsAnAuthoredWrapOnlyWhereTheJoinedLineFitsTheLimit` in `Reihitsu.Tooling.Test`; every other project passes.
+- Repair round 2 (one test): the test implementer (14), then cleaner, spec checker, auditor on the repair, validator.
+- PR text and register entry are drafted in /tmp/pub (`body.md`, `implicit-creation-bracket-line-break.md`).
+- Next: publishing (`lead.md` section 8).
