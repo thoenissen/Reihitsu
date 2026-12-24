@@ -31,6 +31,7 @@
 | 3 | Skeptic | How do RH8017-001 and RH8018-001 name the declaring types? | "A constructor declared in the body of a type" in both, containers left to SHARED-DOC-001; replaces the lists of row 1 | The two lists differ on interfaces | No output changes | a938a8b |
 | 4 | Skeptic | Does change 2 of the change doc cover only `public static`? | One sentence: every constructor declaration with `static` follows, also where C# rejects it | The rule is the modifier, not one example | Part of output question 1 | a938a8b |
 | 5 | Skeptic | Comments on `IsPurePrivateDeclaration` and `DocumentationAccessibilityGroup` | Updated with the code | They describe modifiers only | Comments | 1b524c4 |
+| 6 | Validator | One default run, or its projects in parallel? | The seven projects of the default set as separate `--no-build` runs, two at a time; departs from "never split it" in the validator's role file | The session is instructed to run independent parts of slow suites at the same time; the same tests run on the same build | Test execution only | – |
 
 ## Follow-up candidates
 
