@@ -118,15 +118,18 @@ The message also told the maintainer about decision 14.
 | 19 | Before the audit | Main moved by two more commits after the cleaner (59db1c6, 31e55b9) | Merge without a second cleaner pass; the lead's Release build replaces it, and the validator runs everything | No conflict; the only file both sides change is the requirement-ID ledger | Process only | this merge |
 | 20 | Before the audit | The Release build fails on `main` since 31e55b9 (S1172 in `AnalysisCostVerifier.cs`), and so on the merged branch | No fix in this run and no follow-up: open pull request thoenissen/Reihitsu#2453 removes the parameter. Merge main once it is in; if it is not when the audit is due, take the same form-only change in as an adjacent fix | The helper is not part of the run, and a second fix would only conflict | Tests only | fallback taken: the file as of 0dcc5e57 |
 | 21 | Audit | Spec checker and auditor run at the same time | The spec checker's second pass covers only the tests of `22-test-implementer.md` and builds nothing; the auditor reads the whole diff | Both only read, and the architecture tests are green on this tree | Process only | this commit |
+| 22 | Repair round 1 | The five findings of `25-auditor.md` | All are PR-introduced and in one worklist: reproductions and a cost test first (`26-test-implementer.md`), then the code (`27-implementer.md`). No shape is refused as unsupported for finding 3 | Each breaks an unchanged requirement (FMT-PIPE-004, FMT-PIPE-021, FMT-CLEAN-010) or main's run time; none is an architecture finding | None beyond the specified output | pending |
+| 23 | Repair round 1 | The members of findings 1 and 2 that already fail on `main` with an ordinary comment or none | Repaired with the same change where it covers them, as an adjacent fix; what stays goes to the register | Same place and same requirement; a narrower repair would need a special case | The first pass writes what the second wrote | pending |
 
 ## Follow-up candidates
 
 - `register` (03-skeptic.md, #962): the RH5405 fix on `if (a > 0) a++; /// x` in front of `b++;` writes an empty line between the comment and the new `}`. Damages no code, no corpus hit in `src/`.
 - Undecided until the code exists (04-spec-author.md, #962): `/// x` on its own line at the end of a file keeps the final line break, against FMT-CLEAN-005. Main has fixed it since (`directive-final-line-break.md`): dropped once the merged tree confirms it.
 - Register upkeep, for the commit that writes the note: `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` name members that moved to `DocumentationCommentUtilities`.
+- Register upkeep from 25-auditor.md, *Hints*: correct `Output today` of `doc-comment-in-front-of-embedded-statement-moved`, `doc-comment-behind-goto-label-colon-moved`, `doc-comment-before-interpolation-alignment-comma`, `blank-line-below-comment-behind-doc-comment-before-closing-brace`, and `doc-comment-between-case-label-and-section-block`; tell the maintainer which could be dropped. Only the maintainer drops an entry.
 
 ## State
 
-`origin/main` is merged up to 59db1c6, the Release build is green, and the tree is clean (`23-cleaner.md`, 3a367cd). Running: spec checker on the new tests (`24-spec-checker.md`) and the first, full audit (`25-auditor.md`). Repair rounds used: 0 of 3.
+First audit of 7252c77 (full): findings, 3 high, 1 medium, 1 low (`25-auditor.md`); the spec checker is consistent (`24-spec-checker.md`). Running: repair round 1 of 3. Order: test implementer (`26`), implementer (`27`), cleaner (`28`), spec checker on the delta (`29`), auditor on the repair only against 7252c77 (`30`). Then the validator and publishing.
 
 When thoenissen/Reihitsu#2453 lands, merging main conflicts in four files under `sdd/`: the architecture page, `indentation.md`, `line-breaks-lists-expressions.md`, and `pipeline.md`.
