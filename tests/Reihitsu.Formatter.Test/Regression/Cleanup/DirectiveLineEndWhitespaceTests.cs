@@ -488,23 +488,23 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a directive that ends the file loses the whitespace at the end of its line and the blank lines behind it, and
-    /// keeps its line break
+    /// Verifies that a directive that ends the file loses the whitespace at the end of its line and the blank lines behind it
+    /// together with its line break
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
     [Requirement("FMT-CLEAN-011")]
-    public void DirectiveThatEndsTheFileLosesItsWhitespaceAndKeepsItsLineBreak()
+    public void DirectiveThatEndsTheFileLosesItsWhitespaceAndItsLineBreak()
     {
         const string input = "class C\n{\n    int _x;\n}\n\n#pragma warning restore CS0169···\n··\n\n";
-        const string expected = "class C\n{\n    int _x;\n}\n\n#pragma warning restore CS0169\n";
+        const string expected = "class C\n{\n    int _x;\n}\n\n#pragma warning restore CS0169";
 
         AssertRuleResult(ShowWhitespace(input), expected);
     }
 
     /// <summary>
     /// Verifies that a file that holds nothing but directives loses the whitespace at the end of each line and the blank lines
-    /// behind the last directive, and that every directive keeps its line break
+    /// behind the last directive, and that every directive but the last one keeps its line break
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
@@ -512,21 +512,21 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     public void FileOfDirectivesOnlyLosesTheWhitespaceBehindEachDirective()
     {
         const string input = "#pragma warning restore CS0169···\n#nullable enable // c→\n#warning a·\n\n\n";
-        const string expected = "#pragma warning restore CS0169\n#nullable enable // c\n#warning a\n";
+        const string expected = "#pragma warning restore CS0169\n#nullable enable // c\n#warning a";
 
         AssertRuleResult(ShowWhitespace(input), expected);
     }
 
     /// <summary>
-    /// Verifies that the blank lines behind the last directive of a file that holds nothing but directives are removed while the
-    /// directive keeps its line break, and that the blank line between two directives stays
+    /// Verifies that the blank lines behind the last directive of a file that holds nothing but directives are removed together
+    /// with the directive's line break, and that the blank line between two directives stays
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
     public void BlankLinesBehindTheLastDirectiveOfAFileOfDirectivesOnlyAreRemoved()
     {
         const string input = "#nullable enable\n\n#pragma warning restore CS1591\n\n\n";
-        const string expected = "#nullable enable\n\n#pragma warning restore CS1591\n";
+        const string expected = "#nullable enable\n\n#pragma warning restore CS1591";
 
         AssertRuleResult(input, expected);
     }
