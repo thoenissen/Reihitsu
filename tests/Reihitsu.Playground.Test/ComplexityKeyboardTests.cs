@@ -179,6 +179,31 @@ public class ComplexityKeyboardTests
     }
 
     /// <summary>
+    /// Verifies that the first line of notes is the current one again after "Format" with an unchanged input, though the notes
+    /// have the same text as before
+    /// </summary>
+    [TestMethod]
+    [Requirement("PLAY-017")]
+    public void FormatWithAnUnchangedInputStartsAtTheFirstLine()
+    {
+        using (var page = ComplexityPage.Show(ComplexitySamples.Sum))
+        {
+            page.Press("ArrowDown", 3);
+
+            Assert.AreEqual("+2 if (nesting 1), +1 &&", page.GetCurrentNotes());
+
+            page.FormatAgain();
+
+            Assert.AreEqual(ComplexitySamples.SumNotes, page.GetNotes());
+            Assert.AreEqual("_step: total 0", page.GetCurrentNotes());
+
+            page.Press("ArrowDown");
+
+            Assert.AreEqual("Sum: total 10", page.GetCurrentNotes());
+        }
+    }
+
+    /// <summary>
     /// Verifies the specification example: the current line of notes stays the same when the focus leaves the margin and comes
     /// back, also when the input is changed meanwhile, and the arrow keys go on from it
     /// </summary>

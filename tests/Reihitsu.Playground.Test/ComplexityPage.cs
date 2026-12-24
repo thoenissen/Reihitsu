@@ -238,6 +238,22 @@ internal sealed class ComplexityPage : IDisposable
     }
 
     /// <summary>
+    /// Presses "Format" with the input as it is, and waits until the page shows the result. The output and its notes can be the
+    /// same as before, so they do not tell when the page is done; it renders again only then, because it skips every rendering
+    /// while it counts
+    /// </summary>
+    internal void FormatAgain()
+    {
+        var rendersBefore = Page.RenderCount;
+
+        Page.Find("button").Click();
+
+        Assert.IsTrue(SpinWait.SpinUntil(() => Page.InvokeAsync(() => Page.RenderCount > rendersBefore && IsUpToDate()).GetAwaiter().GetResult(),
+                                         _patience),
+                      "The page must render the result of \"Format\".");
+    }
+
+    /// <summary>
     /// Ticks the checkbox, and waits until the page shows the notes of the output or a line that says why there are none
     /// </summary>
     internal void Tick()
