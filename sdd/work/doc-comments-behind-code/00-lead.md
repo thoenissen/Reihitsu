@@ -149,4 +149,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-Fourth audit of a76d5a9: findings 10 and 11 closed, no defect in code or specs, one missing test (finding 12, `48-auditor.md`); the spec checker is consistent (`49-spec-checker.md`). Repair round 2 of 3, tests only (decision 35). Running: test implementer (`50`). Then, at the same time, auditor on the tests (`51`) and validator (`52`); then issue manager (`53`) for the two `issue` candidates and publishing.
+Fourth audit of a76d5a9: findings 10 and 11 closed, no defect in code or specs, one missing test (finding 12, `48-auditor.md`); the spec checker is consistent (`49-spec-checker.md`). Repair round 2 of 3, tests only (decision 35). The tests are written (`50-test-implementer.md`, c1d58c1). Running at the same time: auditor on the tests (`51`) and validator (`52`); then issue manager (`53`) for the two `issue` candidates and publishing.
