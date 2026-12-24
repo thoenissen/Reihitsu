@@ -229,7 +229,9 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
     /// and a position sensitive directive such as <c>#pragma warning</c>, <c>#nullable</c> or <c>#line</c> ends
     /// up covering different code than before, unless it is a <c>#pragma warning</c> or <c>#nullable</c> pair that
     /// ends its own effect inside one member, with every directive of its kind in front of the first block closed
-    /// as well (SHARED-ORDER-011). Both are checked for every block and for the text between two blocks
+    /// as well (SHARED-ORDER-011). Both are checked for every block and for the text between two blocks. A region
+    /// directive between two blocks whose partner stands elsewhere is unsafe as well: its region encloses one of the
+    /// blocks and would enclose the other one after the swap (RH7309-005)
     /// </summary>
     /// <param name="typeDeclaration">Type declaration whose regions should be reordered</param>
     /// <param name="regions">Top-level region pairs of the type</param>
@@ -252,10 +254,15 @@ public class RH7309RegionsShouldFollowCategoryOrderCodeFixProvider : ReihitsuCod
             var span = GetRegionBlockSpan(sourceText, region);
 
             if (previousBlockEnd >= 0
-                && previousBlockEnd < span.Start
-                && ContainsUnsafeDirectives(typeDeclaration, TextSpan.FromBounds(previousBlockEnd, span.Start), firstBlockStart))
+                && previousBlockEnd < span.Start)
             {
-                return false;
+                var gapSpan = TextSpan.FromBounds(previousBlockEnd, span.Start);
+
+                if (ContainsUnsafeDirectives(typeDeclaration, gapSpan, firstBlockStart)
+                    || SyntaxTriviaUtilities.ContainsUnbalancedRegionDirectives(typeDeclaration, gapSpan))
+                {
+                    return false;
+                }
             }
 
             if (ContainsUnsafeDirectives(typeDeclaration, span, firstBlockStart))
