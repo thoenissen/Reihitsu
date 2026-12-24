@@ -136,4 +136,4 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-Repair round 1 of 3 on the first audit (7252c77, `25-auditor.md`): code repaired (811873a), tests added (`30-test-implementer.md`), `origin/main` merged up to 62a9563 (`28-spec-author.md` to `31-spec-author.md`). Running: cleaner (`32-cleaner.md`), with main's stricter build (thoenissen/Reihitsu#2476). Then, at the same time, spec checker on the delta (`33-spec-checker.md`) and the auditor on the repair and the merges against 7252c77 (`34-auditor.md`); then validator and publishing.
+Repair round 1 of 3 on the first audit (7252c77, `25-auditor.md`): code repaired (811873a), tests added (`30-test-implementer.md`), `origin/main` merged up to 62a9563 (`28-spec-author.md` to `31-spec-author.md`). The tree is clean under main's stricter build (`32-cleaner.md`, 3cc14cf). Running at the same time: spec checker on the delta (`33-spec-checker.md`) and the auditor on the repair and the merges against 7252c77 (`34-auditor.md`); then validator and publishing.
