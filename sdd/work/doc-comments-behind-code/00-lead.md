@@ -120,4 +120,6 @@ The message also told the maintainer about decision 14.
 
 ## State
 
-The fifth answer and decision 14 are in the specs (81b047a, `13-spec-author.md`) and pinned (`14-test-implementer.md`, two red rows). Running: implementer (`15-implementer.md`) for those two rows. Then the cleaner (`16-cleaner.md`), the spec checker (`17-spec-checker.md`), and the auditor (`18-auditor.md`).
+All answers are built (86b40fc, `15-implementer.md`). Running: the test implementer adds the four rows the table of `13-spec-author.md` has beyond the tests (`16-test-implementer.md`). Then the cleaner (`17-cleaner.md`), the spec checker (`18-spec-checker.md`), and the auditor (`19-auditor.md`).
+
+Temporary fixtures of earlier roles under `/tmp/fx` were partly overwritten and deleted by the implementer; no role reads them. Every role uses a new directory of its own from `mktemp -d`.
