@@ -26,6 +26,12 @@ First batch, answered 2026-12-25 "as recommended" to `1B, 2A, 3A, 4A, 5A, 6A` (i
 
 6A overrides the internal choice in 01-spec-author.md that a comment above a `restore` also gives a blank line behind the `restore`.
 
+Second batch, answered 2026-12-25 "as recommended" to `7A, 8A, 9A` (inputs and outputs in 02-spec-author.md for 7, in 03-skeptic.md for 7 input 3, 8, and 9):
+
+- **7A** — a comment keeps all directives below it together, up to the next comment, `#if`, or `#endif`; no blank line behind a `restore` there; as on `main`. Holds for documentation comments and in all four gaps.
+- **8A** — a directive next to a whole `#if` group behind the using block stays with the using block as the group does; directly behind `namespace N;`, everything below the group stays with the code behind it. No blank line inside; a comment directly below a directive next to such a group stays with the directive.
+- **9A** — behind the head of a file-scoped namespace, a comment (or an `#if`) below a directive that itself has a comment above it gets its blank line, as in the other three gaps; with a `restore` in place of the `disable` too.
+
 Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines-members-types.md`, *Which cases follow from it* (`#if`/`#endif` placement; comment behind a directive; "as written for now" for a directive directly above a member).
 
 ## Decisions taken
@@ -42,4 +48,4 @@ _None yet._
 
 ## Status
 
-Last step: skeptic (03-skeptic.md). Second batch asked in the chat on 2026-12-25: 7 (extended by input 3), 8, 9, labels as in 02 and 03. Waiting. Next: record the answers, spec author amends (also decisions 1 to 3), then the test implementer.
+Last step: second batch answered; nothing open. Next: a fresh spec author amends the draft and sets `Status: Accepted` (04-spec-author.md), then the test implementer. The lead accepts the change doc once the amendment is in.
