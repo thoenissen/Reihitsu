@@ -35,7 +35,14 @@ _None._
 |---|---|---|---|---|---|---|
 | 1 | Intake | Lane of an issue labeled bug-fix whose behavior already holds | Tests lane, `Closes #2482` | Goal holds, central case not pinned (`squad/lead.md`, section 3); the "Done when" asks for a code-fix test per rule | No output changes | – |
 | 2 | Intake | The issue's required output shows a fix for a body on the line of its `if`; `main` offers none | Keep `main`; the PR states the difference | The goal is a proposal (`agent-filed`), and the accepted change doc `comments-withhold-fixes.md` (SHARED-FIX-017) decided it | Decided by an accepted change doc | – |
+| 3 | Skeptic | Which of the 14 inputs in `01-skeptic.md` get tests | Inputs 1, 2, 4, 8, 9, 11, 13, 14 | They cover the issue; the other six pin branches of a shared helper that its own tests cover | No output changes | – |
+| 4 | Skeptic | Issue or register for the comment that documents a type below a top-level `if` | Register | The text and the documented type stay the same, so no user code is damaged; no corpus file is named | Outside the issue; today's output stays | – |
+| 5 | Validator | The default run is split into one `test.sh --project` call per project, run side by side, although `roles/validator.md` says never to split it | Split | The session's instructions ask for slow suites to be split and run at the same time; the set of projects and tests is the same | Process only | – |
 
 ## Follow-up candidates
 
-_None._
+- `register` — RH5405, RH5406, RH5407: a comment behind the body that documents the type directly below a top-level `if` moves to its own line below the brace (`01-skeptic.md`, *Follow-up candidates*).
+
+## State
+
+Skeptic done (proceed). Next: test implementer, cleaner, spec checker, validator, publish.
