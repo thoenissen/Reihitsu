@@ -51,4 +51,4 @@ _None yet._
 
 ## Status
 
-Last step: disputed rows corrected (07, 51ebeaa). Next: cleaner (08), spec checker (09), auditor (10), validator (11).
+Last step: cleaner clean (08, Release build green, no file changed). Next: spec checker (09), auditor (10, full audit), validator (11).
