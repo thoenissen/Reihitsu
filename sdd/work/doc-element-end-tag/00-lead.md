@@ -95,7 +95,8 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 - `register` - RH8307 is silent on an end tag behind the last content line (02-spec-author.md). No corpus hit, no damage.
 - `register` - RH8307 is silent on content beside the end of a start tag that spans lines (03-skeptic.md). No hit in `src/`, no damage.
 - `register` - The RH8304 fix drops the indentation behind `///`, which the formatter keeps (08-spec-author.md). No hit in `src/`, no damage.
+- `register` - RH8305 is silent on a summary whose wrapped start tag makes it span three lines, which the formatter now rewrites (14-spec-checker.md, finding 1). No hit in `src/`, no damage.
 
 ## State
 
-Implementation clean, Release build green (ac564e2, 13-cleaner.md). Next: spec checker (14), auditor (15), validator (16). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the three `register` entries.
+Spec check: two text findings (14-spec-checker.md). Repair round 1, text only: spec author (15), then spec checker on the repair (16) and auditor (17) at the same time, then validator (18). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
