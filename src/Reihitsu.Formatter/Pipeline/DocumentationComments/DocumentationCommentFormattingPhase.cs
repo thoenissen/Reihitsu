@@ -240,13 +240,7 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
                                 ? elementWithEndTag
                                 : null;
             var spansLines = candidate == null && startLine != endLine;
-            var gapStart = element.SpanStart;
-
-            while (gapStart > startLine.Start
-                   && char.IsWhiteSpace(sourceText[gapStart - 1]))
-            {
-                gapStart--;
-            }
+            var gapStart = GetGapStart(sourceText, startLine, element.SpanStart);
 
             if (elementsByEnd.TryGetValue(gapStart, out var previousElement)
                 && (previousElement.SpansLines || spansLines))
@@ -276,6 +270,24 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         }
 
         return changes;
+    }
+
+    /// <summary>
+    /// Gets the start of the white space directly in front of a position, without leaving the line of that position
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="line">Line holding the position</param>
+    /// <param name="position">Position behind the white space</param>
+    /// <returns>The start of the white space, or the position itself when no white space precedes it</returns>
+    private static int GetGapStart(SourceText sourceText, TextLine line, int position)
+    {
+        while (position > line.Start
+               && char.IsWhiteSpace(sourceText[position - 1]))
+        {
+            position--;
+        }
+
+        return position;
     }
 
     /// <summary>
