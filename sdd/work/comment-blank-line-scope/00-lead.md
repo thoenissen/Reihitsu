@@ -24,7 +24,7 @@ Run on `origin/main` c0c1e29 with `scripts/format.sh` and `scripts/apply-fix.sh 
 
 ## Maintainer answers
 
-_None yet._
+- Escalation 4, whether to keep the rule or narrow it as the issue asks: A, as recommended. FMT-BLANK-011, RH5020, and RH8303 stay as they are; the run ends without a change.
 
 ## Decisions taken
 
@@ -37,6 +37,4 @@ _None yet._
 
 ## State
 
-Batch 1 (questions 1 to 6) was asked with the handover's recommendations. The maintainer answered none of them: they asked for new recommendations and pointed out that a blank line above a `//` comment is already the defined rule. Checked: FMT-BLANK-011 and RH5020-001 say so, and the 2026-11-16 answer confirms it for the comma. The issue's motivation (RH5110 and RH5203 report the formatter's output) no longer holds on `main`: neither reports the formatted inputs.
-Asked instead (escalation 4): A keep the rule and end the run without a change (recommended); B narrow it, going back to batch 1.
-Next: on A, close the draft PR and end the run; on B, take the answers to batch 1 and continue the spec author.
+Ended: the draft PR is closed and nothing is merged. The maintainer closes the issue.
