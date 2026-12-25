@@ -113,6 +113,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 23 | implementer | `/** x */ a =` / `1; // c`, whose `/** */` documents nothing, is untested | One no-fix test (`23-test-implementer.md`) | The first paragraph of RH5104-007 refuses it | An unchanged requirement decides it | |
 | 24 | implementer | `/// <summary>a</summary>` / `int _a; } // type end`: no fix | Stays; RH5104-007 says it (finding 1 of `24`) | RH5104-010 goes to the type's first line, and the inner member's documentation stands in between (18A: in front of another comment; 9A excepts only the member's own documentation) | Follows 18A as a pattern; the PR lists it | |
 | 25 | lead | `main` moved to da0ea35 (#2486: a documentation comment that documents nothing is an ordinary comment everywhere), 15 conflicts | Merge before the audit of the repair, so that one audit covers both | The PR could not be merged otherwise | 4A and 11A decide the cells where both meet: such a comment counts wherever RH5104 reports it | |
+| 26 | implementer | Our `CommentLineUtilities` has the name of a class #2486 added to `Reihitsu.Core` | Ours is `ReportedCommentLineUtilities` | Two classes of one name would confuse every reader | Internal name | 1b239e0 |
 
 ## Follow-up candidates
 
@@ -120,12 +121,9 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 is implemented (be1c446); the spec checker's two wording findings on it (`24`) are open.
+Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 and the merge of `origin/main` da0ea35 (1b239e0) are done.
 
-Merge of `origin/main` da0ea35 in one tree:
-
-1. In parallel: spec author (`25-spec-author.md`: the 7 conflicted specs, other specs that meet SHARED-FIX-017, and the two findings of `24` in the same files) and implementer (`26-implementer.md`: the RH5114 fix, production code only).
-2. Test implementer (`27-test-implementer.md`): the 7 conflicted test files, other tests, commits the merge.
-3. Cleaner (`28`) and spec checker (`29`) in parallel, auditor on the repair and the merge (`30`), validator (`31`).
+1. In parallel: cleaner (`28-cleaner.md`) and spec checker (`29-spec-checker.md`).
+2. Auditor on the repair and the merge (`30-auditor.md`), then the validator (`31`) and publishing.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
