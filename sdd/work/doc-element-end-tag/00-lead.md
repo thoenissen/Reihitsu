@@ -24,6 +24,7 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | The five internal choices of 01-spec-author.md (judge by name, case-insensitively; when the end side applies; nested block elements; RH8307 not widened) | Accepted | They follow existing requirements and P11 | The outputs they touch are shown in the open questions or stay as today | – |
 
 ## Follow-up candidates
 
@@ -31,4 +32,4 @@ None yet.
 
 ## State
 
-Next: spec author.
+Spec author handed over `shape question` (01-spec-author.md). Waiting for the maintainer on its questions 1 to 3; then continue or respawn the spec author for the full draft. Its internal choices are accepted.
