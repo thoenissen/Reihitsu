@@ -362,8 +362,9 @@ internal sealed class CleanupPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Removes the line break that the last trivia of a trivia list holds itself: the one that ends a directive's line or the
-    /// last line of a <c>///</c> comment. Every other trivia stays as written
+    /// Removes the line break that the last trivia of a trivia list holds itself, the one that ends a directive's line. A comment at
+    /// the end of the text documents nothing, so the line break behind it is trivia of its own (FMT-DOC-014), and every other trivia
+    /// stays as written
     /// </summary>
     /// <param name="triviaList">The trivia list that ends the text, already without whitespace and line breaks of its own at its end</param>
     /// <returns>The trivia list whose last trivia does not end with a line break</returns>
@@ -388,14 +389,6 @@ internal sealed class CleanupPhase : IFormattingPhase
 
             return triviaList.Replace(lastTrivia,
                                       SyntaxFactory.Trivia(directive.WithEndOfDirectiveToken(endOfDirective.WithTrailingTrivia(trailing))));
-        }
-
-        if (lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
-        {
-            // The token that holds the line break depends on where the comment's XML ends, and an unclosed tag, attribute,
-            // or section keeps it in a place of its own, so the parser builds the comment again from its shortened text
-            return triviaList.RemoveAt(triviaList.Count - 1)
-                             .AddRange(SyntaxFactory.ParseLeadingTrivia(lastTrivia.ToFullString().TrimEnd('\r', '\n')));
         }
 
         return triviaList;

@@ -74,7 +74,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
     /// is the document's line ending (SHARED-FIX-008). The changes are refused when a line of the statements cannot move,
     /// such as a line of disabled text, the first statement
     /// starts on the line of the declaration, or statements follow a declaration that stands inside an interpolation of an
-    /// interpolated string, where every moved line starts inside the string around it (RH7004-007), when the code the fix
+    /// interpolated string, where every moved line starts inside the string around it (RH7004-007), when the parser gave a
+    /// comment behind the declaration or behind the last statement on its line to the token behind it, which the fix does
+    /// not take along (RH7004-007), when the code the fix
     /// rewrites, from the declaration through the end of the statements and the declaration's trailing line break
     /// included, holds a line break other than the document's line ending (SHARED-FIX-008), when a comment or directive
     /// stands in front of the semicolon, which would end up on a line of its own in front of the closing parenthesis,
@@ -107,6 +109,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedCodeFixProvider : ReihitsuCod
         if (statementIndex < 0
             || lines.GetLineFromPosition(previousToken.Span.End).LineNumber == declarationLine.LineNumber
             || usingDeclaration.SemicolonToken.LeadingTrivia.Any(SyntaxNodeUtilities.IsCommentOrDirective)
+            || CommentLineUtilities.HoldsDocumentationCommentOfPreviousLine(usingDeclaration.SemicolonToken.GetNextToken())
+            || CommentLineUtilities.HoldsDocumentationCommentOfPreviousLine(parentBlock.CloseBraceToken)
             || (movedSpan.IsEmpty == false
                 && StringInterpolationUtilities.IsInsideInterpolation(usingDeclaration)))
         {

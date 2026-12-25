@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -38,17 +39,6 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzer : DiagnosticAnal
     #region Methods
 
     /// <summary>
-    /// Determines whether the trivia is an ordinary line or block comment owned by RH5020
-    /// </summary>
-    /// <param name="trivia">Trivia to inspect</param>
-    /// <returns><see langword="true"/> for ordinary comments; otherwise, <see langword="false"/></returns>
-    private static bool IsCoveredComment(SyntaxTrivia trivia)
-    {
-        return trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-               || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia);
-    }
-
-    /// <summary>
     /// Determines whether the comment is the first content behind an opening token or of a switch section: the token in
     /// front of its owning token is missing, opens content (<see cref="SyntaxTriviaUtilities.IsContentOpeningToken"/>), or
     /// is the colon of a switch label (RH5020-002)
@@ -68,16 +58,26 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzer : DiagnosticAnal
     }
 
     /// <summary>
-    /// Determines whether the comment directly follows another comment or a directive in the same trivia block
+    /// Determines whether the comment belongs to the line of the token in front of it, as the later lines of a <c>///</c>
+    /// comment behind that token do (RH5020-001), or directly follows another comment or a directive that comes after that
+    /// line (RH5020-003)
     /// </summary>
     /// <param name="commentTrivia">The comment trivia</param>
-    /// <returns><see langword="true"/> when an adjacent comment or directive precedes it; otherwise, <see langword="false"/></returns>
-    private static bool IsPrecededByCommentOrDirective(SyntaxTrivia commentTrivia)
+    /// <returns><see langword="true"/> when the comment continues an earlier comment or follows a directive; otherwise, <see langword="false"/></returns>
+    private static bool ContinuesCommentOrDirective(SyntaxTrivia commentTrivia)
     {
         var leadingTrivia = commentTrivia.Token.LeadingTrivia;
         var commentIndex = leadingTrivia.IndexOf(commentTrivia);
 
-        for (var index = commentIndex - 1; index >= 0; index--)
+        var previousLineCount = CommentLineUtilities.CountLeadingTriviaOnPreviousLine(commentTrivia.Token, true);
+
+        if (commentIndex >= 0
+            && commentIndex < previousLineCount)
+        {
+            return true;
+        }
+
+        for (var index = commentIndex - 1; index >= previousLineCount; index--)
         {
             var trivia = leadingTrivia[index];
 
@@ -103,10 +103,10 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzer : DiagnosticAnal
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
 
-        foreach (var trivia in syntaxRoot.DescendantTrivia(descendIntoTrivia: true).Where(IsCoveredComment))
+        foreach (var trivia in syntaxRoot.DescendantTrivia(descendIntoTrivia: true).Where(SyntaxTriviaUtilities.IsCommentTrivia))
         {
-            var commentLineSpan = trivia.GetLocation().GetLineSpan();
-            var commentLineIndex = commentLineSpan.StartLinePosition.Line;
+            var commentStart = sourceText.Lines.GetLinePosition(trivia.FullSpan.Start);
+            var commentLineIndex = commentStart.Line;
 
             if (commentLineIndex == 0)
             {
@@ -115,7 +115,7 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzer : DiagnosticAnal
 
             var commentLine = sourceText.Lines[commentLineIndex];
             var commentLineText = FormattingTextAnalysisUtilities.GetLineText(sourceText, commentLine);
-            var commentColumnIndex = Math.Min(commentLineSpan.StartLinePosition.Character, commentLineText.Length);
+            var commentColumnIndex = Math.Min(commentStart.Character, commentLineText.Length);
 
             if (string.IsNullOrWhiteSpace(commentLineText.Substring(0, commentColumnIndex)) == false)
             {
@@ -126,13 +126,15 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzer : DiagnosticAnal
 
             if (previousNonBlankLineIndex < 0
                 || commentLineIndex - previousNonBlankLineIndex > 1
-                || IsPrecededByCommentOrDirective(trivia)
-                || IsFirstCommentBehindOpeningToken(trivia))
+                || ContinuesCommentOrDirective(trivia)
+                || IsFirstCommentBehindOpeningToken(trivia)
+                || DocumentingCommentUtilities.IsDocumentingComment(trivia, DocumentingCommentUtilities.IsReadAsDocumentation))
             {
                 continue;
             }
 
-            context.ReportDiagnostic(CreateDiagnostic(trivia.GetLocation()));
+            // Each line of a /// comment is a comment of its own, and the later ones follow the first
+            context.ReportDiagnostic(CreateDiagnostic(CommentPositionUtilities.GetCommentLocations(trivia).First()));
         }
     }
 

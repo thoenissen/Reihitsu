@@ -29,7 +29,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [shared/blank-line-spacing.md](shared/blank-line-spacing.md) | SHARED-BLANK | `BlankLineSpacingPolicy`, `TokenGapAnalysis`, `SyntaxTokenPositionUtilities`, `RegionDirectiveBlankLineUtilities`, `FormattingTextAnalysisUtilities` |
 | [shared/casing.md](shared/casing.md) | SHARED-CASING | `CasingAnalyzerBase`, `CasingCodeFixProviderBase<T>`, `CasingRenameSafetyUtilities`, `CasingRenamedCodeUtilities`, `CasingAnonymousMemberUtilities`, `RecordPositionalParameterUtilities`, `ExcludedCodeUtilities`, `NamingAccessibilityClassifier`, `NamespaceCasingHelper`, `CasingUtilities` |
 | [shared/code-fixes.md](shared/code-fixes.md) | SHARED-FIX | `ReihitsuCodeFixProviderBase`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
-| [shared/comment-placement.md](shared/comment-placement.md) | SHARED-COMMENT | `CommentPositionAnalyzerBase`, `CommentRegionAnalyzerBase`, `CommentPositionUtilities`, `DocumentingCommentUtilities`, `FluentChainAnalysisHelper`, `ConstructDelimiterUtilities` |
+| [shared/comment-placement.md](shared/comment-placement.md) | SHARED-COMMENT | `CommentPositionAnalyzerBase`, `CommentRegionAnalyzerBase`, `CommentPositionUtilities`, `CommentLineUtilities`, `DocumentingCommentUtilities`, `FluentChainAnalysisHelper`, `ConstructDelimiterUtilities` |
 | [shared/comment-spacing.md](shared/comment-spacing.md) | SHARED-TOUCH | `CommentTouchUtilities`, `TightTokenUtilities` |
 | [shared/configured-limits.md](shared/configured-limits.md) | SHARED-LIMIT | `ConfiguredLimitUtilities` |
 | [shared/debug-message-text.md](shared/debug-message-text.md) | SHARED-DEBUG | `DebugMessageTextAnalysisUtilities` |

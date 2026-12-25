@@ -111,19 +111,41 @@ internal sealed class CommentBlockLines
     #region Methods
 
     /// <summary>
-    /// Determines whether the trivia is an empty comment (RH3201-001): a <c>//</c> or <c>/* */</c> comment with nothing but
-    /// whitespace and line breaks in its text
+    /// Gets the empty comments a trivia holds (RH3201-001): an ordinary comment with nothing but whitespace and line breaks in
+    /// its text. Every line of a <c>///</c> comment that documents nothing is a comment of its own, so such a trivia can hold
+    /// several; any other comment holds itself or none
     /// </summary>
-    /// <param name="commentTrivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is an empty comment</returns>
-    internal static bool IsEmptyComment(SyntaxTrivia commentTrivia)
+    /// <param name="trivia">Trivia</param>
+    /// <returns>The spans of the empty comments, from the first to the last character of each</returns>
+    internal static IEnumerable<TextSpan> GetEmptyComments(SyntaxTrivia trivia)
     {
-        return commentTrivia.Kind() switch
-               {
-                   SyntaxKind.SingleLineCommentTrivia => string.IsNullOrWhiteSpace(commentTrivia.ToString().Substring(2)),
-                   SyntaxKind.MultiLineCommentTrivia => string.IsNullOrWhiteSpace(GetMultiLineCommentContent(commentTrivia.ToString())),
-                   _ => false
-               };
+        if (SyntaxTriviaUtilities.IsCommentTrivia(trivia) == false)
+        {
+            yield break;
+        }
+
+        if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
+        {
+            if (IsEmptyComment(trivia))
+            {
+                yield return trivia.FullSpan;
+            }
+
+            yield break;
+        }
+
+        if (DocumentingCommentUtilities.IsDocumentationOfNothing(trivia) == false)
+        {
+            yield break;
+        }
+
+        foreach (var (span, isEmpty) in GetLinesOfSingleLineComment(trivia))
+        {
+            if (isEmpty)
+            {
+                yield return span;
+            }
+        }
     }
 
     /// <summary>
@@ -131,11 +153,11 @@ internal sealed class CommentBlockLines
     /// empty comments join to it, holds nothing but empty comments, no comment that spans several lines starts at or behind
     /// the empty comment, and the lines above and below the joined lines are comment lines of a block
     /// </summary>
-    /// <param name="emptyComment">Empty comment</param>
+    /// <param name="emptyComment">Span of the empty comment</param>
     /// <returns><see langword="true"/> if the comment is part of a paragraph break</returns>
-    internal bool IsParagraphBreak(SyntaxTrivia emptyComment)
+    internal bool IsParagraphBreak(TextSpan emptyComment)
     {
-        var line = GetLine(emptyComment.SpanStart);
+        var line = GetLine(emptyComment.Start);
 
         return _hasCode[line] == false
                && _isNoParagraphBreak[line] == false
@@ -144,23 +166,61 @@ internal sealed class CommentBlockLines
     }
 
     /// <summary>
-    /// Extracts the content of a multi-line comment, excluding the surrounding <c>/*</c> and <c>*/</c> delimiters
+    /// Determines whether a comment that is a single trivia of its own is an empty comment (RH3201-001). The text of a
+    /// <c>///</c> or <c>/** */</c> comment starts behind its longer delimiter, whether or not documentation comments are parsed;
+    /// a comment that starts with <c>/***</c> is a <c>/* */</c> comment, as the compiler reads it
     /// </summary>
-    /// <param name="text">Full comment trivia text</param>
-    /// <returns>The comment content, or the full text when the comment is unterminated</returns>
-    private static string GetMultiLineCommentContent(string text)
+    /// <param name="comment">Comment trivia</param>
+    /// <returns><see langword="true"/> if the comment is empty</returns>
+    private static bool IsEmptyComment(SyntaxTrivia comment)
     {
-        // An unterminated block comment (for example "/*", "/**" or "/*/" while still typing at the end of a file)
-        // is still MultiLineCommentTrivia but has no closing "*/". Returning the full, non-empty text treats it as
-        // non-empty so mid-typing states never report the diagnostic and the slicing below never runs with a
-        // negative length or chops trailing content characters.
-        if ((text.Length < 4)
-            || (text.EndsWith("*/", StringComparison.Ordinal) == false))
+        var text = comment.ToFullString();
+
+        if (comment.IsKind(SyntaxKind.SingleLineCommentTrivia))
         {
-            return text;
+            return IsBlankBehind(text, "//")
+                   || (IsBlankBehind(text, "///")
+                       && DocumentingCommentUtilities.IsDocumentationOfNothing(comment));
         }
 
-        return text.Substring(2, text.Length - 4);
+        // An unterminated comment (for example "/*", "/**" or "/*/" while still typing at the end of a file) has no
+        // closing "*/" behind its opening delimiter and is not empty (RH3201-003)
+        if (text.EndsWith("*/", StringComparison.Ordinal) == false)
+        {
+            return false;
+        }
+
+        return (text.Length >= 4
+                && IsBlankBehind(text.Substring(0, text.Length - 2), "/*"))
+               || (text.Length >= 5
+                   && IsBlankBehind(text.Substring(0, text.Length - 2), "/**")
+                   && DocumentingCommentUtilities.IsDocumentationOfNothing(comment));
+    }
+
+    /// <summary>
+    /// Determines whether a text starts with a delimiter and holds nothing but whitespace and line breaks behind it
+    /// </summary>
+    /// <param name="text">Text</param>
+    /// <param name="delimiter">Delimiter</param>
+    /// <returns><see langword="true"/> if the text behind the delimiter is blank</returns>
+    private static bool IsBlankBehind(string text, string delimiter)
+    {
+        return text.StartsWith(delimiter, StringComparison.Ordinal)
+               && string.IsNullOrWhiteSpace(text.Substring(delimiter.Length));
+    }
+
+    /// <summary>
+    /// Gets the lines of a parsed <c>///</c> comment, each of which is a comment of its own (SHARED-COMMENT-003)
+    /// </summary>
+    /// <param name="comment">Comment trivia</param>
+    /// <returns>The span of each line, from its <c>///</c> to the end of its text, and whether the line is empty</returns>
+    private static IEnumerable<(TextSpan Span, bool IsEmpty)> GetLinesOfSingleLineComment(SyntaxTrivia comment)
+    {
+        var text = comment.SyntaxTree.GetText();
+
+        return CommentPositionUtilities.GetCommentLocations(comment)
+                                       .Select(static location => location.SourceSpan)
+                                       .Select(span => (span, IsBlankBehind(text.ToString(span), "///")));
     }
 
     /// <summary>
@@ -230,7 +290,7 @@ internal sealed class CommentBlockLines
     private void AddToken(SyntaxToken token)
     {
         AddTriviaList(token.LeadingTrivia,
-                      DocumentingCommentUtilities.GetDocumentingCommentsStart(token, DocumentingCommentUtilities.IsDocumentationComment));
+                      DocumentingCommentUtilities.GetDocumentingCommentsStart(token, DocumentingCommentUtilities.IsReadAsDocumentation));
 
         // A missing token and the end of the file have no text, so they are no code
         if (token.Span.IsEmpty == false)
@@ -254,7 +314,7 @@ internal sealed class CommentBlockLines
             {
                 AddComment(trivia,
                            trivia.FullSpan.Start >= documentingCommentsStart
-                           && DocumentingCommentUtilities.IsDocumentationComment(trivia));
+                           && DocumentingCommentUtilities.IsReadAsDocumentation(trivia));
             }
             else if (trivia.GetStructure() is SkippedTokensTriviaSyntax skippedTokens)
             {
@@ -289,16 +349,41 @@ internal sealed class CommentBlockLines
     }
 
     /// <summary>
-    /// Adds a comment
+    /// Adds a comment trivia: the comment it is, or each line of a parsed <c>///</c> comment that documents nothing
     /// </summary>
     /// <param name="comment">Comment trivia</param>
     /// <param name="isDocumentingDeclaration">Whether the comment documents a declaration</param>
     private void AddComment(SyntaxTrivia comment, bool isDocumentingDeclaration)
     {
-        // The line break that ends a /// comment is part of it, so its last character stands on its last line
-        var firstLine = GetLine(comment.FullSpan.Start);
-        var lastLine = GetLine(comment.FullSpan.End - 1);
-        var isEmpty = IsEmptyComment(comment);
+        if (isDocumentingDeclaration
+            || comment.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
+        {
+            AddComment(comment.FullSpan, isDocumentingDeclaration == false && IsEmptyComment(comment), isDocumentingDeclaration);
+
+            return;
+        }
+
+        // The line break behind a line stands outside the comment (SHARED-COMMENT-013), so the lines below the first one do not
+        // follow the code in front of it
+        foreach (var (span, isEmpty) in GetLinesOfSingleLineComment(comment))
+        {
+            AddComment(span, isEmpty, false);
+
+            _isBehindCode = false;
+        }
+    }
+
+    /// <summary>
+    /// Adds a comment
+    /// </summary>
+    /// <param name="span">Span of the comment</param>
+    /// <param name="isEmpty">Whether the comment is empty</param>
+    /// <param name="isDocumentingDeclaration">Whether the comment documents a declaration</param>
+    private void AddComment(TextSpan span, bool isEmpty, bool isDocumentingDeclaration)
+    {
+        // The line break that ends a parsed /// comment is part of it, so its last character stands on its last line
+        var firstLine = GetLine(span.Start);
+        var lastLine = GetLine(span.End - 1);
 
         MarkLines(_hasComment, firstLine, lastLine);
 

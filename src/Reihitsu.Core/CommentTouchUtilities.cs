@@ -1,6 +1,4 @@
-﻿using System;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -74,19 +72,7 @@ public static class CommentTouchUtilities
     public static bool IsCountedComment(SyntaxTrivia trivia)
     {
         return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-               && DocumentingCommentUtilities.IsDocumentingComment(trivia, IsReadAsDocumentation) == false;
-    }
-
-    /// <summary>
-    /// Determines whether the compiler reads the trivia as a documentation comment when it parses them
-    /// </summary>
-    /// <param name="trivia">The trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a documentation comment to the compiler; otherwise, <see langword="false"/></returns>
-    private static bool IsReadAsDocumentation(SyntaxTrivia trivia)
-    {
-        return DocumentingCommentUtilities.IsDocumentationComment(trivia)
-               && (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                   && trivia.ToString().StartsWith("/***", StringComparison.Ordinal)) == false;
+               && DocumentingCommentUtilities.IsDocumentingComment(trivia, DocumentingCommentUtilities.IsReadAsDocumentation) == false;
     }
 
     /// <summary>

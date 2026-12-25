@@ -72,18 +72,20 @@ internal static class BlankLineCodeFixUtilities
     /// <summary>
     /// Inserts a blank line in front of the given token, the first token of a statement. When a line break outside any
     /// comment already separates the token from the token before it, one line break is inserted into the token's leading
-    /// trivia: at its start, so every comment in front of the token stays with it below the new blank line, or, with
+    /// trivia: at its start, behind the comments there that stand on the line of the token before it (SHARED-COMMENT-013),
+    /// so every other comment in front of the token stays with it below the new blank line, or, with
     /// <paramref name="behindLeadingDirectives"/>, behind the last preprocessor directive, so only the trivia behind that
     /// directive stays with the token and everything up to and including the directive stays above the new blank line.
     /// Otherwise the token shares a line with the token before it — directly, or behind a comment that holds every line
-    /// break of the gap — and the gap is rebuilt: the whitespace at the end of the previous line is removed, and the token
-    /// moves onto a new line below one blank line, indented as <see cref="GetMovedStatementIndentation"/> gives
+    /// break of the gap — and the gap is rebuilt: every comment stays behind the token before it, the whitespace at the end
+    /// of that line is removed, and the token moves onto a new line below one blank line, indented as
+    /// <see cref="GetMovedStatementIndentation"/> gives
     /// </summary>
     /// <param name="root">Syntax root of a document that contains <paramref name="token"/></param>
     /// <param name="token">First token of the statement that should be preceded by a blank line</param>
     /// <param name="behindLeadingDirectives">
     /// Whether the inserted line break goes directly after the last preprocessor directive in the leading trivia
-    /// (SHARED-AFTERBRACE-001, and SHARED-STMT-006 when a directive opens the gap) rather than at its start
+    /// (SHARED-AFTERBRACE-001, and SHARED-STMT-006 when a directive opens the gap) rather than in front of them
     /// </param>
     /// <returns>The updated syntax root</returns>
     public static SyntaxNode InsertBlankLineBefore(SyntaxNode root, SyntaxToken token, bool behindLeadingDirectives)
@@ -95,9 +97,13 @@ internal static class BlankLineCodeFixUtilities
             || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token))
         {
             var leadingTrivia = token.LeadingTrivia;
-            var insertIndex = behindLeadingDirectives
-                                  ? SyntaxTriviaUtilities.FindIndexAfterLeadingDirectives(leadingTrivia)
-                                  : 0;
+            var insertIndex = CommentLineUtilities.CountLeadingTriviaOnPreviousLine(token);
+
+            if (behindLeadingDirectives)
+            {
+                insertIndex = Math.Max(insertIndex, SyntaxTriviaUtilities.FindIndexAfterLeadingDirectives(leadingTrivia));
+            }
+
             var newLeadingTrivia = leadingTrivia.Insert(insertIndex, SyntaxFactory.EndOfLine(endOfLine));
 
             return root.ReplaceToken(token, token.WithLeadingTrivia(newLeadingTrivia));
@@ -107,8 +113,14 @@ internal static class BlankLineCodeFixUtilities
         var indentation = targetStatement == null
                               ? string.Empty
                               : GetMovedStatementIndentation(root.SyntaxTree.GetText(), targetStatement);
-        var newPreviousToken = previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia));
-        var updatedToken = token.WithLeadingTrivia(CreateBlankLineLeadingTrivia(token, indentation, endOfLine));
+
+        // Without a line break in the gap, everything in it stands on the line of the previous token and stays there. The
+        // whitespace in front of a comment stays with it, and only the whitespace behind the last one goes
+        var staysBehindPreviousToken = TrimTrailingWhitespace(token.LeadingTrivia);
+        var newPreviousToken = staysBehindPreviousToken.Count > 0
+                                   ? previousToken
+                                   : previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia));
+        var updatedToken = token.WithLeadingTrivia(CreateBlankLineLeadingTrivia(staysBehindPreviousToken, indentation, endOfLine));
 
         return root.ReplaceTokens([previousToken, token],
                                   (originalToken, _) => originalToken == previousToken
@@ -481,34 +493,18 @@ internal static class BlankLineCodeFixUtilities
     /// <summary>
     /// Builds the target token's leading trivia after moving it onto a new line below a blank line
     /// </summary>
-    /// <param name="token">Target token</param>
+    /// <param name="previousLineTrivia">Comments in the token's leading trivia that stay on the line in front of the blank line</param>
     /// <param name="indentation">Indentation of the target's new line</param>
     /// <param name="endOfLine">Line-ending sequence</param>
     /// <returns>The rebuilt leading trivia</returns>
-    private static SyntaxTriviaList CreateBlankLineLeadingTrivia(SyntaxToken token, string indentation, string endOfLine)
+    private static SyntaxTriviaList CreateBlankLineLeadingTrivia(SyntaxTriviaList previousLineTrivia, string indentation, string endOfLine)
     {
-        var targetLeadingTrivia = token.LeadingTrivia;
-        var suffixStart = 0;
+        var leadingTrivia = previousLineTrivia.Add(SyntaxFactory.EndOfLine(endOfLine))
+                                              .Add(SyntaxFactory.EndOfLine(endOfLine));
 
-        while (suffixStart < targetLeadingTrivia.Count && targetLeadingTrivia[suffixStart].IsKind(SyntaxKind.WhitespaceTrivia))
-        {
-            suffixStart++;
-        }
-
-        var newLeadingTriviaItems = new List<SyntaxTrivia>(targetLeadingTrivia.Count - suffixStart + 3)
-                                    {
-                                        SyntaxFactory.EndOfLine(endOfLine),
-                                        SyntaxFactory.EndOfLine(endOfLine)
-                                    };
-
-        if (indentation.Length > 0)
-        {
-            newLeadingTriviaItems.Add(SyntaxFactory.Whitespace(indentation));
-        }
-
-        newLeadingTriviaItems.AddRange(targetLeadingTrivia.Skip(suffixStart));
-
-        return SyntaxFactory.TriviaList(newLeadingTriviaItems);
+        return indentation.Length > 0
+                   ? leadingTrivia.Add(SyntaxFactory.Whitespace(indentation))
+                   : leadingTrivia;
     }
 
     /// <summary>
