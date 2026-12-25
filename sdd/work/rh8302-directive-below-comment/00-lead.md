@@ -16,7 +16,7 @@ None. Both comments on the issue carry the agent footer and concern the order of
 
 ## Maintainer answers
 
-None yet.
+1. Escalation 10, declaring unsupported a `///` comment that documents nothing behind a `/* */` on its line, with a blank line and a directive or comment below it: **A**, not declared; the formatter's output stays as it is. Nothing to carry out.
 
 ## Decisions taken
 
@@ -34,4 +34,4 @@ None yet.
 
 ## State
 
-Spec amendment done (`0578fea`). Escalation 10 (`02-skeptic.md`, *Output questions* 1; options A keep, B declare unsupported in a change of its own) is asked in the chat; waiting for the answer. Next after it: test implementer.
+Escalation 10 answered. Next step: test implementer, then implementer, cleaner, spec checker, auditor, validator.
