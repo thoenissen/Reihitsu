@@ -830,7 +830,7 @@ class C
 
 ### SHARED-COMMENT-013 — A comment that documents nothing and starts behind code belongs to that code's line
 
-A `///` or `/** */` comment that documents nothing (SHARED-COMMENT-001) and starts behind code on its line MUST belong to that line, as a `//` or `/* */` comment there does, although the parser gives it to the token behind it. A comment on a line of its own belongs to the code below it, whatever its delimiters are.
+A `///` or `/** */` comment that documents nothing (SHARED-COMMENT-001) and starts behind code on its line MUST belong to that line, as a `//` or `/* */` comment there does, in every documentation mode — also in `Parse` and `Diagnose`, where the parser gives it to the token behind it. A comment on a line of its own belongs to the code below it, whatever its delimiters are.
 
 Consecutive `///` lines are one comment when nothing but whitespace stands in front of each later line's `///` and no blank line stands between them. When the first line of such a comment starts behind code, its later lines MUST belong to that code's line with it. A blank line, or a comment of another kind, ends the comment, so what stands below it does not belong to that line. The line break that ends the last `///` line stands outside the comment, as the one behind a `//` comment does; a line break inside a `/** */` comment stands inside it.
 

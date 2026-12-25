@@ -17,7 +17,7 @@ A `///` or `/** */` comment that documents no declaration, as the compiler reads
 - **RH5020 asks for the blank line above it**, where it asks for one above a `//` or `/* */` comment, in every documentation mode. It never asks for one above a comment that documents a declaration, nor above a later line of a `///` comment behind code. RH8303 reports only a comment that documents a declaration.
 - **RH3201 reports it when it is empty**, on a line of its own and behind code.
 - **RH5306 leaves a list pattern that holds it alone**, as one that holds a `//` comment.
-- **A code fix that places, moves, or guards such a comment** treats it as a `//` or `/* */` comment in the same place: behind code it belongs to that code's line (SHARED-COMMENT-013), and on a line of its own to the code below it. Where the fix takes code along by the token that holds the comment, and the parser gives the comment to another token than an ordinary one, the fix is withheld instead; the spec of each such fix states it.
+- **A code fix that places, moves, or guards such a comment** treats it as a `//` or `/* */` comment in the same place: behind code it belongs to that code's line (SHARED-COMMENT-013), and on a line of its own to the code below it. Where the fix takes code along by the token that holds the comment, and the parser gives the comment to another token than an ordinary one, the fix is withheld instead; the spec of each such fix states it. The parser does so only in the documentation modes `Parse` and `Diagnose`. In `None`, the fix is offered as for a `//` or `/* */` comment.
 
 A comment that documents a declaration is laid out and reported as before.
 
@@ -1079,10 +1079,14 @@ class C
 
 ### 14. Two fixes that misplaced the comment are withheld
 
-- RH3102 removed the `;` of `; /// done` and left the comment in column 1. RH3102-004 always demanded that no fix is offered there.
+This entry describes the documentation modes `Parse` and `Diagnose`; its last paragraph covers `None`.
+
+- RH3102 removed the `;` of `; /// done` and left the comment in column 1. RH3102-004 always demanded that no fix is offered there, as for `; // done` in every documentation mode.
 - RH7004 moved a comment behind a using declaration that ends its block behind the new block: `using var s = new MemoryStream(); /** resource */` became a `using` statement with `} /** resource */`. No fix is offered there now, as already where statements follow the declaration.
 
-These fixes give no fix for such a comment before and after, although they give one for a `//` or `/* */` comment in the same place: RH5101, RH5102, RH5107, RH5108, and RH5109 with the comment in front of the opening parenthesis, RH7004 with the comment behind the declaration or the block's last statement, RH3103 with it in front of the type or inside the angle brackets, RH3102 with it behind the token in front of the `;`, and every fix that moves a declaration or an accessor (SHARED-ORDER-009), such as RH7102, with it behind the moved code. Their specs state it now.
+These rules offer no fix for such a comment before and after, although they give one for a `//` or `/* */` comment in the same place: RH5101, RH5102, RH5107, RH5108, and RH5109 with the comment in front of the opening parenthesis, RH7004 with the comment behind the declaration or the block's last statement, RH3103 with it in front of the type or inside the angle brackets, RH3102 with it behind the token in front of the `;`, and every fix that moves a declaration or an accessor (SHARED-ORDER-009), such as RH7102, with it behind the moved code. Their specs state it now.
+
+In the documentation mode `None`, nothing in this entry changes the output: RH7004 and the fixes of the paragraph above are offered before and after, and treat the comment as a `//` or `/* */` comment in the same place, and RH3102 offers no fix for `; /// done` before and after.
 
 ## Decisions
 
@@ -1110,7 +1114,7 @@ SHARED-COMMENT-013 says that such a comment behind code belongs to that code's l
 
 ### Fixes that stay withheld
 
-Where a fix takes code along by its tokens, the parser's choice of the token behind the comment decides what the fix would leave behind. The input is rare, and the withheld fix damages nothing, so these fixes are not taught to carry the comment; entry 14 names them.
+Where a fix takes code along by its tokens, the parser's choice of the token behind the comment decides what the fix would leave behind. The parser makes that choice only in the documentation modes `Parse` and `Diagnose`; in `None`, the comment belongs to the token in front of it, the result is the one a `//` or `/* */` comment gets, and the fix stays offered. The input is rare, and the withheld fix damages nothing, so these fixes are not taught to carry the comment; entry 14 names them.
 
 ### The cause decides, not the place
 
@@ -1143,4 +1147,5 @@ RH3201 reads a `/** */` comment as it reads a `/* */` one: only whitespace and l
 - **Keep the comment's column in the RH5203 fix.** Rejected by answer 10: the formatter aligns it with the argument.
 - **Withhold the RH5030 and RH3208 fixes for a comment behind the brace.** Rejected by answer 11: a `//` comment there gets a fix.
 - **Repair the withheld fixes too.** Rejected: more code for a rare input that nothing damages.
+- **Withhold them in the documentation mode `None` as well.** Rejected: the reason for withholding them does not exist there, and a `//` or `/* */` comment in the same place gets the fix.
 - **Leave an empty `///` or `/** */` comment to the documentation rules.** Rejected by answer 5: no rule reports an empty `/** */` comment in a method body.
