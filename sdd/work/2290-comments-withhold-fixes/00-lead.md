@@ -101,10 +101,14 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 11 | implementer | RH5114-003 still says that the fix keeps a comment behind the previous directive | The sentence goes, with its reason | No input reaches it: the fix always splits that line, so SHARED-FIX-017 withholds it | 11A and 2A decide the output | |
 | 12 | implementer | `a++; [Obsolete]` / `void L() { } // l`, and `a++; b =` / `1; // c`: the comment goes above `a++;` | Stays offered, RH5104-007 is not widened | 18A was confirmed as the complete list of causes and names only another member; a local function is a statement and is treated like one | 18A and 8C decide it; the PR lists both inputs | |
 | 13 | implementer | Two equal lines in the changed part, only one with a reported comment, and the fix loses one of them | The fix may be withheld; SHARED-FIX-017 states it | A rare class is refused rather than reasoned about (`sdd/policy.md`, *Code-fix coverage*) | A refusal of a rare class needs no question | |
-| 14 | implementer | New type `CommentLineUtilities`, new protected property on the provider base, a Fix All up to about three times as long in a file with a reported comment | Accepted | Decision 1 needs the fix's result; files without such a comment pay only the lookup | No output changes; the PR states the cost | dbc5260 |
+| 14 | implementer | New type `CommentLineUtilities`, new protected property on the provider base, a Fix All up to about three times as long in a file with a reported comment | Accepted; for the joint Fix Alls corrected by decision 20 | Decision 1 needs the fix's result; files without such a comment pay only the lookup | No output changes; the PR states the cost | dbc5260 |
 | 15 | spec checker | Follow-up for a gap the RH5104 fix writes a comment into and the formatter refuses (`1 /* one */;` over lines) | None | 14A shows this output and leaves it as it is today, and the spec now states it as intended | The maintainer answered it | |
 | 16 | lead | `/***` comments are ordinary on `main` since #2488 | They count under SHARED-FIX-017 wherever RH5104 reports them; examples and tests of #2488 whose fix changes such a line expect no fix | 4A: exactly the comments RH5104 reports count | 4A and 11A decide it | |
 | 17 | spec checker | No third spec check after the two repairs of `16` (a list in the change doc, one RH5602 test, one tag removed) | The auditor reads both in its full audit; the architecture tests passed on each | A list and a test; no requirement changed | No output changes | 42a7c3c, d04a51b |
+| 18 | auditor (finding 1) | Code that is no member itself (declarator, parameter, statement, accessor, arm, list element, attribute list) and starts on a line that starts with another member, or with the header of its own type | No RH5104 fix: the target line is not the comment's line and starts with code outside the member that holds the comment. RH5104-007 names this cause. Decision 12 stays | 18A's reason: the comment would stand with another member | Follows 18A as a pattern; the PR lists it | |
+| 19 | auditor (finding 2) | `/** d */ int _b =` / `1; // c`: no fix, though RH5104-007 offers it | The code follows the requirement, the fix is offered above the declaration's line | 18A was confirmed as the complete list of causes, and this is none of them | An unchanged requirement decides it | |
+| 20 | auditor (finding 3) | A joint Fix All is quadratic in a file with one reported comment | The joint fix is applied once and returned when it changes no line of a reported comment; only otherwise is each diagnostic compared. The remaining cost, when a comment is on a changed line, is accepted | The common case costs one application again; the other needs hundreds of diagnostics in one file to be felt | The result is the same | |
+| 21 | auditor (finding 4) | Comment guards no test isolates any more | One no-fix test per guard the auditor names, with a comment that does not count under SHARED-FIX-017 | Without them a regression would delete comments unseen | Tests only | |
 
 ## Follow-up candidates
 
@@ -112,6 +116,10 @@ None yet.
 
 ## Next step
 
-Full audit (`19-auditor.md`) of the head that holds this line, against `origin/main` 738d9ca unless it moved. Then repairs, or the validator (`20`) and publishing.
+Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3:
+
+1. In parallel: spec author (`20-spec-author.md`: decision 18) and test implementer (`21-test-implementer.md`: decisions 18 to 21).
+2. Implementer (`22-implementer.md`): decisions 18 to 20.
+3. Cleaner (`23`) and spec checker (`24`), then the auditor on the repair (`25`), then the validator.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
