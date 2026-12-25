@@ -41,6 +41,11 @@ The maintainer also took the recommended option of the second batch:
 | 4 | Skeptic | Internal choices of 03-skeptic.md (line on which a start tag ends or starts; FMT-DOC-017 named alike in FMT-DOC-003, -004, -012, -013; RH8305 names FMT-DOC-016 and -017) | Take all; the start-tag wording follows the answer to question 5 | Precise wording | Wording only | - |
 | 5 | Skeptic | Goals: block list of goal 2 and the label "bug fix" | Replaced by answer 3A; stated in the PR | Maintainer answer | Decided by 3A | - |
 | 6 | Lead | Decision 2 took content beside the end of a multi-line start tag as internal | Withdrawn; asked as question 5 | It changes visible output | It does not hold; hence the question | - |
+| 7 | Lead | Decision 3 after 5A: the predicates of the formatter and RH8307 differ in the start-tag line they compare with | One owner in `Reihitsu.Core` for the inline names and for finding the first content; the compared line is an argument or stays with each caller | 5A keeps RH8307 silent there | Output decided by 5A | - |
+| 8 | Spec author | Answered pattern 4A: the end tag of a rebuilt element that already had its own line | Indented under its start tag too | Reason of 4A: the end tag stands under its start tag | Covered by 4A; list in the PR | b43a707 |
+| 9 | Spec author | Answered pattern 5A: a summary whose start tag spans lines, an empty one included | Gets its three lines | Reason of 5A: same shape whether or not the start tag wraps | Covered by 5A; list in the PR | b43a707 |
+| 10 | Spec author | Answered pattern 7A: several empty first lines | All go | Reason of 7A | Covered by 7A; list in the PR | b43a707 |
+| 11 | Spec author | Other internal choices of 04-spec-author.md | Accepted | Consistent with decisions 1 and 2 | Prefixed and differently cased names follow the accepted comparison | b43a707 |
 
 ## Follow-up candidates
 
@@ -49,4 +54,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-All output questions (1 to 7) are answered. Next: spec author carries out 4A to 7A and decisions 3 and 4, and sets `Status: Accepted`; then the test implementer.
+Specs carry 4A to 7A, change doc `Accepted` (b43a707); 04-spec-author.md replaces 02. Open: question 8 (04-spec-author.md, `Output questions`: empty lines at the edge of `<code>`). After the answer: spec author carries it out, then the test implementer.
