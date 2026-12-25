@@ -37,6 +37,9 @@ Batch 1, the five questions of `01-spec-author.md` with the same labels. The mai
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Is declaring disabled text with a verbatim or raw string unsupported an option (escalation 10)? | No, not asked | Such a declaration would delete no special case, and a shape that deletes nothing is not declared (`sdd/policy.md`); the shape is common code | The refusal itself is asked as question 4 | - |
+| 2 | Spec author | Does a comment behind the construct on its last line (`} // three` plus spaces) lose the whitespace under a code fix? | Yes: answered pattern of 5A | The reason of 5A (the fix already cleans the lines it formats, and the line would change on the next format) gives this one output | Covered by answer 5A; listed in the PR | ba1839b |
+| 3 | Spec author | Does a foreign line break inside a `/* */` comment in the construct become the document's line ending under a code fix? | Yes: answered pattern of 5A | Same reason as row 2 | Covered by answer 5A; listed in the PR | ba1839b |
+| 4 | Spec author | Which phase owns the whitespace of `///` lines (the issue proposes the documentation-comment phase) | The cleanup phase, for every comment | Answer 1A covers comments that phase never touches | Internal ownership | ba1839b |
 
 ## Follow-up candidates
 
@@ -46,4 +49,5 @@ None yet.
 
 - Done: spec author, verdict `shape question` (e6a63bb).
 - Batch 1 answered.
-- Next step: a fresh spec author writes the full draft (`02-spec-author.md`), then the skeptic.
+- Spec author: full draft with change doc (ba1839b).
+- Next step: skeptic (`03-skeptic.md`), then amendments, open output questions if any, then the test implementer.
