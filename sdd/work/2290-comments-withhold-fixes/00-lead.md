@@ -39,14 +39,42 @@ Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and labels)
 | 6A | Complete list of fixes that stay offered: RH5104, RH5601, RH6025, RH8401, RH3201 |
 | 7A | Only comments in the file of the diagnostic count, on every line the fix changes there |
 
-Batch 2, asked with the numbers 8 to 13, no answer yet:
+Batch 2 (numbers 8 to 13): the maintainer took every recommendation, so 8C, 9A, 10A, 11A, 12A, 13B.
 
-- 8 — RH5104, comment behind the last line of a wrapped statement or member (`03-skeptic.md`, question 1, options A and B). Added by the lead: C (recommended), as A and also behind the last line of a base list or a switch arm, above the type declaration or the arm. Formatter accepts C's result for both.
-- 9 — RH5104, a member with an attribute or documentation comment above it: A (recommended) above them, B as today.
-- 10 — RH5604 and RH5603 (`02-spec-author.md`, question 1).
-- 11 — confirmation of the change doc's entry 8.
-- 12 — `general-notes.md` text (`03-skeptic.md`, question 2) and the examples of RH5409 to RH5411.
-- 13 — escalation 10: a comment on a line with code declared unsupported (`03-skeptic.md`, *Refuse option* b); recommended: no.
+- **8C** — RH5104 fix: a comment behind the last line of a wrapped statement or member goes above the line on which that statement or member starts, when its last line starts inside it and not with a closing brace (`03-skeptic.md`, question 1, option A). In addition, a comment behind the last line of a base list goes above its type declaration, and one behind the last line of a switch arm above the arm:
+
+  ```csharp
+  // base
+  class Derived
+      : Base
+  ```
+
+  ```csharp
+                     // arm
+                     1 =>
+                         2,
+  ```
+
+  Shown as unchanged from today: a comment behind a line in the middle (`N(a, // inside`) goes above that line; one behind a closing brace on its own line (`} // brace`) goes above the brace. Reason given to the maintainer: the RH5104 fix is the way to get the other fixes back, and C covers every wrapped shape found where the formatter refuses the file after the move.
+- **9A** — RH5104 fix: a comment behind a member with an attribute or a documentation comment above it goes above both:
+
+  ```csharp
+      // attributed
+      [Obsolete]
+      private int _a;
+
+      // documented
+      /// <summary>
+      /// Number of items
+      /// </summary>
+      private int _b;
+  ```
+
+  Reason given: the formatter accepts the result, and neither RH5033 nor RH5034 reports it.
+- **10A** — RH5604 and RH5603 stay offered: the line break behind the comment does not belong to the line.
+- **11A** — entry 8 of the change doc is confirmed: no fix is offered in any of its rows.
+- **12A** — `general-notes.md` gets the text of `03-skeptic.md`, question 2, option A; the examples of RH5409 to RH5411 move their comment onto its own line.
+- **13B** — a comment on a line with code is not declared unsupported.
 
 ## Decisions taken
 
@@ -64,4 +92,4 @@ None yet.
 
 ## Next step
 
-Wait for the answers to 8 to 13. Then a fresh spec author amends the draft (answers, decisions 2 and 4, the change doc's sentence that the fix is offered after the RH5104 fix); then the test implementer.
+Fresh spec author amends the draft (`04-spec-author.md`): answers 8 to 13, decisions 2 and 4, the change doc's sentence that the fix is offered after the RH5104 fix. Then the test implementer (`05`).
