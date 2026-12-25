@@ -688,27 +688,37 @@ internal sealed class BlankLineEditor
                                                            int lastLineIndex)
     {
         var trivia = token.LeadingTrivia;
-        var lineIndexes = FindLinesMissingBlankLine(trivia, lines);
-        var isChanged = false;
+        var newTrivia = new List<SyntaxTrivia>(trivia.Count);
+        var copiedCount = 0;
 
-        // From the last line to the first, so an insertion never shifts the index of a line still to be visited
-        for (var index = lineIndexes.Count - 1; index >= 0; index--)
+        // One forward pass that copies every trivia once, so the cost stays linear in the size of the gap
+        foreach (var lineIndex in FindLinesMissingBlankLine(trivia, lines))
         {
-            var lineIndex = lineIndexes[index];
-
             if (lineIndex < firstLineIndex
                 || lineIndex > lastLineIndex)
             {
                 continue;
             }
 
-            trivia = trivia.Insert(lines[lineIndex].LineStartIndex, SyntaxFactory.EndOfLine(_context.EndOfLine));
-            isChanged = true;
+            for (; copiedCount < lines[lineIndex].LineStartIndex; copiedCount++)
+            {
+                newTrivia.Add(trivia[copiedCount]);
+            }
+
+            newTrivia.Add(SyntaxFactory.EndOfLine(_context.EndOfLine));
         }
 
-        return isChanged
-                   ? token.WithLeadingTrivia(trivia)
-                   : token;
+        if (newTrivia.Count == 0)
+        {
+            return token;
+        }
+
+        for (; copiedCount < trivia.Count; copiedCount++)
+        {
+            newTrivia.Add(trivia[copiedCount]);
+        }
+
+        return token.WithLeadingTrivia(newTrivia);
     }
 
     /// <summary>
