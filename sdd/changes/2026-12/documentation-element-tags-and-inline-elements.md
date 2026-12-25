@@ -870,7 +870,7 @@ class C
 
 ### 9. Code fixes that format code
 
-A code fix that formats a node writes a `///` comment inside that node as the formatter does (SHARED-FIX-007), so it follows items 1 to 6 and item 10. A comment in front of the node stays as written (FMT-PIPE-010). The RH5205 fix, which lays out a statement lambda, is an example; every other fix whose formatted node holds such a comment changes the same way.
+A code fix that formats a node writes a `///` comment inside that node as the formatter does (SHARED-FIX-007), so it follows items 1 to 6, 10, and 11. A comment in front of the node stays as written (FMT-PIPE-010). The RH5205 fix, which lays out a statement lambda, is an example; every other fix whose formatted node holds such a comment changes the same way.
 
 ```csharp
 using System;
@@ -1555,6 +1555,74 @@ class C
 ```
 
 RH8304 reports what it reported, and its fix is unchanged. Where one of two top-level elements spans lines, the formatter now separates them as well; the pairs it still keeps on one line — two elements that are each on one line, and an inline element, such as `<c>`, with the element in front of it or behind it — RH8304 keeps reporting.
+
+### 11. Content that starts with `///` right behind a start tag
+
+`///` right behind a start tag is text of the element. When the element was laid out, it was dropped; now it is kept, as FMT-DOC-011, which does not change, demands.
+
+```csharp
+class C
+{
+    /// <summary>/// Gets the value.</summary>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>/// First line.
+    /// Second line.
+    /// </remarks>
+    /// <example>/// Only line.
+    /// </example>
+    int B;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// First line.
+    /// Second line.
+    /// </remarks>
+    /// <example>Only line.</example>
+    int B;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// /// Gets the value.
+    /// </summary>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// /// First line.
+    /// Second line.
+    /// </remarks>
+    /// <example>/// Only line.</example>
+    int B;
+}
+```
+
+The fixes of RH8305, on the summary of `A`, and of RH8307, on `<remarks>` and `<example>`, drop it before and keep it after in the same way. An element that is not laid out, such as `/// <remarks>/// Only line.</remarks>`, keeps it before and after.
 
 ## Decisions
 
