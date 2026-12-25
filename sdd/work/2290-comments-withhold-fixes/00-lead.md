@@ -116,7 +116,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 26 | implementer | Our `CommentLineUtilities` has the name of a class #2486 added to `Reihitsu.Core` | Ours is `ReportedCommentLineUtilities` | Two classes of one name would confuse every reader | Internal name | 1b239e0 |
 | 27 | auditor (finding 5 of `31`, repeats the class of finding 4) | Six more comment guards no test isolates. Architecture finding (`squad/findings.md`, *A repeated class*) | No structural change: the code is right and no components disagree. The class is closed by its enumeration: one no-fix test per row of finding 5, and the one site the auditor did not mutate, `StatementBracesCodeFixProviderBase`, is mutated and gets a test where none isolates it | A refusal has nothing to refuse, only tests are missing | Tests only | |
 | 28 | lead | What runs after the tests of decision 27 | An audit of those tests alone, at the same time as the validator; no further cleaner or spec check | They add no-fix tests and nothing else; the test implementer formats them and the validator builds | Tests only | |
-| 29 | auditor (finding 6 of `33`, repeats the class) | RH5402's own `guardSpan` is isolated by no test | One no-fix test, plus the hint of `33`: a `/** */` comment over lines behind a body in `StatementBracesCodeFixProviderBase`. The class is closed with it: `33` compared every comment check of the code fixes with the lists of `19`, `31`, and `32` | The code is right, only tests are missing | Tests only | |
+| 29 | auditor (finding 6 of `33`, repeats the class) | RH5402's own `guardSpan` is isolated by no test | One no-fix test, plus the hint of `33`: a `/** */` comment over lines behind a body in `StatementBracesCodeFixProviderBase`. `33` missed one more, RH5203, which `35` found and pinned while mutating every comment check no handover names. A check hidden behind a helper whose name does not show it may remain; that rest is accepted | The code is right, only tests are missing | Tests only | |
 | 30 | lead | The validator was stopped after its build | It starts again on the tree with the test of decision 29 | It has to run on the final tree | No output changes | |
 
 ## Follow-up candidates
@@ -125,10 +125,9 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHAs: dfaef9c (full, `19`), ec92cac (repair round 1 and the merge, `31`), 45c6b23 (the tests of decision 27, `33`). Only finding 6 of `33` is open, tests only.
+Audited SHAs: dfaef9c (full, `19`), ec92cac (repair round 1 and the merge, `31`), 45c6b23 (the tests of decision 27, `33`). The tests of decision 29 are written (`35`).
 
-1. Test implementer (`35-test-implementer.md`): decision 29.
-2. In parallel: auditor on those tests (`36-auditor.md`, reads only) and validator (`34-validator.md`).
-3. Publish (section 8 of `squad/lead.md`). The register entry `fixed-diagnostic-provider-copies.md` exists: sighting, and `Base/FixedDiagnosticProvider.cs` as the shared class. No issue manager. Fixtures for the PR's before and after examples: `/tmp/prfix`.
+1. In parallel: auditor on those tests (`36-auditor.md`, reads only) and validator (`34-validator.md`).
+2. Publish (section 8 of `squad/lead.md`). The register entry `fixed-diagnostic-provider-copies.md` exists: sighting, and `Base/FixedDiagnosticProvider.cs` as the shared class. No issue manager. Fixtures for the PR's before and after examples: `/tmp/prfix`.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
