@@ -86,3 +86,4 @@ Why A: it is what the requirements state, and what enum members, switch sections
 |---|---|---|
 | 2026-12-22 | token-gap-summary | #2424 |
 | 2026-12-22 | switch-doc-mode: the `{` of a block that forms a switch section's body, `case 5: /* a⏎b */ { A(); }`, stays behind the `*/` | #2435 |
+| 2026-12-25 | section-block-comment: the `{` of a block that forms a switch section's body now starts the line below such a comment (FMT-BREAK-103), which settles the sighting of 2026-12-22; a later block statement's `{` and the `}` of a section's block still stay behind the `*/` | #2491 |
