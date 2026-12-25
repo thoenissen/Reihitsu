@@ -46,6 +46,8 @@ None.
 - #2 reason in the summary of `KeepsDirectiveValid`: cleaner
 - then spec checker, auditor (repair only), validator
 
+Audited, pass: 092bcff (23-auditor.md). Next: validator, issue manager, publish.
+
 ## Follow-up candidates
 
 - issue (damages user code: the fix result does not compile; no corpus hit) — RH5104: `a++; /** x */ #pragma warning disable CS0618` becomes a result with CS1040; 02-skeptic.md.
