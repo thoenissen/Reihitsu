@@ -30,6 +30,9 @@ Batch 1 (questions in `01-spec-author.md`, *Output questions*): the maintainer c
 | 4 | Spec | RH3201: an empty comment behind a `///` comment is newly reported and removed when a `/***` comment stands further down | Follows answers 1A and 2A; list it in the PR as input and output | By 1A the `///` comment documents the declaration, and 2A treats `/***` as `/* */`, which gives this report on `main` | The condition of RH3201-002, which the run leaves unchanged, gives exactly this output | 66a6bf00 |
 | 5 | Spec | Whether RH5104-009 and SHARED-TOUCH-001 are retired or refer to SHARED-COMMENT-001 | Keep both, with a reference | Their tests keep their tags | Spec wording; no output changes | 66a6bf00 |
 | 6 | Spec | Continue the spec author or spawn a fresh one for the answers | Fresh | Context growth of about 128 thousand tokens, cold cache | Internal | - |
+| 7 | Skeptic | RH3201: the change newly reaches a fix that changes which comments document a declaration (`03-skeptic.md`, *Breaking inputs*, 1) | Withhold the fix, stated by its cause, in this run; the diagnostic stays. This includes the shape of the deferred entry `rh3201-fix-joins-detached-doc-comment.md`, which the run then deletes. Name the class in the PR | SHARED-FIX-003 forbids the result; a cheap check answers it | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*); an unchanged requirement demands it | |
+| 8 | Skeptic | RH3201: an empty comment in front of a `///` comment that a `/***` comment detaches from the declaration is no longer reported (`03-skeptic.md`, *Breaking inputs*, 2) | Follows answer 2A; add it to the change doc, list it in the PR as input and output | 2A's reason: the detached comment documents nothing, so the empty comment is a paragraph break between two remarks | Answered pattern 2A gives one output | |
+| 9 | Skeptic | `CommentTouchUtilities.IsReadAsDocumentation` is a second owner of the verdict (architecture finding) | Remove it in this run, and update the summaries that state the old text rule | The change makes it redundant; it completes the cleanup `documentation-comment-text-rule-copies.md` | No output changes | |
 
 ## Follow-up candidates
 
@@ -37,5 +40,5 @@ _None._
 
 ## Progress
 
-- Last finished: spec author, full draft (`02-spec-author.md`, 66a6bf00), no open output question. Next: skeptic (`03-skeptic.md`), then set the change doc to Accepted.
-- Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them.
+- Last finished: skeptic, proceed (`03-skeptic.md`, b547384c). Next: spec author amendment for rows 7 and 8, change doc to Accepted (`04-spec-author.md`), then test implementer (`05-test-implementer.md`), implementer.
+- Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them. Row 7 also ends `rh3201-fix-joins-detached-doc-comment.md`.
