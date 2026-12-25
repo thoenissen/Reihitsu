@@ -802,14 +802,6 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
     public async Task CommentsAreMovedWhereTheirLineDoesNotStartADeclaration(DocumentationMode documentationMode)
     {
         const string testData = """
-                                using System;
-
-                                class C
-                                {
-                                    [Obsolete]
-                                    void M() { } {|RH5104:/// behind the attribute list|}
-                                }
-
                                 class D
                                 {
                                     void M()
@@ -823,15 +815,6 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
                                 }
                                 """;
         const string fixedData = """
-                                 using System;
-
-                                 class C
-                                 {
-                                     [Obsolete]
-                                     /// behind the attribute list
-                                     void M() { }
-                                 }
-
                                  class D
                                  {
                                      void M()
@@ -865,6 +848,51 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
     public async Task CommentsOnALaterLineOfADeclarationAreMoved(DocumentationMode documentationMode)
     {
         const string testData = """
+                                class C
+                                {
+                                    void M(int a,
+                                           int b) {|RH5104:/// parameters|}
+                                    {
+                                    }
+
+                                    int _a =
+                                        1 {|RH5104:/** value */|};
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(int a,
+                                            /// parameters
+                                            int b)
+                                     {
+                                     }
+
+                                     int _a =
+                                         /** value */
+                                         1 ;
+                                 }
+                                 """;
+
+        await VerifyMovedComments(testData, fixedData, documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for a <c>///</c> or <c>/** */</c> comment on a later line of a declaration, behind
+    /// its attribute list, behind a modifier, or behind its last declarator, where the comment would go above the first line of
+    /// the declaration and document it
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [DataRow(DocumentationMode.Diagnose)]
+    [Requirement("RH5104-008")]
+    [Requirement("RH5104-010")]
+    public async Task NoFixIsOfferedWhereTheCommentWouldDocumentADeclarationAboveItsOwnLine(DocumentationMode documentationMode)
+    {
+        const string testData = """
                                 using System;
 
                                 class C
@@ -875,23 +903,16 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
                                     int _a = 1,
                                         _b = 2; {|RH5104:/// declarator|}
                                 }
+
+                                class D
+                                {
+                                    [Obsolete]
+                                    void M() { } {|RH5104:/// behind the attribute list|}
+                                }
                                 """;
-        const string fixedData = """
-                                 using System;
 
-                                 class C
-                                 {
-                                     [Obsolete]
-                                     /** modifier */
-                                     public void P() { }
-
-                                     int _a = 1,
-                                         /// declarator
-                                         _b = 2;
-                                 }
-                                 """;
-
-        await VerifyMovedComments(testData, fixedData, documentationMode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"), documentationMode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"), documentationMode);
     }
 
     /// <summary>
