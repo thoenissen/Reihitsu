@@ -81,11 +81,13 @@ If a repair under 4 needs more than a small change per place, the implementer re
 1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark: register.
 2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`), or a parameter, below a comment line of any kind; no requirement says so (`04-spec-author.md`, `06-spec-author.md`). Damages nothing, no hit in `src/`. Mark: register.
 3. RH3102: the fix joins two lines when `/* a */` stands in front of the `;`: `O(); /* a */ ;` with `O();` below becomes `O(); /* a */         O();` (`06-spec-author.md`). With a directive on the next line the result does not compile (`N(); /* h */ ;` above `#region R`; `scripts/apply-fix.sh` reports `invalid-result`, `05-test-implementer.md`). Damages user code: yes. No hit in `src/`. Mark: issue.
+4. RH5204 on a `///` run that documents nothing (`19-auditor.md`, hint 1; carries an output question). Damages nothing, no hit in `src/`. Mark: register.
+5. RH5034 in mode `None` misses `/* n */` between a comment behind the member in front and the declaration (hint 2). Mark: register.
+6. RH5403 puts the braces under `/** x */` instead of under `if` (hint 3). Mark: register.
+7. RH3004, RH5403, RH5404, RH5417: comment lines above code in column 1 are indented twice (hint 4). Whitespace only. Mark: register.
 
 Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-doc-comment-between-header-and-brace.md` and `doc-comment-between-property-name-and-accessors.md` are out of date; `rh3201-fix-joins-detached-doc-comment.md` is decided on main), and *Deferred register* in `12-spec-author.md` (`doc-comments-separated-by-blank-line-at-end-of-file.md` is partly out of date), and re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
 ## Next step
 
-The three findings of the spec checker are repaired (`17-spec-author.md`, `18-implementer.md`). Auditor, full audit against `origin/main` 738d9ca (`19-auditor.md`). Then validator, issue manager (candidate 3), publish.
-
-For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
+The auditor passed f2c58f4 without a finding (`19-auditor.md`); audited SHA for the final diff: f2c58f42f47f70e28d0d5bdcb870f1745d1d639d. Validator (`20-validator.md`) and issue manager (candidate 3, `21-issue-manager.md`) run side by side. Then publish (`squad/lead.md`, section 8, from step 4).
