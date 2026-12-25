@@ -215,7 +215,11 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// <param name="commentSpan">Span of the comment, from its first to its last character</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the directive is misplaced without the comment, but not with it</returns>
-    private static bool KeepsDirectiveValid(SyntaxNode root, SourceText text, SyntaxTrivia commentTrivia, TextSpan commentSpan, CancellationToken cancellationToken)
+    private static bool KeepsDirectiveValid(SyntaxNode root,
+                                            SourceText text,
+                                            SyntaxTrivia commentTrivia,
+                                            TextSpan commentSpan,
+                                            CancellationToken cancellationToken)
     {
         var directive = commentTrivia.Token
                                      .LeadingTrivia
@@ -231,7 +235,9 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
         var removalSpan = GetRemovalSpan(text, commentSpan);
 
         // The whole text is parsed, because an incremental parse takes time quadratic in the number of #pragma directives
-        var changedRoot = SyntaxFactory.ParseSyntaxTree(text.Replace(removalSpan, string.Empty), root.SyntaxTree.Options, cancellationToken: cancellationToken)
+        var changedRoot = SyntaxFactory.ParseSyntaxTree(text.Replace(removalSpan, string.Empty),
+                                                        root.SyntaxTree.Options,
+                                                        cancellationToken: cancellationToken)
                                        .GetRoot(cancellationToken);
 
         return IsMisplacedDirective(changedRoot.FindTrivia(directive.SpanStart - removalSpan.Length));
