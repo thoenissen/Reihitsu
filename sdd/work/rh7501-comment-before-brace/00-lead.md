@@ -40,4 +40,4 @@ None yet.
 
 ## State
 
-Next: spec checker, then auditor, validator.
+Next: full audit, then validator. No output question is open.
