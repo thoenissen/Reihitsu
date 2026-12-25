@@ -99,4 +99,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Spec check: two text findings (14-spec-checker.md). Repair round 1, text only: spec author (15), then spec checker on the repair (16) and auditor (17) at the same time, then validator (18). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
+Text repair done (9a51e2a, 15-spec-author.md). Running: spec checker on the repair (16) and the full audit (17); then validator (18). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
