@@ -32,10 +32,11 @@
 ## Cost
 
 - Stops: three messages with output questions. The third held cases of the second's answers that the spec author found only while writing them down.
-- Repair rounds: two, and two passes that only added tests between them (an architecture finding of a repeated class). Round 1 came from the full audit: the RH5104 fix put a comment above another member, a fix was missing, joint Fix Alls had become quadratic, and comment guards had lost their tests. Round 2 came from a validator failure: `Reihitsu.Analyzer.Test`, `CommentOnChangedLineCheckCostTests.ApplyingAJointFixAllGrowsLinearlyBesideACommentOnALineItDoesNotChange`, ratio 16.7 against a bound of 16. It had passed in the test implementer's copy and in the implementer's run; single runs cannot show a test that stands at its bound.
+- Repair rounds: three, and two passes that only added tests between them (an architecture finding of a repeated class). Round 1 came from the full audit: the RH5104 fix put a comment above another member, a fix was missing, joint Fix Alls had become quadratic, and comment guards had lost their tests. Round 2 came from a validator failure: `Reihitsu.Analyzer.Test`, `CommentOnChangedLineCheckCostTests.ApplyingAJointFixAllGrowsLinearlyBesideACommentOnALineItDoesNotChange`, ratio 16.7 against a bound of 16. It had passed in the test implementer's copy and in the implementer's run; single runs cannot show a test that stands at its bound.
+- Round 3 came from the published pull request's CI: `sonarcloud`, quality gate `new_reliability_rating`, one finding S2583 in `ReihitsuCodeFixProviderBase.GetDiagnosticsWithoutCommentLineChangeAsync`, a false positive on a list filled through a callback. The pinned `SonarAnalyzer.CSharp` 10.38 no longer holds the rule, so no local build showed it. It cost four more spawns and a second full CI run.
 - Two merges of `main` during the run. The second (#2486) conflicted in 15 files and needed the spec author, the implementer, and the test implementer once more.
 - The class "a comment guard no test isolates any more" took three passes: 11 guards, then 6 and the statement-braces base class, then RH5402 and RH5203. Each enumeration read the code and missed a member.
-- Roles spawned more than once: every role but the skeptic, for answers, repairs, and the merges. The validator ran three times; the first was stopped after its build because a test was still missing.
+- Roles spawned more than once: every role but the skeptic, for answers, repairs, and the merges. The validator ran four times; the first was stopped after its build because a test was still missing.
 - Most expensive: the spec author's draft (1:22:54), the first test implementer (1:10:08), the cost test repair (about an hour), and a spec author who searched all change docs for replaced decisions (about 38 minutes).
 
 ## Usage
@@ -44,7 +45,7 @@ Session `19987ae8-5541-50f6-9ffa-a49e89c4a4ca`. Responses counted once per messa
 
 | Agent | Spawn | Agent ID | Description | Tier | Effort | Prompts | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h | First context | Context growth | Duration |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| lead (main session) | 1 | - | - | large | medium | 44 | 118 | 224 | 108.436 | 11.601 | 23.763.632 | 587.100 | 0 | 587.100 | 70.756 | 271.592 | 0:27:16 |
+| lead (main session) | 1 | - | - | large | medium | 50 | 138 | 267 | 120.643 | 12.807 | 28.836.525 | 718.971 | 0 | 718.971 | 70.756 | 78.831 | 0:45:42 |
 | spec-author | 1 | ac7b492d95f4ce3e5 | Spec author for #2290 | large | medium | 1 | 15 | 30 | 30.063 | 10.077 | 1.797.460 | 181.224 | 181.224 | 0 | 15.653 | 172.475 | 0:14:03 |
 | spec-author | 2 | a987f812469d27702 | Spec author full draft #2290 | large | medium | 1 | 66 | 132 | 113.932 | 47.386 | 10.725.943 | 1.521.731 | 1.521.731 | 0 | 15.721 | 250.492 | 1:22:54 |
 | skeptic | 1 | ae2d8871b003fd25e | Skeptic for #2290 | large | high | 1 | 17 | 34 | 44.392 | 22.823 | 2.371.498 | 459.739 | 459.739 | 0 | 15.191 | 235.332 | 0:20:26 |
@@ -86,34 +87,38 @@ Session `19987ae8-5541-50f6-9ffa-a49e89c4a4ca`. Responses counted once per messa
 | auditor | 5 | a9b603cd4ebb9a5d0 | Audit of the cost tests #2290 | large | high | 1 | 5 | 10 | 11.220 | 5.542 | 197.941 | 98.217 | 98.217 | 0 | 15.326 | 82.893 | 0:01:34 |
 | cleaner | 4 | ae2d3191759d2bc55 | Two test comments #2290 | medium | low | 1 | 5 | 10 | 3.435 | 760 | 108.904 | 33.412 | 33.412 | 0 | 15.674 | 17.740 | 0:00:30 |
 | validator | 3 | aac11b2c4e63b204b | Final validation #2290 | small | low | 1 | 18 | 36 | 5.963 | 764 | 618.205 | 132.583 | 132.583 | 0 | 15.269 | 35.365 | 0:25:33 |
+| implementer | 4 | a0822c1659051e16b | SonarCloud finding #2290 | large | medium | 1 | 10 | 20 | 9.968 | 1.749 | 423.625 | 71.370 | 71.370 | 0 | 15.707 | 55.665 | 0:07:08 |
+| cleaner | 5 | a7b78b6f7e73b669a | Cleaner after CI repair #2290 | medium | low | 1 | 5 | 10 | 1.590 | 65 | 84.757 | 25.231 | 25.231 | 0 | 15.472 | 9.761 | 0:02:13 |
+| validator | 4 | a7c3eaef6bc3ec4b9 | Validation after CI repair #2290 | small | low | 2 | 15 | 30 | 5.641 | 939 | 300.928 | 81.794 | 81.794 | 0 | 15.120 | 17.542 | 0:10:13 |
+| auditor | 6 | ac65fe70a8447efcc | Audit of the CI repair #2290 | large | high | 1 | 6 | 12 | 6.441 | 1.248 | 290.352 | 105.437 | 105.437 | 0 | 15.135 | 90.304 | 0:02:08 |
 
 | Tier | Responses | Input | Output | of which thinking | Cache read | Cache write | Cache write 5m | Cache write 1h |
 |---|---|---|---|---|---|---|---|---|
-| large | 760 | 1.512 | 1.203.824 | 382.432 | 118.333.578 | 10.388.459 | 9.801.359 | 587.100 |
-| medium | 80 | 160 | 75.168 | 33.714 | 5.013.171 | 667.029 | 667.029 | 0 |
-| small | 39 | 78 | 14.577 | 2.105 | 1.196.191 | 283.509 | 283.509 | 0 |
-| **Total** | 879 | 1.750 | 1.293.569 | 418.251 | 124.542.940 | 11.338.997 | 10.751.897 | 587.100 |
+| large | 796 | 1.587 | 1.232.440 | 386.635 | 124.120.448 | 10.697.137 | 9.978.166 | 718.971 |
+| medium | 85 | 170 | 76.758 | 33.779 | 5.097.928 | 692.260 | 692.260 | 0 |
+| small | 54 | 108 | 20.218 | 3.044 | 1.497.119 | 365.303 | 365.303 | 0 |
+| **Total** | 935 | 1.865 | 1.329.416 | 423.458 | 130.715.495 | 11.754.700 | 11.035.729 | 718.971 |
 
 ## Time
 
-Durations per spawn, from the table above: lead (main session) 0:27:16; spec-author 0:14:03 + 1:22:54 + 0:20:40 + 0:14:15 + 0:06:46 + 0:05:29 + 0:18:21 + 0:37:08 + 0:05:25 + 0:24:25 + 0:02:16; skeptic 0:20:26; test-implementer 1:10:08 + 0:06:42 + 0:11:36 + 0:03:38 + 0:14:28 + 0:05:12 + 0:15:18 + 0:08:15 + 0:17:36 + 0:59:31; implementer 0:23:57 + 0:12:43 + 0:02:53; cleaner 0:01:32 + 0:01:33 + 0:01:37 + 0:00:30; spec-checker 0:05:11 + 0:01:36 + 0:04:42 + 0:03:49; auditor 0:20:09 + 0:20:07 + 0:03:30 + 0:01:00 + 0:01:34; validator 0:00:07 + 0:19:53 + 0:25:33.
+Durations per spawn, from the table above: lead (main session) 0:45:42; spec-author 0:14:03 + 1:22:54 + 0:20:40 + 0:14:15 + 0:06:46 + 0:05:29 + 0:18:21 + 0:37:08 + 0:05:25 + 0:24:25 + 0:02:16; skeptic 0:20:26; test-implementer 1:10:08 + 0:06:42 + 0:11:36 + 0:03:38 + 0:14:28 + 0:05:12 + 0:15:18 + 0:08:15 + 0:17:36 + 0:59:31; implementer 0:23:57 + 0:12:43 + 0:02:53 + 0:07:08; cleaner 0:01:32 + 0:01:33 + 0:01:37 + 0:00:30 + 0:02:13; spec-checker 0:05:11 + 0:01:36 + 0:04:42 + 0:03:49; auditor 0:20:09 + 0:20:07 + 0:03:30 + 0:01:00 + 0:01:34 + 0:02:08; validator 0:00:07 + 0:19:53 + 0:25:33 + 0:10:13.
 
 From the timing log. It covers only runs through the scripts with the prefix. The self-hosting and cost classes count as focused runs; a cost run is logged under Analyzer:
 
 | Role | Builds (s) | Full runs | Focused runs | Test time (s) |
 |---|---|---|---|---|
 | auditor | 0 (0) | – | Analyzer 17 | 1125 |
-| cleaner | 3 (219) | Analyzer 1, Architecture 1 | – | 605 |
-| implementer | 3 (103) | Analyzer 3, Architecture 2 | Analyzer 7, Formatter 2 | 1604 |
+| cleaner | 4 (277) | Analyzer 1, Architecture 1 | Analyzer 1 | 663 |
+| implementer | 3 (103) | Analyzer 3, Architecture 3 | Analyzer 10, Formatter 4 | 1830 |
 | lead | 2 (112) | – | Analyzer 6, Formatter 6 | 54 |
 | spec-author | 0 (0) | Analyzer 2, Architecture 14 | Analyzer 5 | 2369 |
 | spec-checker | 0 (0) | Architecture 4 | Analyzer 1 | 643 |
 | test-implementer | 6 (304) | Analyzer 2, Architecture 13, Core 2, Formatter 2 | Analyzer 65, Formatter 6 | 4983 |
-| validator | 3 (169) | Analyzer 2, Architecture 2, Cli 2, Core 2, Formatter 2, Playground 2, Tooling 2 | Analyzer 6, Formatter 4, SelfHosting 2 | 2108 |
+| validator | 4 (229) | Analyzer 3, Architecture 3, Cli 3, Core 3, Formatter 3, Playground 3, Tooling 3 | Analyzer 7, Formatter 5, SelfHosting 3 | 3236 |
 
 ## Decisions taken
 
-32 decisions. Worth the maintainer's eye: 6, 9, 10, 12, 18, and 24 (cases an answer covers without naming them, all shown in the pull request), 13 (a fix may be withheld for two equal lines), and 14 with 20 (the cost of a Fix All in a file with such a comment).
+33 decisions. Worth the maintainer's eye: 6, 9, 10, 12, 18, and 24 (cases an answer covers without naming them, all shown in the pull request), 13 (a fix may be withheld for two equal lines), and 14 with 20 (the cost of a Fix All in a file with such a comment).
 
 ## Suggestions
 
@@ -121,3 +126,4 @@ From the timing log. It covers only runs through the scripts with the prefix. Th
 - A new cost test should be run about 20 times, some of them on a loaded machine, before it is handed over, and its handover should state the distance to the bound. Here one passing run hid a test at its bound, which cost a validator run and an hour.
 - The spec checker found an incomplete list in the change doc in three checks, twice in `Affected requirements`. A script that compares the list with the requirements the diff changes would settle that one at once.
 - A run this wide should merge `main` right before the first audit and once more only before publishing. Overlapping pull requests cost this run two re-checks of all roles.
+- SonarCloud still runs the symbolic-execution rules (S2583 here) that the pinned analyzer package lacks. `SonarAnalyzer.CSharp` 9.32.0.97167 reports them. A local run with it over the changed production files before publishing would have saved the CI repair.
