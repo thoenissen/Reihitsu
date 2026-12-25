@@ -195,6 +195,41 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     }
 
     /// <summary>
+    /// Verifies that the whitespace behind an opening brace, a statement, and a comment on its own line is deleted, and that a line
+    /// of whitespace only becomes an empty line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5602-004")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyTrailingWhitespaceBehindCodeAndACommentOnItsOwnLineIsDeleted(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {{|RH5602:···|}
+                                  int x;{|RH5602:·|}
+                              {|RH5602:········|}
+                                  /* note */{|RH5602:···|}
+                                  int y;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int x;
+
+                                       /* note */
+                                       int y;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that trailing whitespace on a preprocessor directive line itself is still detected and fixed,
     /// since that whitespace is ordinary formatting rather than comment or disabled-text content
     /// </summary>

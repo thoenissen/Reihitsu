@@ -1739,7 +1739,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BODY-003")]
     [Requirement("SHARED-FIX-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
