@@ -1732,6 +1732,72 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix lays out the converted method body as the formatter does, so the block of a switch section in a
+    /// lambda of the body, behind a comment that starts on the label's line and spans several lines, starts the line below the
+    /// comment, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("FMT-BREAK-103")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixPlacesSwitchSectionBlockBelowCommentOfTheLabelsLineInLambdaOfMethod(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    Action<int> M() {|#0:=> x =>
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: /* a
+                                                b */ { A(); break; }
+                                        }
+                                    }|};
+
+                                    static void A()
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     Action<int> M()
+                                     {
+                                         return x =>
+                                                {
+                                                    switch (x)
+                                                    {
+                                                        case 1: /* a
+                                                 b */
+                                                            {
+                                                                A();
+
+                                                                break;
+                                                            }
+                                                    }
+                                                };
+                                     }
+
+                                     static void A()
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
     /// Verifies that no fix is offered for a method whose body holds a comment inside a variable declaration, which the
     /// formatter refuses
     /// </summary>

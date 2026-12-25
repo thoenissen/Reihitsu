@@ -139,7 +139,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     /// Ensures every label of a switch section behind the first starts its own line (FMT-BREAK-034), and the section's first
     /// statement starts its own line behind the labels (FMT-BREAK-035). An empty first statement is left as written, as
     /// FMT-BREAK-006 leaves it between statements, and a block that forms the section's body is placed by
-    /// <see cref="BracePlacer.NormalizeContainedBlock"/> (FMT-BREAK-008). The section's first label is placed by the switch
+    /// <see cref="VisitSwitchSection"/> (FMT-BREAK-008, FMT-BREAK-103). The section's first label is placed by the switch
     /// statement (FMT-BREAK-033)
     /// </summary>
     /// <param name="node">The switch section</param>
@@ -185,9 +185,15 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     #region CSharpSyntaxVisitor
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The opening brace of a block that is the first statement of a switch section is left to <see cref="VisitSwitchSection"/>
+    /// </remarks>
     public override SyntaxNode VisitBlock(BlockSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
+
+        // Determined before the rewrite, because the parent is unreachable once the block is rebuilt
+        var isOpenBracePlacedBySection = node.Parent is SwitchSectionSyntax section && section.Statements[0] == node;
 
         node = (BlockSyntax)base.VisitBlock(node);
 
@@ -196,11 +202,12 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _bracePlacer.EnsureBraceOnOwnLine(node,
-                                                 owner => owner.OpenBraceToken,
-                                                 (owner, token) => owner.WithOpenBraceToken(token),
-                                                 owner => owner.CloseBraceToken,
-                                                 (owner, token) => owner.WithCloseBraceToken(token));
+        if (isOpenBracePlacedBySection == false)
+        {
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.OpenBraceToken, static (owner, token) => owner.WithOpenBraceToken(token));
+        }
+
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBraceToken, static (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
         node = EnsureStatementsStartOnSeparateLines(node,
@@ -354,6 +361,10 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The opening brace of a block that is the section's first statement starts the line below the comments that belong to the
+    /// label's line, and stays where it stands behind a line break outside a comment's text (FMT-BREAK-103)
+    /// </remarks>
     public override SyntaxNode VisitSwitchSection(SwitchSectionSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
@@ -370,9 +381,11 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
                                                     static section => section.Statements,
                                                     static (section, statements) => section.WithStatements(statements));
 
+        // Call this even if no brace moves: rebuilding the section detaches an enclosing block from the token in front of its
+        // opening brace, so that brace (behind an empty statement, say) is not moved in one run and left in another
         if (node.Statements.Count > 0 && node.Statements[0] is BlockSyntax block)
         {
-            node = _bracePlacer.NormalizeContainedBlock(node, block);
+            node = _bracePlacer.NormalizeContainedBlock(node, block, _gapNormalizer.EnsureTokenStartsLine);
         }
 
         return node;
