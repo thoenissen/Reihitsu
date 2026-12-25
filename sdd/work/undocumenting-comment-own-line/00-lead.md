@@ -68,6 +68,8 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 | 11 | Spec author | Where the refusal of member and accessor moves is stated | SHARED-ORDER-009, so for RH7103, RH7107, RH7108, RH7109 too | All are withheld on `main` already | No output changes | 6b71e8c |
 | 12 | Spec author | New requirement SHARED-COMMENT-013 for the cause | Yes | One statement instead of one per spec | Internal | 6b71e8c |
 | 13 | Test implementer | Do the fixes of decisions 5, 10, and 11 also have to be withheld in documentation mode `None`? | No. The specs limit the withholding to the modes `Parse` and `Diagnose`; in `None` the fix is offered as for the `//` or `/* */` twin. Where the twin is withheld too, such as RH3102 `; // done`, it is withheld in every mode | In `None` the comment is trailing trivia of the token in front, so the reason for withholding does not exist, and the twin's output is right | The output in `None` stays as on `main`; withholding in the parsing modes is the rare class of decision 5 | e57cb45 |
+| 14 | Implementer | `UsingDirectiveHeaderBlankLineTests.LineOfSpacesBelowDocumentationCommentEndsTheHeader` expects no blank line below `/// Doc` | The test is wrong; it expects one blank line there, like its sibling with an empty line | FMT-BLANK-010 | Batch 1, answer 1 decides the output | pending |
+| 15 | Implementer | `RH5020...DocumentationOfADeclarationIsNotReported` holds an unmarked `// note` directly below a field | The fixture is wrong; it gets a blank line above `// note` | RH5020-001 reports an ordinary comment there on `main` too | Unchanged requirement | pending |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
@@ -81,6 +83,6 @@ Before publishing, re-check the seven deferred-register entries `03-skeptic.md` 
 
 ## Next step
 
-Implementer, on the commit of this state. Then the cleaner.
+Test implementer corrects the two tests of decisions 14 and 15 (`08-test-implementer.md`). Then cleaner, spec checker, auditor, validator.
 
-For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it; `ContainsNonDocumentationCommentOrDirective` loses its only caller with batch 2, answer 4.
+For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
