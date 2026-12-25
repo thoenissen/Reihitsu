@@ -1166,6 +1166,52 @@ public class RH5104CommentsMustBeOnTheirOwnLineCommentKindTests : BatchCodeFixTe
     }
 
     /// <summary>
+    /// Verifies that a comment that starts with three stars behind a member goes above the documentation and the attribute list of
+    /// the member, and behind the last line of a wrapped member above the line on which that member starts
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [DataRow(DocumentationMode.Diagnose)]
+    [Requirement("RH5104-009")]
+    [Requirement("RH5104-010")]
+    public async Task ACommentThatStartsWithThreeStarsGoesAboveTheWholeMemberItStandsBehind(DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Number of items
+                                    /// </summary>
+                                    [System.Obsolete]
+                                    int _a; {|RH5104:/*** documented ***/|}
+
+                                    int M(int a)
+                                        => a; {|RH5104:/*** wrapped ***/|}
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /*** documented ***/
+                                     /// <summary>
+                                     /// Number of items
+                                     /// </summary>
+                                     [System.Obsolete]
+                                     int _a;
+
+                                     /*** wrapped ***/
+                                     int M(int a)
+                                         => a;
+                                 }
+                                 """;
+
+        await VerifyMovedComments(testData, fixedData, documentationMode);
+    }
+
+    /// <summary>
     /// Verifies that a comment that starts with two stars documents the method on its line and is not reported, in every
     /// documentation mode
     /// </summary>

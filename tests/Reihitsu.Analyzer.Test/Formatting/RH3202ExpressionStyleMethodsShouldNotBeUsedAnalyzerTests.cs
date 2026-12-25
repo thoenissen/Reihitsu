@@ -3403,6 +3403,36 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that a comment that starts with three stars withholds the fix in front of the method on its line and in front of the
+    /// next member, where a comment that starts with two stars documents that declaration, in every documentation mode, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [Requirement("SHARED-FIX-017")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task ACommentThatStartsWithThreeStarsInFrontOfADeclarationWithholdsTheFix(DocumentationMode documentationMode)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /*** a ***/ int A() {|RH3202:=> 1|};
+
+                                  int B() {|RH3202:=> 2|}; /*** b ***/
+                                  int _b;
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+        }
+    }
+
+    /// <summary>
     /// Verifies the specification example: a <c>///</c> comment behind the last member documents nothing and withholds the fix
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>

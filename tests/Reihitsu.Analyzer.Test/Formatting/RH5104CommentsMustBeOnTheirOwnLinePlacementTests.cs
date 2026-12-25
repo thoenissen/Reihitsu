@@ -740,6 +740,66 @@ public class RH5104CommentsMustBeOnTheirOwnLinePlacementTests : BatchCodeFixTest
     }
 
     /// <summary>
+    /// Verifies that the fix is offered when the local function or the wrapped statement in front of the comment starts behind
+    /// another statement on its line, and that the comment goes above that line: only a member that starts behind other code
+    /// withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5104-007")]
+    [Requirement("RH5104-010")]
+    public async Task ACommentBehindAStatementThatStartsBehindAnotherStatementGoesAboveTheLineOfBoth(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; [Obsolete]
+                                      void L() { } {|RH5104:// l|}
+
+                                      L();
+                                  }
+
+                                  void N(int a, int b)
+                                  {
+                                      a++; b =
+                                          1; {|RH5104:// c|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           // l
+                                           a++; [Obsolete]
+                                           void L() { }
+
+                                           L();
+                                       }
+
+                                       void N(int a, int b)
+                                       {
+                                           // c
+                                           a++; b =
+                                               1;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that no code fix is offered for a <c>///</c> or <c>/** */</c> comment that would document a declaration above
     /// its target line
     /// </summary>

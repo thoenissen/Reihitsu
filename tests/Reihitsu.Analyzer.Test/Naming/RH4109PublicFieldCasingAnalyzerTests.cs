@@ -670,6 +670,87 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
     }
 
     /// <summary>
+    /// Verifies the counterpart in the specification example of two lines with the same text: the rename changes a line whose comment
+    /// does not count, a comment inside an interpolated string that spans lines, and the line with a comment that counts has another
+    /// text, so the fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatCountsOnAnUnchangedLineWithAnotherTextDoesNotWithholdTheRename(string endOfLine)
+    {
+        const string source = """"
+                              using System;
+
+                              class A
+                              {
+                                  public int {|RH4109:count|};
+
+                                  static string F(Func<int> f) => f().ToString();
+
+                                  string M() => $"""
+                                      {F(() =>
+                                      {
+                                          return count; // read
+                                      })}
+                                      """;
+
+                                  class B
+                                  {
+                                      int count;
+
+                                      int N()
+                                      {
+                                          return count; // own
+                                      }
+                                  }
+
+                                  int O()
+                                  {
+                                      return count;
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
+                                   class A
+                                   {
+                                       public int Count;
+
+                                       static string F(Func<int> f) => f().ToString();
+
+                                       string M() => $"""
+                                           {F(() =>
+                                           {
+                                               return Count; // read
+                                           })}
+                                           """;
+
+                                       class B
+                                       {
+                                           int count;
+
+                                           int N()
+                                           {
+                                               return count; // own
+                                           }
+                                       }
+
+                                       int O()
+                                       {
+                                           return Count;
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that Fix All renames the field whose uses share no line with a comment and leaves the other one
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
