@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-FIX-017, RH5104-010, RH5104-011 (new); RH5104-004, RH5104-006, RH5104-007, RH5104-008 (changed); wording or examples only: RH5104-005, RH2001-004, RH2001-007, RH3001-005, RH3001-009, RH3002-008, RH3003-004, RH3004-003, RH3004-011, RH3004-012, RH3005-006, RH3006-003, RH3101-006, RH3103-004, RH3202-002, RH3204-003, RH3208-003, RH5101-004, RH5102-004, RH5103-003, RH5107-004, RH5108-003, RH5109-004, RH5110-003, RH5110-006, RH5111-005, RH5113-005, RH5114-003, RH5201-002, RH5301-004, RH5302-005, RH5305-004, RH5307-004, RH5308-005, RH5401-003, RH5402-003, RH5403-003, RH5404-004, RH5408-003, RH5408-005, RH5417-003, RH5419-004, RH5501-003, RH5503-003, RH5505-003, RH5507-003, RH5509-003, RH5511-003, RH5513-004, RH5515-003, RH5517-003, RH5519-003, RH5521-003, RH5523-003, RH5525-003, RH5527-003, RH5530-004, RH6002-006, RH6003-004, RH6016-004, RH6016-005, RH6021-005, RH7004-004, RH7101-004, RH7101-007, SHARED-AFTERBRACE-002, SHARED-ATTR-017, SHARED-ATTR-020, SHARED-ATTR-026, SHARED-ATTR-029, SHARED-BODY-003, SHARED-BRACE-002, SHARED-EMPTY-003, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-FIX-003, SHARED-FIX-007, SHARED-GAP-001, SHARED-GETONLY-003, SHARED-GETONLY-005, SHARED-GETONLY-008, SHARED-MODORDER-002, SHARED-ORDER-009, SHARED-PARENS-002, SHARED-SPACING-002, SHARED-STMT-004, SHARED-STMT-007, SHARED-TRAIL-003, SHARED-WS-001, SHARED-WS-002 |
+| Affected requirements | SHARED-FIX-017, RH5104-010 (new); RH5104-004, RH5104-006, RH5104-007, RH5104-008 (changed); wording or examples only: RH5104-005, RH2001-004, RH2001-007, RH3001-005, RH3001-009, RH3002-008, RH3003-004, RH3004-003, RH3004-011, RH3004-012, RH3005-006, RH3006-003, RH3101-006, RH3103-004, RH3202-002, RH3204-003, RH3208-003, RH5101-004, RH5102-004, RH5103-003, RH5107-004, RH5108-003, RH5109-004, RH5110-003, RH5110-006, RH5111-005, RH5113-005, RH5114-003, RH5201-002, RH5301-004, RH5302-005, RH5305-004, RH5307-004, RH5308-005, RH5401-003, RH5402-003, RH5403-003, RH5404-004, RH5408-003, RH5408-005, RH5417-003, RH5419-004, RH5501-003, RH5503-003, RH5505-003, RH5507-003, RH5509-003, RH5511-003, RH5513-004, RH5515-003, RH5517-003, RH5519-003, RH5521-003, RH5523-003, RH5525-003, RH5527-003, RH5530-004, RH6002-006, RH6003-004, RH6016-004, RH6016-005, RH6021-005, RH7004-004, RH7101-004, RH7101-007, SHARED-AFTERBRACE-002, SHARED-ATTR-017, SHARED-ATTR-020, SHARED-ATTR-026, SHARED-ATTR-029, SHARED-BODY-003, SHARED-BRACE-002, SHARED-EMPTY-003, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-FIX-003, SHARED-FIX-007, SHARED-GAP-001, SHARED-GETONLY-003, SHARED-GETONLY-005, SHARED-GETONLY-008, SHARED-MODORDER-002, SHARED-ORDER-009, SHARED-PARENS-002, SHARED-SPACING-002, SHARED-STMT-004, SHARED-STMT-007, SHARED-TRAIL-003, SHARED-WS-001, SHARED-WS-002 |
 | Depends on | [A tab in the code withholds every code fix but the one that removes it](tabs-withhold-fixes.md) |
 
 ## What
@@ -17,7 +17,8 @@
 - **A Fix All** leaves the diagnostics uncorrected whose own fix is withheld, and corrects the others.
 - **The other requirements about comments stay.** Where one states that a comment does not withhold a fix, or where a fix keeps a comment, it states its own conditions only, and the new requirement applies in addition. A comment on a line of its own, a directive, and a comment inside an interpolated string that spans lines still reach those fixes, so only the handling of comments that no input reaches any more goes. Their examples now show a comment the new requirement lets through, or show that no fix is offered.
 
-- **The RH5104 fix puts a comment above the code it stands behind.** Behind the end of a statement, a member, a `using` directive, a base list, or a switch arm that spans lines, the comment goes above that code, not above its last line (RH5104-010). Behind a member, it goes above the attributes and the documentation comments as well (RH5104-011).
+- **The RH5104 fix puts a comment above the code it stands behind.** Behind the end of a statement, a member, a `using` directive, a base list, a switch arm, an accessor, an attribute list, or an element of a comma-separated list that spans lines, the comment goes above that code, not above its last line. Behind the first line or the end of a declaration, or behind one of its attribute lists, it goes above its attributes and documentation comments as well (RH5104-010). This also holds behind code that ends with a string over several lines, where no fix was offered (RH5104-006).
+- **The RH5104 fix is withheld in four cases:** where the new place would stand with another member, in front of another comment, or outside the comment's directive branch, or would make the comment documentation (RH5104-007, RH5104-008). It also stays withheld where that place lies inside a literal or a comment, or where the comment stands directly behind a literal in which its line begins (RH5104-006).
 
 Not changed: what any rule reports, the formatter, the command-line tool, and the result of any fix but the RH5104 fix that is still offered.
 
@@ -500,7 +501,7 @@ class C
 
 Before: the RH5104 fix is offered for each of `// items`, `// end`, `// other`, and `/// tail` and puts the comment above its line.
 
-After: it is offered for none of them. `// items` would stand above `_a`, `// end` would stand in front of `// about b`, `// other` would leave its `#if` branch, and `/// tail` would document `M` above the attribute. For two comments that RH5104 reports in the same statement, such as `N(a, // first` and `b); // second`, the fix is offered for the first one, and for the second once the first has moved; the two comments then stand above the statement in the order they were written.
+After: it is offered for none of them. The list of causes is complete: the new place would stand with another member, in front of another comment, outside the comment's directive branch, or would make the comment documentation. `// items` would stand above `_a`, `// end` would stand in front of `// about b`, `// other` would leave its `#if` branch, and `/// tail` would document `M` above the attribute. For two comments that RH5104 reports in the same statement, such as `N(a, // first` and `b); // second`, the fix is offered for the first one, and for the second once the first has moved; the two comments then stand above the statement in the order they were written.
 
 ### 13. A fix that changes only the line break behind the comment — unchanged
 
@@ -516,6 +517,252 @@ class C␍
 ```
 
 The RH5604 fix (Code must not contain mixed line endings), which gives every line the same line break, and the RH5603 fix (File must not end with a newline), which removes the line break behind `// end`, are offered before and after, with the same results.
+
+### 14. The RH5104 fix behind an accessor or an element of a list that spans lines
+
+```csharp
+class C
+{
+    int _a;
+
+    public int X { get; set; }
+
+    int P
+    {
+        get
+            => _a; // getter
+        set { _a = value; }
+    }
+
+    C M()
+    {
+        return new C
+               {
+                   X =
+                       1, // value
+               };
+    }
+}
+```
+
+Before, the RH5104 fix puts `// getter` above `=> _a;` and `// value` above `1,`, and the formatter refuses the file. After, it gives
+
+```csharp
+class C
+{
+    int _a;
+
+    public int X { get; set; }
+
+    int P
+    {
+        // getter
+        get
+            => _a;
+        set { _a = value; }
+    }
+
+    C M()
+    {
+        return new C
+               {
+                   // value
+                   X =
+                       1,
+               };
+    }
+}
+```
+
+The same holds for every accessor and every element of a comma-separated list, such as an argument or a parameter. Unchanged on the other side: a comment behind an element that starts on the comment's line, such as `N(a, // inside`, and one in front of the last token, such as `1 /* one */;`, go above the comment's line.
+
+### 15. The RH5104 fix behind the first line of a declaration with attributes or documentation, or behind an attribute list
+
+```csharp
+using System;
+
+/// <summary>
+/// Items
+/// </summary>
+class C // type
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    [Obsolete]
+    void M(int a, // first
+           int b) // second
+    {
+    }
+
+    /// <summary>
+    /// Ends
+    /// </summary>
+    [Obsolete] // list
+    void N()
+    {
+    }
+}
+```
+
+Before, the RH5104 fix gives
+
+```csharp
+using System;
+
+/// <summary>
+/// Items
+/// </summary>
+// type
+class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    [Obsolete]
+    // first
+    void M(int a,
+           // second
+           int b)
+    {
+    }
+
+    /// <summary>
+    /// Ends
+    /// </summary>
+    // list
+    [Obsolete]
+    void N()
+    {
+    }
+}
+```
+
+After, it gives the following; `// second`, behind a later line of the header, is unchanged:
+
+```csharp
+using System;
+
+// type
+/// <summary>
+/// Items
+/// </summary>
+class C
+{
+    // first
+    /// <summary>
+    /// Runs
+    /// </summary>
+    [Obsolete]
+    void M(int a,
+           // second
+           int b)
+    {
+    }
+
+    // list
+    /// <summary>
+    /// Ends
+    /// </summary>
+    [Obsolete]
+    void N()
+    {
+    }
+}
+```
+
+### 16. The RH5104 fix behind an embedded statement or the statement behind a label
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        if (a > 0)
+            b = 1; // one
+
+        if (a > 1)
+            b = 2;
+        else
+            b =
+                3; // two
+    }
+}
+```
+
+Before, the RH5104 fix puts `// one` above `b = 1;` and `// two` above `3;`. After, both go above the inner statement, not above the `if`:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        if (a > 0)
+            // one
+            b = 1;
+
+        if (a > 1)
+            b = 2;
+        else
+            // two
+            b =
+                3;
+    }
+}
+```
+
+The same holds for the body of a loop, `using`, `lock`, and `fixed`, and for the statement behind a label. A comment behind a block on one line below its header, such as `{ b = 1; } // c`, goes above the block, as before.
+
+### 17. The RH5104 fix behind a statement or a member that ends with a string over several lines
+
+```csharp
+class C
+{
+    string M()
+    {
+        var s = """
+                a
+                """; // text
+
+        return s;
+    }
+}
+```
+
+Before: no code fix is offered. After, the RH5104 fix gives
+
+```csharp
+class C
+{
+    string M()
+    {
+        // text
+        var s = """
+                a
+                """;
+
+        return s;
+    }
+}
+```
+
+The same holds for every string and interpolated string that spans lines. A comment directly behind the string, in front of the last token, such as `""" /* c */;`, still gets no fix.
+
+### 18. Further inputs that follow entries 10 to 17
+
+"Above" names the line the RH5104 fix puts the comment above.
+
+| Input | Before | After |
+|---|---|---|
+| `[Obsolete(` / `"x")] // c` above a member | above `"x")]` | above `[Obsolete(` |
+| `[Obsolete]` / `/* c */ void M()` | above `void M()` | above `[Obsolete]` |
+| `[Obsolete]` / `public /* c */ void M()` | above `public void M()` | above `[Obsolete]` |
+| `[Obsolete]` / `/** c */ void M()`, or `public /** c */ void M()` | above that line | no fix: it would document `M` |
+| `[Obsolete]` / `void L() // c`, a local function | above `void L()` | above `[Obsolete]` |
+| an argument `"""` … `""", // c`, the string over several lines | no fix | above the line on which the argument starts |
+| `int _a; int _b =` / `1; // c` | above `1;` | no fix: it would stand with `_a` |
+| `catch { } // c`, or `{ a++; } // c` below `finally` or `checked` | above the comment's line | unchanged |
+| `[assembly: B] // c` below another attribute list of the assembly | above `[assembly: B]` | unchanged |
 
 ## Decisions
 
@@ -557,9 +804,27 @@ The maintainer confirmed every row of entry 8: no fix is offered there until the
 
 That fix is the way to get the other fixes back, and at the new place the formatter accepts every wrapped shape of this kind that was found where it refused the file. A comment behind a line in the middle and one behind a line that starts with a closing brace stay with their line. A `using` directive whose name stands below its `=`, an enum member, and code that follows the comment on its line follow the same reason.
 
+### The same holds behind an accessor and an element of a comma-separated list
+
+It is the same shape one level deeper, and the same way back to the other fixes. An attribute list that spans lines follows the same reason.
+
 ### The RH5104 fix puts a comment above the attributes and the documentation of a member
 
 There, the formatter accepts the result, and neither RH5033 nor RH5034 reports the comment. An enum member and a type whose base list spans lines follow the same reason.
+
+This holds behind the first line of the declaration and behind one of its attribute lists as well, not only behind the whole declaration. A comment in front of that first line, and one behind the header of a local function with attributes, follow the same reason. RH5033 does not report a comment between attribute lists of the assembly, so nothing changes there.
+
+### The RH5104 fix puts a comment behind an embedded statement above that statement
+
+The comment stays with the branch it was written in, not with the whole `if`, and the formatter accepts the result. The cost is that RH5036 reports a comment below `if (…)`, as it did before. A comment behind a `catch` or a `finally` stays with it for the same reason.
+
+### The RH5104 fix is offered behind a statement or a member that ends with a string over several lines
+
+Above the statement, the comment does not land inside the string, which was the only reason to withhold the fix. An element of a list in front of its comma follows the same reason.
+
+### The RH5104 fix is withheld where its new place would change what the comment belongs to
+
+The maintainer confirmed entry 12 with its complete list of causes: another member, another comment, a directive, and documentation.
 
 ### The general notes say when a moved comment still withholds a fix
 
@@ -573,7 +838,7 @@ The formatter goes on formatting files that hold such a comment. People commonly
 
 - [A comment does not touch code](comment-touches-code.md) lets a fix leave a comment glued behind the code it changes, as in `}// d`, for the RH6025 fix to correct. For a comment that RH5104 reports, such a fix is no longer offered. The decision stays in force for the other comments and for the RH6025 fix itself.
 - [Code fixes are withheld where they would separate comments and directives from their code or change the program](../2026-10/withhold-unsafe-fixes.md) keeps a comment behind a using declaration behind the header of the `using` statement. The RH7004 fix is no longer offered there.
-- [RH5104 treats every kind of comment alike](rh5104-comment-kinds.md) lets the RH5104 fix move a `///` comment behind an attributed member between the attribute and the rest of the member, where it documents nothing. The fix now puts a comment above the attribute, where a `///` comment would document the member, so it is no longer offered there.
+- [RH5104 treats every kind of comment alike](rh5104-comment-kinds.md) lets the RH5104 fix move a `///` comment behind an attributed member between the attribute and the rest of the member, where it documents nothing. The fix now puts a comment above the attribute, where a `///` comment would document the member, so it is no longer offered there. That document also offers no fix for a comment behind an interpolated string that spans several lines. That still holds directly behind the string, but not behind the `;` or the `,` that follows it.
 - [A comment or directive behind a binary operator is unsupported](../2026-11/binary-operator-comment-unsupported.md), [An element access or a null-forgiving operator written below its element joins the element's line](../2026-11/attached-part-below-element.md), [Expression-bodied indexers are single lined](../2026-11/rh5419-indexer-arrow-single-line.md), and [Get-only properties and indexers are reported for an expression body](../2026-11/get-only-expression-body-rules.md) name comments that do not withhold a fix. They still hold for the conditions those documents introduced; on a line the fix changes, the new requirement withholds it.
 
 ## Alternatives considered
@@ -586,7 +851,9 @@ The formatter goes on formatting files that hold such a comment. People commonly
 - **Ignore the comments where RH5104 is turned off** — rejected: the fixes would keep their own handling of comments.
 - **Except only RH5104 and RH5601** — rejected: the RH6025 fix would almost never be offered, and at a `///` comment behind the last member RH8401 is the only fix that leads on.
 - **Keep the RH5104 fix as it is** — rejected: behind code that spans lines, it would take the other fixes away for good.
-- **Move a comment behind the last line only for statements and members, not for base lists and switch arms** — rejected: the formatter would still refuse the file there after the move.
+- **Move a comment behind the last line only for statements and members, not for base lists, switch arms, accessors, and elements of lists** — rejected: the formatter would still refuse the file there after the move.
+- **Put a comment behind an embedded statement above the whole `if` or loop** — rejected: it would leave the branch it was written in.
+- **Keep the comment between a declaration's first line and its attributes or documentation** — rejected: RH5033 or RH5034 would report it without a fix.
 - **Declare a comment on a line with code unsupported** — rejected: see the last decision about it.
 - **Count the line break as part of the line** — rejected: one remark would keep the RH5604 fix from the whole file.
 - **Count the comments of every file a fix changes, or only the line of the diagnostic** — rejected: the user does not see the other files, and does see the other lines.
