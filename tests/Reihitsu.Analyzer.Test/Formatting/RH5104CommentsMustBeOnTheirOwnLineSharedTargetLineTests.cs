@@ -1,6 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeActions;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -991,6 +995,50 @@ public class RH5104CommentsMustBeOnTheirOwnLineSharedTargetLineTests : BatchCode
                               """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for a comment behind a wrapped statement when a <c>/** */</c> comment that documents
+    /// nothing starts the first line of the statement, because the comment would pass it, while that <c>/** */</c> comment gets
+    /// its own fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5104-007")]
+    public async Task NoFixIsOfferedPastADocumentationCommentThatDocumentsNothingInFrontOfAWrappedStatement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      {|RH5104:/** x */|} a =
+                                          1; {|RH5104:// c|}
+                                  }
+                              }
+                              """;
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine);
+
+        var plainSource = RemoveMarkup(sourceWithEndOfLine);
+        var documentationCommentActions = await GetCommentActionsAsync("/** x */");
+        var lineCommentActions = await GetCommentActionsAsync("// c");
+
+        Assert.IsNotEmpty(documentationCommentActions, "The comment in front of the statement must keep its code fix.");
+        Assert.IsEmpty(lineCommentActions, "No code fix may be offered for the comment that would pass the comment in front of the statement.");
+
+        async Task<List<CodeAction>> GetCommentActionsAsync(string comment)
+        {
+            return await GetCodeFixActionsAsync(plainSource,
+                                                RH5104CommentsMustBeOnTheirOwnLineAnalyzer.DiagnosticId,
+                                                root => Location.Create(root.SyntaxTree,
+                                                                        new TextSpan(plainSource.IndexOf(comment, StringComparison.Ordinal),
+                                                                                     comment.Length)));
+        }
     }
 
     #endregion // Tests
