@@ -77,6 +77,8 @@ The maintainer also took the recommended option of the second batch:
 | 17 | Spec author | Answered pattern 9C: `<summary>Total</summary><remarks>...` | `<remarks>` moves in the same run | The summary spans three lines once laid out; a second run must not change the output | Covered by 9C; list in the PR | 01f8293 |
 | 18 | Spec author | Other internal choices of 08-spec-author.md | Accepted | Follow SHARED-FIX-006 and 9C; the character reference between elements keeps today's output for a rare class | Outputs as today or shown by 9C | 01f8293 |
 | 19 | Lead | A second skeptic pass on the 9C amendment alone, before the batch is asked | Run it | 9C is a mechanism the first pass did not see; its questions belong in one batch | Process only | - |
+| 20 | Skeptic | Two block elements nested in an inline one (`<i><para>...</para><para>...</para></i>`) | Separated like any other pair; gets a spec example | 9C says "nested or not"; the inline element's own wrap stays | Covered by 9C; list in the PR | - |
+| 21 | Skeptic | SHARED-DIAG-010 and RH8304-001 state the RH8304 exception by one instance | State it by its cause | Also covers an inline element and an element behind `&#32;` | RH8304 reports as today | - |
 
 ## Follow-up candidates
 
@@ -86,4 +88,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-9C is specified (01f8293, 08-spec-author.md). Next: skeptic on FMT-DOC-020 (09-skeptic.md); then one batch, numbered from 10, with the four questions of 08 and any of 09; then the spec author, test implementer (9C, decisions 14 to 17), implementer, cleaner, spec checker, auditor, validator.
+Skeptic on 9C done (09-skeptic.md). Asked: questions 10 to 14 = questions 1 to 5 of 09-skeptic.md, in that order (they replace the four of 08). After the answers: spec author (10 to 14, decisions 20 and 21), test implementer (9C to 14, decisions 14 to 17), implementer, cleaner, spec checker, auditor, validator.
