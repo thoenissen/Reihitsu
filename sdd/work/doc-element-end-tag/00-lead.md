@@ -29,11 +29,17 @@ The maintainer took the recommended option of all three output questions in 01-s
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | The five internal choices of 01-spec-author.md (judge by name, case-insensitively; when the end side applies; nested block elements; RH8307 not widened) | Accepted | They follow existing requirements and P11 | The outputs they touch are shown in the open questions or stay as today | – |
+| 2 | Spec author | Internal choices of 02-spec-author.md (prefixed names, text beside a moved end tag, one block form, two requirements) | Accepted | 3A's list is complete; the formatter does not reflow prose | Prefixed names keep today's output; the rest follows FMT-DOC-009, FMT-DOC-011 and the change doc's shown outputs | b50a0a2 |
 
 ## Follow-up candidates
 
-None yet.
+- `register` - RH8307 is silent on an end tag behind the last content line (02-spec-author.md). No corpus hit, no damage.
+- `register` - Content beside the end of a start tag that spans lines is left as written (02-spec-author.md). Corpus not searched, no damage.
+
+## Open output questions (next batch, after the skeptic)
+
+- 02-spec-author.md, question 1: indentation of the lines a nested, indented element gains (A, B, C).
 
 ## State
 
-Maintainer answered questions 1 to 3. Next: spec author, full draft; then the skeptic.
+Change doc and spec diff written (b50a0a2, c1bdc19). Next: skeptic, then the batch, then the spec author with the answers and `Status: Accepted`, then the test implementer.
