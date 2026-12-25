@@ -763,7 +763,7 @@ class C
 
 ### SHARED-USING-010 — A split-off directive takes the scope's indentation
 
-When a directive that shared a line with its predecessor is moved onto a line of its own — by the RH5114 code fix or by the formatter (FMT-USING) — it MUST be placed at the indentation of the line on which the block's first directive starts. When that line begins inside a comment that started on an earlier line, the indentation of the line on which the comment starts MUST be used instead. In a block the formatter reorders, FMT-USING-011 states the one exception: behind an opening brace on that line, the directive takes the whitespace of the comment that starts the block on a line of its own.
+When a directive that shared a line with its predecessor is moved onto a line of its own — by the RH5114 code fix or by the formatter (FMT-USING) — it MUST be placed at the indentation of the line on which the block's first directive starts. When that line begins inside a comment that started on an earlier line, the indentation of the line on which the comment starts MUST be used instead. In a block the formatter reorders, FMT-USING-011 states the one exception: where a line break of the formatter lets a comment start the block on a line of its own, the directive takes the whitespace of that comment.
 
 Why: The whitespace in front of a directive that did not start its line is the gap after the previous token, not an indentation, so it cannot be kept. The first directive's line is the best evidence of how the user indents the block. In the formatter's final output the indentation phase (FMT-INDENT) re-indents every line anyway, so this rule is visible only in the RH5114 code fix and in the output of the using-directive phase on its own.
 
