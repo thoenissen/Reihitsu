@@ -1262,6 +1262,8 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     /// <param name="expected">The two classes without it</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-BLANK-026")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n\n;\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n// c\nclass D\n{\n    int _y;\n}",
              DisplayName = "blank line in front of the semicolon behind a comment")]
@@ -1278,10 +1280,10 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
              "class C\n{\n    int _x;\n}\n\n#if X\n#endif\n\nclass D\n{\n    int _y;\n}",
              DisplayName = "whitespace behind the semicolon behind a directive")]
     [DataRow("class C\n{\n    int _x;\n}\n#warning w\n; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#warning w\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n#warning w\nclass D\n{\n    int _y;\n}",
              DisplayName = "class behind a warning directive")]
     [DataRow("class C\n{\n    int _x;\n}\n#pragma warning disable CS0169\n; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#pragma warning disable CS0169\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n#pragma warning disable CS0169\nclass D\n{\n    int _y;\n}",
              DisplayName = "class behind a pragma directive")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n; // d\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n// c\n// d\nclass D\n{\n    int _y;\n}",
