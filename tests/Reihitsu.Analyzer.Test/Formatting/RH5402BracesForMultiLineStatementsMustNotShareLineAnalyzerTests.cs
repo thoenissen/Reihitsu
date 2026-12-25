@@ -454,6 +454,39 @@ public class RH5402BracesForMultiLineStatementsMustNotShareLineAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered for a brace behind a comment inside an interpolated string that spans lines, where RH5104
+    /// does not report the comment, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5402-003")]
+    [Requirement("SHARED-GAP-001")]
+    public async Task NoFixIsOfferedForABraceBehindACommentInsideAnInterpolatedString()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int N(Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {N(() =>
+                                        {
+                                            if (a > 0) /* note */ {|RH5402:{|}
+                                                a++;
+                                            }
+                                            return a;
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

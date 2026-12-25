@@ -968,6 +968,39 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered for a body on the line of its if that a /** */ comment behind it continues onto a later line,
+    /// inside an interpolated string that spans lines, where RH5104 does not report the comment, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-003")]
+    public async Task NoFixIsOfferedForABodyWhoseDocumentationCommentContinuesOntoALaterLineInsideAnInterpolatedString()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Action f) => "";
+
+                                    string M(bool a, bool b) => $"""
+                                        {Run(() =>
+                                        {
+                                            if (a) {|RH5407:M(a, b);|} /** one
+                                            two */
+                                            else
+                                            {
+                                                M(b, a);
+                                            }
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

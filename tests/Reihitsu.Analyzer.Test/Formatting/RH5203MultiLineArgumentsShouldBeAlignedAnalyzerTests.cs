@@ -1076,6 +1076,30 @@ public class RH5203MultiLineArgumentsShouldBeAlignedAnalyzerTests : BatchCodeFix
     }
 
     /// <summary>
+    /// Verifies that no fix is offered for an argument behind a comment on its line inside an interpolated string that spans lines,
+    /// where RH5104 does not report the comment, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5203-003")]
+    public async Task NoFixIsOfferedForAnArgumentBehindACommentOnItsLineInsideAnInterpolatedString()
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    static int N(int a, int b) => a;
+
+                                    string M(int a, int b) => $"""
+                                        {N(a,
+                                            /* note */ {|RH5203:b|})}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedUnderBothLineEndings(testCode);
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and that no code fix is offered, under LF and under CRLF
     /// </summary>
     /// <param name="testCode">The source with markup and LF line endings</param>
