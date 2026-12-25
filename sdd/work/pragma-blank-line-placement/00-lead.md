@@ -32,6 +32,9 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | State *Below a comment* by its cause (03, internal choice 1) | Yes, when 7 is answered A; on B the spec author restates the draft's list by its cause | a list of shapes misses members | wording; same outputs as the answers | |
+| 2 | Skeptic | Only active directives end or start a line (03, internal choice 2) | Yes | inactive directives are disabled text in effect | nothing is inserted there today either | |
+| 3 | Skeptic | Define a whole conditional group by its `#if` and `#endif` standing in the gap (03, internal choice 3) | Yes | a cheap check on the cause | no output depends on it beyond question 9's answer | |
 
 ## Follow-up candidates
 
@@ -39,4 +42,4 @@ _None yet._
 
 ## Status
 
-Last step: spec diff and change doc drafted (02-spec-author.md, 65283ef); output question 7 (comment above `restore`+`disable`, or above `#if`+`restore`) is held for the batch before the test implementer. Next: skeptic (03-skeptic.md), then the batch.
+Last step: skeptic (03-skeptic.md). Second batch asked in the chat on 2026-12-25: 7 (extended by input 3), 8, 9, labels as in 02 and 03. Waiting. Next: record the answers, spec author amends (also decisions 1 to 3), then the test implementer.
