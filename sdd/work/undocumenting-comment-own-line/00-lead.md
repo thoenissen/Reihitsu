@@ -42,6 +42,15 @@ Batch 1 (questions 1 to 5 of `01-spec-author.md`), answered "as recommended":
 
 Each answer holds for every position in which the comment documents nothing.
 
+Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.md` for 1 to 4 and `03-skeptic.md` for 5 and 6), answered "as recommended":
+
+1. 1A: RH8308 reports only a comment that documents a declaration. A `/** */` comment is never reported by it, as today.
+2. 2A: RH5020 does not report a comment that documents a declaration in any documentation mode; one that documents nothing is reported in every mode.
+3. 3A: RH5020 never reports a later line of a `///` comment that starts behind code. In `a++; // three` with `/// four` on the next line, `/// four` is a comment of its own and is reported.
+4. 4A: RH5306 does not report a list pattern with a `///` or `/** */` comment inside, as with a `//` comment.
+5. 5A: the RH5203 fix moves a `///` or `/** */` line above the argument with it. A comment behind the comma stays there.
+6. 6A: the RH5030 and RH3208 fixes keep a `///` or `/** */` comment behind the closing brace on the brace's line, with the blank line below it. A comment on its own line below the brace stays directly above the statement, with the blank line above it. The two rules are the complete list for this question.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -64,8 +73,6 @@ Before publishing, re-check the seven deferred-register entries `03-skeptic.md` 
 
 ## Next step
 
-Batch 2 asked in the chat: 1 RH8308; 2 RH5020 in mode `None`; 3 RH5020 on a later `///` line (with the neighbour `a++; // one` above `/// two`, which stays reported); 4 RH5306; 5 RH5203; 6 RH5030 and RH3208. Inputs and outputs: `02-spec-author.md` for 1 to 4, `03-skeptic.md` for 5 and 6. Recommended: A for each. Waiting for the answer.
-
-Then a spec author carries out the answers and decisions 4 to 7 and accepts the change doc; the test implementer follows.
+Spec author (second pass): carries out batch 2 and decisions 4 to 7, sets the change doc to `Status: Accepted`. Then the test implementer.
 
 For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it.
