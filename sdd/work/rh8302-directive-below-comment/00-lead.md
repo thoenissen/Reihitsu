@@ -33,7 +33,8 @@ None. Both comments on the issue carry the agent footer and concern the order of
 
 1. RH8302 reports nothing below a one-line `/* b */ /// c` (`01-spec-author.md`, *Follow-up candidates* 1) — `register`: damages no user code, no corpus hit. The skeptic agrees.
 2. The RH3201 fix gives code that does not compile by the same mechanism (`02-skeptic.md`, *Follow-up candidates* 1) — `issue`: it damages user code. Another rule's component, so no adjacent fix.
+3. `scripts/apply-fix.sh` peaked at 5.3 GB of memory for 100 fixtures and 6.2 GB for 199, and the kernel killed one sweep that ran next to other scripts, leaving output without its summary line (`09-auditor.md`, *Follow-up candidates* 1) — `issue`: tooling, not filtered.
 
 ## State
 
-Spec checker: consistent. Next: full audit, validator, issue manager (candidate 2), publish.
+Full audit passed on `23fe80c`; base `c0c1e29`. Running: validator, and issue manager for candidates 2 and 3. Then publish (`squad/lead.md`, section 8): note, register entry for candidate 1, delete this folder, trigger commit, PR text, ready, watch CI.
