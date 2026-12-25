@@ -13,7 +13,12 @@
 
 ## Maintainer answers
 
-_None._
+Batch 1 (questions in `01-spec-author.md`, *Output questions*): the maintainer chose the recommended option for all four.
+
+- 1A, RH5034: a `/***` comment between documentation and its declaration is reported; an ordinary comment behind a `/***` comment is not.
+- 2A, RH3201: an empty comment in front of a `/***` comment is not reported, as in front of a `/* */` comment.
+- 3A, RH7501: a `/***` comment at the `break` does not withhold the fix; it is treated like a `/* */` comment.
+- 4A, RH5412 to RH5416 and RH5418: a `/***` comment next to the semicolon does not withhold the fix; it is treated like a `/* */` comment.
 
 ## Decisions taken
 
@@ -27,5 +32,5 @@ _None._
 
 ## Progress
 
-- Last finished: spec author, `shape question` (`01-spec-author.md`, 55c5a6f7). Batch 1 of output questions (1 RH5034, 2 RH3201, 3 RH7501 fix, 4 empty-type fixes; options A and B each) is asked in the chat; the run waits for the answer. Next: record the answers, then the full draft.
+- Last finished: batch 1 answered. Next: spec author, full draft (`02-spec-author.md`), then skeptic.
 - Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them.
