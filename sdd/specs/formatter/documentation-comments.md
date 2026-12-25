@@ -5,13 +5,14 @@
 | ID prefix | FMT-DOC |
 | Status | Active |
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
-| Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-018, FMT-BLANK-020, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, RH8304-001, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
+| Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-018, FMT-BLANK-020, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-CLEAN-012, FMT-EOL-003, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, RH8304-001, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
 
 This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written and with its text as written, and, for single-line comments that document a declaration only, the separator after each `///` exterior and the line layout of the XML elements inside the comment, whether an element shares a line with the one before it included. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 is also their output.
 
 ## Non-goals
 
 - The text of delimited documentation comments (`/** … */`). This phase decides only where such a comment starts its line (FMT-DOC-001, FMT-DOC-002, FMT-DOC-003) and leaves its text alone (FMT-DOC-012).
+- The whitespace at the end of the lines of a comment this phase does not lay out — FMT-CLEAN-012, which covers every comment.
 - Blank lines around a documentation comment, including the blank line that appears above a relocated comment — FMT-BLANK, and FMT-USING-006 above a comment that sorting puts on a line of its own.
 - The column of the `///` exterior and of the documented code — FMT-INDENT.
 - The line-break sequence of the lines this phase writes — FMT-PIPE-007 and FMT-EOL.
@@ -271,7 +272,7 @@ is left unchanged.
 
 ### FMT-DOC-003 — A comment that documents nothing stays as it was written
 
-The formatter MUST leave the text of every line of a documentation comment, single-line or delimited, that documents nothing (SHARED-COMMENT-001) as written: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 do not apply to it. When such a comment is written behind other source text on its line, the formatter MUST NOT move it. This holds wherever the comment stands, on a line of its own or behind other source text: what decides is that the compiler does not read it as the documentation of a declaration, not the token behind it, read on the code as the structural transforms leave it (FMT-DOC-001). The one exception concerns the place, not the text: a comment behind a using directive that sorting would turn into the documentation of a type moves as FMT-USING-006 states, with its text as written. As explanation only, such a comment stands in front of or behind a statement or a using directive, inside an expression, a list, or a query, in front of an accessor, a clause, a parameter, or a namespace, behind an attribute list, at the end of the file, or in front of a token that closes or continues a construct, such as a `;`, a `)`, a `}`, or the `.` of a member access.
+The formatter MUST leave the text of every line of a documentation comment, single-line or delimited, that documents nothing (SHARED-COMMENT-001) as written, apart from the whitespace at the end of the line, which FMT-CLEAN-012 removes from every comment: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 do not apply to it. When such a comment is written behind other source text on its line, the formatter MUST NOT move it. This holds wherever the comment stands, on a line of its own or behind other source text: what decides is that the compiler does not read it as the documentation of a declaration, not the token behind it, read on the code as the structural transforms leave it (FMT-DOC-001). The one exception concerns the place, not the text: a comment behind a using directive that sorting would turn into the documentation of a type moves as FMT-USING-006 states, with its text as written. As explanation only, such a comment stands in front of or behind a statement or a using directive, inside an expression, a list, or a query, in front of an accessor, a clause, a parameter, or a namespace, behind an attribute list, at the end of the file, or in front of a token that closes or continues a construct, such as a `;`, a `)`, a `}`, or the `.` of a member access.
 
 A run of `///` lines that starts behind other source text is one comment, so its later lines are text of that comment and keep the columns they were written in, also where the code the comment stands behind moves to another column. What belongs to the run is read on the source: a `///` comment below a blank line is a comment of its own, also when the formatter removes that blank line. Such a comment, like every line below the run, is placed like any other line (FMT-INDENT-002, FMT-INDENT-034). FMT-DOC-014 states how the code around the comment is laid out.
 
@@ -576,7 +577,7 @@ class C
 
 ### FMT-DOC-005 — One space separates `///` from its content
 
-On every line of a single-line documentation comment whose `///` exterior is followed by content, the formatter MUST make the first character after the exterior a single space: a missing separator MUST be inserted, and a separator that is another whitespace character, such as a tab, MUST be replaced by a space. Whitespace after that first character belongs to the content and MUST be kept.
+On every line of a single-line documentation comment whose `///` exterior is followed by content, the formatter MUST make the first character after the exterior a single space: a missing separator MUST be inserted, and a separator that is another whitespace character, such as a tab, MUST be replaced by a space. Whitespace after that first character with content behind it belongs to the content and MUST be kept; the end of the line is FMT-CLEAN-012's.
 
 This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
 
@@ -615,13 +616,13 @@ class C
 
 ### FMT-DOC-006 — Exterior-only lines
 
-On a documentation line that carries only whitespace after `///`, the formatter MUST remove that whitespace, except that a single space MUST be kept.
+On a documentation line that carries only whitespace after `///`, the formatter MUST remove that whitespace, a single space included, so the line is a bare `///`.
 
-This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
+This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written; FMT-CLEAN-012 gives its lines the same shape.
 
-Why: A line made of `///` and whitespace has no content to separate, so the separator rule of FMT-DOC-005 has nothing to apply to; the formatter drops what cannot be a separator.
+Why: A line made of `///` and whitespace has no content to separate, so the separator rule of FMT-DOC-005 has nothing to apply to; the formatter drops what cannot be a separator. One space at the end of a line is as invisible as three, and every empty line looks the same, whether the author or the formatter wrote it (FMT-DOC-008); the maintainer decided this.
 
-Example — not shown as blocks because the difference is trailing whitespace: in a comment with the lines `///` followed by three spaces and `///` followed by one space, the first becomes `///` and the second is left unchanged.
+Example — not shown as blocks because the difference is trailing whitespace: in a comment with the lines `///` followed by three spaces and `///` followed by one space, both become `///`.
 
 ### FMT-DOC-007 — Later slashes on a line are content
 
@@ -645,7 +646,7 @@ is left unchanged.
 
 ### FMT-DOC-008 — A summary spans at least three lines
 
-The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line.
+The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line. A summary without content, such as `<summary></summary>`, gets one content line, a bare `///`.
 
 This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written, nor to a `<summary>` inside a `<code>` element (FMT-DOC-018).
 
@@ -671,7 +672,35 @@ class C
 }
 ```
 
-The same output results when the end tag shares a line with the content in a two-line summary:
+A summary without content — the line between the tags is a bare `///`, without a space behind it:
+
+```csharp
+class C
+{
+    /// <summary></summary>
+    int A;
+
+    /// <summary> </summary>
+    int B;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    ///
+    /// </summary>
+    int A;
+
+    /// <summary>
+    ///
+    /// </summary>
+    int B;
+}
+```
+
+The output of the first example also results when the end tag shares a line with the content in a two-line summary:
 
 ```csharp
 class C
@@ -845,9 +874,9 @@ is left unchanged.
 
 ### FMT-DOC-011 — Rebuilding keeps the content
 
-When the formatter rebuilds an element under FMT-DOC-008, FMT-DOC-009, or FMT-DOC-016, it MUST keep the content's text, its inline XML, and the indentation, relative to the `///` separator, of every content line that already starts a `///` line; it MUST drop only leading and trailing content lines that are empty, and MUST write an empty interior content line as a bare `///`. Nested elements that need rebuilding MUST be rebuilt in the same run. Text in front of the element's start tag and behind its end tag MUST stay on the line of that tag; whether an element behind the end tag stays there, FMT-DOC-020 states. A line the rebuild adds MUST start with the spaces and tabs in front of the comment's first `///` and nothing else: code, a delimited comment, or a byte order mark in front of that `///` is not repeated.
+When the formatter rebuilds an element under FMT-DOC-008, FMT-DOC-009, or FMT-DOC-016, it MUST keep the content's text, its inline XML, and the indentation, relative to the `///` separator, of every content line that already starts a `///` line. It MUST write every line of the element without whitespace at its end, a line of its start tag and of an element nested in it included, whitespace being what FMT-CLEAN-012 calls so, also where the line was written with some. It MUST drop only leading and trailing content lines that are empty, and MUST write an empty interior content line as a bare `///`; a summary without content keeps the one empty line FMT-DOC-008 gives it. Nested elements that need rebuilding MUST be rebuilt in the same run. Text in front of the element's start tag and behind its end tag MUST stay on the line of that tag; whether an element behind the end tag stays there, FMT-DOC-020 states. A line the rebuild adds MUST start with the spaces and tabs in front of the comment's first `///` and nothing else: code, a delimited comment, or a byte order mark in front of that `///` is not repeated.
 
-Why: The rebuild changes only where the tags sit. A byte order mark is the encoding signature of the text, not indentation, so it stays once at the start of the text (FMT-CLEAN-009). Significant indentation inside `<code>` or a continued `<param>` description, inline elements such as `<see>` and `<c>`, and paragraph breaks are part of what the author wrote (FMT-PIPE-002). Rebuilding nested elements in one run keeps the formatter idempotent (FMT-PIPE-004). Text beside an element's tags is prose around the element, which the formatter does not reflow. The empty line directly behind a start tag separates nothing, so an element that is laid out anyway loses it, whichever of its tags was out of place.
+Why: The rebuild changes only where the tags sit. A byte order mark is the encoding signature of the text, not indentation, so it stays once at the start of the text (FMT-CLEAN-009). Significant indentation inside `<code>` or a continued `<param>` description, inline elements such as `<see>` and `<c>`, and paragraph breaks are part of what the author wrote (FMT-PIPE-002). Rebuilding nested elements in one run keeps the formatter idempotent (FMT-PIPE-004). Text beside an element's tags is prose around the element, which the formatter does not reflow. Whitespace at the end of a line is no content (FMT-CLEAN-012); the phase leaves none in the lines it lays out, because FMT-PIPE-032 takes them without a cleanup phase behind it. The empty line directly behind a start tag separates nothing, so an element that is laid out anyway loses it, whichever of its tags was out of place.
 
 Example — nested elements and code indentation:
 
@@ -1062,7 +1091,7 @@ class C
 
 ### FMT-DOC-012 — Delimited documentation comments are not rewritten
 
-The formatter MUST NOT rewrite the text of a delimited documentation comment (`/** … */`): FMT-DOC-004 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 apply to single-line documentation comments only. FMT-DOC-001 to FMT-DOC-003 decide where a delimited comment written behind code starts its line; moving it changes none of its text.
+The formatter MUST NOT rewrite the text of a delimited documentation comment (`/** … */`), apart from the end of its lines (FMT-CLEAN-012, FMT-EOL-003): FMT-DOC-004 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 apply to single-line documentation comments only. FMT-DOC-001 to FMT-DOC-003 decide where a delimited comment written behind code starts its line; moving it changes none of its text.
 
 Why: Rebuilding a delimited comment would require inventing a `*` continuation style the repository has not defined. Only the `///` form has a canonical layout here. Where a delimited comment written behind code starts its line is a question of position, not of text, and this phase decides it for both forms (FMT-DOC-001).
 
@@ -1080,7 +1109,7 @@ is left unchanged.
 
 ### FMT-DOC-013 — Documentation with an element without an end tag of its own is left as written
 
-When an XML element of a single-line documentation comment has no end tag of its own, as SHARED-DOC-017 defines it — no end tag at all, or one with another name — at the top level or nested inside another element, the formatter MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 do not apply to it, not even to its complete elements. The code that follows the comment MUST stay code. When FMT-DOC-001 moves such a comment from behind code onto a line of its own, or FMT-DOC-002 puts a line break between it and an earlier comment on its line, the formatter MUST move the comment and leave its text as written.
+When an XML element of a single-line documentation comment has no end tag of its own, as SHARED-DOC-017 defines it — no end tag at all, or one with another name — at the top level or nested inside another element, the formatter MUST leave the text of every line of that comment as written, apart from the whitespace at the end of the line, which FMT-CLEAN-012 removes from every comment: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 do not apply to it, not even to its complete elements. The code that follows the comment MUST stay code. When FMT-DOC-001 moves such a comment from behind code onto a line of its own, or FMT-DOC-002 puts a line break between it and an earlier comment on its line, the formatter MUST move the comment and leave its text as written.
 
 End-tag names are compared as the compiler reads XML: exactly, prefix and local name, so `</returns>` is no end tag of its own for `<Returns>`. The text is what follows the indentation of each line; the column of each line is FMT-INDENT's, as for an ordinary comment.
 

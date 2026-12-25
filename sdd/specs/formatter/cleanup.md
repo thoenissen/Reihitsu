@@ -5,18 +5,18 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, RH5602-001, RH5603-001 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-003, FMT-DOC-006, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-043, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, RH5602-001, RH5603-001 |
 
-This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a directive's line included, and the removal of the line breaks and whitespace at the end of a file, whatever the file ends with.
+This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a line of a directive, of a comment, and of disabled text included, and the removal of the line breaks and whitespace at the end of a file, whatever the file ends with.
 
 ## Non-goals
 
 - Collapsing runs of blank lines (FMT-BLANK-014) and deciding where blank lines go — the phase only removes whitespace on a blank line, never the line itself, except at the end of the file.
 - Indentation and the gaps between tokens on a line — FMT-INDENT and FMT-SPACE decide them before this phase runs.
-- Replacing tabs — FMT-TAB replaces those in the whitespace of the code and between the tokens of a directive in the preparation phase. A tab at the end of a directive's message, of a `//` comment on a directive's line, or of the text of a directive's last token is not replaced there; this phase removes it (FMT-CLEAN-011).
-- Whitespace after `///` on a documentation line (FMT-DOC-005, FMT-DOC-006).
+- Replacing tabs — FMT-TAB replaces those in the whitespace of the code and between the tokens of a directive in the preparation phase. A tab at the end of a directive's message, of the text of a directive's last token, of a line of a comment, or of a line of disabled text is not replaced there; this phase removes it (FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013).
+- The separator between `///` and the text behind it (FMT-DOC-005).
 - Which character sequence a line break uses (FMT-PIPE-007, FMT-EOL).
-- Whitespace at the end of a single-line comment that is not on a directive's line, or of a documentation comment line — the phase currently leaves it in place. Removing it is decided as a behavior change, tracked in thoenissen/Reihitsu#959. Whitespace trivia at the end of a file is not part of this non-goal (FMT-CLEAN-005).
+- Comments and disabled text that a code fix writes back as they stand in the document: those above the construct it formats (FMT-PIPE-018), disabled text inside it (FMT-PIPE-043), and the comments of a using block (FMT-PIPE-030).
 
 ## Requirements
 
@@ -24,7 +24,7 @@ This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a d
 
 The formatter MUST remove the whitespace trivia between a token and the line break that ends its line, and the whitespace on a line that holds nothing else. This MUST hold whether the line break is part of the token's own trailing trivia or the first trivia of the following token.
 
-Which component removes it is FMT-CLEAN-010. The end of a directive's line is FMT-CLEAN-011.
+Which component removes it is FMT-CLEAN-010. The end of a directive's line is FMT-CLEAN-011, that of a comment's line FMT-CLEAN-012, and that of a line of disabled text FMT-CLEAN-013.
 
 Why: Trailing whitespace is invisible, carries no meaning, and shows up as noise in every diff that touches the line. A line break an earlier phase moved into the next token's leading trivia must not let the whitespace in front of it escape.
 
@@ -52,29 +52,37 @@ Status: Retired — tabs in whitespace are replaced in the first phase of the pi
 
 Status: Retired — tabs between the tokens of a directive are replaced in the first phase of the pipeline; FMT-TAB-002 states the unchanged rule.
 
-### FMT-CLEAN-004 — Literals, comments, and disabled text are not cleaned
+### FMT-CLEAN-004 — Literals and the text inside comments and disabled text are not cleaned
 
-The formatter MUST NOT remove whitespace inside a comment, a documentation comment, a string or character literal (regular, verbatim, interpolated, or raw), or disabled text, apart from the whitespace at the end of a directive's line, also where it is part of a `//` comment or of the text of a literal that is not closed (FMT-CLEAN-011). That tabs inside such text are kept is FMT-TAB-003.
+The formatter MUST NOT remove whitespace that is part of the text of a string or character literal (regular, verbatim, interpolated, or raw), also at the end of a line, apart from the whitespace at the end of a directive's line that is part of the text of a literal that is not closed (FMT-CLEAN-011). Inside a comment, a documentation comment, or disabled text, it MUST NOT remove whitespace that has other text behind it on its line; the whitespace at the end of a line there is decided by FMT-CLEAN-011, FMT-CLEAN-012, and FMT-CLEAN-013. That tabs inside such text are kept is FMT-TAB-003.
 
-Why: These are user-authored content (FMT-PIPE-002). A run of spaces inside a literal is part of the program's value, and inside a comment or disabled text it may be deliberate alignment.
+Why: These are user-authored content (FMT-PIPE-002). A run of spaces inside a literal is part of the program's value, wherever on its line it stands, and inside a comment or disabled text it may be deliberate alignment. At the end of a line of a comment or of disabled text there is nothing to align.
 
-Example — not shown as blocks because the difference is trailing whitespace: in
+Example — `···` stands for three spaces at the end of a line; those of the literal stay, and so does every run of spaces inside a line:
 
 ```csharp
 class C
 {
-    // a b
-    /* c d */
-    string s = "e f";
-    string t = @"g h
-line";
-#if NEVER
-    disabled text
-#endif
+    // a   b···
+    /* c   d···
+       e   f */
+    string s = "g   h";
+    string t = @"i   j···
+k";
 }
 ```
 
-when the line `    disabled text` and the line `string t = @"g h` end in spaces, every one of those spaces is kept.
+```csharp
+class C
+{
+    // a   b
+    /* c   d
+       e   f */
+    string s = "g   h";
+    string t = @"i   j···
+k";
+}
+```
 
 ### FMT-CLEAN-005 — The file does not end with a line break or whitespace
 
@@ -84,7 +92,7 @@ The removal does not depend on what holds a line break in the syntax tree. A lin
 
 This holds wherever that whitespace trivia stands: directly behind the last token, behind a block comment that follows the last token on its line, and behind a block comment on a line of its own after the last token, also in a file that holds no token but comments. The file then ends with the comment's text, and the line breaks in front of a comment on a line of its own stay (FMT-CLEAN-006). A byte order mark at the start of the text stays (FMT-CLEAN-009).
 
-The condition is that nothing but whitespace trivia and line breaks follows the whitespace up to the end of the file. Whitespace between two tokens or between a token and a comment on a line that continues is not covered; the gaps on a line are FMT-SPACE's. Whitespace that is part of a comment's or a directive's text is not whitespace trivia and is not covered either (FMT-CLEAN-004, *Non-goals*), and neither is whitespace inside a `///` comment that the compiler reads as trivia, such as that inside a tag that is not closed (FMT-CLEAN-006). Whitespace at the end of a directive's line is FMT-CLEAN-011's, also where that line ends the file.
+The condition is that nothing but whitespace trivia and line breaks follows the whitespace up to the end of the file. Whitespace between two tokens or between a token and a comment on a line that continues is not covered; the gaps on a line are FMT-SPACE's. Whitespace that is part of a comment's or a directive's text is not whitespace trivia and is not covered either, and neither is whitespace inside a `///` comment that the compiler reads as trivia, such as that inside a tag that is not closed. Whitespace at the end of a directive's line is FMT-CLEAN-011's, and that at the end of a comment's line FMT-CLEAN-012's, also where that line ends the file.
 
 Why: The formatter applies one fixed end-of-file shape, so a file never differs from its formatted form only in its trailing newlines or the invisible whitespace in front of them.
 
@@ -117,11 +125,11 @@ class C
 
 when the file ends with `}` followed by three spaces and no line break, the three spaces are removed and the file ends with `}`, exactly as when `}` is followed by three spaces and a line break. The same holds in a file with CRLF line breaks, and when the three spaces are a tab, which the preparation phase has already replaced with four spaces (FMT-TAB-001). When the last line is `} /* c */` followed by three spaces and no line break, the file ends with `} /* c */`; when the file ends with `}`, a blank line, and `/* end */` followed by three spaces and no line break, it ends with `}`, the blank line, and `/* end */`; a file that holds nothing but `/* only */` followed by three spaces ends with `/* only */`.
 
-On the other side of the condition: in `int y = x + 1;` as the last statement of a method, the space behind `=`, which ends the trailing whitespace trivia of `=` with code following on the line, and every other gap on the line stay, and in a file that ends with `}`, a blank line, and `// end` followed by three spaces, the three spaces are part of the comment and stay (FMT-CLEAN-004).
+On the other side of the condition: in `int y = x + 1;` as the last statement of a method, the space behind `=`, which ends the trailing whitespace trivia of `=` with code following on the line, and every other gap on the line stay, and in a file that ends with `}`, a blank line, and `// a  b`, the two spaces inside the comment stay (FMT-CLEAN-004).
 
 ### FMT-CLEAN-006 — A trailing comment keeps its own line
 
-When comments follow the last token of a file, the formatter MUST keep the line breaks between that token and the comments and MUST remove only the line breaks after the last comment. This holds for every kind of comment, documentation comments included: the line break that ends the last line of a `///` comment at the end of the file is removed as the one behind a `//` comment is, although the compiler reads it as part of the documentation comment, and the line breaks between the lines of the comment stay. Only line breaks are removed: whitespace behind the content of the last line of a `///` comment stays, whichever part of the comment holds it — its text, or a tag, an attribute, or another piece of XML that is not closed there — as it does at the end of a `//` comment (FMT-CLEAN-004). Whitespace on a last line that holds nothing else behind `///` stays as well: a comment at the end of a file documents nothing, so its text is kept as written (FMT-DOC-003).
+When comments follow the last token of a file, the formatter MUST keep the line breaks between that token and the comments and MUST remove only the line breaks after the last comment. This holds for every kind of comment, documentation comments included: the line break that ends the last line of a `///` comment at the end of the file is removed as the one behind a `//` comment is, although the compiler reads it as part of the documentation comment, and the line breaks between the lines of the comment stay. The whitespace at the end of the comment's last line is FMT-CLEAN-012's, whichever part of the comment holds it — its text, or a tag, an attribute, or another piece of XML that is not closed there. A last line that holds nothing but whitespace behind `///` stays as a bare `///`: only the line breaks behind the comment are removed, never one of its lines.
 
 Why: Removing the last token's line break would join the comment onto the code line, which turns a block comment into a trailing comment and, for a single-line comment, changes what the reader sees as belonging to the last line of code. The line break behind the last comment separates it from nothing, whichever kind the comment is; a `///` comment that kept its own would be the one file end that RH5603 reports on formatted code.
 
@@ -169,7 +177,7 @@ class C
 /// y
 ```
 
-Example — not shown as blocks because the difference is the final line break: a file that holds nothing but `/// x` and a line break ends with `/// x`. A file whose last line is `/// x` or `/// <summary`, followed by three spaces and a line break, ends with those three spaces, and so does one whose last line is `///`, followed by three spaces and a line break.
+Example — not shown as blocks because the difference is the final line break: a file that holds nothing but `/// x` and a line break ends with `/// x`. A file whose last line is `/// x`, `/// <summary`, or `///`, followed by three spaces and a line break, ends with `/// x`, `/// <summary`, or `///`.
 
 ### FMT-CLEAN-007 — A directive that ends a file keeps its own line but not its line break
 
@@ -299,7 +307,7 @@ Example — elsewhere in the text: in `int x = 0;`, a line holding only `U+FEFF`
 
 Within a run of the formatting pipeline, `CleanupPhase` MUST be the only phase that removes the whitespace FMT-CLEAN-001 removes behind a token or a comment: whitespace trivia that stands directly in front of an end-of-line trivia in the same trivia list, or last in a token's trailing trivia when the leading trivia of the token behind it starts with an end-of-line trivia, in a gap that holds a line break in the pipeline's output. Every phase before it — the structural transforms and the documentation-comment phase included — MUST keep that whitespace, whether the line break is in the phase's input, is written by the phase itself, or is written only by a later phase. The one exception inside the pipeline is the using-directive phase, below.
 
-The condition is a line break that the gap holds in the pipeline's output. A gap that holds no line break there is not decided by this requirement: a phase that removes a line break together with the whitespace in front of it joins two lines (FMT-BREAK-031), and the spaces in a gap on one line are the horizontal-spacing phase's (FMT-SPACE-001). Whitespace that starts a line, in front of its first token or comment, whitespace on a line that holds nothing else, and whitespace inside a directive or the text of a comment are not decided by this requirement either; the whitespace at the end of a directive's line is FMT-CLEAN-011's.
+The condition is a line break that the gap holds in the pipeline's output. A gap that holds no line break there is not decided by this requirement: a phase that removes a line break together with the whitespace in front of it joins two lines (FMT-BREAK-031), and the spaces in a gap on one line are the horizontal-spacing phase's (FMT-SPACE-001). Whitespace that starts a line, in front of its first token or comment, whitespace on a line that holds nothing else, and whitespace inside a directive or the text of a comment are not decided by this requirement either; the whitespace at the end of a directive's line is FMT-CLEAN-011's, and that at the end of a comment's line FMT-CLEAN-012's.
 
 Nor is whitespace that a requirement of the structural phase removes together with a token the phase removes, also where a line break stands in that gap in the output: the requirement that removes the token decides what goes with it. That is the removed token's own trivia — the whitespace behind a removed `=>` (FMT-STRUCT-026), behind the `,` between two declarators of a split field (FMT-STRUCT-021), and around the `,` between two attributes of a split list (FMT-STRUCT-028) — and the whitespace that the removal takes from the gap in front of the token, as the whitespace behind a closing brace, or behind a comment, in front of a semicolon that FMT-STRUCT-031 removes from a later line. Whitespace in a gap whose tokens all stay is decided here. In
 
@@ -372,7 +380,7 @@ The formatter MUST remove the whitespace between the last character of a preproc
 
 The conditions are:
 
-- **A directive's line.** The line holds a directive as the compiler reads it, active or in a branch the build does not compile. The directives in a conditional branch are directives, not disabled text; the lines between them are disabled text and keep their whitespace (FMT-CLEAN-004), and so does a line that only looks like a directive inside a comment or a literal.
+- **A directive's line.** The line holds a directive as the compiler reads it, active or in a branch the build does not compile. The directives in a conditional branch are directives, not disabled text; the lines between them are disabled text, which FMT-CLEAN-013 decides, and a line that only looks like a directive inside a comment or a literal belongs to that comment (FMT-CLEAN-012) or literal (FMT-CLEAN-004).
 - **Not a region directive.** The end of a `#region` or `#endregion` line is the region phase's (FMT-REGION-004, FMT-REGION-007), which runs only when a whole document or syntax tree is formatted; the node-level entry points do not remove the whitespace at the end of these lines (FMT-PIPE-028).
 - **Not a character of an identifier.** A character that the compiler reads as part of an identifier's text belongs to the identifier and MUST stay as written, also where the same character is whitespace between two tokens. `U+FEFF` is such a character: directly behind an identifier, as in `#pragma warning disable CS0169` followed by `U+FEFF`, it is the identifier's last character and stays; behind a space, a number, or a string, or at the end of a message or a comment, it is no part of an identifier and is removed. Whitespace behind the identifier's last character is removed.
 
@@ -380,7 +388,7 @@ This holds in every run of the pipeline, also through the node-level entry point
 
 `CleanupPhase` MUST be the one phase that removes this whitespace, and every phase before it MUST keep it: the preparation phase turns a tab behind the directive's last token into four spaces and keeps a tab at the end of a message (FMT-TAB-002), and the cleanup phase removes both, as it removes the whitespace at the end of a token's own text, which the preparation phase keeps as well (FMT-TAB-003).
 
-Why: Whitespace at the end of a line is invisible, carries no meaning, and shows up as noise in every diff that touches the line, whatever the line holds (FMT-CLEAN-001). In a directive it stands in structured trivia, with no line break behind it in the same list, or at the end of a text, so removing whitespace trivia in front of line breaks does not reach it. The rule names the end of the line and not a list of directives, so a directive line reads like a `#region` line, which ends at its text. A comment on a directive's line follows the line it stands on, as the text behind `#endregion` does; a comment on any other line keeps its whitespace (FMT-CLEAN-004). The end of the text of a string that is not closed is no exception: such a string on a directive's line has no value a program reads, and RH5602 reports the whitespace there as on every directive line (RH5602-001), so a formatted file would otherwise keep its diagnostic. An identifier is a name, and its last character is part of that name; RH5602 does not report a `U+FEFF`, so none of its diagnostics remains where one stays.
+Why: Whitespace at the end of a line is invisible, carries no meaning, and shows up as noise in every diff that touches the line, whatever the line holds (FMT-CLEAN-001). In a directive it stands in structured trivia, with no line break behind it in the same list, or at the end of a text, so removing whitespace trivia in front of line breaks does not reach it. The rule names the end of the line and not a list of directives, so a directive line reads like a `#region` line, which ends at its text. A comment on a directive's line follows the line it stands on, as the text behind `#endregion` does; the end of a comment on any other line is FMT-CLEAN-012's. The end of the text of a string that is not closed is no exception: such a string on a directive's line has no value a program reads, and RH5602 reports the whitespace there as on every directive line (RH5602-001), so a formatted file would otherwise keep its diagnostic. An identifier is a name, and its last character is part of that name; RH5602 does not report a `U+FEFF`, so none of its diagnostics remains where one stays.
 
 Example — in every example of this requirement, `···` stands for three spaces and `→` for a tab at the end of a line. The spaces inside the message stay:
 
@@ -410,7 +418,7 @@ class C
 }
 ```
 
-Example — a comment on a directive's line loses the whitespace at its end, and a comment behind code keeps it:
+Example — a comment on a directive's line loses the whitespace at its end; the comment behind code loses it by FMT-CLEAN-012:
 
 ```csharp
 class C
@@ -428,11 +436,11 @@ class C
 #if DEBUG // why
     int _x;
 #endif // DEBUG
-    int _y; // note···
+    int _y; // note
 }
 ```
 
-Example — text the compiler skips, and a branch the build does not compile, whose directives lose the whitespace while its disabled text keeps it:
+Example — text the compiler skips, and a branch the build does not compile, whose directives lose the whitespace as well; its disabled text loses it by FMT-CLEAN-013:
 
 ```csharp
 class C
@@ -453,7 +461,7 @@ class C
 #pragma foo bar
 #if NEVER
 #error Not   supported
-    int _x;···
+    int _x;
 #else
     int _y;
 #endif
@@ -516,5 +524,152 @@ class C
     int _c;
 
     #endregion
+}
+```
+
+### FMT-CLEAN-012 — No whitespace at the end of a comment's line
+
+The formatter MUST remove the whitespace at the end of every line of a comment: the whitespace between the last character of the line that is not whitespace and the end of the line, whether a line break inside the comment, the line break behind it, or the end of the file ends the line. A line inside a `/* */` or `/** */` comment that holds only whitespace becomes an empty line, and a `///` line that holds only whitespace behind the marker becomes a bare `///`; no line is removed. Whitespace is every character the compiler reads as whitespace between two tokens, as in FMT-CLEAN-011, `U+FEFF` included, whatever the compiler makes of the character inside the comment.
+
+What decides is that the line ends inside or directly behind a comment, not which comment it is. So the requirement holds for `//`, `/* */`, `///`, and `/** */` comments wherever they stand, for a documentation comment that documents nothing (FMT-DOC-003), one with an element without an end tag (FMT-DOC-013), and a delimited one (FMT-DOC-012), whose text no phase lays out, and for the lines of a `<code>` sample, an attribute value, or a CDATA section inside a documentation comment. The conditions are:
+
+- **A comment as the compiler reads it.** Text that only looks like a comment inside a literal belongs to the literal (FMT-CLEAN-004), and inside a branch the build does not compile to the disabled text (FMT-CLEAN-013). A comment on a directive's line is FMT-CLEAN-011's.
+- **The end of a line.** Whitespace with other text of the comment behind it on its line, such as that between two words or in front of a closing `*/`, stays (FMT-CLEAN-004).
+
+This holds in every run of the pipeline, also through the node-level entry points, for every comment inside the code they write back from the pipeline's output, those inside and above a part of the layout-only mode included (FMT-PIPE-035, FMT-PIPE-037). The comments in the leading trivia of their target are written back as they stand in the document (FMT-PIPE-018), and a comment behind the target follows FMT-PIPE-010.
+
+`CleanupPhase` MUST remove this whitespace in the pipeline. The documentation-comment phase writes the lines it lays out without it as well (FMT-DOC-006, FMT-DOC-011), because the entry point that lays out one documentation element runs no cleanup phase (FMT-PIPE-032).
+
+Why: The end of a line is no content. The whitespace there is invisible in every comment, carries no meaning, and shows up as noise in every diff that touches the line, as it does behind code (FMT-CLEAN-001), so no kind of comment has a reason to keep it; the maintainer decided this for every kind. Removing it lays out no text: every visible character stays in its line and column. A code fix removes it because it already removes the whitespace at the end of the other lines it formats, and a comment line that kept it would change again when the file is formatted.
+
+Example — in every example of this requirement, `···` stands for three spaces and `·` for one space at the end of a line. Every kind of comment, the `<summary>` without an end tag and the comment that documents nothing included:
+
+```csharp
+class C
+{
+    // one···
+    int _a; // two···
+
+    /* three···
+···
+       four   */
+    int _b;
+
+    /// <summary>
+    /// Five···
+    ///·
+    /// <code>
+    /// M();···
+    /// </code>
+    /// </summary>
+    int _c;
+
+    /**
+     * <summary>Six</summary>···
+     */
+    int _d;
+
+    /// <summary>Seven···
+    int _e;
+
+    void M()
+    {
+        /// eight···
+        M();
+    }
+}
+```
+
+```csharp
+class C
+{
+    // one
+    int _a; // two
+
+    /* three
+
+       four   */
+    int _b;
+
+    /// <summary>
+    /// Five
+    ///
+    /// <code>
+    /// M();
+    /// </code>
+    /// </summary>
+    int _c;
+
+    /**
+     * <summary>Six</summary>
+     */
+    int _d;
+
+    /// <summary>Seven
+    int _e;
+
+    void M()
+    {
+        /// eight
+        M();
+    }
+}
+```
+
+Example — not shown as blocks because the difference is trailing whitespace: a file that ends with `// end` followed by three spaces, with or without a line break behind them, ends with `// end`, and `// end` followed by a tab, a no-break space, or `U+FEFF` ends with `// end` as well.
+
+Example — a code fix: the RH5404 fix formats `C` with its members as parts. The comments inside `C` and the one behind its closing brace lose the whitespace, and the comment above `C` keeps it:
+
+```csharp
+// zero···
+class C { int _a;
+    // one···
+    int _b;···
+    int _c; // two···
+} // three···
+```
+
+```csharp
+// zero···
+class C
+{
+    int _a;
+    // one
+    int _b;
+    int _c; // two
+} // three
+```
+
+### FMT-CLEAN-013 — No whitespace at the end of a line of disabled text
+
+Where FMT-PIPE-043 lets the line ends of disabled text be normalized, the formatter MUST remove the whitespace at the end of every line of disabled text, with whitespace as FMT-CLEAN-012 defines it. A line of disabled text that holds only whitespace becomes an empty line and stays. Everything else in the disabled text MUST stay as written: the indentation of its lines, the whitespace inside them, and its blank lines. The whitespace in front of a directive starts that directive's line and ends no line of disabled text, so it stays too.
+
+`CleanupPhase` MUST be the one phase that removes this whitespace.
+
+Why: Disabled text is not parsed, so the formatter lays none of it out, but the end of a line needs no parsing: whitespace there means nothing in the build that compiles the branch, unless it stands inside a string that spans lines, which FMT-PIPE-043 excludes. Without this requirement, a file would keep whitespace at the end of its lines in whichever branch the current build does not compile.
+
+Example — `···` stands for three spaces at the end of a line; the spaces inside the line of `_b` stay:
+
+```csharp
+class C
+{
+    int _a;
+#if NEVER
+    int   _b;···
+···
+    string _s = "c";···
+#endif
+}
+```
+
+```csharp
+class C
+{
+    int _a;
+#if NEVER
+    int   _b;
+
+    string _s = "c";
+#endif
 }
 ```
