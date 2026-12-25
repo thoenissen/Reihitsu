@@ -363,8 +363,8 @@ internal sealed class CommentBlockLines
             return;
         }
 
-        // The line break behind a line stands outside the comment (SHARED-COMMENT-013), so the lines below the first one do not
-        // follow the code in front of it
+        // Each line is a comment of its own, and the line break behind it is no part of it (SHARED-COMMENT-003), so only the
+        // first line can follow the code in front of it (RH3201-002)
         foreach (var (span, isEmpty) in GetLinesOfSingleLineComment(comment))
         {
             AddComment(span, isEmpty, false);
