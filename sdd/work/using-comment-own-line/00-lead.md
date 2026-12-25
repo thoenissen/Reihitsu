@@ -29,15 +29,20 @@ The maintainer chose the recommended option of all four questions in `01-spec-au
 | 5 | Spec | Where the rule is stated | A requirement of its own, FMT-USING-013, stated by its cause (the text in front does not end its line) | One statement for formatter and fixes | Wording only | 15bf664 |
 | 6 | Spec | Code fixes behind `{`: a directive that shares the line of the comment's directive | It takes the comment's column too | Answered pattern of question 2 (A): the directives of the block line up as the formatter lays them out | Covered by the answer; the pull request lists it with input and output | 15bf664 |
 | 7 | Spec | Several comments above the directive | Only the first gets the line break; the others stay as written | FMT-USING-008 keeps them above their directive, and they already start lines | The answers move only the comment that would join a line | 15bf664 |
+| 8 | Skeptic | Change 4 of the change doc, behind a `;` | Correct the text: a blank line stands between `namespace N; /* h */` and `// v` (FMT-BLANK-011); add an example | The skeptic's run shows it | An unchanged requirement gives it | next spec amendment |
+| 9 | Skeptic | Overclaiming or contradicting `Why:` texts, ambiguous condition for a comment that ends on the directive's line, FMT-USING-011's one-token list | Reword with the answers to the second batch | Wording follows the answers | The answers decide the outputs | next spec amendment |
+| 10 | Skeptic | "Done when" of the issue | Cover all four comment kinds and a comment in front of the first directive; drop the statement about a second formatter run | Answered in 1A and 4A; the statement is stale | Covered by the answers | - |
 
 ## Open output questions
 
-The three questions of `02-spec-author.md`, for the next batch, after the skeptic and before the test implementer.
+Second batch, asked in the chat as questions 5, 6, and 7 with the handovers' option letters: 5 is question 1 of `02-spec-author.md` with the neighbour paragraph of `03-skeptic.md`; 6 and 7 are questions 2 and 3 as `03-skeptic.md` words them.
 
 ## Follow-up candidates
 
-- The neighbouring shape of question 1 in `02-spec-author.md` (named there): damages no code, no hit in `src/`; Scruffy not searched for it yet. Marked after question 1 is answered.
+- Fixes of RH7201 to RH7207, first directive on a line of its own in column 0, comment and its directive indented: comment in column 0, directive in column 4 (02, 03). No damage, no corpus hit: `register`.
+- Blank line above the comment that takes the first position is lost when the first directive starts its line (03). No damage, no corpus hit: `register`, unless the answer to question 6 covers it.
+- RH5020 on `/* v */ using System;` in formatter output (03): `register`, a sighting in `squad/deferred/glued-comment-in-front-of-statement-rh5020.md`.
 
 ## State
 
-Last step: spec draft and change doc (02). Next: skeptic (03), then the batch of output questions.
+Last step: skeptic (03); second batch asked. Next: record the answers, amend the spec (spec author), then the test implementer.
