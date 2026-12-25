@@ -206,8 +206,9 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// <summary>
     /// Determines whether the compiler accepts the directive behind the comment only because of the comment (RH3201-010). The
     /// parser decides, on the text the code fix would write. Only the first directive behind the comment in the leading trivia
-    /// of the same token is read: a directive ends with its line, so the comment has no effect on a later one, and the parser
-    /// accepts directives in leading trivia regardless of the trailing trivia in front of it
+    /// of the same token is read: after a directive it accepts, the compiler accepts the next one, so the comment can make a
+    /// later directive invalid only together with the first. The parser accepts directives in leading trivia regardless of the
+    /// trailing trivia in front of it
     /// </summary>
     /// <param name="root">Root</param>
     /// <param name="text">Text of the root</param>
