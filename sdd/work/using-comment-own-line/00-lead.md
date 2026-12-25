@@ -14,13 +14,18 @@ Run on `main` at 0aabc44, with the issue's inputs for `{`, an extern alias `;`, 
 
 ## Maintainer answers
 
-Waiting: the four output questions of `01-spec-author.md`, asked as the first batch with the handover's option labels.
+The maintainer chose the recommended option of all four questions in `01-spec-author.md`:
+
+- Question 1: A. Question 2: A. Question 3: A. Question 4: A.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Lane | The issue proposes `bug-fix` | Claim behavior-change | FMT-USING-003's statement about the gap in front of the block contradicts the requested output | The lane decides no output; output questions are asked | dbc4226 |
+| 2 | Spec | How the requirement is stated | By its cause, not as a list of the three tokens | A list misses the case of question 4 | Questions 1 and 4 decide the outputs | spec draft |
+| 3 | Spec | Whitespace behind the token in front of the block | The line break replaces it, as an exception in FMT-PIPE-030 | `cleanup.md` makes a component without a cleanup phase behind it remove such whitespace itself | No visible text differs beyond trailing whitespace of a line the answers already change | spec draft |
+| 4 | Spec | Change doc and rule pages | Change doc required; rule pages unchanged | FMT-USING-003 changes; what is reported does not | Follows the answers | spec draft |
 
 ## Follow-up candidates
 
@@ -28,4 +33,4 @@ None.
 
 ## State
 
-Last step: spec author handed over a shape question (01). Next: record the maintainer's answers, then continue the spec author for the full draft and the change doc, then the skeptic.
+Last step: maintainer answered the first batch. Next: spec author's full draft and change doc, then the skeptic.
