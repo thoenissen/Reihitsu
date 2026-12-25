@@ -30,17 +30,20 @@ Roles: spec author, skeptic, test implementer, implementer (only when production
 
 ## Maintainer answers
 
-None yet.
+Asked in batch 1, waiting for the answers: questions 1 and 2 of `01-spec-author.md`, and question 3, the comment on the label's line in front of the block (A: stays on the label's line, today's output; B: moves with the `{`).
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Is the one-line comment on the label's line decided without a question? | No: asked as question 3 of batch 1 | The issue names it as an output question | It is asked | - |
+| 2 | Spec author | One rule for every brace, or a section's block only? | A section's block only | thoenissen/Reihitsu#1572 and #1864 hold the wider rule | The other braces keep their output | - |
 
 ## Follow-up candidates
 
-None yet.
+- `01-spec-author.md`: other braces behind the `*/` of a comment that starts on the previous token's line. `register`: a sighting in `line-start-token-behind-multi-line-comment-tail.md` (no damage, no corpus hit).
+- `doc-comment-between-case-label-and-section-block.md` holds question 3. Once answered, state so there; deleting the entry needs the maintainer.
 
 ## State
 
-Next: spec author.
+Spec author done (`shape question`). Next: the maintainer's answers to batch 1, then the spec author again, continued or fresh by `squad/lead.md`, section 4.
