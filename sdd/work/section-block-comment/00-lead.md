@@ -30,7 +30,11 @@ Roles: spec author, skeptic, test implementer, implementer (only when production
 
 ## Maintainer answers
 
-Asked in batch 1, waiting for the answers: questions 1 and 2 of `01-spec-author.md`, and question 3, the comment on the label's line in front of the block (A: stays on the label's line, today's output; B: moves with the `{`).
+Batch 1 (questions 1 and 2 of `01-spec-author.md`; question 3 is the comment on the label's line in front of the block). The maintainer chose the recommended option of each:
+
+- 1A: behind a comment on a line of its own, the `{` of a section's block stays behind the comment, as today. All three comment forms, and several comments on that line.
+- 2A: behind the `*/` of a comment that starts on the label's line and ends on the line of the `{`, the `{` starts the line below the comment. `/* */` and `/** */`. A visible change.
+- 3A: comments that stand on the label's line stay there and the `{` starts its own line, as today.
 
 ## Decisions taken
 
@@ -46,4 +50,4 @@ Asked in batch 1, waiting for the answers: questions 1 and 2 of `01-spec-author.
 
 ## State
 
-Spec author done (`shape question`). Next: the maintainer's answers to batch 1, then the spec author again, continued or fresh by `squad/lead.md`, section 4.
+Spec author done (`shape question`). Batch 1 answered. Next: the spec author writes the full draft, then the skeptic.
