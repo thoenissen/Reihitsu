@@ -91,6 +91,8 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 | 23 | Implementer | Optional parameter of `BuildReplacement` kept for four tests; row of the phase in `sdd/formatter-architecture.md` | Leave both as they are | The default means "not indented"; the row is still true | Internal | b19ee6f |
 | 24 | Auditor | Finding 1: indentation of an element behind a rebuilt element with a tag that spans lines (17-auditor.md) | Form (b) for members 3 and 4: behind such an element, the rest of that line waits for the next round. Member 5 is excluded in FMT-DOC-019 by its cause | One cheap condition that reads the line again instead of computing it; member 5 would need more reasoning for a rare class, which `sdd/policy.md` refuses | Members 3 and 4 get the output FMT-DOC-019 already demands; member 5 is a refused rare class; name it in the PR | - |
 | 25 | Implementer | `MaximumNormalizationRounds` raised from 16 to 64 (20-implementer.md) | Accepted, with a test that pins the shape needing it | Waiting costs rounds; the loop ends at the first round without a change, so ordinary comments pay nothing | One run now settles what needed two; FMT-PIPE-004 demands it | 76a3231 |
+| 26 | Auditor | Finding 3: the exclusion in FMT-DOC-019 is stated too narrowly; it repeats the class of finding 1 | State it by its cause, text only; no code | Decision 24 already refuses the class | The output is the one decision 24 accepted | - |
+| 27 | Spec checker, auditor | More than 64 elements that wait for each other need a second run | Dropped | Nobody writes it, and only more machinery would cover it | A bound on absurd input; `main` has the same bound at 16 nested levels | - |
 
 ## Follow-up candidates
 
@@ -101,11 +103,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Audit of fa99e59: findings (17-auditor.md). Repair round 2, worklist:
-
-- Finding 1, members 3 and 4 (decision 24): tests written (8387e80, 19); code done (76a3231, 20).
-- Finding 1, member 5 (decision 24): excluded in FMT-DOC-019 (56e24eb, 18).
-- Finding 2, code comments: done (76a3231, 20).
-- Decision 25: test written (c5da67f, 21).
-
-Cleaner done (a8ee20e, 22). Running: spec checker (23) and auditor (24) on the repair since fa99e59; then validator (25). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
+Repair audited: pass with text cleanup (24-auditor.md, audited SHA 24a8170978a917ef36e77225d802db3b8aa55952). Next: spec author states the exclusion by its cause (25, decision 26), proven with `scripts/verify-text-only.sh --base 24a8170 --head worktree`; then validator (26); then publishing: delete `squad/deferred/rh8307-misaligned-element-predicate-copy.md`, write the four `register` entries, the run's note, and the PR.
