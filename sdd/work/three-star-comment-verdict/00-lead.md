@@ -25,6 +25,11 @@ Batch 1 (questions in `01-spec-author.md`, *Output questions*): the maintainer c
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | The issue proposes the docs lane | Claim behavior-change | The definition is also implemented in production code, and the issue asks to decide between readings | A lane is internal | this one |
+| 2 | Spec | RH5034: an ordinary comment between documentation and a `/***` comment is newly reported | Follows answer 1A; list it in the PR as input and output | 1A's reason: the comment separates the declaration from its documentation | Answered pattern 1A gives one output | 66a6bf00 |
+| 3 | Spec | RH3201: an empty comment behind a `/***` comment is no longer reported | Follows answer 2A; list it in the PR as input and output | 2A's reason: a paragraph break between two remarks, as with `/* */` | Answered pattern 2A gives one output | 66a6bf00 |
+| 4 | Spec | RH3201: an empty comment behind a `///` comment is newly reported and removed when a `/***` comment stands further down | Follows answers 1A and 2A; list it in the PR as input and output | By 1A the `///` comment documents the declaration, and 2A treats `/***` as `/* */`, which gives this report on `main` | The condition of RH3201-002, which the run leaves unchanged, gives exactly this output | 66a6bf00 |
+| 5 | Spec | Whether RH5104-009 and SHARED-TOUCH-001 are retired or refer to SHARED-COMMENT-001 | Keep both, with a reference | Their tests keep their tags | Spec wording; no output changes | 66a6bf00 |
+| 6 | Spec | Continue the spec author or spawn a fresh one for the answers | Fresh | Context growth of about 128 thousand tokens, cold cache | Internal | - |
 
 ## Follow-up candidates
 
@@ -32,5 +37,5 @@ _None._
 
 ## Progress
 
-- Last finished: batch 1 answered. Next: spec author, full draft (`02-spec-author.md`), then skeptic.
+- Last finished: spec author, full draft (`02-spec-author.md`, 66a6bf00), no open output question. Next: skeptic (`03-skeptic.md`), then set the change doc to Accepted.
 - Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them.
