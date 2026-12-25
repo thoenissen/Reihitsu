@@ -11,6 +11,7 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Clarity;
 using Reihitsu.Core;
 
@@ -150,6 +151,35 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     }
 
     /// <summary>
+    /// Determines whether the comment stands between a documentation comment that documents nothing and the documentation of
+    /// the declaration behind the two, and the first would document the declaration as well without the empty comments
+    /// (RH3201-009). Every empty comment in front of the declaration is left out for the check, so the result does not depend
+    /// on the order in which several of them are fixed
+    /// </summary>
+    /// <param name="commentTrivia">Comment trivia</param>
+    /// <returns><see langword="true"/> if the empty comments keep an older comment from documenting the declaration</returns>
+    private static bool DetachesDocumentationComment(SyntaxTrivia commentTrivia)
+    {
+        var token = commentTrivia.Token;
+
+        if (DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
+                                                                    DocumentingCommentUtilities.IsDocumentationComment) is not int documentationStart
+            || commentTrivia.FullSpan.Start >= documentationStart)
+        {
+            return false;
+        }
+
+        // The trivia keep their positions in the tree, those in a new trivia list do not
+        var remainingTrivia = token.LeadingTrivia
+                                   .Where(static trivia => CommentBlockLines.IsEmptyComment(trivia) == false)
+                                   .ToList();
+        var firstDocumentingIndex = DocumentingCommentUtilities.GetFirstDocumentingIndex(SyntaxFactory.TriviaList(remainingTrivia),
+                                                                                         DocumentingCommentUtilities.IsDocumentationComment);
+
+        return remainingTrivia[firstDocumentingIndex].FullSpan.Start < commentTrivia.FullSpan.Start;
+    }
+
+    /// <summary>
     /// Removes the single-line and multi-line comments from a trivia list
     /// </summary>
     /// <param name="triviaList">Trivia list</param>
@@ -202,6 +232,7 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
                 var commentTrivia = root.FindTrivia(diagnostic.Location.SourceSpan.Start, findInsideTrivia: true);
 
                 if (IsRemovableComment(commentTrivia)
+                    && DetachesDocumentationComment(commentTrivia) == false
                     && KeepsTheTokensApart(root, commentTrivia, context.CancellationToken))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3201Title,

@@ -157,8 +157,8 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
 
     /// <summary>
     /// Verifies that elements starting on the line where the previous top-level element ends are reported, after
-    /// nothing, after spaces, after a character reference that stands for white space, and as the second and the third
-    /// element of one line
+    /// nothing, after spaces, after a character reference that stands for white space, as the second and the third element
+    /// of one line, and behind and in front of an inline element
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -186,10 +186,15 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
 
                                     /// <summary>Count</summary>&#32;{|#4:<remarks>Remarks</remarks>|}
                                     int B;
+
+                                    /// <summary>
+                                    /// Value
+                                    /// </summary>{|#5:<c>x</c>|}{|#6:<remarks>Remarks</remarks>|}
+                                    int D;
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 5));
+        await Verify(testData, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 7));
     }
 
     /// <summary>

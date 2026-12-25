@@ -1,6 +1,4 @@
-﻿using System;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -65,28 +63,14 @@ public static class CommentTouchUtilities
     }
 
     /// <summary>
-    /// Determines whether the trivia is a comment that counts as touching code (SHARED-TOUCH-001): an ordinary comment, which
-    /// one that documents a declaration is not. A comment that starts with <c>/***</c> documents nothing, as the compiler
-    /// reads it, whether or not documentation comments are parsed
+    /// Determines whether the trivia is a comment that counts as touching code (SHARED-TOUCH-001): an ordinary comment
+    /// (<see cref="DocumentingCommentUtilities.IsOrdinaryComment"/>), which one that documents a declaration is not
     /// </summary>
     /// <param name="trivia">The trivia</param>
     /// <returns><see langword="true"/> if the trivia is such a comment; otherwise, <see langword="false"/></returns>
     public static bool IsCountedComment(SyntaxTrivia trivia)
     {
-        return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-               && DocumentingCommentUtilities.IsDocumentingComment(trivia, IsReadAsDocumentation) == false;
-    }
-
-    /// <summary>
-    /// Determines whether the compiler reads the trivia as a documentation comment when it parses them
-    /// </summary>
-    /// <param name="trivia">The trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a documentation comment to the compiler; otherwise, <see langword="false"/></returns>
-    private static bool IsReadAsDocumentation(SyntaxTrivia trivia)
-    {
-        return DocumentingCommentUtilities.IsDocumentationComment(trivia)
-               && (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                   && trivia.ToString().StartsWith("/***", StringComparison.Ordinal)) == false;
+        return DocumentingCommentUtilities.IsOrdinaryComment(trivia);
     }
 
     /// <summary>

@@ -193,21 +193,21 @@ public class DocCommentElementNormalizerTests
                                                  public class C
                                                  {
                                                      /// <summary>
-                                                     /// Use <c>first
-                                                     /// second</c> carefully.
+                                                     /// Use <note>first
+                                                     /// second</note> carefully.
                                                      /// </summary>
                                                      public void M()
                                                      {
                                                      }
                                                  }
                                                  """,
-                                                 "c");
+                                                 "note");
 
         const string expected = """
-                                <c>
+                                <note>
                                     /// first
                                     /// second
-                                    /// </c>
+                                    /// </note>
                                 """;
 
         // Act

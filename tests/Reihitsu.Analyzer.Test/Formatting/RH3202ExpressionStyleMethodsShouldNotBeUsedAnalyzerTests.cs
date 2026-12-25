@@ -1732,6 +1732,43 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that a comment that starts on the label's line of a switch section and ends in front of the section's block, in a
+    /// lambda of the method body, withholds the fix, because the fix would split the line on which the comment ends, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCommentThatEndsInFrontOfASwitchSectionBlockInLambdaOfMethodWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    Action<int> M() {|RH3202:=> x =>
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: /* a
+                                                b */ { A(); break; }
+                                        }
+                                    }|};
+
+                                    static void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that no fix is offered for a method whose body holds a comment inside a variable declaration, which the
     /// formatter refuses
     /// </summary>

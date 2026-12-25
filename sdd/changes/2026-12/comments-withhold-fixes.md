@@ -5,13 +5,13 @@
 | Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | SHARED-FIX-017, RH5104-010 (new); RH5104-004, RH5104-006, RH5104-007, RH5104-008 (changed); wording or examples only: RH5104-005, RH2001-004, RH2001-007, RH3001-005, RH3001-009, RH3002-008, RH3003-004, RH3004-003, RH3004-011, RH3004-012, RH3005-006, RH3006-003, RH3101-006, RH3103-004, RH3202-002, RH3204-003, RH3208-003, RH5101-004, RH5102-004, RH5103-003, RH5107-004, RH5108-003, RH5109-004, RH5110-003, RH5110-006, RH5111-005, RH5113-005, RH5114-003, RH5201-002, RH5301-004, RH5302-005, RH5305-004, RH5307-004, RH5308-005, RH5401-003, RH5402-003, RH5403-003, RH5404-004, RH5408-003, RH5408-005, RH5417-003, RH5419-004, RH5501-003, RH5503-003, RH5505-003, RH5507-003, RH5509-003, RH5511-003, RH5513-004, RH5515-003, RH5517-003, RH5519-003, RH5521-003, RH5523-003, RH5525-003, RH5527-003, RH5530-004, RH5602-004, RH6002-006, RH6003-004, RH6016-004, RH6016-005, RH6021-005, RH7004-004, RH7101-004, RH7101-007, SHARED-AFTERBRACE-002, SHARED-ATTR-017, SHARED-ATTR-020, SHARED-ATTR-026, SHARED-ATTR-029, SHARED-BODY-003, SHARED-BRACE-002, SHARED-CASING-010, SHARED-EMPTY-003, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-FIX-003, SHARED-FIX-007, SHARED-GAP-001, SHARED-GETONLY-003, SHARED-GETONLY-005, SHARED-GETONLY-008, SHARED-MODORDER-002, SHARED-ORDER-009, SHARED-PARENS-002, SHARED-SPACING-002, SHARED-STMT-004, SHARED-STMT-007, SHARED-TRAIL-003, SHARED-WS-001, SHARED-WS-002 |
-| Depends on | [A tab in the code withholds every code fix but the one that removes it](tabs-withhold-fixes.md) |
+| Depends on | [A tab in the code withholds every code fix but the one that removes it](tabs-withhold-fixes.md), [A comment that starts with three stars is an ordinary comment for every rule](three-star-comments-are-ordinary.md) |
 
 ## What
 
 - **A comment withholds the fixes that change its line.** While a comment that RH5104 (Comments must be on their own line) reports stands on a line, no code fix is offered that would change that line. The diagnostics stay reported (SHARED-FIX-017).
 - **A line that only moves is not changed.** A fix that moves the line as a whole, indents it differently, or inserts or removes a blank line next to it stays offered. So does a fix that changes only the line break behind the line.
-- **Every comment RH5104 reports counts**, also one it offers no fix for, and also where RH5104 is turned off. No other comment counts: not one on a line of its own, not a documentation comment that documents a declaration, not one on the line of a directive, and not one inside an interpolated string that spans lines.
+- **Every comment RH5104 reports counts**, also one it offers no fix for, and also where RH5104 is turned off. A comment that starts with `/***` is an ordinary comment, so it counts wherever RH5104 reports it. No other comment counts: not one on a line of its own, not a documentation comment that documents a declaration, not one on the line of a directive, and not one inside an interpolated string that spans lines.
 - **Every fix but five.** The list of exceptions is complete: RH3201, RH5104, RH5601, RH6025, and RH8401. A rename and a fix within the line are withheld as well.
 - **Only the file of the diagnostic counts**, on every line the fix changes there. A comment in another file that a fix changes withholds nothing.
 - **A Fix All** leaves the diagnostics uncorrected whose own fix is withheld, and corrects the others.
@@ -245,6 +245,8 @@ Each of these fixes is offered on `main` and keeps the comment on its line, or b
 | RH7101 (combined field declarations) | `private int _x, _y; // vertical` | `private int _x;` and `private int _y; // vertical` |
 | RH5412 to RH5416 and RH5418 (empty type declarations) | `class B { } // note` | `class B; // note` |
 | RH8402 (copyright header) | `/* old copyright */ namespace N;` as the first line | the configured header in place of the comment, and `namespace N;` below it |
+
+This holds for a comment that starts with `/***` as well: for `class K { } /*** d ***/;`, `main` offers the RH5412 fix, which gives `class K; /*** d ***/`, and after, none is offered. On a line of its own between the brace and the semicolon, the same comment does not withhold it (SHARED-EMPTY-008).
 
 ### 9. Documentation — a new section and three examples
 

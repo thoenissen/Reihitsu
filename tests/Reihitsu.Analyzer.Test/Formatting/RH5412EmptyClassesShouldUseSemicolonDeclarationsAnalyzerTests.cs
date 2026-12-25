@@ -1935,8 +1935,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies the specification example of comments that are not documentation comments: a line comment with four slashes
-    /// and the empty block comment <c>/**/</c> between the closing brace and the semicolon keep the fix, under LF and CRLF
+    /// Verifies the specification example of comments that are not documentation comments: a line comment with four
+    /// slashes, the empty block comment <c>/**/</c>, and a comment that starts with <c>/***</c> between the closing brace and the
+    /// semicolon keep the fix, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1959,6 +1960,12 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                 /**/
                                 ;
 
+                                class {|RH5412:N|}
+                                {
+                                }
+                                /*** d ***/
+                                ;
+
                                 enum E
                                 {
                                     A
@@ -1970,6 +1977,9 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
                                  class L;
                                  /**/
+
+                                 class N;
+                                 /*** d ***/
 
                                  enum E
                                  {
@@ -2015,6 +2025,110 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                    """;
 
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts with <c>/***</c> on a line of its own between the closing brace and the semicolon keeps
+    /// the fix and stays in its place, and that the documentation of the declaration behind it does not change, in every
+    /// documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="source">Source with markup for the expected diagnostic</param>
+    /// <param name="fixedSource">Expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-008")]
+    [Requirement("SHARED-COMMENT-001")]
+    [DataRow("class {|RH5412:K|}\n{\n}\n/***/\n;\nclass E;", "class K;\n/***/\nclass E;", DisplayName = "Of nothing but one star")]
+    [DataRow("class {|RH5412:K|}\n{\n}\n/*** d ***/\n;\n\nclass E;", "class K;\n/*** d ***/\n\nclass E;", DisplayName = "In front of a declaration")]
+    [DataRow("class {|RH5412:K|}\n{\n}\n/*** d ***/\n;\n/// <summary>P</summary>\nclass P;", "class K;\n/*** d ***/\n/// <summary>P</summary>\nclass P;", DisplayName = "In front of a documented declaration")]
+    [DataRow("class {|RH5412:K|}\n{\n}\n/*** a\n   b ***/\n;\nclass E;", "class K;\n/*** a\n   b ***/\nclass E;", DisplayName = "On two lines")]
+    public async Task VerifyThreeStarCommentOnItsOwnLineBetweenClosingBraceAndSemicolonKeepsTheFixInEveryDocumentationMode(string source,
+                                                                                                                           string fixedSource)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLineAndDocumentationMode(source, fixedSource, endOfLine, DocumentationMode.Parse);
+            await VerifyCodeFixWithEndOfLineAndDocumentationMode(source, fixedSource, endOfLine, DocumentationMode.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts with <c>/***</c> between the closing brace and the semicolon withholds the fix when it
+    /// shares a line with the brace or the semicolon, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="source">Source with markup for the expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("class {|RH5412:K|}\n{\n} /*** d ***/;", DisplayName = "Behind the closing brace")]
+    [DataRow("class {|RH5412:K|}\n{\n} /***/;", DisplayName = "Of nothing but one star")]
+    [DataRow("class {|RH5412:K|}\n{\n}\n/*** d ***/ ; class E;", DisplayName = "In front of a declaration on the line of the semicolon")]
+    [DataRow("class {|RH5412:K|}\n{\n}\n/*** d ***/ ;\n/// <summary>P</summary>\nclass P;", DisplayName = "In front of a documented declaration")]
+    [DataRow("class {|RH5412:K|}\n{\n} /*** a\n   b ***/;\nclass E;", DisplayName = "On two lines")]
+    public async Task VerifyThreeStarCommentOnTheLineOfTheClosingBraceOrTheSemicolonWithholdsTheFixInEveryDocumentationMode(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Parse);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts with <c>/***</c> behind the semicolon withholds the fix, at the end of the file as in the
+    /// specification example, in front of a declaration on its line, and in front of a documented declaration, in every
+    /// documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="source">Source with markup for the expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-012")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("class {|RH5412:L|}\n{\n} // note\n; /*** e ***/", DisplayName = "At the end of the file")]
+    [DataRow("class {|RH5412:K|}\n{\n} // note\n; /*** e ***/ class E;", DisplayName = "In front of a declaration on its line")]
+    [DataRow("class {|RH5412:K|}\n{\n} // note\n; /*** e ***/\n/// <summary>P</summary>\nclass P;", DisplayName = "In front of a documented declaration")]
+    public async Task VerifyThreeStarCommentBehindTheSemicolonWithholdsTheFixInEveryDocumentationMode(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Parse);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.None);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment next to a comment that starts with <c>/***</c> withholds the fix, between the
+    /// closing brace and the semicolon and behind the semicolon, in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-EMPTY-008")]
+    [Requirement("SHARED-EMPTY-012")]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    public async Task VerifyDocumentationCommentNextToAThreeStarCommentWithholdsTheFixInEveryDocumentationMode(DocumentationMode documentationMode)
+    {
+        const string testData = """
+                                class {|RH5412:K|}
+                                {
+                                }
+                                /*** a ***/ /** d */
+                                ;
+
+                                class {|RH5412:L|}
+                                {
+                                }
+                                /*** a ***/ /// d
+                                ;
+
+                                class {|RH5412:N|}
+                                {
+                                } // note
+                                ; /*** a ***/ /** d */
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData, documentationMode);
     }
 
     /// <summary>

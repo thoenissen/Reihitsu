@@ -18,8 +18,9 @@ namespace Reihitsu.Formatter.Pipeline.DocumentationComments;
 /// non-verbatim interpolated string below C# 11 (FMT-BREAK-044). It also
 /// normalizes XML documentation comments to repository-specific layout rules. Element-level layout
 /// decisions live in <see cref="DocCommentElementNormalizer"/>; this phase locates the candidate
-/// elements, splices in their normalized text — repeating until no candidate is left, because only
-/// the outermost ones can be rebuilt per round — and fixes the <c>///</c> line prefixes. A comment that stays behind code
+/// elements, splices in their normalized text and a new line between adjacent elements of which one spans
+/// lines (FMT-DOC-020) — repeating until no change is left, because only
+/// the outermost candidates can be rebuilt per round — and fixes the <c>///</c> line prefixes. A comment that stays behind code
 /// because it documents nothing, or that holds an element without an end tag of its own, keeps its text as written. <see cref="LayOutElement"/>
 /// applies the same element layout to one element alone, for <see cref="ReihitsuFormatter.FormatDocumentationElementInDocumentAsync"/>
 /// </summary>
@@ -29,10 +30,11 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
 
     /// <summary>
     /// Upper bound on the rebuild rounds a single comment may take. Each round resolves one nesting
-    /// level, so real documentation finishes in one or two; the bound only guards against a rebuild
-    /// that would otherwise keep reporting the same element as a candidate
+    /// level, separating adjacent elements may take one more, and so may every rebuilt element whose tag spans lines and
+    /// which others on its last line wait for. Real documentation finishes in two or three; the bound only guards against a
+    /// rebuild that would otherwise keep reporting the same element as a candidate
     /// </summary>
-    private const int MaximumNormalizationRounds = 16;
+    private const int MaximumNormalizationRounds = 64;
 
     #endregion // Constants
 
@@ -91,12 +93,13 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <summary>
     /// Lays out one element of a single-line documentation comment where it stands in its syntax tree, as this phase lays
     /// out that element when it formats the comment, and changes nothing outside the element (FMT-PIPE-032). The element's
-    /// nested candidates are rebuilt in further rounds, as the phase rebuilds them; every line the element gains starts
+    /// nested candidates are rebuilt in further rounds, as the phase rebuilds them, while the element and the one behind it
+    /// stay on their lines and the element's own line is read as it is written; every line the element gains starts
     /// with the indentation in front of the <c>///</c> on the line of the element's start tag
     /// </summary>
     /// <param name="syntaxTree">Syntax tree holding the element</param>
     /// <param name="element">The element, closed by an end tag of its own</param>
-    /// <param name="endOfLine">The document's line ending, written between the lines of an expanded element</param>
+    /// <param name="endOfLine">The document's line ending, written in front of every line the element gains</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The syntax tree with the element laid out, or the unchanged tree when the element is already canonical</returns>
     internal static SyntaxTree LayOutElement(SyntaxTree syntaxTree, XmlElementSyntax element, string endOfLine, CancellationToken cancellationToken)
@@ -106,17 +109,14 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         for (var round = 0; round < MaximumNormalizationRounds && element != null; round++)
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
-            var replacements = BuildOutermostReplacements(element.DescendantNodesAndSelf().OfType<XmlElementSyntax>(),
-                                                          sourceText,
-                                                          endOfLine,
-                                                          cancellationToken);
+            var changes = BuildChanges(element.DescendantNodesAndSelf(), sourceText, endOfLine, cancellationToken);
 
-            if (replacements.Count == 0)
+            if (changes.Count == 0)
             {
                 break;
             }
 
-            syntaxTree = syntaxTree.WithChangedText(sourceText.WithChanges(replacements));
+            syntaxTree = syntaxTree.WithChangedText(sourceText.WithChanges(changes));
             element = GetElementStartingAt(syntaxTree.GetRoot(cancellationToken), elementStart);
         }
 
@@ -202,74 +202,139 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Builds the replacements of the outermost normalization candidates among the specified elements. A candidate nested
-    /// inside another candidate is skipped, because rebuilding the outer element already replaces the text the inner one
-    /// occupies and both replacements would overwrite each other
+    /// Builds the changes of one round: the replacements of the outermost normalization candidates among the specified nodes,
+    /// and a new line in front of an element that starts directly behind another one when one of the two spans lines
+    /// (FMT-DOC-020). Everything inside a candidate waits for the next round, because rebuilding the candidate already
+    /// replaces its text. An element that is a candidate itself does not count as spanning lines yet, because the rebuild may
+    /// collapse it onto one line; one that is no candidate and spans lines keeps doing so. The line on which a change ends
+    /// starts with the indentation of the changed element's own line afterwards, so the elements behind the change on that
+    /// line take this indentation (FMT-DOC-019). Behind a rebuilt element with a tag that spans lines, that line may start with a
+    /// later line of the tag instead, so the elements that start on it wait for the next round, which reads the line again.
+    /// So do the elements that start on the line on which a waiting element ends, because its rebuild may move that line
     /// </summary>
-    /// <param name="elements">Elements to inspect</param>
-    /// <param name="sourceText">Source text the elements belong to</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="nodes">Nodes to inspect, in document order</param>
+    /// <param name="sourceText">Source text the nodes belong to</param>
+    /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The replacements, ordered from the last element to the first, or an empty list if no element required rebuilding</returns>
-    private static List<TextChange> BuildOutermostReplacements(IEnumerable<XmlElementSyntax> elements,
-                                                               SourceText sourceText,
-                                                               string endOfLine,
-                                                               CancellationToken cancellationToken)
+    /// <returns>The changes in document order, or an empty list if no element required one</returns>
+    private static List<TextChange> BuildChanges(IEnumerable<SyntaxNode> nodes,
+                                                 SourceText sourceText,
+                                                 string endOfLine,
+                                                 CancellationToken cancellationToken)
     {
-        var candidates = elements.Where(obj => DocCommentElementNormalizer.RequiresNormalization(obj, sourceText))
-                                 .ToList();
-        var candidateSet = new HashSet<XmlElementSyntax>(candidates);
-        var replacements = new List<TextChange>();
+        var changes = new List<TextChange>();
+        var lineIndentations = new Dictionary<int, string>();
+        var elementsByEnd = new Dictionary<int, (string Indentation, bool SpansLines)>();
+        var handledEnd = 0;
+        var waitingLine = -1;
 
-        foreach (var element in candidates.Where(obj => obj.Ancestors().OfType<XmlElementSyntax>().Any(candidateSet.Contains) == false)
-                                          .OrderByDescending(obj => obj.Span.Start))
+        foreach (var element in nodes.OfType<XmlNodeSyntax>().Where(DocCommentElementNormalizer.IsLaidOutElement))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            replacements.Add(new TextChange(element.Span, DocCommentElementNormalizer.BuildReplacement(element, sourceText, endOfLine)));
+            if (element.SpanStart < handledEnd)
+            {
+                continue;
+            }
+
+            var startLine = sourceText.Lines.GetLineFromPosition(element.SpanStart);
+            var endLine = sourceText.Lines.GetLineFromPosition(element.Span.End);
+
+            if (startLine.LineNumber == waitingLine)
+            {
+                waitingLine = endLine.LineNumber;
+                handledEnd = element.Span.End;
+
+                continue;
+            }
+
+            var candidate = GetCandidate(element, sourceText);
+            var spansLines = candidate == null && startLine != endLine;
+            var gapStart = GetGapStart(sourceText, startLine, element.SpanStart);
+
+            if (elementsByEnd.TryGetValue(gapStart, out var previousElement)
+                && (previousElement.SpansLines || spansLines))
+            {
+                var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText, startLine);
+
+                changes.Add(new TextChange(TextSpan.FromBounds(gapStart, element.SpanStart),
+                                           $"{endOfLine}{documentationPrefix}{previousElement.Indentation}"));
+                lineIndentations[startLine.LineNumber] = previousElement.Indentation;
+            }
+
+            var indentation = GetLaidOutIndentation(element, sourceText, startLine.LineNumber, lineIndentations);
+
+            if (candidate != null)
+            {
+                changes.Add(new TextChange(element.Span,
+                                           DocCommentElementNormalizer.BuildReplacement(candidate, sourceText, endOfLine, indentation)));
+                lineIndentations[endLine.LineNumber] = indentation;
+                handledEnd = element.Span.End;
+
+                if (DocCommentElementNormalizer.HasTagSpanningLines(candidate, sourceText))
+                {
+                    waitingLine = endLine.LineNumber;
+                }
+            }
+
+            elementsByEnd[element.Span.End] = (indentation, spansLines);
         }
 
-        return replacements;
+        return changes;
     }
 
     /// <summary>
-    /// Rebuilds the outermost normalization candidates of a documentation comment
+    /// Gets a laid-out element as a normalization candidate
     /// </summary>
-    /// <param name="commentText">Text of the documentation comment</param>
-    /// <param name="commentSpan">Span the comment text occupies in <paramref name="sourceText"/></param>
-    /// <param name="documentationComment">Structured documentation comment</param>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The rebuilt comment text, or <see langword="null"/> if no element required rebuilding</returns>
-    private static string NormalizeOutermostElements(string commentText,
-                                                     TextSpan commentSpan,
-                                                     DocumentationCommentTriviaSyntax documentationComment,
-                                                     SourceText sourceText,
-                                                     string endOfLine,
-                                                     CancellationToken cancellationToken)
+    /// <param name="element">The element</param>
+    /// <param name="sourceText">Source text the element belongs to</param>
+    /// <returns>The element, or <see langword="null"/> if it has no end tag of its own or needs no rebuild</returns>
+    private static XmlElementSyntax GetCandidate(XmlNodeSyntax element, SourceText sourceText)
     {
-        var replacements = BuildOutermostReplacements(documentationComment.DescendantNodes().OfType<XmlElementSyntax>(),
-                                                      sourceText,
-                                                      endOfLine,
-                                                      cancellationToken);
+        return element is XmlElementSyntax elementWithEndTag
+               && DocCommentElementNormalizer.RequiresNormalization(elementWithEndTag, sourceText)
+                   ? elementWithEndTag
+                   : null;
+    }
 
-        if (replacements.Count == 0)
+    /// <summary>
+    /// Gets the indentation of the line on which an element starts, as the round lays that line out
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <param name="sourceText">Source text the element belongs to</param>
+    /// <param name="lineNumber">Number of the line on which the element starts</param>
+    /// <param name="lineIndentations">Indentations by line number; a line that is missing is read as written and added</param>
+    /// <returns>The indentation</returns>
+    private static string GetLaidOutIndentation(XmlNodeSyntax element,
+                                                SourceText sourceText,
+                                                int lineNumber,
+                                                Dictionary<int, string> lineIndentations)
+    {
+        if (lineIndentations.TryGetValue(lineNumber, out var indentation) == false)
         {
-            return null;
+            indentation = DocCommentElementNormalizer.GetLineIndentation(element, sourceText);
+            lineIndentations[lineNumber] = indentation;
         }
 
-        var normalizedCommentText = commentText;
+        return indentation;
+    }
 
-        foreach (var replacement in replacements)
+    /// <summary>
+    /// Gets the start of the white space directly in front of a position, without leaving the line of that position
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="line">Line holding the position</param>
+    /// <param name="position">Position behind the white space</param>
+    /// <returns>The start of the white space, or the position itself when no white space precedes it</returns>
+    private static int GetGapStart(SourceText sourceText, TextLine line, int position)
+    {
+        while (position > line.Start
+               && char.IsWhiteSpace(sourceText[position - 1]))
         {
-            var relativeStart = replacement.Span.Start - commentSpan.Start;
-            var relativeEnd = replacement.Span.End - commentSpan.Start;
-
-            normalizedCommentText = $"{normalizedCommentText.Substring(0, relativeStart)}{replacement.NewText}{normalizedCommentText.Substring(relativeEnd)}";
+            position--;
         }
 
-        return normalizedCommentText;
+        return position;
     }
 
     /// <summary>
@@ -318,18 +383,18 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Rebuilds normalization candidates until none is left. Only the outermost candidates can be
+    /// Rebuilds normalization candidates and separates adjacent elements until no change is left. Only the outermost candidates can be
     /// rebuilt in one round, so a <c>&lt;code&gt;</c> that needs alignment inside a <c>&lt;remarks&gt;</c>
     /// that needs alignment used to be reached by the next pipeline run instead, which broke the
     /// two-run convergence invariant. A round that changes nothing ends the loop, so the
-    /// cost is one extra parse per nesting level and none at all for the common single-candidate comment
+    /// cost is one extra parse per nesting level and per rebuilt element whose tag spans lines and which others wait for
     /// </summary>
     /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
     /// <param name="documentationComment">Structured documentation comment</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The rebuilt comment text, or <see langword="null"/> if no element required rebuilding</returns>
+    /// <returns>The changed comment text, or <see langword="null"/> if no element required rebuilding or a line of its own</returns>
     private static string NormalizeElementsUntilStable(SyntaxTrivia documentationCommentTrivia,
                                                        DocumentationCommentTriviaSyntax documentationComment,
                                                        SourceText sourceText,
@@ -339,19 +404,21 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         var currentComment = documentationComment;
         var currentSourceText = sourceText;
         var currentSpan = documentationCommentTrivia.FullSpan;
-        var currentText = sourceText.ToString(currentSpan);
         string normalizedCommentText = null;
 
         for (var round = 0; round < MaximumNormalizationRounds; round++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var roundText = NormalizeOutermostElements(currentText, currentSpan, currentComment, currentSourceText, endOfLine, cancellationToken);
+            var changes = BuildChanges(currentComment.DescendantNodes(), currentSourceText, endOfLine, cancellationToken);
 
-            if (roundText == null)
+            if (changes.Count == 0)
             {
                 break;
             }
+
+            var changedText = currentSourceText.WithChanges(changes);
+            var roundText = changedText.ToString(new TextSpan(currentSpan.Start, currentSpan.Length + changedText.Length - currentSourceText.Length));
 
             normalizedCommentText = roundText;
 
@@ -362,19 +429,19 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
 
             currentSourceText = SourceText.From(roundText);
             currentSpan = roundTrivia.FullSpan;
-            currentText = roundText;
         }
 
         return normalizedCommentText;
     }
 
     /// <summary>
-    /// Normalizes a documentation comment if any supported XML element requires it
+    /// Normalizes a documentation comment if an XML element has to be rebuilt or needs a line of its own (FMT-DOC-020), or if a
+    /// line prefix is not canonical
     /// </summary>
     /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
     /// <param name="documentationComment">Structured documentation comment</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The normalized comment text, or <see langword="null"/> if no change is required</returns>
     private static string NormalizeDocumentationComment(SyntaxTrivia documentationCommentTrivia,
