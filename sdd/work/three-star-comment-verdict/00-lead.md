@@ -27,4 +27,5 @@ _None._
 
 ## Progress
 
-- Last finished: claim. Next: spec author.
+- Last finished: spec author, `shape question` (`01-spec-author.md`, 55c5a6f7). Batch 1 of output questions (1 RH5034, 2 RH3201, 3 RH7501 fix, 4 empty-type fixes; options A and B each) is asked in the chat; the run waits for the answer. Next: record the answers, then the full draft.
+- Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them.
