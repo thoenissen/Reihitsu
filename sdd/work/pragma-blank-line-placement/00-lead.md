@@ -28,4 +28,4 @@ _None yet._
 
 ## Status
 
-Last step: claim and intake check. Next: spec author, shape question first.
+Last step: spec author handed over `shape question` (01-spec-author.md). First batch asked in the chat on 2026-12-25: questions 1–5 as in the handover, with the same labels, plus question 6 from the lead (only with 1B): a documentation comment above `#pragma warning restore` directly above its member — A: unchanged from `main`, blank line above the comment only; B: also a blank line behind the `restore`. Waiting for the answers. Next: record them, then continue or respawn the spec author for the full draft.
