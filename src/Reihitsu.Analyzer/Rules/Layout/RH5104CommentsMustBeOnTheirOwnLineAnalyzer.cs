@@ -1,4 +1,7 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+using System.Threading;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
@@ -38,6 +41,35 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
     #endregion // Constructor
 
     #region Methods
+
+    /// <summary>
+    /// Gets the span of every comment the rule reports, whatever the configuration of the rule. The comments are read from
+    /// the text parsed with documentation comments, so the result does not depend on the documentation mode. Comments inside
+    /// preprocessor directives belong to structured trivia and are not visited
+    /// </summary>
+    /// <param name="syntaxTree">Syntax tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The spans of the reported comments, in source order</returns>
+    internal static IEnumerable<TextSpan> GetReportedCommentSpans(SyntaxTree syntaxTree, CancellationToken cancellationToken)
+    {
+        var syntaxRoot = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, cancellationToken);
+        var sourceText = syntaxTree.GetText(cancellationToken);
+        var codeLines = GetCodeLines(syntaxRoot, sourceText);
+
+        foreach (var comment in syntaxRoot.DescendantTokens().SelectMany(CommentPositionUtilities.GetOrdinaryCommentsOfParsedTree))
+        {
+            // Each line of a run of /// lines is a comment of its own
+            var reportedSpans = CommentPositionUtilities.GetCommentLocations(comment)
+                                                        .Select(location => location.SourceSpan)
+                                                        .Where(commentSpan => SharesLineWithCode(commentSpan, codeLines, sourceText)
+                                                                              && IsInsideMultiLineInterpolatedString(comment) == false);
+
+            foreach (var commentSpan in reportedSpans)
+            {
+                yield return commentSpan;
+            }
+        }
+    }
 
     /// <summary>
     /// Determines whether the comment stands between the first and the last token of an interpolated string that spans
@@ -119,29 +151,14 @@ public class RH5104CommentsMustBeOnTheirOwnLineAnalyzer : DiagnosticAnalyzerBase
     }
 
     /// <summary>
-    /// Analyzes the syntax tree. Its comments are read from the text parsed with documentation comments, so the diagnostics
-    /// do not depend on the documentation mode. Comments inside preprocessor directives belong to structured trivia and are
-    /// not visited
+    /// Analyzes the syntax tree
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
-        var syntaxRoot = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(context.Tree, context.CancellationToken);
-        var sourceText = context.Tree.GetText(context.CancellationToken);
-        var codeLines = GetCodeLines(syntaxRoot, sourceText);
-
-        foreach (var comment in syntaxRoot.DescendantTokens().SelectMany(CommentPositionUtilities.GetOrdinaryCommentsOfParsedTree))
+        foreach (var commentSpan in GetReportedCommentSpans(context.Tree, context.CancellationToken))
         {
-            // Each line of a run of /// lines is a comment of its own
-            var reportedSpans = CommentPositionUtilities.GetCommentLocations(comment)
-                                                        .Select(location => location.SourceSpan)
-                                                        .Where(commentSpan => SharesLineWithCode(commentSpan, codeLines, sourceText)
-                                                                              && IsInsideMultiLineInterpolatedString(comment) == false);
-
-            foreach (var commentSpan in reportedSpans)
-            {
-                context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, commentSpan)));
-            }
+            context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, commentSpan)));
         }
     }
 

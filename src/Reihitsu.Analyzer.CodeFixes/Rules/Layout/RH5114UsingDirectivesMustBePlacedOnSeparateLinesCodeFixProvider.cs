@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -26,10 +25,9 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
     #region Methods
 
     /// <summary>
-    /// Applies the code fix. Only the gap between the two directives is rewritten: comments that trail the
-    /// previous directive stay on its line, the whitespace behind them is replaced by a line break and the
-    /// scope's indentation, and any whitespace that leads the moved directive is dropped. The directives
-    /// are neither reordered nor separated by a blank line
+    /// Applies the code fix. Only the gap between the two directives is rewritten: it is replaced by a line break and the
+    /// scope's indentation. The gap holds nothing but whitespace, because RH5104 reports every comment in it, and such a
+    /// comment withholds the fix (SHARED-FIX-017). The directives are neither reordered nor separated by a blank line
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="previousDirective">Using directive whose line the moved directive shares</param>
@@ -49,30 +47,16 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
         }
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var previousTrailingTrivia = previousDirective.GetTrailingTrivia().Reverse().SkipWhile(IsWhitespace).Reverse();
-        var directiveLeadingTrivia = directive.GetLeadingTrivia().SkipWhile(IsWhitespace);
         var indentation = UsingDirectiveOrderingUtilities.GetLineIndentation(UsingDirectiveOrderingUtilities.GetUsings(directive.Parent)[0]);
-        var replacementText = $"{SyntaxFactory.TriviaList(previousTrailingTrivia).ToFullString()}{LineEndingUtilities.DetectEndOfLine(root)}{indentation}{SyntaxFactory.TriviaList(directiveLeadingTrivia).ToFullString()}";
+        var replacementText = $"{LineEndingUtilities.DetectEndOfLine(root)}{indentation}";
         var replacementSpan = TextSpan.FromBounds(previousDirective.Span.End, directive.Span.Start);
 
         return document.WithText(sourceText.Replace(replacementSpan, replacementText));
     }
 
     /// <summary>
-    /// Determines whether a trivia is whitespace
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is whitespace; otherwise, <see langword="false"/></returns>
-    private static bool IsWhitespace(SyntaxTrivia trivia)
-    {
-        return trivia.IsKind(SyntaxKind.WhitespaceTrivia);
-    }
-
-    /// <summary>
     /// Gets the using directive that precedes the given directive in its list when the gap between them
-    /// can be rewritten. The fix is withheld when the directives no longer share a line, when a
-    /// documentation comment leads the moved directive — moving it to the start of a line would turn it
-    /// into a misplaced documentation comment — or when a syntax error touches the gap
+    /// can be rewritten. The fix is withheld when the directives no longer share a line or when a syntax error touches the gap
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="directive">Reported using directive</param>
@@ -90,11 +74,6 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
         var previousDirective = usingDirectives[directiveIndex - 1];
 
         if (RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.StartsOnLineOfPreviousDirective(previousDirective, directive) == false)
-        {
-            return null;
-        }
-
-        if (directive.GetLeadingTrivia().Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia))
         {
             return null;
         }

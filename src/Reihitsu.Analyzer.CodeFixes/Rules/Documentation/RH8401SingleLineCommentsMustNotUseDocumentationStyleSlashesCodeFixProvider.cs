@@ -98,6 +98,9 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
+    protected override bool IsWithheldForCommentsOnChangedLines => false;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var syntaxTree = await context.Document.GetSyntaxTreeAsync(context.CancellationToken).ConfigureAwait(false);
