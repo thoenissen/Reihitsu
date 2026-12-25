@@ -55,24 +55,30 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Spec author | Does the missing RH5114 fix need a question? | No; it is a bug against RH5114-003, whose example gets the `/** */` case | The requirement names no exception and gives exactly one output | An unchanged requirement demands the output | pending |
-| 2 | Spec author | Change doc | One, for questions 1 to 5 | They share one cause | Internal | pending |
-| 3 | Spec author | State FMT-DOC-003, FMT-DOC-014, FMT-BLANK-018 by the comment's cause instead of its place | Yes, as far as the answers allow | One statement instead of two sets | Internal wording | pending |
-| 4 | Skeptic | Statement blank-line fixes (RH5001 to RH5010, RH5012 to RH5019, RH5021, RH5029) and RH5405 to RH5407 tear a comment that documents nothing off its line | Repaired in this run; the change doc's entry 6 names them by cause | They are part of the cause, and the text on `main` is misplaced | Bugs against SHARED-STMT-004 and SHARED-BRACE-002, both unchanged | pending |
-| 5 | Skeptic | Fixes withheld for such a comment although the `//` twin gets one: RH5101, RH5102, RH5107, RH5108, RH5109, RH7004, RH3103, RH7102, and RH3102 for `{ /// c` above `;` | They stay withheld; each spec states it | A rare class, nothing is damaged (`sdd/policy.md`, *Code-fix coverage*) | Withholding a fix for a rare class puts nothing in question; name the class in the PR's `Review notes` | pending |
-| 6 | Skeptic | RH3102 offers its fix for `; /// done` | Withheld | RH3102-004 demands it | Bug against an unchanged requirement | pending |
-| 7 | Skeptic | RH5114 with several such comments in the gap, or one that spans lines | Fixed like the twin (extends decision 1) | RH5114-003 names no exception | Unchanged requirement | pending |
+| 1 | Spec author | Does the missing RH5114 fix need a question? | No; it is a bug against RH5114-003, whose example gets the `/** */` case | The requirement names no exception and gives exactly one output | An unchanged requirement demands the output | 6b71e8c |
+| 2 | Spec author | Change doc | One, for questions 1 to 5 | They share one cause | Internal | 6b71e8c |
+| 3 | Spec author | State FMT-DOC-003, FMT-DOC-014, FMT-BLANK-018 by the comment's cause instead of its place | Yes, as far as the answers allow | One statement instead of two sets | Internal wording | 6b71e8c |
+| 4 | Skeptic | Statement blank-line fixes (RH5001 to RH5010, RH5012 to RH5019, RH5021, RH5029) and RH5405 to RH5407 tear a comment that documents nothing off its line | Repaired in this run; the change doc's entry 6 names them by cause | They are part of the cause, and the text on `main` is misplaced | Bugs against SHARED-STMT-004 and SHARED-BRACE-002, both unchanged | 6b71e8c |
+| 5 | Skeptic | Fixes withheld for such a comment although the `//` twin gets one: RH5101, RH5102, RH5107, RH5108, RH5109, RH7004, RH3103, RH7102, and RH3102 for `{ /// c` above `;` | They stay withheld; each spec states it | A rare class, nothing is damaged (`sdd/policy.md`, *Code-fix coverage*) | Withholding a fix for a rare class puts nothing in question; name the class in the PR's `Review notes` | 6b71e8c |
+| 6 | Skeptic | RH3102 offers its fix for `; /// done` | Withheld | RH3102-004 demands it | Bug against an unchanged requirement | 6b71e8c |
+| 7 | Skeptic | RH5114 with several such comments in the gap, or one that spans lines | Fixed like the twin (extends decision 1) | RH5114-003 names no exception | Unchanged requirement | 6b71e8c |
+| 8 | Spec author | RH5306: a comment on its own line in front of `[`, or behind `]` on its line | Not reported either | RH5306-001 names both positions for every comment; answer 2.4A's reason gives the same | Unchanged requirement and answered pattern (batch 2, answer 4) | 6b71e8c |
+| 9 | Spec author | RH5203, RH5030, RH3208 fixes: later `///` lines of a comment behind the comma or brace | They stay with that comment | One comment, as in batch 2, answer 3; the formatter keeps it so | Answered pattern (batch 2, answer 3) | 6b71e8c |
+| 10 | Spec author | RH7004 with such a comment behind a declaration that ends its block | Withheld; extends decision 5 | `main` puts the comment behind the new `}`, against RH7004-004 | Withheld fix for a rare class; name it in `Review notes` | 6b71e8c |
+| 11 | Spec author | Where the refusal of member and accessor moves is stated | SHARED-ORDER-009, so for RH7103, RH7107, RH7108, RH7109 too | All are withheld on `main` already | No output changes | 6b71e8c |
+| 12 | Spec author | New requirement SHARED-COMMENT-013 for the cause | Yes | One statement instead of one per spec | Internal | 6b71e8c |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
 ## Follow-up candidates
 
 1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark (issue, register, or drop) before publishing.
+2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`) below a comment line (`04-spec-author.md`). Damages nothing, no hit in `src/`. Mark before publishing.
 
 Before publishing, re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
 ## Next step
 
-Spec author (second pass): carries out batch 2 and decisions 4 to 7, sets the change doc to `Status: Accepted`. Then the test implementer.
+Test implementer, on 6b71e8c. The architecture test `EveryRequirementOfAnEnforcedSpecIsCovered` fails until a test carries SHARED-COMMENT-013. Then the implementer.
 
-For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it.
+For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it; `ContainsNonDocumentationCommentOrDirective` loses its only caller with batch 2, answer 4.
