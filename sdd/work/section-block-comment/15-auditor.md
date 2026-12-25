@@ -10,7 +10,7 @@ Full audit of `git diff origin/main`. Head 614cedd, base c0c1e29 (`git ls-remote
 
 Run:
 
-- `scripts/format.sh --force`, branch against `origin/main` (worktree, removed): 1800 fixtures from 30 gaps, 10 blocks, and 4 enclosing constructs, LF and CRLF; 120 are refused as unsupported on both. 540 differ, exactly the 9 gaps in which no line break outside a comment's text stands in front of the brace and a comment spans lines. Each differs by one line break and in no other non-whitespace character. A second run changes nothing on either.
+- `scripts/format.sh --force`, branch against `origin/main` (worktree, removed): 1800 fixtures from 30 gaps, 10 blocks, and 4 enclosing constructs, LF and CRLF; the 120 with `#region` in the gap are refused as unsupported on both (a region directive inside a member). 540 differ, exactly the 9 gaps in which no line break outside a comment's text stands in front of the brace and a comment spans lines. Each differs by one line break and in no other non-whitespace character. A second run changes nothing on either.
 - `scripts/apply-fix.sh`: RH3202 with nested switches and `/** */` (fixed in one iteration, LF and CRLF), RH7501, RH5403, RH5104.
 - Diagnostics on the new and the old output for RH5010, RH5025, RH5030, RH5103, RH5104, RH5204, RH5402, RH5403, RH5417, RH6009, RH7501: only RH5104 differs, as the change doc says.
 - `SwitchSectionBlockBehindCommentTests`: 42 passed.
@@ -66,7 +66,7 @@ Check 10, the other changed expected values: answers 1A, 2A, 3A, and the recorde
 ## Failure classes dismissed
 
 - FC-001, FC-002, FC-003, FC-015: traced, tables above. FC-016: siblings are the other braces, which the change doc excludes and `line-start-token-behind-multi-line-comment-tail.md` holds.
-- FC-004, FC-005, FC-019, FC-020, FC-021 (matrix *Trivia in a gap*): every cell run, among them `#if` with and without disabled text, `#pragma`, `#nullable`, and `#region`. The edit inserts one line break and drops nothing.
+- FC-004, FC-005, FC-019, FC-020, FC-021 (matrix *Trivia in a gap*): every cell covered: `#if` with and without disabled text and `#nullable` run here, `#pragma` pinned by a test row; `#region` in the gap is refused as unsupported. The edit inserts one line break and drops nothing.
 - FC-006, FC-022, FC-023, FC-024, FC-025, FC-036, FC-045: no token, literal, name, or type is changed or read.
 - FC-007, FC-008, FC-009, FC-018, FC-030, FC-043: no fix changes; RH3202 converges in one iteration.
 - FC-010, FC-012: second run and single phases stable. FC-011: no loop.
