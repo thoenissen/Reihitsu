@@ -110,6 +110,8 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 20 | auditor (finding 3) | A joint Fix All is quadratic in a file with one reported comment | The joint fix is applied once and returned when it changes no line of a reported comment; only otherwise is each diagnostic compared. The remaining cost, when a comment is on a changed line, is accepted | The common case costs one application again; the other needs hundreds of diagnostics in one file to be felt | The result is the same | |
 | 21 | auditor (finding 4) | Comment guards no test isolates any more | One no-fix test per guard the auditor names, with a comment that does not count under SHARED-FIX-017 | Without them a regression would delete comments unseen | Tests only | |
 | 22 | spec author | How decision 18 is judged | The three internal choices of `20-spec-author.md`: per step of RH5104-010, so `int _s; int _t; // t` below documentation keeps its fix; top-level statements and namespaces are no members; a brace in front counts as code outside | Decision 18 read literally would refuse what 15A offers | 15A, 18A and decision 9 decide each | ade4b4f |
+| 23 | implementer | `/** x */ a =` / `1; // c`, whose `/** */` documents nothing, is untested | One no-fix test (`23-test-implementer.md`) | The first paragraph of RH5104-007 refuses it | An unchanged requirement decides it | |
+| 24 | implementer | `/// <summary>a</summary>` / `int _a; } // type end`: no fix | Stays; no wording change unless the spec checker finds the text unclear | RH5104-010 goes to the type's first line, and the inner member's documentation stands in between (RH5104-007, first paragraph) | An unchanged requirement decides it | |
 
 ## Follow-up candidates
 
@@ -117,10 +119,9 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3:
+Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 is implemented (be1c446).
 
-1. In parallel: spec author (`20-spec-author.md`: decision 18) and test implementer (`21-test-implementer.md`: decisions 18 to 21).
-2. Implementer (`22-implementer.md`): decisions 18 to 20.
-3. Cleaner (`23`) and spec checker (`24`), then the auditor on the repair (`25`), then the validator.
+1. In parallel: test implementer (`23-test-implementer.md`: decision 23) and spec checker (`24-spec-checker.md`).
+2. Cleaner (`25`), then the auditor on the repair (`26`), then the validator (`27`).
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
