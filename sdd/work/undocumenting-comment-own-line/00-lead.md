@@ -49,13 +49,23 @@ Each answer holds for every position in which the comment documents nothing.
 | 1 | Spec author | Does the missing RH5114 fix need a question? | No; it is a bug against RH5114-003, whose example gets the `/** */` case | The requirement names no exception and gives exactly one output | An unchanged requirement demands the output | pending |
 | 2 | Spec author | Change doc | One, for questions 1 to 5 | They share one cause | Internal | pending |
 | 3 | Spec author | State FMT-DOC-003, FMT-DOC-014, FMT-BLANK-018 by the comment's cause instead of its place | Yes, as far as the answers allow | One statement instead of two sets | Internal wording | pending |
+| 4 | Skeptic | Statement blank-line fixes (RH5001 to RH5010, RH5012 to RH5019, RH5021, RH5029) and RH5405 to RH5407 tear a comment that documents nothing off its line | Repaired in this run; the change doc's entry 6 names them by cause | They are part of the cause, and the text on `main` is misplaced | Bugs against SHARED-STMT-004 and SHARED-BRACE-002, both unchanged | pending |
+| 5 | Skeptic | Fixes withheld for such a comment although the `//` twin gets one: RH5101, RH5102, RH5107, RH5108, RH5109, RH7004, RH3103, RH7102, and RH3102 for `{ /// c` above `;` | They stay withheld; each spec states it | A rare class, nothing is damaged (`sdd/policy.md`, *Code-fix coverage*) | Withholding a fix for a rare class puts nothing in question; name the class in the PR's `Review notes` | pending |
+| 6 | Skeptic | RH3102 offers its fix for `; /// done` | Withheld | RH3102-004 demands it | Bug against an unchanged requirement | pending |
+| 7 | Skeptic | RH5114 with several such comments in the gap, or one that spans lines | Fixed like the twin (extends decision 1) | RH5114-003 names no exception | Unchanged requirement | pending |
+
+If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
 ## Follow-up candidates
 
-None yet.
+1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark (issue, register, or drop) before publishing.
+
+Before publishing, re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
 ## Next step
 
-Skeptic on the draft (01c90bf). Then batch 2 to the maintainer: the four output questions of `02-spec-author.md` (RH8308; RH5020 in mode `None`; RH5020 on a later `///` line of a comment that starts behind code; RH5306) with whatever the skeptic adds. Accept the change doc after the answers and any amendment.
+Batch 2 asked in the chat: 1 RH8308; 2 RH5020 in mode `None`; 3 RH5020 on a later `///` line (with the neighbour `a++; // one` above `/// two`, which stays reported); 4 RH5306; 5 RH5203; 6 RH5030 and RH3208. Inputs and outputs: `02-spec-author.md` for 1 to 4, `03-skeptic.md` for 5 and 6. Recommended: A for each. Waiting for the answer.
+
+Then a spec author carries out the answers and decisions 4 to 7 and accepts the change doc; the test implementer follows.
 
 For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it.
