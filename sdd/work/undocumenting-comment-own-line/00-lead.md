@@ -32,12 +32,15 @@ P6 (comment on thoenissen/Reihitsu#912): a `/** */` comment that does not preced
 
 ## Maintainer answers
 
-None yet.
+Batch 1 asked, waiting: questions 1 to 5 of `01-spec-author.md` (verdict: shape question), with their labels unchanged.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Does the missing RH5114 fix need a question? | No; it is a bug against RH5114-003, whose example gets the `/** */` case | The requirement names no exception and gives exactly one output | An unchanged requirement demands the output | pending |
+| 2 | Spec author | Change doc | One, for questions 1 to 5 | They share one cause | Internal | pending |
+| 3 | Spec author | State FMT-DOC-003, FMT-DOC-014, FMT-BLANK-018 by the comment's cause instead of its place | Yes, as far as the answers allow | One statement instead of two sets | Internal wording | pending |
 
 ## Follow-up candidates
 
@@ -45,4 +48,4 @@ None yet.
 
 ## Next step
 
-Spec author: shape questions first.
+Wait for the maintainer's answers to batch 1; record them; then a fresh spec author writes the full draft (the first one is above the size limit for continuing).
