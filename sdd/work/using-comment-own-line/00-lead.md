@@ -35,13 +35,15 @@ The maintainer also chose the recommended option of all three questions of the s
 | 5 | Spec | Where the rule is stated | A requirement of its own, FMT-USING-013, stated by its cause (the text in front does not end its line) | One statement for formatter and fixes | Wording only | 15bf664 |
 | 6 | Spec | Code fixes behind `{`: a directive that shares the line of the comment's directive | It takes the comment's column too | Answered pattern of question 2 (A): the directives of the block line up as the formatter lays them out | Covered by the answer; the pull request lists it with input and output | 15bf664 |
 | 7 | Spec | Several comments above the directive | Only the first gets the line break; the others stay as written | FMT-USING-008 keeps them above their directive, and they already start lines | The answers move only the comment that would join a line | 15bf664 |
-| 8 | Skeptic | Change 4 of the change doc, behind a `;` | Correct the text: a blank line stands between `namespace N; /* h */` and `// v` (FMT-BLANK-011); add an example | The skeptic's run shows it | An unchanged requirement gives it | next spec amendment |
-| 9 | Skeptic | Overclaiming or contradicting `Why:` texts, ambiguous condition for a comment that ends on the directive's line, FMT-USING-011's one-token list | Reword with the answers to the second batch | Wording follows the answers | The answers decide the outputs | next spec amendment |
+| 8 | Skeptic | Change 4 of the change doc, behind a `;` | Correct the text: a blank line stands between `namespace N; /* h */` and `// v` (FMT-BLANK-011); add an example | The skeptic's run shows it | An unchanged requirement gives it | 8c0b97e |
+| 9 | Skeptic | Overclaiming or contradicting `Why:` texts, ambiguous condition for a comment that ends on the directive's line, FMT-USING-011's one-token list | Reword with the answers to the second batch | Wording follows the answers | The answers decide the outputs | 8c0b97e |
 | 10 | Skeptic | "Done when" of the issue | Cover all four comment kinds and a comment in front of the first directive; drop the statement about a second formatter run | Answered in 1A and 4A; the statement is stale | Covered by the answers | - |
+| 11 | Spec | Blank line above the comment when the block's first directive starts its own line | Left out of the specs; register candidate | `sdd/README.md` keeps behavior that looks wrong out of specs | Output unchanged from `main`, as question 6 showed | 8c0b97e |
+| 12 | Spec | Several comments above the directive in different columns | The directives that shared a line take the first comment's column | Answered pattern of questions 2 (A) and 5 (A): they take the column of the comment that gets the line break | Covered by the answers; the pull request lists it with input and output | 8c0b97e |
 
 ## Open output questions
 
-None.
+Question 8, asked in the chat: several blank lines above the comment behind a `;` in the code fixes (`04-spec-author.md`).
 
 ## Follow-up candidates
 
@@ -51,4 +53,4 @@ None.
 
 ## State
 
-Last step: second batch answered. Next: spec author amends the spec and the change doc and sets `Status: Accepted` (04), then the test implementer (05).
+Last step: spec amended and change doc accepted (04). Next: record the answer to question 8, continue the spec author for its sentence, then the test implementer (05).
