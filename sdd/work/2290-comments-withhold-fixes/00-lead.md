@@ -113,7 +113,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Follow-up candidates
 
-None yet.
+- Cleanup, test code only (`21`): the cost test classes of RH8205 and RH5107 each keep a private copy of the diagnostic provider that `Base/FixedDiagnosticProvider.cs` now holds. `register`, unless `findings.md` puts it in the run.
 
 ## Next step
 
