@@ -41,85 +41,22 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Attempts to get the position of the first meaningful content within the XML element
-    /// </summary>
-    /// <param name="element">XML element</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <param name="position">Position of the first meaningful content</param>
-    /// <returns><see langword="true"/> if meaningful content was found</returns>
-    private static bool TryGetFirstMeaningfulContentPosition(XmlElementSyntax element, CancellationToken cancellationToken, out int position)
-    {
-        position = 0;
-
-        foreach (var node in element.Content)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (node is XmlTextSyntax textSyntax)
-            {
-                if (TryGetFirstMeaningfulContentPosition(textSyntax, cancellationToken, out position))
-                {
-                    return true;
-                }
-
-                continue;
-            }
-
-            position = node.SpanStart;
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Attempts to get the position of the first meaningful content within the XML text node
-    /// </summary>
-    /// <param name="textSyntax">XML text syntax</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <param name="position">Position of the first meaningful content</param>
-    /// <returns><see langword="true"/> if meaningful content was found</returns>
-    private static bool TryGetFirstMeaningfulContentPosition(XmlTextSyntax textSyntax, CancellationToken cancellationToken, out int position)
-    {
-        position = 0;
-
-        foreach (var token in textSyntax.TextTokens)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            var tokenText = token.Text;
-
-            for (var index = 0; index < tokenText.Length; index++)
-            {
-                if (char.IsWhiteSpace(tokenText[index]) == false)
-                {
-                    position = token.SpanStart + index;
-
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Determines whether the specified element violates the rule
+    /// Determines whether the specified element violates the rule: its content starts on the line on which its start tag
+    /// starts, and its end tag is on another line
     /// </summary>
     /// <param name="element">XML element</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the element violates the rule</returns>
     private static bool ViolatesRule(XmlElementSyntax element, CancellationToken cancellationToken)
     {
-        if (TryGetFirstMeaningfulContentPosition(element, cancellationToken, out var firstContentPosition) == false)
+        if (DocumentationCommentUtilities.GetContentSpan(element) is not { } contentSpan)
         {
             return false;
         }
 
         var sourceText = element.SyntaxTree.GetText(cancellationToken);
         var startTagLine = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start).LineNumber;
-        var firstContentLine = sourceText.Lines.GetLineFromPosition(firstContentPosition).LineNumber;
+        var firstContentLine = sourceText.Lines.GetLineFromPosition(contentSpan.Start).LineNumber;
         var endTagLine = sourceText.Lines.GetLineFromPosition(element.EndTag.Span.Start).LineNumber;
 
         return startTagLine == firstContentLine
@@ -148,9 +85,11 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer : 
     private void OnXmlElement(SyntaxNodeAnalysisContext context)
     {
         // Only the top-level elements of a single-line documentation comment are judged: an element nested inside
-        // another element is part of that element's content, and the formatter never rewrites a delimited comment
+        // another element is part of that element's content, and the formatter never rewrites a delimited comment. An
+        // inline element keeps its line breaks, because the formatter leaves it as written
         if (context.Node is not XmlElementSyntax element
             || element.Parent?.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) != true
+            || DocumentationCommentUtilities.IsInlineElement(element)
             || ViolatesRule(element, context.CancellationToken) == false
             || IsInCommentLeftAsWritten(element, context.CancellationToken))
         {

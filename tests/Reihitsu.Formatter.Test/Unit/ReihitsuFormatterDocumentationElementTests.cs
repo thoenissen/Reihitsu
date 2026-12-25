@@ -244,9 +244,9 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
                                         ///<remarks>Other</remarks>
 
                                         ///   <summary>
-                                        /// Total
+                                        ///   Total
                                         /// sum
-                                        /// </summary>
+                                        ///   </summary>
                                         ///<param name="v">Value
                                         ///</param>
                                         void M(int v){ }
@@ -293,6 +293,229 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
                                 """;
 
         await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
+    }
+
+    /// <summary>
+    /// Verifies the spec example of an indented summary: the first content line and the end tag take the indentation of
+    /// the start tag, and the second content line keeps its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task SpecificationExampleIndentedSummaryKeepsItsIndentation()
+    {
+        const string input = """
+                             class C
+                             {
+                                 ///   <summary>Runs
+                                 /// now</summary>
+                                 ///<remarks>Remarks</remarks>
+                                 void M()
+                                 {
+                                 }
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    ///   <summary>
+                                    ///   Runs
+                                    /// now
+                                    ///   </summary>
+                                    ///<remarks>Remarks</remarks>
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
+    }
+
+    /// <summary>
+    /// Verifies that an inline element is left as it is, as the phase leaves it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task InlineElementIsLeftAsItIs()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <b>Bold
+                                 /// text</b>
+                                 int A;
+                             }
+                             """;
+
+        await AssertLaysOut(input, input, root => GetElement(root, "b"));
+    }
+
+    /// <summary>
+    /// Verifies that an element inside a code element, which stands outside the element that is passed, is left as it is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task ElementInsideACodeElementIsLeftAsItIs()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <code>
+                                 /// <Text>Hello
+                                 /// world</Text>
+                                 /// </code>
+                                 int A;
+                             }
+                             """;
+
+        await AssertLaysOut(input, input, root => GetElement(root, "Text"));
+    }
+
+    /// <summary>
+    /// Verifies that the indentation behind the separator is read past a byte order mark in front of the separator
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task IndentationIsReadPastAByteOrderMark()
+    {
+        const string input = "\uFEFF///   <summary>S</summary>\npublic class C\n{\n}";
+        const string expected = "\uFEFF///   <summary>\n///   S\n///   </summary>\npublic class C\n{\n}";
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
+    }
+
+    /// <summary>
+    /// Verifies that an indented summary without content gets an empty line without indentation, as the phase writes it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task EmptyIndentedSummaryGetsAnEmptyLineWithoutIndentation()
+    {
+        const string input = "///   <summary></summary>\npublic class C\n{\n}";
+        const string expected = "///   <summary>\n/// \n///   </summary>\npublic class C\n{\n}";
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: elements nested in the laid-out one are separated, while the element itself and
+    /// the one behind it stay on the line of the end tag in front of them
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task SpecificationExampleNestedElementsAreSeparatedAndTheNeighborsAreNot()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Runs
+                                 /// </summary><remarks><para>First
+                                 /// line</para><para>Second</para></remarks><example>E</example>
+                                 void M()
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Runs
+                                    /// </summary><remarks>
+                                    /// <para>
+                                    /// First
+                                    /// line
+                                    /// </para>
+                                    /// <para>Second</para>
+                                    /// </remarks><example>E</example>
+                                    void M()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "remarks"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an element behind an end tag that the phase would move takes the indentation of
+    /// its line as it is written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task SpecificationExampleIndentationIsThatOfTheLineAsWritten()
+    {
+        const string input = """
+                             class C
+                             {
+                                 ///   <remarks>
+                                 ///       First line.
+                                 ///       Second line.</remarks><example>Third line.
+                                 ///   Fourth line.</example>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    ///   <remarks>
+                                    ///       First line.
+                                    ///       Second line.</remarks><example>
+                                    ///       Third line.
+                                    ///   Fourth line.
+                                    ///       </example>
+                                    int A;
+                                }
+                                """;
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "example"));
+    }
+
+    /// <summary>
+    /// Verifies that elements nested in an element behind a deeper indented end tag are separated and take the indentation of
+    /// the line as it is written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task NestedElementsBehindADeeperIndentedEndTagTakeTheIndentationOfTheLineAsWritten()
+    {
+        const string input = """
+                             class C
+                             {
+                                 ///   <remarks>
+                                 ///       First line.
+                                 ///       Second line.</remarks><example><para>Third line.
+                                 ///   Fourth line.</para><para>Fifth line.</para></example>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    ///   <remarks>
+                                    ///       First line.
+                                    ///       Second line.</remarks><example>
+                                    ///       <para>
+                                    ///       Third line.
+                                    ///   Fourth line.
+                                    ///       </para>
+                                    ///       <para>Fifth line.</para>
+                                    ///       </example>
+                                    int A;
+                                }
+                                """;
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "example"));
     }
 
     /// <summary>

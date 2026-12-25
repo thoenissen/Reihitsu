@@ -27,7 +27,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesCodeFixProvider : Reih
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer());
     }
 
     #endregion // CodeFixProvider
