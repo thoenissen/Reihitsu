@@ -92,7 +92,7 @@ RH8305 does the same with two summaries behind each other. Without the deeper in
 
 ## Existing outputs searched
 
-A script went through every `///` line of `tests/` for two elements next to each other of which neither is inline: 87 lines in 11 files. Only `ElementThatStartsBehindAMovedEndTagStaysOnItsLine` asserts an output that changes. The rest are, by reading:
+A script went through every `///` line of `tests/` for two elements next to each other of which neither is inline: 87 lines in 9 files, before the new tests. Only `ElementThatStartsBehindAMovedEndTagStaysOnItsLine` asserts an output that changes. The rest are, by reading:
 
 - RH8107, RH8202, RH8205, RH8304, RH8308, RH8309: inputs and outputs of rules whose fixes do not lay out documentation elements.
 - `DocumentationCommentWithoutOwnEndTagTests`: a comment with an element without an end tag (FMT-DOC-013).
@@ -113,7 +113,7 @@ scripts/test.sh --project core --filter "FullyQualifiedName~DocumentationComment
 scripts/test.sh --project architecture
 ```
 
-Results: formatter 21 failed, 42 passed; core 76 passed; architecture 368 passed, so FMT-DOC-020 is covered (run before the two Fix All tests were added). Analyzer: RH8304, RH8305, and RH8307 4 failed, 170 passed; with the Fix All tests, RH8305 and RH8307 8 failed, 134 passed.
+Results: formatter 21 failed, 42 passed; core 76 passed; architecture 368 passed, so FMT-DOC-020 is covered. Analyzer: RH8304, RH8305, and RH8307 4 failed, 170 passed; with the Fix All tests, RH8305 and RH8307 8 failed, 134 passed.
 
 ## Follow-up candidates
 
