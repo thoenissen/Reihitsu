@@ -18,19 +18,30 @@ internal static class DocCommentElementNormalizer
     #region Methods
 
     /// <summary>
+    /// Determines whether the specified node is an element whose lines the formatter decides: an element with an end tag or
+    /// one that consists of one tag, but neither an inline element nor an element inside a <c>&lt;code&gt;</c> element
+    /// </summary>
+    /// <param name="node">Node of a documentation comment</param>
+    /// <returns><see langword="true"/> if the formatter decides the lines of the element</returns>
+    public static bool IsLaidOutElement(XmlNodeSyntax node)
+    {
+        return node is XmlElementSyntax or XmlEmptyElementSyntax
+               && DocumentationCommentUtilities.IsInlineElement(node) == false
+               && IsInsideCodeElement(node) == false;
+    }
+
+    /// <summary>
     /// Determines whether the specified element requires normalization: a summary whose end tag starts less than two lines
     /// below the end of its start tag, or an element that is not on one line and whose content shares a line with one of its
-    /// tags. An inline element and an element inside a <c>&lt;code&gt;</c> element stay as written
+    /// tags
     /// </summary>
-    /// <param name="element">Element</param>
+    /// <param name="element">Element whose lines the formatter decides (see <see cref="IsLaidOutElement"/>)</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the element requires normalization</returns>
     public static bool RequiresNormalization(XmlElementSyntax element, SourceText sourceText)
     {
-        return DocumentationCommentUtilities.IsInlineElement(element) == false
-               && ((IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
-                   || NeedsLineAlignmentNormalization(element, sourceText))
-               && IsInsideCodeElement(element) == false;
+        return (IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
+               || NeedsLineAlignmentNormalization(element, sourceText);
     }
 
     /// <summary>
@@ -40,8 +51,9 @@ internal static class DocCommentElementNormalizer
     /// <param name="element">XML element</param>
     /// <param name="sourceText">Source text</param>
     /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="indentation">Indentation of the line on which the start tag begins, as that line is laid out; empty by default</param>
     /// <returns>The normalized element text</returns>
-    public static string BuildReplacement(XmlElementSyntax element, SourceText sourceText, string endOfLine)
+    public static string BuildReplacement(XmlElementSyntax element, SourceText sourceText, string endOfLine, string indentation = "")
     {
         var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
                                                                                       sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
@@ -56,14 +68,38 @@ internal static class DocCommentElementNormalizer
             return $"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}";
         }
 
-        var indentation = GetStartTagLineIndentation(element, sourceText);
-
         if (startsBesideStartTag)
         {
             contentLines[0] = $"{indentation}{contentLines[0]}";
         }
 
         return BuildExpandedElement(element, sourceText, endOfLine, contentLines, documentationPrefix, indentation);
+    }
+
+    /// <summary>
+    /// Gets the indentation, as written, of the line on which the specified element begins: the white space between the
+    /// separator behind the line's <c>///</c> and the first other character. The exterior is looked up inside the comment, so
+    /// slashes in code in front of the comment are not mistaken for it
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns>The indentation, or an empty string when the line has no documentation exterior</returns>
+    public static string GetLineIndentation(XmlNodeSyntax element, SourceText sourceText)
+    {
+        var line = sourceText.Lines.GetLineFromPosition(element.SpanStart);
+        var commentStart = element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>()?.FullSpan.Start ?? line.Start;
+        var lineText = sourceText.ToString(TextSpan.FromBounds(Math.Max(line.Start, commentStart), line.End));
+        var exteriorIndex = lineText.IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
+
+        if (exteriorIndex < 0)
+        {
+            return string.Empty;
+        }
+
+        var suffix = lineText.Substring(exteriorIndex + DocumentationCommentUtilities.DocumentationExterior.Length);
+        var content = DocumentationCommentUtilities.NormalizeExteriorSuffix(suffix).Substring(1);
+
+        return content.Substring(0, content.Length - content.TrimStart().Length);
     }
 
     /// <summary>
@@ -91,34 +127,9 @@ internal static class DocCommentElementNormalizer
     }
 
     /// <summary>
-    /// Gets the indentation of the line on which the start tag of the specified element begins: the white space between the
-    /// separator behind the line's <c>///</c> and the first other character. The exterior is looked up inside the comment, so
-    /// slashes in code in front of the comment are not mistaken for it
-    /// </summary>
-    /// <param name="element">XML element</param>
-    /// <param name="sourceText">Source text</param>
-    /// <returns>The indentation, or an empty string when the line has no documentation exterior</returns>
-    private static string GetStartTagLineIndentation(XmlElementSyntax element, SourceText sourceText)
-    {
-        var line = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start);
-        var commentStart = element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>()?.FullSpan.Start ?? line.Start;
-        var lineText = sourceText.ToString(TextSpan.FromBounds(Math.Max(line.Start, commentStart), line.End));
-        var exteriorIndex = lineText.IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
-
-        if (exteriorIndex < 0)
-        {
-            return string.Empty;
-        }
-
-        var suffix = lineText.Substring(exteriorIndex + DocumentationCommentUtilities.DocumentationExterior.Length);
-        var content = DocumentationCommentUtilities.NormalizeExteriorSuffix(suffix).Substring(1);
-
-        return content.Substring(0, content.Length - content.TrimStart().Length);
-    }
-
-    /// <summary>
     /// Extracts normalized element content lines while preserving inline XML content and the
-    /// significant indentation found inside elements such as <c>&lt;code&gt;</c>
+    /// significant indentation found inside elements such as <c>&lt;code&gt;</c>. The first line starts behind the start tag,
+    /// so it has no documentation exterior and slashes at its start are content
     /// </summary>
     /// <param name="element">XML element</param>
     /// <param name="sourceText">Source text</param>
@@ -129,14 +140,10 @@ internal static class DocCommentElementNormalizer
         var contentSpan = TextSpan.FromBounds(element.StartTag.Span.End, element.EndTag.Span.Start);
         var rawContent = sourceText.ToString(contentSpan);
         var rawLines = LineEndingUtilities.SplitLines(rawContent);
-        var contentLines = new List<string>();
-
-        foreach (var rawLine in rawLines)
-        {
-            var currentLine = StripDocumentationPrefix(rawLine, documentationPrefix);
-
-            contentLines.Add(currentLine);
-        }
+        var contentLines = rawLines.Select((rawLine, index) => index == 0
+                                                                   ? rawLine.Trim()
+                                                                   : StripDocumentationPrefix(rawLine, documentationPrefix))
+                                   .ToList();
 
         var firstContentLineIndex = contentLines.FindIndex(obj => string.IsNullOrWhiteSpace(obj) == false);
 
@@ -192,7 +199,7 @@ internal static class DocCommentElementNormalizer
     /// </summary>
     /// <param name="element">Element</param>
     /// <returns><see langword="true"/> if a <c>&lt;code&gt;</c> element encloses the element</returns>
-    private static bool IsInsideCodeElement(XmlElementSyntax element)
+    private static bool IsInsideCodeElement(XmlNodeSyntax element)
     {
         return element.Ancestors(ascendOutOfTrivia: false)
                       .OfType<XmlElementSyntax>()

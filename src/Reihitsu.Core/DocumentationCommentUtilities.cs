@@ -292,18 +292,22 @@ public static class DocumentationCommentUtilities
     /// Determines whether an XML element is an inline element, which marks words of a sentence and therefore keeps its line
     /// breaks (FMT-DOC-017). The name alone decides, compared case-insensitively; a name with a prefix is another name
     /// </summary>
-    /// <param name="element">XML element</param>
-    /// <returns><see langword="true"/> when the element is an inline element</returns>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <returns><see langword="true"/> when the node is an inline element</returns>
     /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
-    public static bool IsInlineElement(XmlElementSyntax element)
+    public static bool IsInlineElement(XmlNodeSyntax element)
     {
         if (element == null)
         {
             throw new ArgumentNullException(nameof(element));
         }
 
-        return element.StartTag.Name.Prefix == null
-               && _inlineElementNames.Contains(element.StartTag.Name.LocalName.ValueText);
+        var name = element is XmlElementSyntax elementWithEndTag
+                       ? elementWithEndTag.StartTag.Name
+                       : (element as XmlEmptyElementSyntax)?.Name;
+
+        return name is { Prefix: null }
+               && _inlineElementNames.Contains(name.LocalName.ValueText);
     }
 
     /// <summary>
