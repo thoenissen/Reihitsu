@@ -3948,7 +3948,7 @@ So the blank line goes in front of a switching directive and behind a restoring 
 Which separation points get the blank line depends on the gap:
 
 - In the gap between two members (FMT-BLANK-021) and in front of a switch section (FMT-BLANK-025), the formatter MUST insert one blank line at every separation point that holds none. A whole conditional group is so separated from the code on both of its sides, as a member is.
-- Behind the using block (FMT-BLANK-023), it MUST insert one at every separation point that holds none and has no `#endif` of the gap below it: a conditional group at the end of the block stays with the block in one piece, and so does everything in front of the group, a comment below a directive included.
+- Behind the using block (FMT-BLANK-023), it MUST insert one at every separation point that holds none and has no `#endif` of the gap below it: a conditional group at the end of the block stays with the block in one piece, and so does everything in front of the group, a comment below a directive included. The blank line above a comment that stands on its own line directly behind the last using directive is not one of these: FMT-BLANK-011 asks for it, and it is inserted in front of a group as well.
 - Behind the head of a file-scoped namespace (FMT-BLANK-024), it MUST insert one at every separation point that holds none and has no `#if` of a whole conditional group above it: the group stays with the code behind it in one piece, and so does everything below the group, a comment below a directive included.
 
 A blank line the author wrote at a separation point is kept, not doubled. One the author wrote elsewhere in the gap is kept as well, but does not stand in for the blank line of a separation point; the other requirements, such as FMT-BLANK-009, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-013, and FMT-BLANK-014, decide it. Where none of FMT-BLANK-021 to FMT-BLANK-025 asks for a blank line — between two declarations of one field group (FMT-BLANK-022), between two using directives, or in front of a section behind one that ends in `return` or in a `break` outside a block — this requirement inserts none, in front of a directive or behind it.
@@ -5104,6 +5104,39 @@ using System.Text;
 #endif
 #pragma warning restore CS0105
 using System.Linq;
+
+class C
+{
+    Action _a;
+}
+```
+
+Example — a comment directly behind the last using directive gets the blank line FMT-BLANK-011 asks for; the directive and the group below it stay with the comment:
+
+```csharp
+using System;
+// about Text
+#pragma warning disable CS0105
+#if NET
+using System.Text;
+#endif
+namespace N;
+class C
+{
+    Action _a;
+}
+```
+
+```csharp
+using System;
+
+// about Text
+#pragma warning disable CS0105
+#if NET
+using System.Text;
+#endif
+
+namespace N;
 
 class C
 {
