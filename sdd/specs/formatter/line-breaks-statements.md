@@ -564,7 +564,7 @@ class C
 
 ### FMT-BREAK-008 — Switch braces start their own line
 
-The braces of a switch statement and of a switch expression MUST each start their own line, and a block that forms a switch section's body MUST have its braces on their own lines. Every arm of a switch expression starts its own line (FMT-BREAK-060).
+The braces of a switch statement and of a switch expression MUST each start their own line, and a block that forms a switch section's body MUST have its braces on their own lines; FMT-BREAK-103 states where the opening brace of such a block goes behind a comment. Every arm of a switch expression starts its own line (FMT-BREAK-060).
 
 Why: The same Allman rule as FMT-BREAK-002, applied to the two switch forms; a switch expression laid out over several lines reads like the statement it replaces.
 
@@ -1031,7 +1031,7 @@ class C
 
 ### FMT-BREAK-035 — The first statement of a switch section starts its own line
 
-The first statement of a switch section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the section's last label stays on the label's line (FMT-BREAK-001). Every comment behind the label on its line stays there, a `/** */` comment included, as FMT-BREAK-033 states. This holds for every kind of statement, a `break` statement included; a block that forms the section's body has its braces placed by FMT-BREAK-008. An empty statement (`;`) that is the first statement of a section MUST be left as written, as FMT-BREAK-006 leaves it between statements, and a first statement behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-006 states.
+The first statement of a switch section MUST start its own line (SHARED-BLANK-008); when it does not, the phase MUST insert a line break in front of it, so a comment that trailed the section's last label stays on the label's line (FMT-BREAK-001). Every comment behind the label on its line stays there, a `/** */` comment included, as FMT-BREAK-033 states. This holds for every kind of statement, a `break` statement included; a block that forms the section's body has its braces placed by FMT-BREAK-008, and its opening brace behind a comment by FMT-BREAK-103. An empty statement (`;`) that is the first statement of a section MUST be left as written, as FMT-BREAK-006 leaves it between statements, and a first statement behind the closing `*/` of a delimited comment that spans several lines is placed as FMT-BREAK-006 states.
 
 Why: The label introduces the section's statements and is not one of them. A statement on the label's line stands at the label column instead of the statement column (FMT-INDENT-003), so the section's statements do not line up, and the first one is easily overlooked when another is added below it. Every later statement of a section already starts its own line (FMT-BREAK-006); the first one now does too. An empty statement is left alone for FMT-BREAK-006's reason: moving it only moves a stray `;` around.
 
@@ -1542,6 +1542,183 @@ class C
         do
             a++; /* x
         */ while (a < 5);
+    }
+}
+```
+
+### FMT-BREAK-103 — The opening brace of a switch section's block behind a comment
+
+Where the first statement of a switch section is a block and a comment stands between the colon of the section's last label and the block's opening brace, the line breaks between that colon and the brace decide where the brace goes. A line break inside the text of a `/* */` or `/** */` comment does not count; the line break that ends a `//` comment, a `///` comment, or a directive does.
+
+- When there is no such line break, every comment there belongs to the label's line (SHARED-COMMENT-012). The phase MUST insert a line break directly in front of the brace, so the comments stay where they are and the brace starts the line below the last of them (FMT-BREAK-001).
+- When there is such a line break, the phase MUST leave the brace where it stands: on a line of its own, or behind the comments that stand in front of it on its line, also behind the closing `*/` of one that spans several lines.
+
+This requirement decides the opening brace of a block that is the first statement of a switch section, and leaves the place of every other brace behind a comment unspecified.
+
+Why: A comment that starts behind the label is part of the label's line, also where its text runs on over further lines. The brace would continue that line, away from the column of its closing brace, so it starts a line of its own, as a first statement does there (FMT-BREAK-006). A comment on a line below the label was put in front of the brace by the author, and the formatter leaves code behind such a comment on its line, as it does for a statement, a section, and a label (FMT-BREAK-006, FMT-BREAK-033, FMT-BREAK-034).
+
+Example — every comment belongs to the label's line, so the brace starts the line below the last comment, also where a comment spans several lines or another one follows it:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1: /* a */ /** b */ { A(); break; }
+            case 2: // c
+                { A(); break; }
+            case 3: /* d
+                e */ { A(); break; }
+            case 4: /** f
+                g */ { A(); break; }
+            default: /* h
+                i */ /* j */ { A(); break; }
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1: /* a */ /** b */
+                {
+                    A();
+
+                    break;
+                }
+
+            case 2: // c
+                {
+                    A();
+
+                    break;
+                }
+
+            case 3: /* d
+                e */
+                {
+                    A();
+
+                    break;
+                }
+
+            case 4: /** f
+                g */
+                {
+                    A();
+
+                    break;
+                }
+
+            default: /* h
+                i */ /* j */
+                {
+                    A();
+
+                    break;
+                }
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+Example — a line break outside the comments' text stands behind the label, so the brace stays behind the comments on its line:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                /* a */ /** b */ { A(); break; }
+            case 2: /* c */
+                /* d */ { A(); break; }
+            case 3: // e
+                /* f
+                g */ { A(); break; }
+            case 4: /* h
+                i */
+                /* j */ { A(); break; }
+            default:
+#pragma warning disable CS0168
+                /** k
+                l */ { A(); break; }
+        }
+    }
+
+    void A()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                /* a */ /** b */ {
+                    A();
+
+                    break;
+                }
+
+            case 2: /* c */
+                /* d */ {
+                    A();
+
+                    break;
+                }
+
+            case 3: // e
+                /* f
+                g */ {
+                    A();
+
+                    break;
+                }
+
+            case 4: /* h
+                i */
+                /* j */ {
+                    A();
+
+                    break;
+                }
+
+            default:
+#pragma warning disable CS0168
+                /** k
+                l */ {
+                    A();
+
+                    break;
+                }
+        }
+    }
+
+    void A()
+    {
     }
 }
 ```
