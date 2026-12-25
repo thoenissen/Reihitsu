@@ -34,7 +34,7 @@ Some violations can only be corrected by hand. A code fix is offered only where 
 
 ## Comments that share a line with code
 
-While an ordinary comment shares a line with code, no code fix that changes that line is offered, except those of [RH3201](RH3201.md), [RH5104](RH5104.md), [RH5601](RH5601.md), [RH6025](RH6025.md), and [RH8401](RH8401.md). Apply the fix of [RH5104](RH5104.md) first, which moves the comment above the line, or move the comment by hand where that rule offers no fix; the other code fixes are then offered. A code fix that only moves the line as a whole or changes its indentation stays offered. This also applies when RH5104 is turned off.
+While an ordinary comment shares a line with code, no code fix that changes that line is offered, except those of [RH3201](RH3201.md), [RH5104](RH5104.md), [RH5601](RH5601.md), [RH6025](RH6025.md), and [RH8401](RH8401.md). Apply the fix of [RH5104](RH5104.md) first, which moves the comment onto a line of its own, or move the comment by hand where that rule offers no fix. The other code fixes are then offered, unless the comment now stands inside the code they change, such as inside an argument list; move it above the statement or the declaration in that case. A code fix that only moves the line as a whole or changes its indentation stays offered. This also applies when RH5104 is turned off: turn it on, or move the comments by hand.
 
 ## Files with tab characters
 

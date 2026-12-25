@@ -2966,7 +2966,7 @@ class C
 
 A code fix MUST NOT be offered when it would change a line of the document of its diagnostic on which a comment stands that RH5104 reports (RH5104-001). The diagnostic is still reported. In particular:
 
-- **A line the fix changes.** A line is changed unless the fix's result holds the whole text of that line, apart from the whitespace at its start, on a line of its own. A fix that moves a line as a whole, that gives it another indentation, or that inserts or removes a blank line above or below it MUST NOT count as changing it. Every other edit of the line changes it: one that splits it, joins it with another line, moves only a part of it, removes it, or changes its text or the whitespace inside it or at its end.
+- **A line the fix changes.** A line is changed unless the fix's result holds that line, with its whole text apart from the whitespace at its start, on a line of its own. What happens to that line itself decides, never another line with the same text. The line break behind a line does not belong to its text: a fix that replaces it with another kind of line break, or removes it at the end of the file, MUST NOT count as changing the line. A line that holds nothing but text of the comment, an empty line inside the comment included, is unchanged as long as the comment is. A fix that moves a line as a whole, that gives it another indentation, or that inserts or removes a blank line above or below it MUST NOT count as changing it. Every other edit of the line changes it: one that splits it, joins it with another line, moves only a part of it, removes it, or changes its text or the whitespace inside it or at its end.
 - **Which comments count.** Exactly the comments RH5104 reports count, by RH5104's definition and not by a definition of the fix's own, also a comment that RH5104 reports without offering a fix for it. Each `///` line is a comment of its own (RH5104-003). A comment that spans lines stands on each of them. A comment that RH5104 does not report (RH5104-002) MUST NOT withhold a fix under this requirement. As explanation only: that is a comment on lines without code, a documentation comment that documents a declaration, a comment on the line of a preprocessor directive, and a comment inside an interpolated string that spans lines.
 - **Every fix but five.** This holds for the code fix of every rule, whatever the fix writes: a rename, the removal of whitespace, and any other edit within the line included. The exceptions are the code fixes of RH3201, RH5104, RH5601, RH6025, and RH8401. No other fix is excepted.
 - **RH5104 turned off.** A comment counts wherever RH5104 would report it if the rule were on. That the rule is turned off for the project, that a `#pragma warning disable RH5104` covers the comment, or that a `[SuppressMessage]` suppresses the diagnostic does not matter.
@@ -2976,7 +2976,7 @@ A code fix MUST NOT be offered when it would change a line of the document of it
 
 The fix MUST decide this when it registers, before it offers an action.
 
-Why: A comment on a line of code describes the code in front of it, the code behind it, or the whole line, and nothing in the text says which. A fix that splits, joins, or rewrites that line has to decide it, and each fix decided it on its own. RH5104 reports such a comment, and once it stands on a line of its own above the code, its place says what it describes and the fixes are offered. The rule holds for every fix without a boundary between kinds of fixes, so that a user meets one behavior and no fix handles such a comment itself. A line that only moves or is indented differently keeps the comment next to the same code, so a remark in a method's body does not keep the method from being moved. The user sees the RH5104 diagnostic that explains why the fix is missing, which is why only the comments it reports count, and why one that RH5104 cannot move counts as well: it is moved by hand. A fix that has to work where RH5104 is off would still need its own handling of comments. The fixes of RH3201, RH6025, and RH8401 correct the comment itself, RH5104's fix moves it, and RH5601's fix has to run first in a file with tabs (SHARED-FIX-015), so the comment is no obstacle to them. A comment in another document is not visible to the user who asks for the fix. The maintainer decided this.
+Why: A comment on a line of code describes the code in front of it, the code behind it, or the whole line, and nothing in the text says which. A fix that splits, joins, or rewrites that line has to decide it, and each fix decided it on its own. RH5104 reports such a comment, and once it stands on a line of its own above the code, its place says what it describes and the fixes are offered. The rule holds for every fix without a boundary between kinds of fixes, so that a user meets one behavior and no fix handles such a comment itself. A line that only moves or is indented differently keeps the comment next to the same code, so a remark in a method's body does not keep the method from being moved. A fix that only writes another line break behind the comment touches neither the code nor the comment; if it counted, one remark would keep the RH5604 fix from the whole file. The user sees the RH5104 diagnostic that explains why the fix is missing, which is why only the comments it reports count, and why one that RH5104 cannot move counts as well: it is moved by hand. A fix that has to work where RH5104 is off would still need its own handling of comments. The fixes of RH3201, RH6025, and RH8401 correct the comment itself, RH5104's fix moves it, and RH5601's fix has to run first in a file with tabs (SHARED-FIX-015), so the comment is no obstacle to them. A comment in another document is not visible to the user who asks for the fix. The maintainer decided this.
 
 Example — RH5103, a line the fix splits, and a line it leaves as it is:
 
@@ -3152,6 +3152,64 @@ class C
 ```
 
 `O` is reported, and no code fix is offered for it.
+
+Example — two lines with the same text, for RH3202:
+
+```csharp
+class C
+{
+    int M(int a) {|RH3202:=> a|}; // same
+
+    class D
+    {
+        int M(int a) {|RH3202:=> a|}; // same
+    }
+}
+```
+
+Both are reported, and no code fix is offered for either: each fix changes the line of its own method, although the result still holds the other one.
+
+Example — a comment that holds an empty line, for RH5023, whose fix removes a blank line elsewhere:
+
+```csharp
+class C
+{
+    int _a; /* x
+
+    y */ int _b;
+
+{|RH5023:
+|}    int _c; // c
+}
+```
+
+```csharp
+class C
+{
+    int _a; /* x
+
+    y */ int _b;
+
+    int _c; // c
+}
+```
+
+Example — the line break behind a comment, for RH5603; the line that holds `// end` is unchanged:
+
+```csharp
+class C
+{
+} // end{|RH5603:
+|}
+```
+
+```csharp
+class C
+{
+} // end
+```
+
+The RH5604 fix is offered in the same way when a line that holds such a comment ends with another kind of line break than most lines of the file.
 
 Example — comments that RH5104 reports without a fix, for RH5103 and RH3202:
 
