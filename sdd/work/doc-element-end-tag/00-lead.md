@@ -49,6 +49,8 @@ The maintainer also took the recommended option of the second batch:
 | 11 | Spec author | Other internal choices of 04-spec-author.md | Accepted | Consistent with decisions 1 and 2 | Prefixed and differently cased names follow the accepted comparison | b43a707 |
 | 12 | Spec author | FMT-DOC-018 refers to FMT-DOC-011 for the empty edge lines of `<code>` | Accepted | Its `Why:` would otherwise contradict 8A | Decided by 8A | see 05-spec-author.md |
 | 13 | Test implementer | An indented empty summary keeps `/// ` as its middle line | Accepted | FMT-DOC-019 indents only what moves | Output as on `main` | ed0318b |
+| 14 | Implementer | Comment text lost: `///` right behind a start tag is dropped when the element is rebuilt (07-implementer.md, item 2) | Taken into the run as an adjacent fix, with a test | Drops comment text; one or two lines in the component the run changes; the run newly reaches it through 5A | The unchanged FMT-DOC-011 demands the text is kept | - |
+| 15 | Implementer | Direct unit tests for the two new `Reihitsu.Core` members | Add them | Core tests cover the shared utilities directly | Tests only | - |
 
 ## Follow-up candidates
 
@@ -57,4 +59,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-Tests written (ed0318b, 06-test-implementer.md): 58 new cases red. Next: implementer, including decisions 3 and 7; then cleaner.
+Implementation green (ae57c08, 07-implementer.md). Open: question 9 (07-implementer.md, item 1: indentation of an element that starts behind an end tag that moves; A = line as laid out, B = line as written). After the answer: spec author (when the spec needs the sentence), test implementer (question 9, decisions 14 and 15), implementer, then cleaner, spec checker, auditor, validator.
