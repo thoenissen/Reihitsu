@@ -24,12 +24,13 @@ The issue's comments and the linked decisions (comments 6232535812 on #923, 6232
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (the five shape questions of `01-spec-author.md`, same labels) was asked in the chat; waiting for the answers.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Is declaring disabled text with a verbatim or raw string unsupported an option (escalation 10)? | No, not asked | Such a declaration would delete no special case, and a shape that deletes nothing is not declared (`sdd/policy.md`); the shape is common code | The refusal itself is asked as question 4 | - |
 
 ## Follow-up candidates
 
@@ -37,4 +38,5 @@ None yet.
 
 ## State
 
-- Next step: spec author, then skeptic, then the batch of output questions.
+- Done: spec author, verdict `shape question` (e6a63bb).
+- Next step: record the answers to batch 1, continue the spec author with them for the full draft (fresh when large with a cold cache), then the skeptic.
