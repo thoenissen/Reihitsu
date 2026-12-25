@@ -944,6 +944,84 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes a documentation comment inside the lambda as the formatter does: an end tag behind
+    /// the last content line moves, and an inline element keeps its line breaks
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-DOC-016")]
+    [Requirement("FMT-DOC-017")]
+    public async Task FixLaysOutTheDocumentationElementsInsideTheLambda(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Action a = () =>
+                                      {|RH5205:{|}
+                                          /// <remarks>
+                                          /// First line.
+                                          /// Second line.</remarks>
+                                          void L()
+                                          {
+                                          }
+
+                                          /// <remarks>
+                                          /// Text <b>bold
+                                          /// still bold</b>
+                                          /// </remarks>
+                                          void N()
+                                          {
+                                          }
+
+                                          L();
+                                          N();
+                                      };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Action a = () =>
+                                                      {
+                                                          /// <remarks>
+                                                          /// First line.
+                                                          /// Second line.
+                                                          /// </remarks>
+                                                          void L()
+                                                          {
+                                                          }
+
+                                                          /// <remarks>
+                                                          /// Text <b>bold
+                                                          /// still bold</b>
+                                                          /// </remarks>
+                                                          void N()
+                                                          {
+                                                          }
+
+                                                          L();
+                                                          N();
+                                                      };
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

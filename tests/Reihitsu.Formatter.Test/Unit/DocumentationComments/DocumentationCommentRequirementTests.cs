@@ -254,7 +254,8 @@ public class DocumentationCommentRequirementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a one-line element, a block-form element, and a three-line summary are left unchanged
+    /// Verifies that a one-line element, a block-form element, an element without content, and a three-line summary are
+    /// left unchanged
     /// </summary>
     [TestMethod]
     [Requirement("FMT-DOC-010")]
@@ -270,6 +271,8 @@ public class DocumentationCommentRequirementTests : FormatterTestsBase
                                  /// <remarks>
                                  /// Already aligned.
                                  /// </remarks>
+                                 /// <example>
+                                 /// </example>
                                  /// <param name="x">One line.</param>
                                  void M(int x)
                                  {

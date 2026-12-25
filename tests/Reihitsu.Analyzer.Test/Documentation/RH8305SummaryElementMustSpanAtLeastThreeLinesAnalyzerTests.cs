@@ -1140,6 +1140,52 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the lines an indented summary gains take its indentation, and an inline
+    /// element nested in a summary keeps its line breaks, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleIndentationAndNestedInlineElement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   {|RH8305:<summary>Runs</summary>|}
+                                  void M()
+                                  {
+                                  }
+
+                                  /// {|RH8305:<summary>Text <b>bold
+                                  /// still bold</b></summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <summary>
+                                       ///   Runs
+                                       ///   </summary>
+                                       void M()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Text <b>bold
+                                       /// still bold</b>
+                                       /// </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
