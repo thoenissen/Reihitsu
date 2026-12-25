@@ -23,7 +23,9 @@ The gate of #2290 therefore does not withhold the RH7501 fix for these inputs.
 
 ## Maintainer answers
 
-None yet.
+| # | Question | Answer |
+|---|---|---|
+| 1 | Output question 1 of `01-spec-author.md`: a comment in front of the block's closing brace on the brace's line | A: the fix is withheld for both inputs; the diagnostic stays. The question stated that it covers every such comment (one or several, `/* */` or `/** */`), and that the fix stays offered for a comment on its own line above the brace and for one behind the brace. |
 
 ## Decisions taken
 
@@ -36,4 +38,4 @@ None yet.
 
 ## State
 
-Waiting for the maintainer: output question 1 of 01-spec-author.md (options A, B, C). Then: continue or respawn the spec author with the answer for the full draft; then skeptic.
+Next: full spec draft (spec author, on answer 1), then skeptic.
