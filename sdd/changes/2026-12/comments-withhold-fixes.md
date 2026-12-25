@@ -838,10 +838,56 @@ The formatter goes on formatting files that hold such a comment. People commonly
 
 ### Earlier decisions this replaces
 
+One cause decides every case below: the earlier document offers a fix, or shows its result, on code where the fix changes a line that holds a comment RH5104 reports. There, the fix is no longer offered, whether or not the document is named here. Everything else in these documents stays in force: the diagnostics, the formatter's output, and the fixes where no such comment stands on a line they change.
+
 - [A comment does not touch code](comment-touches-code.md) lets a fix leave a comment glued behind the code it changes, as in `}// d`, for the RH6025 fix to correct. For a comment that RH5104 reports, such a fix is no longer offered. The decision stays in force for the other comments and for the RH6025 fix itself.
 - [Code fixes are withheld where they would separate comments and directives from their code or change the program](../2026-10/withhold-unsafe-fixes.md) keeps a comment behind a using declaration behind the header of the `using` statement. The RH7004 fix is no longer offered there.
 - [RH5104 treats every kind of comment alike](rh5104-comment-kinds.md) lets the RH5104 fix move a `///` comment behind an attributed member between the attribute and the rest of the member, where it documents nothing. The fix now puts a comment above the attribute, where a `///` comment would document the member, so it is no longer offered there. That document also offers no fix for a comment behind an interpolated string that spans several lines. That still holds directly behind the string, but not behind the `;` or the `,` that follows it.
 - [A comment or directive behind a binary operator is unsupported](../2026-11/binary-operator-comment-unsupported.md), [An element access or a null-forgiving operator written below its element joins the element's line](../2026-11/attached-part-below-element.md), [Expression-bodied indexers are single lined](../2026-11/rh5419-indexer-arrow-single-line.md), and [Get-only properties and indexers are reported for an expression body](../2026-11/get-only-expression-body-rules.md) name comments that do not withhold a fix. They still hold for the conditions those documents introduced; on a line the fix changes, the new requirement withholds it.
+- [A comment that starts with three stars is an ordinary comment for every rule](three-star-comments-are-ordinary.md) records the maintainer's choice that a comment starting with `/***` next to the semicolon does not withhold the fix of RH5412 to RH5416 and RH5418, and shows the fix for `K` (`} /*** d ***/;`) and `L` (`} // note` above `; /*** e ***/`). It is no longer offered for either. That such a comment is an ordinary comment still holds, and is why it counts here.
+- [The opening brace of a switch section's block behind a comment](section-block-brace-behind-comment.md), entry 2, shows the RH3202 fix for a lambda with `b */ { A(); break; }`. The fix would split that line, so it is no longer offered. Where the formatter puts the brace is unchanged.
+- [Wrapped constraint clauses get one constraint per line, aligned to the first constraint](../2026-11/constraint-clause-wrap.md), answer Q9 and entries 13 and 15, keeps the RH5110 fix where a comment blocks a join, as in `void M<T>() where T : // c`. It is no longer offered there. For a directive, disabled text, or a comment on a line of its own, the answer still holds.
+- The following documents show or state such a fix as well. Each is replaced only for the code named in the table.
+
+| Document | Fix | Code on whose line the comment stands |
+|---|---|---|
+| [Brace and attribute-split fixes change only what they report](../2026-11/brace-fix-layout-line-endings.md) | RH5405, RH5514 | `if (a) M(a, b); /* c */ b++;` and `/* c */ [A, B]` |
+| [An empty type body followed by a semicolon is reported and converted](../2026-11/empty-type-stray-semicolon.md) | RH5412 to RH5416, RH5418 | `}; // note` |
+| [A layout fix changes only its code: the target's leading trivia, and the code around a chain, a switch expression, or a list construct, stay](../2026-11/fix-layout-scope.md) | RH5308 (entry 7) | `1 : 2) + (b ? /* c */ 3 : 4);` |
+| [Code fixes end the changed code's lines as the formatter does](../2026-11/fix-line-end-as-formatter-writes.md) | RH3202 | `=> _value; /* c */` |
+| [A comma that starts a line in an initializer](../2026-11/initializer-leading-comma.md) | RH5301 | `, /* c */ Y = 4 };` |
+| [A wrapped link behind a prefix of property reads aligns to the last of them](../2026-11/prefix-chain-anchor.md) | RH5201 (entry 3) | `*/ .Next` |
+| [RH3001 fix in whole-argument positions, no fix for constant patterns, parentheses only where binding needs them](../2026-11/rh3001-fix-scope.md) | RH3001 | a comment between the negation and the word in front of it, as in `return /* c */ !a;` |
+| [The RH3004 fix keeps `static`](../2026-11/rh3004-keeps-static.md) | RH3004 (entry 4) | a comment in the parameter list that spans lines |
+| [RH5201 reports a first call that the root's line does not reach](../2026-11/rh5201-first-call-behind-broken-root-line.md) | RH5201 (entry 6) | `*/ .Self();` |
+| [RH5307 and RH5401 fixes judge the construct they report](../2026-11/rh5307-rh5401-fix-the-reported-construct.md) | RH5307, RH5401 | `j[0 /* c */][1,` and `[Obsolete /* c */] int U` |
+| [Code fixes reach the formatter only through `ReihitsuFormatter`; RH7101 splits a field through the context entry point](../2026-11/rh7101-fix-through-context-entry-point.md) | RH7101 (entry 7) | `private int _p; /* c */ private int _x, _y;` |
+| [An attribute list with a comment or directive between its brackets is placed like every other list](attribute-list-interior-comment.md) | the attribute placement fixes, and RH5111, RH5401, RH5408, and RH5419 (entries 3 to 5) | `[A /* c */] void M()` |
+| [The rules of a declaration check its `param:` and `typevar:` lists, and the same accessor layout gets the same verdict for every target](attribute-placement-by-owner.md) | RH5530 (entry 1) | `int U { [A] [B] get; /* c */ set; }` |
+| [The single fixes of chained members give the same result in any order](chained-members-fix-order.md) | RH5412, RH3202 (entries 6 and 7) | `} // note` above `; class E;`, and `b */ => 1; int Q() => 2;` |
+| [A deconstruction that holds a declaration is a local declaration for the blank-line rules](deconstruction-local-declaration.md) | RH5021, RH5029 | `*/ var (d, e) = t;` |
+| [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md) | RH7201 to RH7207, RH5417, RH3202 (entries 5, 12, and 13) | a directive or a statement the fix splits or joins, or a comment it takes away from its directive, such as `using System; /** sys */ using System.IO;` |
+| [A node-level `else if` target is laid out from the start of its line](else-if-target-under-else.md) | RH5403 (entry 7) | `else /* c */ if (y) { M(y, x); }` |
+| [The empty-type fixes convert a declaration with trivia between its closing brace and the semicolon](empty-type-trivia-semicolon.md) | RH5412 to RH5416, RH5418 | a comment on the line of the closing brace or of the semicolon, such as `} // note` |
+| [The lines above a kept part stay with the part](kept-part-leading-comments.md) | RH5404 (entry 11) | `/* d */ int _b; }` |
+| [Layout fixes keep the code of the parts inside the construct they lay out](layout-fix-parts-keep-their-code.md) | RH5404 (entry 10) | `class H { class I { int _x; } /* c */; }` |
+| [A statement a fix moves takes the column one level below the line its list opens on](moved-statement-column.md) | RH5002 and the other statement fixes (entries 1 and 11) | a statement the fix separates from code or from a `*/` on its line, such as `y */ value++; if (value > 2) { }` |
+| [RH5302 and RH5308 report an operator alone on its line](operator-alone-on-line.md) | RH5302, RH5308 | `/* note */ &&` |
+| [The RH5105, RH5106, and RH5108 fixes lay out the whole parameter list](parameter-list-fixes-lay-out-list.md) | RH5105, RH5106, RH5108 (entry 4) | `int b) // after`, and a comment in front of the `(` on its line |
+| [The RH5107 fix lays out the parameter list through the formatter](rh5107-fix-through-formatter.md) | RH5107 | a comment behind the `)` or in front of the `(` on its line |
+| [RH3004: a comment behind the closing brace stands behind the lambda in every position](rh3004-brace-comment-behind-lambda.md) | RH3004 | `N(delegate () { return 1; } /* c */);` |
+| [The RH3004 fix parenthesizes a lambda that is a cast, binary, or null-forgiving operand](rh3004-parenthesizes-operands.md) | RH3004 (entry 4) | `delegate () { } /* c */ + q;` |
+| [The RH5111 fix is withheld only for a comment or directive around the `=`](rh5111-fix-guard-span.md) | RH5111 | `A[/* i */ 0]`, `{ // c`, and `int P { get; /* c */ set; }` |
+| [The RH5113 fix is offered for refused declarations and in files with a syntax error](rh5113-fix-guards.md) | RH5113 (entry 1) | `int /* c */ _a` |
+| [RH5404 reports a brace that shares its line with the body's code, and a type with a semicolon behind its braces](rh5404-brace-line-and-trailing-semicolon.md) | RH5404 (entry 6) | `class H { class I { int _x; } /* c */; }` |
+| [RH5419's fix joins an indexer's parameter list only where the formatter does](rh5419-fix-follows-formatter.md) | RH5419 | `int this[long a /* c */, long b` |
+| [A member that shares its line: one rule for the separation, a comment in the gap included](shared-line-break-owner.md) | every fix that separates members, and RH3209 and RH3210 | `int M() => 1; /* c */ int _b;` |
+| [The shared-line rule names the fixes it applies to and moves the list's closing brace](shared-line-scope.md) | RH5404, RH5412, RH5417 | `void M() { } /* c */ }` |
+| [One space behind a comment that follows an opening bracket or a `->`](space-behind-bracket-comment.md) | RH7101 | `private int _x = Offset(/* horizontal */ 1), _y;` |
+| [Spacing rules do not report a gap that touches a comment](spacing-next-to-comments.md) | RH6002, RH6016, RH6021 | a token with a comment on one side and wrong spacing on the other, such as `M(a ,/* c */b);` |
+| [A tab in the code withholds every code fix but the one that removes it](tabs-withhold-fixes.md) | RH7004 (entry 8) | `*/ using var s = new MemoryStream();` |
+| [Tuple types, function-pointer types, and array brackets stand on one line, and a wrapped head of a property or an indexer is reported](tuple-types-and-wrapped-heads.md) | RH5408 (entry 5) | `} = N(/* first */ 1, 2);` |
+| [A semicolon behind a declaration's closing brace is removed](type-semicolon-removal.md) | RH5404 | `enum E { A, B }; // note` |
 
 ## Alternatives considered
 
