@@ -24,7 +24,13 @@ The issue's comments and the linked decisions (comments 6232535812 on #923, 6232
 
 ## Maintainer answers
 
-Batch 1 (the five shape questions of `01-spec-author.md`, same labels) was asked in the chat; waiting for the answers.
+Batch 1, the five questions of `01-spec-author.md` with the same labels. The maintainer chose the recommended option for all five:
+
+1. 1A: every kind of comment loses the whitespace at the end of its lines, wherever it stands, `<code>` sample lines included.
+2. 2A: a documentation line with nothing but whitespace behind `///` is written as a bare `///`, whether the author or the formatter wrote it.
+3. 3A: in disabled text, the whitespace at line ends goes and foreign line breaks are normalized; everything else stays.
+4. 4A: when disabled text anywhere in the file holds `@"`, `@$"`, or `"""` (complete list), all disabled text of the file stays as written; comments still lose the whitespace.
+5. 5A: a code fix removes the whitespace from comments inside the construct it formats; disabled text, and comments above the construct, stay as written. The fix is still offered.
 
 ## Decisions taken
 
@@ -39,4 +45,5 @@ None yet.
 ## State
 
 - Done: spec author, verdict `shape question` (e6a63bb).
-- Next step: record the answers to batch 1, continue the spec author with them for the full draft (fresh when large with a cold cache), then the skeptic.
+- Batch 1 answered.
+- Next step: a fresh spec author writes the full draft (`02-spec-author.md`), then the skeptic.
