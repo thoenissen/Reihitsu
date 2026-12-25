@@ -22,11 +22,13 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Is a change doc required? | No | SHARED-FIX-003 already forbids the result; the spec change is a clarification | An unchanged requirement demands the withheld fix | the spec commit after `11e48e1` |
+| 2 | Spec author | Withhold only in front of a directive, or for the whole class of SHARED-BLANK-011 (any comment, directive, or disabled text below the run)? | The whole class | One existing cheap check serves every reader; a finer one would be a second statement for a rare shape | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*); named under the PR's `Review notes` | same |
 
 ## Follow-up candidates
 
-None yet.
+1. RH8302 reports nothing below a one-line `/* b */ /// c` (`01-spec-author.md`, *Follow-up candidates* 1) — `register`: damages no user code, no corpus hit.
 
 ## State
 
-Next step: spec author.
+Spec author done; next step: skeptic.
