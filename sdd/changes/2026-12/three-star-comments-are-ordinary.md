@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-COMMENT-001, SHARED-TOUCH-001, SHARED-EMPTY-008, SHARED-EMPTY-012, RH3201-001, RH3201-002, RH5034-001, RH5104-009, RH7501-004 |
+| Affected requirements | SHARED-COMMENT-001, SHARED-TOUCH-001, SHARED-EMPTY-008, SHARED-EMPTY-012, RH3201-001, RH3201-002, RH3201-009, RH5034-001, RH5104-009, RH7501-004 |
 | Depends on | [RH5104 comment kinds](rh5104-comment-kinds.md) |
 
 ## What
@@ -13,9 +13,13 @@ A comment is a `/** */` comment exactly when the compiler reads it as one while 
 
 RH7501-004, SHARED-EMPTY-008, SHARED-EMPTY-012, RH5104-009, and SHARED-TOUCH-001 refer to that statement and no longer hold a definition, or an exception from one, of their own. RH5104 and RH6025 already treated such a comment this way, so nothing changes for them, and neither does the formatter's output.
 
+RH3201-009 withholds the RH3201 fix where removing the empty comments between a documentation comment that documents nothing and the documentation of a declaration would make the first one document that declaration as well. The diagnostic stays.
+
 ## Why
 
 SHARED-COMMENT-001 took every comment that starts with `/**`, apart from `/**/`, for a `/** */` comment. The compiler reads a comment that starts with `/***`, such as a banner, as an ordinary comment in every documentation mode. So a rule could take a remark for the documentation of a declaration that has none, or stay silent about a remark that stands between a declaration and its documentation, and a fix could be withheld for a documentation comment that is not there. RH5104 and the space between a comment and code already followed the compiler, so the rules disagreed about the same comment.
+
+The RH3201 fix broke SHARED-FIX-003 where an empty comment is what detaches an older documentation comment: removing it handed that comment to the declaration. The new definition makes RH3201 report such an empty comment where it did not before, so the fix would have broken more code.
 
 ## Visible output changes
 
@@ -146,10 +150,23 @@ class C
     // Second.
     /*** Third. ***/
     int _d;
+
+    // First.
+    //
+    /// <summary>Second.</summary>
+    /*** Third. ***/
+    /// <summary>Fourth.</summary>
+    int _e;
+
+    /// <summary>First.</summary>
+    //
+    /*** Second. ***/
+    /// <summary>Third.</summary>
+    int _f;
 }
 ```
 
-Before: the empty comments above `_a`, `_b`, and `_c` are reported, and the fix removes them:
+Before: the empty comments above every field but `_d` are reported, and the fix removes them:
 
 ```csharp
 class C
@@ -174,10 +191,23 @@ class C
     // Second.
     /*** Third. ***/
     int _d;
+
+    // First.
+    {|RH3201://|}
+    /// <summary>Second.</summary>
+    /*** Third. ***/
+    /// <summary>Fourth.</summary>
+    int _e;
+
+    /// <summary>First.</summary>
+    {|RH3201://|}
+    /*** Second. ***/
+    /// <summary>Third.</summary>
+    int _f;
 }
 ```
 
-After: the ones above `_a` and `_b` are paragraph breaks between two remarks and are no longer reported. The one above `_d` is, because the `///` comment in front of it documents `_d`, as it does when `/* Third. */` stands there; the fix removes it:
+After: the ones above `_a` and `_b` are paragraph breaks between two remarks and are no longer reported. Neither are the ones above `_e` and `_f`: the three-star comment detaches the `///` comment in front of it, which therefore is a remark as well. The one above `_d` is reported, because the `///` comment in front of it documents `_d`, as it does when `/* Third. */` stands there. The fix removes the ones above `_c` and `_d`:
 
 ```csharp
 class C
@@ -202,6 +232,77 @@ class C
     // Second.
     /*** Third. ***/
     int _d;
+
+    // First.
+    //
+    /// <summary>Second.</summary>
+    /*** Third. ***/
+    /// <summary>Fourth.</summary>
+    int _e;
+
+    /// <summary>First.</summary>
+    //
+    /*** Second. ***/
+    /// <summary>Third.</summary>
+    int _f;
+}
+```
+
+### RH3201 — no fix for an empty comment that detaches a documentation comment
+
+Input:
+
+```csharp
+class C
+{
+    /// <summary>First.</summary>
+    //
+    /// <summary>Second.</summary>
+    int _a;
+
+    /// <summary>First.</summary>
+    //
+    /// <summary>Second.</summary>
+    // Third.
+    /*** Fourth. ***/
+    int _b;
+}
+```
+
+Before: only the empty comment above `_a` is reported, and the fix removes it, after which `First.` documents `_a` as well:
+
+```csharp
+class C
+{
+    /// <summary>First.</summary>
+    /// <summary>Second.</summary>
+    int _a;
+
+    /// <summary>First.</summary>
+    //
+    /// <summary>Second.</summary>
+    // Third.
+    /*** Fourth. ***/
+    int _b;
+}
+```
+
+After: both are reported, the one above `_b` because `Second.` now counts as the documentation of `_b`; no fix is offered for either:
+
+```csharp
+class C
+{
+    /// <summary>First.</summary>
+    {|RH3201://|}
+    /// <summary>Second.</summary>
+    int _a;
+
+    /// <summary>First.</summary>
+    {|RH3201://|}
+    /// <summary>Second.</summary>
+    // Third.
+    /*** Fourth. ***/
+    int _b;
 }
 ```
 
@@ -335,7 +436,11 @@ The maintainer chose that a comment that starts with `/***` between a documentat
 
 ### RH3201 does not report an empty comment next to a three-star comment
 
-The maintainer chose that an empty comment in front of a three-star comment is not reported, as in front of a `/* */` comment: it is a paragraph break between two remarks. An empty comment behind a three-star comment follows the same answer. An empty comment behind a comment that documents the declaration stays reported (RH3201-002). With a three-star comment further down, that `///` comment now counts as the declaration's documentation, as RH5034 reads it by the answer above, so the empty comment behind it is reported.
+The maintainer chose that an empty comment in front of a three-star comment is not reported, as in front of a `/* */` comment: it is a paragraph break between two remarks. An empty comment behind a three-star comment follows the same answer, and so does one next to a documentation comment that a three-star comment detaches from the declaration: that comment documents nothing, so it is a remark too. An empty comment behind a comment that documents the declaration stays reported (RH3201-002). With a three-star comment further down, that `///` comment now counts as the declaration's documentation, as RH5034 reads it by the answer above, so the empty comment behind it is reported.
+
+### The RH3201 fix does not hand a detached comment to a declaration
+
+SHARED-FIX-003, which this change leaves as it is, forbids a fix that changes which declarations a documentation comment documents, so the fix is withheld for such an empty comment, with or without a three-star comment nearby. Such code is rare, and the author has to decide whether the older comment belongs to the declaration. The refusal is stated by its cause, the documentation the declaration would gain, and covers every empty comment between the two documentation comments, so that the result does not depend on the order in which they are fixed.
 
 ### The RH7501 fix treats a three-star comment like a `/* */` comment
 
@@ -354,3 +459,5 @@ The four answers agree with the one recorded for RH5104, so SHARED-COMMENT-001 s
 - **Keep deciding by the text `/**`** — rejected by the maintainer in each of the four cases: the rules would keep taking a remark for documentation.
 - **State an exception for `/***` in each requirement** — rejected: the copies are what let the rules disagree.
 - **Follow the compiler only while it parses documentation comments** — rejected: the same source would change its diagnostics with a project setting, which SHARED-COMMENT-001 forbids.
+- **Leave the RH3201 fix as it is** — rejected: the new definition makes RH3201 report more empty comments whose removal changes the documentation of a declaration.
+- **Remove the detached documentation comment together with the empty one** — rejected: it has text, and SHARED-FIX-003 forbids dropping it.
