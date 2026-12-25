@@ -11,7 +11,7 @@ Real at 487bdf7, already corrected on `main`. A caller reaches it: the code fixe
 - `git show da0ea35 -- src/Reihitsu.Analyzer.CodeFixes/Base/StatementBracesCodeFixProviderBase.cs`: before it, the end of the body's line was searched only in the last token's trailing trivia; now it is asked of `CommentLineUtilities.GetPreviousLineEnd` (SHARED-COMMENT-013).
 - 0aabc44 (SHARED-FIX-017) withholds the fix where the comment stands on the line of the `if` or `else`, which is the issue's literal input.
 - `scripts/apply-fix.sh`, LF and CRLF: RH5405 on 110 fixtures, RH5406 on 51, RH5407 on 80. 0 not converged, 0 invalid results, 0 line-ending drift, and LF and CRLF gave the same diff for every fixture. A script checked the diffs: apart from the fixtures named under *Inputs with a different result*, every fix only adds brace lines, and every closing brace stands directly below the line that ends the comment behind the body.
-- `scripts/format.sh`, two passes, stable: the same place for every closing brace and every following comment, also for the issue's literal input, for which it gives the issue's required output.
+- `scripts/format.sh`, on 27 of the fixtures, the second pass changed nothing: in the files read, the same place for every closing brace and every following comment, also for the issue's literal input, for which it gives the issue's required output.
 
 The intake check in `00-lead.md` held. Two additions to it: the issue's literal input *does* get the fix, with exactly the issue's required output, inside an interpolated string that spans lines (RH5104 does not report the comment there); and a `/// lead` directly below `/// x`, without a blank line, goes into the block (see *Issue goals*).
 
@@ -33,7 +33,7 @@ Axes checked, all through the one base class `StatementBracesCodeFixProviderBase
 
 Failure classes that reach the behavior: FC-004, FC-020, FC-021, FC-026, FC-027, FC-007, FC-008, FC-016. For the tests: FC-017, FC-033, FC-034.
 
-No existing test has a comment on its own line behind a body that carries a `///` or `/** */` comment; confirmed by searching the three test classes. Inputs to cover, each observed under LF and CRLF, each compiled with `scripts/compile-fixture.sh` or built from one that did. In all of them the opening brace goes below the header and the `}` goes where `<}>` stands, in the column of the `if` or `else`; nothing else changes.
+No existing test has a comment on its own line behind a body that carries a `///` or `/** */` comment; confirmed by searching the three test classes. Inputs to cover, each observed under LF and CRLF. `scripts/compile-fixture.sh` compiled inputs 1, 2, 5 to 9, 12, and 13; it cannot compile the top-level input 10 (CS8805), and 3, 4, 11, and 14 were not compiled. In all of them the opening brace goes below the header and the `}` goes where `<}>` stands, in the column of the `if` or `else`; nothing else changes.
 
 RH5405 (`{|RH5405:...|}` around `c++;`):
 
@@ -91,7 +91,7 @@ Already pinned, no new test needed: the end of the method directly behind the co
 
 Facts for writing the tests:
 - `VerifyCodeFixInEveryDocumentationMode` also replaces `///` with `//`. That gives another result for input 7, where `// y` is a comment of its own, so input 7 needs an arm that keeps the `///`.
-- Input 5 has two diagnostics. Two nested unbraced `if`s, both reported, take two applications (seen with RH5406), so a one-iteration Fix All helper does not fit that shape.
+- Input 5 has two diagnostics. Whether one Fix All corrects two nested reported bodies that end at the same place was not checked; the existing nested tests expect two iterations (`FixAllWrapsTheOuterAndTheInnerBodyOfNestedIfsOnOneLineInTwoIterations`).
 - The documentation mode `None` was not run here; `scripts/apply-fix.sh` parses the comments.
 
 Inputs with a different result, all as specified except the last:
