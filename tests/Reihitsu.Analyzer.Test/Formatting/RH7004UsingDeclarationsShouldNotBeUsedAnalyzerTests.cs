@@ -906,13 +906,14 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment behind the using declaration at the end of its line stays behind the
-    /// header of the <c>using</c> statement, on the header's line
+    /// Verifies that a comment behind the using declaration at the end of its line withholds the fix, which would rewrite the
+    /// line: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no
+    /// code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7004-004")]
-    public async Task FixKeepsACommentBehindTheDeclarationOnTheHeaderLine()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindTheDeclarationWithholdsTheFix()
     {
         const string source = """
                               using System.IO;
@@ -927,65 +928,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        const string fixedSource = """
-                                   using System.IO;
-
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           using (var s = new MemoryStream()) // resource
-                                           {
-                                               s.Flush();
-                                           }
-                                       }
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifies that a comment behind the using declaration stays on the header's line under LF and under CRLF line
-    /// endings, with the document's line ending kept
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7004-004")]
-    public async Task FixKeepsACommentBehindTheDeclarationOnTheHeaderLineUnderBothLineEndings()
-    {
-        const string source = """
-                              using System.IO;
-
-                              class C
-                              {
-                                  void M()
-                                  {
-                                      using var s = new MemoryStream(); // resource
-                                      s.Flush();
-                                  }
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   using System.IO;
-
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           using (var s = new MemoryStream()) // resource
-                                           {
-                                               s.Flush();
-                                           }
-                                       }
-                                   }
-                                   """;
-
-        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(source), "Unexpected fix result under LF line endings.");
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource),
-                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(source)),
-                        "Unexpected fix result under CRLF line endings.");
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1243,13 +1186,13 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies that a comment behind the using keyword stays behind it, in the header the declaration is rewritten
-    /// into
+    /// Verifies that a comment behind the using keyword withholds the fix, which would rewrite the line: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-003")]
-    public async Task FixKeepsACommentBehindTheUsingKeyword()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindTheUsingKeywordWithholdsTheFix()
     {
         const string source = """
                               using System.IO;
@@ -1264,22 +1207,7 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        const string fixedSource = """
-                                   using System.IO;
-
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           using /* c */ (var s = new MemoryStream())
-                                           {
-                                               s.Flush();
-                                           }
-                                       }
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1307,81 +1235,6 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                               """;
 
         await VerifyNoCodeFixIsOffered(source);
-    }
-
-    /// <summary>
-    /// Verifies that a comment behind the using declaration that does not end its line stays behind the new block, in
-    /// front of the code that follows it on its line
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7004-004")]
-    public async Task FixKeepsACommentThatDoesNotEndItsLineBehindTheNewBlock()
-    {
-        const string source = """
-                              using System.IO;
-
-                              class C
-                              {
-                                  void M()
-                                  {
-                                      {|RH7004:using|} var s = new MemoryStream(); /* c */ }
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   using System.IO;
-
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           using (var s = new MemoryStream())
-                                           {
-                                           } /* c */ }
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifies that a comment behind the using declaration that does not end its line stays behind the new block under LF
-    /// and under CRLF line endings, with the document's line ending kept
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7004-004")]
-    public async Task FixKeepsACommentThatDoesNotEndItsLineBehindTheNewBlockUnderBothLineEndings()
-    {
-        const string source = """
-                              using System.IO;
-
-                              class C
-                              {
-                                  void M()
-                                  {
-                                      using var s = new MemoryStream(); /* c */ }
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   using System.IO;
-
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           using (var s = new MemoryStream())
-                                           {
-                                           } /* c */ }
-                                   }
-                                   """;
-
-        Assert.AreEqual(fixedSource, await ApplyCodeFixAsync(source), "Unexpected fix result under LF line endings.");
-        Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedSource),
-                        await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(source)),
-                        "Unexpected fix result under CRLF line endings.");
     }
 
     /// <summary>
@@ -3344,8 +3197,9 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying the specification example: the line of the declaration begins inside a comment, behind a tab, so each new
-    /// brace starts behind one space, under LF and CRLF
+    /// Verifying the specification example: the line of the declaration begins inside a comment, and the comment withholds the
+    /// fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code
+    /// fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3353,8 +3207,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH7004-004")]
-    [Requirement("SHARED-FIX-016")]
-    public async Task SpecExampleTheNewBracesCopyATabInsideACommentAsASpace(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleACommentThatEndsInFrontOfTheDeclarationWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               using System.IO;
@@ -3369,23 +3223,63 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                   }
                               }
                               """;
-        const string fixedSource = """
-                                   using System.IO;
 
-                                   class C
-                                   {
-                                       void M()
-                                       {
-                                           /* a
-                                   →*/ using (var s = new MemoryStream())
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH7004-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a comment behind
+    /// the using declaration stays behind the header of the <c>using</c> statement, on the header's line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-004")]
+    public async Task SpecExampleACommentBehindTheDeclarationInsideAnInterpolatedStringStaysBehindTheHeader()
+    {
+        const string testCode = """"
+                                using System;
+                                using System.IO;
+
+                                class C
+                                {
+                                    static string Run(Action f) => "";
+
+                                    string M()
                                     {
-                                               s.Flush();
+                                        return $"""
+                                        x{Run(() =>
+                                        {
+                                            {|RH7004:using|} var s = new MemoryStream(); // c
+                                        })}z
+                                        """;
                                     }
-                                       }
-                                   }
-                                   """;
+                                }
+                                """";
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+        const string fixedCode = """"
+                                 using System;
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     static string Run(Action f) => "";
+
+                                     string M()
+                                     {
+                                         return $"""
+                                         x{Run(() =>
+                                         {
+                                             using (var s = new MemoryStream()) // c
+                                             {
+                                             }
+                                         })}z
+                                         """;
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
     }
 
     /// <summary>
@@ -3425,13 +3319,14 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>///</c> comment behind the using declaration and a
-    /// <c>/** */</c> comment behind the last moved statement stay behind that code, as <c>//</c> and <c>/* */</c> comments do
+    /// Verifies that a <c>///</c> or <c>/** */</c> comment behind the using declaration withholds the fix in every documentation mode, with and without
+    /// a statement below it, as a <c>//</c> or <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7004-007")]
-    public async Task DocumentationCommentsBehindTheMovedCodeStayThereWithoutDocumentationParsing()
+    [Requirement("SHARED-FIX-017")]
+    public async Task DocumentationCommentBehindTheUsingDeclarationWithholdsTheFixInEveryDocumentationMode()
     {
         const string testCode = """
                                 using System.IO;
@@ -3441,7 +3336,43 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                     void M()
                                     {
                                         {|RH7004:using|} var s = new MemoryStream(); /// resource
+                                        s.Flush();
+                                    }
+
+                                    void N()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /** resource */
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>///</c> or <c>/** */</c> comment behind the last
+    /// moved statement stays behind it, as a <c>//</c> or <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentBehindTheLastMovedStatementStaysThereWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
                                         s.Flush(); /** done */
+                                    }
+
+                                    void O()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        s.Flush(); /// done
                                     }
                                 }
                                 """;
@@ -3453,9 +3384,17 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
                                  {
                                      void M()
                                      {
-                                         using (var s = new MemoryStream()) /// resource
+                                         using (var s = new MemoryStream())
                                          {
                                              s.Flush(); /** done */
+                                         }
+                                     }
+
+                                     void O()
+                                     {
+                                         using (var s = new MemoryStream())
+                                         {
+                                             s.Flush(); /// done
                                          }
                                      }
                                  }

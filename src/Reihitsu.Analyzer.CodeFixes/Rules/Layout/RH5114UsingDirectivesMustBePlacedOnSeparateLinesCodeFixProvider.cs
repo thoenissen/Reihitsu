@@ -25,10 +25,9 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
     #region Methods
 
     /// <summary>
-    /// Applies the code fix. Only the gap between the two directives is rewritten: every comment in it stays
-    /// on the line of the previous directive, and the whitespace behind the last one, in front of the moved
-    /// directive, is replaced by a line break and the scope's indentation. The directives are neither
-    /// reordered nor separated by a blank line
+    /// Applies the code fix. Only the gap between the two directives is rewritten: it is replaced by a line break and the
+    /// scope's indentation. The gap holds nothing but whitespace, because RH5104 reports every comment in it, and such a
+    /// comment withholds the fix (SHARED-FIX-017). The directives are neither reordered nor separated by a blank line
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="previousDirective">Using directive whose line the moved directive shares</param>
@@ -49,23 +48,15 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesCodeFixProvider : R
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
         var indentation = UsingDirectiveOrderingUtilities.GetLineIndentation(UsingDirectiveOrderingUtilities.GetUsings(directive.Parent)[0]);
-        var directiveLeadingTrivia = directive.GetLeadingTrivia();
-        var gapTrivia = directiveLeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia)
-                            ? directiveLeadingTrivia
-                            : previousDirective.GetTrailingTrivia();
-        var commentsEnd = gapTrivia.Where(SyntaxTriviaUtilities.IsCommentTrivia)
-                                   .Select(trivia => trivia.FullSpan.End)
-                                   .DefaultIfEmpty(previousDirective.Span.End)
-                                   .Last();
+        var replacementText = $"{LineEndingUtilities.DetectEndOfLine(root)}{indentation}";
+        var replacementSpan = TextSpan.FromBounds(previousDirective.Span.End, directive.Span.Start);
 
-        return document.WithText(sourceText.Replace(TextSpan.FromBounds(commentsEnd, directive.Span.Start),
-                                                    LineEndingUtilities.DetectEndOfLine(root) + indentation));
+        return document.WithText(sourceText.Replace(replacementSpan, replacementText));
     }
 
     /// <summary>
     /// Gets the using directive that precedes the given directive in its list when the gap between them
-    /// can be rewritten. The fix is withheld when the directives no longer share a line or when a syntax
-    /// error touches the gap
+    /// can be rewritten. The fix is withheld when the directives no longer share a line or when a syntax error touches the gap
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="directive">Reported using directive</param>

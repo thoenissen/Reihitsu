@@ -269,43 +269,29 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
     }
 
     /// <summary>
-    /// Verifies that the fix leaves no space behind a directive that shared its line with the one whose comment gets a line of its own
+    /// Verifies that a <c>/** */</c> comment behind the second of two directives on one line, which documents nothing,
+    /// withholds the fix, which would split the line: a comment that RH5104 reports stands on a line that the fix would change,
+    /// so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-USING-006")]
-    [Requirement("FMT-USING-008")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task FixLeavesNoSpaceBehindADirectiveThatSharedItsLine(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADocumentationCommentBehindTheLastDirectiveOfALineWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                using {|RH7207:B|}; using C; /** c */
-                                using A;
+        const string source = """
+                              using {|RH7207:System.Text|}; using System.Threading; /** c */
+                              using System.Linq;
 
-                                class C
-                                {
-                                    int x;
-                                }
-                                """;
-        const string fixedData = """
-                                 using A;
+                              class C
+                              {
+                                  int x;
+                              }
+                              """;
 
-                                 using B;
-
-                                 /** c */
-                                 using C;
-
-                                 class C
-                                 {
-                                     int x;
-                                 }
-                                 """;
-
-        await Verify(testData.Replace("\n", endOfLine),
-                     fixedData.Replace("\n", endOfLine),
-                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -449,45 +435,31 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
     }
 
     /// <summary>
-    /// Verifies that the fix writes no blank line where a header and the comment that leads the new first directive become one comment, where a comment stood behind the directive between them
+    /// Verifies that a <c>/** */</c> comment behind a directive that the fix would place on a line of its own above the
+    /// directive withholds the fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic
+    /// is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-USING-010")]
-    [Requirement("RH7207-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task FixPlacesHeaderAndLeadBetweenWhichACommentTrailedADirectiveDirectlyBelowEachOther(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADocumentationCommentTheFixWouldPlaceAboveItsDirectiveWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                /// h
-                                using {|RH7207:Microsoft.Win32|}; /** t */ // u
-                                /// v
-                                using System;
+        const string source = """
+                              /// h
+                              using {|RH7207:Microsoft.Win32|}; /** t */ // u
+                              /// v
+                              using System;
 
-                                class C
-                                {
-                                    int x;
-                                }
-                                """;
-        const string fixedData = """
-                                 /// h
-                                 /// v
-                                 using System;
+                              class C
+                              {
+                                  int x;
+                              }
+                              """;
 
-                                 /** t */
-                                 using Microsoft.Win32; // u
-
-                                 class C
-                                 {
-                                     int x;
-                                 }
-                                 """;
-
-        await Verify(testData.Replace("\n", endOfLine),
-                     fixedData.Replace("\n", endOfLine),
-                     test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -619,7 +591,8 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
     }
 
     /// <summary>
-    /// Verifies that the fix puts a comment that moves below a lead behind a delimited comment in the column of its directive
+    /// Verifies that the fix moves a documentation comment behind a delimited comment on the line above a directive with that
+    /// directive
     /// </summary>
     /// <param name="endOfLine">Line ending of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -629,20 +602,30 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
     [Requirement("RH7207-004")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task FixPutsACommentBelowALeadBehindADelimitedCommentInTheColumnOfItsDirective(string endOfLine)
+    public async Task FixMovesALeadBehindADelimitedCommentWithItsDirective(string endOfLine)
     {
         const string testData = """
                                 namespace N
                                 {
                                     using {|RH7207:System|};
                                     /* l */ /// m
-                                    using Zeta; /// t
+                                    using Zeta;
                                     using Beta;
 
                                     class C
                                     {
                                         int x;
                                     }
+                                }
+
+                                namespace Beta
+                                {
+                                    class B;
+                                }
+
+                                namespace Zeta
+                                {
+                                    class Z;
                                 }
                                 """;
         const string fixedData = """
@@ -653,13 +636,22 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAdjacentCommentTest
                                      using Beta;
 
                                      /* l */ /// m
-                                     /// t
                                      using Zeta;
 
                                      class C
                                      {
                                          int x;
                                      }
+                                 }
+
+                                 namespace Beta
+                                 {
+                                     class B;
+                                 }
+
+                                 namespace Zeta
+                                 {
+                                     class Z;
                                  }
                                  """;
 

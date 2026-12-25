@@ -1920,6 +1920,57 @@ public class RH4103MethodNameCasingAnalyzerTests : BatchCodeFixTestsBase<RH4103M
     }
 
     /// <summary>
+    /// Verifies that a Fix All renames a method whose overload would receive the same name and shares its line with a comment:
+    /// the two renames do not conflict, so the methods are no group, and only the overload is left as it is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllRenamesAMethodWhoseOverloadSharesItsLineWithAComment()
+    {
+        const string source = """
+                              public class C
+                              {
+                                  public int {|RH4103:compute|}()
+                                  {
+                                      return 1;
+                                  }
+
+                                  public int {|RH4103:compute|}(int value) // echo
+                                  {
+                                      return value;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class C
+                                   {
+                                       public int Compute()
+                                       {
+                                           return 1;
+                                       }
+
+                                       public int {|RH4103:compute|}(int value) // echo
+                                       {
+                                           return value;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     static test =>
+                            {
+                                // The diagnostic that keeps no fix is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
+                            });
+    }
+
+    /// <summary>
     /// Verifies that a Fix All renames a method whose overload would receive the same name and stands in a document that holds
     /// a tab RH5601 reports: the two renames do not conflict, so the methods are no group, and only the overload is left as it is
     /// </summary>

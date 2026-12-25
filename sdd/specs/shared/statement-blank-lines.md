@@ -5,7 +5,7 @@
 | ID prefix | SHARED-STMT |
 | Status | Active |
 | Code owners | `StatementShouldBePrecededByABlankLineAnalyzerBase<TStatement>`, `StatementShouldBePrecededByABlankLineCodeFixProviderBase`, `BlankLineCodeFixUtilities` |
-| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-016, FMT-INDENT-001, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-028, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-006, SHARED-FIX-008, SHARED-FIX-016, SHARED-COMMENT-013 |
+| Uses | RH5104-002, SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-016, FMT-INDENT-001, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-028, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-006, SHARED-FIX-008, SHARED-FIX-016, SHARED-FIX-017, SHARED-COMMENT-013 |
 
 This spec covers the rules that ask for a blank line in front of one kind of statement: when such a statement is reported, which statements are never checked, and what the code fix inserts. It also states the column the statement blank-line fixes give a statement of a block or switch section that they move to a line of its own (SHARED-STMT-007), which the RH3208, RH5103, and RH5011 fixes use as well. Each rule that uses this spec names its statement kind, where its diagnostic is located, and any exception of its own. The formatter's counterpart is FMT-BLANK-001.
 
@@ -216,7 +216,7 @@ class C
 }
 ```
 
-Example — a comment that ends on the statement's line: a block comment that starts the statement's line, a comment that starts an earlier line, and a comment that starts behind the statement before it, for RH5002:
+Example — a comment that ends on the statement's line: a block comment that starts the statement's line, and a comment that starts an earlier line, for RH5002. The blank line goes above the comment's first line, and no line that holds a comment changes (SHARED-FIX-017):
 
 ```csharp
 class C
@@ -229,9 +229,6 @@ class C
         a++;
         /* a
         b */ {|RH5002:if|} (a > 2) { }
-
-        a++; /* a
-        b */ {|RH5002:if|} (a > 3) { }
     }
 }
 ```
@@ -249,14 +246,56 @@ class C
 
         /* a
         b */ if (a > 2) { }
-
-        a++; /* a
-        b */
-
-        if (a > 3) { }
     }
 }
 ```
+
+Example — a comment that starts behind the statement before it and ends on the reported statement's line, in an interpolated string that spans lines, where RH5104 does not report the comment (RH5104-002), for RH5002:
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Func<int> f) => f();
+
+    string M(int a) => $"""
+        {N(() => { a++; /* a
+        b */ {|RH5002:if|} (a > 3) { } return a; })}
+        """;
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Func<int> f) => f();
+
+    string M(int a) => $"""
+        {N(() => { a++; /* a
+        b */
+
+            if (a > 3) { } return a; })}
+        """;
+}
+```
+
+Outside such a string, moving the statement off the comment's last line changes that line:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /* a
+        b */ {|RH5002:if|} (a > 3) { }
+    }
+}
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 ### SHARED-STMT-005 — A statement inside a non-verbatim interpolation is not reported before C# 11
 
@@ -525,7 +564,7 @@ The first character of a line that is not whitespace is taken whatever it belong
 
 Why: Every statement list opens on a line, and a fix that moves one statement changes only the gap in front of it, never that line, so the column exists for every input. Where that line starts with the block's `{`, the block's owner, or the section's first label, laid out as the formatter lays them out, one level below it is where the formatter puts the list's statements (FMT-INDENT-002, FMT-INDENT-003). Where it starts with code of another nesting level, or inside a comment or a string literal that started on an earlier line, the formatter's column for the list differs; the moved statement still follows the line as written, whatever starts it, because finding the list's column from that code would count nesting levels as the formatter does and repeat its indentation in the fix, and these lines are rare: a `{` or a label behind other code on its line is already reported by RH5402 and RH5103, and a block that opens behind the end of a multi-line comment or string needs both on one line. The maintainer decided this. The line on which the statement in front of the moved one starts holds no column of the list: it may start with the embedded statement of an `if`, the rest of a comment, a wrapped argument, a nested statement, a closing brace, or a label's continuation, each with a layout of its own, and a statement of the list that stands off the list's column would pass its error on to the moved one. The line is read as it stands rather than as formatting the document would place it, because the fix does not move it, and the moved statement stays next to the code the reader sees. The whitespace is copied from that line, because one mechanism serves every line. The maintainer decided this.
 
-Example — inside an object initializer, behind the rest of a block comment and next to a statement that stands two columns right of the list's column, for RH5002:
+Example — inside an object initializer, behind two statements on one line and next to a statement that stands two columns right of the list's column, for RH5002:
 
 ```csharp
 class Holder
@@ -543,8 +582,7 @@ class C
         {
             A = value =>
             {
-                value++; /* x
-                        y */ value++; {|RH5002:if|} (value > 2) { }
+                value++; value++; {|RH5002:if|} (value > 2) { }
             },
             B = value =>
             {
@@ -571,8 +609,7 @@ class C
         {
             A = value =>
             {
-                value++; /* x
-                        y */ value++;
+                value++; value++;
 
                 if (value > 2) { }
             },
@@ -589,27 +626,35 @@ class C
 
 Both `if` statements take column 16, one level below the line of their block's `{`.
 
-Example — `→` marks a tab. A line on which the list opens that begins inside a comment, behind a tab, for RH5002:
+Example — `→` marks a tab. A line on which the list opens that begins inside a comment, behind a tab, in an interpolated string that spans lines, where RH5104 does not report the comment (RH5104-002), for RH5002:
 
 ```csharp
+using System;
+
 class C
 {
-    void M(int a)
-    /* a
-→*/ { a++; {|RH5002:if|} (a > 0) { }
-    }
+    static int N(Func<int> f) => f();
+
+    string M(int a) => $"""
+        {N(() => /* a
+→*/ { a++; {|RH5002:if|} (a > 0) { } return a; })}
+        """;
 }
 ```
 
 ```csharp
+using System;
+
 class C
 {
-    void M(int a)
-    /* a
+    static int N(Func<int> f) => f();
+
+    string M(int a) => $"""
+        {N(() => /* a
 →*/ { a++;
 
-     if (a > 0) { }
-    }
+     if (a > 0) { } return a; })}
+        """;
 }
 ```
 

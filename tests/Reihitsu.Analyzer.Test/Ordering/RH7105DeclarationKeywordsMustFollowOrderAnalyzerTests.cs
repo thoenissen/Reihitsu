@@ -553,14 +553,14 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
         const string source = """
                               class C
                               {
-                                  /* lead */ {|RH7105:static|}   public int A;
+                                  /** lead */ {|RH7105:static|}   public int A;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       /* lead */ public static int A;
+                                       /** lead */ public static int A;
                                    }
                                    """;
 
@@ -3010,7 +3010,8 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                       }
 
                                       [A]
-                                      /** c */ {|RH7105:async|} static Task L4()
+                                      /** c */
+                                      {|RH7105:async|} static Task L4()
                                       {
                                           await Task.Yield();
                                       }
@@ -3064,7 +3065,8 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                            }
 
                                            [A]
-                                           /** c */ static async Task L4()
+                                           /** c */
+                                           static async Task L4()
                                            {
                                                await Task.Yield();
                                            }

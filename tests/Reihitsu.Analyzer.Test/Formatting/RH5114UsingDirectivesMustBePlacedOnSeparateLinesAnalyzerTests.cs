@@ -121,32 +121,23 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a block comment between the directives stays on the line of the previous directive
+    /// Verifies that a block comment between the directives withholds the fix: a comment that RH5104 reports stands on a line
+    /// that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5114-001")]
-    [Requirement("RH5114-002")]
-    [Requirement("RH5114-003")]
-    public async Task BlockCommentStaysWithPreviousDirective()
+    [Requirement("SHARED-FIX-017")]
+    public async Task BlockCommentBetweenTheDirectivesWithholdsTheFix()
     {
-        const string testData = """
-                                using System; /* core */ {|#0:using System.Linq;|}
+        const string source = """
+                              using System; /* core */ {|RH5114:using System.Linq;|}
 
-                                internal class TestClass
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 using System; /* core */
-                                 using System.Linq;
+                              internal class TestClass
+                              {
+                              }
+                              """;
 
-                                 internal class TestClass
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -617,12 +608,13 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment between the two directives stays behind the previous directive when the fix moves the next one
+    /// Verifies that a <c>/** */</c> comment between the two directives withholds the fix in every documentation mode, as a <c>/* */</c> comment does,
+    /// because the fix would split the line that the comment shares with code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5114-003")]
-    public async Task DelimitedDocumentationCommentStaysBehindThePreviousDirective()
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentBehindThePreviousDirectiveWithholdsTheFix()
     {
         const string testCode = """
                                 using System; /** core */ {|RH5114:using System.Linq;|}
@@ -631,16 +623,8 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
                                 {
                                 }
                                 """;
-        const string fixedCode = """
-                                 using System; /** core */
-                                 using System.Linq;
 
-                                 internal class TestClass
-                                 {
-                                 }
-                                 """;
-
-        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
     /// <summary>
@@ -674,74 +658,26 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the fix places the moved directive at the indentation of its scope's line when a block
-    /// comment precedes the first directive on that line
+    /// Verifies that a block comment that precedes the first directive on its line withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5114-003")]
-    [Requirement("SHARED-USING-010")]
-    public async Task DirectiveBehindCommentedFirstDirectiveIsMovedToTheLineIndentation()
+    [Requirement("SHARED-FIX-017")]
+    public async Task BlockCommentInFrontOfTheFirstDirectiveWithholdsTheFix()
     {
-        const string testData = """
-                                namespace Example
-                                {
-                                    /* core */ using System; {|#0:using System.Linq;|}
+        const string source = """
+                              namespace Example
+                              {
+                                  /* core */ using System; {|RH5114:using System.Linq;|}
 
-                                    internal class TestClass
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 namespace Example
-                                 {
-                                     /* core */ using System;
-                                     using System.Linq;
+                                  internal class TestClass
+                                  {
+                                  }
+                              }
+                              """;
 
-                                     internal class TestClass
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that the fix adds no indentation when the first directive's line starts inside a comment
-    /// that spans lines
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5114-003")]
-    [Requirement("SHARED-USING-010")]
-    public async Task DirectiveBehindCommentContinuationLineIsMovedWithoutIndentation()
-    {
-        const string testData = "/* first\n   second */ using System; using System.Linq;\n\ninternal class TestClass\n{\n}\n";
-        const string expected = "/* first\n   second */ using System;\nusing System.Linq;\n\ninternal class TestClass\n{\n}\n";
-
-        var actual = await ApplyCodeFixAsync(testData);
-
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that the fix places the moved directive at the indentation of the line on which a comment
-    /// continued by the first directive's line starts
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5114-003")]
-    [Requirement("SHARED-USING-010")]
-    public async Task DirectiveBehindIndentedCommentContinuationLineIsMovedToTheCommentIndentation()
-    {
-        const string testData = "namespace Example\n{\n    /* first\n       second */ using System; using System.Linq;\n\n    internal class TestClass\n    {\n    }\n}\n";
-        const string expected = "namespace Example\n{\n    /* first\n       second */ using System;\n    using System.Linq;\n\n    internal class TestClass\n    {\n    }\n}\n";
-
-        var actual = await ApplyCodeFixAsync(testData);
-
-        Assert.AreEqual(expected, actual);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -782,19 +718,17 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies the example of RH5114-003: every comment behind the previous directive stays on that directive's line, a <c>/** */</c> comment
-    /// included, and Fix All splits every line
+    /// Verifies the example of RH5114-003: the fix moves every directive that shares a line with the previous one onto its own line, in the
+    /// compilation unit and in a namespace, and Fix All splits every line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5114-003")]
-    public async Task SpecExampleCommentsBehindThePreviousDirectiveStayOnItsLine()
+    public async Task SpecExampleEveryDirectiveMovesOntoItsOwnLine()
     {
         const string testCode = """
                                 using System; {|RH5114:using System.Linq;|}
-                                using System.Text; /* text */ {|RH5114:using System.IO;|}
-                                using System.Net; /** net */ {|RH5114:using System.Xml;|}
-                                using System.IO.Pipes; /** a */ /* b */ {|RH5114:using System.Net.Http;|}
+                                using System.Text; {|RH5114:using System.IO;|}
 
                                 namespace N
                                 {
@@ -808,12 +742,8 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
         const string fixedCode = """
                                  using System;
                                  using System.Linq;
-                                 using System.Text; /* text */
+                                 using System.Text;
                                  using System.IO;
-                                 using System.Net; /** net */
-                                 using System.Xml;
-                                 using System.IO.Pipes; /** a */ /* b */
-                                 using System.Net.Http;
 
                                  namespace N
                                  {
@@ -827,6 +757,29 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5114-003: comments between the two directives withhold the fix, whatever their delimiters are and however many there
+    /// are, because the fix would split the line that the comments share with code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleCommentsBetweenTheDirectivesWithholdTheFix()
+    {
+        const string testCode = """
+                                using System.Text; /* text */ {|RH5114:using System.IO;|}
+                                using System.Net; /** net */ {|RH5114:using System.Xml;|}
+                                using System.IO.Pipes; /** a */ /* b */ {|RH5114:using System.Net.Http;|}
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
     #endregion // Tests

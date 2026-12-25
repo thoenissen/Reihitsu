@@ -71,14 +71,14 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesSpreadOfRangeTests :
 
     /// <summary>
     /// Verifies that the fix adds no space where the gap in front of the removed parentheses already separates the two
-    /// <c>..</c>: a space, and a block comment
+    /// <c>..</c>: a space, and a block comment on a line of its own
     /// </summary>
     /// <param name="statement">The statement as written, with the diagnostic marked</param>
     /// <param name="fixedStatement">The statement once fixed</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("        int[] a = [.. {|RH3002:(..5)|}];", "        int[] a = [.. ..5];", DisplayName = "Space in front of the parentheses")]
-    [DataRow("        int[] a = [../* c */{|RH3002:(..5)|}];", "        int[] a = [../* c */..5];", DisplayName = "Block comment in front of the parentheses")]
+    [DataRow("        int[] a = [..\n                  /* c */\n                  {|RH3002:(..5)|}];", "        int[] a = [..\n                  /* c */\n                  ..5];", DisplayName = "Block comment in front of the parentheses")]
     [Requirement("RH3002-008")]
     public async Task FixKeepsTheGapInFrontOfTheParenthesesOfASpreadRange(string statement, string fixedStatement)
     {

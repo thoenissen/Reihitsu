@@ -58,6 +58,9 @@ public class RH5601UseTabsCorrectlyCodeFixProvider : ReihitsuCodeFixProviderBase
     protected override bool IsWithheldForReportedTabs => false;
 
     /// <inheritdoc/>
+    protected override bool IsWithheldForCommentsOnChangedLines => false;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);

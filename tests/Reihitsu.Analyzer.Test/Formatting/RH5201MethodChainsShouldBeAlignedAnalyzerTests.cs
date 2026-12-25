@@ -23,45 +23,6 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     #region Constants
 
     /// <summary>
-    /// Source whose last chain link stands behind the closing line of a comment that spans several lines
-    /// </summary>
-    private const string LinkBehindMultiLineCommentTailTestData = """
-                                                                  internal class Example
-                                                                  {
-                                                                      internal object Run(dynamic a)
-                                                                      {
-                                                                          var r = a.B()
-                                                                                   .C()
-
-                                                                                   /* x
-                                                                          */ {|#0:.|}D();
-
-                                                                          return r;
-                                                                      }
-                                                                  }
-                                                                  """;
-
-    /// <summary>
-    /// Expected result of fixing <see cref="LinkBehindMultiLineCommentTailTestData"/>
-    /// </summary>
-    private const string LinkBehindMultiLineCommentTailResultData = """
-                                                                    internal class Example
-                                                                    {
-                                                                        internal object Run(dynamic a)
-                                                                        {
-                                                                            var r = a.B()
-                                                                                     .C()
-
-                                                                                     /* x
-                                                                            */
-                                                                                     .D();
-
-                                                                            return r;
-                                                                        }
-                                                                    }
-                                                                    """;
-
-    /// <summary>
     /// Source whose chain is the expression of a statement indented two columns deeper than its depth, behind two blank
     /// lines, with an anonymous method argument whose block aligns under <c>delegate</c>, a misaligned wrapped link, and a space in
     /// front of the statement's semicolon
@@ -615,43 +576,39 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that moving a same-line link preserves a block comment in the token gap
+    /// Verifies that moving a same-line link preserves a block comment in the token gap, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5201-005")]
     public async Task VerifySameLineFixPreservesBlockCommentInTokenGap()
     {
-        const string testData = """
-                                using System.Linq;
+        const string source = """"
+                              using System.Linq;
 
-                                internal sealed class Example
-                                {
-                                    private static int[] Convert(int[] values)
-                                    {
-                                        return values.Where(value => value > 0) /* Keep the next call. */ .Select(value => value)
-                                                     .ToArray();
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  using System.Linq;
+                              class C
+                              {
+                                  string M(int[] values) => $"""
+                                      {values.Where(value => value > 0) /* Keep the next call. */ {|RH5201:.|}Select(value => value)
+                                             .ToArray()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.Linq;
 
-                                  internal sealed class Example
-                                  {
-                                      private static int[] Convert(int[] values)
-                                      {
-                                          return values.Where(value => value > 0) /* Keep the next call. */
-                                                       .Select(value => value)
-                                                       .ToArray();
-                                      }
-                                  }
-                                  """;
+                                   class C
+                                   {
+                                       string M(int[] values) => $"""
+                                           {values.Where(value => value > 0) /* Keep the next call. */
+                                                  .Select(value => value)
+                                                  .ToArray()}
+                                           """;
+                                   }
+                                   """";
 
-        var fixedSource = await ApplyCodeFixAsync(testData);
-
-        Assert.AreEqual(resultData, fixedSource);
-        await Verify(fixedSource);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2133,8 +2090,9 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that a later link on a line that starts with a block comment in the anchor's column is still reported
-    /// for not starting its line, because only the first link behind the comment is exempt
+    /// Verifies that a later link on a line that starts with a block comment in the anchor's column is still reported for not
+    /// starting its line, because only the first link behind the comment is exempt, in an interpolated string that spans lines,
+    /// where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2143,42 +2101,36 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-COMMENT-011")]
     public async Task VerifyLaterLinkOnLineStartingWithBlockCommentIsDetectedAndFixed()
     {
-        const string testData = """
-                                using System.Linq;
+        const string source = """"
+                              using System.Linq;
 
-                                internal sealed class Example
-                                {
-                                    private static object Run(int[] items)
-                                    {
-                                        var list = items.Where(value => value > 0)
-                                                        /* all */ .Select(value => value){|#0:.|}ToList();
+                              class C
+                              {
+                                  string M(int[] items) => $"""
+                                      {items.Where(value => value > 0)
+                                            /* all */ .Select(value => value){|RH5201:.|}ToList()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.Linq;
 
-                                        return list;
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  using System.Linq;
+                                   class C
+                                   {
+                                       string M(int[] items) => $"""
+                                           {items.Where(value => value > 0)
+                                                 /* all */ .Select(value => value)
+                                                 .ToList()}
+                                           """;
+                                   }
+                                   """";
 
-                                  internal sealed class Example
-                                  {
-                                      private static object Run(int[] items)
-                                      {
-                                          var list = items.Where(value => value > 0)
-                                                          /* all */ .Select(value => value)
-                                                          .ToList();
-
-                                          return list;
-                                      }
-                                  }
-                                  """;
-
-        await Verify(testData, resultData, Diagnostics(RH5201MethodChainsShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies that a later link on a line that starts with a block comment in the anchor's column is still reported
-    /// and fixed under CRLF line endings
+    /// Verifies that a later link on a line that starts with a block comment in the anchor's column is still reported and fixed
+    /// under CRLF line endings, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2187,39 +2139,31 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-COMMENT-011")]
     public async Task VerifyLaterLinkOnLineStartingWithBlockCommentIsDetectedAndFixedWithCrLf()
     {
-        const string testData = """
-                                using System.Linq;
+        const string source = """"
+                              using System.Linq;
 
-                                internal sealed class Example
-                                {
-                                    private static object Run(int[] items)
-                                    {
-                                        var list = items.Where(value => value > 0)
-                                                        /* all */ .Select(value => value){|#0:.|}ToList();
+                              class C
+                              {
+                                  string M(int[] items) => $"""
+                                      {items.Where(value => value > 0)
+                                            /* all */ .Select(value => value){|RH5201:.|}ToList()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.Linq;
 
-                                        return list;
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  using System.Linq;
+                                   class C
+                                   {
+                                       string M(int[] items) => $"""
+                                           {items.Where(value => value > 0)
+                                                 /* all */ .Select(value => value)
+                                                 .ToList()}
+                                           """;
+                                   }
+                                   """";
 
-                                  internal sealed class Example
-                                  {
-                                      private static object Run(int[] items)
-                                      {
-                                          var list = items.Where(value => value > 0)
-                                                          /* all */ .Select(value => value)
-                                                          .ToList();
-
-                                          return list;
-                                      }
-                                  }
-                                  """;
-
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     NormalizeToCarriageReturnLineFeed(resultData),
-                     Diagnostics(RH5201MethodChainsShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>
@@ -2279,43 +2223,81 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that the fix breaks the line in front of a link whose operator stands behind the closing
-    /// <c>*/</c> of a comment that spans several lines, and converges in one application under LF line endings
+    /// Verifies that the fix breaks the line in front of a link whose operator stands behind the closing <c>*/</c> of a comment
+    /// that spans several lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-012")]
     [Requirement("SHARED-CHAIN-008")]
-    public async Task VerifyFixBreaksLinkBehindMultiLineCommentTailInOnePass()
+    public async Task VerifyFixBreaksLinkBehindMultiLineCommentTail()
     {
-        await Verify(LinkBehindMultiLineCommentTailTestData.Replace("\r\n", "\n"),
-                     LinkBehindMultiLineCommentTailResultData.Replace("\r\n", "\n"),
-                     static config =>
-                            {
-                                config.NumberOfIncrementalIterations = 1;
-                                config.NumberOfFixAllIterations = 1;
-                            },
-                     Diagnostics(RH5201MethodChainsShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+        const string source = """"
+                              class Example
+                              {
+                                  string Run(dynamic a) => $"""
+                                      {a.B()
+                                        .C()
+
+                                        /* x
+                                 */ {|RH5201:.|}D()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class Example
+                                   {
+                                       string Run(dynamic a) => $"""
+                                           {a.B()
+                                             .C()
+
+                                             /* x
+                                      */
+                                             .D()}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies that the fix breaks the line in front of a link whose operator stands behind the closing
-    /// <c>*/</c> of a comment that spans several lines, and converges in one application under CRLF line endings
+    /// Verifies that the fix breaks the line in front of a link whose operator stands behind the closing <c>*/</c> of a comment
+    /// that spans several lines, under CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-COMMENT-012")]
     [Requirement("SHARED-CHAIN-008")]
-    public async Task VerifyFixBreaksLinkBehindMultiLineCommentTailInOnePassWithCarriageReturnLineFeed()
+    public async Task VerifyFixBreaksLinkBehindMultiLineCommentTailWithCarriageReturnLineFeed()
     {
-        await Verify(NormalizeToCarriageReturnLineFeed(LinkBehindMultiLineCommentTailTestData),
-                     NormalizeToCarriageReturnLineFeed(LinkBehindMultiLineCommentTailResultData),
-                     static config =>
-                            {
-                                config.NumberOfIncrementalIterations = 1;
-                                config.NumberOfFixAllIterations = 1;
-                            },
-                     Diagnostics(RH5201MethodChainsShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+        const string source = """"
+                              class Example
+                              {
+                                  string Run(dynamic a) => $"""
+                                      {a.B()
+                                        .C()
+
+                                        /* x
+                                 */ {|RH5201:.|}D()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class Example
+                                   {
+                                       string Run(dynamic a) => $"""
+                                           {a.B()
+                                             .C()
+
+                                             /* x
+                                      */
+                                             .D()}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>
@@ -2938,56 +2920,44 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     /// <summary>
     /// Verifies that a link whose line starts with the end of a comment that spans several lines is reported when the line's
     /// first character that is not whitespace is outside the anchor's column, although the link's operator stands in that
-    /// column, and that the fix breaks the line in front of the link in one pass
+    /// column, and that the fix breaks the line in front of the link in one pass, in an interpolated string that spans lines,
+    /// where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5201-002")]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("RH5201-002")]
     public async Task VerifyLinkInAnchorColumnBehindMisalignedCommentTailIsReported(string endOfLine)
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    internal object Run(dynamic a)
-                                    {
-                                        var r = a.B()
-                                                 .C()
+        const string source = """"
+                              class Example
+                              {
+                                  string Run(dynamic a) => $"""
+                                      {a.B()
+                                        .C()
 
-                                                 /* x
-                                        */       {|#0:.|}D();
+                                        /* x
+                                 */     {|RH5201:.|}D()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class Example
+                                   {
+                                       string Run(dynamic a) => $"""
+                                           {a.B()
+                                             .C()
 
-                                        return r;
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  internal class Example
-                                  {
-                                      internal object Run(dynamic a)
-                                      {
-                                          var r = a.B()
-                                                   .C()
+                                             /* x
+                                      */
+                                             .D()}
+                                           """;
+                                   }
+                                   """";
 
-                                                   /* x
-                                          */
-                                                   .D();
-
-                                          return r;
-                                      }
-                                  }
-                                  """;
-
-        await Verify(ConvertEndOfLine(testData, endOfLine),
-                     ConvertEndOfLine(resultData, endOfLine),
-                     static config =>
-                            {
-                                config.NumberOfIncrementalIterations = 1;
-                                config.NumberOfFixAllIterations = 1;
-                            },
-                     Diagnostics(RH5201MethodChainsShouldBeAlignedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -3618,6 +3588,43 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that comments behind the links of a chain, on lines that the fix only indents, do not withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineOfTheChainTheFixOnlyIndentsDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  string M(string s)
+                                  {
+                                      return s.Trim() // first
+                                          {|RH5201:.|}ToUpper() // second
+                                          {|RH5201:.|}ToLower();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       string M(string s)
+                                       {
+                                           return s.Trim() // first
+                                                   .ToUpper() // second
+                                                   .ToLower();
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
     /// <summary>

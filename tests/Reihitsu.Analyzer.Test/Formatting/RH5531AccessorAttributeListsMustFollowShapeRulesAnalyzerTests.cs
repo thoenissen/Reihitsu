@@ -1089,7 +1089,7 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
 
                                     int M { [module: A] {|RH5531:[module: B]|} get; set; }
 
-                                    int P { [property: A] {|RH5531:[property: B]|} get; set; } // c
+                                    int P { [property: A] {|RH5531:[property: B]|} get; set; }
 
                                     int Q { [event: A] {|RH5531:[event: B]|} get; set; }
 
@@ -1130,7 +1130,7 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
 
                                      int M { [module: A, B] get; set; }
 
-                                     int P { [property: A, B] get; set; } // c
+                                     int P { [property: A, B] get; set; }
 
                                      int Q { [event: A, B] get; set; }
 

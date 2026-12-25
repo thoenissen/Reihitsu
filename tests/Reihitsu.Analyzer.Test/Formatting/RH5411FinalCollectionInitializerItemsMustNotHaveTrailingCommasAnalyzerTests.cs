@@ -100,41 +100,28 @@ public class RH5411FinalCollectionInitializerItemsMustNotHaveTrailingCommasAnaly
     }
 
     /// <summary>
-    /// Verifies that a same-line comment after the final collection initializer item is preserved by the code fix
+    /// Verifies that a same-line comment after the final collection initializer item withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-TRAIL-003")]
-    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedWithoutAFix()
     {
-        const string testData = """
-                                using System.Collections.Generic;
+        const string source = """
+                              using System.Collections.Generic;
 
-                                internal class Example
-                                {
-                                    private static readonly List<int> Values = new()
-                                                                          {
-                                                                              1,
-                                                                              2{|#0:,|} // Final value
-                                                                          };
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
+                              internal class Example
+                              {
+                                  private static readonly List<int> Values = new()
+                                                                        {
+                                                                            1,
+                                                                            2{|RH5411:,|} // Final value
+                                                                        };
+                              }
+                              """;
 
-                                 internal class Example
-                                 {
-                                     private static readonly List<int> Values = new()
-                                                                           {
-                                                                               1,
-                                                                               2 // Final value
-                                                                           };
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5411FinalCollectionInitializerItemsMustNotHaveTrailingCommasAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

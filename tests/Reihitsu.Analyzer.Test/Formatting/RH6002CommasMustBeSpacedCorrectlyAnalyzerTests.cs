@@ -215,8 +215,8 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies the requirement's example: the fix corrects each reported side of a comma and leaves a side with a comment as
-    /// written
+    /// Verifies the requirement's example: the fix corrects each reported side of a comma inside an interpolated string that
+    /// spans lines and leaves a side with a comment as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -227,42 +227,67 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifyFixCorrectsOnlyTheSideWithoutAComment(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(int a, int b, int c)
-                                    {
-                                        var x = new[] { 1{|RH6002:,|}  2, 3 };
-                                        var s = $"{a,-10}|{b{|RH6002:,|} 5}|{c {|RH6002:,|}3}";
-                                        M(a {|RH6002:,|}/* c */b, c);
-                                        M(a /* c */{|RH6002:,|}b, c);
-                                        M(a /* c */ {|RH6002:,|}b, c);
-                                        M(a {|RH6002:,|}/** c */b, c);
-                                        M(a /** c */ {|RH6002:,|}b, c);
-                                    }
+                                    static int N(int a, int b) => a;
+
+                                    string S(int a, int b) => $"""
+                                        {N(a {|RH6002:,|}/* c */b)}
+                                        {N(a /* c */{|RH6002:,|}b)}
+                                        {N(a /* c */ {|RH6002:,|}b)}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(int a, int b, int c)
-                                     {
-                                         var x = new[] { 1, 2, 3 };
-                                         var s = $"{a,-10}|{b,5}|{c,3}";
-                                         M(a,/* c */b, c);
-                                         M(a /* c */, b, c);
-                                         M(a /* c */ , b, c);
-                                         M(a,/** c */b, c);
-                                         M(a /** c */ , b, c);
-                                     }
+                                     static int N(int a, int b) => a;
+
+                                     string S(int a, int b) => $"""
+                                         {N(a,/* c */b)}
+                                         {N(a /* c */, b)}
+                                         {N(a /* c */ , b)}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the fix of an interpolation-alignment comma deletes the whitespace only on the side without a comment
+    /// Verifies the requirement's example: a comma with a comment on one side is reported for its other side, and the comment
+    /// on its line withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH6002-006")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentOnTheLineOfTheCommaWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a, int b, int c)
+                                  {
+                                      M(a {|RH6002:,|}/* c */b, c);
+                                      M(a /* c */{|RH6002:,|}b, c);
+                                      M(a /* c */ {|RH6002:,|}b, c);
+                                      M(a {|RH6002:,|}/** c */b, c);
+                                      M(a /** c */ {|RH6002:,|}b, c);
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an interpolation-alignment comma deletes the whitespace only on the side without a comment, in
+    /// an interpolated string that spans lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -274,31 +299,36 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifyFixOfAnAlignmentCommaCorrectsOnlyTheSideWithoutAComment(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
                                     void M(int a)
                                     {
-                                        _ = $"{a {|RH6002:,|}/* c */5}|{a /* c */{|RH6002:,|} 5}";
+                                        _ = $"""
+                                            {a {|RH6002:,|}/* c */5}|{a /* c */{|RH6002:,|} 5}
+                                            """;
                                     }
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
                                      void M(int a)
                                      {
-                                         _ = $"{a,/* c */5}|{a /* c */,5}";
+                                         _ = $"""
+                                             {a,/* c */5}|{a /* c */,5}
+                                             """;
                                      }
                                  }
-                                 """;
+                                 """";
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
     /// Verifies that a comma with an end-of-line comment or a comment that spans lines on one side is reported for its other
-    /// side only, and that the fix leaves the comment and the line break unchanged
+    /// side only, and that the fix leaves the comment and the line break unchanged, inside an interpolated string that spans
+    /// lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -309,38 +339,40 @@ public class RH6002CommasMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifyFixKeepsACommentThatEndsOrSpansTheLine(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(int a, int b)
-                                    {
-                                        M(a {|RH6002:,|} // c
-                                          b);
-                                        M(a // c
-                                          {|RH6002:,|}b);
-                                        M(a {|RH6002:,|} /* x
-                                          y */b);
-                                        M(a /* x
-                                          y */ {|RH6002:,|}b);
-                                    }
+                                    static int N(int a, int b) => a;
+
+                                    string S(int a, int b) => $"""
+                                        {N(a {|RH6002:,|} // c
+                                          b)}
+                                        {N(a // c
+                                          {|RH6002:,|}b)}
+                                        {N(a {|RH6002:,|} /* x
+                                          y */b)}
+                                        {N(a /* x
+                                          y */ {|RH6002:,|}b)}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(int a, int b)
-                                     {
-                                         M(a, // c
-                                           b);
-                                         M(a // c
-                                           , b);
-                                         M(a, /* x
-                                           y */b);
-                                         M(a /* x
-                                           y */ , b);
-                                     }
+                                     static int N(int a, int b) => a;
+
+                                     string S(int a, int b) => $"""
+                                         {N(a, // c
+                                           b)}
+                                         {N(a // c
+                                           , b)}
+                                         {N(a, /* x
+                                           y */b)}
+                                         {N(a /* x
+                                           y */ , b)}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }

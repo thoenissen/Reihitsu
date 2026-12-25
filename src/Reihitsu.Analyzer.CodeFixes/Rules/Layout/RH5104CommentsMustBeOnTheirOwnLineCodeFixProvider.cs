@@ -11,6 +11,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
@@ -18,7 +20,8 @@ using Reihitsu.Formatter.Utilities;
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
 /// <summary>
-/// Code fix provider for <see cref="RH5104CommentsMustBeOnTheirOwnLineAnalyzer"/>
+/// Code fix provider for <see cref="RH5104CommentsMustBeOnTheirOwnLineAnalyzer"/>. It moves the comment above the whole code
+/// it stands behind, so that the fixes the comment withholds are offered again (RH5104-010, SHARED-FIX-017)
 /// </summary>
 [Shared]
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider))]
@@ -31,9 +34,13 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
+    /// <param name="targetLineStart">Start position of the line above which the comment goes</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          TextSpan diagnosticSpan,
+                                                          int targetLineStart,
+                                                          CancellationToken cancellationToken)
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
@@ -43,16 +50,19 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
         }
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var affectedLine = sourceText.Lines.GetLineFromPosition(diagnosticSpan.Start);
+        var commentLine = sourceText.Lines.GetLineFromPosition(diagnosticSpan.Start);
+        var targetLine = sourceText.Lines.GetLineFromPosition(targetLineStart);
         var commentText = sourceText.ToString(diagnosticSpan);
-        var indentation = GetIndentation(FormattingTextAnalysisUtilities.GetLineText(sourceText, affectedLine));
         var endOfLine = ReihitsuFormatterHelpers.DetectEndOfLine(root);
-        var (spanToRemove, removalReplacement) = GetCommentRemoval(sourceText, diagnosticSpan, indentation, endOfLine);
+        var (spanToRemove, removalReplacement) = GetCommentRemoval(sourceText,
+                                                                   diagnosticSpan,
+                                                                   BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, commentLine),
+                                                                   endOfLine);
 
         var updatedText = sourceText.Replace(spanToRemove, removalReplacement);
-        var insertionText = $"{indentation}{commentText}{endOfLine}";
+        var insertionText = $"{BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, targetLine)}{commentText}{endOfLine}";
 
-        return document.WithText(updatedText.Replace(new TextSpan(affectedLine.Start, 0), insertionText));
+        return document.WithText(updatedText.Replace(new TextSpan(targetLineStart, 0), insertionText));
     }
 
     /// <summary>
@@ -106,96 +116,357 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
-    /// Determines whether the line on which the comment starts begins inside a literal, an interpolated string, or a
-    /// comment that began on an earlier line. Inserting the comment above such a line would put it inside that literal
-    /// or comment, so the fix is withheld for it
+    /// Finds the target line, above which the comment goes (RH5104-010): the line on which the code starts that the comment
+    /// stands behind, or otherwise the comment's own line, and from there the line on which the documentation comments and
+    /// attribute lists above a declaration start
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="lines">Lines of the source text</param>
+    /// <param name="commentStart">Start position of the comment</param>
+    /// <param name="targetLineStart">Start position of the target line</param>
+    /// <returns>
+    /// <see langword="false"/> if one of the lines found above the comment's line starts outside the member for which it was
+    /// found, so that the comment would leave that member (RH5104-007)
+    /// </returns>
+    private static bool TryFindTargetLine(SyntaxNode root,
+                                          TextLineCollection lines,
+                                          int commentStart,
+                                          out int targetLineStart)
+    {
+        var commentLineStart = lines.GetLineFromPosition(commentStart).Start;
+        var codeInFront = GetCodeInFrontOfComment(root, commentLineStart, commentStart);
+
+        targetLineStart = commentLineStart;
+
+        if (codeInFront != null)
+        {
+            targetLineStart = lines.GetLineFromPosition(codeInFront.SpanStart).Start;
+
+            if (targetLineStart != commentLineStart
+                && StartsOutsideMember(root, targetLineStart, codeInFront))
+            {
+                return false;
+            }
+        }
+
+        while (GetDeclarationWithPartsAbove(root, targetLineStart) is { } declaration)
+        {
+            var firstToken = declaration.GetFirstToken();
+            var partsStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(firstToken, SyntaxTriviaUtilities.IsDocumentationCommentTrivia)
+                                 ?? firstToken.SpanStart;
+
+            targetLineStart = lines.GetLineFromPosition(partsStart).Start;
+
+            if (StartsOutsideMember(root, targetLineStart, declaration))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Gets the innermost statement, member, list element, or other code of RH5104-010 that ends directly in front of the
+    /// comment. The comma behind an element belongs to it. A line that starts with a closing brace has no such code, because
+    /// the comment is a remark on the end of the body, unless the line begins inside a literal
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="commentLineStart">Start position of the line on which the comment starts</param>
+    /// <param name="commentStart">Start position of the comment</param>
+    /// <returns>The code, or <see langword="null"/> if the comment stands behind none</returns>
+    private static SyntaxNode GetCodeInFrontOfComment(SyntaxNode root, int commentLineStart, int commentStart)
+    {
+        var token = root.FindToken(commentStart);
+
+        if (token.SpanStart >= commentStart)
+        {
+            token = token.GetPreviousToken();
+        }
+
+        if (token.Span.End <= commentLineStart
+            || (GetFirstTokenOfLine(root, commentLineStart).IsKind(SyntaxKind.CloseBraceToken)
+                && StartsInsideLiteral(root, commentLineStart) == false))
+        {
+            return null;
+        }
+
+        var list = token.IsKind(SyntaxKind.CommaToken) ? token.Parent : null;
+
+        if (list != null)
+        {
+            token = token.GetPreviousToken();
+        }
+
+        for (var node = token.Parent; node != null && node.Span.End <= token.Span.End; node = node.Parent)
+        {
+            if (list != null)
+            {
+                if (node.Parent == list)
+                {
+                    return node;
+                }
+            }
+            else if (node is BaseListSyntax)
+            {
+                return node.Parent;
+            }
+            else if (IsCodeWithCommentBehind(node))
+            {
+                return node;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Determines whether a comment behind the last token of the node goes above the node (RH5104-010)
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node is code of its own; <see langword="false"/> for the body of a member or a function and for a part of other code</returns>
+    private static bool IsCodeWithCommentBehind(SyntaxNode node)
+    {
+        return node switch
+               {
+                   BlockSyntax block => block.Parent is not
+                                                     (
+                                                         MemberDeclarationSyntax
+                                                         or AccessorDeclarationSyntax
+                                                         or LocalFunctionStatementSyntax
+                                                         or AnonymousFunctionExpressionSyntax
+                                                     ),
+                   StatementSyntax
+                   or UsingDirectiveSyntax
+                   or AccessorDeclarationSyntax
+                   or SwitchExpressionArmSyntax
+                   or AttributeListSyntax
+                   or MemberDeclarationSyntax => true,
+                   _ => IsListElement(node)
+               };
+    }
+
+    /// <summary>
+    /// Determines whether the node is an element of a comma-separated list that a comma or the closing bracket of the list
+    /// follows
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node is such an element</returns>
+    private static bool IsListElement(SyntaxNode node)
+    {
+        var nextToken = node.GetLastToken().GetNextToken();
+
+        // Inside these lists, only a comma or the closing bracket can follow an element
+        return nextToken.Parent == node.Parent
+               && (nextToken.IsKind(SyntaxKind.CommaToken)
+                   || node.Parent is BaseArgumentListSyntax
+                                  or BaseParameterListSyntax
+                                  or AttributeListSyntax
+                                  or AttributeArgumentListSyntax
+                                  or TypeArgumentListSyntax
+                                  or TypeParameterListSyntax
+                                  or FunctionPointerParameterListSyntax
+                                  or ArrayRankSpecifierSyntax
+                                  or InitializerExpressionSyntax
+                                  or AnonymousObjectCreationExpressionSyntax
+                                  or CollectionExpressionSyntax
+                                  or TupleExpressionSyntax
+                                  or TupleTypeSyntax
+                                  or ParenthesizedVariableDesignationSyntax
+                                  or ListPatternSyntax
+                                  or PropertyPatternClauseSyntax
+                                  or PositionalPatternClauseSyntax);
+    }
+
+    /// <summary>
+    /// Gets the declaration that the line starts with, at one of its attribute lists or behind them, when its documentation
+    /// comments or its first attribute list start on an earlier line. The attribute lists of the assembly, of the module, and
+    /// of a lambda expression belong to no declaration
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="lineStart">Start position of the line</param>
+    /// <returns>The declaration, or <see langword="null"/> if nothing of it stands above the line</returns>
+    private static SyntaxNode GetDeclarationWithPartsAbove(SyntaxNode root, int lineStart)
+    {
+        var token = GetFirstTokenOfLine(root, lineStart);
+
+        if (token.SpanStart < lineStart)
+        {
+            return null;
+        }
+
+        for (var node = token.Parent; node != null; node = node.Parent)
+        {
+            var attributeLists = AttributeTargetUtilities.GetAttributeLists(node);
+
+            if (node is CompilationUnitSyntax or LambdaExpressionSyntax
+                || (node is not MemberDeclarationSyntax && attributeLists.Count == 0))
+            {
+                continue;
+            }
+
+            var firstToken = node.GetFirstToken();
+
+            if (token != firstToken
+                && attributeLists.Any(attributeList => attributeList.SpanStart == token.SpanStart
+                                                       || attributeList.GetLastToken().GetNextToken() == token) == false)
+            {
+                continue;
+            }
+
+            if (firstToken.SpanStart < lineStart
+                || DocumentingCommentUtilities.GetDocumentingCommentsStart(firstToken, SyntaxTriviaUtilities.IsDocumentationCommentTrivia)
+                   < lineStart)
+            {
+                return node;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Determines whether the first token of the line stands in front of the innermost member that holds the node, or that the
+    /// node is. A namespace and a top-level statement are no members here
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="lineStart">Start position of the line, on which the node or its documentation starts</param>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the line starts outside the member; <see langword="false"/> if it starts inside it, or if no member holds the node</returns>
+    private static bool StartsOutsideMember(SyntaxNode root, int lineStart, SyntaxNode node)
+    {
+        var member = node.AncestorsAndSelf()
+                         .FirstOrDefault(static ancestor => ancestor is MemberDeclarationSyntax
+                                                                     and not (BaseNamespaceDeclarationSyntax or GlobalStatementSyntax));
+
+        return member != null
+               && GetFirstTokenOfLine(root, lineStart).SpanStart < member.SpanStart;
+    }
+
+    /// <summary>
+    /// Gets the first token that ends behind the start of the line
     /// </summary>
     /// <param name="root">Syntax root</param>
-    /// <param name="lineStart">Start position of the line on which the comment starts</param>
+    /// <param name="lineStart">Start position of the line</param>
+    /// <returns>The token, which starts on an earlier line when the line begins inside it</returns>
+    private static SyntaxToken GetFirstTokenOfLine(SyntaxNode root, int lineStart)
+    {
+        var token = root.FindToken(lineStart);
+
+        return token.Span.End <= lineStart
+                   ? token.GetNextToken()
+                   : token;
+    }
+
+    /// <summary>
+    /// Determines whether the target line begins inside a literal, an interpolated string, or a comment that began on an
+    /// earlier line. Inserting the comment above such a line would put it inside that literal or comment, so the fix is
+    /// withheld for it
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="lineStart">Start position of the target line</param>
     /// <returns><see langword="true"/> if the line begins inside a literal, an interpolated string, or a comment</returns>
     private static bool StartsInsideLiteralOrComment(SyntaxNode root, int lineStart)
     {
         var trivia = root.FindTrivia(lineStart);
 
-        if (trivia.Span.Start < lineStart
-            && trivia.Span.End > lineStart
-            && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
-            && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false)
-        {
-            return true;
-        }
-
-        var token = root.FindToken(lineStart);
-
-        if (token.SpanStart < lineStart
-            && token.Span.End > lineStart)
-        {
-            return true;
-        }
-
-        return token.Parent?.AncestorsAndSelf()
-                           .OfType<InterpolatedStringExpressionSyntax>()
-                           .Any(interpolatedString => interpolatedString.SpanStart < lineStart) == true;
+        return (trivia.FullSpan.Start < lineStart
+                && trivia.FullSpan.End > lineStart
+                && SyntaxTriviaUtilities.IsCommentTrivia(trivia))
+               || StartsInsideLiteral(root, lineStart);
     }
 
     /// <summary>
-    /// Determines whether another comment stands before the comment on the line where the comment starts. Moving the
-    /// comment above that line would put it in front of the other comment and reverse the order the author wrote them
-    /// in, so the fix is withheld until the other comment has left the line
+    /// Determines whether the line begins inside a literal or an interpolated string that began on an earlier line
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="lineStart">Start position of the line</param>
+    /// <returns><see langword="true"/> if the line begins inside a literal or an interpolated string</returns>
+    private static bool StartsInsideLiteral(SyntaxNode root, int lineStart)
+    {
+        var token = root.FindToken(lineStart);
+
+        return (token.SpanStart < lineStart
+                && token.Span.End > lineStart)
+               || token.Parent?.AncestorsAndSelf()
+                              .OfType<InterpolatedStringExpressionSyntax>()
+                              .Any(interpolatedString => interpolatedString.SpanStart < lineStart
+                                                         && interpolatedString.Span.End > lineStart) == true;
+    }
+
+    /// <summary>
+    /// Determines whether the comment stands directly behind the literal or interpolated string inside which its line begins,
+    /// so that it is open whether it describes the literal or the code around it (RH5104-006)
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="lineStart">Start position of the line on which the comment starts</param>
     /// <param name="commentStart">Start position of the comment</param>
-    /// <returns><see langword="true"/> if another comment stands before the comment on its line</returns>
-    private static bool HasCommentBeforeOnLine(SyntaxNode root, int lineStart, int commentStart)
+    /// <returns><see langword="true"/> if the token in front of the comment ends such a literal</returns>
+    private static bool StandsDirectlyBehindLiteral(SyntaxNode root, int lineStart, int commentStart)
     {
-        if (commentStart <= lineStart)
+        var token = root.FindToken(commentStart);
+
+        if (token.SpanStart >= commentStart)
         {
-            return false;
+            token = token.GetPreviousToken();
         }
 
-        return root.DescendantTrivia(TextSpan.FromBounds(lineStart, commentStart))
-                   .Any(trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-                                  && trivia.Span.Start >= lineStart
-                                  && trivia.Span.End <= commentStart);
+        var literalStart = token.Parent is InterpolatedStringExpressionSyntax interpolatedString && token == interpolatedString.StringEndToken
+                               ? interpolatedString.SpanStart
+                               : token.SpanStart;
+
+        return literalStart < lineStart
+               && token.Span.End > lineStart;
     }
 
     /// <summary>
-    /// Determines whether the comment would document a declaration on the line above the one it starts on: it is a
-    /// <c>///</c> or <c>/** */</c> comment behind a token, and the first token of its line starts a declaration that takes
-    /// documentation. The compiler's reading of the comment's text decides its kind, because the tree of the document holds
-    /// that reading only when documentation comments are parsed
+    /// Determines whether another comment or a directive stands between the start of the target line and the comment. The fix
+    /// would move the comment in front of it, and so reverse the order the author wrote the comments in or take the comment
+    /// out of its directive branch, so it is withheld until the other comment has left (RH5104-007). The documentation
+    /// comments of the declaration that starts the target line count only on the comment's line
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="targetLineStart">Start position of the target line</param>
+    /// <param name="commentLineStart">Start position of the line on which the comment starts</param>
+    /// <param name="commentStart">Start position of the comment</param>
+    /// <returns><see langword="true"/> if another comment or a directive stands there</returns>
+    private static bool WouldPassCommentOrDirective(SyntaxNode root,
+                                                    int targetLineStart,
+                                                    int commentLineStart,
+                                                    int commentStart)
+    {
+        var firstToken = GetFirstTokenOfLine(root, targetLineStart);
+
+        return commentStart > targetLineStart
+               && root.DescendantTrivia(TextSpan.FromBounds(targetLineStart, commentStart))
+                      .Any(trivia => trivia.FullSpan.Start >= targetLineStart
+                                     && trivia.FullSpan.Start < commentStart
+                                     && (trivia.IsDirective
+                                         || (SyntaxTriviaUtilities.IsCommentTrivia(trivia)
+                                             && (trivia.FullSpan.End > commentLineStart
+                                                 || trivia.Token != firstToken
+                                                 || DocumentingCommentUtilities.IsDocumentingComment(trivia,
+                                                                                                     SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == false))));
+    }
+
+    /// <summary>
+    /// Determines whether the comment would document a declaration above the target line: it is a <c>///</c> or
+    /// <c>/** */</c> comment behind a token, and the first token of the target line, or the first token below the
+    /// documentation comments that start there, starts a declaration that takes documentation. The compiler's reading of the
+    /// comment's text decides its kind
     /// </summary>
     /// <param name="root">Syntax root</param>
-    /// <param name="lineStart">Start position of the line on which the comment starts, which begins outside a token</param>
+    /// <param name="targetLineStart">Start position of the target line, which begins outside a token</param>
     /// <param name="commentStart">Start position of the comment</param>
     /// <param name="commentText">Text of the comment</param>
     /// <returns><see langword="true"/> if the moved comment would document a declaration</returns>
-    private static bool WouldDocumentDeclaration(SyntaxNode root, int lineStart, int commentStart, string commentText)
+    private static bool WouldDocumentDeclaration(SyntaxNode root, int targetLineStart, int commentStart, string commentText)
     {
-        var firstToken = root.FindToken(lineStart);
+        var firstToken = root.FindToken(targetLineStart);
 
         return firstToken.SpanStart < commentStart
                && DocumentingCommentUtilities.GetDeclarationStartingWith(firstToken) != null
                && SyntaxFactory.ParseLeadingTrivia(commentText).Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
-    }
-
-    /// <summary>
-    /// Gets the leading whitespace for the specified line
-    /// </summary>
-    /// <param name="lineText">Line text</param>
-    /// <returns>The leading whitespace</returns>
-    private static string GetIndentation(string lineText)
-    {
-        var length = 0;
-
-        while (length < lineText.Length
-               && char.IsWhiteSpace(lineText[length]))
-        {
-            length++;
-        }
-
-        return lineText.Substring(0, length);
     }
 
     /// <summary>
@@ -266,31 +537,39 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
+    protected override bool IsWithheldForCommentsOnChangedLines => false;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
-        var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
+        var syntaxTree = await context.Document.GetSyntaxTreeAsync(context.CancellationToken).ConfigureAwait(false);
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
-        if (root == null)
+        if (syntaxTree == null)
         {
             return;
         }
+
+        // Which comment documents a declaration must not depend on whether documentation comments are parsed
+        var root = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, context.CancellationToken);
 
         foreach (var diagnostic in context.Diagnostics)
         {
             var commentSpan = diagnostic.Location.SourceSpan;
             var commentStart = commentSpan.Start;
-            var lineStart = sourceText.Lines.GetLineFromPosition(commentStart).Start;
+            var commentLineStart = sourceText.Lines.GetLineFromPosition(commentStart).Start;
 
-            if (StartsInsideLiteralOrComment(root, lineStart)
-                || HasCommentBeforeOnLine(root, lineStart, commentStart)
-                || WouldDocumentDeclaration(root, lineStart, commentStart, sourceText.ToString(commentSpan)))
+            if (TryFindTargetLine(root, sourceText.Lines, commentStart, out var targetLineStart) == false
+                || StartsInsideLiteralOrComment(root, targetLineStart)
+                || StandsDirectlyBehindLiteral(root, commentLineStart, commentStart)
+                || WouldPassCommentOrDirective(root, targetLineStart, commentLineStart, commentStart)
+                || WouldDocumentDeclaration(root, targetLineStart, commentStart, sourceText.ToString(commentSpan)))
             {
                 continue;
             }
 
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5104Title,
-                                                      token => ApplyCodeFixAsync(context.Document, commentSpan, token),
+                                                      token => ApplyCodeFixAsync(context.Document, commentSpan, targetLineStart, token),
                                                       nameof(RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider)),
                                     diagnostic);
         }

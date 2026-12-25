@@ -783,6 +783,30 @@ public class RH5518FieldAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
                                              });
     }
 
+    /// <summary>
+    /// Verifies that a comment on a line without code between the attributes of a list, which RH5104 does not report, withholds
+    /// the code fix, because the split would delete it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-019")]
+    public async Task VerifyDiagnosticWithoutCodeFixWhenACommentStandsOnItsOwnLineBetweenTheAttributes()
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    {|RH5518:[Obsolete,
+                                        // between
+                                        ThreadStatic]|}
+                                    static int _a;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

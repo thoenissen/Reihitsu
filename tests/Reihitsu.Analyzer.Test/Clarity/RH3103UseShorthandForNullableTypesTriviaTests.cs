@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
@@ -646,9 +647,9 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies that a block comment in front of the closing <c>&gt;</c>, inside the angle brackets, does not withhold the
-    /// fix of a type that ends its line: the comment stays next to the type argument and the name stays on its line, with
-    /// the document's line ending
+    /// Verifies that a block comment in front of the closing <c>&gt;</c>, inside the angle brackets, does not withhold the fix
+    /// of a type that ends its line: the comment stays next to the type argument and the name stays on its line, with the
+    /// document's line ending, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -659,28 +660,42 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [Requirement("RH3103-005")]
     public async Task FixKeepsACommentInFrontOfTheClosingBracketOfATypeThatEndsItsLine(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 using System;
 
                                 class C
                                 {
-                                    private {|RH3103:Nullable<int /* b */>|}
-                                        _n;
+                                    static int N(Func<int> f) => f();
 
-                                    int? Read() => _n;
+                                    string M() => $"""
+                                        {N(() =>
+                                        {
+                                            {|RH3103:Nullable<int /* b */>|}
+                                                n = 1;
+
+                                            return n.Value;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  using System;
 
                                  class C
                                  {
-                                     private int /* b */?
-                                         _n;
+                                     static int N(Func<int> f) => f();
 
-                                     int? Read() => _n;
+                                     string M() => $"""
+                                         {N(() =>
+                                         {
+                                             int /* b */?
+                                                 n = 1;
+
+                                             return n.Value;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
@@ -758,13 +773,14 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>/** */</c> comment inside the angle brackets or in
-    /// front of the name stays in front of the type, as a <c>/* */</c> comment does
+    /// Verifies that a <c>/** */</c> comment inside the angle brackets or in front of the name withholds the fix in every documentation mode, as a
+    /// <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3103-005")]
-    public async Task DelimitedDocumentationCommentStaysNextToTheTypeWithoutDocumentationParsing()
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentNextToTheTypeWithholdsTheFixInEveryDocumentationMode()
     {
         const string testCode = """
                                 using System;
@@ -779,20 +795,74 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
                                 }
                                 """;
 
-        const string fixedCode = """
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH3103-005: inside an interpolated string that spans lines, where RH5104 does not report the comment, a <c>/** */</c>
+    /// comment inside the angle brackets withholds the fix where documentation comments are parsed, and stays in front of the type where they are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3103-005")]
+    public async Task SpecExampleDocumentationCommentNextToTheTypeInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() => { {|RH3103:Nullable</** a */ int>|} a = 1; return a.Value; })}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
                                  using System;
 
                                  class C
                                  {
-                                     private /** a */ int? _a;
+                                     static int F(Func<int> f) => f();
 
-                                     void M(/** b */ int? b)
-                                     {
-                                     }
+                                     string M() => $"""
+                                         {F(() => { /** a */ int? a = 1; return a.Value; })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
         await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the type withholds the fix inside an interpolated string that spans lines, where RH5104 does not
+    /// report the comment, whichever of the two tokens around it holds it, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comment under test</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* c */")]
+    [DataRow("/** c */")]
+    [Requirement("RH3103-005")]
+    public async Task CommentBehindTheTypeInsideAnInterpolatedStringWithholdsTheFix(string comment)
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() => { {|RH3103:Nullable<int>|} COMMENT a = 1; return a.Value; })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode.Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     #endregion // Tests

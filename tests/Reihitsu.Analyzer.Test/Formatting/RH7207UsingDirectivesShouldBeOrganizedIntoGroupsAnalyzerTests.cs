@@ -3645,103 +3645,25 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the fix places both documentation comments around an ordinary comment above their directive when the directive
-    /// becomes the last one in front of a type
+    /// Verifies that documentation comments around an ordinary comment behind a directive that becomes the last one in front of
+    /// a type withhold the fix, which would place them above the directive: a comment that RH5104 reports stands on a line that
+    /// the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-USING-006")]
-    [Requirement("FMT-DOC-015")]
-    public async Task FixPlacesBothCommentsAroundAnOrdinaryCommentAboveTheirDirective()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentsTheFixWouldTakeApartWithholdTheFix()
     {
-        const string testData = """
-                                using {|RH7207:System.Text|}; /** a */ /* b */ /// c
-                                using System.Linq;
+        const string source = """
+                              using {|RH7207:System.Text|}; /** a */ /* b */ /// c
+                              using System.Linq;
 
-                                class C
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Linq;
+                              class C
+                              {
+                              }
+                              """;
 
-                                 /** a */
-                                 /// c
-                                 using System.Text; /* b */
-
-                                 class C
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData);
-    }
-
-    /// <summary>
-    /// Verifies that the fix places both <c>/** */</c> comments around an ordinary comment above their directive when the directive
-    /// becomes the last one in front of a type
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("FMT-USING-006")]
-    [Requirement("FMT-DOC-015")]
-    public async Task FixPlacesBothDelimitedCommentsAroundAnOrdinaryCommentAboveTheirDirective()
-    {
-        const string testData = """
-                                using {|RH7207:System.Text|}; /** a */ /* b */ /** c */
-                                using System.Linq;
-
-                                class C
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Linq;
-
-                                 /** a */
-                                 /** c */
-                                 using System.Text; /* b */
-
-                                 class C
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData);
-    }
-
-    /// <summary>
-    /// Verifies that one space stands in front of the ordinary comment that stays behind the directive when the fix places the
-    /// documentation comment in front of it above the directive, whether one or several spaces stand in front of the latter
-    /// </summary>
-    /// <param name="spaces">The spaces in front of the documentation comment</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow(" ", DisplayName = "One space")]
-    [DataRow("    ", DisplayName = "Several spaces")]
-    [Requirement("FMT-USING-006")]
-    public async Task FixKeepsOneSpaceInFrontOfTheOrdinaryCommentBehindACommentThatMoves(string spaces)
-    {
-        var testData = $$"""
-                         using {|RH7207:System.Text|};{{spaces}}/** a */ // b
-                         using System.Linq;
-
-                         class C
-                         {
-                         }
-                         """;
-        const string fixedData = """
-                                 using System.Linq;
-
-                                 /** a */
-                                 using System.Text; // b
-
-                                 class C
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     #endregion // Tests

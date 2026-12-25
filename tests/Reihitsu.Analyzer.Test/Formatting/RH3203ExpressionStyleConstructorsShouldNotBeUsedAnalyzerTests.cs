@@ -160,37 +160,27 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a comment trailing the semicolon of a constructor follows the created closing brace, under LF and CRLF
+    /// Verifies that a comment trailing the semicolon of a constructor withholds the fix, under LF and CRLF: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BODY-003")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyCommentTrailingTheSemicolonFollowsTheCreatedClosingBrace(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentTrailingTheSemicolonWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    private int _value;
+        const string source = """
+                              class C
+                              {
+                                  private int _value;
 
-                                    public C() {|RH3203:=> _value = 1|}; // why
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     private int _value;
+                                  public C() {|RH3203:=> _value = 1|}; // why
+                              }
+                              """;
 
-                                     public C()
-                                     {
-                                         _value = 1;
-                                     } // why
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -735,40 +725,6 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a constructor whose expression body the fix converts, and which shares its line with a field in front
-    /// of it and, across a comment, with a field behind it, gets lines of its own, and the comment stays behind the new
-    /// closing brace, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixSeparatesAConstructorFromAFieldBehindItAcrossAComment(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    int _a; public C(int v) {|RH3203:=> _a = v|}; /* c */ int _b;
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int _a;
-                                     public C(int v)
-                                     {
-                                         _a = v;
-                                     } /* c */
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that Fix All of two reported constructors on one line gives the result of the single fixes one after another,
     /// in one iteration, under LF and CRLF
     /// </summary>
@@ -809,44 +765,28 @@ public class RH3203ExpressionStyleConstructorsShouldNotBeUsedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that Fix All of two reported constructors on one line with a comment in the gap between them gives the
-    /// result of the single fixes one after another, in one iteration, and the comment stays behind the first closing brace,
-    /// under LF and CRLF
+    /// Verifies that a comment between two reported constructors on one line withholds the fix of both, under LF and CRLF: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-002")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixAllOfTwoConstructorsOnOneLineAcrossACommentEqualsTheSingleFixesInOneIteration(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTwoConstructorsOnOneLineWithholdsBothFixes(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    private int _x;
+        const string source = """
+                              class C
+                              {
+                                  private int _x;
 
-                                    C() {|RH3203:=> _x = 1|}; /* c */ C(int x) {|RH3203:=> _x = x|};
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     private int _x;
+                                  C() {|RH3203:=> _x = 1|}; /* c */ C(int x) {|RH3203:=> _x = x|};
+                              }
+                              """;
 
-                                     C()
-                                     {
-                                         _x = 1;
-                                     } /* c */
-                                     C(int x)
-                                     {
-                                         _x = x;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

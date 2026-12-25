@@ -144,14 +144,14 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
         const string testData = """
                                 class {|RH5404:K|} { int _a;
                                             // c
-                                          /* d */ int _b; }
+                                          /** d */ int _b; }
                                 """;
         const string fixedData = """
                                  class K
                                  {
                                      int _a;
                                        // c
-                                     /* d */ int _b;
+                                     /** d */ int _b;
                                  }
                                  """;
 
@@ -1357,7 +1357,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     public async Task FixKeepsTheEndOfLineCommentOfTheMemberInFrontAndMovesTheCommentAboveTheNextMember(string endOfLine)
     {
         const string testData = """
-                                class {|RH5404:K|} { int _a; // t
+                                class {|RH5404:K|} {
+                                    int _a; // t
                                           // c
                                         int _b; }
                                 """;
@@ -1970,7 +1971,8 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     public async Task ATabInsideACommentThatSpansLinesInsideAMemberStays(string endOfLine)
     {
         const string source = """
-                              class {|RH5404:K|} { void M(int a) { a++; /* a
+                              class {|RH5404:K|} {
+                                  void M(int a) { a++; /* a
                               →b */ a--; }
                                         int _b; }
                               """;

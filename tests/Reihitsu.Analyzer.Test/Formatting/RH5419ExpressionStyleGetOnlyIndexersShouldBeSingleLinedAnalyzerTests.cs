@@ -1491,33 +1491,27 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that a comment behind the semicolon of the indexer does not keep the fix from being offered, and that it
-    /// stays behind the semicolon
+    /// Verifies that a comment behind the semicolon of the indexer withholds the fix: a comment that RH5104 reports stands on a
+    /// line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5419-004")]
-    public async Task VerifyFixIsOfferedForACommentBehindTheSemicolon(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentBehindTheSemicolonWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    {|RH5419:int this[int a,
-                                             int b]
-                                        => a;|} // a
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int this[int a, int b] => a; // a
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  {|RH5419:int this[int a,
+                                           int b]
+                                      => a;|} // a
+                              }
+                              """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1711,8 +1705,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies the specification example: a block comment inside a parameter list on one line and a documentation comment in
-    /// front of the indexer do not withhold the fix, and the comments stay where they are
+    /// Verifies the specification example: a documentation comment in front of the indexer does not withhold the fix, and the
+    /// comment stays where it is
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1721,14 +1715,11 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\r\n")]
     [Requirement("RH5419-003")]
     [Requirement("RH5419-004")]
-    public async Task VerifySpecificationExampleOfBlockCommentsThatDoNotWithholdTheFix(string endOfLine)
+    public async Task VerifySpecificationExampleOfADocumentationCommentThatDoesNotWithholdTheFix(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5419:int this[byte a /* c */]
-                                        => a;|}
-
                                     /// <summary>A</summary>
                                     {|RH5419:int this[short a,
                                              short b] => a;|}
@@ -1737,8 +1728,6 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
         const string fixedCode = """
                                  class C
                                  {
-                                     int this[byte a /* c */] => a;
-
                                      /// <summary>A</summary>
                                      int this[short a, short b] => a;
                                  }
@@ -2091,51 +2080,39 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies the specification example of a block comment inside a wrapped parameter list whose every line break the
-    /// formatter removes, behind the <c>[</c>, in front of the <c>]</c>, or inside a parameter: the fix is offered, puts each
-    /// indexer on one line in one pass, and keeps the comment between the same two tokens
+    /// Verifies the specification example of a block comment inside a wrapped parameter list whose line breaks the fix would
+    /// remove: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no
+    /// code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5419-003")]
     [Requirement("RH5419-004")]
-    public async Task VerifySpecificationExampleBlockCommentInsideAListTheFormatterPutsOnOneLineDoesNotWithholdTheFix(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleBlockCommentInsideAWrappedListWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    {|RH5419:int this[
-                                        int a, /* c */ int b] => a;|}
+        const string source = """
+                              class C
+                              {
+                                  {|RH5419:int this[
+                                      int a, /* c */ int b] => a;|}
 
-                                    {|RH5419:int this[long a /* c */, long b
-                                        ] => 1;|}
+                                  {|RH5419:int this[long a /* c */, long b
+                                      ] => 1;|}
 
-                                    {|RH5419:int this[short /* c */ a, uint
-                                                     b] => a;|}
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int this[int a, /* c */ int b] => a;
+                                  {|RH5419:int this[short /* c */ a, uint
+                                               b] => a;|}
+                              }
+                              """;
 
-                                     int this[long a /* c */, long b] => 1;
-
-                                     int this[short /* c */ a, uint b] => a;
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a block comment inside a wrapped parameter list does not withhold the fix where every line break of the
-    /// list is one the formatter removes: a line break in front of the <c>]</c> only, line breaks on both ends, the same with
-    /// a wrapped arrow, a line break behind the <c>[</c> with the comment inside the only parameter, and a line break inside a
-    /// member access behind a comment in front of a comma
+    /// Verifies the specification example: a block comment inside a parameter list on one line, which the fix would join with
+    /// the expression, withholds the fix
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2143,81 +2120,45 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5419-004")]
-    public async Task VerifyFixIsOfferedForABlockCommentInsideAWrappedListWhoseLineBreaksTheFormatterAllRemoves(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfABlockCommentOnTheLineOfTheListWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    {|RH5419:int this[int a, /* c */ int b
-                                        ] => a;|}
+        const string source = """
+                              class C
+                              {
+                                  {|RH5419:int this[byte a /* c */]
+                                      => a;|}
+                              }
+                              """;
 
-                                    {|RH5419:int this[
-                                        long a, /* c */ long b
-                                        ] => 1;|}
-
-                                    {|RH5419:int this[
-                                        short a, /* c */ short b
-                                        ]
-                                        => a;|}
-
-                                    {|RH5419:int this[
-                                        uint /* c */ a] => 1;|}
-
-                                    {|RH5419:int this[byte a /* c */, byte b = byte
-                                                     .MaxValue] => 1;|}
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int this[int a, /* c */ int b] => a;
-
-                                     int this[long a, /* c */ long b] => 1;
-
-                                     int this[short a, /* c */ short b] => a;
-
-                                     int this[uint /* c */ a] => 1;
-
-                                     int this[byte a /* c */, byte b = byte.MaxValue] => 1;
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment inside a wrapped parameter list does not withhold the fix where the
-    /// formatter puts the list on one line, with the comment between the same two tokens
+    /// Verifies that a delimited documentation comment inside a wrapped parameter list, which documents nothing, withholds the
+    /// fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code
+    /// fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5419-004")]
-    [Requirement("FMT-DOC-014")]
-    public async Task VerifyFixIsOfferedForADocumentationCommentInsideAWrappedListTheFormatterPutsOnOneLine(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyADocumentationCommentInsideAWrappedListWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    {|RH5419:int this[
-                                        int a, /** c */ int b] => a;|}
+        const string source = """
+                              class C
+                              {
+                                  {|RH5419:int this[
+                                      int a, /** c */ int b] => a;|}
 
-                                    {|RH5419:int this[long a /** c */, long b
-                                        ] => 1;|}
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int this[int a, /** c */ int b] => a;
+                                  {|RH5419:int this[long a /** c */, long b
+                                      ] => 1;|}
+                              }
+                              """;
 
-                                     int this[long a /** c */, long b] => 1;
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2482,6 +2423,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\r\n")]
     [Requirement("RH5419-003")]
     [Requirement("RH5419-004")]
+    [Requirement("SHARED-FIX-017")]
     public async Task VerifyFixAllLeavesTheIndexersWhoseFixIsWithheld(string endOfLine)
     {
         const string testCode = """
@@ -2532,7 +2474,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                  #endif
                                          ] => 1;|}
 
-                                     int this[short a /* c */] => a;
+                                     {|RH5419:int this[short a /* c */]
+                                         => a;|}
 
                                      [Obsolete]
                                      int this[int i] => i;
@@ -2558,8 +2501,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
     /// <summary>
     /// Verifies that Fix All puts every indexer whose fix is offered on one line in one iteration — a plain wrapped list, a
-    /// wrapped list with a block comment the formatter keeps on one line, a line break inside a tuple type, and one inside a member
-    /// access — while it leaves the indexer whose parameter spans lines through a line break the formatter keeps reported and as written
+    /// list on the line below its bracket, a line break inside a tuple type, and one inside a member access — while it leaves
+    /// the indexer whose parameter spans lines through a line break the formatter keeps reported and as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2582,7 +2525,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
                                         => 1;|}
 
                                     {|RH5419:int this[
-                                        short a, /* c */ short b] => a;|}
+                                        short a, short b] => a;|}
 
                                     {|RH5419:int this[long a, (int X,
                                                       int Y) b] => 1;|}
@@ -2600,7 +2543,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
                                      int this[long a, long b] => 1;
 
-                                     int this[short a, /* c */ short b] => a;
+                                     int this[short a, short b] => a;
 
                                      int this[long a, (int X, int Y) b] => 1;
 
@@ -2731,8 +2674,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that the fix, which formats the indexer as the formatter does, places an attribute list with a comment between
-    /// its brackets on a line of its own, like every other list, with the comment between the same two tokens
+    /// Verifies that a comment behind an attribute list that ends its line does not withhold the fix, which leaves the line of
+    /// the list as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2740,7 +2683,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5419-003")]
-    public async Task VerifyFixPlacesAnAttributeListWithACommentBetweenItsBracketsOnALineOfItsOwn(string endOfLine)
+    public async Task VerifyFixKeepsABlockCommentBehindAnAttributeListThatEndsItsLine(string endOfLine)
     {
         const string testCode = """
                                 using System;
@@ -2749,7 +2692,8 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
                                 class C
                                 {
-                                    {|RH5419:[A /* c */] int this[int a]
+                                    {|RH5419:[A] /* c */
+                                    int this[int a]
                                         => a;|}
                                 }
                                 """;
@@ -2760,7 +2704,7 @@ public class RH5419ExpressionStyleGetOnlyIndexersShouldBeSingleLinedAnalyzerTest
 
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A] /* c */
                                      int this[int a] => a;
                                  }
                                  """;

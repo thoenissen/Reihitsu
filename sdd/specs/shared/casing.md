@@ -5,7 +5,7 @@
 | ID prefix | SHARED-CASING |
 | Status | Active |
 | Code owners | `CasingAnalyzerBase`, `CasingCodeFixProviderBase<T>`, `CasingRenameSafetyUtilities`, `CasingRenamedCodeUtilities`, `CasingAnonymousMemberUtilities`, `RecordPositionalParameterUtilities`, `ExcludedCodeUtilities`, `NamingAccessibilityClassifier`, `NamespaceCasingHelper`, `CasingUtilities` |
-| Uses | SHARED-DIAG-002, SHARED-FIX-001, SHARED-FIX-002, SHARED-FIX-003 |
+| Uses | SHARED-DIAG-002, SHARED-FIX-001, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-012, SHARED-FIX-015, SHARED-FIX-017 |
 
 This spec covers the rules that require one kind of name to be written in a naming style. It defines the styles, the accessibility groups of fields and properties, how a namespace name is checked, and the code fix that renames a reported name. Each rule that uses this spec states which declarations it checks, which style it requires, where its diagnostic is located, and any exceptions of its own.
 
@@ -1256,7 +1256,9 @@ is reported, and no code fix is offered. The rename cascade of the parameter `na
 
 The Fix All provider MUST apply every rename that is safe on its own and in combination with the others. It MUST skip every member of a group of reported names that would receive the same new name, are declared in the same containing symbol, and whose renames conflict when both are applied. The skipped declarations keep their diagnostics. For such a group, the result differs from applying the single fixes one after another (SHARED-FIX-002): those rename the first member of the group and are then withheld for the others, as SHARED-CASING-009 specifies.
 
-Why: Applied one at a time, the first of two colliding names would win and the second would be refused, so the result would depend on the order of the fixes. Skipping the whole group leaves the decision to the author. Names that receive the same new name in different containing symbols, or in sibling scopes of one symbol, do not collide and are renamed.
+A reported name MUST count as a member of its group also when its own fix is withheld for the text of a document and not for the new name: because of a hiding carrier (SHARED-FIX-012), a tab (SHARED-FIX-015), or a comment on a line of code (SHARED-FIX-017). Fix All then skips the other members of the group too, although a single fix is offered for them.
+
+Why: Applied one at a time, the first of two colliding names would win and the second would be refused, so the result would depend on the order of the fixes. Skipping the whole group leaves the decision to the author. A member whose own fix is withheld is still reported and still needs the same name, so renaming the other one would take that decision from the author as well. Names that receive the same new name in different containing symbols, or in sibling scopes of one symbol, do not collide and are renamed.
 
 Example — RH4107:
 
@@ -1287,6 +1289,36 @@ public class C
 ```
 
 Only `Limit` is renamed; `Total` and `total` would both become `_total` and keep their diagnostics.
+
+Example — RH4107, where a comment withholds the fix of one member of the group (SHARED-FIX-017):
+
+```csharp
+public class C
+{
+    protected int {|RH4107:Total|}; // items
+
+    protected int {|RH4107:total|};
+
+    protected int {|RH4107:Limit|};
+
+    public int Sum => Limit;
+}
+```
+
+```csharp
+public class C
+{
+    protected int {|RH4107:Total|}; // items
+
+    protected int {|RH4107:total|};
+
+    protected int _limit;
+
+    public int Sum => _limit;
+}
+```
+
+Fix All renames neither `Total` nor `total`. The single fix of `total` is offered, and that of `Total` is not.
 
 Example — RH4105, where the two parameters are declared in different containing symbols:
 

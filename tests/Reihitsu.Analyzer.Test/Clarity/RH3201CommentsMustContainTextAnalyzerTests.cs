@@ -1729,6 +1729,42 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
+    /// Verifies the specification example: the fix is offered for an empty comment behind code, also behind another comment on
+    /// its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheEmptyCommentDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; {|RH3201://|}
+                                      a++; /* c */ {|RH3201://|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++;
+                                           a++; /* c */
+                                       }
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a comment of nothing but stars and its delimiters, such as <c>/***/</c>, has the text <c>*</c> and is not reported on a
     /// line of its own, behind code, in front of code, and in front of a declaration
     /// </summary>

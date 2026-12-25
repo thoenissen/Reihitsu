@@ -358,6 +358,33 @@ public class RH5603FileMustNotEndWithANewlineAnalyzerTests : BatchCodeFixTestsBa
         await Verify(source);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the fix removes the line break behind a line whose comment shares it with a closing
+    /// brace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInFrontOfTheTrailingLineBreakDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              } // end{|RH5603:
+                              |}
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   } // end
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

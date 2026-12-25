@@ -117,8 +117,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies the FMT-PIPE-041 example of a comment between the label's colon and the statement: they stay on one line, and the
-    /// braces stand under the label
+    /// Verifies the FMT-PIPE-041 example of a comment between the label's colon and the statement: they stay on one line, and
+    /// the braces stand under the label; the block starts on the next line, so the fix does not change the line of the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -133,7 +133,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                 {
                                     void M(bool a, int c)
                                     {
-                                        K: /* k */ if (a) {|RH5403:{|} c++; }
+                                        K: /* k */ if (a)
+                                            {|RH5403:{|} c++; }
                                     }
                                 }
                                 """;
@@ -438,7 +439,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
 
     /// <summary>
     /// Verifies the RH5403-003 example of a comment behind the first label on the line, between two labels: the fix is offered
-    /// and puts the braces under the first label, and formatting the result changes nothing
+    /// and puts the braces under the first label, and formatting the result changes nothing; the block starts on the next line,
+    /// so the fix does not change the line of the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -455,7 +457,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                     void M(bool a, int c)
                                     {
                                         goto B;
-                                        A: /* x */ B: if (a) {|RH5403:{|} c++; }
+                                        A: /* x */ B: if (a)
+                                            {|RH5403:{|} c++; }
                                     }
                                 }
                                 """;
@@ -480,7 +483,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
 
     /// <summary>
     /// Verifies the RH5403-003 case of a comment that ends on the label's line with a statement between it and the label: the
-    /// comment does not stand in the gap directly in front of the label, so the fix is offered and puts the braces under the label
+    /// comment does not stand in the gap directly in front of the label, so the fix is offered and puts the braces under the
+    /// label; the block starts on the next line, so the fix does not change the line of the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -496,7 +500,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                     void M(bool a, int c)
                                     {
                                         goto L;
-                                        /* x */ c++; L: if (a) {|RH5403:{|} c++; }
+                                        /* x */ c++; L: if (a)
+                                            {|RH5403:{|} c++; }
                                     }
                                 }
                                 """;
@@ -518,9 +523,33 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies the other side of the RH5403-003 cause below a label on a line of its own: a comment that begins below the label
-    /// and ends in front of the <c>if</c> stands in front of no label on its line, so the fix is offered, and formatting the
-    /// result changes nothing
+    /// Verifies the RH5403-003 example of a comment and a statement in front of the label, with the block on their line: the
+    /// fix would change a line that the comment shares with code, so none is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleCommentOnTheLineOfTheBlockWithholdsTheFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void N(bool a, int c)
+                                  {
+                                      goto L;
+                                      /* x */ c++; L: if (a) {|RH5403:{|} c++; }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the RH5403-003 cause below a label on a line of its own: a comment that begins below the
+    /// label and ends in front of the <c>if</c> stands in front of no label on its line, so the fix is offered, and formatting
+    /// the result changes nothing; the block starts on the next line, so the fix does not change the line of the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -537,7 +566,8 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                     {
                                         goto L;
                                         L:
-                                        /* a */ if (a) {|RH5403:{|} c++; }
+                                        /* a */ if (a)
+                                            {|RH5403:{|} c++; }
                                     }
                                 }
                                 """;
@@ -698,6 +728,38 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered when a comment stands on the line in front of the label of an <c>if</c> inside an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindALabelBehindACommentInsideAnInterpolatedString()
+    {
+        const string source = """"
+                              using System;
+
+                              class C
+                              {
+                                  static int F(Func<int> f) => f();
+
+                                  string M() => $"""
+                                      {F(() =>
+                                      {
+                                          var a = 0;
+
+                                          /* a */ L: if (a > 0) {|RH5403:{|} a++; }
+
+                                          return a;
+                                      })}
+                                      """;
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     #endregion // Tests

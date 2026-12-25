@@ -597,14 +597,9 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyParenthesized
     [Requirement("RH5308-004")]
     [Requirement("SHARED-FIX-003")]
     [DataRow("var x = a\n            ? ( // n\n               b {|RH5308:?|} 1 : 2)\n            : 3;", "var x = a\n            ? ( // n\n                b\n                    ? 1\n                    : 2)\n            : 3;", DisplayName = "Line comment behind the opening parenthesis")]
-    [DataRow("var x = a\n            ? (/* n */ b {|RH5308:?|} 1 : 2)\n            : 3;", "var x = a\n            ? (/* n */ b\n                           ? 1\n                           : 2)\n            : 3;", DisplayName = "Block comment behind the opening parenthesis")]
     [DataRow("var x = a\n            ? (\n               // n\n               b {|RH5308:?|} 1 : 2)\n            : 3;", "var x = a\n            ? (\n                // n\n                b\n                    ? 1\n                    : 2)\n            : 3;", DisplayName = "Comment line above the condition")]
     [DataRow("var x = a\n            ? (b // n\n                   ? 1 {|RH5308::|} 2)\n            : 3;", "var x = a\n            ? (b // n\n                   ? 1\n                   : 2)\n            : 3;", DisplayName = "Line comment behind the condition")]
-    [DataRow("var x = a\n            ? (b /* n */ {|RH5308:?|} 1 : 2)\n            : 3;", "var x = a\n            ? (b /* n */\n                   ? 1\n                   : 2)\n            : 3;", DisplayName = "Block comment behind the condition")]
     [DataRow("var x = a\n            ? (b {|RH5308:?|} 1\n                   // n\n                   : 2)\n            : 3;", "var x = a\n            ? (b\n                   ? 1\n\n                   // n\n                   : 2)\n            : 3;", DisplayName = "Comment line above the colon")]
-    [DataRow("var x = a\n            ? (b {|RH5308:?|} 1 : 2 /* n */)\n            : 3;", "var x = a\n            ? (b\n                   ? 1\n                   : 2 /* n */)\n            : 3;", DisplayName = "Block comment in front of the closing parenthesis")]
-    [DataRow("var x = a\n            ? ((b {|RH5308:?|} 1 : 2) /* n */)\n            : 3;", "var x = a\n            ? ((b\n                    ? 1\n                    : 2) /* n */)\n            : 3;", DisplayName = "Block comment between the closing parentheses")]
-    [DataRow("var x = a\n            ? (b {|RH5308:?|} 1 : 2) // n\n            : 3;", "var x = a\n            ? (b\n                   ? 1\n                   : 2) // n\n            : 3;", DisplayName = "Line comment behind the closing parenthesis")]
     [DataRow("var x = a\n            ? (\n#pragma warning disable CS0168\n               b {|RH5308:?|} 1 : 2)\n            : 3;", "var x = a\n            ? (\n#pragma warning disable CS0168\n                b\n                    ? 1\n                    : 2)\n            : 3;", DisplayName = "Directive behind the opening parenthesis")]
     [DataRow("var x = a\n            ? (b\n#pragma warning disable CS0168\n                   ? 1 {|RH5308::|} 2)\n            : 3;", "var x = a\n            ? (b\n#pragma warning disable CS0168\n                   ? 1\n                   : 2)\n            : 3;", DisplayName = "Directive above the question mark")]
     [DataRow("var x = a\n            ? (b {|RH5308:?|} 1 : 2\n#pragma warning disable CS0168\n              )\n            : 3;", "var x = a\n            ? (b\n                   ? 1\n                   : 2\n#pragma warning disable CS0168\n                )\n            : 3;", DisplayName = "Directive in front of the closing parenthesis")]
@@ -615,6 +610,78 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyParenthesized
         {
             await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
         }
+    }
+
+    /// <summary>
+    /// Verifies that a comment on the line of a gap of the parentheses — behind the opening one, behind the condition, in front
+    /// of, between, and behind the closing ones — does not withhold the fix, and that the fix keeps it at its place, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5308-004")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixKeepsTheBlockCommentsInTheGapsOfTheParentheses(string endOfLine)
+    {
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool a, bool b) => $"""
+                                      {(a
+                                            ? (/* n */ b {|RH5308:?|} 1 : 2)
+                                            : 3)}
+                                      {(a
+                                            ? (b /* n */ {|RH5308:?|} 1 : 2)
+                                            : 3)}
+                                      {(a
+                                            ? (b {|RH5308:?|} 1 : 2 /* n */)
+                                            : 3)}
+                                      {(a
+                                            ? ((b {|RH5308:?|} 1 : 2) /* n */)
+                                            : 3)}
+                                      {(a
+                                            ? (b {|RH5308:?|} 1 : 2) // n
+                                            : 3)}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool a, bool b) => $"""
+                                           {(a
+                                                 ? (/* n */ b
+                                                                ? 1
+                                                                : 2)
+                                                 : 3)}
+                                           {(a
+                                                 ? (b /* n */
+                                                        ? 1
+                                                        : 2)
+                                                 : 3)}
+                                           {(a
+                                                 ? (b
+                                                        ? 1
+                                                        : 2 /* n */)
+                                                 : 3)}
+                                           {(a
+                                                 ? ((b
+                                                         ? 1
+                                                         : 2) /* n */)
+                                                 : 3)}
+                                           {(a
+                                                 ? (b
+                                                        ? 1
+                                                        : 2) // n
+                                                 : 3)}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

@@ -297,8 +297,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Determines whether two candidates with one normalized target conflict when composed. Whether their documents let a
-    /// fix be offered does not matter, so a withheld candidate conflicts like any other (SHARED-CASING-010)
+    /// Determines whether two candidates with one normalized target conflict when composed. Whether the fix of each may be
+    /// offered on its own does not matter, so a withheld candidate conflicts like any other (SHARED-CASING-010)
     /// </summary>
     /// <param name="solution">Annotated solution</param>
     /// <param name="first">First candidate</param>
@@ -350,6 +350,22 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
                                                   annotation,
                                                   identifier,
                                                   cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether the rename of a declaration alone would change a line of its document on which a comment stands that
+    /// RH5104 reports (SHARED-FIX-017). The rename is applied only when the document holds such a comment
+    /// </summary>
+    /// <param name="document">Document containing the declaration</param>
+    /// <param name="node">Declaration node to rename</param>
+    /// <param name="identifier">Proposed replacement identifier</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the rename may be offered but for such a comment; otherwise, <see langword="false"/></returns>
+    private static async Task<bool> RenameChangesCommentLineAsync(Document document, T node, string identifier, CancellationToken cancellationToken)
+    {
+        return await HoldsReportedCommentAsync(document, cancellationToken).ConfigureAwait(false)
+               && await RenameDeclarationAsync(document, node, identifier, cancellationToken).ConfigureAwait(false) is { } renamedSolution
+               && await ChangesCommentLineAsync(document, renamedSolution, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -679,7 +695,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
     /// <summary>
     /// Resolves aggregate diagnostics to supported declarations and their proposed identifiers. A diagnostic whose document
-    /// lets no fix be offered, such as one that holds a tab RH5601 reports (SHARED-FIX-015), gives a withheld candidate
+    /// lets no fix be offered, such as one that holds a tab RH5601 reports (SHARED-FIX-015), or whose own fix would change a
+    /// line on which a comment stands that RH5104 reports (SHARED-FIX-017), gives a withheld candidate
     /// </summary>
     /// <param name="solution">Solution containing the diagnostics</param>
     /// <param name="diagnostics">Diagnostics to resolve</param>
@@ -725,7 +742,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
             if (declaredSymbol != null)
             {
-                var isWithheld = await MayOfferFixesAsync(document, cancellationToken).ConfigureAwait(false) == false;
+                var isWithheld = await MayOfferFixesAsync(document, cancellationToken).ConfigureAwait(false) == false
+                                 || await RenameChangesCommentLineAsync(document, node, identifier, cancellationToken).ConfigureAwait(false);
 
                 candidates.Add(new FixAllCandidate(document.Id,
                                                    location.SourceSpan,
@@ -758,7 +776,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         /// <param name="annotation">Tracking annotation</param>
         /// <param name="identifier">Proposed identifier</param>
         /// <param name="containingSymbol">Symbol containing the declaration</param>
-        /// <param name="isWithheld">Whether the declaration document lets no fix be offered</param>
+        /// <param name="isWithheld">Whether the text of the declaration document withholds the fix</param>
         public FixAllCandidate(DocumentId documentId,
                                TextSpan originalSpan,
                                SyntaxAnnotation annotation,
@@ -801,7 +819,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         public ISymbol ContainingSymbol { get; }
 
         /// <summary>
-        /// Does the declaration document let no fix be offered, so that the candidate is never renamed and only blocks the
+        /// Does the text of the declaration document withhold the fix, so that the candidate is never renamed and only blocks the
         /// candidates it conflicts with?
         /// </summary>
         public bool IsWithheld { get; }

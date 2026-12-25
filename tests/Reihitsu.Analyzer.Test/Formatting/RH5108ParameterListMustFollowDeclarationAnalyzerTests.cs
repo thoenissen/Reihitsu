@@ -609,8 +609,9 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies the third spec example of RH5108-003: a comment behind the closing parenthesis and a comment on the line of
-    /// the token in front of the opening parenthesis lie outside the list and keep the fix, under LF and CRLF line endings
+    /// Verifies the third spec example of RH5108-003: a comment below the closing parenthesis and a comment on the line of the
+    /// token in front of the opening parenthesis lie outside the list, on lines the fix does not change, and keep the fix,
+    /// under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -626,11 +627,13 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                 {
                                     void M(
                                         {|RH5108:int|} a,
-                                        int b) // after
+                                        int b)
+                                        // after
                                     {
                                     }
 
-                                    void N /* note */ (
+                                    void N /* note */
+                                        (
                                         {|RH5108:int|} a,
                                         int b)
                                     {
@@ -641,12 +644,14 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                  class C
                                  {
                                      void M(int a,
-                                            int b) // after
+                                            int b)
+                                         // after
                                      {
                                      }
 
-                                     void N /* note */ (int a,
-                                                        int b)
+                                     void N /* note */
+                                         (int a,
+                                          int b)
                                      {
                                      }
                                  }
@@ -2183,9 +2188,10 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix of a lambda whose opening parenthesis starts a line keeps the parenthesis in its line and
-    /// column, and that a comment behind the comma in front of it, one on the line of the parenthesis in front of it, and one
-    /// behind the closing parenthesis lie outside the list and keep the fix, under LF and CRLF line endings
+    /// Verifies that the fix of a lambda whose opening parenthesis starts a line keeps the parenthesis in its line and column,
+    /// and that a comment behind the comma on the line above it, one behind the equals sign on the line above it, and one below
+    /// the closing parenthesis lie outside the list, on lines the fix does not change, and keep the fix, under LF and CRLF line
+    /// endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2214,8 +2220,11 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                             (
                                                 {|RH5108:int|} x,
                                                 int y) => x);
-                                        Func<int, int> f = /* before */ (
-                                            {|RH5108:int|} x) /* behind */ => x;
+                                        Func<int, int> f = // before
+                                            (
+                                            {|RH5108:int|} x)
+                                                // behind
+                                                => x;
                                     }
                                 }
                                 """;
@@ -2235,7 +2244,10 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                          Run(2, // behind the comma
                                              (int x,
                                               int y) => x);
-                                         Func<int, int> f = /* before */ (int x) /* behind */ => x;
+                                         Func<int, int> f = // before
+                                             (int x)
+                                                 // behind
+                                                 => x;
                                      }
                                  }
                                  """;
@@ -2568,13 +2580,14 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix lays the list out where documentation comments are not parsed: a <c>/** */</c> comment in front of the opening parenthesis
-    /// belongs to the token in front of it there, as a <c>/* */</c> comment does
+    /// Verifies that a <c>/** */</c> comment between the token in front of the opening parenthesis and the parenthesis withholds the fix in every
+    /// documentation mode, as a <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5108-004")]
-    public async Task DocumentationCommentInFrontOfTheOpeningParenthesisKeepsTheFixWithoutDocumentationParsing()
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFixInEveryDocumentationMode()
     {
         const string testCode = """
                                 class C
@@ -2587,16 +2600,59 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                 }
                                 """;
 
-        const string fixedCode = """
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5108-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a
+    /// <c>/** */</c> comment in front of the opening parenthesis withholds the fix where documentation comments are parsed, and keeps it where they are
+    /// not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5108-004")]
+    public async Task SpecExampleDocumentationCommentInFrontOfTheOpeningParenthesisInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string N() => $"""
+                                        {F(() =>
+                                        {
+                                            int L /** note */ (
+                                                {|RH5108:int|} a,
+                                                int b) => a;
+
+                                            return L(1, 2);
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void U /** note */ (int a,
-                                                         int b)
-                                     {
-                                     }
-                                 }
-                                 """;
+                                     static int F(Func<int> f) => f();
 
+                                     string N() => $"""
+                                         {F(() =>
+                                         {
+                                             int L /** note */ (int a,
+                                                                int b) => a;
+
+                                             return L(1, 2);
+                                         })}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
         await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
     }
 

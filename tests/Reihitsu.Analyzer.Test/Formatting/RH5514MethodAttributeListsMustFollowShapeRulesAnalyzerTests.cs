@@ -435,68 +435,66 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the code fix keeps a documentation comment in front of the first new list and a trailing comment after the last one, inside a namespace
+    /// Verifies that the code fix keeps a documentation comment in front of the first new list inside a namespace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5514-004")]
     [Requirement("SHARED-ATTR-017")]
-    public async Task VerifyCodeFixKeepsDocumentationCommentAndTrailingCommentAroundTheSplitLists()
+    public async Task VerifyCodeFixKeepsDocumentationCommentAroundTheSplitLists()
     {
-        const string testData = """
-                                namespace N
-                                {
-                                    class C
-                                    {
-                                        /// <summary>M</summary>
-                                        {|#0:[A, B]|}
-                                        void M()
-                                        {
-                                        }
+        const string source = """
+                              namespace N
+                              {
+                                  class C
+                                  {
+                                      /// <summary>M</summary>
+                                      {|RH5514:[A, B]|}
+                                      void M()
+                                      {
+                                      }
 
-                                        {|#1:[method: A, B]|} // c
-                                        void O()
-                                        {
-                                        }
-                                    }
-                                }
-                                sealed class A : System.Attribute
-                                {
-                                }
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 namespace N
-                                 {
-                                     class C
-                                     {
-                                         /// <summary>M</summary>
-                                         [A]
-                                         [B]
-                                         void M()
-                                         {
-                                         }
+                                      {|RH5514:[method: A, B]|}
+                                      void O()
+                                      {
+                                      }
+                                  }
+                              }
+                              sealed class A : System.Attribute
+                              {
+                              }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C
+                                       {
+                                           /// <summary>M</summary>
+                                           [A]
+                                           [B]
+                                           void M()
+                                           {
+                                           }
 
-                                         [method: A]
-                                         [method: B] // c
-                                         void O()
-                                         {
-                                         }
-                                     }
-                                 }
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
+                                           [method: A]
+                                           [method: B]
+                                           void O()
+                                           {
+                                           }
+                                       }
+                                   }
+                                   sealed class A : System.Attribute
+                                   {
+                                   }
+                                   sealed class B : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -613,68 +611,67 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the code fix keeps a documentation comment in front of the first new list and a trailing comment after the last one, inside a namespace, under CRLF line endings
+    /// Verifies that the code fix keeps a documentation comment in front of the first new list inside a namespace, under CRLF
+    /// line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5514-004")]
     [Requirement("SHARED-ATTR-017")]
-    public async Task VerifyCodeFixKeepsDocumentationCommentAndTrailingCommentAroundTheSplitListsWithCarriageReturnLineFeed()
+    public async Task VerifyCodeFixKeepsDocumentationCommentAroundTheSplitListsWithCarriageReturnLineFeed()
     {
-        const string testData = """
-                                namespace N
-                                {
-                                    class C
-                                    {
-                                        /// <summary>M</summary>
-                                        {|#0:[A, B]|}
-                                        void M()
-                                        {
-                                        }
+        const string source = """
+                              namespace N
+                              {
+                                  class C
+                                  {
+                                      /// <summary>M</summary>
+                                      {|RH5514:[A, B]|}
+                                      void M()
+                                      {
+                                      }
 
-                                        {|#1:[method: A, B]|} // c
-                                        void O()
-                                        {
-                                        }
-                                    }
-                                }
-                                sealed class A : System.Attribute
-                                {
-                                }
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 namespace N
-                                 {
-                                     class C
-                                     {
-                                         /// <summary>M</summary>
-                                         [A]
-                                         [B]
-                                         void M()
-                                         {
-                                         }
+                                      {|RH5514:[method: A, B]|}
+                                      void O()
+                                      {
+                                      }
+                                  }
+                              }
+                              sealed class A : System.Attribute
+                              {
+                              }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C
+                                       {
+                                           /// <summary>M</summary>
+                                           [A]
+                                           [B]
+                                           void M()
+                                           {
+                                           }
 
-                                         [method: A]
-                                         [method: B] // c
-                                         void O()
-                                         {
-                                         }
-                                     }
-                                 }
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
+                                           [method: A]
+                                           [method: B]
+                                           void O()
+                                           {
+                                           }
+                                       }
+                                   }
+                                   sealed class A : System.Attribute
+                                   {
+                                   }
+                                   sealed class B : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     NormalizeToCarriageReturnLineFeed(fixedData),
-                     Diagnostics(RH5514MethodAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>
@@ -741,57 +738,65 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
 
     /// <summary>
     /// Verifies the spec example: each further list starts a new line in the column of the reported list, behind a
-    /// documentation comment and in front of a trailing comment, under LF and CRLF line endings
+    /// documentation comment, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5514-004")]
-    [Requirement("SHARED-ATTR-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("RH5514-004")]
+    [Requirement("SHARED-ATTR-017")]
     public async Task SplitFixStartsEachFurtherListOnANewLine(string endOfLine)
     {
-        const string testData = """
-                                namespace N
-                                {
-                                    class C
-                                    {
-                                        /// <summary>M</summary>
-                                        {|RH5514:[A, B]|}
-                                        void M()
-                                        {
-                                        }
+        const string source = """
+                              namespace N
+                              {
+                                  class C
+                                  {
+                                      /// <summary>M</summary>
+                                      {|RH5514:[A, B]|}
+                                      void M()
+                                      {
+                                      }
 
-                                        {|RH5514:[method: A, B]|} // c
-                                        void O()
-                                        {
-                                        }
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 namespace N
-                                 {
-                                     class C
-                                     {
-                                         /// <summary>M</summary>
-                                         [A]
-                                         [B]
-                                         void M()
-                                         {
-                                         }
+                                      {|RH5514:[method: A, B]|}
+                                      void O()
+                                      {
+                                      }
+                                  }
+                              }
 
-                                         [method: A]
-                                         [method: B] // c
-                                         void O()
-                                         {
-                                         }
-                                     }
-                                 }
-                                 """;
+                              sealed class A : System.Attribute;
 
-        await VerifySplitFix(testData, fixedData, endOfLine);
+                              sealed class B : System.Attribute;
+                              """;
+        const string fixedSource = """
+                                   namespace N
+                                   {
+                                       class C
+                                       {
+                                           /// <summary>M</summary>
+                                           [A]
+                                           [B]
+                                           void M()
+                                           {
+                                           }
+
+                                           [method: A]
+                                           [method: B]
+                                           void O()
+                                           {
+                                           }
+                                       }
+                                   }
+
+                                   sealed class A : System.Attribute;
+
+                                   sealed class B : System.Attribute;
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -951,39 +956,47 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the spec example: a comment in front of the reported list stays in front of the first new list, under LF
-    /// and CRLF line endings
+    /// Verifies the spec example: a documentation comment in front of the reported list stays in front of the first new list,
+    /// under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5514-004")]
-    [Requirement("SHARED-ATTR-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("RH5514-004")]
+    [Requirement("SHARED-ATTR-017")]
     public async Task SplitFixKeepsACommentInFrontOfTheReportedListOnItsLine(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    /* c */ {|RH5514:[A, B]|}
-                                    void O()
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     /* c */ [A]
-                                     [B]
-                                     void O()
-                                     {
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  /** c */ {|RH5514:[A, B]|}
+                                  void O()
+                                  {
+                                  }
+                              }
 
-        await VerifySplitFix(testData, fixedData, endOfLine);
+                              sealed class A : System.Attribute;
+
+                              sealed class B : System.Attribute;
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** c */ [A]
+                                       [B]
+                                       void O()
+                                       {
+                                       }
+                                   }
+
+                                   sealed class A : System.Attribute;
+
+                                   sealed class B : System.Attribute;
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -1448,33 +1461,41 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a <c>{</c> inside a comment in front of the list on its line is not a token and does not withhold the
-    /// fix, under LF and CRLF line endings
+    /// Verifies that a <c>{</c> inside a documentation comment in front of the list on its line is not a token and does not
+    /// withhold the fix, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-ATTR-022")]
-    [Requirement("SHARED-ATTR-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-022")]
+    [Requirement("SHARED-ATTR-017")]
     public async Task SplitFixIsOfferedBehindABraceInsideACommentOnTheLineOfTheList(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    /* { */ {|RH5514:[A, B]|} void N() { }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     /* { */ [A]
-                                     [B] void N() { }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  /** { */ {|RH5514:[A, B]|} void N() { }
+                              }
 
-        await VerifySplitFix(testData, fixedData, endOfLine);
+                              sealed class A : System.Attribute;
+
+                              sealed class B : System.Attribute;
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** { */ [A]
+                                       [B] void N() { }
+                                   }
+
+                                   sealed class A : System.Attribute;
+
+                                   sealed class B : System.Attribute;
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -1712,39 +1733,39 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a list with whitespace at the end of the line behind its comma and a comment behind its <c>]</c> is
-    /// split in one application of the fix, and the comment stays behind the last list, under LF and CRLF line endings
+    /// Verifies that a comment behind the <c>]</c> of a list withholds the split of the list, on one line and over several,
+    /// under LF and CRLF line endings: a comment that RH5104 reports stands on a line that the fix would change, so the
+    /// diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-ATTR-017")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task SplitFixSettlesInOnePassWhenTheCommaEndsALineWithTrailingWhitespaceAndACommentFollowsTheList(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindTheReportedListWithholdsTheSplitFix(string endOfLine)
     {
-        var testData = ExpandWhitespaceMarkers("""
-                                               class C
-                                               {
-                                                   {|RH5514:[A,··
-                                                    B]|} // c
-                                                   void M()
-                                                   {
-                                                   }
-                                               }
-                                               """);
-        const string fixedData = """
-                                 class C
-                                 {
-                                     [A]
-                                     [B] // c
-                                     void M()
-                                     {
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  {|RH5514:[A, B]|} // c
+                                  void M()
+                                  {
+                                  }
 
-        await VerifySplitFix(testData, fixedData, endOfLine);
+                                  {|RH5514:[A,
+                                   B]|} // c
+                                  void N()
+                                  {
+                                  }
+                              }
+
+                              sealed class A : System.Attribute;
+
+                              sealed class B : System.Attribute;
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2989,9 +3010,6 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
     [DataRow("{|RH5514:[A, B]|} {|RH5514:[D, E]|}",
              "[A]\n    [B] [D]\n    [E]",
              DisplayName = "WithTheOpeningBracketOfAListWithSeveralAttributes")]
-    [DataRow("{|RH5514:[A, B]|} /* c\n         */ {|RH5514:[D, E]|}",
-             "[A]\n    [B] /* c\n         */ [D]\n         [E]",
-             DisplayName = "InsideACommentBehindAListWithSeveralAttributes")]
     public async Task VerifySplitFixIsOfferedOnALineThatBeginsInsideNoListWithSeveralAttributes(string lists, string fixedLists)
     {
         foreach (var endOfLine in new[] { "\n", "\r\n" })
@@ -3107,6 +3125,65 @@ public class RH5514MethodAttributeListsMustFollowShapeRulesAnalyzerTests : Batch
         {
             await VerifyNoCodeFixIsOffered(ConvertEndOfLine(CreateMethodWithLists(lists), endOfLine));
         }
+    }
+
+    /// <summary>
+    /// Verifies that Fix All splits the list without a comment on its line and leaves the one with a comment behind it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllLeavesTheListsWithACommentOnTheirLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH5514:[A, B]|} // c
+                                  void M()
+                                  {
+                                  }
+
+                                  {|RH5514:[A, B]|}
+                                  void N()
+                                  {
+                                  }
+                              }
+
+                              sealed class A : System.Attribute;
+
+                              sealed class B : System.Attribute;
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       {|RH5514:[A, B]|} // c
+                                       void M()
+                                       {
+                                       }
+
+                                       [A]
+                                       [B]
+                                       void N()
+                                       {
+                                       }
+                                   }
+
+                                   sealed class A : System.Attribute;
+
+                                   sealed class B : System.Attribute;
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     #endregion // Tests

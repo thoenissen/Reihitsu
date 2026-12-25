@@ -1775,17 +1775,13 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment inside the assignment gets its missing space and the lines aligned to a token behind it follow
-    /// that token, while a comment in front of the assignment stays as written and moves no line
+    /// Verifies that a comment inside an assignment behind a conditional access, on a line in which the fix would write a
+    /// missing space or that it would join, withholds the fix
     /// </summary>
     /// <param name="statement">The statement, with the assignment marked</param>
     /// <param name="fixedStatement">The fixed statement</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-006")]
-    [Requirement("FMT-PIPE-010")]
-    [Requirement("FMT-PIPE-017")]
-    [Requirement("FMT-SPACE-046")]
     [DataRow("a/* c */?{|RH5111:.B[0/* i */]\n          .C =\n            5|};",
              "a/* c */?.B[0 /* i */]\n                .C = 5;",
              DisplayName = "Comments in front of and inside the assignment")]
@@ -1795,9 +1791,39 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     [DataRow("a?{|RH5111:.B[0/* i */]\n          .C =\n            5|};",
              "a?.B[0 /* i */]\n         .C = 5;",
              DisplayName = "Comment inside the assignment alone")]
-    public async Task VerifyFixInsertsTheMissingSpaceOfACommentInsideTheAssignmentOnly(string statement, string fixedStatement)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInsideTheAssignmentOnALineTheFixWouldChangeWithholdsTheFix(string statement, string fixedStatement)
     {
-        await VerifyStatementUnderBothLineEndings(statement, fixedStatement);
+        const string source = """
+                              class A
+                              {
+                                  public A B { get; set; }
+
+                                  public int C { get; set; }
+
+                                  public A this[int i] => null;
+                              }
+
+                              class T
+                              {
+                                  void M(A a)
+                                  {
+                                      a?{|RH5111:.B[0/* i */]
+                                        .C =
+                                          5|};
+                                      a?{|RH5111:.B.C =
+                                          1/* i */ + N(1,
+                                            2)|};
+                                  }
+
+                                  int N(int x, int y)
+                                  {
+                                      return x + y;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1816,9 +1842,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksConditionalAccessTests : B
     [DataRow("/* c */a?{|RH5111:.B\n          .C =\n            5|};",
              "/* c */a?.B\n                .C = 5;",
              DisplayName = "Comment in front of the chain")]
-    [DataRow("a/* c */?{|RH5111:.B.C =\n            1/* i */ + N(1,\n              2)|};",
-             "a/* c */?.B.C = 1 /* i */ + N(1,\n                                      2);",
-             DisplayName = "Wrapped argument alone")]
     public async Task VerifyFixKeepsTheLayoutBesideACommentThatMovesNoAnchor(string statement, string fixedStatement)
     {
         await VerifyStatementUnderBothLineEndings(statement, fixedStatement);

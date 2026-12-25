@@ -689,17 +689,17 @@ public class RH7108EventAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifying that a comment inside an event accessor of a list on one line travels with its accessor when the
-    /// accessors swap places within the line
+    /// Verifies that a comment inside an event accessor of a list on one line withholds the fix, which would swap the accessors
+    /// within the line: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported
+    /// and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-ORDER-009")]
-    [Requirement("RH7108-004")]
-    public async Task CommentInsideAnEventAccessorTravelsWithItWhenTheAccessorsSwapWithinTheLine(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInsideAnEventAccessorOfAListOnOneLineWithholdsTheSwap(string endOfLine)
     {
         const string source = """
                               using System;
@@ -712,18 +712,7 @@ public class RH7108EventAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixTest
                               }
                               """;
 
-        const string fixedSource = """
-                                   using System;
-
-                                   class C
-                                   {
-                                       private Action _handlers;
-
-                                       public event Action Changed { add { _handlers += value; } remove { _handlers -= value; /* r */ } }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

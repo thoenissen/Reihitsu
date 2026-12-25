@@ -1040,67 +1040,57 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
     }
 
     /// <summary>
-    /// Verifies that the fix puts a documentation comment that would document the type behind the block on a line of its own
-    /// above its directive, with its text as written
+    /// Verifies that a documentation comment behind a directive that becomes the last one in front of a type withholds the fix,
+    /// which would place the comment on a line of its own: a comment that RH5104 reports stands on a line that the fix would
+    /// change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-USING-006")]
-    [Requirement("FMT-DOC-015")]
-    public async Task FixPlacesADocumentationCommentAboveTheDirectiveThatBecomesTheLastOneInFrontOfAType()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADocumentationCommentTheFixWouldPlaceAboveItsDirectiveWithholdsTheFix()
     {
-        const string testData = """
-                                using Microsoft.Win32; ///<summary>m</summary>
-                                using {|RH7201:System.Text|};
+        const string source = """
+                              using Microsoft.Win32; ///<summary>m</summary>
+                              using {|RH7201:System.Text|};
 
-                                class C
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Text;
+                              class C
+                              {
+                              }
+                              """;
 
-                                 ///<summary>m</summary>
-                                 using Microsoft.Win32;
-
-                                 class C
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifies that the fix writes no space in front of the ordinary comment that stays behind the directive when neither it nor the
-    /// documentation comment that moves above the directive had one in front of it
+    /// Verifies that the fix moves each directive together with the comment behind it, as a whole line
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("FMT-USING-006")]
-    [Requirement("FMT-PIPE-030")]
-    public async Task FixLeavesTheOrdinaryCommentTouchingTheDirectiveWhenNoSpaceWasWritten()
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentsBehindDirectivesTheFixOnlyMovesDoNotWithholdTheFix(string endOfLine)
     {
-        const string testData = """
-                                using Microsoft.Win32;/** a */// b
-                                using {|RH7201:System.Text|};
+        const string source = """
+                              using Microsoft.Win32; // registry
+                              using {|RH7201:System.Text|}; // text
 
-                                class C
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Text;
+                              class C
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Text; // text
 
-                                 /** a */
-                                 using Microsoft.Win32;// b
+                                   using Microsoft.Win32; // registry
 
-                                 class C
-                                 {
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                   }
+                                   """;
 
-        await Verify(testData, fixedData);
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

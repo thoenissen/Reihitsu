@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -1135,6 +1136,30 @@ public class RH7102ConstantsMustAppearBeforeFieldsAnalyzerTests : BatchCodeFixTe
                                  """;
 
         await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the moved constant that documents the field below it, so that RH5104 does not
+    /// report it, withholds the move, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comment under test</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>b</summary>")]
+    [DataRow("/** <summary>b</summary> */")]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationOfTheNextFieldBehindTheConstantWithholdsTheFix(string comment)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+                                    private const int {|RH7102:K|} = 1; COMMENT
+                                    private int _b;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode.Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     #endregion // Tests

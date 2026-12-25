@@ -4,14 +4,14 @@
 |---|---|
 | ID prefix | SHARED-FIX |
 | Status | Active |
-| Code owners | `ReihitsuCodeFixProviderBase`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
-| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-INDENT-008, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH7004-004, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
+| Code owners | `ReihitsuCodeFixProviderBase`, `ReportedCommentLineUtilities`, `ConstructPartsCodeFixUtilities`, `CodeFixLineLength` |
+| Uses | FMT-BLANK-007, FMT-BREAK-010, FMT-BREAK-077, FMT-BREAK-087, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-011, FMT-INDENT-008, FMT-PIPE-005, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-017, FMT-PIPE-018, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-039, FMT-PIPE-040, FMT-SPACE-046, FMT-RAW-010, FMT-STRUCT-003, FMT-STRUCT-030, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-007, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-009, FMT-USING-012, RH2001-009, RH2001-010, RH3004-006, RH3004-008, RH3004-009, RH5104-001, RH5104-002, RH5104-003, RH5111-004, RH5202-008, RH5303-005, RH5304-004, RH5308-004, RH6025-001, RH5601-001, RH5601-002, RH7004-007, RH7101-004, RH7101-008, RH7309-006, RH7309-007, SHARED-ATTR-026, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-BRACE-002, SHARED-BRACE-003, SHARED-CASING-014, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-DOC-004, SHARED-GETONLY-008, SHARED-JOIN-001, SHARED-LIMIT-003, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-008, SHARED-ORDER-009, SHARED-ORDER-010, SHARED-STMT-007 |
 
 This spec covers what holds for every code fix of an analyzer rule, so a rule spec states only what its own fix produces and when it is withheld. It applies to every rule whose header names a code fix, without being listed under `Uses`; SHARED-FIX-002 applies to the rules whose header says `Fix All`.
 
 ## Non-goals
 
-- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, and SHARED-FIX-015.
+- What a fix produces and when it is withheld — each rule's own spec, apart from the shared conditions of SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015, and SHARED-FIX-017.
 - Whether a fix leaves diagnostics of other rules in the code it changed. It is a known failure class (`squad/failure-classes.md`), not specified behavior; SHARED-FIX-004 only forbids a fix that undoes the fix of another rule.
 - How the formatter's node-level entry points keep the code around their target — FMT-PIPE-010.
 - The line ending a fix writes into a document that has no line break, or whose line breaks already mix line endings.
@@ -646,7 +646,7 @@ class C
 
 is reported, and no code fix is offered: in a build with `DEBUG`, the second call to `A()` follows the `break` and never runs; moving the `break` behind the closing brace would make it run.
 
-Example — a comment that stays with the code it stands with, for RH7004: the comment behind the using declaration in RH7004-004 stays behind the header of the `using` statement the declaration is rewritten into. A comment that the fix would leave in front of a region block it moves is the example of RH7309-006.
+Example — a comment that the fix would leave in front of a region block it moves is the example of RH7309-006.
 
 Example — the header of a using block, for RH7203:
 
@@ -1011,25 +1011,7 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    int _a;
-    int M()
-    {
-        return 1;
-    } /* c */
-    int _b;
-
-    int _c; /* d */
-    int N()
-    {
-        return 2;
-    }
-}
-```
-
-`/* c */` and `/* d */` belong to the token in front of them and stay behind it; the member behind each comment starts the next line in the column of the line `M` and `_c` start on.
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — a documentation comment in the gap, for RH3202, where the document is parsed with documentation comments:
 
@@ -1062,7 +1044,7 @@ class C
 
 Each documentation comment belongs to the member behind it and starts the next line with that member. No blank line is inserted in front of it, although formatting the result would insert one.
 
-Example — an ordinary comment and a documentation comment in one gap, for RH3202, where the document is parsed with documentation comments: the line break goes between them, because `/* c */` is the trailing trivia of the `;` in front and `/** d */` the leading trivia of `int` behind:
+Example — an ordinary comment and a documentation comment in one gap, for RH3202, where the document is parsed with documentation comments:
 
 ```csharp
 class C
@@ -1071,16 +1053,7 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    int M()
-    {
-        return 1;
-    } /* c */
-    /** d */ int _b;
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — a member behind the end of the members in front of it, for RH3202:
 
@@ -1232,20 +1205,9 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    int _a; /* a
-       b */ int Get()
-            {
-                return _a;
-            } int _y;
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-The comment is no token; the token behind its tail is the first token of `Get`, which starts on that line, so the line is not followed further, and it does not begin with a member.
-
-Across the boundary, the token behind the tail of such a comment belongs to the member in front, for RH3202:
+Across the boundary, the token behind the tail of a comment belongs to the member in front, for RH3202:
 
 ```csharp
 class C
@@ -1255,19 +1217,7 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    int _a; int P /* a
-       b */ => 1;
-    int Q()
-    {
-        return 2;
-    }
-}
-```
-
-The token behind the tail is the `=>` of `P`, which lies inside `P`, and `P` starts on the line above; that line begins with the member `_a`, so the chain starts there, and `Q` gets lines of its own in the column of `_a`'s line. `P` stays behind `_a`: the fix separates only the changed member.
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — a fix that changes only a gap lays out no member, for RH6024:
 
@@ -1394,14 +1344,7 @@ class C
     void M() {|RH5417:{|} } /* c */ }
 ```
 
-```csharp
-class C
-{
-    void M()
-    {
-    } /* c */
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 ```csharp
 class C
@@ -1442,7 +1385,7 @@ namespace N
 }
 ```
 
-`/* c */` belongs to the closing brace of `M` and stays behind it. The closing brace of `D` starts a line of its own; `int _x;` is a member of the list of `C`, not of the list of `D` that holds `N`, so it stays behind that brace with the closing brace of `C`, although formatting the document would put each on a line of its own. The RH5110 fix edits only the line of `D`'s header, and the closing brace of `N` shares its line with the closing brace of `D`, the last token of `D`, so it starts a line of its own.
+The closing brace of `D` starts a line of its own; `int _x;` is a member of the list of `C`, not of the list of `D` that holds `N`, so it stays behind that brace with the closing brace of `C`, although formatting the document would put each on a line of its own. The RH5110 fix edits only the line of `D`'s header, and the closing brace of `N` shares its line with the closing brace of `D`, the last token of `D`, so it starts a line of its own.
 
 On the other side, a closing brace behind another member than the changed one, a chain that starts on the header of a type written on one line, and a brace behind a multi-line comment, for RH5417:
 
@@ -1478,16 +1421,9 @@ class C
     b */ }
 ```
 
-```csharp
-class C
-{
-    void M()
-    {
-    } /* a
-    b */ }
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-In the first document the closing brace stands behind `_x`, which the fix separates from `M`, so it stays behind `_x`. In the second the line of `M` begins with the header of `C`, so neither the members nor the brace are separated. In the third the only line break between the end of `M` and the brace lies inside the comment, so the brace does not share the line of `M`'s end and stays behind the comment.
+In the first document the closing brace stands behind `_x`, which the fix separates from `M`, so it stays behind `_x`. In the second the line of `M` begins with the header of `C`, so neither the members nor the brace are separated.
 
 Example — the line on which the owner of a moved brace starts, for RH5417:
 
@@ -1829,12 +1765,16 @@ class C
 
 No blank line is left by the removal, and none is inserted, although formatting the result would insert one after `var x = 1;`.
 
-Example — a comment that touches the changed code stays as written, and one inside it gets its space, for RH3202:
+Example — a comment that touches the changed code stays as written, and one inside it gets its space, for RH3202. RH5104 reports neither comment: the first documents the method, and the second stands in an interpolated string that spans lines:
 
 ```csharp
 class C
 {
-    /* b */int N(int a) => Offset(a/* c */);// d
+    /** b */int N(int a) {|RH3202:=> Offset(a)|};
+
+    string M(int a) {|RH3202:=> $"""
+        {Offset(a/* c */)}
+        """|};
 
     static int Offset(int value)
     {
@@ -1846,10 +1786,17 @@ class C
 ```csharp
 class C
 {
-    /* b */int N(int a)
+    /** b */int N(int a)
     {
-        return Offset(a /* c */);
-    }// d
+        return Offset(a);
+    }
+
+    string M(int a)
+    {
+        return $"""
+                {Offset(a /* c */)}
+                """;
+    }
 
     static int Offset(int value)
     {
@@ -1858,7 +1805,21 @@ class C
 }
 ```
 
-RH6025 keeps reporting `/* b */` and `// d`, and formatting the result inserts their spaces.
+In
+
+```csharp
+class C
+{
+    /* b */int N(int a) {|RH3202:=> Offset(a/* c */)|};// d
+
+    static int Offset(int value)
+    {
+        return value;
+    }
+}
+```
+
+RH5104 reports all three comments, and no code fix is offered (SHARED-FIX-017).
 
 Example — moved code keeps its layout, for RH7309:
 
@@ -3000,6 +2961,451 @@ class C
     }
 }
 ```
+
+### SHARED-FIX-017 — A comment that shares a line with code withholds the fixes that change that line
+
+A code fix MUST NOT be offered when it would change a line of the document of its diagnostic on which a comment stands that RH5104 reports (RH5104-001). The diagnostic is still reported. In particular:
+
+- **A line the fix changes.** A line is changed unless the fix's result holds that line, with its whole text apart from the whitespace at its start, on a line of its own. What happens to that line itself decides, never another line with the same text, with one exception: a fix that leaves the comment's line unchanged MAY be withheld when it changes another line with the same text, apart from the whitespace at its start, so that the result holds that text less often than the document. That another such line remains MUST NOT let a fix be offered that changes the comment's line. The line break behind a line does not belong to its text: a fix that replaces it with another kind of line break, or removes it at the end of the file, MUST NOT count as changing the line. A line that holds nothing but text of the comment, an empty line inside the comment included, is unchanged as long as the comment is. A fix that moves a line as a whole, that gives it another indentation, or that inserts or removes a blank line above or below it MUST NOT count as changing it. Every other edit of the line changes it: one that splits it, joins it with another line, moves only a part of it, removes it, or changes its text or the whitespace inside it or at its end.
+- **Which comments count.** Exactly the comments RH5104 reports count, by RH5104's definition and not by a definition of the fix's own, also a comment that RH5104 reports without offering a fix for it. Each `///` line is a comment of its own (RH5104-003). A comment that spans lines stands on each of them. A comment that RH5104 does not report (RH5104-002) MUST NOT withhold a fix under this requirement. As explanation only: that is a comment on lines without code, a documentation comment that documents a declaration, a comment on the line of a preprocessor directive, and a comment inside an interpolated string that spans lines.
+- **Every fix but five.** This holds for the code fix of every rule, whatever the fix writes: a rename, the removal of whitespace, and any other edit within the line included. The exceptions are the code fixes of RH3201, RH5104, RH5601, RH6025, and RH8401. No other fix is excepted.
+- **RH5104 turned off.** A comment counts wherever RH5104 would report it if the rule were on. That the rule is turned off for the project, that a `#pragma warning disable RH5104` covers the comment, or that a `[SuppressMessage]` suppresses the diagnostic does not matter.
+- **Other documents the fix changes.** Only comments in the document of the diagnostic count, on every line the fix changes there, not only on the line of the diagnostic. A comment in another document that the fix changes, such as one in which a rename changes a use of the name, MUST NOT withhold the fix.
+- **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose own fix this requirement withholds, whether it applies fixes it registers one by one or applies them to the document without registering them, and corrects the other diagnostics in its scope as usual.
+- **Other requirements about comments.** Where another requirement states that a comment does not withhold a fix, or where a fix puts or keeps a comment, it states only its own conditions. This requirement applies in addition, so such a statement takes effect for a comment that does not count here or whose line the fix does not change.
+
+The fix MUST decide this when it registers, before it offers an action.
+
+Why: A comment on a line of code describes the code in front of it, the code behind it, or the whole line, and nothing in the text says which. A fix that splits, joins, or rewrites that line has to decide it, and each fix decided it on its own. RH5104 reports such a comment, and once it stands on a line of its own above the code, its place says what it describes and the fixes are offered. The rule holds for every fix without a boundary between kinds of fixes, so that a user meets one behavior and no fix handles such a comment itself. A line that only moves or is indented differently keeps the comment next to the same code, so a remark in a method's body does not keep the method from being moved. A fix that only writes another line break behind the comment touches neither the code nor the comment; if it counted, one remark would keep the RH5604 fix from the whole file. The user sees the RH5104 diagnostic that explains why the fix is missing, which is why only the comments it reports count, and why one that RH5104 cannot move counts as well: it is moved by hand. A fix that has to work where RH5104 is off would still need its own handling of comments. The fixes of RH3201, RH6025, and RH8401 correct the comment itself, RH5104's fix moves it, and RH5601's fix has to run first in a file with tabs (SHARED-FIX-015), so the comment is no obstacle to them. A comment in another document is not visible to the user who asks for the fix. The maintainer decided this. Which of two lines with the same text a fix has changed cannot be told from its result, and such a pair in which only one line holds a comment that counts is rare, so the fix may be withheld there instead of following each line through the fix.
+
+Example — RH5103, a line the fix splits, and a line it leaves as it is:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /* note */ {|RH5103:if (a > 0) { }|}
+    }
+
+    void N(int a)
+    {
+        a++; {|RH5103:a += 2;|} // sum
+    }
+
+    void O(int a)
+    {
+        // difference
+        a++; {|RH5103:a--;|}
+        a += 3; // rest
+    }
+}
+```
+
+All three are reported. No code fix is offered in `M` and `N`, and the RH5002 fix is not offered for the `if` either. In `O`, one comment stands on a line of its own and the other on a line the fix does not change, so the fix is offered; a Fix All corrects `O` only. It gives
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /* note */ {|RH5103:if (a > 0) { }|}
+    }
+
+    void N(int a)
+    {
+        a++; {|RH5103:a += 2;|} // sum
+    }
+
+    void O(int a)
+    {
+        // difference
+        a++;
+        a--;
+        a += 3; // rest
+    }
+}
+```
+
+After the RH5104 fix has moved `// sum` above its line, the RH5103 fix is offered in `N` as well.
+
+Example — edits within a line, for RH2005, RH4115, and RH6023:
+
+```csharp
+class C
+{
+    public int {|RH2005:_count|}; // number of items
+
+    int M()
+    {
+        int {|RH4115:Local|}{|RH6023:=|}1; // one
+
+        return Local;
+    }
+}
+```
+
+All are reported, and no code fix is offered for any of them.
+
+Example — a line that a fix only moves, for RH7103:
+
+```csharp
+class C
+{
+    int _a;
+    static int {|RH7103:_b|}; // shared
+}
+```
+
+```csharp
+class C
+{
+    static int _b; // shared
+    int _a;
+}
+```
+
+Example — a line that a fix only indents, for RH3004:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int b)
+    {
+        Action a = {|RH3004:delegate|} ()
+        {
+            b++; // one
+        };
+    }
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    void M(int b)
+    {
+        Action a = () =>
+                   {
+                       b++; // one
+                   };
+    }
+}
+```
+
+Example — a blank line inserted below the comment's line, for RH5002:
+
+```csharp
+class C
+{
+    void M(int b)
+    {
+        b++; // two
+        {|RH5002:if|} (b > 0)
+        {
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int b)
+    {
+        b++; // two
+
+        if (b > 0)
+        {
+        }
+    }
+}
+```
+
+Example — another line of the reported member, and the line the fix rewrites, for RH3202:
+
+```csharp
+class C
+{
+    int N(int a, // first
+          int b) {|RH3202:=> a|};
+
+    int O(int a) {|RH3202:=> a|}; // whole
+}
+```
+
+```csharp
+class C
+{
+    int N(int a, // first
+          int b)
+    {
+        return a;
+    }
+
+    int O(int a) {|RH3202:=> a|}; // whole
+}
+```
+
+`O` is reported, and no code fix is offered for it.
+
+Example — two lines with the same text, for RH3202:
+
+```csharp
+class C
+{
+    int M(int a) {|RH3202:=> a|}; // same
+
+    class D
+    {
+        int M(int a) {|RH3202:=> a|}; // same
+    }
+}
+```
+
+Both are reported, and no code fix is offered for either: each fix changes the line of its own method, although the result still holds the other one.
+
+Example — two lines with the same text, only one of them with a comment that counts, for RH4109:
+
+```csharp
+using System;
+
+class A
+{
+    public int {|RH4109:count|};
+
+    static string F(Func<int> f) => f().ToString();
+
+    string M() => $"""
+        {F(() =>
+        {
+            return count; // read
+        })}
+        """;
+
+    class B
+    {
+        int count;
+
+        int N()
+        {
+            return count; // read
+        }
+    }
+
+    int O()
+    {
+        return count;
+    }
+}
+```
+
+is reported, and the fix may be withheld: the rename changes `return count; // read` in `M`, where RH5104 does not report the comment, and leaves the line with the same text in `N` as it is. With `// own` instead of `// read` in `N`, the texts differ, and the fix is offered.
+
+Example — a comment that holds an empty line, for RH5023, whose fix removes a blank line elsewhere:
+
+```csharp
+class C
+{
+    int _a; /* x
+
+    y */ int _b;
+
+{|RH5023:
+|}    int _c; // c
+}
+```
+
+```csharp
+class C
+{
+    int _a; /* x
+
+    y */ int _b;
+
+    int _c; // c
+}
+```
+
+Example — the line break behind a comment, for RH5603; the line that holds `// end` is unchanged:
+
+```csharp
+class C
+{
+} // end{|RH5603:
+|}
+```
+
+```csharp
+class C
+{
+} // end
+```
+
+The RH5604 fix is offered in the same way when a line that holds such a comment ends with another kind of line break than most lines of the file.
+
+Example — comments that RH5104 reports without a fix, for RH5103 and RH3202:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        /* c */ /* d
+           e */ a++; {|RH5103:a--;|}
+    }
+
+    int B() {|RH3202:=> 2|}; /// last
+}
+```
+
+Both are reported, and no code fix is offered.
+
+Example — comments that RH5104 does not report. A documentation comment that documents the next member, for RH3202:
+
+```csharp
+class C
+{
+    int A() {|RH3202:=> 1|}; /// <summary>B</summary>
+    int _b;
+}
+```
+
+```csharp
+class C
+{
+    int A()
+    {
+        return 1;
+    } /// <summary>B</summary>
+    int _b;
+}
+```
+
+A comment inside an interpolated string that spans lines, for RH5002:
+
+```csharp
+using System;
+
+class C
+{
+    static int F(Action f) => 1;
+
+    string N(int x) => $"""
+        {F(() => { x++; /* f */ {|RH5002:if|} (x > 0) { } })}
+        """;
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    static int F(Action f) => 1;
+
+    string N(int x) => $"""
+        {F(() => { x++; /* f */
+
+            if (x > 0) { } })}
+        """;
+}
+```
+
+Example — RH5104 turned off, for RH5103:
+
+```csharp
+#pragma warning disable RH5104
+class C
+{
+    void M(int a)
+    {
+        a++; {|RH5103:a--;|} // both
+    }
+}
+```
+
+is reported, and no code fix is offered. RH5104 reports nothing here.
+
+Example — the excepted fixes, for RH3201, RH6025, and RH8401; each fix is offered:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; {|RH3201://|}
+        a++;{|RH6025:// touches|}
+        a++; {|RH8401:///|} slashes
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        a++; // touches
+        a++; // slashes
+    }
+}
+```
+
+Example — a rename that reaches another document, for RH4109. The first document holds the diagnostic, the second only a use of the field:
+
+```csharp
+class A
+{
+    public int {|RH4109:count|};
+
+    int Get()
+    {
+        return count;
+    }
+}
+```
+
+```csharp
+class B
+{
+    int M(A a)
+    {
+        return a.count; // read
+    }
+}
+```
+
+The fix is offered; it renames the field to `Count` in both documents:
+
+```csharp
+class A
+{
+    public int Count;
+
+    int Get()
+    {
+        return Count;
+    }
+}
+```
+
+```csharp
+class B
+{
+    int M(A a)
+    {
+        return a.Count; // read
+    }
+}
+```
+
+With `return count; // current` in the first document, no code fix is offered, although the comment does not stand on the line of the diagnostic.
 
 ### SHARED-FIX-010 — A fix whose formatting the formatter refuses is withheld
 

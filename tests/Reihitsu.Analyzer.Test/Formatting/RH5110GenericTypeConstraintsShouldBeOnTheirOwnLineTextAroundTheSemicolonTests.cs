@@ -164,28 +164,34 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
                                       int _x = 1 +
                                 2;
                                   }
-                                  ; // c
+                                  ;
 
                                   class L<T> {|RH5110:where|} T : class
                                   {
-                                }; // d
+                                };
 
                                   class M<T> {|RH5110:where|} T : class
                                   {
                                       class I
                                       {
                                           int _y;
-                                      } /* c */;
+                                      }
+                                      /* c */
+                                      ;
 
                                       int _x = 1 +
                                 2;
-                                  } /* d */;
+                                  }
+                                  /* d */
+                                  ;
 
                                   class N<T> {|RH5110:where|} T : class
                                   {
                                       int _x = 1 +
                                   2;
-                                  } /* c */;
+                                  }
+                                  /* c */
+                                  ;
                               }
                               """;
         const string fixedSource = """
@@ -196,10 +202,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
                                        {
                                            int _x = 1
                                                     + 2;
-                                       } // c
+                                       }
 
                                        class L<T>
-                                           where T : class; // d
+                                           where T : class;
 
                                        class M<T>
                                            where T : class
@@ -207,18 +213,25 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
                                            class I
                                            {
                                                int _y;
-                                           } /* c */
+                                           }
+
+                                           /* c */
 
                                            int _x = 1
                                                     + 2;
-                                       } /* d */;
+                                       }
+
+                                       /* d */
+                                       ;
 
                                        class N<T>
                                            where T : class
                                        {
                                            int _x = 1 +
                                        2;
-                                       } /* c */;
+                                       }
+                                       /* c */
+                                       ;
                                    }
                                    """;
 
@@ -435,9 +448,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     }
 
     /// <summary>
-    /// Verifies the other side: with only whitespace and line breaks between the closing brace and the semicolon, the semicolon goes and
-    /// a comment behind it follows the brace, once, when the body is laid out as formatting the declaration lays it out, under LF and
-    /// CRLF
+    /// Verifies the other side: with only whitespace and line breaks between the closing brace and the semicolon, the semicolon
+    /// goes when the body is laid out as formatting the declaration lays it out, under LF and CRLF
     /// </summary>
     /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
     /// <param name="fixedGap">The expected text behind the closing brace</param>
@@ -448,10 +460,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [DataRow(";", "", "\r\n")]
     [DataRow("\n    ;", "", "\n")]
     [DataRow("\n    ;", "", "\r\n")]
-    [DataRow("; // d", " // d", "\n")]
-    [DataRow("; // d", " // d", "\r\n")]
-    [DataRow("\n    ; // d", " // d", "\n")]
-    [DataRow("\n    ; // d", " // d", "\r\n")]
     [Requirement("FMT-PIPE-010")]
     [Requirement("RH5110-003")]
     [Requirement("FMT-STRUCT-031")]
@@ -754,9 +762,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     }
 
     /// <summary>
-    /// Verifies the other side: an empty type whose closing brace stands left of the declaration's line becomes a semicolon declaration
-    /// where only whitespace and line breaks stand in front of the semicolon, and a comment behind the semicolon stays, under LF and
-    /// CRLF
+    /// Verifies the other side: an empty type whose closing brace stands left of the declaration's line becomes a semicolon
+    /// declaration where only whitespace and line breaks stand in front of the semicolon, under LF and CRLF
     /// </summary>
     /// <param name="gap">The text behind the closing brace, through the end of the line of its semicolon</param>
     /// <param name="fixedGap">The expected text behind the closing brace</param>
@@ -767,10 +774,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [DataRow(";", "", "\r\n")]
     [DataRow("\n    ;", "", "\n")]
     [DataRow("\n    ;", "", "\r\n")]
-    [DataRow("; // e", " // e", "\n")]
-    [DataRow("; // e", " // e", "\r\n")]
-    [DataRow("\n    ; // e", " // e", "\n")]
-    [DataRow("\n    ; // e", " // e", "\r\n")]
     [Requirement("FMT-PIPE-035")]
     [Requirement("FMT-STRUCT-018")]
     [Requirement("RH5110-003")]
@@ -806,8 +809,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow(" /* c */;", "\n")]
-    [DataRow(" /* c */;", "\r\n")]
     [DataRow(" // c\n    ;", "\n")]
     [DataRow(" // c\n    ;", "\r\n")]
     [Requirement("RH5110-003")]
@@ -847,6 +848,44 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
                                    """";
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source).Replace("GAP", gap), fixedSource.Replace("GAP", gap), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the semicolon of a type withholds the fix that would remove the semicolon, and one
+    /// between the closing brace and the semicolon withholds the fix that would move the member behind it to a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentOnALineBehindTheClosingBraceThatTheFixChangesWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              namespace N
+                              {
+                                  class K<T> {|RH5110:where|} T : class
+                                  {
+                                      int _x = 1 +
+                                2;
+                                  }; // d
+
+                                  class L<T> {|RH5110:where|} T : class
+                                  {
+                                }; // e
+
+                                  class M<T> {|RH5110:where|} T : class
+                                  {
+                                      int _x = 1 +
+                                2;
+                                  } /* c */; class Z
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

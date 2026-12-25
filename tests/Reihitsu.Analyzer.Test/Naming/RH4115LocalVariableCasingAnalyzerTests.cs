@@ -2143,8 +2143,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                         return new
                                                {
                                                    // The sum
-                                                   Total, // trailing
-                                                   Count /* last */
+                                                   Total,
+                                                   // trailing
+                                                   Count
+                                                   /* last */
                                                };
                                     }
                                 }
@@ -2161,8 +2163,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                          return new
                                                 {
                                                     // The sum
-                                                    Total = total, // trailing
-                                                    Count = count /* last */
+                                                    Total = total,
+                                                    // trailing
+                                                    Count = count
+                                                    /* last */
                                                 };
                                      }
                                  }
@@ -2179,8 +2183,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                               return new
                                                      {
                                                          // The sum
-                                                         Total = total, // trailing
-                                                         Count /* last */
+                                                         Total = total,
+                                                         // trailing
+                                                         Count
+                                                         /* last */
                                                      };
                                           }
                                       }
@@ -2197,8 +2203,10 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                                               return new
                                                      {
                                                          // The sum
-                                                         Total, // trailing
-                                                         Count = count /* last */
+                                                         Total,
+                                                         // trailing
+                                                         Count = count
+                                                         /* last */
                                                      };
                                           }
                                       }
@@ -2320,6 +2328,32 @@ public class RH4115LocalVariableCasingAnalyzerTests : BatchCodeFixTestsBase<RH41
                               """;
 
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment behind the declaration of a local withholds the rename of the local
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheLocalWithholdsTheRename(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      int {|RH4115:Local|}=1; // one
+
+                                      return Local;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

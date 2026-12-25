@@ -787,40 +787,50 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifying that a comment on the line of the token in front of the opening parenthesis does not withhold the
-    /// code fix
+    /// Verifying the specification example: comments outside the parentheses, on lines the fix does not change, do not withhold
+    /// the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5101-004")]
     public async Task VerifyCommentBehindTokenBeforeOpeningParenthesisIsOfferedACodeFix()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    private static int Add(int x, int y) => x + y;
+        const string source = """
+                              class C
+                              {
+                                  void N()
+                                  {
+                                      M(
+                                          {|RH5101:1|},
+                                          2);
+                                      // note
+                                      _ = // note
+                                          M(
+                                          {|RH5101:1|},
+                                          2);
+                                  }
 
-                                    private static int Use()
-                                    {
-                                        return Add /* note */ (
-                                            {|#0:1|},
-                                            2);
-                                    }
-                                }
-                                """;
+                                  int M(params int[] values) => 0;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N()
+                                       {
+                                           M(1,
+                                             2);
+                                           // note
+                                           _ = // note
+                                               M(1,
+                                                 2);
+                                       }
 
-        await Verify(testData, Diagnostics(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId, MessageFormat));
+                                       int M(params int[] values) => 0;
+                                   }
+                                   """;
 
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty),
-                                                   RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<ArgumentListSyntax>()
-                                                               .First()
-                                                               .Arguments
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsNotEmpty(actions);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2634,13 +2644,14 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that the fix lays the list out where documentation comments are not parsed: a <c>/** */</c> or <c>///</c> comment in front of the opening parenthesis
-    /// belongs to the token in front of it there, as a <c>/* */</c> comment does
+    /// Verifies that a <c>/** */</c> comment between the token in front of the opening parenthesis and the parenthesis withholds the fix in every
+    /// documentation mode, as a <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5101-004")]
-    public async Task DocumentationCommentInFrontOfTheOpeningParenthesisKeepsTheFixWithoutDocumentationParsing()
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFixInEveryDocumentationMode()
     {
         const string testCode = """
                                 class C
@@ -2650,6 +2661,68 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                         _ = M /** note */ (
                                             {|RH5101:1|},
                                             2);
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5101-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a
+    /// <c>/** */</c> comment in front of the opening parenthesis withholds the fix where documentation comments are parsed, and keeps it where they are
+    /// not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-004")]
+    public async Task SpecExampleDocumentationCommentInFrontOfTheOpeningParenthesisInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    static int M(params int[] values) => 0;
+
+                                    string N() => $"""
+                                        {M /** note */ (
+                                            {|RH5101:1|},
+                                            2)}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     static int M(params int[] values) => 0;
+
+                                     string N() => $"""
+                                         {M /** note */ (1,
+                                                         2)}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays the list out where documentation comments are not parsed: a <c>///</c> comment on the line in front of the opening
+    /// parenthesis belongs to the token in front of it there, as a <c>//</c> comment does, and the fix does not change its line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-004")]
+    public async Task SingleLineDocumentationCommentInFrontOfTheOpeningParenthesisKeepsTheFixWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
                                         _ = M /// note
                                             (
                                             {|RH5101:1|},
@@ -2665,8 +2738,6 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
                                  {
                                      void N()
                                      {
-                                         _ = M /** note */ (1,
-                                                            2);
                                          _ = M /// note
                                              (1,
                                               2);

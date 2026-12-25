@@ -478,9 +478,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifying that the fix keeps type, modifiers, initializer, documentation comment, and trailing comment, makes a
-    /// get-only property a readonly field, keeps a name that already is the field name, and renames every reference,
-    /// including the one in <see langword="nameof"/>
+    /// Verifying that the fix keeps type, modifiers, initializer, and documentation comment, makes a get-only property a
+    /// readonly field, keeps a name that already is the field name, and renames every reference, including the one in <see
+    /// langword="nameof"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -488,53 +488,52 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     [Requirement("RH2001-001")]
     public async Task VerifyFixReplacesPropertiesWithFieldsAndRenamesReferences()
     {
-        const string testData = """
-                                class C
-                                {
-                                    /// <summary>
-                                    /// The count.
-                                    /// </summary>
-                                    private int {|#0:Count|} { get; set; } // counter
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// The count.
+                                  /// </summary>
+                                  private int {|RH2001:Count|} { get; set; }
 
-                                    private static string {|#1:CacheKey|} { get; } = "key";
+                                  private static string {|RH2001:CacheKey|} { get; } = "key";
 
-                                    private string {|#2:Name|} { get; }
+                                  private string {|RH2001:Name|} { get; }
 
-                                    private int {|#3:_done|} { get; set; }
+                                  private int {|RH2001:_done|} { get; set; }
 
-                                    public C(string name)
-                                    {
-                                        Name = name;
-                                    }
-
-                                    public string Describe() => Name + Count + CacheKey + _done + nameof(Name);
-                                }
-                                """;
-
-        const string resultData = """
-                                  class C
+                                  public C(string name)
                                   {
-                                      /// <summary>
-                                      /// The count.
-                                      /// </summary>
-                                      private int _count; // counter
-
-                                      private static readonly string _cacheKey = "key";
-
-                                      private readonly string _name;
-
-                                      private int _done;
-
-                                      public C(string name)
-                                      {
-                                          _name = name;
-                                      }
-
-                                      public string Describe() => _name + _count + _cacheKey + _done + nameof(_name);
+                                      Name = name;
                                   }
-                                  """;
 
-        await Verify(testData, resultData, Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 4));
+                                  public string Describe() => Name + Count + CacheKey + _done + nameof(Name);
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// The count.
+                                       /// </summary>
+                                       private int _count;
+
+                                       private static readonly string _cacheKey = "key";
+
+                                       private readonly string _name;
+
+                                       private int _done;
+
+                                       public C(string name)
+                                       {
+                                           _name = name;
+                                       }
+
+                                       public string Describe() => _name + _count + _cacheKey + _done + nameof(_name);
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -769,47 +768,44 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     [Requirement("RH2001-004")]
     public async Task VerifyFixReplacesPropertiesWithFieldsAndRenamesReferencesCarriageReturnLineFeed()
     {
-        const string testData = """
-                                class C
-                                {
-                                    /// <summary>
-                                    /// The count.
-                                    /// </summary>
-                                    private int {|#0:Count|} { get; set; } // counter
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// The count.
+                                  /// </summary>
+                                  private int {|RH2001:Count|} { get; set; }
 
-                                    private string {|#1:Name|} { get; }
+                                  private string {|RH2001:Name|} { get; }
 
-                                    public C(string name)
-                                    {
-                                        Name = name;
-                                    }
-
-                                    public string Describe() => Name + Count;
-                                }
-                                """;
-
-        const string resultData = """
-                                  class C
+                                  public C(string name)
                                   {
-                                      /// <summary>
-                                      /// The count.
-                                      /// </summary>
-                                      private int _count; // counter
-
-                                      private readonly string _name;
-
-                                      public C(string name)
-                                      {
-                                          _name = name;
-                                      }
-
-                                      public string Describe() => _name + _count;
+                                      Name = name;
                                   }
-                                  """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     NormalizeToCarriageReturnLineFeed(resultData),
-                     Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+                                  public string Describe() => Name + Count;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// The count.
+                                       /// </summary>
+                                       private int _count;
+
+                                       private readonly string _name;
+
+                                       public C(string name)
+                                       {
+                                           _name = name;
+                                       }
+
+                                       public string Describe() => _name + _count;
+                                   }
+                                   """;
+
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>
@@ -1156,36 +1152,34 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that a comment line in front of the property's first token and a comment behind its last token keep
-    /// the fix, and both comments stay
+    /// Verifies that a comment line in front of the property's first token keeps the fix, and the comment stays
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH2001-007")]
     [Requirement("RH2001-004")]
-    public async Task VerifyFixKeepsCommentsInFrontOfTheFirstTokenAndBehindTheLastToken()
+    public async Task VerifyFixKeepsACommentLineInFrontOfTheFirstToken()
     {
-        const string testData = """
-                                class C
-                                {
-                                    // counter
-                                    private int {|#0:Count|} { get; set; } // trailing
+        const string source = """
+                              class C
+                              {
+                                  // counter
+                                  private int {|RH2001:Count|} { get; set; }
 
-                                    int Read() => Count;
-                                }
-                                """;
+                                  int Read() => Count;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       // counter
+                                       private int _count;
 
-        const string resultData = """
-                                  class C
-                                  {
-                                      // counter
-                                      private int _count; // trailing
+                                       int Read() => _count;
+                                   }
+                                   """;
 
-                                      int Read() => _count;
-                                  }
-                                  """;
-
-        await Verify(testData, resultData, Diagnostics(RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1605,44 +1599,31 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that a property the fix replaces by a field, and which shares its line with a field behind it across a
-    /// comment, keeps its own line, the comment stays behind the new field, and the field behind it starts the next line
+    /// Verifies that a property which shares its line with a comment and a field behind it gets no fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixSeparatesAFieldFromAFieldBehindItAcrossAComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyNoFixIsOfferedForAPropertyWithACommentAndAFieldBehindIt(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    private int {|RH2001:Value|} { get; set; } /* c */ private int _b;
+        const string source = """
+                              class C
+                              {
+                                  private int {|RH2001:Value|} { get; set; } /* c */ private int _b;
 
-                                    public int M()
-                                    {
-                                        Value = 1;
-                                        return Value + _b;
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     private int _value; /* c */
-                                     private int _b;
+                                  public int M()
+                                  {
+                                      Value = 1;
+                                      return Value + _b;
+                                  }
+                              }
+                              """;
 
-                                     public int M()
-                                     {
-                                         _value = 1;
-                                         return _value + _b;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1747,6 +1728,61 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
                          test.NumberOfFixAllIterations = 1;
                          test.NumberOfFixAllInDocumentIterations = 1;
                          test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that Fix All turns the property whose lines hold no comment into a field, and leaves the ones with a comment on
+    /// the line of the declaration or of a use
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllLeavesThePropertyWithACommentOnALineTheFixChanges(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int {|RH2001:First|} { get; set; } // first
+                                  private int {|RH2001:Second|} { get; set; }
+                                  private int {|RH2001:Third|} { get; set; }
+
+                                  int M()
+                                  {
+                                      Second = 2; // use
+                                      Third = 3;
+
+                                      return First + Second + Third;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int {|RH2001:First|} { get; set; } // first
+                                       private int {|RH2001:Second|} { get; set; }
+                                       private int _third;
+
+                                       int M()
+                                       {
+                                           Second = 2; // use
+                                           _third = 3;
+
+                                           return First + Second + _third;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      });
     }
 

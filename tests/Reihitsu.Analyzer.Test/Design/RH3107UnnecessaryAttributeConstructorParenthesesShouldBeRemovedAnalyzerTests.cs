@@ -120,7 +120,10 @@ public class RH3107UnnecessaryAttributeConstructorParenthesesShouldBeRemovedAnal
         const string testCode = """
                                 using System;
 
-                                [Obsolete{|RH3107:()|}, Serializable /* a */{|RH3107:()|}]
+                                [Obsolete{|RH3107:()|},
+                                 Serializable
+                                 /* a */
+                                 {|RH3107:()|}]
                                 class C
                                 {
                                 }
@@ -129,7 +132,10 @@ public class RH3107UnnecessaryAttributeConstructorParenthesesShouldBeRemovedAnal
         const string fixedCode = """
                                  using System;
 
-                                 [Obsolete, Serializable /* a */]
+                                 [Obsolete,
+                                  Serializable
+                                  /* a */
+                                  ]
                                  class C
                                  {
                                  }
@@ -238,65 +244,93 @@ public class RH3107UnnecessaryAttributeConstructorParenthesesShouldBeRemovedAnal
     }
 
     /// <summary>
-    /// Verifies the fix leaves one space between two comments that stood on both sides of the removed argument list
+    /// Verifies the fix leaves one space between two comments that stood on both sides of the removed argument list, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-PARENS-002")]
     public async Task FixLeavesOneSpaceBetweenTheCommentsOnBothSidesOfTheArgumentList()
     {
-        const string testCode = """
+        const string testCode = """"
                                 using System;
 
-                                [Obsolete /* a */ {|RH3107:( )|} /* b */]
-                                class C
+                                class A : Attribute
                                 {
                                 }
-                                """;
 
-        const string fixedCode = """
+                                class C
+                                {
+                                    static int N(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {N([A /* a */ {|RH3107:( )|} /* b */] () => 1)}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
                                  using System;
 
-                                 [Obsolete /* a */ /* b */]
-                                 class C
+                                 class A : Attribute
                                  {
                                  }
-                                 """;
+
+                                 class C
+                                 {
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N([A /* a */ /* b */] () => 1)}
+                                         """;
+                                 }
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies the fix leaves no space in front of the <c>]</c> behind the attribute
+    /// Verifies the fix leaves no space in front of the <c>]</c> behind the attribute, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-PARENS-002")]
     public async Task FixLeavesNoSpaceInFrontOfTheClosingBracket()
     {
-        const string testCode = """
+        const string testCode = """"
                                 using System;
+
+                                class A : Attribute
+                                {
+                                }
 
                                 class C
                                 {
-                                    [Obsolete /* a */ {|RH3107:()|}]
-                                    void M()
-                                    {
-                                    }
-                                }
-                                """;
+                                    static int N(Func<int> f) => f();
 
-        const string fixedCode = """
+                                    string M() => $"""
+                                        {N([A /* a */ {|RH3107:()|}] () => 1)}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
                                  using System;
+
+                                 class A : Attribute
+                                 {
+                                 }
 
                                  class C
                                  {
-                                     [Obsolete /* a */]
-                                     void M()
-                                     {
-                                     }
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N([A /* a */] () => 1)}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -331,61 +365,47 @@ public class RH3107UnnecessaryAttributeConstructorParenthesesShouldBeRemovedAnal
     }
 
     /// <summary>
-    /// Verifies the fix leaves no space in front of the <c>]</c> behind the attribute in a document whose line breaks
-    /// are CRLF, and keeps those line breaks
+    /// Verifies a comment in front of the argument list on its line withholds the fix: a comment that RH5104 reports stands on
+    /// a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-PARENS-002")]
-    public async Task FixLeavesNoSpaceInFrontOfTheClosingBracketWithCarriageReturnLineFeed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentOnTheLineOfTheArgumentListWithholdsTheFix()
     {
-        var testCode = NormalizeToCarriageReturnLineFeed("""
-                                                         using System;
+        const string source = """
+                              using System;
 
-                                                         [Obsolete /* a */ ()]
-                                                         class C
-                                                         {
-                                                         }
-                                                         """);
+                              [Obsolete /* a */ {|RH3107:()|}]
+                              class C
+                              {
+                              }
+                              """;
 
-        var expectedCode = NormalizeToCarriageReturnLineFeed("""
-                                                             using System;
-
-                                                             [Obsolete /* a */]
-                                                             class C
-                                                             {
-                                                             }
-                                                             """);
-
-        Assert.AreEqual(expectedCode, await ApplyCodeFixAsync(testCode));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifies that removing empty attribute parentheses between two comments leaves one space between the comments
+    /// Verifies that a comment on a line without code inside the empty argument list, which RH5104 does not report, withholds the
+    /// code fix, because the fix would delete it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixLeavesOneSpaceBetweenTheCommentsAroundTheRemovedParentheses()
+    [Requirement("SHARED-PARENS-003")]
+    public async Task CommentOnItsOwnLineInsideTheArgumentListIsReportedWithoutACodeFix()
     {
         const string testCode = """
                                 using System;
 
-                                [Obsolete /* a */ {|RH3107:( )|} /* b */]
+                                [Obsolete{|RH3107:(
+                                    // empty
+                                    )|}]
                                 class C
                                 {
                                 }
                                 """;
-        const string fixedCode = """
-                                 using System;
 
-                                 [Obsolete /* a */ /* b */]
-                                 class C
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
-        await Verify(NormalizeToCarriageReturnLineFeed(testCode), NormalizeToCarriageReturnLineFeed(fixedCode));
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     #endregion // Tests

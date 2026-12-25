@@ -782,14 +782,13 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the specification example with a comment that spans lines in each gap: the fix lays out the declaration
-    /// as the formatter lays it out, so the first field stays behind the closing <c>*/</c> in front, the member behind the
-    /// closing <c>*/</c> behind stays where it is, and only the later field starts a line of its own
+    /// Verifies that a comment that spans lines in the gap on each side of the declaration withholds the fix: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixLeavesTheMembersBehindACommentThatSpansLinesInTheGapsWhereTheyAre()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentsThatSpanLinesInTheGapsWithholdTheFix()
     {
         const string source = """
                               class C
@@ -800,81 +799,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _p; /* a
-                                          b */ private int _x;
-                                       private int _y; /* c
-                                          d */ private int _q;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingChangesNothing(fixedSource);
-    }
-
-    /// <summary>
-    /// Verifies that the fix leaves the first field behind the closing <c>*/</c> of a comment that spans lines in the gap
-    /// in front of the declaration, as the formatter leaves it, and does not change the member in front
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixLeavesTheFirstFieldBehindACommentThatSpansLinesInTheGapInFront()
-    {
-        const string source = """
-                              class C
-                              {
-                                  private int _p; /* a
-                                     b */ private int _x, {|RH7101:_y|};
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _p; /* a
-                                          b */ private int _x;
-                                       private int _y;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingChangesNothing(fixedSource);
-    }
-
-    /// <summary>
-    /// Verifies that the fix leaves a member behind the closing <c>*/</c> of a comment that spans lines behind the
-    /// declaration where it is, as the formatter leaves it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixLeavesTheMemberBehindACommentThatSpansLinesInTheGapBehind()
-    {
-        const string source = """
-                              class C
-                              {
-                                  private int _x, {|RH7101:_y|}; /* a
-                                     b */ private int _q;
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _x;
-                                       private int _y; /* a
-                                          b */ private int _q;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingChangesNothing(fixedSource);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1048,47 +973,30 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a comment that spans lines and then a one-line documentation comment, and that no blank line is
-    /// written above it
+    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind the
+    /// target holds a one-line documentation comment, and that no blank line is written above it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-004")]
-    public async Task FixStartsTheMemberBehindACommentThatSpansLinesAndADocumentationCommentInTheGapBehindOnTheNextLine()
+    public async Task FixStartsTheMemberBehindADocumentationCommentInTheGapBehindOnTheNextLine()
     {
         const string source = """
                               class C
                               {
-                                  private int _x, {|RH7101:_y|}; /* d
-                                     e */ /** f */ private int _q;
+                                  private int _x, {|RH7101:_y|}; /** f */ private int _q;
                               }
                               """;
-
         const string fixedSource = """
                                    class C
                                    {
                                        private int _x;
-                                       private int _y; /* d
-                                          e */
+                                       private int _y;
                                        /** f */ private int _q;
                                    }
                                    """;
 
-        const string formattedSource = """
-                                       class C
-                                       {
-                                           private int _x;
-                                           private int _y; /* d
-                                              e */
-
-                                           /** f */ private int _q;
-                                       }
-                                       """;
-
         await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
     }
 
     /// <summary>
@@ -1133,50 +1041,6 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a one-line comment and then a documentation comment that spans lines, and that no blank line is
-    /// written above it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixStartsTheMemberBehindAOneLineCommentAndADocumentationCommentThatSpansLinesInTheGapBehindOnTheNextLine()
-    {
-        const string source = """
-                              class C
-                              {
-                                  private int _x, {|RH7101:_y|}; /* d */ /** e
-                                     f */ private int _q;
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _x;
-                                       private int _y; /* d */
-                                       /** e
-                                          f */ private int _q;
-                                   }
-                                   """;
-
-        const string formattedSource = """
-                                       class C
-                                       {
-                                           private int _x;
-                                           private int _y; /* d */
-
-                                           /** e
-                                              f */ private int _q;
-                                       }
-                                       """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
-    }
-
-    /// <summary>
     /// Verifies that a documentation comment that spans lines behind a comment that spans lines in the gap in front of the declaration, with the same pair in the gap behind it, which is in the declaration's leading trivia and documents it, withholds the fix in the
     /// documentation modes Parse and Diagnose, and that the diagnostic is still reported
     /// </summary>
@@ -1218,53 +1082,6 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                               """;
 
         await VerifyNoCodeFixIsOffered(source);
-    }
-
-    /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a comment that spans lines and then a documentation comment that spans lines, and that no blank line
-    /// is written above it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixStartsTheMemberBehindACommentThatSpansLinesAndADocumentationCommentThatSpansLinesInTheGapBehindOnTheNextLine()
-    {
-        const string source = """
-                              class C
-                              {
-                                  private int _x, {|RH7101:_y|}; /* e
-                                     f */ /** g
-                                     h */ private int _q;
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _x;
-                                       private int _y; /* e
-                                          f */
-                                       /** g
-                                          h */ private int _q;
-                                   }
-                                   """;
-
-        const string formattedSource = """
-                                       class C
-                                       {
-                                           private int _x;
-                                           private int _y; /* e
-                                              f */
-
-                                           /** g
-                                              h */ private int _q;
-                                       }
-                                       """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
     }
 
     /// <summary>
@@ -1766,9 +1583,8 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment inside an initializer value does not withhold the fix, and stays in
-    /// that value. The space between the comment and the argument is the one the formatter writes behind a comment that
-    /// <c>(</c> carries (FMT-SPACE-045)
+    /// Verifies the specification example: a comment on a line of its own inside an initializer value does not withhold the
+    /// fix, and stays in that value
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1779,7 +1595,9 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         const string source = """
                               class C
                               {
-                                  private static int _first = Offset(/* c */ 1), {|RH7101:_second|};
+                                  private static int _first = Offset(
+                                                               /* c */
+                                                               1), {|RH7101:_second|};
 
                                   private static int Offset(int value) => value;
                               }
@@ -1788,7 +1606,9 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
         const string fixedSource = """
                                    class C
                                    {
-                                       private static int _first = Offset(/* c */ 1);
+                                       private static int _first = Offset(
+                                                                          /* c */
+                                                                          1);
                                        private static int _second;
 
                                        private static int Offset(int value) => value;
@@ -1799,21 +1619,22 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the specification example: a comment in front of the declaration stays on the first field, a comment inside
-    /// an initializer value stays in that value, and a comment behind the semicolon stays behind the last field. The space
-    /// between the comment and the argument is the one the formatter writes behind a comment that <c>(</c> carries
-    /// (FMT-SPACE-045)
+    /// Verifies the specification example: a comment above the declaration stays on the first field, a comment on a line of its
+    /// own inside an initializer value stays in that value, and a comment below the semicolon stays below the last field
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7101-004")]
-    public async Task SpecExampleFixKeepsTheCommentsInFrontOfTheDeclarationInsideAValueAndBehindTheSemicolon()
+    public async Task SpecExampleFixKeepsTheCommentsInFrontOfTheDeclarationInsideAValueAndBelowTheSemicolon()
     {
         const string source = """
                               class C
                               {
                                   // The coordinates
-                                  private static int _x = Offset(/* horizontal */ 1), {|RH7101:_y|}; // vertical
+                                  private static int _x = Offset(
+                                                           /* horizontal */
+                                                           1), {|RH7101:_y|};
+                                  // vertical
 
                                   private static int Offset(int value) => value;
                               }
@@ -1823,8 +1644,11 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                    class C
                                    {
                                        // The coordinates
-                                       private static int _x = Offset(/* horizontal */ 1);
-                                       private static int _y; // vertical
+                                       private static int _x = Offset(
+                                                                      /* horizontal */
+                                                                      1);
+                                       private static int _y;
+                                       // vertical
 
                                        private static int Offset(int value) => value;
                                    }
@@ -2232,14 +2056,13 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment in the declaration's leading trivia, on the declaration's line, does not withhold the fix,
-    /// under LF and CRLF
+    /// Verifies that a comment in front of the declaration on the declaration's line withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-007")]
-    [Requirement("RH7101-004")]
-    public async Task CommentInFrontOfTheDeclarationDoesNotWithholdTheFix()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInFrontOfTheDeclarationOnItsLineWithholdsTheFix()
     {
         const string source = """
                               class C
@@ -2248,16 +2071,7 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /* c */ private int _first;
-                                       private int _second;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_second");
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -3138,44 +2952,42 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that a comment in an initializer of the split declaration gets its missing space, and one that touches the
-    /// declaration from outside stays as written
+    /// Verifies that Fix All splits the declaration without a comment on its line and leaves the one with a comment as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("FMT-PIPE-010")]
-    [Requirement("FMT-SPACE-046")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task CommentThatTouchesCodeInsideTheDeclarationGetsItsSpace(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllLeavesTheFieldWithACommentOnItsLine(string endOfLine)
     {
         const string source = """
                               class C
                               {
-                                  /* b */private int _x = Offset(1/* c */), {|RH7101:_y|};// d
-
-                                  static int Offset(int value)
-                                  {
-                                      return value;
-                                  }
+                                  int _a, {|RH7101:_b|}; // both
+                                  int _c, {|RH7101:_d|};
+                                  int _e; // other
                               }
                               """;
         const string fixedSource = """
                                    class C
                                    {
-                                       /* b */private int _x = Offset(1 /* c */);
-                                       private int _y;// d
-
-                                       static int Offset(int value)
-                                       {
-                                           return value;
-                                       }
+                                       int _a, {|RH7101:_b|}; // both
+                                       int _c;
+                                       int _d;
+                                       int _e; // other
                                    }
                                    """;
 
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     #endregion // Tests

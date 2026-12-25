@@ -2102,8 +2102,9 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that a later element on a line that starts with a comment in the element column is still reported,
-    /// because only the first element behind the comment is exempt
+    /// Verifies that a later element on a line that starts with a comment in the element column is still reported, because only
+    /// the first element behind the comment is exempt, in an interpolated string that spans lines, where RH5104 does not report
+    /// the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2112,42 +2113,40 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     [Requirement("SHARED-COMMENT-011")]
     public async Task VerifyLaterElementOnLineStartingWithCommentIsDetectedAndFixed()
     {
-        const string testData = """
-                                using System.Collections.Generic;
+        const string source = """"
+                              using System.Collections.Generic;
 
-                                internal class Example
-                                {
-                                    private static void Method()
-                                    {
-                                        var values = new List<int>()
-                                                     {
-                                                         /* a */ 1, {|#0:2|}
-                                                     };
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  using System.Collections.Generic;
+                              class C
+                              {
+                                  string M() => $"""
+                                      {new List<int>()
+                                       {
+                                           /* a */ 1, {|RH5303:2|}
+                                       }.Count}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.Collections.Generic;
 
-                                  internal class Example
-                                  {
-                                      private static void Method()
-                                      {
-                                          var values = new List<int>()
-                                                       {
-                                                           /* a */ 1,
-                                                           2
-                                                       };
-                                      }
-                                  }
-                                  """;
+                                   class C
+                                   {
+                                       string M() => $"""
+                                           {new List<int>()
+                                            {
+                                                /* a */ 1,
+                                                2
+                                            }.Count}
+                                           """;
+                                   }
+                                   """";
 
-        await Verify(testData, resultData, Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies that a later element on a line that starts with a comment in the element column is still reported and
-    /// fixed under CRLF line endings
+    /// Verifies that a later element on a line that starts with a comment in the element column is still reported and fixed
+    /// under CRLF line endings, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2156,39 +2155,35 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     [Requirement("SHARED-COMMENT-011")]
     public async Task VerifyLaterElementOnLineStartingWithCommentIsDetectedAndFixedWithCrLf()
     {
-        const string testData = """
-                                using System.Collections.Generic;
+        const string source = """"
+                              using System.Collections.Generic;
 
-                                internal class Example
-                                {
-                                    private static void Method()
-                                    {
-                                        var values = new List<int>()
-                                                     {
-                                                         /* a */ 1, {|#0:2|}
-                                                     };
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  using System.Collections.Generic;
+                              class C
+                              {
+                                  string M() => $"""
+                                      {new List<int>()
+                                       {
+                                           /* a */ 1, {|RH5303:2|}
+                                       }.Count}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.Collections.Generic;
 
-                                  internal class Example
-                                  {
-                                      private static void Method()
-                                      {
-                                          var values = new List<int>()
-                                                       {
-                                                           /* a */ 1,
-                                                           2
-                                                       };
-                                      }
-                                  }
-                                  """;
+                                   class C
+                                   {
+                                       string M() => $"""
+                                           {new List<int>()
+                                            {
+                                                /* a */ 1,
+                                                2
+                                            }.Count}
+                                           """;
+                                   }
+                                   """";
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     NormalizeToCarriageReturnLineFeed(resultData),
-                     Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>
@@ -2657,7 +2652,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 {
                                     void M()
                                     {
-                                        var /* c */ x = {|RH5303:new List<int> { 1,
+                                        List<int> /* c */ y = null,
+                                                      x = {|RH5303:new List<int> { 1,
                                             2 }|};
                                     }
                                 }
@@ -2669,11 +2665,12 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                  {
                                      void M()
                                      {
-                                         var /* c */ x = new List<int>
-                                                         {
-                                                             1,
-                                                             2
-                                                         };
+                                         List<int> /* c */ y = null,
+                                                       x = new List<int>
+                                                           {
+                                                               1,
+                                                               2
+                                                           };
                                      }
                                  }
                                  """;
@@ -2749,7 +2746,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 {
                                     void M(Action a, List<int> l)
                                     {
-                                        M(() => { int /* c */ y = 1; }, {|RH5303:new List<int> { 1,
+                                        M(() => { int /* c */ y = 1; },
+                                          {|RH5303:new List<int> { 1,
                                             2 }|});
                                     }
                                 }
@@ -2762,11 +2760,12 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                  {
                                      void M(Action a, List<int> l)
                                      {
-                                         M(() => { int /* c */ y = 1; }, new List<int>
-                                                                         {
-                                                                             1,
-                                                                             2
-                                                                         });
+                                         M(() => { int /* c */ y = 1; },
+                                           new List<int>
+                                           {
+                                               1,
+                                               2
+                                           });
                                      }
                                  }
                                  """;
@@ -2879,7 +2878,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
 
                                 class C
                                 {
-                                    List<int> L { get; } = /* a */ {|RH5303:new List<int> { 1,
+                                    List<int> L { get; } = /* a */
+                                        {|RH5303:new List<int> { 1,
                                         2 }|};
                                 }
                                 """;
@@ -2888,11 +2888,12 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
 
                                  class C
                                  {
-                                     List<int> L { get; } = /* a */ new List<int>
-                                                                    {
-                                                                        1,
-                                                                        2
-                                                                    };
+                                     List<int> L { get; } = /* a */
+                                         new List<int>
+                                         {
+                                             1,
+                                             2
+                                         };
                                  }
                                  """;
 
@@ -2920,7 +2921,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                     void M()
                                     {
                                         List<int> l;
-                                        l = /* a */ {|RH5303:new List<int> { 1,
+                                        l = /* a */
+                                            {|RH5303:new List<int> { 1,
                                             2 }|};
                                     }
                                 }
@@ -2933,11 +2935,12 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          List<int> l;
-                                         l = /* a */ new List<int>
-                                                     {
-                                                         1,
-                                                         2
-                                                     };
+                                         l = /* a */
+                                             new List<int>
+                                             {
+                                                 1,
+                                                 2
+                                             };
                                      }
                                  }
                                  """;

@@ -705,7 +705,8 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                         _ = s {|RH6016:?|} {|RH6016:.|}Length;
                                         _ = v {|RH6016:?|}[0];
                                         _ = p {|RH6016:->|} X;
-                                        _ = s {|RH6016:.|} // note
+                                        _ = s {|RH6016:.|}
+                                            // note
                                             Length;
                                         _ = s
                                             {|RH6016:.|} Length;
@@ -734,7 +735,8 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                          _ = s?.Length;
                                          _ = v?[0];
                                          _ = p->X;
-                                         _ = s. // note
+                                         _ = s.
+                                             // note
                                              Length;
                                          _ = s
                                              .Length;
@@ -777,7 +779,8 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                         _ = s {|RH6016:?|} {|RH6016:.|}Length;
                                         _ = v {|RH6016:?|}[0];
                                         _ = p {|RH6016:->|} X;
-                                        _ = s {|RH6016:.|} // note
+                                        _ = s {|RH6016:.|}
+                                            // note
                                             Length;
                                         _ = s
                                             {|RH6016:.|} Length;
@@ -806,7 +809,8 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                          _ = s?.Length;
                                          _ = v?[0];
                                          _ = p->X;
-                                         _ = s. // note
+                                         _ = s.
+                                             // note
                                              Length;
                                          _ = s
                                              .Length;
@@ -829,41 +833,33 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a comment directly in front of a dot, on the side the rule does not report, keeps the fix of the
-    /// side after the dot
+    /// Verifies the requirement's example: a symbol with a comment on the side the rule does not report is reported for its
+    /// other side, and the comment on its line withholds the fix: a comment that RH5104 reports stands on a line that the fix
+    /// would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH6016-001")]
     [Requirement("RH6016-005")]
-    [Requirement("SHARED-GAP-001")]
-    public async Task VerifyCommentOnUnreportedSideKeepsFix()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentOnTheLineOfTheSymbolWithholdsTheFix()
     {
-        const string testData = """
-                                class C
-                                {
-                                    int M(string s)
-                                    {
-                                        return s /* note */{|RH6016:.|} Length;
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int M(string s)
-                                     {
-                                         return s /* note */.Length;
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M(string s)
+                                  {
+                                      _ = s /* c */{|RH6016:.|} Length;
+                                      _ = s {|RH6016:.|} /* c */ Length;
+                                  }
+                              }
+                              """;
 
-        await Verify(testData, fixedData);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
     /// Verifies that a dot and a <c>?</c> with a comment on one side of its line and whitespace on the other is reported, and
-    /// that the fix deletes only the whitespace on the side without the comment
+    /// that the fix deletes only the whitespace on the side without the comment, in an interpolated string that spans lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -874,41 +870,39 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifyFixCorrectsOnlyTheSideWithoutAComment(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(string s, int[] v)
-                                    {
-                                        _ = s /* c */{|RH6016:.|} Length;
-                                        _ = s /* c */ {|RH6016:.|} Length;
-                                        _ = s {|RH6016:.|} /* c */ Length;
-                                        _ = s {|RH6016:?|}. /* c */ Length;
-                                        _ = v {|RH6016:?|} /** c */ [0];
-                                        _ = s /** c */ {|RH6016:.|} Length;
-                                    }
+                                    string M(string s, int[] v) => $"""
+                                        {s /* c */{|RH6016:.|} Length}
+                                        {s /* c */ {|RH6016:.|} Length}
+                                        {s {|RH6016:.|} /* c */ Length}
+                                        {s {|RH6016:?|}. /* c */ Length}
+                                        {v {|RH6016:?|} /** c */ [0]}
+                                        {s /** c */ {|RH6016:.|} Length}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(string s, int[] v)
-                                     {
-                                         _ = s /* c */.Length;
-                                         _ = s /* c */ .Length;
-                                         _ = s. /* c */ Length;
-                                         _ = s?. /* c */ Length;
-                                         _ = v? /** c */ [0];
-                                         _ = s /** c */ .Length;
-                                     }
+                                     string M(string s, int[] v) => $"""
+                                         {s /* c */.Length}
+                                         {s /* c */ .Length}
+                                         {s. /* c */ Length}
+                                         {s?. /* c */ Length}
+                                         {v? /** c */ [0]}
+                                         {s /** c */ .Length}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
     /// Verifies that a dot next to a comment that spans lines or starts the line is reported for its other side only, and that
-    /// the fix leaves the comment unchanged
+    /// the fix leaves the comment unchanged, in an interpolated string that spans lines
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -919,42 +913,40 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifyFixKeepsACommentThatSpansTheLineOfTheSymbol(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(string s)
-                                    {
-                                        _ = s /* x
-                                            y */ {|RH6016:.|} Length;
-                                        _ = s {|RH6016:.|} /* x
-                                            y */ Length;
-                                        _ = s
-                                            /* c */ {|RH6016:.|} Length;
-                                    }
+                                    string M(string s) => $"""
+                                        {s /* x
+                                            y */ {|RH6016:.|} Length}
+                                        {s {|RH6016:.|} /* x
+                                            y */ Length}
+                                        {s
+                                            /* c */ {|RH6016:.|} Length}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(string s)
-                                     {
-                                         _ = s /* x
-                                             y */ .Length;
-                                         _ = s. /* x
-                                             y */ Length;
-                                         _ = s
-                                             /* c */ .Length;
-                                     }
+                                     string M(string s) => $"""
+                                         {s /* x
+                                             y */ .Length}
+                                         {s. /* x
+                                             y */ Length}
+                                         {s
+                                             /* c */ .Length}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
     /// Verifies that the space between the <c>?</c> and the dot of a conditional access is reported on both symbols when a
-    /// comment stands on the outer side of each, and that one Fix All iteration deletes it and keeps the comments. A comment
-    /// between the two symbols leaves only the <c>?</c> reported
+    /// comment stands on the outer side of each, and that one Fix All iteration deletes it and keeps the comments, in an
+    /// interpolated string that spans lines. A comment between the two symbols leaves only the <c>?</c> reported
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -965,39 +957,36 @@ public class RH6016MemberAccessSymbolsMustBeSpacedCorrectlyAnalyzerTests : Batch
     [Requirement("SHARED-SPACING-002")]
     public async Task VerifyFixAllClosesTheGapBetweenTwoSymbolsNextToComments(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(string s)
-                                    {
-                                        _ = s /* c */ {|RH6016:?|} {|RH6016:.|} /* c */ Length;
-                                        _ = s {|RH6016:?|} /* c */ . /* c */ Length;
-                                    }
+                                    string M(string s) => $"""
+                                        {s /* c */ {|RH6016:?|} {|RH6016:.|} /* c */ Length}
+                                        {s {|RH6016:?|} /* c */ . /* c */ Length}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(string s)
-                                     {
-                                         _ = s /* c */ ?. /* c */ Length;
-                                         _ = s? /* c */ . /* c */ Length;
-                                     }
+                                     string M(string s) => $"""
+                                         {s /* c */ ?. /* c */ Length}
+                                         {s? /* c */ . /* c */ Length}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         // The fix of the first question mark also removes the report on the dot behind it, so two single fixes correct the
         // three diagnostics
-        const string firstFixData = """
+        const string firstFixData = """"
                                     class C
                                     {
-                                        void M(string s)
-                                        {
-                                            _ = s /* c */ ?. /* c */ Length;
-                                            _ = s ? /* c */ . /* c */ Length;
-                                        }
+                                        string M(string s) => $"""
+                                            {s /* c */ ?. /* c */ Length}
+                                            {s ? /* c */ . /* c */ Length}
+                                            """;
                                     }
-                                    """;
+                                    """";
 
         var source = ConvertEndOfLine(testData, endOfLine);
         var fixedSource = ConvertEndOfLine(fixedData, endOfLine);

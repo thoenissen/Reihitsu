@@ -498,28 +498,6 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
                                                                """;
 
     /// <summary>
-    /// Source of <see cref="VerifyFixKeepsTheCommentBehindAFirstPublicThatEndsItsLine"/>
-    /// </summary>
-    private const string FirstPublicWithACommentBehindItSource = """
-                                                                 public class C
-                                                                 {
-                                                                     public // note
-                                                                         static int {|#0:Counter|};
-                                                                 }
-                                                                 """;
-
-    /// <summary>
-    /// Expected result of the fix applied to <see cref="FirstPublicWithACommentBehindItSource"/>
-    /// </summary>
-    private const string FirstPublicWithACommentBehindItFixedSource = """
-                                                                      public class C
-                                                                      {
-                                                                          private // note
-                                                                              static int Counter;
-                                                                      }
-                                                                      """;
-
-    /// <summary>
     /// Source of <see cref="VerifyNoFixIsOfferedForACommentBehindAPublicAtTheEndOfItsLine"/>
     /// </summary>
     private const string CommentBehindPublicSource = """
@@ -2029,27 +2007,23 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
     }
 
     /// <summary>
-    /// Characterizes a first <see langword="public"/> with a comment behind it at the end of its line: <see langword="private"/> takes its place, and the comment and the line break behind it stay
+    /// Verifies that a comment behind a first <see langword="public"/> that ends its line withholds the fix, which would write
+    /// <see langword="private"/> on the line of the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyFixKeepsTheCommentBehindAFirstPublicThatEndsItsLine()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindAFirstPublicThatEndsItsLineWithholdsTheFix()
     {
-        await Verify(FirstPublicWithACommentBehindItSource,
-                     FirstPublicWithACommentBehindItFixedSource,
-                     Diagnostics(RH2005FieldsMustBePrivateAnalyzer.DiagnosticId, MessageFormat));
-    }
+        const string source = """
+                              public class C
+                              {
+                                  public // note
+                                      static int {|RH2005:Counter|};
+                              }
+                              """;
 
-    /// <summary>
-    /// Repeats <see cref="VerifyFixKeepsTheCommentBehindAFirstPublicThatEndsItsLine"/> with the source normalized to CRLF line endings
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    public async Task VerifyFixKeepsTheCommentBehindAFirstPublicThatEndsItsLineCarriageReturnLineFeed()
-    {
-        await Verify(NormalizeToCarriageReturnLineFeed(FirstPublicWithACommentBehindItSource),
-                     NormalizeToCarriageReturnLineFeed(FirstPublicWithACommentBehindItFixedSource),
-                     Diagnostics(RH2005FieldsMustBePrivateAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -2349,6 +2323,28 @@ public class RH2005FieldsMustBePrivateAnalyzerTests : BatchCodeFixTestsBase<RH20
                          test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      },
                      Diagnostics(RH2005FieldsMustBePrivateAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment behind a field withholds the fix, which would rewrite a modifier on its
+    /// line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheFieldWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  public int {|RH2005:_count|}; // number of items
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

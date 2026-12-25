@@ -271,7 +271,8 @@ public class RH5404ElementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTestsBa
         const string testCode = """
                                 using System;
 
-                                [Obsolete]  public  class {|RH5404:B|} /* c */ { }
+                                [Obsolete]  public  class {|RH5404:B|} /* c */
+                                { }
                                 """;
         const string fixedCode = """
                                  using System;

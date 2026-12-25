@@ -562,9 +562,8 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     }
 
     /// <summary>
-    /// Verifies the specification example: the fix of a declaration between two members on its line, with a comment in
-    /// the gap in front of it, gives every field and the member behind a line of their own, and the comment stays
-    /// behind the member in front
+    /// Verifies that the fix of a declaration between two members on its line gives every field and the member behind a line of
+    /// their own
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -574,14 +573,14 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         const string source = """
                               class C
                               {
-                                  private int _p; /* c */ private int _x, {|RH7101:_y|}; private int _q;
+                                  private int _p; private int _x, {|RH7101:_y|}; private int _q;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       private int _p; /* c */
+                                       private int _p;
                                        private int _x;
                                        private int _y;
                                        private int _q;
@@ -790,14 +789,14 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
     }
 
     /// <summary>
-    /// Verifies that a first field that keeps the declaration's line behind a comment that spans lines, with more than one
-    /// space in front of it, keeps the column of the declaration's first token, and that its wrapped line is laid out from
-    /// that column, under LF and CRLF
+    /// Verifies that a comment that spans lines between a member in front of the declaration and the declaration withholds the
+    /// fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code
+    /// fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-004")]
-    public async Task FixLaysOutTheWrappedLineOfAFirstFieldBehindACommentThatSpansLinesFromTheDeclarationsColumn()
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatSpansLinesInFrontOfTheDeclarationWithholdsTheFix()
     {
         const string source = """
                               class C
@@ -808,18 +807,7 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _p; /* a
-                                      b */      private int _x = 1
-                                                                 + 2;
-                                       private int _y;
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1077,16 +1065,16 @@ public class RH7101DoNotCombineFieldsAnalyzerTests : BatchCodeFixTestsBase<RH710
         const string source = """
                               class C
                               {
-                                  private int _p; /* c */ private int _x, _y; /* d */ private int _q;
+                                  private int _p; private int _x, {|RH7101:_y|}; private int _q;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       private int _p; /* c */
+                                       private int _p;
                                        private int _x;
-                                       private int _y; /* d */
+                                       private int _y;
                                        private int _q;
                                    }
                                    """;

@@ -1393,6 +1393,45 @@ public class RH5030BlankLineAfterClosingBraceAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
+    /// Verifies that no code fix is offered when a comment holds every line break between the closing brace and the next
+    /// statement inside an interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5030-003")]
+    public async Task VerifyNoFixIsOfferedWhenCommentHoldsEveryLineBreakInsideAnInterpolatedString(string endOfLine)
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() =>
+                                        {
+                                            var a = 0;
+
+                                            if (a > 0)
+                                            {
+                                                a++;
+                                            {|RH5030:}|} /* a
+                                            b */ a++;
+
+                                            return a;
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the example of SHARED-AFTERBRACE-001: a <c>///</c> or <c>/** */</c> comment behind the brace stays there with the blank line
     /// below it, and one on a line of its own stays directly above the statement
     /// </summary>

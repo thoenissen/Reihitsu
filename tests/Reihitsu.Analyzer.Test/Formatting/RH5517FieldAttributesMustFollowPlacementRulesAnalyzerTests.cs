@@ -96,8 +96,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -111,7 +111,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5517:[A /* c */]|} int _a;
+                                    {|RH5517:[A // c
+                                    ]|} int _a;
                                 }
 
                                 sealed class A : System.Attribute;
@@ -119,7 +120,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A // c
+                                     ]
                                      int _a;
                                  }
 

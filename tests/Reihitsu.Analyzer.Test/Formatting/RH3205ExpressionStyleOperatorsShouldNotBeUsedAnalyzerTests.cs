@@ -366,31 +366,22 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a comment trailing the semicolon survives the fix
+    /// Verifies that a comment trailing the semicolon of an operator withholds the fix: a comment that RH5104 reports stands on
+    /// a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BODY-003")]
-    public async Task VerifyCommentTrailingTheSemicolonSurvivesFix()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentTrailingTheSemicolonWithholdsTheFix()
     {
-        const string testData = """
-                                internal class RH3205
-                                {
-                                    public static RH3205 operator -(RH3205 left, RH3205 right) {|#0:=> right|}; // because
-                                }
-                                """;
+        const string source = """
+                              internal class RH3205
+                              {
+                                  public static RH3205 operator -(RH3205 left, RH3205 right) {|RH3205:=> right|}; // because
+                              }
+                              """;
 
-        const string resultData = """
-                                  internal class RH3205
-                                  {
-                                      public static RH3205 operator -(RH3205 left, RH3205 right)
-                                      {
-                                          return right;
-                                      } // because
-                                  }
-                                  """;
-
-        await Verify(testData, resultData, Diagnostics(RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -551,39 +542,6 @@ public class RH3205ExpressionStyleOperatorsShouldNotBeUsedAnalyzerTests : BatchC
                                      {
                                          return left;
                                      }
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that an operator whose expression body the fix converts, and which shares its line with a field behind it
-    /// across a comment, keeps its own line, the comment stays behind the new closing brace, and the field starts the next
-    /// line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixSeparatesAnOperatorFromAFieldBehindItAcrossAComment(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    public static C operator +(C left, C right) {|RH3205:=> left|}; /* c */ int _b;
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     public static C operator +(C left, C right)
-                                     {
-                                         return left;
-                                     } /* c */
                                      int _b;
                                  }
                                  """;

@@ -155,8 +155,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -170,7 +170,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5527:[return: A /* c */]|} int M() => 0;
+                                    {|RH5527:[return: A // c
+                                    ]|} int M() => 0;
                                 }
 
                                 sealed class A : System.Attribute;
@@ -178,7 +179,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     [return: A /* c */]
+                                     [return: A // c
+                                     ]
                                      int M() => 0;
                                  }
 
@@ -380,43 +382,31 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that an accessor list containing a comment is still reported, because the formatter expands it
+    /// Verifies that an accessor list containing a comment is still reported, because the formatter expands it, and that the
+    /// comment, on the line that the fix would split, withholds the fix: a comment that RH5104 reports stands on a line that
+    /// the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5527-001")]
     [Requirement("SHARED-ATTR-006")]
+    [Requirement("SHARED-FIX-017")]
     public async Task VerifyDiagnosticForReturnSpecifierOnSingleLinePropertyAccessorWithCommentInsideAccessorList()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    public int Value { {|#0:[return: First]|} get; /* Comment */ set; }
-                                }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                sealed class SecondAttribute : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     public int Value { [return: First]
-                                         get; /* Comment */ set; }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 sealed class SecondAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              internal class Example
+                              {
+                                  public int Value { {|RH5527:[return: First]|} get; /* Comment */ set; }
+                              }
+                              sealed class FirstAttribute : System.Attribute
+                              {
+                              }
+                              sealed class SecondAttribute : System.Attribute
+                              {
+                              }
+                              """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -786,7 +776,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5527:[return: /* c */ A]|} int M() => 0;
+                                    {|RH5527:[return: // c
+                                     A]|} int M() => 0;
                                 }
 
                                 sealed class A : System.Attribute;
@@ -794,7 +785,8 @@ public class RH5527ReturnValueAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     [return: /* c */ A]
+                                     [return: // c
+                                      A]
                                      int M() => 0;
                                  }
 

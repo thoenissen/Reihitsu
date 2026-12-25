@@ -119,115 +119,76 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a member behind the converted method, separated from it by a comment on their line, starts the next
-    /// line, and the comment stays behind the new closing brace, under LF and CRLF
+    /// Verifies that a comment between the converted method and a member behind it on their line withholds the fix, under LF
+    /// and CRLF: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no
+    /// code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH3202-002")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesTheMemberBehindTheConvertedMethodAcrossACommentThatStaysBehindTheClosingBrace(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTheMethodAndAMemberBehindItWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    private int _value;
+        const string source = """
+                              class C
+                              {
+                                  private int _value;
 
-                                    public int GetValue() {|RH3202:=> _value|}; /* c */ private int _x;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     private int _value;
+                                  public int GetValue() {|RH3202:=> _value|}; /* c */ private int _x;
+                              }
+                              """;
 
-                                     public int GetValue()
-                                     {
-                                         return _value;
-                                     } /* c */
-                                     private int _x;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that the converted method, separated from the member in front of it by a comment on their line, starts the
-    /// next line in the column of that line, and the comment stays behind the member in front, under LF and CRLF
+    /// Verifies that a comment between a member in front and the converted method on their line withholds the fix, under LF and
+    /// CRLF: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no
+    /// code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH3202-002")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesTheConvertedMethodFromTheMemberInFrontAcrossACommentThatStaysBehindThatMember(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTheMemberInFrontAndTheMethodWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    private int _value; /* c */ public int GetValue() {|RH3202:=> _value|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     private int _value; /* c */
-                                     public int GetValue()
-                                     {
-                                         return _value;
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  private int _value; /* c */ public int GetValue() {|RH3202:=> _value|};
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies the specification example: an ordinary comment in the gap behind the converted method and in front of it
-    /// stays behind the token in front of it, and the member behind each comment starts the next line in the column of
-    /// the line, one fix at a time and with Fix All, under LF and CRLF
+    /// Verifies the specification example of an ordinary comment in the gap behind the converted method and in front of it: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfASharedLineAcrossAComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfASharedLineAcrossACommentWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a; int M() {|RH3202:=> 1|}; /* c */ int _b;
+        const string source = """
+                              class C
+                              {
+                                  int _a; int M() {|RH3202:=> 1|}; /* c */ int _b;
 
-                                    int _c; /* d */ int N() {|RH3202:=> 2|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a;
-                                     int M()
-                                     {
-                                         return 1;
-                                     } /* c */
-                                     int _b;
+                                  int _c; /* d */ int N() {|RH3202:=> 2|};
+                              }
+                              """;
 
-                                     int _c; /* d */
-                                     int N()
-                                     {
-                                         return 2;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -323,142 +284,32 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
     }
 
     /// <summary>
-    /// Verifies the specification example: an ordinary comment and a documentation comment in one gap are separated between
-    /// them, the ordinary comment staying behind the new closing brace and the documentation comment starting the next line
-    /// with the member it documents, where the document is parsed with documentation comments, under LF and CRLF
+    /// Verifies the specification example of an ordinary comment and a documentation comment in one gap: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered, where the
+    /// document is parsed with documentation comments and where it is not, under LF and CRLF
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow(DocumentationMode.None, "\n")]
+    [DataRow(DocumentationMode.None, "\r\n")]
     [DataRow(DocumentationMode.Parse, "\n")]
     [DataRow(DocumentationMode.Parse, "\r\n")]
     [DataRow(DocumentationMode.Diagnose, "\n")]
     [DataRow(DocumentationMode.Diagnose, "\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfAnOrdinaryAndADocumentationCommentInOneGap(DocumentationMode documentationMode, string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfAnOrdinaryAndADocumentationCommentInOneGapWithholdsTheFix(DocumentationMode documentationMode,
+                                                                                                            string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int M() {|RH3202:=> 1|}; /* c */ /** d */ int _b;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int M()
-                                     {
-                                         return 1;
-                                     } /* c */
-                                     /** d */ int _b;
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  int M() {|RH3202:=> 1|}; /* c */ /** d */ int _b;
+                              }
+                              """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine),
-                     ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
-                                                                                                                      projectId,
-                                                                                                                      documentationMode)));
-    }
-
-    /// <summary>
-    /// Verifies that an ordinary comment and a documentation comment in one gap both stay behind the new closing brace where
-    /// the document is parsed without documentation comments, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsAnOrdinaryAndADocumentationCommentInOneGapBehindTheClosingBraceWithoutDocumentationParsing(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int M() {|RH3202:=> 1|}; /* c */ /** d */ int _b;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int M()
-                                     {
-                                         return 1;
-                                     } /* c */ /** d */
-                                     int _b;
-                                 }
-                                 """;
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine),
-                     ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
-    }
-
-    /// <summary>
-    /// Verifies that two ordinary comments in the gap behind the converted method both stay behind the new closing brace, and
-    /// the member behind them starts the next line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTwoCommentsInTheGapBehindTheClosingBrace(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int M() {|RH3202:=> 1|}; /* c */ /* d */ int _b;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int M()
-                                     {
-                                         return 1;
-                                     } /* c */ /* d */
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a comment in the gap in front of the converted method keeps the whitespace in front of it, that the
-    /// whitespace behind it goes, so the line of the member in front does not end in whitespace, and that the converted
-    /// method starts the next line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTheWhitespaceInFrontOfACommentInTheGapAndRemovesTheWhitespaceBehindIt(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a;   /* c */   int M() {|RH3202:=> 1|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a;   /* c */
-                                     int M()
-                                     {
-                                         return 1;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
     }
 
     /// <summary>
@@ -487,39 +338,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
                                      {
                                          return 1;
                                      }
-                                     int _b;
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that on a line that begins with a comment and then a member, the members separated across a comment in the
-    /// gap start with the whitespace in front of the comment that begins the line, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesAcrossACommentInTheGapOnALineThatBeginsWithACommentAndAMember(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    /* x */ int _a; int M() {|RH3202:=> 1|}; /* c */ int _b;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     /* x */ int _a;
-                                     int M()
-                                     {
-                                         return 1;
-                                     } /* c */
                                      int _b;
                                  }
                                  """;
@@ -643,9 +461,8 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that when the line of the converted method begins with the tail of the method's own multi-line comment,
-    /// the fix does not separate the member behind it, and the result is the one the fix gave before the shared-line
-    /// separation existed, under LF and CRLF
+    /// Verifies that when the line of the converted method begins with the tail of the method's own multi-line documentation
+    /// comment, the fix does not separate the member behind it, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -657,7 +474,7 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
                                 {
                                     int _a;
 
-                                    /* a
+                                    /** a
                                        b */ int Get() {|RH3202:=> _a|}; int _y;
                                 }
                                 """;
@@ -666,7 +483,7 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
                                  {
                                      int _a;
 
-                                     /* a
+                                     /** a
                                         b */ int Get()
                                      {
                                          return _a;
@@ -678,8 +495,8 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that when the converted method is the first token of its line behind a comment that starts on that line,
-    /// the fix still gives the member behind it a line of its own in the column of the line, under LF and CRLF
+    /// Verifies that when the converted method is the first token of its line behind a documentation comment that starts on
+    /// that line, the fix still gives the member behind it a line of its own in the column of the line, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -692,7 +509,7 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
                                 {
                                     int _a;
 
-                                    /* c */ int Get() {|RH3202:=> _a|}; int _y;
+                                    /** c */ int Get() {|RH3202:=> _a|}; int _y;
                                 }
                                 """;
         const string fixedCode = """
@@ -700,7 +517,7 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedSharedLineTests : BatchC
                                  {
                                      int _a;
 
-                                     /* c */ int Get()
+                                     /** c */ int Get()
                                      {
                                          return _a;
                                      }

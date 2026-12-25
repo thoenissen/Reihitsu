@@ -213,8 +213,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -230,7 +230,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                 {
                                     int P
                                     {
-                                        {|RH5530:[A /* c */]|} get;
+                                        {|RH5530:[A // c
+                                        ]|} get;
                                         set;
                                     }
                                 }
@@ -242,7 +243,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                  {
                                      int P
                                      {
-                                         [A /* c */]
+                                         [A // c
+                                         ]
                                          get;
                                          set;
                                      }
@@ -495,47 +497,32 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that an accessor attribute list with a comment between its brackets, on an auto-property on one line, is
-    /// reported and fixed, because the comment stands inside the accessor list
+    /// reported, because the comment stands inside the accessor list, and that the comment withholds the fix: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5530-001")]
-    [Requirement("RH5530-004")]
     [Requirement("SHARED-ATTR-006")]
-    [Requirement("SHARED-ATTR-029")]
-    public async Task VerifyDiagnosticAndCodeFixForCommentInsideAccessorAttributeListOfSingleLineProperty()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyDiagnosticForCommentInsideAccessorAttributeListOfSingleLinePropertyWithoutAFix()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    internal int Value { {|RH5530:[A /* c */]|} get; set; }
-                                }
+        const string source = """
+                              internal class Example
+                              {
+                                  internal int Value { {|RH5530:[A /* c */]|} get; set; }
+                              }
 
-                                sealed class A : System.Attribute
-                                {
-                                }
+                              sealed class A : System.Attribute
+                              {
+                              }
 
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     internal int Value { [A /* c */]
-                                         get; set; }
-                                 }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
 
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -994,21 +981,23 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies the examples of RH5530-001 and RH5530-004: on a property, an indexer, and an event on one line with an
-    /// accessor body or a comment in the accessor list, every accessor list is reported, and Fix All moves only the token
-    /// behind each list; the lists of an auto-property on one line are not reported, under LF and CRLF
+    /// Verifies the examples of RH5530-001 and RH5530-004: on a property, an indexer, and an event on one line with an accessor
+    /// body or a comment in the accessor list, every accessor list is reported, and Fix All moves only the token behind each
+    /// list, except for the lists whose fix the comment on their line withholds; the lists of an auto-property on one line are
+    /// not reported, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH5530-001")]
     [Requirement("RH5530-003")]
     [Requirement("RH5530-004")]
     [Requirement("SHARED-ATTR-006")]
     [Requirement("SHARED-ATTR-028")]
     [Requirement("SHARED-FIX-002")]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
     public async Task VerifyFixAllPlacesListsOfDeclarationsOnOneLineThatAreNoInlineAutoProperties(string endOfLine)
     {
         const string testData = """
@@ -1057,9 +1046,7 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                      int T { get => 1; [param: A]
                                          set { } }
 
-                                     int U { [A]
-                                         [B]
-                                         get; /* c */ set; }
+                                     int U { {|RH5530:[A]|} {|RH5530:[B]|} get; /* c */ set; }
 
                                      int this[int i] { [A]
                                          get => i; }
@@ -1081,7 +1068,15 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesAnalyzerTests : Bat
                                  }
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     test =>
+                     {
+                         // The diagnostics whose fix is withheld stay and are marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfFixAllIterations = 1;
+                     });
     }
 
     /// <summary>

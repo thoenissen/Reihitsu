@@ -482,40 +482,29 @@ public class RH5404ElementMustNotBeOnSingleLineNestedTypeSemicolonTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a block comment in front of the semicolon of a laid-out nested type, on the semicolon's line, does not
-    /// withhold the fix, stays as formatting the document lays it out, and the semicolon is removed
+    /// Verifies the specification example: a block comment in front of the semicolon of a laid-out nested type, on the
+    /// semicolon's line, withholds the fix that would remove the semicolon: a comment that RH5104 reports stands on a line that
+    /// the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-004")]
-    [Requirement("FMT-STRUCT-031")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task FixRemovesTheSemicolonBehindABlockCommentOnItsLineBehindALaidOutNestedType(string endOfLine)
+    [Requirement("RH5404-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleABlockCommentOnTheLineOfTheSemicolonOfANestedTypeWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class {|RH5404:H|} { class I
-                                    {
-                                        int _x;
-                                    }
-                                    /* c */ ;
-                                }
-                                """;
-        const string fixedData = """
-                                 class H
-                                 {
-                                     class I
-                                     {
-                                         int _x;
-                                     }
+        const string source = """
+                              class {|RH5404:H|} { class I
+                                  {
+                                      int _x;
+                                  }
+                                  /* c */ ;
+                              }
+                              """;
 
-                                     /* c */
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -671,72 +660,28 @@ public class RH5404ElementMustNotBeOnSingleLineNestedTypeSemicolonTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that an end-of-line comment behind the semicolon of a laid-out nested type follows the closing brace once the
-    /// semicolon is removed
+    /// Verifies that a comment behind the semicolon of a laid-out nested type withholds the fix that would remove the
+    /// semicolon: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and
+    /// no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-004")]
-    [Requirement("FMT-STRUCT-031")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task FixRemovesTheSemicolonInFrontOfAnEndOfLineCommentBehindALaidOutNestedType(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindTheSemicolonOfANestedTypeWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class {|RH5404:H|} { class I
-                                    {
-                                        int _x;
-                                    }
-                                    ; // c
-                                }
-                                """;
-        const string fixedData = """
-                                 class H
-                                 {
-                                     class I
-                                     {
-                                         int _x;
-                                     } // c
-                                 }
-                                 """;
+        const string source = """
+                              class {|RH5404:H|} { class I
+                                  {
+                                      int _x;
+                                  }
+                                  ; // c
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a block comment behind a semicolon on the closing brace line of a laid-out nested type follows the brace
-    /// once the semicolon is removed
-    /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-004")]
-    [Requirement("FMT-STRUCT-031")]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task FixRemovesTheSemicolonInFrontOfABlockCommentOnTheBraceLineOfALaidOutNestedType(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:H|} { class I
-                                    {
-                                        int _x;
-                                    }; /* t */
-                                }
-                                """;
-        const string fixedData = """
-                                 class H
-                                 {
-                                     class I
-                                     {
-                                         int _x;
-                                     } /* t */
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

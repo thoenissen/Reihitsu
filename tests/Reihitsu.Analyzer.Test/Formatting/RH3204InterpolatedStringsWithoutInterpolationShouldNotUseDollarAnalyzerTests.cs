@@ -423,7 +423,7 @@ public class RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnal
 
     /// <summary>
     /// Verifies the fix removes every <c>$</c>, keeps <c>@</c>, unescapes braces only outside raw strings, and keeps
-    /// the comments around the string
+    /// the comment above the string
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -441,7 +441,9 @@ public class RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnal
                                         var d = $"a {{b}}";
                                         var e = $"""text""";
                                         var f = $$"""a {b}""";
-                                        var g = /* x */ $"text" /* y */;
+                                        var g =
+                                            // x
+                                            $"text";
                                     }
                                 }
                                 """";
@@ -457,7 +459,9 @@ public class RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnal
                                           var d = "a {b}";
                                           var e = """text""";
                                           var f = """a {b}""";
-                                          var g = /* x */ "text" /* y */;
+                                          var g =
+                                              // x
+                                              "text";
                                       }
                                   }
                                   """";
@@ -476,7 +480,7 @@ public class RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnal
                      Diagnostic(RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnalyzer.DiagnosticId).WithSpan(8, 17, 8, 27),
                      Diagnostic(RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnalyzer.DiagnosticId).WithSpan(9, 17, 9, 28),
                      Diagnostic(RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnalyzer.DiagnosticId).WithSpan(10, 17, 10, 30),
-                     Diagnostic(RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnalyzer.DiagnosticId).WithSpan(11, 25, 11, 32));
+                     Diagnostic(RH3204InterpolatedStringsWithoutInterpolationShouldNotUseDollarAnalyzer.DiagnosticId).WithSpan(13, 13, 13, 20));
     }
 
     #endregion // Tests

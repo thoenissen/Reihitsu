@@ -392,6 +392,42 @@ public class RH6025CommentsMustNotTouchCodeAnalyzerTests : BatchCodeFixTestsBase
                         await ApplyCodeFixAsync($"class C\n{{\n    int M(int a)\n    {{\n        return /* c */a{chain};\n    }}\n}}"));
     }
 
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for a comment that touches the code in front of it, also with
+    /// another comment on its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatTouchesCodeIsNotWithheldForItself(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++;{|RH6025:// touches|}
+                                      a++; /* c */ a--;{|RH6025:// touches|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++; // touches
+                                           a++; /* c */ a--; // touches
+                                       }
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

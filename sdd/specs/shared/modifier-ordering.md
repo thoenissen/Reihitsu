@@ -187,14 +187,14 @@ Example — RH7105:
 ```csharp
 class C
 {
-    /* lead */ {|RH7105:static|}   public int A;
+    /** lead */ {|RH7105:static|}   public int A;
 }
 ```
 
 ```csharp
 class C
 {
-    /* lead */ public static int A;
+    /** lead */ public static int A;
 }
 ```
 

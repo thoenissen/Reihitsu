@@ -988,6 +988,33 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
         await Verify(testData.Replace("\n", terminator), static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
     }
 
+    /// <summary>
+    /// Verifies that the fix, which only replaces the line break behind the line, is offered for a line of code with a comment
+    /// at its end and for the last line of a comment that spans lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineWhoseLineBreakTheFixReplacesDoesNotWithholdTheFix()
+    {
+        const string testData = "class C\r\n"
+                                + "{\r\n"
+                                + "{|RH5604:    int _a; // c\n|}"
+                                + "    int _b; /* d\r\n"
+                                + "{|RH5604:            e */\n|}"
+                                + "    int _c;\r\n"
+                                + "}";
+        const string fixedData = "class C\r\n"
+                                 + "{\r\n"
+                                 + "    int _a; // c\r\n"
+                                 + "    int _b; /* d\r\n"
+                                 + "            e */\r\n"
+                                 + "    int _c;\r\n"
+                                 + "}";
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region Methods

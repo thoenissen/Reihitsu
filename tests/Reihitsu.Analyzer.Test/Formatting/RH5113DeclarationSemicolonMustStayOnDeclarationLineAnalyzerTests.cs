@@ -1056,33 +1056,27 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that a declaration whose semicolon the fix moves, and which shares its line with a member in front of it
-    /// across a comment, starts on the next line, and the comment stays behind the member in front
+    /// Verifies that a declaration whose semicolon the fix would move, and which shares its line with a member in front of it
+    /// across a comment, gets no fix: a comment that RH5104 reports stands on a line that the fix would change, so the
+    /// diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyFixSeparatesADeclarationFromAMemberInFrontAcrossAComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentBetweenTheDeclarationAndAMemberInFrontWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    int _b; /* c */ int _a
-                                        {|RH5113:;|}
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int _b; /* c */
-                                     int _a;
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  int _b; /* c */ int _a
+                                      {|RH5113:;|}
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1132,14 +1126,16 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         const string testData = """
                                 class C
                                 {
-                                    int /* c */ _a
+                                    int /* c */ _a,
+                                            _b
                                         {|RH5113:;|}
                                 }
                                 """;
         const string fixedData = """
                                  class C
                                  {
-                                     int /* c */ _a;
+                                     int /* c */ _a,
+                                             _b;
                                  }
                                  """;
 
@@ -1167,14 +1163,16 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         const string testData = """
                                 class C
                                 {
-                                    int /** c */ _a
+                                    int /** c */ _a,
+                                            _b
                                         {|RH5113:;|}
                                 }
                                 """;
         const string fixedData = """
                                  class C
                                  {
-                                     int /** c */ _a;
+                                     int /** c */ _a,
+                                             _b;
                                  }
                                  """;
 
@@ -1259,14 +1257,18 @@ public class RH5113DeclarationSemicolonMustStayOnDeclarationLineAnalyzerTests : 
         const string testData = """
                                 class C
                                 {
-                                    int P { get; } = /* five */ 5
+                                    int P { get; } =
+                                        /* five */
+                                        5
                                         {|RH5113:;|}
                                 }
                                 """;
         const string fixedData = """
                                  class C
                                  {
-                                     int P { get; } = /* five */ 5;
+                                     int P { get; } =
+                                         /* five */
+                                         5;
                                  }
                                  """;
 

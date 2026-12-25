@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -754,6 +755,38 @@ public class RH3102CodeMustNotContainEmptyStatementsAnalyzerTests : BatchCodeFix
                                  """;
 
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> or <c>/** */</c> comment behind the <c>;</c> withholds the fix inside an interpolated string that
+    /// spans lines, where RH5104 does not report the comment, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comment under test</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// note")]
+    [DataRow("/** note */")]
+    [Requirement("RH3102-004")]
+    public async Task DocumentationCommentBehindTheStatementInsideAnInterpolatedStringWithholdsTheFix(string comment)
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() =>
+                                        {
+                                            {|RH3102:;|} COMMENT
+                                            return 1;
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode.Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     /// <summary>

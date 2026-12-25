@@ -219,6 +219,9 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     #region ReihitsuCodeFixProviderBase
 
     /// <inheritdoc/>
+    protected override bool IsWithheldForCommentsOnChangedLines => false;
+
+    /// <inheritdoc/>
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);

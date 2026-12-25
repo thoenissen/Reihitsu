@@ -70,7 +70,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                     void N()
                                     {
                                         int y;
-                                        int /* t */ c = {|RH5111:y
+                                        int
+                                            /* t */
+                                            c = {|RH5111:y
                                             = 1|};
                                     }
                                 }
@@ -81,7 +83,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                      void N()
                                      {
                                          int y;
-                                         int /* t */ c = y = 1;
+                                         int
+                                             /* t */
+                                             c = y = 1;
                                      }
                                  }
                                  """;
@@ -165,7 +169,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
     }
 
     /// <summary>
-    /// Verifies that a comment or a directive outside the two gaps around the operator, in the value, in front of the assignment, or behind it, does not withhold the fix and stays where it stands, under LF and CRLF
+    /// Verifies that a comment on a line of its own or a directive outside the two gaps around the operator, in the value, in
+    /// front of the assignment, or behind it, does not withhold the fix and stays where it stands, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -181,15 +186,23 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                     void M(int x)
                                     {
                                         {|RH5111:x
-                                            += N(/* c */ 1, 2)|};
-                                        N(/* a */ {|RH5111:x
-                                            += 1|} /* b */, 2);
-                                        var b = /* a */ {|RH5111:x
+                                            += N(
+                                                // c
+                                                1, 2)|};
+                                        N(
+                                            /* a */
+                                            {|RH5111:x
+                                            += 1|}
+                                            /* b */
+                                            , 2);
+                                        var b = {|RH5111:x
                                             = 1|};
                                         {|RH5111:x
-                                            += 1|}; // tail
+                                            += 1|};
+                                        // tail
                                         var c = {|RH5111:x
-                                            = 1 // c
+                                            = 1
+                                                // c
                                                 + x|};
                                         {|RH5111:x
                                             += 1|}
@@ -207,11 +220,21 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                  {
                                      void M(int x)
                                      {
-                                         x += N(/* c */ 1, 2);
-                                         N(/* a */ x += 1 /* b */, 2);
-                                         var b = /* a */ x = 1;
-                                         x += 1; // tail
-                                         var c = x = 1 // c
+                                         x += N(
+                                                // c
+                                                1,
+                                                2);
+                                         N(
+                                             /* a */
+                                             x += 1
+                                             /* b */
+                                             , 2);
+                                         var b = x = 1;
+                                         x += 1;
+                                         // tail
+                                         var c = x = 1
+
+                                                     // c
                                                      + x;
                                          x += 1
                                  #if NEVER
@@ -228,7 +251,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
     }
 
     /// <summary>
-    /// Verifies that the fix of a declarator is offered while the assignment that is its value, with a comment in front of its operator, stays reported, under LF and CRLF
+    /// Verifies that the fix of a declarator is offered while the assignment that is its value, with a comment on a line of its
+    /// own in front of its operator, stays reported, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -245,7 +269,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                     void M(int y)
                                     {
                                         var {|RH5111:c
-                                            = {|RH5111:y // c
+                                            = {|RH5111:y
+                                            // c
                                             = 4|}|};
                                     }
                                 }
@@ -255,7 +280,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                  {
                                      void M(int y)
                                      {
-                                         var c = {|RH5111:y // c
+                                         var c = {|RH5111:y
+
+                                             // c
                                              = 4|};
                                      }
                                  }
@@ -450,10 +477,12 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                     void M(int x)
                                     {
                                         {|#0:x
-                                            += N(1, // c
+                                            += N(1,
+                                                 // c
                                                  2)|};
                                         var b = {|#1:x =
-                                            N(1, // c
+                                            N(1,
+                                              // c
                                               2)|};
                                     }
 
@@ -465,9 +494,13 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAssignmentExpressionFixGua
                                  {
                                      void M(int x)
                                      {
-                                         x += N(1, // c
+                                         x += N(1,
+
+                                                // c
                                                 2);
-                                         var b = x = N(1, // c
+                                         var b = x = N(1,
+
+                                                       // c
                                                        2);
                                      }
 

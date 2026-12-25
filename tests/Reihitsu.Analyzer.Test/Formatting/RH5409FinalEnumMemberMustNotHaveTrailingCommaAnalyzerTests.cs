@@ -73,30 +73,6 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a comment after the trailing comma is preserved by the code fix
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-TRAIL-003")]
-    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedAndFixed()
-    {
-        const string testData = """
-                                internal enum RH5409
-                                {
-                                    Value{|#0:,|} // Comment
-                                }
-                                """;
-        const string fixedData = """
-                                 internal enum RH5409
-                                 {
-                                     Value // Comment
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
     /// Verifies that a comment placed before a comma-only line is preserved by the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -131,30 +107,30 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
     [Requirement("SHARED-TRAIL-003")]
     public async Task VerifyTrailingCommaIsRemovedSurgically()
     {
-        const string testData = """
-                                internal enum RH5409
-                                {
-                                    Value{|#0:,|} // Comment
-                                }
+        const string source = """
+                              internal enum RH5409
+                              {
+                                  Value{|RH5409:,|}
+                              }
 
-                                internal class Example
-                                {
-                                    private static void Method(){ }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal enum RH5409
-                                 {
-                                     Value // Comment
-                                 }
+                              internal class Example
+                              {
+                                  private static void Method(){ }
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal enum RH5409
+                                   {
+                                       Value
+                                   }
 
-                                 internal class Example
-                                 {
-                                     private static void Method(){ }
-                                 }
-                                 """;
+                                   internal class Example
+                                   {
+                                       private static void Method(){ }
+                                   }
+                                   """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -866,20 +842,20 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that removing a comma in front of an <c>#endif</c> keeps the comment behind the comma on the line of the
-    /// last member
+    /// Verifies that removing a comma in front of an <c>#endif</c> keeps the comment above the last member
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-TRAIL-004")]
-    public async Task VerifyCommaWithCommentInFrontOfEndIfIsReportedAndFixed()
+    public async Task VerifyCommaInFrontOfEndIfWithACommentAboveItIsReportedAndFixed()
     {
         const string testData = """
                                 enum E
                                 {
                                     A,
                                 #if !X
-                                    B{|RH5409:,|} // the last
+                                    // the last
+                                    B{|RH5409:,|}
                                 #endif
                                 }
                                 """;
@@ -888,7 +864,8 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
                                  {
                                      A,
                                  #if !X
-                                     B // the last
+                                     // the last
+                                     B
                                  #endif
                                  }
                                  """;
@@ -1074,43 +1051,43 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies the specification example of the fix: a comment behind the comma stays on its line, and a line that
-    /// holds nothing but the comma is removed
+    /// Verifies the specification example of the fix: the comma behind the last member is removed, a comment on another line
+    /// stays, and a line that holds nothing but the comma is removed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-TRAIL-003")]
     public async Task VerifySpecificationExampleOfCommaRemoval()
     {
-        const string testData = """
-                                enum E
-                                {
-                                    A,
-                                    B{|#0:,|} // last
-                                }
+        const string source = """
+                              enum E
+                              {
+                                  A, // first
+                                  B{|RH5409:,|}
+                              }
 
-                                enum F
-                                {
-                                    A
-                                    // last
-                                    {|#1:,|}
-                                }
-                                """;
-        const string fixedData = """
-                                 enum E
-                                 {
-                                     A,
-                                     B // last
-                                 }
+                              enum F
+                              {
+                                  A
+                                  // last
+                                  {|RH5409:,|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   enum E
+                                   {
+                                       A, // first
+                                       B
+                                   }
 
-                                 enum F
-                                 {
-                                     A
-                                     // last
-                                 }
-                                 """;
+                                   enum F
+                                   {
+                                       A
+                                       // last
+                                   }
+                                   """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1259,115 +1236,29 @@ public class RH5409FinalEnumMemberMustNotHaveTrailingCommaAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that removing a comma between a space and a trailing line comment leaves the spaces on both sides of it in front of
-    /// the comment, as the formatter does, under LF and CRLF
+    /// Verifies that a comment behind the trailing comma or in front of it on its line withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTheGapsAroundTheRemovedCommaInFrontOfATrailingLineComment()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentOnTheLineOfTheTrailingCommaWithholdsTheFix()
     {
-        const string testCode = """
-                                enum E
-                                {
-                                    A,
-                                    B {|RH5409:,|} // c
-                                }
-                                """;
-        const string fixedCode = """
-                                 enum E
-                                 {
-                                     A,
-                                     B  // c
-                                 }
-                                 """;
+        const string source = """
+                              enum E
+                              {
+                                  A,
+                                  B {|RH5409:,|} // c
+                              }
 
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
-        AssertFormattingChangesNothing(fixedCode);
-    }
+                              enum F
+                              {
+                                  A,
+                                  B /* c */ {|RH5409:,|}
+                              }
+                              """;
 
-    /// <summary>
-    /// Verifies that removing a comma that a trailing line comment follows directly leaves the space in front of the comma in front
-    /// of the comment, as the formatter does, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTheGapInFrontOfATrailingLineCommentDirectlyBehindTheRemovedComma()
-    {
-        const string testCode = """
-                                enum E
-                                {
-                                    A,
-                                    B {|RH5409:,|}// c
-                                }
-                                """;
-        const string fixedCode = """
-                                 enum E
-                                 {
-                                     A,
-                                     B // c
-                                 }
-                                 """;
-
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
-        AssertFormattingChangesNothing(fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies that removing a comma between a space and a trailing block comment leaves the spaces on both sides of it in front of
-    /// the comment, as the formatter does, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTheGapsAroundTheRemovedCommaInFrontOfATrailingBlockComment()
-    {
-        const string testCode = """
-                                enum E
-                                {
-                                    A,
-                                    B {|RH5409:,|} /* c */
-                                }
-                                """;
-        const string fixedCode = """
-                                 enum E
-                                 {
-                                     A,
-                                     B  /* c */
-                                 }
-                                 """;
-
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
-        AssertFormattingChangesNothing(fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies that removing a comma that ends its line behind a block comment leaves the comment at the end of the line with no
-    /// whitespace behind it, as the formatter does, under LF and CRLF
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixLeavesNoTrailingWhitespaceWhereTheCommaStoodBehindABlockComment()
-    {
-        const string testCode = """
-                                enum E
-                                {
-                                    A,
-                                    B /* c */ {|RH5409:,|}
-                                }
-                                """;
-        const string fixedCode = """
-                                 enum E
-                                 {
-                                     A,
-                                     B /* c */
-                                 }
-                                 """;
-
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
-        AssertFormattingChangesNothing(fixedCode);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

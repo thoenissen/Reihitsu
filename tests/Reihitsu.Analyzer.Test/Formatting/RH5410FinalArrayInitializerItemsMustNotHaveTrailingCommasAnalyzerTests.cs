@@ -77,38 +77,29 @@ public class RH5410FinalArrayInitializerItemsMustNotHaveTrailingCommasAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a same-line comment after the final array item is preserved by the code fix
+    /// Verifies that a same-line comment after the final array item keeps the trailing comma reported and withholds the fix: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-TRAIL-003")]
     [Requirement("RH5410-001")]
-    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedWithoutAFix()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    private static readonly int[] Values =
-                                    new int[]
-                                    {
-                                        1,
-                                        2{|#0:,|} // Final value
-                                    };
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     private static readonly int[] Values =
-                                     new int[]
-                                     {
-                                         1,
-                                         2 // Final value
-                                     };
-                                 }
-                                 """;
+        const string source = """
+                              internal class Example
+                              {
+                                  private static readonly int[] Values =
+                                  new int[]
+                                  {
+                                      1,
+                                      2{|RH5410:,|} // Final value
+                                  };
+                              }
+                              """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5410FinalArrayInitializerItemsMustNotHaveTrailingCommasAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -694,8 +685,7 @@ public class RH5410FinalArrayInitializerItemsMustNotHaveTrailingCommasAnalyzerTe
 
     /// <summary>
     /// Verifies the specification example: a comma that starts the line of the closing brace gives way to the brace, which
-    /// takes the whitespace of the line of the opening brace, and a comma with a comment behind it is removed alone, under LF
-    /// and CRLF
+    /// takes the whitespace of the line of the opening brace, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -711,10 +701,6 @@ public class RH5410FinalArrayInitializerItemsMustNotHaveTrailingCommasAnalyzerTe
                                   int[] _x = {
                                       1
                                       {|RH5410:,|} };
-
-                                  int[] _y = {
-                                      1
-                                      {|RH5410:,|} /* c */ };
                               }
                               """;
         const string fixedSource = """
@@ -723,14 +709,35 @@ public class RH5410FinalArrayInitializerItemsMustNotHaveTrailingCommasAnalyzerTe
                                        int[] _x = {
                                            1
                                        };
-
-                                       int[] _y = {
-                                           1
-                                            /* c */ };
                                    }
                                    """;
 
-        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comma with a comment and the closing brace behind it is reported, and no code fix
+    /// is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-TRAIL-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleACommentBehindTheCommaThatStartsTheLineOfTheBraceWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int[] _y = {
+                                      1
+                                      {|RH5410:,|} /* c */ };
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

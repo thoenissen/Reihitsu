@@ -1244,6 +1244,36 @@ public class RH5601UseTabsCorrectlyAnalyzerTests : BatchCodeFixTestsBase<RH5601U
                      Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that a comment that shares a line with code does not withhold the fix of a tab in the indentation or inside
+    /// that line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheTabDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              {|RH5601:→|}int _a; // a
+                                  int{|RH5601:→|}_b; /* b */
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; // a
+                                       int    _b; /* b */
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

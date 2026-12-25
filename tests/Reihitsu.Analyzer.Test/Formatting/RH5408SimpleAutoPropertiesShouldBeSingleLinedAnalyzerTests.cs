@@ -631,135 +631,65 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that a multi-line get/set auto-property followed by a trailing comment is detected and fixed,
-    /// because the comment sits outside the accessor list and is never crossed by the collapse
+    /// Verifying that a multi-line get/set auto-property followed by a trailing comment is detected, and that the comment
+    /// withholds the fix that would join the lines in front of it: a comment that RH5104 reports stands on a line that the fix
+    /// would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
-    [Requirement("RH5408-005")]
-    public async Task VerifyAutoPropertyWithTrailingCommentIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyAutoPropertyWithTrailingCommentIsDetectedWithoutAFix()
     {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    {|#0:public int Value
-                                    {
-                                        get;
-                                        set;
-                                    }|} // explanation
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; set; } // explanation
-                                 }
-                                 """;
+        const string source = """
+                              internal class RH5408
+                              {
+                                  {|RH5408:public int Value
+                                  {
+                                      get;
+                                      set;
+                                  }|} // explanation
+                              }
+                              """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifying that a multi-line get-only auto-property followed by a trailing comment is detected and fixed
+    /// Verifying that two multi-line auto-properties in one document are both detected and fixed together, so a Fix All pass
+    /// converges
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyGetOnlyAutoPropertyWithTrailingCommentIsDetectedAndFixed()
+    public async Task VerifyMultipleAutoPropertiesAreDetectedAndFixed()
     {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    {|#0:public int Value
-                                    {
-                                        get;
-                                    }|} // explanation
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; } // explanation
-                                 }
-                                 """;
+        const string source = """
+                              internal class RH5408
+                              {
+                                  {|RH5408:public int First
+                                  {
+                                      get;
+                                      set;
+                                  }|}
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
-    }
+                                  {|RH5408:public int Second
+                                  {
+                                      get;
+                                  }|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class RH5408
+                                   {
+                                       public int First { get; set; }
 
-    /// <summary>
-    /// Verifying that a multi-line auto-property followed by a trailing block comment is detected and fixed
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5408-003")]
-    [Requirement("RH5408-005")]
-    public async Task VerifyAutoPropertyWithTrailingBlockCommentIsDetectedAndFixed()
-    {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    {|#0:public int Value
-                                    {
-                                        get;
-                                        set;
-                                    }|} /* explanation */
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; set; } /* explanation */
-                                 }
-                                 """;
+                                       public int Second { get; }
+                                   }
+                                   """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifying that two multi-line auto-properties with trailing comments in one document are both detected and
-    /// fixed together, so a Fix All pass converges
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5408-003")]
-    [Requirement("RH5408-005")]
-    public async Task VerifyMultipleAutoPropertiesWithTrailingCommentsAreDetectedAndFixed()
-    {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    {|#0:public int First
-                                    {
-                                        get;
-                                        set;
-                                    }|} // first
-
-                                    {|#1:public int Second
-                                    {
-                                        get;
-                                    }|} /* second */
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int First { get; set; } // first
-
-                                     public int Second { get; } /* second */
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -880,68 +810,59 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifying that an auto-property whose initializer gap sits on one line is still detected and fixed, because
-    /// the formatter never has to join that gap
+    /// Verifying that an auto-property with a comment in its initializer gap, on one line, is detected, and that the comment
+    /// withholds the fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is
+    /// reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-003")]
-    [Requirement("RH5408-005")]
-    public async Task VerifySameLineInitializerGapAutoPropertyIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentInTheInitializerGapIsDetectedWithoutAFix()
     {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    {|#0:public int Value
-                                    {
-                                        get;
-                                        set;
-                                    } /* note */ = 1;|}
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; set; } /* note */ = 1;
-                                 }
-                                 """;
+        const string source = """
+                              internal class RH5408
+                              {
+                                  {|RH5408:public int Value
+                                  {
+                                      get;
+                                      set;
+                                  } /* note */ = 1;|}
+                              }
+                              """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifying that a multi-line auto-property with an accessor modifier and a trailing comment is detected and
-    /// fixed, and that the fix collapses the modifier together with its keyword
+    /// Verifying that a multi-line auto-property with an accessor modifier is detected and fixed, and that the fix collapses
+    /// the modifier together with its keyword
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5408-001")]
     [Requirement("RH5408-003")]
     [Requirement("RH5408-005")]
-    public async Task VerifyAccessorModifierAutoPropertyWithTrailingCommentIsDetectedAndFixed()
+    public async Task VerifyAccessorModifierAutoPropertyIsDetectedAndFixed()
     {
-        const string testData = """
-                                internal class RH5408
-                                {
-                                    {|#0:public int Value
-                                    {
-                                        get;
-                                        private set;
-                                    }|} // explanation
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class RH5408
-                                 {
-                                     public int Value { get; private set; } // explanation
-                                 }
-                                 """;
+        const string source = """
+                              internal class RH5408
+                              {
+                                  {|RH5408:public int Value
+                                  {
+                                      get;
+                                      private set;
+                                  }|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class RH5408
+                                   {
+                                       public int Value { get; private set; }
+                                   }
+                                   """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2487,8 +2408,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the fix, which formats the property as the formatter does, places an attribute list with a comment between
-    /// its brackets on a line of its own, like every other list, with the comment between the same two tokens
+    /// Verifies that the fix, which formats the property as the formatter does, places an attribute list with a comment on a
+    /// line of its own between its brackets on a line of its own, like every other list, with the comment between the same two
+    /// tokens
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2505,7 +2427,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
 
                                 class C
                                 {
-                                    [A /* c */] {|RH5408:int P
+                                    [A
+                                     /* c */
+                                    ] {|RH5408:int P
                                     {
                                         get;
                                         set;
@@ -2519,7 +2443,10 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedAnalyzerTests : BatchC
 
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A
+
+                                      /* c */
+                                      ]
                                      int P { get; set; }
                                  }
                                  """;
