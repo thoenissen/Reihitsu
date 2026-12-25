@@ -2633,6 +2633,83 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix lays the list out where documentation comments are not parsed: a <c>/** */</c> or <c>///</c> comment in front of the opening parenthesis
+    /// belongs to the token in front of it there, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-004")]
+    public async Task DocumentationCommentInFrontOfTheOpeningParenthesisKeepsTheFixWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M /** note */ (
+                                            {|RH5101:1|},
+                                            2);
+                                        _ = M /// note
+                                            (
+                                            {|RH5101:1|},
+                                            2);
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         _ = M /** note */ (1,
+                                                            2);
+                                         _ = M /// note
+                                             (1,
+                                              2);
+                                     }
+
+                                     int M(params int[] values) => 0;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment inside the list, and one on a line of its own in front of the opening parenthesis, withholds the fix in
+    /// every documentation mode, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-004")]
+    public async Task DocumentationCommentInTheListOrOnItsOwnLineWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M(
+                                            {|RH5101:1|}, /** note */
+                                            2);
+                                        _ = M
+                                            /** note */
+                                            (
+                                            {|RH5101:1|},
+                                            2);
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

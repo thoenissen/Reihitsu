@@ -3425,6 +3425,73 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
+    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>///</c> comment behind the using declaration and a
+    /// <c>/** */</c> comment behind the last moved statement stay behind that code, as <c>//</c> and <c>/* */</c> comments do
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentsBehindTheMovedCodeStayThereWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /// resource
+                                        s.Flush(); /** done */
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         using (var s = new MemoryStream()) /// resource
+                                         {
+                                             s.Flush(); /** done */
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment on a line of its own in front of the declaration's semicolon withholds the fix in every documentation
+    /// mode, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentInFrontOfTheSemicolonWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream()
+                                            /** note */
+                                            ;
+                                        s.Flush();
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
     /// Verifies the example of RH7004-007: a <c>///</c> comment on a line of its own moves with the statement below it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>

@@ -2347,6 +2347,38 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix lays the list out where documentation comments are not parsed: a <c>/** */</c> comment in front of the opening parenthesis
+    /// belongs to the token in front of it there, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5107-004")]
+    public async Task DocumentationCommentInFrontOfTheOpeningParenthesisKeepsTheFixWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N /** note */ (int a
+                                                        {|RH5107:,|} int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N /** note */ (int a,
+                                                         int b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region Methods

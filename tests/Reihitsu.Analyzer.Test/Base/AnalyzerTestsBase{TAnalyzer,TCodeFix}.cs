@@ -336,6 +336,50 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
             await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Parse);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Diagnose);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source, and that no code fix is offered for any of them, neither where documentation comments
+    /// are parsed nor where they are not, nor for the same code with <c>//</c> and <c>/* */</c> comments, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there is at least one</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyNoCodeFixIsOfferedInEveryDocumentationMode(string source)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.None);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ConvertToOrdinaryComments(source), endOfLine), DocumentationMode.Parse);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and that the single fixes, applied one after another, and one Fix All application
+    /// give the expected text where documentation comments are not parsed, and that the same code with <c>//</c> and <c>/* */</c>
+    /// comments gets the same result, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyCodeFixWhereDocumentationIsNotParsed(string source, string fixedSource)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         test =>
+                         {
+                             test.NumberOfFixAllIterations = 1;
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         });
+
+            await Verify(ConvertEndOfLine(ConvertToOrdinaryComments(source), endOfLine),
+                         ConvertEndOfLine(ConvertToOrdinaryComments(fixedSource), endOfLine),
+                         test => test.NumberOfFixAllIterations = 1);
         }
     }
 
@@ -985,6 +1029,16 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         await codeFixProvider.RegisterCodeFixesAsync(context).ConfigureAwait(false);
 
         return actions;
+    }
+
+    /// <summary>
+    /// Turns every <c>///</c> and <c>/** */</c> comment into an ordinary comment of the same width
+    /// </summary>
+    /// <param name="source">The source text</param>
+    /// <returns>The source text with ordinary comments</returns>
+    private static string ConvertToOrdinaryComments(string source)
+    {
+        return source.Replace("///", "//=", StringComparison.Ordinal).Replace("/**", "/*=", StringComparison.Ordinal);
     }
 
     #endregion // Methods

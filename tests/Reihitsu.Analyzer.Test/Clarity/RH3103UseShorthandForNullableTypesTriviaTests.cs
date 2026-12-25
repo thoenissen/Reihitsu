@@ -757,6 +757,44 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
     }
 
+    /// <summary>
+    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>/** */</c> comment inside the angle brackets or in
+    /// front of the name stays in front of the type, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3103-005")]
+    public async Task DelimitedDocumentationCommentStaysNextToTheTypeWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|RH3103:Nullable</** a */ int>|} _a;
+
+                                    void M(/** b */ {|RH3103:Nullable<int>|} b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     private /** a */ int? _a;
+
+                                     void M(/** b */ int? b)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

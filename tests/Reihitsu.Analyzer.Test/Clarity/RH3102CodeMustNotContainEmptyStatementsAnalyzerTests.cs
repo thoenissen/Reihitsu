@@ -654,6 +654,70 @@ public class RH3102CodeMustNotContainEmptyStatementsAnalyzerTests : BatchCodeFix
     }
 
     /// <summary>
+    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>///</c> or <c>/** */</c> comment behind the code on
+    /// the line above the empty statement stays there, as a <c>//</c> or <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3102-004")]
+    public async Task DocumentationCommentsBehindTheCodeAboveTheStatementStayWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    { /// c
+                                        {|RH3102:;|}
+                                        M(); /// behind
+                                        {|RH3102:;|}
+                                        M(); /** behind */
+                                        {|RH3102:;|}
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M()
+                                     { /// c
+                                         M(); /// behind
+                                         M(); /** behind */
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> or <c>/** */</c> comment behind the <c>;</c>, and one on the line above it, withholds the fix in every
+    /// documentation mode, as a <c>//</c> or <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3102-004")]
+    public async Task DocumentationCommentBehindOrAboveTheStatementWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH3102:;|} /// done
+                                        {|RH3102:;|} /** done */
+                                        /// above
+                                        {|RH3102:;|}
+                                        /** above */
+                                        {|RH3102:;|}
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
     /// Verifies the example of RH3102-004: a <c>//</c> comment behind the call in front and a <c>///</c> comment on a line of its own below
     /// the empty statement stay as written, and the fix is offered
     /// </summary>
