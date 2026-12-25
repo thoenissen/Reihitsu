@@ -27,7 +27,7 @@ RH5103 also leaves `a++; /* note */ if (a > 0) { }` reported without a fix today
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and labels) asked; no answer yet.
 
 ## Decisions taken
 
@@ -40,4 +40,4 @@ None yet.
 
 ## Next step
 
-Spec author: shape questions before the full draft.
+Wait for the answers to batch 1, record them above, then the spec author writes the full draft from them and `01-spec-author.md` (a fresh agent: the first one is large).
