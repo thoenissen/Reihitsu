@@ -27,6 +27,7 @@ None. Both comments on the issue carry the agent footer and concern the order of
 | 3 | Skeptic | RH8302-004 says the fix is offered for every other reported run, which is false (a tab on the blank line withholds it too) | State only the refusal; correct the same sentence in RH5022-004 in the same edit | The sentence contradicts SHARED-FIX-015 and SHARED-FIX-012 | Spec wording only | `0578fea` |
 | 4 | Skeptic | Correction to a fresh spec author instead of continuing the first | Fresh | Its context grew by about 114 thousand tokens and its cache is cold | Internal | — |
 | 5 | Implementer | RH8302's fix now runs on the owner of SHARED-WS, whose spec asks each such rule to name the requirements its fix follows; RH8302-004 names none | Add the reference, next to the cleaner | The spec asks for it | Reference only, same output | `06c6ac4` |
+| 6 | Spec checker | RH5023 to RH5028, RH6004, and `shared/region-directive-blank-lines.md` also say "offered for every reported ..." (`03-spec-author.md`) | No change and no follow-up | The shared requirements that withhold a fix apply to every rule; the author recommended no change | Spec wording only | — |
 
 ## Follow-up candidates
 
@@ -35,4 +36,4 @@ None. Both comments on the issue carry the agent footer and concern the order of
 
 ## State
 
-Implemented (`d583950`), cleaned (no change), decision 5 done (`06c6ac4`). Next: spec checker, auditor, validator, issue manager (candidate 2).
+Spec checker: consistent. Next: full audit, validator, issue manager (candidate 2), publish.
