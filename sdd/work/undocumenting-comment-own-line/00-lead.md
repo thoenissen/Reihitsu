@@ -68,10 +68,10 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 | 11 | Spec author | Where the refusal of member and accessor moves is stated | SHARED-ORDER-009, so for RH7103, RH7107, RH7108, RH7109 too | All are withheld on `main` already | No output changes | 6b71e8c |
 | 12 | Spec author | New requirement SHARED-COMMENT-013 for the cause | Yes | One statement instead of one per spec | Internal | 6b71e8c |
 | 13 | Test implementer | Do the fixes of decisions 5, 10, and 11 also have to be withheld in documentation mode `None`? | No. The specs limit the withholding to the modes `Parse` and `Diagnose`; in `None` the fix is offered as for the `//` or `/* */` twin. Where the twin is withheld too, such as RH3102 `; // done`, it is withheld in every mode | In `None` the comment is trailing trivia of the token in front, so the reason for withholding does not exist, and the twin's output is right | The output in `None` stays as on `main`; withholding in the parsing modes is the rare class of decision 5 | e57cb45 |
-| 14 | Implementer | `UsingDirectiveHeaderBlankLineTests.LineOfSpacesBelowDocumentationCommentEndsTheHeader` expects no blank line below `/// Doc` | The test is wrong; it expects one blank line there, like its sibling with an empty line | FMT-BLANK-010 | Batch 1, answer 1 decides the output | pending |
-| 15 | Implementer | `RH5020...DocumentationOfADeclarationIsNotReported` holds an unmarked `// note` directly below a field | The fixture is wrong; it gets a blank line above `// note` | RH5020-001 reports an ordinary comment there on `main` too | Unchanged requirement | pending |
-| 16 | Merge, spec author | RH3201-009: an empty `///` or `/** */` between an older detached comment and a declaration's documentation | Reported, no fix, like the empty `//` there | main's requirement reads so already; the fix would turn a remark into documentation | Withheld fix for a rare class; name it in `Review notes` | merge |
-| 17 | Merge, spec author | RH3201-009: the older comment is itself empty | Only its own fix is offered at first; the separator's follows once it is gone | Same cause as 16, no extra code | Withheld fix for a rare class; name it in `Review notes` | merge |
+| 14 | Implementer | `UsingDirectiveHeaderBlankLineTests.LineOfSpacesBelowDocumentationCommentEndsTheHeader` expects no blank line below `/// Doc` | The test is wrong; it expects one blank line there, like its sibling with an empty line | FMT-BLANK-010 | Batch 1, answer 1 decides the output | cc97634 |
+| 15 | Implementer | `RH5020...DocumentationOfADeclarationIsNotReported` holds an unmarked `// note` directly below a field | The fixture is wrong; it gets a blank line above `// note` | RH5020-001 reports an ordinary comment there on `main` too | Unchanged requirement | cc97634 |
+| 16 | Merge, spec author | RH3201-009: an empty `///` or `/** */` between an older detached comment and a declaration's documentation | Reported, no fix, like the empty `//` there | main's requirement reads so already; the fix would turn a remark into documentation | Withheld fix for a rare class; name it in `Review notes` | cc97634 |
+| 17 | Merge, spec author | RH3201-009: the older comment is itself empty | Only its own fix is offered at first; the separator's follows once it is gone | Same cause as 16, no extra code | Withheld fix for a rare class; name it in `Review notes` | cc97634 |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
@@ -85,8 +85,6 @@ Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-do
 
 ## Next step
 
-Merge `origin/main` (a10fb12) into the branch. It brings thoenissen/Reihitsu#2488 (`/***` is an ordinary comment), thoenissen/Reihitsu#2489 (RH8302 keeps a blank line that keeps a directive valid), and thoenissen/Reihitsu#2491. Conflicts: specs RH3201, RH8302, SHARED-BLANK-011, comment-placement; code RH3201 fix, `CommentTouchUtilities`, `DocumentingCommentUtilities`; test `RH3201EmptyLineBetweenCommentsTests`. The merge stays open in the working tree while the owners resolve in turn, without a commit: spec author (`08-spec-author.md`), test implementer (`09-test-implementer.md`, with decisions 14 and 15), implementer (`10-implementer.md`), who concludes the merge commit. If the tree is lost, start the merge again.
-
-Then cleaner, spec checker, auditor, validator.
+The merge of `origin/main` (a10fb12) is concluded (cc97634); all five projects green. Next: cleaner (`11-cleaner.md`), spec checker (`12-spec-checker.md`), auditor (full), validator, issue manager (candidate 3; mark candidates 1 and 2 first).
 
 For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
