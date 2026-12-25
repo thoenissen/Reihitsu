@@ -2386,6 +2386,49 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5109-004: a <c>/** */</c> comment in front of the opening parenthesis withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5109-004")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M /** note */ {|RH5109:(|}int a, int b,
+                                        int c)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the name, in front of an opening parenthesis on the next line, withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5109-004")]
+    public async Task SingleLineDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M /// note
+                                        {|RH5109:(|}int a, int b,
+                                        int c)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

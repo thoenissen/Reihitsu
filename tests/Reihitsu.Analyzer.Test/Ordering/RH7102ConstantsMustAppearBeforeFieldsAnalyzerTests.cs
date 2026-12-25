@@ -1059,6 +1059,44 @@ public class RH7102ConstantsMustAppearBeforeFieldsAnalyzerTests : BatchCodeFixTe
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-ORDER-009: a <c>///</c> comment behind the moved constant withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task SpecExampleSingleLineDocumentationCommentBehindTheConstantWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+                                    private const int {|RH7102:K|} = 1; /// limit
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment behind the moved constant withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DelimitedDocumentationCommentBehindTheConstantWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+                                    private const int {|RH7102:K|} = 1; /** limit */
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

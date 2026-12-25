@@ -1087,6 +1087,28 @@ public class RH7108EventAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixTest
         await Verify(source, fixedSource);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved accessor withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheAddAccessorWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    event System.Action E
+                                    {
+                                        remove { }
+                                        {|RH7108:add|} { } /// subscribe
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

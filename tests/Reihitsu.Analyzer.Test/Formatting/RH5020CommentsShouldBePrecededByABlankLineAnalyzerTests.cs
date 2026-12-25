@@ -1121,14 +1121,14 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that under documentation mode <c>None</c>, where <c>///</c> is an ordinary comment, the first one behind an
-    /// opening parenthesis is not reported and one behind a comma is reported and fixed
+    /// Verifies that the first <c>///</c> comment behind an opening parenthesis is not reported and one behind a comma is reported and
+    /// fixed, in every documentation mode
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5020-001")]
     [Requirement("RH5020-002")]
-    public async Task TripleSlashCommentWithoutDocumentationParsingFollowsTheOpeningTokenRule()
+    public async Task TripleSlashCommentInAParameterListFollowsTheOpeningTokenRule()
     {
         const string testCode = """
                                 public record R(
@@ -1146,7 +1146,314 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzerTests : BatchCode
                                      int B);
                                  """;
 
-        await Verify(testCode, fixedCode, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5020-001: <c>///</c> and <c>/** */</c> comments that document nothing are reported where a <c>//</c> or
+    /// <c>/* */</c> comment is, and the ones that document a field are not, in every documentation mode
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("RH5020-004")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleDocumentationCommentsThatDocumentNothingAreReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        {|RH5020:/// <c>x</c>|}
+                                        /// more
+                                        a--;
+                                        {|RH5020:/** y */|}
+                                        a++;
+                                        {|RH5020:/** z */|} a--;
+                                        a--; /// behind code
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+                                    {|RH5020:/** w */|}
+                                    void N()
+                                    {
+                                    }
+
+                                    int _a;
+                                    /** documents _b */
+                                    int _b;
+                                    {|RH5020:/// detached|}
+                                    // note
+                                    /// <summary>D</summary>
+                                    int _d;
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5020-001: a later line of a <c>///</c> comment behind code is not reported, and every other comment below a
+    /// comment behind code is, in every documentation mode
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("RH5020-003")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleLaterLinesOfACommentBehindCodeAreNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// one
+                                             /// two
+                                        a--;
+                                        a++; // three
+                                        {|RH5020:/// four|}
+                                        a--;
+                                        a++; /** five */
+                                        {|RH5020:/// six|}
+                                        a--;
+                                        a++; /// seven
+                                        {|RH5020:/** eight */|}
+                                        a--;
+                                        a++; /// nine
+                                             /// ten
+                                        {|RH5020:// eleven|}
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5020-002: a <c>///</c> or <c>/** */</c> comment that is the first content of a block or a switch section is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-002")]
+    public async Task SpecExampleFirstDocumentationCommentOfABlockOrSwitchSectionIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        /// first in block
+                                        a++;
+                                        switch (a)
+                                        {
+                                            case 1:
+                                                /** first in section */
+                                                a++;
+                                                break;
+                                            default:
+                                                /// first in default
+                                                break;
+                                        }
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5020-002: a <c>/** */</c> comment behind the comma of a parameter list is reported, and the first one behind
+    /// the parenthesis is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("RH5020-002")]
+    public async Task SpecExampleDocumentationCommentBehindACommaIsReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a,
+                                           {|RH5020:// second|}
+                                           int b)
+                                    {
+                                    }
+
+                                    void N(
+                                        /** first */
+                                        int a,
+                                        {|RH5020:/** second */|}
+                                        int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5020-005: the fix inserts one empty line above a <c>///</c> comment on a line of its own and above a
+    /// <c>/** */</c> comment in front of code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-005")]
+    public async Task SpecExampleFixInsertsAnEmptyLineAboveDocumentationComments()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        {|RH5020:/// x|}
+                                        a--;
+                                        {|RH5020:/** y */|} a++;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         /// x
+                                         a--;
+
+                                         /** y */ a++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the empty line goes above the first line of a <c>///</c> comment and of a <c>/** */</c> comment that spans lines, and that
+    /// the comment keeps its text
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("RH5020-004")]
+    [Requirement("RH5020-005")]
+    public async Task FixInsertsAnEmptyLineAboveACommentOfSeveralLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        {|RH5020:/// one|}
+                                        /// two
+                                        a--;
+                                        {|RH5020:/** three
+                                         *  four */|}
+                                        a++;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         /// one
+                                         /// two
+                                         a--;
+
+                                         /** three
+                                          *  four */
+                                         a++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that documents a type, a member, or an enum member is not reported in any documentation mode
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task DocumentationOfADeclarationIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+                                    /// a
+                                    int _b;
+                                    /** b */ int _c;
+                                    /// c
+                                    [System.Obsolete]
+                                    int _d;
+                                    // note
+                                    /// d
+                                    int _e;
+                                }
+                                /// E
+                                enum E
+                                {
+                                    First,
+                                    /// second
+                                    Second
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that documents nothing is not reported below another comment, below a directive, and below a blank line, also one
+    /// that follows a comment behind code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("RH5020-003")]
+    public async Task DocumentationCommentBelowACommentOrADirectiveIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+
+                                        // one
+                                        /// two
+                                        /** three */
+                                        a--;
+                                #pragma warning disable CS0168
+                                        /// four
+                                        a++; /// five
+
+                                             /// six
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
     }
 
     #endregion // Tests

@@ -1038,44 +1038,44 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a summary in a documentation comment inside the parameter list of an ordinary method is reported
-    /// once
+    /// Verifies that a summary in a comment inside the parameter list of an ordinary method is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8305-003")]
-    public async Task VerifySummaryInsideParameterListOfMethodIsReportedOnce()
+    [Requirement("RH8305-002")]
+    public async Task VerifySummaryInsideParameterListOfMethodIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public class C
                                 {
                                     public void M(
-                                        /// {|#0:<summary>A.</summary>|}
+                                        /// <summary>A.</summary>
                                         int a)
                                     {
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
-    /// Verifies that a summary in a documentation comment inside the parameter list of a positional record is reported
-    /// once, like the same comment in the parameter list of a method
+    /// Verifies that a summary in a comment inside the parameter list of a positional record is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8305-003")]
-    public async Task VerifySummaryInsideParameterListOfPositionalRecordIsReportedOnce()
+    [Requirement("RH8305-002")]
+    public async Task VerifySummaryInsideParameterListOfPositionalRecordIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public record R(
-                                    /// {|#0:<summary>A.</summary>|}
+                                    /// <summary>A.</summary>
                                     int A);
                                 """;
 
-        await Verify(testData, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
@@ -1138,6 +1138,68 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                    """;
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8305-002: a comment that documents nothing is not reported behind a statement, in front of one, and behind an attribute list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleCommentsThatDocumentNothingAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <summary>S</summary>
+                                        a--;
+
+                                        /// <summary>S</summary>
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+
+                                    /// <summary>S</summary>
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that an ordinary comment separates from the documentation of a field documents nothing and is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentThatAnOrdinaryCommentDetachesFromTheDocumentationIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /// <summary>A</summary>
+                                    // note
+                                    /// <summary>
+                                    /// Documents the field
+                                    /// </summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     #endregion // Tests

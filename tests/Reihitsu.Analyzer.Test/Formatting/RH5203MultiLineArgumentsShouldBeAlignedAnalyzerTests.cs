@@ -905,13 +905,13 @@ public class RH5203MultiLineArgumentsShouldBeAlignedAnalyzerTests : BatchCodeFix
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment on its own line between the comma and the reported argument stays in its
-    /// column, and only the argument moves, under LF and CRLF
+    /// Verifies that a <c>/** */</c> comment on its own line between the comma and the reported argument moves into
+    /// the argument's column with it, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5203-003")]
-    public async Task FixLeavesADelimitedDocumentationCommentLineAboveTheArgumentInItsColumn()
+    public async Task FixMovesADelimitedDocumentationCommentLineAboveTheArgument()
     {
         const string testCode = """
                                 class C
@@ -934,7 +934,7 @@ public class RH5203MultiLineArgumentsShouldBeAlignedAnalyzerTests : BatchCodeFix
                                      void N()
                                      {
                                          M(1,
-                                  /** two */
+                                           /** two */
                                            2);
                                      }
 
@@ -1015,6 +1015,64 @@ public class RH5203MultiLineArgumentsShouldBeAlignedAnalyzerTests : BatchCodeFix
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5203-003: <c>///</c> and <c>/** */</c> comments on lines of their own move into the column of the argument,
+    /// and a <c>///</c> comment behind the comma keeps its lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5203-003")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleDocumentationCommentLinesMoveWithTheArgument()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        M(1,
+                                            /// two
+                                            /// lines
+                                            {|RH5203:2|});
+                                        M(1,
+                                            /** two */
+                                            {|RH5203:2|});
+                                        M(1, /// one
+                                             /// more
+                                            {|RH5203:2|});
+                                    }
+
+                                    void M(params int[] values)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void N()
+                                     {
+                                         M(1,
+                                           /// two
+                                           /// lines
+                                           2);
+                                         M(1,
+                                           /** two */
+                                           2);
+                                         M(1, /// one
+                                              /// more
+                                           2);
+                                     }
+
+                                     void M(params int[] values)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
     /// <summary>

@@ -733,6 +733,30 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
                      });
     }
 
+    /// <summary>
+    /// Verifies the example of RH3103-005: no fix is offered for a <c>/** */</c> comment inside the angle brackets or in front of the name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3103-005")]
+    public async Task DelimitedDocumentationCommentInsideTheAngleBracketsOrInFrontOfTheNameWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    private {|RH3103:Nullable</** a */ int>|} _a;
+
+                                    void M(/** b */ {|RH3103:Nullable<int>|} b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

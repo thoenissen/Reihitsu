@@ -96,5 +96,53 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagFormatterTe
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps the text of comments on lines of their own that document nothing, and that the rule reports nothing on
+    /// the output
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task TextOfACommentThatDocumentsNothingStaysAndIsNotReported()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 void M(int a)
+                                 {
+                                     a++;
+
+                                     ///w
+                                     a--;
+
+                                     ///<summary>Local.</summary>
+                                     a++;
+
+                                     /// <summary>One.</summary><remarks>Two
+                                     /// three</remarks>
+                                     a--;
+                                 }
+
+                                 [Obsolete]
+
+                                 /// <summary>Behind the attribute list.</summary>
+                                 void A()
+                                 {
+                                 }
+
+                                 /// <summary>
+                                 /// Documents _b.
+                                 /// </summary>
+                                 int _b;
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

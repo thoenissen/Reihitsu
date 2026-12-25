@@ -3097,6 +3097,225 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
         await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\n");
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-COMMENT-013: the blank line goes below every line of the <c>///</c> comment behind the statement before,
+    /// and above a comment on a line of its own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleDocumentationCommentBehindTheStatementBeforeStaysOnItsLine()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// one
+                                             /// two
+                                        {|RH5002:if|} (a > 0) { }
+
+                                        a++; /** three */
+                                        /// four
+                                        {|RH5002:if|} (a > 1) { }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; /// one
+                                              /// two
+
+                                         if (a > 0) { }
+
+                                         a++; /** three */
+
+                                         /// four
+                                         if (a > 1) { }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-STMT-004: the blank line goes below a comment behind the statement before and above comments on lines of
+    /// their own
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-STMT-004")]
+    public async Task SpecExampleCommentsBehindTheStatementBeforeAndOnTheirOwnLine()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// other
+                                        {|RH5002:if|} (a > 1) { }
+
+                                        a++; /** other */
+                                        // own line
+                                        {|RH5002:if|} (a > 2) { }
+
+                                        a++;
+                                        /// own line
+                                        {|RH5002:if|} (a > 3) { }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; /// other
+
+                                         if (a > 1) { }
+
+                                         a++; /** other */
+
+                                         // own line
+                                         if (a > 2) { }
+
+                                         a++;
+
+                                         /// own line
+                                         if (a > 3) { }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-STMT-006: a <c>//</c> or <c>///</c> comment behind the statement before does not open the gap, so the blank
+    /// line goes behind the directive below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-STMT-006")]
+    public async Task SpecExampleDocumentationCommentBehindTheStatementBeforeDoesNotOpenTheGap()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        // first
+                                #pragma warning disable CS0168
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+
+                                    void N(int a)
+                                    {
+                                        a++; // t
+                                #pragma warning restore CS0168
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+
+                                    void O(int a)
+                                    {
+                                        a++; /// t
+                                #pragma warning restore CS0168
+                                        // second
+                                        {|RH5002:if|} (a > 0)
+                                        {
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++;
+
+                                         // first
+                                 #pragma warning disable CS0168
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+
+                                     void N(int a)
+                                     {
+                                         a++; // t
+                                 #pragma warning restore CS0168
+
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+
+                                     void O(int a)
+                                     {
+                                         a++; /// t
+                                 #pragma warning restore CS0168
+
+                                         // second
+                                         if (a > 0)
+                                         {
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment that spans lines behind the statement before stays there, with the comments behind it on its last line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-STMT-004")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DelimitedCommentOnSeveralLinesBehindTheStatementBeforeStaysThere()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /** one
+                                                two */ /// three
+                                        {|RH5002:if|} (a > 0) { }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; /** one
+                                                 two */ /// three
+
+                                         if (a > 0) { }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

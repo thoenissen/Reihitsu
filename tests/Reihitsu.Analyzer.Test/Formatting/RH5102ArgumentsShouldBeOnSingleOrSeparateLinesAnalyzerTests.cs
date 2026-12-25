@@ -3180,6 +3180,55 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5102-004: a <c>/** */</c> comment in front of the opening parenthesis withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M /** note */ {|RH5102:(1, 2,
+                                            3)|};
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the name, in front of an opening parenthesis on the next line, withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task SingleLineDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M /// note
+                                            {|RH5102:(1, 2,
+                                            3)|};
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

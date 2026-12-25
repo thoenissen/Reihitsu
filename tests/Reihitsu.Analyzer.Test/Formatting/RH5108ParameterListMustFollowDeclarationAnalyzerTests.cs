@@ -2522,6 +2522,51 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5108-004: a <c>/** */</c> comment in front of the opening parenthesis withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5108-004")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void U /** note */ (
+                                        {|RH5108:int|} a,
+                                        int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the name, in front of an opening parenthesis on the next line, withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5108-004")]
+    public async Task SingleLineDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void U /// note
+                                        (
+                                        {|RH5108:int|} a,
+                                        int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

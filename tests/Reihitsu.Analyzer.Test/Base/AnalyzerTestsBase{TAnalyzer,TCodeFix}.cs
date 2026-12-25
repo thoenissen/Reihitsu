@@ -292,6 +292,54 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the diagnostics marked in the source and that the single fixes, applied one after another, and one Fix All
+    /// application give the expected text in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyCodeFixInEveryDocumentationMode(string source, string fixedSource)
+    {
+        TestFileMarkupParser.GetSpans(source, out _, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
+
+        var isSingleDiagnostic = spans.Values.Sum(item => item.Length) == 1;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            if (isSingleDiagnostic)
+            {
+                await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+            }
+            else
+            {
+                await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+            }
+
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         test =>
+                         {
+                             test.NumberOfFixAllIterations = 1;
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         });
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source, and that no code fix is offered for any of them where documentation comments are
+    /// parsed, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there is at least one</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Parse);
+        }
+    }
+
+    /// <summary>
     /// Formats the provided code with the formatter, so a test can compare a code fix result with what the formatter
     /// produces for the same code
     /// </summary>

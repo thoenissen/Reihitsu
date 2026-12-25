@@ -3502,6 +3502,50 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
         await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the blank line the author left below a <c>///</c> comment in the initializer stays, as below a <c>//</c> comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-010")]
+    public async Task BlankLineBelowACommentThatDocumentsNothingStays()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var a = {|RH5303:new List<int> { 1,
+                                            /// x
+
+                                            2 }|};
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.Collections.Generic;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         var a = new List<int>
+                                                 {
+                                                     1,
+
+                                                     /// x
+
+                                                     2
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

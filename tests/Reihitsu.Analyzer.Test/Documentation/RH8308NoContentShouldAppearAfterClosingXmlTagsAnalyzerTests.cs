@@ -559,21 +559,21 @@ public class RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that text after a closing tag in a documentation comment inside the parameter list of a positional record
-    /// is still reported once
+    /// Verifies that text after a closing tag in a comment inside the parameter list of a positional record is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8308-003")]
-    public async Task VerifyTextAfterClosingTagInsideParameterListOfPositionalRecordIsReportedOnce()
+    [Requirement("RH8308-002")]
+    public async Task VerifyTextAfterClosingTagInsideParameterListOfPositionalRecordIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public record R(
-                                    /// <summary>A.</summary> {|#0:trailing|}
+                                    /// <summary>A.</summary> trailing
                                     int A);
                                 """;
 
-        await Verify(testData, Diagnostics(RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
@@ -622,6 +622,72 @@ public class RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzerTests : Batch
                                 """;
 
         await Verify(testData, Diagnostics(RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8308-002: text in a comment that documents nothing is not reported, while text in the comment behind a field
+    /// that documents the next one is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8308-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleTextInCommentsThatDocumentNothingIsNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    int _a; /// <remarks>x</remarks> {|RH8308:tail|}
+                                    int _b;
+
+                                    void M(int a)
+                                    {
+                                        a++; /// <remarks>x</remarks> tail
+                                        a--;
+
+                                        /// <remarks>x</remarks> tail
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+
+                                    /// <remarks>x</remarks> tail
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that an ordinary comment separates from the documentation of a field documents nothing and is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8308-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentThatAnOrdinaryCommentDetachesFromTheDocumentationIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /// <remarks>A</remarks> tail
+                                    // note
+                                    /// <summary>
+                                    /// Documents the field
+                                    /// </summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     #endregion // Tests

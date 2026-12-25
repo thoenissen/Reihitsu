@@ -1659,6 +1659,28 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved accessor withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheGetterWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        set { }
+                                        {|RH7107:get|} { return 1; } /// read
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -858,6 +858,91 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies the example of RH8302-002: the blank lines below comments on lines of their own that document nothing are not reported, one
+    /// that an ordinary comment detaches from the documentation of a field included
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8302-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleBlankLinesBelowCommentsThatDocumentNothingAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+
+                                        /** x */
+
+                                        a--;
+
+                                        /// y
+
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+
+                                    /** z */
+
+                                    void N()
+                                    {
+                                    }
+
+                                    int _a;
+
+                                    /// detached
+
+                                    // note
+                                    /// <summary>B</summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that next to comments that document nothing, inside a parameter list and in front of a closing brace, only the blank line below
+    /// the documentation of a field is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8302-001")]
+    [Requirement("RH8302-002")]
+    public async Task OnlyTheBlankLineBelowTheDocumentationOfAFieldIsReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N(int a,
+
+                                          /** v */
+
+                                          int b)
+                                    {
+                                        a++;
+
+                                        /// first
+
+                                        /// second
+
+                                    }
+
+                                    /** documents _b */
+                                {|RH8302:
+                                |}    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

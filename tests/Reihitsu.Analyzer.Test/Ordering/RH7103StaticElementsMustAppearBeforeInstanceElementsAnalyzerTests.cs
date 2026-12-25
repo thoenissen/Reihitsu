@@ -2968,6 +2968,25 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzerTests :
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved static field withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheStaticFieldWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private int _a;
+                                    private static int {|RH7103:_s|}; /// limit
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

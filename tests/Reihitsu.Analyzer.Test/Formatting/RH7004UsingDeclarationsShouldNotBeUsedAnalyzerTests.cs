@@ -3388,6 +3388,83 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH7004-007: a <c>///</c> or <c>/** */</c> comment behind the using declaration, also where it ends its block, or
+    /// behind the last moved statement withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task SpecExampleDocumentationCommentBehindTheMovedCodeWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /// resource
+                                        s.Flush();
+                                    }
+
+                                    void N()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /** resource */
+                                    }
+
+                                    void O()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        s.Flush(); /// done
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH7004-007: a <c>///</c> comment on a line of its own moves with the statement below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    [Requirement("RH7004-004")]
+    public async Task SpecExampleDocumentationCommentOnItsOwnLineMovesWithTheStatement()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        /// flush
+                                        s.Flush();
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         using (var s = new MemoryStream())
+                                         {
+                                             /// flush
+                                             s.Flush();
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region Methods
