@@ -1553,7 +1553,7 @@ Where the first statement of a switch section is a block and a comment stands be
 - When there is no such line break, every comment there belongs to the label's line (SHARED-COMMENT-012). The phase MUST insert a line break directly in front of the brace, so the comments stay where they are and the brace starts the line below the last of them (FMT-BREAK-001).
 - When there is such a line break, the phase MUST leave the brace where it stands: on a line of its own, or behind the comments that stand in front of it on its line, also behind the closing `*/` of one that spans several lines.
 
-This requirement decides the opening brace of a block that is the first statement of a switch section, and leaves the place of every other brace behind a comment unspecified.
+This requirement decides only the opening brace of a block that is the first statement of a switch section. Every other brace behind a comment, the closing brace of such a block included, follows the requirements that place it, such as FMT-BREAK-002 and FMT-BREAK-008, and SHARED-COMMENT-012.
 
 Why: A comment that starts behind the label is part of the label's line, also where its text runs on over further lines. The brace would continue that line, away from the column of its closing brace, so it starts a line of its own, as a first statement does there (FMT-BREAK-006). A comment on a line below the label was put in front of the brace by the author, and the formatter leaves code behind such a comment on its line, as it does for a statement, a section, and a label (FMT-BREAK-006, FMT-BREAK-033, FMT-BREAK-034).
 
@@ -1567,14 +1567,12 @@ class C
         switch (x)
         {
             case 1: /* a */ /** b */ { A(); break; }
-            case 2: // c
-                { A(); break; }
-            case 3: /* d
-                e */ { A(); break; }
-            case 4: /** f
-                g */ { A(); break; }
-            default: /* h
-                i */ /* j */ { A(); break; }
+            case 2: /* c
+                d */ { A(); break; }
+            case 3: /** e
+                f */ { A(); break; }
+            default: /* g
+                h */ /* i */ { A(); break; }
         }
     }
 
@@ -1598,31 +1596,24 @@ class C
                     break;
                 }
 
-            case 2: // c
+            case 2: /* c
+                d */
                 {
                     A();
 
                     break;
                 }
 
-            case 3: /* d
-                e */
+            case 3: /** e
+                f */
                 {
                     A();
 
                     break;
                 }
 
-            case 4: /** f
-                g */
-                {
-                    A();
-
-                    break;
-                }
-
-            default: /* h
-                i */ /* j */
+            default: /* g
+                h */ /* i */
                 {
                     A();
 
@@ -1637,7 +1628,7 @@ class C
 }
 ```
 
-Example — a line break outside the comments' text stands behind the label, so the brace stays behind the comments on its line:
+Example — a line break outside the comments' text stands behind the label, so the brace stays where it stands, behind the comments on its line (`case 1` to `case 4` and `default`) or on a line of its own (`case 5`):
 
 ```csharp
 class C
@@ -1656,10 +1647,12 @@ class C
             case 4: /* h
                 i */
                 /* j */ { A(); break; }
+            case 5: // k
+                { A(); break; }
             default:
 #pragma warning disable CS0168
-                /** k
-                l */ { A(); break; }
+                /** l
+                m */ { A(); break; }
         }
     }
 
@@ -1706,10 +1699,17 @@ class C
                     break;
                 }
 
+            case 5: // k
+                {
+                    A();
+
+                    break;
+                }
+
             default:
 #pragma warning disable CS0168
-                /** k
-                l */ {
+                /** l
+                m */ {
                     A();
 
                     break;

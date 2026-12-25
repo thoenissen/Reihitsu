@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-BREAK-103 (added), FMT-BREAK-008, FMT-BREAK-035, SHARED-COMMENT-012 (all changed) |
 | Depends on | [Every switch section, label, and first statement starts its own line](../2026-11/switch-section-line-start.md), [Line breaks are decided before switch braces and blank lines](../2026-11/phase-order-line-breaks.md) |
@@ -131,7 +131,7 @@ class C
 
 ### 2. Code fixes that lay out such a block
 
-A code fix that lays out a switch statement as the formatter does gives the brace the same place. Run on an input that holds such a block, these fixes lay it out: RH3202, RH3203, RH3205, RH3206, RH3207, RH3208, RH3209, RH3210, RH5111, RH5112, RH5201, RH5205, RH5206, RH5301, RH5302, RH5303, and RH7101. A fix that keeps the statements it does not name as written, such as RH5417 or RH5403, keeps the block as written, as before.
+A code fix gives the brace the same place when it hands the formatter a node that holds such a block and does not name the code around the block as a part that keeps its own layout (SHARED-FIX-013). RH3202, RH5111, and RH7101 are examples. A fix that keeps the code around the block as such a part, such as RH5403 or RH5417, keeps the block as written, as before.
 
 RH3202:
 
@@ -214,7 +214,7 @@ class C
 }
 ```
 
-No diagnostic, message, or rule page changes.
+No rule, message, or rule page changes. RH5104 can report fewer comments after formatting, because its unchanged requirements judge a different text: a comment that shared its line only with the brace shares it with no code once the brace starts its own line, so RH5104-002 exempts it. In entry 1, `/* g */` of `case 3` is reported in the output before the change and not in the output after it, while `/* e⏎f */` is reported in both, because it starts on the label's line. A statement in place of the block already gives the same result.
 
 ## Decisions
 
