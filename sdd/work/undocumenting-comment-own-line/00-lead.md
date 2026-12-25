@@ -75,12 +75,12 @@ If a repair under 4 needs more than a small change per place, the implementer re
 
 1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark (issue, register, or drop) before publishing.
 2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`), or a parameter, below a comment line of any kind; no requirement says so (`04-spec-author.md`, `06-spec-author.md`). Damages nothing, no hit in `src/`. Mark before publishing.
-3. RH3102: the fix joins two lines when `/* a */` stands in front of the `;`: `O(); /* a */ ;` with `O();` below becomes `O(); /* a */         O();` (`06-spec-author.md`). Text kept, compiles, no hit in `src/`. Mark before publishing.
+3. RH3102: the fix joins two lines when `/* a */` stands in front of the `;`: `O(); /* a */ ;` with `O();` below becomes `O(); /* a */         O();` (`06-spec-author.md`). With a directive on the next line the result does not compile (`N(); /* h */ ;` above `#region R`; `scripts/apply-fix.sh` reports `invalid-result`, `05-test-implementer.md`). Damages user code: yes. No hit in `src/`. Mark: issue.
 
 Before publishing, re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
 ## Next step
 
-Carry out decision 13: spec author (wording, `06-spec-author.md`) and test implementer (mode `None`, `05-test-implementer.md` extended), side by side on separate files. Then the implementer.
+Implementer, on the commit of this state. Then the cleaner.
 
 For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it; `ContainsNonDocumentationCommentOrDirective` loses its only caller with batch 2, answer 4.
