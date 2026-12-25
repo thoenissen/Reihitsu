@@ -38,9 +38,11 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | State *Below a comment* by its cause (03, internal choice 1) | Yes, when 7 is answered A; on B the spec author restates the draft's list by its cause | a list of shapes misses members | wording; same outputs as the answers | |
-| 2 | Skeptic | Only active directives end or start a line (03, internal choice 2) | Yes | inactive directives are disabled text in effect | nothing is inserted there today either | |
-| 3 | Skeptic | Define a whole conditional group by its `#if` and `#endif` standing in the gap (03, internal choice 3) | Yes | a cheap check on the cause | no output depends on it beyond question 9's answer | |
+| 1 | Skeptic | State *Below a comment* by its cause (03, internal choice 1) | Yes, when 7 is answered A; on B the spec author restates the draft's list by its cause | a list of shapes misses members | wording; same outputs as the answers | ef441b8 |
+| 2 | Skeptic | Only active directives end or start a line (03, internal choice 2) | Yes | inactive directives are disabled text in effect | nothing is inserted there today either | ef441b8 |
+| 3 | Skeptic | Define a whole conditional group by its `#if` and `#endif` standing in the gap (03, internal choice 3) | Yes | a cheap check on the cause | no output depends on it beyond question 9's answer | ef441b8 |
+| 4 | Spec author | Reading of 8A for a directive on the outer side of a group (04, cases 17 and 19) | Accepted: 8A covers the inner side; the outer side follows 4A and 5A | the question tied its comment cases to "as today", where the outer side already has the blank line below the directive | covered by answers 4A, 5A, 8A; list it in the PR | ef441b8 |
+| 5 | Spec author | Accept the change doc | Accepted | every visible change is answered or listed as following an answer (04, table of 24 cases, which goes into the PR's Review notes) | all decided by 1B to 9A | ef441b8 |
 
 ## Follow-up candidates
 
@@ -48,4 +50,4 @@ _None yet._
 
 ## Status
 
-Last step: second batch answered; nothing open. Next: a fresh spec author amends the draft and sets `Status: Accepted` (04-spec-author.md), then the test implementer. The lead accepts the change doc once the amendment is in.
+Last step: spec amended and accepted (04-spec-author.md). Next: test implementer (05-test-implementer.md), implementer, cleaner, spec checker, auditor, validator.
