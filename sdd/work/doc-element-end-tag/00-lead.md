@@ -98,4 +98,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Implementation complete and green (b19ee6f, 12-implementer.md). Next: cleaner (13), merge `origin/main` when behind, spec checker (14), auditor (15), validator (16). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the three `register` entries.
+Implementation clean, Release build green (ac564e2, 13-cleaner.md). Next: spec checker (14), auditor (15), validator (16). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the three `register` entries.
