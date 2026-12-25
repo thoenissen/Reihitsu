@@ -874,11 +874,13 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive between the closing brace and the semicolon keeps its line and the semicolon
-    /// goes
+    /// Verifies that a <c>#pragma</c> directive between the closing brace and the semicolon keeps its line, with the
+    /// blank line between the two types in front of it, and the semicolon goes
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-BLANK-026")]
     public void PragmaBetweenClosingBraceAndSemicolonStaysAndTheSemicolonGoes()
     {
         const string input = """
@@ -898,6 +900,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #pragma warning disable CS0169
                                 class D
                                 {
@@ -1189,6 +1192,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #pragma warning disable CS0169
 
                                 // f
