@@ -40,4 +40,4 @@ None yet.
 
 ## State
 
-Next: cleaner, then spec checker, auditor, validator.
+Next: spec checker, then auditor, validator.
