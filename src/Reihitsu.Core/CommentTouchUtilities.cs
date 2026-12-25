@@ -63,16 +63,14 @@ public static class CommentTouchUtilities
     }
 
     /// <summary>
-    /// Determines whether the trivia is a comment that counts as touching code (SHARED-TOUCH-001): an ordinary comment, which
-    /// one that documents a declaration is not. A comment that starts with <c>/***</c> documents nothing, as the compiler
-    /// reads it, whether or not documentation comments are parsed
+    /// Determines whether the trivia is a comment that counts as touching code (SHARED-TOUCH-001): an ordinary comment
+    /// (<see cref="DocumentingCommentUtilities.IsOrdinaryComment"/>), which one that documents a declaration is not
     /// </summary>
     /// <param name="trivia">The trivia</param>
     /// <returns><see langword="true"/> if the trivia is such a comment; otherwise, <see langword="false"/></returns>
     public static bool IsCountedComment(SyntaxTrivia trivia)
     {
-        return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
-               && DocumentingCommentUtilities.IsDocumentingComment(trivia, DocumentingCommentUtilities.IsReadAsDocumentation) == false;
+        return DocumentingCommentUtilities.IsOrdinaryComment(trivia);
     }
 
     /// <summary>

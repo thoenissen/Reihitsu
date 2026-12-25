@@ -4,8 +4,8 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-DOC-003, FMT-DOC-004, FMT-DOC-013, FMT-DOC-014, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-018, FMT-BLANK-020, FMT-CLEAN-006, FMT-SWITCH-007, FMT-USING-006, FMT-USING-010, SHARED-BLANK-011, RH3201-001, RH3201-002, RH3201-003, RH3201-004, RH3201-005, RH5020-001, RH5020-002, RH5020-004, RH5020-005, RH8301-001, RH8301-002, RH8302-001, RH8302-002, RH8303-001, RH8303-002, RH8304-001, RH8304-002, RH8305-001, RH8305-002, RH8307-001, RH8307-002, RH8308-001, RH8308-002, RH5306-001, RH5203-003, RH5101-004, RH5102-004, RH5107-004, RH5108-004, RH5109-004, RH7004-004, RH7004-007, RH3102-004, RH3103-004, RH3103-005, SHARED-ORDER-009, SHARED-AFTERBRACE-001 (all changed), SHARED-COMMENT-013 (added), FMT-BLANK-012, RH5030-003, RH5114-003, RH5306-002, RH8304-004, SHARED-AFTERBRACE-002, SHARED-BRACE-002, SHARED-STMT-004, SHARED-STMT-006 (all clarified) |
-| Depends on | [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md) |
+| Affected requirements | FMT-DOC-003, FMT-DOC-004, FMT-DOC-013, FMT-DOC-014, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-018, FMT-BLANK-020, FMT-CLEAN-006, FMT-SWITCH-007, FMT-USING-006, FMT-USING-010, SHARED-BLANK-011, RH3201-001, RH3201-002, RH3201-003, RH3201-004, RH3201-005, RH3201-009, RH5020-001, RH5020-002, RH5020-004, RH5020-005, RH8301-001, RH8301-002, RH8302-001, RH8302-002, RH8303-001, RH8303-002, RH8304-001, RH8304-002, RH8305-001, RH8305-002, RH8307-001, RH8307-002, RH8308-001, RH8308-002, RH5306-001, RH5203-003, RH5101-004, RH5102-004, RH5107-004, RH5108-004, RH5109-004, RH7004-004, RH7004-007, RH3102-004, RH3103-004, RH3103-005, SHARED-ORDER-009, SHARED-AFTERBRACE-001 (all changed), SHARED-COMMENT-013 (added), FMT-BLANK-012, RH5030-003, RH5114-003, RH5306-002, RH8304-004, SHARED-AFTERBRACE-002, SHARED-BRACE-002, SHARED-STMT-004, SHARED-STMT-006 (all clarified) |
+| Depends on | [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md), [A comment that starts with three stars is an ordinary comment for every rule](three-star-comments-are-ordinary.md) |
 
 ## What
 
@@ -554,6 +554,36 @@ class C
 ```
 
 An empty line of such comments between two comment lines is a paragraph break and is not reported, as with `//`.
+
+Where empty comments keep an older comment from documenting a declaration, no fix is offered for any of them, as for `//` before this change. Input:
+
+```csharp
+class C
+{
+    /// <summary>First.</summary>
+    ///
+
+    //
+    /// <summary>Second.</summary>
+    int _a;
+}
+```
+
+Before, RH3201 reports the `//` without a fix. After, it reports the empty `///` as well, also without a fix:
+
+```csharp
+class C
+{
+    /// <summary>First.</summary>
+    {|RH3201:///|}
+
+    {|RH3201://|}
+    /// <summary>Second.</summary>
+    int _a;
+}
+```
+
+An empty `///` that is itself the detached comment can be removed, and the fix for the `//` behind it is offered once it is gone.
 
 ### 6. Code fixes that lay out code around the comment
 
@@ -1130,7 +1160,11 @@ SHARED-BLANK-011 keeps a blank line only where a directive would not compile wit
 
 ### What counts as empty
 
-RH3201 reads a `/** */` comment as it reads a `/* */` one: only whitespace and line breaks make it empty. A comment whose later lines hold a `*` has text and is not reported, in either form.
+RH3201 reads a `/** */` comment as it reads a `/* */` one: only whitespace and line breaks make it empty. A comment whose later lines hold a `*` has text and is not reported, in either form. `/***/` is a `/* */` comment with the text `*`, so it is not empty either.
+
+### An empty comment between a remark and documentation
+
+RH3201-009 withholds the fix for every empty comment that keeps an older comment from documenting a declaration. An empty `///` or `/** */` comment that documents nothing is now an empty comment too, so the requirement covers it in both parts: as one of the empty comments between the two, and as the older comment. Without its separator, an empty older comment would become documentation without text, which RH3201 does not report, so the result would depend on which fix runs first. Such code is rare, and the withheld fix damages nothing.
 
 ## Alternatives considered
 

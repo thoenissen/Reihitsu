@@ -128,7 +128,7 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzer : DiagnosticAnal
                 || commentLineIndex - previousNonBlankLineIndex > 1
                 || ContinuesCommentOrDirective(trivia)
                 || IsFirstCommentBehindOpeningToken(trivia)
-                || DocumentingCommentUtilities.IsDocumentingComment(trivia, DocumentingCommentUtilities.IsReadAsDocumentation))
+                || DocumentingCommentUtilities.IsDocumentingComment(trivia, DocumentingCommentUtilities.IsDocumentationComment))
             {
                 continue;
             }

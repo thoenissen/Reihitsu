@@ -1406,6 +1406,7 @@ public class RH5020CommentsShouldBePrecededByABlankLineAnalyzerTests : BatchCode
                                     /// c
                                     [System.Obsolete]
                                     int _d;
+
                                     // note
                                     /// d
                                     int _e;

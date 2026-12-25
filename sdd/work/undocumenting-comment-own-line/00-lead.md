@@ -70,6 +70,8 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 | 13 | Test implementer | Do the fixes of decisions 5, 10, and 11 also have to be withheld in documentation mode `None`? | No. The specs limit the withholding to the modes `Parse` and `Diagnose`; in `None` the fix is offered as for the `//` or `/* */` twin. Where the twin is withheld too, such as RH3102 `; // done`, it is withheld in every mode | In `None` the comment is trailing trivia of the token in front, so the reason for withholding does not exist, and the twin's output is right | The output in `None` stays as on `main`; withholding in the parsing modes is the rare class of decision 5 | e57cb45 |
 | 14 | Implementer | `UsingDirectiveHeaderBlankLineTests.LineOfSpacesBelowDocumentationCommentEndsTheHeader` expects no blank line below `/// Doc` | The test is wrong; it expects one blank line there, like its sibling with an empty line | FMT-BLANK-010 | Batch 1, answer 1 decides the output | pending |
 | 15 | Implementer | `RH5020...DocumentationOfADeclarationIsNotReported` holds an unmarked `// note` directly below a field | The fixture is wrong; it gets a blank line above `// note` | RH5020-001 reports an ordinary comment there on `main` too | Unchanged requirement | pending |
+| 16 | Merge, spec author | RH3201-009: an empty `///` or `/** */` between an older detached comment and a declaration's documentation | Reported, no fix, like the empty `//` there | main's requirement reads so already; the fix would turn a remark into documentation | Withheld fix for a rare class; name it in `Review notes` | merge |
+| 17 | Merge, spec author | RH3201-009: the older comment is itself empty | Only its own fix is offered at first; the separator's follows once it is gone | Same cause as 16, no extra code | Withheld fix for a rare class; name it in `Review notes` | merge |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
@@ -79,7 +81,7 @@ If a repair under 4 needs more than a small change per place, the implementer re
 2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`), or a parameter, below a comment line of any kind; no requirement says so (`04-spec-author.md`, `06-spec-author.md`). Damages nothing, no hit in `src/`. Mark before publishing.
 3. RH3102: the fix joins two lines when `/* a */` stands in front of the `;`: `O(); /* a */ ;` with `O();` below becomes `O(); /* a */         O();` (`06-spec-author.md`). With a directive on the next line the result does not compile (`N(); /* h */ ;` above `#region R`; `scripts/apply-fix.sh` reports `invalid-result`, `05-test-implementer.md`). Damages user code: yes. No hit in `src/`. Mark: issue.
 
-Before publishing, re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
+Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-doc-comment-between-header-and-brace.md` and `doc-comment-between-property-name-and-accessors.md` are out of date; `rh3201-fix-joins-detached-doc-comment.md` is decided on main), and re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
 ## Next step
 

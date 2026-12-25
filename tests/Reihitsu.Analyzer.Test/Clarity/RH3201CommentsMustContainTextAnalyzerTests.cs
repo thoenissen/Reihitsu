@@ -1729,6 +1729,37 @@ public class RH3201CommentsMustContainTextAnalyzerTests : BatchCodeFixTestsBase<
     }
 
     /// <summary>
+    /// Verifies that a comment of nothing but stars and its delimiters, such as <c>/***/</c>, has the text <c>*</c> and is not reported on a
+    /// line of its own, behind code, in front of code, and in front of a declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentOfNothingButStarsIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /***/
+                                    int _a; /***/
+
+                                    /****/
+                                    void M(int a)
+                                    {
+                                        /***/
+                                        a++; /***/
+
+                                        /***/ a--;
+                                        a /***/ ++;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
     /// Verifies the example of RH3201-001: empty <c>///</c> and <c>/** */</c> comments that document nothing are reported on lines of their
     /// own and behind code, while one whose lines hold a <c>*</c> and one that documents a field are not
     /// </summary>

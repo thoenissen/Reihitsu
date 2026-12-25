@@ -31,8 +31,9 @@ public static class DocumentingCommentUtilities
     }
 
     /// <summary>
-    /// Determines whether the trivia is a documentation comment, including one the compiler lexed as an ordinary
-    /// comment because documentation comments are not parsed, whether or not it documents a declaration
+    /// Determines whether the trivia is a <c>///</c> or <c>/** */</c> comment as the compiler reads it while it parses
+    /// documentation comments, whether or not it documents a declaration. Where the compiler does not parse them, the text of
+    /// the comment gives the same verdict
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <returns><see langword="true"/> if the trivia is a documentation comment</returns>
@@ -44,19 +45,6 @@ public static class DocumentingCommentUtilities
                    SyntaxKind.MultiLineCommentTrivia => IsMultiLineDocumentationText(trivia.ToString()),
                    _ => SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
                };
-    }
-
-    /// <summary>
-    /// Determines whether the compiler reads the trivia as a documentation comment when it parses them, whether or not it
-    /// parses them here: unlike <see cref="IsDocumentationComment"/>, a comment that starts with <c>/***</c> is none
-    /// </summary>
-    /// <param name="trivia">The trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a documentation comment to the compiler; otherwise, <see langword="false"/></returns>
-    public static bool IsReadAsDocumentation(SyntaxTrivia trivia)
-    {
-        return IsDocumentationComment(trivia)
-               && (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
-                   && trivia.ToString().StartsWith("/***", StringComparison.Ordinal)) == false;
     }
 
     /// <summary>
@@ -84,8 +72,7 @@ public static class DocumentingCommentUtilities
                    && trivia.FullSpan.Start >= start;
         }
 
-        return IsReadAsDocumentation(trivia)
-               && IsDocumentingNextDeclaration(trivia, isDocumentationComment);
+        return IsDocumentingNextDeclaration(trivia, isDocumentationComment);
     }
 
     /// <summary>
@@ -96,8 +83,8 @@ public static class DocumentingCommentUtilities
     /// <returns><see langword="true"/> if the trivia is a documentation comment that documents no declaration</returns>
     public static bool IsDocumentationOfNothing(SyntaxTrivia trivia)
     {
-        return IsReadAsDocumentation(trivia)
-               && IsDocumentingComment(trivia, IsReadAsDocumentation) == false;
+        return IsDocumentationComment(trivia)
+               && IsDocumentingComment(trivia, IsDocumentationComment) == false;
     }
 
     /// <summary>
@@ -216,14 +203,16 @@ public static class DocumentingCommentUtilities
     }
 
     /// <summary>
-    /// Determines whether multi-line comment text opens a documentation comment
+    /// Determines whether multi-line comment text opens a documentation comment, as the compiler decides it
+    /// (SHARED-COMMENT-001). The empty comment <c>/**/</c> and a comment that starts with <c>/***</c> do not
     /// </summary>
     /// <param name="text">Comment text</param>
-    /// <returns><see langword="true"/> if the text starts with <c>/**</c> but is not the empty comment <c>/**/</c></returns>
+    /// <returns><see langword="true"/> if the text starts with <c>/**</c> and neither a <c>*</c> nor a <c>/</c> stands behind it</returns>
     private static bool IsMultiLineDocumentationText(string text)
     {
         return text.StartsWith("/**", StringComparison.Ordinal)
-               && text.StartsWith("/**/", StringComparison.Ordinal) == false;
+               && text.StartsWith("/**/", StringComparison.Ordinal) == false
+               && text.StartsWith("/***", StringComparison.Ordinal) == false;
     }
 
     #endregion // Methods

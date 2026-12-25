@@ -57,7 +57,7 @@ public static class CommentLineUtilities
         return triviaCount == 0
                || countsDocumentingComments
                || DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
-                                                                          DocumentingCommentUtilities.IsReadAsDocumentation) is not int documentingStart
+                                                                          DocumentingCommentUtilities.IsDocumentationComment) is not int documentingStart
                    ? triviaCount
                    : leadingTrivia.Take(triviaCount)
                                   .TakeWhile(trivia => trivia.FullSpan.Start < documentingStart)
