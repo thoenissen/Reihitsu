@@ -87,6 +87,7 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 | 19 | Lead | A second skeptic pass on the 9C amendment alone, before the batch is asked | Run it | 9C is a mechanism the first pass did not see; its questions belong in one batch | Process only | - |
 | 20 | Skeptic | Two block elements nested in an inline one (`<i><para>...</para><para>...</para></i>`) | Separated like any other pair; gets a spec example | 9C says "nested or not"; the inline element's own wrap stays | Covered by 9C; list in the PR | - |
 | 21 | Skeptic | SHARED-DIAG-010 and RH8304-001 state the RH8304 exception by one instance | State it by its cause | Also covers an inline element and an element behind `&#32;` | RH8304 reports as today | - |
+| 22 | Test implementer | Fix All of RH8305 and RH8307 differs from the single fixes in document order (11-test-implementer.md, *Finding*) | In scope, repaired in this run | Introduced by 4A; SHARED-FIX-002 is unchanged and demands equality; the repository has a shared provider for document order (`DocumentOrderFixAllProvider`), so no new mechanism is due | SHARED-FIX-002 and 14A give the one output | - |
 
 ## Follow-up candidates
 
@@ -96,4 +97,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Spec complete (d0848e2; 04, 05, and 10-spec-author.md; 10 replaces 08). Next: test implementer (11-test-implementer.md: 9C to 14A, decisions 14 to 17 and 20), then implementer (12), cleaner, spec checker, auditor, validator.
+Tests of the amendment written (a04c955, 11-test-implementer.md): 28 new cases red. Next: implementer (12-implementer.md: 9C to 14A, decisions 14, 16, 17, 20, 22), then cleaner, spec checker, auditor, validator.
