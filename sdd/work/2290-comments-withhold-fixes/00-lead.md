@@ -97,6 +97,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 7 | spec author | Change doc | Accepted | Skeptic has run, every visible output change is answered | Answers 1 to 18 | 92170d9 |
 | 8 | spec author | `catch { } // c`, and a one-line block below `finally`, `checked`, or `unsafe` | The output stays that of `main`, above the comment's line | 16A's reason: the comment stays with the branch it was written in | Follows 16A; the output does not change | 92170d9 |
 | 9 | spec author | Other cases that follow an answer, such as `int _a; int _b =` / `1; // c` (no fix) | As the table in `05-spec-author.md` | The reasons of 8C, 9A, and 14A to 18A give one output for each | Covered as patterns; the PR lists them | 92170d9 |
+| 10 | test implementer | Casing Fix All: `protected int Total; // c` beside `protected int total;`, both to `_total` | Neither is renamed; the group is skipped whether or not a member is withheld. Stated in SHARED-CASING-010 and pinned by a test | SHARED-CASING-010 skips every member of a group of reported names, and a withheld name is still reported | An unchanged requirement decides it, and `main` does the same for a member withheld by a tab (SHARED-FIX-015) | |
 
 ## Follow-up candidates
 
@@ -104,4 +105,7 @@ None yet.
 
 ## Next step
 
-Test implementer (`06-test-implementer.md`), then the implementer (`07`). `05-spec-author.md` replaces `04`.
+1. Spec author (`07-spec-author.md`): the four wrong diagnostic marks of `06`, and decision 10. In parallel a fresh test implementer (`08-test-implementer.md`): the test for decision 10.
+2. Then the implementer (`09`).
+
+`05-spec-author.md` replaces `04`.
