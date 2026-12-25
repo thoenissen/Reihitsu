@@ -5,7 +5,7 @@
 | ID prefix | SHARED-STMT |
 | Status | Active |
 | Code owners | `StatementShouldBePrecededByABlankLineAnalyzerBase<TStatement>`, `StatementShouldBePrecededByABlankLineCodeFixProviderBase`, `BlankLineCodeFixUtilities` |
-| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-016, FMT-INDENT-001, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-028, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-006, SHARED-FIX-008, SHARED-FIX-016 |
+| Uses | SHARED-BLANK-001, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-016, FMT-INDENT-001, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-028, SHARED-AFTERBRACE-001, SHARED-DIAG-011, SHARED-FIX-006, SHARED-FIX-008, SHARED-FIX-016, SHARED-COMMENT-013 |
 
 This spec covers the rules that ask for a blank line in front of one kind of statement: when such a statement is reported, which statements are never checked, and what the code fix inserts. It also states the column the statement blank-line fixes give a statement of a block or switch section that they move to a line of its own (SHARED-STMT-007), which the RH3208, RH5103, and RH5011 fixes use as well. Each rule that uses this spec names its statement kind, where its diagnostic is located, and any exception of its own. The formatter's counterpart is FMT-BLANK-001.
 
@@ -115,9 +115,11 @@ is not reported by RH5002.
 
 The code fix MUST make exactly one blank line appear in front of the reported statement, in front of its first token — for an `await using` or `await foreach` statement, in front of `await`, wherever the rule puts its diagnostic. Where that blank line goes depends on the comments in front of the statement:
 
-- When comments stand directly above the statement on lines of their own, the blank line MUST go above the first of them. When the gap holds a preprocessor directive, the first trivia of the statement's leading trivia that is neither whitespace nor a line break decides: when it is a comment, the blank line goes above that comment, and the directives and comments below it stay as written; when it is a directive, the blank line goes behind the last directive, above the comments below it (SHARED-STMT-006).
+- When comments stand directly above the statement on lines of their own, the blank line MUST go above the first of them. When the gap holds a preprocessor directive, the first element of the gap that is neither whitespace, nor a line break, nor a comment behind the statement before it decides: when it is a comment, the blank line goes above that comment, and the directives and comments below it stay as written; when it is a directive, the blank line goes behind the last directive, above the comments below it (SHARED-STMT-006).
 - When a comment that ends on the statement's line in front of the statement starts a line — the statement's own line, or an earlier line when the comment spans several lines — the blank line MUST go above the line on which that comment starts, and the comment stays in front of the statement. This holds for a block comment too.
 - When a comment that ends on the statement's line in front of the statement starts behind the statement before it, so that every line break between the two statements lies inside that comment, the fix MUST move the statement to a new line below the comment's last line, with the blank line above it. The comment keeps its text and its place, and no whitespace stays at the end of its last line.
+
+A comment that starts behind the statement before it is never one of the comments above the statement, whatever its delimiters are (SHARED-COMMENT-013): it keeps its text and its place, and the blank line goes below it.
 
 When the statement shares its line with the statement before it, the fix MUST move it to a new line. A statement the fix moves, here or below a comment as the last bullet states, is indented as SHARED-STMT-007 states. Inserted line breaks MUST use the line ending SHARED-FIX-008 specifies.
 
@@ -167,6 +169,49 @@ class C
         a++;
 
         if (a > 5) { }
+    }
+}
+```
+
+Example — comments behind the statement before it, on lines of their own above the statement, and both, for RH5002:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// other
+        {|RH5002:if|} (a > 1) { }
+
+        a++; /** other */
+        // own line
+        {|RH5002:if|} (a > 2) { }
+
+        a++;
+        /// own line
+        {|RH5002:if|} (a > 3) { }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// other
+
+        if (a > 1) { }
+
+        a++; /** other */
+
+        // own line
+        if (a > 2) { }
+
+        a++;
+
+        /// own line
+        if (a > 3) { }
     }
 }
 ```
@@ -270,9 +315,9 @@ class C
 
 ### SHARED-STMT-006 — The fix inserts the blank line after the last directive when a directive opens the gap
 
-When the first trivia in the leading trivia of the reported statement's first token that is neither whitespace nor a line break is a preprocessor directive, the code fix MUST insert the line break of SHARED-STMT-004 directly behind the last directive trivia in that leading trivia — behind the line break that ends the directive's line — and MUST NOT insert a blank line directly in front of a directive. The blank line therefore stands below the last directive and above the comments between that directive and the statement; a statement whose last trivia in front of it is a directive is not reported (SHARED-STMT-003), so at least one comment always stands there. Everything in the leading trivia in front of the last directive — earlier directives, the disabled text of a branch the build does not compile, comments between two directives — stays as written, and no blank line is inserted among it. This holds for every directive kind, because the boundary is the directive trivia itself: a directive that ends a whole conditional group in front of the statement, such as `#endif` behind a branch the build compiles or one it does not; a directive that opens the branch the statement stands in, such as `#if`; and a directive that changes the compiler's state, such as `#pragma`.
+When the first trivia in the leading trivia of the reported statement's first token that is neither whitespace, nor a line break, nor a comment that starts behind the previous statement (SHARED-COMMENT-013) is a preprocessor directive, the code fix MUST insert the line break of SHARED-STMT-004 directly behind the last directive trivia in that leading trivia — behind the line break that ends the directive's line — and MUST NOT insert a blank line directly in front of a directive. The blank line therefore stands below the last directive and above the comments between that directive and the statement; a statement whose last trivia in front of it is a directive is not reported (SHARED-STMT-003), so at least one comment always stands there. Everything in the leading trivia in front of the last directive — earlier directives, the disabled text of a branch the build does not compile, comments between two directives — stays as written, and no blank line is inserted among it. This holds for every directive kind, because the boundary is the directive trivia itself: a directive that ends a whole conditional group in front of the statement, such as `#endif` behind a branch the build compiles or one it does not; a directive that opens the branch the statement stands in, such as `#if`; and a directive that changes the compiler's state, such as `#pragma`.
 
-The condition is read from the statement's leading trivia alone. A comment behind the previous statement on that statement's line is trailing trivia of the previous statement's last token, not part of the gap's leading trivia, so a directive on the next line still opens the gap. When the first such trivia is a comment on a line of its own, this requirement does not apply, also when a directive follows the comment: the blank line goes above that comment (SHARED-STMT-004), and the comments and directives below it stay as written. A gap whose leading trivia holds no directive is placed by SHARED-STMT-004 alone.
+A comment behind the previous statement on that statement's line belongs to that line, whatever its delimiters are and whichever token's trivia holds it (SHARED-COMMENT-013), so a directive on the next line still opens the gap. When the first such trivia is a comment on a line of its own, this requirement does not apply, also when a directive follows the comment: the blank line goes above that comment (SHARED-STMT-004), and the comments and directives below it stay as written. A gap whose leading trivia holds no directive is placed by SHARED-STMT-004 alone.
 
 Why: A directive opens or closes a conditional region, or changes the compiler's state for the code behind it. A blank line inserted in front of it lands inside the region of the directive above — inside the `#else` branch in front of `#endif`, for example — or separates the directive from the code the author grouped with it. Behind the last directive, the blank line separates what the rule asks it to separate: the statement, with the comments that describe it, from what comes before. For a gap that a directive opens, the formatter puts the blank line it inserts in front of the statement in the same place (FMT-BLANK-016), and so do the fixes that insert a blank line after a closing brace (SHARED-AFTERBRACE-001). A gap that a comment opens is different: the formatter separates that comment with a blank line above it (FMT-BLANK-011), which already separates the statement, so it inserts none behind the directive; the fix's blank line above the comment is the same one, so the fix gives the formatter's output, clears RH5020 on that comment, and the gap ends with one blank line whichever of the RH5020 and statement fixes runs first.
 
@@ -363,7 +408,7 @@ class C
 }
 ```
 
-Example — RH5002, both sides of the condition: in `M` a comment on its own line opens the gap, so the blank line goes above it (SHARED-STMT-004); in `N` the comment `// t` is the previous statement's trailing trivia, the directive opens the gap, and the blank line goes behind it:
+Example — RH5002, both sides of the condition: in `M` a comment on its own line opens the gap, so the blank line goes above it (SHARED-STMT-004); in `N` and `O` the comments `// t` and `/// t` belong to the previous statement's line, the directive opens the gap, and the blank line goes behind it:
 
 ```csharp
 class C
@@ -382,6 +427,16 @@ class C
     void N(int a)
     {
         a++; // t
+#pragma warning restore CS0168
+        // second
+        {|RH5002:if|} (a > 0)
+        {
+        }
+    }
+
+    void O(int a)
+    {
+        a++; /// t
 #pragma warning restore CS0168
         // second
         {|RH5002:if|} (a > 0)
@@ -409,6 +464,17 @@ class C
     void N(int a)
     {
         a++; // t
+#pragma warning restore CS0168
+
+        // second
+        if (a > 0)
+        {
+        }
+    }
+
+    void O(int a)
+    {
+        a++; /// t
 #pragma warning restore CS0168
 
         // second

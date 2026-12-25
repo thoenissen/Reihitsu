@@ -5,11 +5,11 @@
 | ID prefix | SHARED-COMMENT |
 | Status | Active |
 | Code owners | `CommentPositionAnalyzerBase`, `CommentRegionAnalyzerBase`, `CommentPositionUtilities`, `DocumentingCommentUtilities`, `FluentChainAnalysisHelper`, `ConstructDelimiterUtilities` |
-| Uses | SHARED-BLANK-002, SHARED-CHAIN-004, FMT-BREAK-006, FMT-BREAK-033, FMT-BREAK-034 |
+| Uses | SHARED-BLANK-002, SHARED-CHAIN-004, FMT-BREAK-006, FMT-BREAK-033, FMT-BREAK-034, FMT-DOC-003, FMT-DOC-014 |
 
 This spec covers the rules that report a comment placed in a position inside a declaration or a statement: which comments they check, where the diagnostic is, and, for the rules that report every comment inside a delimited region such as an argument list or a statement header, which gaps of the region count and which comment positions inside it stay valid. Each rule that uses this spec states the positions it reports, or the regions it checks, and any exception of its own.
 
-It also states, for the rules that list them under `Uses`, which comments are ordinary comments, every kind alike (SHARED-COMMENT-001) — the formatter reads the same statement of which comments document a declaration —, how a rule that checks where a line starts treats a line that starts with a comment (SHARED-COMMENT-011), and, for these rules and the formatter alike, which line a comment that spans several lines belongs to (SHARED-COMMENT-012).
+It also states, for the rules that list them under `Uses`, which comments are ordinary comments, every kind alike (SHARED-COMMENT-001) — the formatter reads the same statement of which comments document a declaration —, how a rule that checks where a line starts treats a line that starts with a comment (SHARED-COMMENT-011), and, for these rules and the formatter alike, which line a comment that spans several lines belongs to (SHARED-COMMENT-012). For the rules, the code fixes, and the shared specs that list it under `Uses`, it states which line a `///` or `/** */` comment behind code belongs to (SHARED-COMMENT-013).
 
 ## Non-goals
 
@@ -824,6 +824,52 @@ class C
 
     void P(params int[] values)
     {
+    }
+}
+```
+
+### SHARED-COMMENT-013 — A comment that documents nothing and starts behind code belongs to that code's line
+
+A `///` or `/** */` comment that documents nothing (SHARED-COMMENT-001) and starts behind code on its line MUST belong to that line, as a `//` or `/* */` comment there does, although the parser gives it to the token behind it. A comment on a line of its own belongs to the code below it, whatever its delimiters are.
+
+Consecutive `///` lines are one comment when nothing but whitespace stands in front of each later line's `///` and no blank line stands between them. When the first line of such a comment starts behind code, its later lines MUST belong to that code's line with it. A blank line, or a comment of another kind, ends the comment, so what stands below it does not belong to that line. The line break that ends the last `///` line stands outside the comment, as the one behind a `//` comment does; a line break inside a `/** */` comment stands inside it.
+
+This requirement applies to the rules, the code fixes, and the shared requirements that name it. For the formatter, FMT-DOC-003 and FMT-DOC-014 state the same. A rule that reports a comment's position still reports each `///` line on its own (SHARED-COMMENT-003).
+
+Why: A remark behind code is about that code, however its delimiters are written, and which token's trivia holds it is a detail of the parser that a reader does not see. A fix that read the comment from that token would tear it off its line, or put the blank line it inserts between the comment and the code it stands behind. The later lines of a `///` comment continue the remark, and the formatter keeps them with its first line, so a rule or a fix that separated them would disagree with it.
+
+Example — the RH5002 fix puts its blank line below every line of the comment behind `a++;`, and above a comment on a line of its own:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// one
+             /// two
+        {|RH5002:if|} (a > 0) { }
+
+        a++; /** three */
+        /// four
+        {|RH5002:if|} (a > 1) { }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// one
+             /// two
+
+        if (a > 0) { }
+
+        a++; /** three */
+
+        /// four
+        if (a > 1) { }
     }
 }
 ```

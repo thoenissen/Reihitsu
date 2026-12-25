@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-DOC-003, FMT-DOC-004, FMT-DOC-013, FMT-DOC-014, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-018, FMT-BLANK-020, FMT-CLEAN-006, FMT-SWITCH-007, FMT-USING-006, FMT-USING-010, SHARED-BLANK-011, RH3201-001, RH3201-002, RH3201-003, RH3201-004, RH3201-005, RH5020-001, RH5020-002, RH5020-004, RH5020-005, RH8301-001, RH8301-002, RH8302-001, RH8302-002, RH8303-001, RH8303-002, RH8304-001, RH8304-002, RH8305-001, RH8305-002, RH8307-001, RH8307-002 (all changed), FMT-BLANK-012, RH5114-003, RH8304-004 (all clarified) |
+| Affected requirements | FMT-DOC-003, FMT-DOC-004, FMT-DOC-013, FMT-DOC-014, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-018, FMT-BLANK-020, FMT-CLEAN-006, FMT-SWITCH-007, FMT-USING-006, FMT-USING-010, SHARED-BLANK-011, RH3201-001, RH3201-002, RH3201-003, RH3201-004, RH3201-005, RH5020-001, RH5020-002, RH5020-004, RH5020-005, RH8301-001, RH8301-002, RH8302-001, RH8302-002, RH8303-001, RH8303-002, RH8304-001, RH8304-002, RH8305-001, RH8305-002, RH8307-001, RH8307-002, RH8308-001, RH8308-002, RH5306-001, RH5203-003, RH5101-004, RH5102-004, RH5107-004, RH5108-004, RH5109-004, RH7004-004, RH7004-007, RH3102-004, RH3103-004, RH3103-005, SHARED-ORDER-009, SHARED-AFTERBRACE-001 (all changed), SHARED-COMMENT-013 (added), FMT-BLANK-012, RH5030-003, RH5114-003, RH5306-002, RH8304-004, SHARED-AFTERBRACE-002, SHARED-BRACE-002, SHARED-STMT-004, SHARED-STMT-006 (all clarified) |
 | Depends on | [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md) |
 
 ## What
@@ -13,9 +13,11 @@ A `///` or `/** */` comment that documents no declaration, as the compiler reads
 
 - **The blank lines below it** are decided as below a `//` or `/* */` comment: the author's stay, collapsed to one, and go in front of a closing brace (FMT-BLANK-010). RH8302 does not report them.
 - **The blank line above a `/** */` comment that shares its line with the code behind it** is decided as above a `/* */` comment there (FMT-BLANK-018).
-- **The text of a `///` comment** stays as written (FMT-DOC-003). RH8301, RH8304, RH8305, and RH8307 do not report it.
-- **RH5020 asks for the blank line above it**, where it asks for one above a `//` or `/* */` comment. RH8303 reports only a comment that documents a declaration.
+- **The text of a `///` comment** stays as written (FMT-DOC-003). RH8301, RH8304, RH8305, RH8307, and RH8308 do not report it.
+- **RH5020 asks for the blank line above it**, where it asks for one above a `//` or `/* */` comment, in every documentation mode. It never asks for one above a comment that documents a declaration, nor above a later line of a `///` comment behind code. RH8303 reports only a comment that documents a declaration.
 - **RH3201 reports it when it is empty**, on a line of its own and behind code.
+- **RH5306 leaves a list pattern that holds it alone**, as one that holds a `//` comment.
+- **A code fix that places, moves, or guards such a comment** treats it as a `//` or `/* */` comment in the same place: behind code it belongs to that code's line (SHARED-COMMENT-013), and on a line of its own to the code below it. Where the fix takes code along by the token that holds the comment, and the parser gives the comment to another token than an ordinary one, the fix is withheld instead; the spec of each such fix states it.
 
 A comment that documents a declaration is laid out and reported as before.
 
@@ -555,7 +557,7 @@ An empty line of such comments between two comment lines is a paragraph break an
 
 ### 6. Code fixes that lay out code around the comment
 
-A code fix that lays out a node through the formatter gives a comment inside it the layout above: the fixes of RH3202 to RH3209, RH5101 to RH5109, RH5111, RH5205, RH5206, RH5301 to RH5308, RH5401, RH5403, RH5404, RH5417, RH5419, and RH7101. The fixes of RH7201 to RH7207 only sort directives and never changed the text of a comment.
+Every code fix that lays out a node through the formatter gives a comment inside it the layout above. As far as known, these are the fixes of RH3202 to RH3209, RH5101 to RH5109, RH5111, RH5205, RH5206, RH5301 to RH5308, RH5401, RH5403, RH5404, RH5417, RH5419, and RH7101. The fixes of RH7201 to RH7207 only sort directives and never changed the text of a comment.
 
 RH3202, input:
 
@@ -652,26 +654,463 @@ class C
 }
 ```
 
-### 7. RH5114 splits a line with a `/** */` comment between two directives
+### 7. RH5114 splits a line with `/** */` comments between two directives
 
-`using System; /** first */ using System.Linq;` is reported on `main` without a fix, although RH5114-003 names no exception. The fix now gives the output the requirement always demanded; only its example grew:
+`using System; /** first */ using System.Linq;` is reported on `main` without a fix, although RH5114-003 names no exception; several comments between the directives, such as `/** a */ /* b */`, give no fix either. The fix now gives the output the requirement always demanded; only its text and example grew:
 
 ```csharp
 using System; /** first */
 using System.Linq;
 ```
 
+### 8. RH8308 does not report text in a comment that documents nothing
+
+Input:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// <remarks>x</remarks> tail
+        a--;
+
+        /// <remarks>x</remarks> tail
+        a--;
+
+        /** <remarks>x</remarks> tail */
+        a--;
+    }
+
+    int _a; /// <remarks>x</remarks> tail
+    int _b;
+}
+```
+
+Before, RH8308 reports `tail` in the three `///` comments, and its fix deletes it. After, it reports only the comment that documents `_b`, and the fix gives:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// <remarks>x</remarks> tail
+        a--;
+
+        /// <remarks>x</remarks> tail
+        a--;
+
+        /** <remarks>x</remarks> tail */
+        a--;
+    }
+
+    int _a; /// <remarks>x</remarks>
+    int _b;
+}
+```
+
+The `/** */` comment is not reported before or after.
+
+### 9. RH5020 in a build that does not parse documentation, and below a comment behind code
+
+Before, in the documentation mode `None`:
+
+```csharp
+class C
+{
+    int _a;
+    {|RH5020:/** documents _b */|}
+    int _b;
+
+    void M(int a)
+    {
+        a++;
+        {|RH5020:/** y */|}
+        a--;
+        a++; /// one
+             {|RH5020:/// two|}
+        a--;
+        a++; // three
+        {|RH5020:/// four|}
+        a--;
+    }
+}
+```
+
+After, in every documentation mode:
+
+```csharp
+class C
+{
+    int _a;
+    /** documents _b */
+    int _b;
+
+    void M(int a)
+    {
+        a++;
+        {|RH5020:/** y */|}
+        a--;
+        a++; /// one
+             /// two
+        a--;
+        a++; // three
+        {|RH5020:/// four|}
+        a--;
+    }
+}
+```
+
+Where documentation is parsed, RH8303 reports the comment of `_b`, before and after.
+
+### 10. RH5306 does not report a list pattern with the comment
+
+Input:
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        return v is [
+            /// first
+            1,
+            2
+        ];
+    }
+
+    bool N(int[] v)
+    {
+        return v is
+               /** own line */
+               [1,
+                2];
+    }
+
+    bool O(int[] v)
+    {
+        return v is [1,
+                     2] /** behind */;
+    }
+
+    bool P(int[] v)
+    {
+        return v is /** same line */
+               [1,
+                2];
+    }
+}
+```
+
+Before, all four list patterns are reported, and the fix lays each of them out, the one in `M` as:
+
+```csharp
+class C
+{
+    bool M(int[] v)
+    {
+        return v is [
+                        /// first
+                        1,
+                        2
+                    ];
+    }
+}
+```
+
+After, only the one in `P` is reported and laid out, as with a `//` or `/* */` comment in each place. Formatting the document still lays out the one in `M`; it leaves a document that holds one of the other three unchanged and reports it as unsupported, as before.
+
+### 11. The RH5203 fix moves the comment with its argument
+
+Input:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        M(1,
+            /// two
+            2);
+        M(1,
+            /** two */
+            2);
+        M(1, /// one
+            2);
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        M(1,
+            /// two
+          2);
+        M(1,
+            /** two */
+          2);
+        M(1, /// one
+          2);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(int a, int b)
+    {
+        M(1,
+          /// two
+          2);
+        M(1,
+          /** two */
+          2);
+        M(1, /// one
+          2);
+    }
+}
+```
+
+### 12. The RH5030 and RH3208 fixes keep the comment behind the closing brace
+
+Input:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        if (a > 0)
+        {
+            a++;
+        } /// note
+        a++;
+        if (a > 1)
+        {
+            a++;
+        }
+        /// next
+        a++;
+    }
+
+    int F(int a)
+    {
+        int L(int x) => x; /// local
+        return L(a);
+    }
+}
+```
+
+Before (`·` marks a space at the end of a line):
+
+```text
+class C
+{
+    void M(int a)
+    {
+        if (a > 0)
+        {
+            a++;
+        }·
+
+/// note
+        a++;
+        if (a > 1)
+        {
+            a++;
+        }
+
+        /// next
+        a++;
+    }
+
+    int F(int a)
+    {
+        int L(int x)
+        {
+            return x;
+        }·
+/// local
+        return L(a);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        if (a > 0)
+        {
+            a++;
+        } /// note
+
+        a++;
+        if (a > 1)
+        {
+            a++;
+        }
+
+        /// next
+        a++;
+    }
+
+    int F(int a)
+    {
+        int L(int x)
+        {
+            return x;
+        } /// local
+
+        return L(a);
+    }
+}
+```
+
+### 13. Statement blank-line fixes and brace fixes keep the comment on its line
+
+Every code fix that inserts a blank line in front of a statement (SHARED-STMT-004) or wraps a body in braces (SHARED-BRACE-002) decided by the token that holds the comment. On `main`, the first kind tears a comment behind the statement in front off its line, and the second inserts an empty line, or gives no fix for a body that spans lines below `if (b) /// head`. Both requirements always demanded the output below, so these are bug fixes.
+
+RH5002, input:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// other
+        if (a > 1) { }
+    }
+}
+```
+
+Before (`·` marks a space at the end of a line):
+
+```text
+class C
+{
+    void M(int a)
+    {
+        a++;·
+
+/// other
+        if (a > 1) { }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; /// other
+
+        if (a > 1) { }
+    }
+}
+```
+
+RH5405, input:
+
+```csharp
+class C
+{
+    int M(bool b)
+    {
+        if (b)
+            return 1; /// one
+        else
+            return 2;
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    int M(bool b)
+    {
+        if (b)
+        {
+            return 1; /// one
+
+        } else
+        {
+            return 2;
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    int M(bool b)
+    {
+        if (b)
+        {
+            return 1; /// one
+        }
+        else
+        {
+            return 2;
+        }
+    }
+}
+```
+
+### 14. Two fixes that misplaced the comment are withheld
+
+- RH3102 removed the `;` of `; /// done` and left the comment in column 1. RH3102-004 always demanded that no fix is offered there.
+- RH7004 moved a comment behind a using declaration that ends its block behind the new block: `using var s = new MemoryStream(); /** resource */` became a `using` statement with `} /** resource */`. No fix is offered there now, as already where statements follow the declaration.
+
+These fixes give no fix for such a comment before and after, although they give one for a `//` or `/* */` comment in the same place: RH5101, RH5102, RH5107, RH5108, and RH5109 with the comment in front of the opening parenthesis, RH7004 with the comment behind the declaration or the block's last statement, RH3103 with it in front of the type or inside the angle brackets, RH3102 with it behind the token in front of the `;`, and every fix that moves a declaration or an accessor (SHARED-ORDER-009), such as RH7102, with it behind the moved code. Their specs state it now.
+
 ## Decisions
 
 ### Maintainer answers
 
-All five questions were answered "as recommended". Each answer holds for every position in which the comment documents nothing.
+All questions, asked in two batches, were answered "as recommended". Each answer holds for every position in which the comment documents nothing.
 
 1. The blank line below such a comment stays, for `///` and `/** */` alike, collapsed to one, and RH8302 does not report it. Directly in front of a closing brace it goes, as below a `//` comment.
 2. The blank line above a `/** */` comment that documents nothing and shares its line with the code behind it is decided as for `/* */`.
 3. The text of a `///` comment on its own line that documents nothing stays as written, also when sorting moves the comment above its using directive. RH8301, RH8304, RH8305, and RH8307 do not report it. RH8401 is unchanged.
 4. RH5020 reports such a comment wherever it reports a `//` or `/* */` comment. RH8303 reports only a comment that documents a declaration.
 5. RH3201 reports an empty `///` or `/** */` comment that documents nothing, on its own line and behind code, and not one that documents a declaration.
+6. RH8308 reports only a comment that documents a declaration, and never a `/** */` comment, as before.
+7. RH5020 does not report a comment that documents a declaration in any documentation mode, and reports one that documents nothing in every mode.
+8. RH5020 never reports a later line of a `///` comment that starts behind code. In `a++; // three` with `/// four` on the next line, `/// four` is a comment of its own and is reported.
+9. RH5306 does not report a list pattern with a `///` or `/** */` comment inside, as with a `//` comment.
+10. The RH5203 fix moves a `///` or `/** */` line above the argument with it. A comment behind the comma stays there.
+11. The RH5030 and RH3208 fixes keep a `///` or `/** */` comment behind the closing brace on the brace's line, with the blank line below it. A comment on its own line below the brace stays directly above the statement, with the blank line above it. These two rules are the complete list of this answer.
+
+Three cases follow these answers. RH5306 treats a comment in front of the opening bracket on a line of its own, and one behind the closing bracket on its line, as RH5306-001 states for every comment (answer 9). A later line of a `///` comment behind a comma stays with that comment in the RH5203 fix (answers 8 and 10), and one behind a closing brace stays with it in the RH5030 and RH3208 fixes (answers 8 and 11); the formatter keeps both there.
+
+### Which line the comment belongs to has one statement
+
+SHARED-COMMENT-013 says that such a comment behind code belongs to that code's line, together with the later lines of a `///` comment. The statement fixes, the brace fixes, RH5020, RH5030, RH3208, and RH5203 refer to it instead of each reading it from the token that holds the comment.
+
+### Fixes that stay withheld
+
+Where a fix takes code along by its tokens, the parser's choice of the token behind the comment decides what the fix would leave behind. The input is rare, and the withheld fix damages nothing, so these fixes are not taught to carry the comment; entry 14 names them.
 
 ### The cause decides, not the place
 
@@ -697,4 +1136,11 @@ RH3201 reads a `/** */` comment as it reads a `/* */` one: only whitespace and l
 - **Keep laying out the text of a `///` comment on its own line.** Rejected by answer 3: the text is no documentation, and behind code it already stays.
 - **Let RH8303 keep asking for the blank line above the comment.** Rejected by answer 4: RH5020 is the rule for ordinary comments.
 - **Let no rule ask for that blank line.** Rejected by answer 4: the formatter still inserts it, and a `//` comment in the same place is reported.
+- **Let RH8308 keep reporting such a comment.** Rejected by answer 6: its fix deletes words of a remark.
+- **Let RH5020 report documentation in a build that does not parse it.** Rejected by answer 7: the same source would give another report with a project setting.
+- **Let RH5020 report a later line of a `///` comment behind code.** Rejected by answer 8: the formatter never writes the blank line it would ask for.
+- **Keep RH5306 reporting a list pattern with such a comment.** Rejected by answer 9: a `//` comment there leaves the pattern alone.
+- **Keep the comment's column in the RH5203 fix.** Rejected by answer 10: the formatter aligns it with the argument.
+- **Withhold the RH5030 and RH3208 fixes for a comment behind the brace.** Rejected by answer 11: a `//` comment there gets a fix.
+- **Repair the withheld fixes too.** Rejected: more code for a rare input that nothing damages.
 - **Leave an empty `///` or `/** */` comment to the documentation rules.** Rejected by answer 5: no rule reports an empty `/** */` comment in a method body.

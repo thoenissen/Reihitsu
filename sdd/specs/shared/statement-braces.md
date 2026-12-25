@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BRACE |
 | Status | Active |
 | Code owners | `StatementBracesCodeFixProviderBase` |
-| Uses | FMT-STRUCT-001, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008 |
+| Uses | FMT-STRUCT-001, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-COMMENT-013 |
 
 This spec covers what the rules that report an `if` or `else` body without braces share: which bodies they check, and what their code fix produces. Each rule that uses this spec states which of those bodies it reports.
 
@@ -47,7 +47,7 @@ Where SHARED-BRACE-003 does not withhold it, a code fix that uses this requireme
 
 The braces the fix creates are laid out as the formatter lays them out (SHARED-FIX-007, FMT-STRUCT-001): each starts its own line, in the column of the first token of the line on which the `if` or `else` that owns the body starts. That is the column of the `if` for an `if` statement that starts its line, the column of the `else` for the body of an `else` that starts its line and for the body of an `else if` whose `else` starts its line, and the column of the closing brace for an `else` behind it. The whitespace in front of each brace is a copy of the whitespace in front of that first token.
 
-The body is code the fix wraps into a new block (SHARED-FIX-007, *Moved code*): the spacing between its tokens, its line breaks, and the blank lines inside it stay as written, also where formatting the result would change them. Which of its lines move depends on where it starts relative to the header's last line, the line of the token that ends the header of the `if` or `else` that owns the body — the closing parenthesis of the condition, or the `else`. That is the line of the `if` or `else` keyword when the header stands on one line, and the line of the closing parenthesis when the condition spans several lines. The body starts below the header's last line when a line break outside a comment stands between that token and the body's first token, and on the header's last line otherwise: a line break inside a delimited comment between them does not count, so in `if (a) /* x` ⏎ `y */ M(a, b);` the body starts on the header's last line, and the comment stays behind the closing parenthesis. The braces take their column from the line on which the `if` or `else` starts, as stated above, wherever the header ends.
+The body is code the fix wraps into a new block (SHARED-FIX-007, *Moved code*): the spacing between its tokens, its line breaks, and the blank lines inside it stay as written, also where formatting the result would change them. Which of its lines move depends on where it starts relative to the header's last line, the line of the token that ends the header of the `if` or `else` that owns the body — the closing parenthesis of the condition, or the `else`. That is the line of the `if` or `else` keyword when the header stands on one line, and the line of the closing parenthesis when the condition spans several lines. The body starts below the header's last line when a line break outside a comment stands between that token and the body's first token, and on the header's last line otherwise: a line break inside a delimited comment between them does not count, so in `if (a) /* x` ⏎ `y */ M(a, b);` the body starts on the header's last line, and the comment stays behind the closing parenthesis. A `///` or `/** */` comment behind the header or behind the body belongs to that line as a `//` or `/* */` comment does, and the line break behind a `///` comment stands outside it (SHARED-COMMENT-013), so in `if (a) /// x` ⏎ `    M(a, b);` the body starts below the header's last line. The braces take their column from the line on which the `if` or `else` starts, as stated above, wherever the header ends.
 
 - **On the header's last line.** The body is one line (SHARED-BRACE-003 withholds the fix for a body there that spans several lines). It moves onto the line below the opening brace, its first token one indentation level, four columns, right of the braces, written as spaces behind the braces' whitespace.
 - **Below the header's last line.** The body keeps every line as written, in its column, whatever its indentation: also a body whose first token does not stand one indentation level, four columns, right of the braces' column keeps that column, and a body that spans several lines keeps its continuation lines in their columns. Blank lines directly below the header's last line are removed, so the opening brace takes the line below it. From the first line that holds a comment or the body on, every line stays as written: a comment line above the body stays inside the block, above the body, and a blank line between that comment and the body stays.
@@ -372,6 +372,40 @@ class C
     }
 }
 ```
+
+Example — RH5405, `///` comments behind the header and behind the body, with an `else` below:
+
+```csharp
+class C
+{
+    int M(bool a)
+    {
+        if (a) /// head
+            {|RH5405:return 1;|} /// one
+        else
+            {|RH5405:return 2;|} /** two */
+    }
+}
+```
+
+```csharp
+class C
+{
+    int M(bool a)
+    {
+        if (a) /// head
+        {
+            return 1; /// one
+        }
+        else
+        {
+            return 2; /** two */
+        }
+    }
+}
+```
+
+No blank line is inserted, each comment stays on its line, and the `else` keeps its own line, as with `//` comments.
 
 Example — RH5405, a statement behind the body on its line:
 

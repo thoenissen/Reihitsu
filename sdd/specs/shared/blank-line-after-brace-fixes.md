@@ -5,7 +5,7 @@
 | ID prefix | SHARED-AFTERBRACE |
 | Status | Active |
 | Code owners | — |
-| Uses | SHARED-BLANK-003, FMT-BLANK-005, SHARED-FIX-008, SHARED-STMT-004, SHARED-STMT-007, RH5030-003 |
+| Uses | SHARED-BLANK-003, FMT-BLANK-005, SHARED-FIX-008, SHARED-STMT-004, SHARED-STMT-007, RH5030-003, SHARED-COMMENT-013 |
 
 This spec covers where a code fix puts the blank line that SHARED-BLANK-003 requires between a statement ending with `}` and the next statement of the same block or switch section — the RH5030 fix, which inserts it for the diagnostic it corrects, and the RH3208 fix, which inserts it after the block it creates. Whether the blank line is needed is SHARED-BLANK-003; each rule's spec states when its fix inserts one.
 
@@ -18,9 +18,9 @@ This spec covers where a code fix puts the blank line that SHARED-BLANK-003 requ
 
 ### SHARED-AFTERBRACE-001 — The blank line goes directly before the next statement
 
-When a line break outside any comment stands between the closing brace and the next statement, the code fix MUST insert one line break, in the line ending SHARED-FIX-008 specifies, at the start of the next statement's leading trivia, or directly after the last preprocessor directive in that trivia when there is one. A comment between the brace and the statement therefore stays directly above the statement, below the new blank line, and a directive stays directly below the brace.
+When a line break outside any comment stands between the closing brace and the next statement, the code fix MUST insert one line break, in the line ending SHARED-FIX-008 specifies, directly behind the first of those line breaks, or directly after the last preprocessor directive between the two when there is one. A comment that starts behind the brace belongs to the brace's line, whatever its delimiters are (SHARED-COMMENT-013): it stays behind the brace as written, with the later lines of a `///` comment, and the blank line goes below it. A comment on a line of its own between the brace and the statement stays directly above the statement, below the new blank line, and a directive stays directly below the brace's line.
 
-Why: The comment describes the statement that follows it, so it stays with that statement. A blank line in front of a directive would land inside the region the directive opens or closes; behind the directive it separates the statement without moving the directive (FMT-BLANK-005 makes the same choice).
+Why: A comment on a line of its own describes the statement that follows it, so it stays with that statement; a comment behind the brace is a remark on the block that ends there. A blank line in front of a directive would land inside the region the directive opens or closes; behind the directive it separates the statement without moving the directive (FMT-BLANK-005 makes the same choice).
 
 Example — RH5030:
 
@@ -77,6 +77,102 @@ class C
 }
 ```
 
+Example — `///` and `/** */` comments behind the brace and on a line of their own, for RH5030:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        if (a > 0)
+        {
+            a++;
+        {|RH5030:}|} /// note
+        a++;
+        if (a > 0)
+        {
+            a++;
+        {|RH5030:}|} /** note */
+        /// next
+        a++;
+        if (a > 0)
+        {
+            a++;
+        {|RH5030:}|}
+        /** next */
+        a++;
+        if (a > 0)
+        {
+        {|RH5030:}|} /// note
+#pragma warning disable CS0168
+        a++;
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        if (a > 0)
+        {
+            a++;
+        } /// note
+
+        a++;
+        if (a > 0)
+        {
+            a++;
+        } /** note */
+
+        /// next
+        a++;
+        if (a > 0)
+        {
+            a++;
+        }
+
+        /** next */
+        a++;
+        if (a > 0)
+        {
+        } /// note
+#pragma warning disable CS0168
+
+        a++;
+    }
+}
+```
+
+Example — a `///` comment behind the converted local function, for RH3208:
+
+```csharp
+class C
+{
+    int F(int a)
+    {
+        int L(int x) {|RH3208:=> x|}; /// local
+        return L(a);
+    }
+}
+```
+
+```csharp
+class C
+{
+    int F(int a)
+    {
+        int L(int x)
+        {
+            return x;
+        } /// local
+
+        return L(a);
+    }
+}
+```
+
 Example — RH3208, after the block its fix creates:
 
 ```csharp
@@ -129,7 +225,7 @@ class C
 
 When at least one line break stands between the closing brace and the next statement and every such line break lies inside a comment, so that the statement starts behind the comment on the comment's last line, the RH3208 code fix MUST move the statement onto a new line below the comment's last line, with exactly one blank line in front of it, with the indentation SHARED-STMT-007 states. The comment keeps its text and its place behind the brace, and no whitespace stays at the end of its last line. Inserted line breaks MUST use the line ending SHARED-FIX-008 specifies. The RH5030 code fix withholds itself there instead (RH5030-003).
 
-Why: Inserting only a line break at the start of the statement's leading trivia, as SHARED-AFTERBRACE-001 does, would land behind the comment, leave whitespace at the end of its line, and start the statement at the first column. Moving the statement out from behind the comment gives the output that the statement blank-line fixes give for a statement behind a comment that starts behind the statement before it (SHARED-STMT-004), and that the formatter gives for the same input. The moved statement is indented as the statements the statement blank-line fixes move do (SHARED-STMT-007).
+Why: Inserting only a line break in front of the statement would land behind the comment, leave whitespace at the end of its line, and start the statement at the first column. Moving the statement out from behind the comment gives the output that the statement blank-line fixes give for a statement behind a comment that starts behind the statement before it (SHARED-STMT-004), and that the formatter gives for the same input. The moved statement is indented as the statements the statement blank-line fixes move do (SHARED-STMT-007).
 
 Example — RH3208:
 
