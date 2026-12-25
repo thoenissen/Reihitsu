@@ -157,6 +157,7 @@ For the lead, not part of the question:
 - Requirements touched: FMT-DOC-009, FMT-DOC-011, FMT-DOC-016, FMT-PIPE-032, RH8307-004. Under A, the results of the RH8307 and RH8305 fixes change too, where the element is indented behind `/// `. The change doc gets the answer as a further visible change and decision.
 - Under A and C, text in front of the start tag does not count: the end tag takes the indentation of that line.
 - A's output is stable on `main` (`scripts/format.sh`) and compiles. B's is the output of the throwaway build. Files that `main` already formatted keep their unindented end tags under every option, because that shape is canonical.
+- One existing test pins B's shape for content beside the start tag: `ReihitsuFormatterDocumentationElementTests.EverythingOutsideTheElementStaysAsWritten` (FMT-PIPE-032), whose `///   <summary>Total` gets its content and end tag directly behind `/// `. A would change its expected value. No spec example shows the shape.
 - Occurrence: no line in `src/` holds an indented block element in a `///` comment; Scruffy was not searched for this.
 
 ## Internal choices
