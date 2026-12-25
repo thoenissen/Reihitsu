@@ -47,6 +47,7 @@ The maintainer also took the recommended option of the second batch:
 | 9 | Spec author | Answered pattern 5A: a summary whose start tag spans lines, an empty one included | Gets its three lines | Reason of 5A: same shape whether or not the start tag wraps | Covered by 5A; list in the PR | b43a707 |
 | 10 | Spec author | Answered pattern 7A: several empty first lines | All go | Reason of 7A | Covered by 7A; list in the PR | b43a707 |
 | 11 | Spec author | Other internal choices of 04-spec-author.md | Accepted | Consistent with decisions 1 and 2 | Prefixed and differently cased names follow the accepted comparison | b43a707 |
+| 12 | Spec author | FMT-DOC-018 refers to FMT-DOC-011 for the empty edge lines of `<code>` | Accepted | Its `Why:` would otherwise contradict 8A | Decided by 8A | see 05-spec-author.md |
 
 ## Follow-up candidates
 
@@ -55,4 +56,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-All output questions (1 to 8) are answered. Next: spec author carries out 8A (an example, a decision row), then the test implementer.
+Spec complete (04 and 05-spec-author.md). Next: test implementer, then implementer.
