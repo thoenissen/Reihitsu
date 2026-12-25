@@ -742,6 +742,39 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
         await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for a <c>///</c> comment behind code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindCodeIsNotWithheldForItself(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; {|RH8401:///|} slashes
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++; // slashes
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -243,8 +243,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -258,7 +258,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5513:[A /* c */]|} void M()
+                                    {|RH5513:[A // c
+                                    ]|} void M()
                                     {
                                     }
                                 }
@@ -268,7 +269,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A // c
+                                     ]
                                      void M()
                                      {
                                      }
@@ -1046,45 +1048,6 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that an attribute list behind a field, separated from it by a comment on their line, starts the next line at
-    /// the depth of the class body, and the comment stays behind the field, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-ATTR-026")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesTheAttributeListFromAFieldInFrontAcrossACommentThatStaysBehindTheField(string endOfLine)
-    {
-        const string testCode = """
-                                using System;
-
-                                class C
-                                {
-                                    int _a; /* c */ {|RH5513:[Obsolete]|} void M()
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 using System;
-
-                                 class C
-                                 {
-                                     int _a; /* c */
-                                     [Obsolete]
-                                     void M()
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that the member behind the method, on a line indented with spaces off the depth, starts its line with
     /// spaces at the depth of the class body, as the method and its list do, under LF and CRLF
     /// </summary>
@@ -1687,10 +1650,10 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the SHARED-ATTR-029 example: the code fix is offered for a list with a block comment, a list whose line comment
-    /// keeps its <c>]</c> on a later line, and a list with a directive and disabled text between its brackets; each fix moves
-    /// the method onto the line behind the <c>]</c>, Fix All corrects all three in one iteration, and the trivia between the
-    /// brackets stays between the same two tokens, under LF and CRLF
+    /// Verifies the SHARED-ATTR-029 example: the code fix is offered for a list whose line comment keeps its <c>]</c> on a
+    /// later line, and a list with a directive and disabled text between its brackets; each fix moves the method onto the line
+    /// behind the <c>]</c>, Fix All corrects both in one iteration, and the trivia between the brackets stays between the same
+    /// two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1704,10 +1667,6 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5513:[A /* c */]|} void M()
-                                    {
-                                    }
-
                                     {|RH5513:[A // c
                                     ]|} void N()
                                     {
@@ -1729,11 +1688,6 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
-                                     void M()
-                                     {
-                                     }
-
                                      [A // c
                                      ]
                                      void N()
@@ -1759,98 +1713,71 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment inside the argument list of its attribute, and that the
-    /// comment stays where it is, under LF and CRLF
+    /// Verifies that a comment between the brackets of a list, or inside the argument list of its attribute, on the line that
+    /// the fix would split, withholds the fix: a comment that RH5104 reports stands on a line that the fix would change, so the
+    /// diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-ATTR-029")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyCodeFixKeepsACommentInsideTheArgumentListOfTheListsAttribute(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentInsideTheBracketsOnTheLineOfTheMethodWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    {|RH5513:[A(1 /* c */)]|} void N()
-                                    {
-                                    }
-                                }
+        const string source = """
+                              class C
+                              {
+                                  {|RH5513:[A(1) /* c */]|} void M()
+                                  {
+                                  }
 
-                                sealed class A : System.Attribute
-                                {
-                                    public A(int x)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     [A(1 /* c */)]
-                                     void N()
-                                     {
-                                     }
-                                 }
+                                  {|RH5513:[A(1 /* c */)]|} void N()
+                                  {
+                                  }
+                              }
 
-                                 sealed class A : System.Attribute
-                                 {
-                                     public A(int x)
-                                     {
-                                     }
-                                 }
-                                 """;
+                              sealed class A : System.Attribute
+                              {
+                                  public A(int x)
+                                  {
+                                  }
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a delimited documentation comment between its brackets, whether
-    /// the parser reads it as structured trivia or not, and that the comment stays where it is
+    /// Verifies that a delimited documentation comment between the brackets of a list, whether the parser reads it as
+    /// structured trivia or not, withholds the fix: a comment that RH5104 reports stands on a line that the fix would change,
+    /// so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-ATTR-029")]
     [DataRow(DocumentationMode.Parse)]
     [DataRow(DocumentationMode.None)]
-    public async Task VerifyCodeFixKeepsADelimitedDocumentationCommentBetweenTheListsBrackets(DocumentationMode documentationMode)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyADelimitedDocumentationCommentBetweenTheBracketsWithholdsTheFix(DocumentationMode documentationMode)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    {|RH5513:[A /** c */]|} void M()
-                                    {
-                                    }
-                                }
+        const string source = """
+                              class C
+                              {
+                                  {|RH5513:[A /** c */]|} void M()
+                                  {
+                                  }
+                              }
 
-                                sealed class A : System.Attribute;
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     [A /** c */]
-                                     void M()
-                                     {
-                                     }
-                                 }
+                              sealed class A : System.Attribute;
+                              """;
 
-                                 sealed class A : System.Attribute;
-                                 """;
-
-        await Verify(testCode,
-                     fixedCode,
-                     test => test.SolutionTransforms.Add((solution,
-                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                            ? solution.WithProjectParseOptions(projectId,
-                                                                                                               parseOptions.WithDocumentationMode(documentationMode))
-                                                                            : solution));
+        await VerifyNoCodeFixIsOffered(source, documentationMode);
     }
 
     /// <summary>
-    /// Verifies that two lists on the method's line, each with a comment between its brackets, are both fixed by Fix All in one
-    /// iteration, each list on its own line, under LF and CRLF
+    /// Verifies that a list with a comment that keeps its <c>]</c> on the next line and a second list on the line of that
+    /// <c>]</c> are both fixed by Fix All in one iteration, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1858,12 +1785,13 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     [Requirement("SHARED-ATTR-029")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixAllPlacesTwoListsWithCommentsBetweenTheirBracketsOnLinesOfTheirOwn(string endOfLine)
+    public async Task VerifyFixAllPlacesTwoListsBehindACommentBetweenTheBracketsOnLinesOfTheirOwn(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5513:[A /* c */]|} {|RH5513:[B /* d */]|} void M()
+                                    {|RH5513:[A // c
+                                    ]|} {|RH5513:[B]|} void M()
                                     {
                                     }
                                 }
@@ -1875,8 +1803,9 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
-                                     [B /* d */]
+                                     [A // c
+                                     ]
+                                     [B]
                                      void M()
                                      {
                                      }
@@ -1989,8 +1918,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a <c>param:</c> list with a comment between its brackets is reported and fixed, and that one with a
-    /// comment between it and the method is not reported, as for a list without a specifier, under LF and CRLF
+    /// Verifies that a <c>param:</c> list with a comment that keeps its <c>]</c> on the next line is reported and fixed, and
+    /// that one with a comment between it and the method is not reported, as for a list without a specifier, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2005,7 +1934,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string testData = """
                                 class C
                                 {
-                                    {|RH5513:[param: A /* c */]|} void M()
+                                    {|RH5513:[param: A // c
+                                    ]|} void M()
                                     {
                                     }
 
@@ -2025,7 +1955,8 @@ public class RH5513MethodAttributesMustFollowPlacementRulesAnalyzerTests : Batch
         const string fixedData = """
                                  class C
                                  {
-                                     [param: A /* c */]
+                                     [param: A // c
+                                     ]
                                      void M()
                                      {
                                      }

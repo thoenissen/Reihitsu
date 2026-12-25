@@ -307,9 +307,8 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the spec example of comments that end on the statement's line: a block comment that starts the statement's
-    /// line and a comment that starts an earlier line each get exactly one blank line above the line they start on, and a
-    /// comment that starts behind the statement before it makes the fix move the statement below it
+    /// Verifies the spec example of comments that end on the statement's line: a block comment that starts the statement's line
+    /// and a comment that starts an earlier line each get exactly one blank line above the line they start on
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -327,9 +326,6 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                         a++;
                                         /* a
                                         b */ {|RH5002:if|} (a > 2) { }
-
-                                        a++; /* a
-                                        b */ {|RH5002:if|} (a > 3) { }
                                     }
                                 }
                                 """;
@@ -346,11 +342,6 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
 
                                          /* a
                                          b */ if (a > 2) { }
-
-                                         a++; /* a
-                                         b */
-
-                                         if (a > 3) { }
                                      }
                                  }
                                  """;
@@ -359,7 +350,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                      fixedCode,
                      test =>
                      {
-                         test.NumberOfIncrementalIterations = 3;
+                         test.NumberOfIncrementalIterations = 2;
                          test.NumberOfFixAllIterations = 1;
                      });
     }
@@ -650,36 +641,42 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
 
     /// <summary>
     /// Verifies one application of the fix moves a statement out from behind a multi-line comment that starts behind the
-    /// statement before it and holds every line break between them, with one blank line and no whitespace at the end of
-    /// the comment's last line
+    /// statement before it and holds every line break between them, with one blank line and no whitespace at the end of the
+    /// comment's last line, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
     public async Task VerifyFixMovesStatementBehindCommentStartingBehindPreviousStatement()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M(int a)
-                                    {
-                                        a++; /* a
-                                        b */ {|RH5002:if|} (a > 7) { }
-                                    }
+                                    static int N(Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {N(() => { a++; /* a
+                                        b */ {|RH5002:if|} (a > 3) { } return a; })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M(int a)
-                                     {
-                                         a++; /* a
+                                     static int N(Func<int> f) => f();
+
+                                     string M(int a) => $"""
+                                         {N(() => { a++; /* a
                                          b */
 
-                                         if (a > 7) { }
-                                     }
+                                             if (a > 3) { } return a; })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -691,36 +688,67 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies the spec example: outside an interpolated string, a comment that starts behind the statement before it and ends
+    /// on the statement's line shares that line with the statement that the fix would move, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-STMT-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleCommentStartingBehindThePreviousStatementWithholdsTheFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; /* a
+                                      b */ {|RH5002:if|} (a > 3) { }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
     /// Verifies one application of the fix moves a statement out from behind a multi-line comment that starts behind the
-    /// statement before it under CRLF line endings
+    /// statement before it under CRLF line endings, in an interpolated string that spans lines, where RH5104 does not report
+    /// the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
     public async Task VerifyFixMovesStatementBehindCommentStartingBehindPreviousStatementWithCarriageReturnLineFeed()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M(int a)
-                                    {
-                                        a++; /* a
-                                        b */ {|RH5002:if|} (a > 7) { }
-                                    }
+                                    static int N(Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {N(() => { a++; /* a
+                                        b */ {|RH5002:if|} (a > 3) { } return a; })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M(int a)
-                                     {
-                                         a++; /* a
+                                     static int N(Func<int> f) => f();
+
+                                     string M(int a) => $"""
+                                         {N(() => { a++; /* a
                                          b */
 
-                                         if (a > 7) { }
-                                     }
+                                             if (a > 3) { } return a; })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(NormalizeToCarriageReturnLineFeed(testCode),
                      NormalizeToCarriageReturnLineFeed(fixedCode),
@@ -775,33 +803,40 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
 
     /// <summary>
     /// Verifies one application of the fix moves a statement that shares its line with the statement before it and a block
-    /// comment between them to a new line, leaving the comment behind the statement before it
+    /// comment between them to a new line, leaving the comment behind the statement before it, in an interpolated string that
+    /// spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-STMT-004")]
     public async Task VerifyFixMovesStatementBehindSingleLineCommentSharingPreviousStatementLine()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M(int a)
-                                    {
-                                        a++; /* c */ {|RH5002:if|} (a > 7) { }
-                                    }
+                                    static int N(Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {N(() => { a++; /* c */ {|RH5002:if|} (a > 3) { } return a; })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M(int a)
-                                     {
-                                         a++; /* c */
+                                     static int N(Func<int> f) => f();
 
-                                         if (a > 7) { }
-                                     }
+                                     string M(int a) => $"""
+                                         {N(() => { a++; /* c */
+
+                                             if (a > 3) { } return a; })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2414,9 +2449,9 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the SHARED-STMT-007 example inside an object initializer: behind the rest of a block comment and next to a
-    /// statement that stands two columns right of the list's column, both moved statements take the column one level below
-    /// the line of their block's opening brace, under LF and CRLF
+    /// Verifies the SHARED-STMT-007 example inside an object initializer: behind two statements and next to a statement that
+    /// stands two columns right of the list's column, both moved statements take the column one level below the line of their
+    /// block's opening brace, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2443,8 +2478,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                         {
                                             A = value =>
                                             {
-                                                value++; /* x
-                                                        y */ value++; {|RH5002:if|} (value > 2) { }
+                                                value++; value++; {|RH5002:if|} (value > 2) { }
                                             },
                                             B = value =>
                                             {
@@ -2470,8 +2504,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                          {
                                              A = value =>
                                              {
-                                                 value++; /* x
-                                                         y */ value++;
+                                                 value++; value++;
 
                                                  if (value > 2) { }
                                              },
@@ -2657,26 +2690,34 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     [Requirement("SHARED-FIX-016")]
     public async Task SpecExampleMovedStatementCopiesTheTabInFrontOfTheOpeningLineAsASpace(string endOfLine)
     {
-        const string source = """
+        const string source = """"
+                              using System;
+
                               class C
                               {
-                                  void M(int a)
-                                  /* a
-                              →*/ { a++; {|RH5002:if|} (a > 0) { }
-                                  }
+                                  static int N(Func<int> f) => f();
+
+                                  string M(int a) => $"""
+                                      {N(() => /* a
+                              →*/ { a++; {|RH5002:if|} (a > 0) { } return a; })}
+                                      """;
                               }
-                              """;
-        const string fixedSource = """
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
                                    class C
                                    {
-                                       void M(int a)
-                                       /* a
+                                       static int N(Func<int> f) => f();
+
+                                       string M(int a) => $"""
+                                           {N(() => /* a
                                    →*/ { a++;
 
-                                        if (a > 0) { }
-                                       }
+                                        if (a > 0) { } return a; })}
+                                           """;
                                    }
-                                   """;
+                                   """";
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
@@ -2913,43 +2954,8 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that outside an object initializer, a statement behind the rest of a block comment that starts behind an
-    /// earlier statement takes the column one level below the line of its block's opening brace, as it does inside one
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-STMT-007")]
-    public async Task MovedStatementBehindTheRestOfABlockCommentTakesColumnBelowOpeningBraceOutsideObjectInitializer()
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(int a)
-                                    {
-                                        a++; /* x
-                                                y */ a++; {|RH5002:if|} (a > 2) { }
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(int a)
-                                     {
-                                         a++; /* x
-                                                 y */ a++;
-
-                                         if (a > 2) { }
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
-    }
-
-    /// <summary>
     /// Verifies that inside an anonymous object, a collection initializer, and a <c>with</c> initializer, a statement behind
-    /// the rest of a block comment is moved one level below the line of its block's opening brace
+    /// one that stands off the list's column is moved one level below the line of its block's opening brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2970,8 +2976,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                         {
                                             A = (Action<int>)(value =>
                                             {
-                                                value++; /* x
-                                                        y */ value++; {|RH5002:if|} (value > 2) { }
+                                                  value++; {|RH5002:if|} (value > 2) { }
                                             }),
                                         };
                                     }
@@ -2982,8 +2987,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                         {
                                             value =>
                                             {
-                                                value++; /* x
-                                                        y */ value++; {|RH5002:if|} (value > 2) { }
+                                                  value++; {|RH5002:if|} (value > 2) { }
                                             },
                                         };
                                     }
@@ -2994,8 +2998,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                         {
                                             A = value =>
                                             {
-                                                value++; /* x
-                                                        y */ value++; {|RH5002:if|} (value > 2) { }
+                                                  value++; {|RH5002:if|} (value > 2) { }
                                             },
                                         };
                                     }
@@ -3015,8 +3018,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                          {
                                              A = (Action<int>)(value =>
                                              {
-                                                 value++; /* x
-                                                         y */ value++;
+                                                   value++;
 
                                                  if (value > 2) { }
                                              }),
@@ -3029,8 +3031,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                          {
                                              value =>
                                              {
-                                                 value++; /* x
-                                                         y */ value++;
+                                                   value++;
 
                                                  if (value > 2) { }
                                              },
@@ -3043,8 +3044,7 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                          {
                                              A = value =>
                                              {
-                                                 value++; /* x
-                                                         y */ value++;
+                                                   value++;
 
                                                  if (value > 2) { }
                                              },
@@ -3095,6 +3095,112 @@ public class RH5002IfStatementsShouldBePrecededByABlankLineAnalyzerTests : Batch
                                  """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, "\n");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix writes a blank line below a line with a comment behind its code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineAboveTheInsertedBlankLineDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int b)
+                                  {
+                                      b++; // two
+                                      {|RH5002:if|} (b > 0)
+                                      {
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int b)
+                                       {
+                                           b++; // two
+
+                                           if (b > 0)
+                                           {
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment on the line that the fix would split withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleACommentInFrontOfTheStatementOnALineItSharesWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; /* note */ {|RH5002:if|} (a > 0) { }
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment inside an interpolated string that spans lines, on the line that the fix
+    /// splits, does not withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleACommentInsideAnInterpolatedStringThatSpansLinesDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """"
+                              using System;
+
+                              class C
+                              {
+                                  static int F(Action f) => 1;
+
+                                  string N(int x) => $"""
+                                      {F(() => { x++; /* f */ {|RH5002:if|} (x > 0) { } })}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
+                                   class C
+                                   {
+                                       static int F(Action f) => 1;
+
+                                       string N(int x) => $"""
+                                           {F(() => { x++; /* f */
+
+                                               if (x > 0) { } })}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

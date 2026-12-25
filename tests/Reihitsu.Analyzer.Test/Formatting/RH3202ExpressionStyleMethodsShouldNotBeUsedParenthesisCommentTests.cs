@@ -18,8 +18,9 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
     #region Tests
 
     /// <summary>
-    /// Verifies the change doc's example: the fix keeps the signature as written, and writes one space behind the comment that
-    /// follows the <c>(</c> in the body it lays out, as the formatter does
+    /// Verifies the fix keeps the signature with a comment on a line of its own as written, and writes one space behind the
+    /// comment that follows the <c>(</c> in the body it lays out, as the formatter does; the comment stands in an interpolated
+    /// string that spans lines, where RH5104 does not report it
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -29,24 +30,32 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
     [DataRow("\r\n")]
     public async Task VerifyFixWritesOneSpaceBehindACommentThatFollowsAParenthesisInTheBody(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    int N(/* c */int a) {|RH3202:=> Get(/* c */ a)|};
+                                    string N(
+                                        /* c */
+                                        int a) {|RH3202:=> $"""
+                                        {Get(/* c */a)}
+                                        """|};
 
                                     int Get(int value)
                                     {
                                         return value;
                                     }
                                 }
-                                """;
+                                """";
 
-        const string resultData = """
+        const string resultData = """"
                                   class C
                                   {
-                                      int N(/* c */int a)
+                                      string N(
+                                          /* c */
+                                          int a)
                                       {
-                                          return Get(/* c */ a);
+                                          return $"""
+                                                  {Get(/* c */ a)}
+                                                  """;
                                       }
 
                                       int Get(int value)
@@ -54,14 +63,15 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
                                           return value;
                                       }
                                   }
-                                  """;
+                                  """";
 
         await VerifyCodeFixWithEndOfLine(testData, resultData, endOfLine);
     }
 
     /// <summary>
     /// Verifies that the fix, which lays out the body through the formatter, leaves a delimited documentation comment inside an
-    /// argument list where it was written and wraps nothing
+    /// argument list where it was written and wraps nothing, in an interpolated string that spans lines, where RH5104 does not
+    /// report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -69,21 +79,35 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
     [Requirement("FMT-DOC-014")]
     public async Task FixDoesNotWrapAnArgumentListWithADocumentationCommentThatDocumentsNothing()
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    int N(int a, int b) {|RH3202:=> N(1, /** x */ 2)|};
+                                    int N(int a, int b)
+                                    {
+                                        return a + b;
+                                    }
+
+                                    string M() {|RH3202:=> $"""
+                                        {N(1, /** x */ 2)}
+                                        """|};
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
                                      int N(int a, int b)
                                      {
-                                         return N(1, /** x */ 2);
+                                         return a + b;
+                                     }
+
+                                     string M()
+                                     {
+                                         return $"""
+                                                 {N(1, /** x */ 2)}
+                                                 """;
                                      }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testData, fixedData);
     }
@@ -102,6 +126,55 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
     [DataRow("\r\n")]
     public async Task SpecExampleCommentThatTouchesTheChangedCodeStaysAsWritten(string endOfLine)
     {
+        const string source = """"
+                              class C
+                              {
+                                  /** b */int N(int a) {|RH3202:=> Offset(a)|};
+
+                                  string M(int a) {|RH3202:=> $"""
+                                      {Offset(a/* c */)}
+                                      """|};
+
+                                  static int Offset(int value)
+                                  {
+                                      return value;
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       /** b */int N(int a)
+                                       {
+                                           return Offset(a);
+                                       }
+
+                                       string M(int a)
+                                       {
+                                           return $"""
+                                                   {Offset(a /* c */)}
+                                                   """;
+                                       }
+
+                                       static int Offset(int value)
+                                       {
+                                           return value;
+                                       }
+                                   }
+                                   """";
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: comments that RH5104 reports in front of, inside, and behind the converted method
+    /// withhold the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleReportedCommentsThatTouchOrStandInTheChangedCodeWithholdTheFix()
+    {
         const string source = """
                               class C
                               {
@@ -113,22 +186,8 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
                                   }
                               }
                               """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /* b */int N(int a)
-                                       {
-                                           return Offset(a /* c */);
-                                       }// d
 
-                                       static int Offset(int value)
-                                       {
-                                           return value;
-                                       }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     #endregion // Tests
@@ -138,29 +197,37 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedParenthesisCommentTests 
     /// <inheritdoc/>
     protected override FixAllScenario GetFixAllScenario()
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    int First(int a) {|#0:=> (/* c */a + 1) * 2|};
+                                    string First(int a) {|#0:=> $"""
+                                        {(/* c */a + 1) * 2}
+                                        """|};
 
-                                    int Second(int a) {|#1:=> (/* c */ a + 2) * 2|};
+                                    string Second(int a) {|#1:=> $"""
+                                        {(/* c */ a + 2) * 2}
+                                        """|};
                                 }
-                                """;
+                                """";
 
-        const string resultData = """
+        const string resultData = """"
                                   class C
                                   {
-                                      int First(int a)
+                                      string First(int a)
                                       {
-                                          return (/* c */ a + 1) * 2;
+                                          return $"""
+                                                  {(/* c */ a + 1) * 2}
+                                                  """;
                                       }
 
-                                      int Second(int a)
+                                      string Second(int a)
                                       {
-                                          return (/* c */ a + 2) * 2;
+                                          return $"""
+                                                  {(/* c */ a + 2) * 2}
+                                                  """;
                                       }
                                   }
-                                  """;
+                                  """";
 
         // Verifies that two methods whose expressions hold such a comment are fixed in one Fix All iteration
         return new FixAllScenario(testData.Replace("\r\n", "\n"),

@@ -926,7 +926,8 @@ public class RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzerTests : 
                                 {
                                     static string? S;
 
-                                    string P /* p */ { get; } = S
+                                    string P /* p */ { get; } =
+                                        S
                                         {|RH5116:!|};
                                 }
                                 """;
@@ -936,7 +937,8 @@ public class RH5116NullForgivingOperatorMustStayOnExpressionLineAnalyzerTests : 
                                  {
                                      static string? S;
 
-                                     string P /* p */ { get; } = S!;
+                                     string P /* p */ { get; } =
+                                         S!;
                                  }
                                  """;
 

@@ -990,17 +990,18 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifying the specification example: a comment inside an accessor of a list on one line travels with its accessor
-    /// when the accessors swap places within the line
+    /// Verifies that a comment inside an accessor of a list on one line withholds the fix, which would swap the accessors
+    /// within the line: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported
+    /// and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-ORDER-009")]
     [Requirement("RH7107-004")]
-    public async Task CommentInsideAnAccessorTravelsWithItWhenTheAccessorsSwapWithinTheLine(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInsideAnAccessorOfAListOnOneLineWithholdsTheSwap(string endOfLine)
     {
         const string source = """
                               class C
@@ -1009,64 +1010,32 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A { get => 1; set { /* s */ } }
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifying that a comment inside the expression body of the moved accessor travels with it when the accessors swap
-    /// places within the line
+    /// Verifying that a comment below the closing brace of an accessor list on one line stands outside the list and does not
+    /// withhold the swap
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-ORDER-009")]
     [Requirement("RH7107-004")]
-    public async Task CommentInsideTheExpressionBodyOfTheMovedAccessorTravelsWithIt()
+    public async Task CommentBelowTheClosingBraceOfAListOnOneLineKeepsTheSwap()
     {
         const string source = """
                               class C
                               {
-                                  public int A { set { } {|RH7107:get|} => /* one */ 1; }
+                                  public int A { set { } {|RH7107:get|} => 1; }
+                                  // value
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       public int A { get => /* one */ 1; set { } }
-                                   }
-                                   """;
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifying that a comment behind the closing brace of an accessor list on one line stands outside the list and does
-    /// not withhold the swap
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-ORDER-009")]
-    [Requirement("RH7107-004")]
-    public async Task CommentBehindTheClosingBraceOfAListOnOneLineKeepsTheSwap()
-    {
-        const string source = """
-                              class C
-                              {
-                                  public int A { set { } {|RH7107:get|} => 1; } // value
-                              }
-                              """;
-
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       public int A { get => 1; set { } } // value
+                                       public int A { get => 1; set { } }
+                                       // value
                                    }
                                    """;
 

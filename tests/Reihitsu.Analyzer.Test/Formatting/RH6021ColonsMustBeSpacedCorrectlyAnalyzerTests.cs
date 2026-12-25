@@ -645,7 +645,8 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
     /// <summary>
     /// Verifies that a base-list or constructor-initializer colon with a comment on one side of its line and a missing space on
-    /// the other is reported, and that the fix inserts the space only on the side without the comment
+    /// the other is reported for its other side only, and that the comment withholds the fix: a comment that RH5104 reports
+    /// stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -654,85 +655,51 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH6021-005")]
     [Requirement("SHARED-SPACING-002")]
-    public async Task VerifyFixCorrectsOnlyTheSideWithoutAComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentOnTheLineOfTheColonWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class B
-                                {
-                                    public B()
-                                    {
-                                    }
+        const string source = """
+                              class B
+                              {
+                                  public B()
+                                  {
+                                  }
 
-                                    public B(int a)
-                                    {
-                                    }
-                                }
+                                  public B(int a)
+                                  {
+                                  }
+                              }
 
-                                class C{|RH6021::|}/* c */ B
-                                {
-                                }
+                              class C{|RH6021::|}/* c */ B
+                              {
+                              }
 
-                                class D /* c */{|RH6021::|}B
-                                {
-                                }
+                              class D /* c */{|RH6021::|}B
+                              {
+                              }
 
-                                class E{|RH6021::|}/** c */ B
-                                {
-                                    public E()/* c */{|RH6021::|}base(1)
-                                    {
-                                    }
+                              class E{|RH6021::|}/** c */ B
+                              {
+                                  public E()/* c */{|RH6021::|}base(1)
+                                  {
+                                  }
 
-                                    public E(int a){|RH6021::|}/* c */this()
-                                    {
-                                    }
-                                }
+                                  public E(int a){|RH6021::|}/* c */this()
+                                  {
+                                  }
+                              }
 
-                                class F /** c */{|RH6021::|}B
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class B
-                                 {
-                                     public B()
-                                     {
-                                     }
+                              class F /** c */{|RH6021::|}B
+                              {
+                              }
+                              """;
 
-                                     public B(int a)
-                                     {
-                                     }
-                                 }
-
-                                 class C :/* c */ B
-                                 {
-                                 }
-
-                                 class D /* c */: B
-                                 {
-                                 }
-
-                                 class E :/** c */ B
-                                 {
-                                     public E()/* c */: base(1)
-                                     {
-                                     }
-
-                                     public E(int a) :/* c */this()
-                                     {
-                                     }
-                                 }
-
-                                 class F /** c */: B
-                                 {
-                                 }
-                                 """;
-
-        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that a base-list colon next to a comment that spans lines, starts the line, or ends it is reported for its other
-    /// side only, and that the fix leaves the comment and the line break unchanged
+    /// Verifies that a base-list colon next to a comment on a line of its own is reported for its other side only, and that the
+    /// fix leaves the comment and the line break unchanged
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -741,7 +708,7 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
     [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH6021-005")]
     [Requirement("SHARED-SPACING-002")]
-    public async Task VerifyFixKeepsACommentThatSpansTheLineOfTheColon(string endOfLine)
+    public async Task VerifyFixKeepsACommentOnTheLineNextToTheColon(string endOfLine)
     {
         const string testData = """
                                 class B
@@ -755,22 +722,21 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
 
-                                class C /* x
-                                    y */{|RH6021::|}B
-                                {
-                                }
-
-                                class D{|RH6021::|}/* x
-                                    y */ B
+                                class D{|RH6021::|}
+                                    /* x
+                                    y */
+                                    B
                                 {
                                 }
 
                                 class E
-                                    /* c */{|RH6021::|}B
+                                    /* c */
+                                    {|RH6021::|}B
                                 {
                                 }
 
-                                class F{|RH6021::|} // c
+                                class F{|RH6021::|}
+                                    // c
                                     B
                                 {
                                 }
@@ -787,22 +753,21 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
                                      }
                                  }
 
-                                 class C /* x
-                                     y */: B
-                                 {
-                                 }
-
-                                 class D :/* x
-                                     y */ B
+                                 class D :
+                                     /* x
+                                     y */
+                                     B
                                  {
                                  }
 
                                  class E
-                                     /* c */: B
+                                     /* c */
+                                     : B
                                  {
                                  }
 
-                                 class F : // c
+                                 class F :
+                                     // c
                                      B
                                  {
                                  }
@@ -1031,49 +996,34 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTestsB
 
     /// <summary>
     /// Verifies that a constructor-initializer colon glued to the parameter list and directly followed by a documentation
-    /// comment is reported for its leading side only, and that the fix inserts one space there and leaves the comment
-    /// behind the colon
+    /// comment is reported for its leading side only, and that the comment, which documents nothing, withholds the fix: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6021-001")]
-    [Requirement("RH6021-004")]
-    public async Task VerifyOnlyLeadingSideIsFixedWhenStrayDocumentationCommentEndsTrailingSide()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyOnlyLeadingSideIsReportedWhenStrayDocumentationCommentEndsTrailingSide()
     {
-        const string testData = """
-                                internal class B
-                                {
-                                    public B(int a)
-                                    {
-                                    }
-                                }
+        const string source = """
+                              internal class B
+                              {
+                                  public B(int a)
+                                  {
+                                  }
+                              }
 
-                                internal class C : B
-                                {
-                                    public C(){|#0::|}/// x
-                                        base(1)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class B
-                                 {
-                                     public B(int a)
-                                     {
-                                     }
-                                 }
+                              internal class C : B
+                              {
+                                  public C(){|RH6021::|}/// x
+                                      base(1)
+                                  {
+                                  }
+                              }
+                              """;
 
-                                 internal class C : B
-                                 {
-                                     public C() :/// x
-                                         base(1)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH6021ColonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     #endregion // Tests

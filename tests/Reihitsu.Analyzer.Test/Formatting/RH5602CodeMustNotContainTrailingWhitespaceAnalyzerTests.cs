@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -170,20 +171,27 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that trailing whitespace immediately after a multi-line comment's closing delimiter, on the same
-    /// line, is still detected and fixed, since that whitespace sits outside the comment's own trivia and the
-    /// formatter can remove it
+    /// Verifies that trailing whitespace behind the closing delimiter of a multi-line comment that shares its line with code is
+    /// still detected, since that whitespace sits outside the comment, and that the comment withholds the fix: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5602-001")]
-    [Requirement("RH5602-004")]
-    public async Task VerifyTrailingWhitespaceAfterMultiLineCommentIsStillFlagged()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyTrailingWhitespaceBehindACommentIsReportedAndTheCommentWithholdsTheFix()
     {
-        const string testData = "internal class TestClass\r\n{\r\n    void Method()\r\n    {\r\n        var value = 0; /* note */{|#0:   |}\r\n    }\r\n}";
-        const string fixedData = "internal class TestClass\r\n{\r\n    void Method()\r\n    {\r\n        var value = 0; /* note */\r\n    }\r\n}";
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      var value = 0; /* note */{|RH5602:   |}
+                                  }
+                              }
+                              """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5602CodeMustNotContainTrailingWhitespaceAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -846,6 +854,53 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzerTests : BatchCode
                                  """;
 
         await Verify(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All removes the whitespace at the end of a line without a comment, and leaves the whitespace behind a
+    /// comment that shares its line with code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInFrontOfTheReportedWhitespaceWithholdsTheFixInFixAll(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++;{|RH5602:  |}
+                                      a++; // c
+                                      /* d */{|RH5602:  |}
+                                      a--; /* e */{|RH5602:  |}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++;
+                                           a++; // c
+                                           /* d */
+                                           a--; /* e */{|RH5602:  |}
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     #endregion // Tests

@@ -545,31 +545,25 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies that a line comment behind the last clause stays behind it, and the body below keeps its lines
+    /// Verifies that a line comment behind the last clause withholds the fix, under LF and CRLF: a comment that RH5104 reports
+    /// stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5110-003")]
-    public async Task VerifyFixKeepsALineCommentBehindTheLastClause(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyALineCommentBehindTheLastClauseWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C<T> {|RH5110:where|} T : class // c
-                                {
-                                    T  _x;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C<T>
-                                     where T : class // c
-                                 {
-                                     T  _x;
-                                 }
-                                 """;
+        const string source = """
+                              class C<T> {|RH5110:where|} T : class // c
+                              {
+                                  T  _x;
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1553,8 +1547,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     }
 
     /// <summary>
-    /// Verifies that a tab inside a comment in front of the first token of an expression that spans lines counts as one
-    /// column, so the later line stays under the first argument, under LF and CRLF
+    /// Verifies that a tab inside a comment in front of the first token of an expression that spans lines counts as one column,
+    /// so the later line stays under the first argument, under LF and CRLF, in an interpolated string that spans lines, where
+    /// RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1566,26 +1561,44 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeAroundTheClau
     [Requirement("SHARED-FIX-015")]
     public async Task VerifyATabInsideACommentOnTheLineOfTheFirstTokenOfAnExpressionCountsAsOneColumn(string endOfLine)
     {
-        const string source = """
+        const string source = """"
                               class C
                               {
-                                  int M<T>() /*→*/ {|RH5110:where|} T : class => Foo(1,
-                                                                          2);
+                                  static int F(System.Func<int> f) => f();
 
-                                  int Foo(int a, int b) => a;
+                                  static int Foo(int a, int b) => a;
+
+                                  string S() => $"""
+                                      {F(() =>
+                                      {
+                                          int M<T>() /*→*/ {|RH5110:where|} T : class => Foo(1,
+                                                                                  2);
+
+                                          return M<string>();
+                                      })}
+                                      """;
                               }
-                              """;
-        const string fixedSource = """
+                              """";
+        const string fixedSource = """"
                                    class C
                                    {
-                                       int M<T>() /*→*/
-                                           where T : class
-                                           => Foo(1,
-                                                  2);
+                                       static int F(System.Func<int> f) => f();
 
-                                       int Foo(int a, int b) => a;
+                                       static int Foo(int a, int b) => a;
+
+                                       string S() => $"""
+                                           {F(() =>
+                                           {
+                                               int M<T>() /*→*/
+                                                   where T : class
+                                                   => Foo(1,
+                                                          2);
+
+                                               return M<string>();
+                                           })}
+                                           """;
                                    }
-                                   """;
+                                   """";
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }

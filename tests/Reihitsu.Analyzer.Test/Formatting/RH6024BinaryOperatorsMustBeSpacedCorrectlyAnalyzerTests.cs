@@ -1189,7 +1189,8 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
                                     void M(int a, int b)
                                     {
                                         _ = a
-                                            /* c */ {|RH6024:+|}b;
+                                            /* c */
+                                            {|RH6024:+|}b;
                                     }
                                 }
                                 """;
@@ -1199,7 +1200,8 @@ public class RH6024BinaryOperatorsMustBeSpacedCorrectlyAnalyzerTests : BatchCode
                                      void M(int a, int b)
                                      {
                                          _ = a
-                                             /* c */ + b;
+                                             /* c */
+                                             + b;
                                      }
                                  }
                                  """;

@@ -475,7 +475,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
 
     /// <summary>
     /// Verifies that the copy of the whitespace <c>·→→··</c> in front of a label that stands behind a comment is five spaces,
-    /// one for each character, in front of the four of one indentation level, under LF and CRLF
+    /// one for each character, in front of the four of one indentation level, under LF and CRLF, in an interpolated string that
+    /// spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -486,33 +487,45 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [Requirement("SHARED-STMT-007")]
     public async Task TheCopyKeepsEveryWhitespaceCharacterAndWritesOneSpaceForEachTab(string endOfLine)
     {
-        const string source = """
+        const string source = """"
                               class C
                               {
-                                  void M(int a)
-                                  {
-                                      switch (a)
+                                  static int N(System.Func<int> f) => f();
+
+                                  string M(int a) => $"""
+                                      {N(() =>
                                       {
-                                          /* a
+                                          switch (a)
+                                          {
+                                              /* a
                               ·→→··*/ case 1: a++; {|RH5103:break;|}
-                                      }
-                                  }
+                                          }
+
+                                          return 0;
+                                      })}
+                                      """;
                               }
-                              """;
-        const string fixedSource = """
+                              """";
+        const string fixedSource = """"
                                    class C
                                    {
-                                       void M(int a)
-                                       {
-                                           switch (a)
+                                       static int N(System.Func<int> f) => f();
+
+                                       string M(int a) => $"""
+                                           {N(() =>
                                            {
-                                               /* a
-                                   ·→→··*/ case 1: a++;
+                                               switch (a)
+                                               {
+                                                   /* a
+                                    →→  */ case 1: a++;
                                             break;
-                                           }
-                                       }
+                                               }
+
+                                               return 0;
+                                           })}
+                                           """;
                                    }
-                                   """;
+                                   """";
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }

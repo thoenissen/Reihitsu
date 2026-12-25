@@ -275,7 +275,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that a statement split off a line that starts with a comment takes the column one level below the line of the
-    /// section's label, not one level below the comment-led line it leaves
+    /// section's label, not one level below the comment-led line it leaves, in an interpolated string that spans lines, where
+    /// RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -283,64 +284,77 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifySplitStatementKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                case 0:
-                                                    /* note */ Method(1); {|#0:Method(2);|}
-                                                    break;
-                                            }
-                                        }
-                                    };
+        const string source = """"
+                              internal class TestClass
+                              {
+                                  private readonly Config _config = new Config
+                                  {
+                                      Handler = value => $"""
+                                          {N(() =>
+                                          {
+                                              switch (value)
+                                              {
+                                                  case 0:
+                                                      /* note */ Method(1); {|RH5103:Method(2);|}
+                                                      break;
+                                              }
 
-                                    private static void Method(int value)
-                                    {
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     private readonly Config _config = new Config
-                                     {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
-                                             {
-                                                 case 0:
-                                                     /* note */ Method(1);
-                                                     Method(2);
-                                                     break;
-                                             }
-                                         }
-                                     };
+                                              return 0;
+                                          })}
+                                          """
+                                  };
 
-                                     private static void Method(int value)
-                                     {
-                                     }
-                                 }
-                                 internal sealed class Config
-                                 {
-                                     public System.Action<int> Handler { get; set; }
-                                 }
-                                 """;
+                                  private static int N(System.Func<int> f) => f();
 
-        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+                                  private static void Method(int value)
+                                  {
+                                  }
+                              }
+                              internal sealed class Config
+                              {
+                                  public System.Func<int, string> Handler { get; set; }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class TestClass
+                                   {
+                                       private readonly Config _config = new Config
+                                       {
+                                           Handler = value => $"""
+                                               {N(() =>
+                                               {
+                                                   switch (value)
+                                                   {
+                                                       case 0:
+                                                           /* note */ Method(1);
+                                                           Method(2);
+                                                           break;
+                                                   }
+
+                                                   return 0;
+                                               })}
+                                               """
+                                       };
+
+                                       private static int N(System.Func<int> f) => f();
+
+                                       private static void Method(int value)
+                                       {
+                                       }
+                                   }
+                                   internal sealed class Config
+                                   {
+                                       public System.Func<int, string> Handler { get; set; }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies the same column under Fix All in one iteration: every statement split off the comment-led line takes the
-    /// column one level below the line of the section's label
+    /// Verifies the same column under Fix All in one iteration: every statement split off the comment-led line takes the column
+    /// one level below the line of the section's label, in an interpolated string that spans lines, where RH5104 does not
+    /// report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -348,63 +362,72 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task FixAllKeepsSiblingColumnWhenPrecedingLineStartsWithComment()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                case 0:
-                                                    /* note */ Method(1); {|#0:Method(2);|} {|#1:Method(3);|}
-                                                    break;
-                                            }
-                                        }
-                                    };
+        const string source = """"
+                              internal class TestClass
+                              {
+                                  private readonly Config _config = new Config
+                                  {
+                                      Handler = value => $"""
+                                          {N(() =>
+                                          {
+                                              switch (value)
+                                              {
+                                                  case 0:
+                                                      /* note */ Method(1); {|RH5103:Method(2);|} {|RH5103:Method(3);|}
+                                                      break;
+                                              }
 
-                                    private static void Method(int value)
-                                    {
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     private readonly Config _config = new Config
-                                     {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
-                                             {
-                                                 case 0:
-                                                     /* note */ Method(1);
-                                                     Method(2);
-                                                     Method(3);
-                                                     break;
-                                             }
-                                         }
-                                     };
+                                              return 0;
+                                          })}
+                                          """
+                                  };
 
-                                     private static void Method(int value)
-                                     {
-                                     }
-                                 }
-                                 internal sealed class Config
-                                 {
-                                     public System.Action<int> Handler { get; set; }
-                                 }
-                                 """;
+                                  private static int N(System.Func<int> f) => f();
 
-        await Verify(testData,
-                     fixedData,
-                     static config => config.NumberOfFixAllIterations = 1,
-                     Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 2));
+                                  private static void Method(int value)
+                                  {
+                                  }
+                              }
+                              internal sealed class Config
+                              {
+                                  public System.Func<int, string> Handler { get; set; }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class TestClass
+                                   {
+                                       private readonly Config _config = new Config
+                                       {
+                                           Handler = value => $"""
+                                               {N(() =>
+                                               {
+                                                   switch (value)
+                                                   {
+                                                       case 0:
+                                                           /* note */ Method(1);
+                                                           Method(2);
+                                                           Method(3);
+                                                           break;
+                                                   }
+
+                                                   return 0;
+                                               })}
+                                               """
+                                       };
+
+                                       private static int N(System.Func<int> f) => f();
+
+                                       private static void Method(int value)
+                                       {
+                                       }
+                                   }
+                                   internal sealed class Config
+                                   {
+                                       public System.Func<int, string> Handler { get; set; }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -529,7 +552,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
 
     /// <summary>
     /// Verifies that, when a comment precedes the section's label on the line on which the label starts, the split statement
-    /// takes the column one level below that line, whose first character is the comment's
+    /// takes the column one level below that line, whose first character is the comment's, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -537,57 +561,69 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifySplitStatementTakesColumnBelowLabelLineThatStartsWithAComment()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    private readonly Config _config = new Config
-                                    {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
-                                            {
-                                                /* note */ case 0: Method(1); {|#0:Method(2);|}
-                                                    break;
-                                            }
-                                        }
-                                    };
+        const string source = """"
+                              internal class TestClass
+                              {
+                                  private readonly Config _config = new Config
+                                  {
+                                      Handler = value => $"""
+                                          {N(() =>
+                                          {
+                                              switch (value)
+                                              {
+                                                  /* note */ case 0: Method(1); {|RH5103:Method(2);|}
+                                                      break;
+                                              }
 
-                                    private static void Method(int value)
-                                    {
-                                    }
-                                }
-                                internal sealed class Config
-                                {
-                                    public System.Action<int> Handler { get; set; }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     private readonly Config _config = new Config
-                                     {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
-                                             {
-                                                 /* note */ case 0: Method(1);
-                                                     Method(2);
-                                                     break;
-                                             }
-                                         }
-                                     };
+                                              return 0;
+                                          })}
+                                          """
+                                  };
 
-                                     private static void Method(int value)
-                                     {
-                                     }
-                                 }
-                                 internal sealed class Config
-                                 {
-                                     public System.Action<int> Handler { get; set; }
-                                 }
-                                 """;
+                                  private static int N(System.Func<int> f) => f();
 
-        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat));
+                                  private static void Method(int value)
+                                  {
+                                  }
+                              }
+                              internal sealed class Config
+                              {
+                                  public System.Func<int, string> Handler { get; set; }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   internal class TestClass
+                                   {
+                                       private readonly Config _config = new Config
+                                       {
+                                           Handler = value => $"""
+                                               {N(() =>
+                                               {
+                                                   switch (value)
+                                                   {
+                                                       /* note */ case 0: Method(1);
+                                                           Method(2);
+                                                           break;
+                                                   }
+
+                                                   return 0;
+                                               })}
+                                               """
+                                       };
+
+                                       private static int N(System.Func<int> f) => f();
+
+                                       private static void Method(int value)
+                                       {
+                                       }
+                                   }
+                                   internal sealed class Config
+                                   {
+                                       public System.Func<int, string> Handler { get; set; }
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -967,8 +1003,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     /// <summary>
     /// Verifies that statements split off a line in a switch section take the column one level below the line on which the
     /// section's first label starts, whether the preceding statement starts its line, shares the line of its own label, or
-    /// shares a line that starts with a comment or with another section's label; where that line starts with another
-    /// section's statement, the column follows that line
+    /// shares a line that starts with another section's label; where that line starts with another section's statement, the
+    /// column follows that line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -977,52 +1013,52 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyStatementsInSwitchSectionsAreFixedOneLevelBelowTheLineOnWhichTheirLabelStarts()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    void Method(int value)
-                                    {
-                                        Method(value); {|#0:Method(value);|}
-                                        switch (value)
-                                        {
-                                            case 1: Method(value); {|#1:break;|}
-                                            case 2:
-                                                Method(value); {|#2:break;|}
-                                            /* three */ case 3: Method(value); {|#3:break;|}
-                                            case 4: break; case 5: Method(value); {|#4:break;|}
-                                            case 6:
-                                                break; case 7: Method(value); {|#5:break;|}
-                                        }
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void Method(int value)
-                                     {
-                                         Method(value);
-                                         Method(value);
-                                         switch (value)
-                                         {
-                                             case 1: Method(value);
-                                                 break;
-                                             case 2:
-                                                 Method(value);
-                                                 break;
-                                             /* three */ case 3: Method(value);
-                                                 break;
-                                             case 4: break; case 5: Method(value);
-                                                 break;
-                                             case 6:
-                                                 break; case 7: Method(value);
-                                                     break;
-                                         }
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              internal class TestClass
+                              {
+                                  void Method(int value)
+                                  {
+                                      Method(value); {|RH5103:Method(value);|}
+                                      switch (value)
+                                      {
+                                          case 1: Method(value); {|RH5103:break;|}
+                                          case 2:
+                                              Method(value); {|RH5103:break;|}
+                                          case 3: Method(value); {|RH5103:break;|}
+                                          case 4: break; case 5: Method(value); {|RH5103:break;|}
+                                          case 6:
+                                              break; case 7: Method(value); {|RH5103:break;|}
+                                      }
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class TestClass
+                                   {
+                                       void Method(int value)
+                                       {
+                                           Method(value);
+                                           Method(value);
+                                           switch (value)
+                                           {
+                                               case 1: Method(value);
+                                                   break;
+                                               case 2:
+                                                   Method(value);
+                                                   break;
+                                               case 3: Method(value);
+                                                   break;
+                                               case 4: break; case 5: Method(value);
+                                                   break;
+                                               case 6:
+                                                   break; case 7: Method(value);
+                                                       break;
+                                           }
+                                       }
+                                   }
+                                   """;
 
-        await Verify(testData, fixedData, Diagnostics(RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId, MessageFormat, 6));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1734,7 +1770,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                             case 1: M(); {|RH5103:break;|}
                                             case 2:
                                                 M(); {|RH5103:break;|}
-                                            /* three */ case 3: M(); {|RH5103:break;|}
+                                            case 3: M(); {|RH5103:break;|}
                                             case 4: break; case 5: M(); {|RH5103:break;|}
                                             case 6:
                                                 break; case 7: M(); {|RH5103:break;|}
@@ -1777,7 +1813,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzerTests : 
                                              case 2:
                                                  M();
                                                  break;
-                                             /* three */ case 3: M();
+                                             case 3: M();
                                                  break;
                                              case 4: break; case 5: M();
                                                  break;

@@ -643,6 +643,146 @@ public class RH4109PublicFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4109
     }
 
     /// <summary>
+    /// Verifies the specification example: a comment on the line of a use of the field in the same document withholds the
+    /// rename, although it does not stand on the line of the diagnostic
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfAUseInTheDocumentOfTheFieldWithholdsTheRename(string endOfLine)
+    {
+        const string source = """
+                              class A
+                              {
+                                  public int {|RH4109:count|};
+
+                                  int Get()
+                                  {
+                                      return count; // current
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All renames the field whose uses share no line with a comment and leaves the other one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllLeavesTheFieldWithACommentOnTheLineOfAUse(string endOfLine)
+    {
+        const string source = """
+                              class A
+                              {
+                                  public int {|RH4109:count|};
+                                  public int {|RH4109:total|};
+
+                                  int Get()
+                                  {
+                                      total++;
+
+                                      return count; // current
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class A
+                                   {
+                                       public int {|RH4109:count|};
+                                       public int Total;
+
+                                       int Get()
+                                       {
+                                           Total++;
+
+                                           return count; // current
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment on the line of a use in another document does not withhold the rename,
+    /// which also changes that use
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfAUseInAnotherDocumentDoesNotWithholdTheRename()
+    {
+        const string source = """
+                              class A
+                              {
+                                  public int {|RH4109:count|};
+
+                                  int Get()
+                                  {
+                                      return count;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class A
+                                   {
+                                       public int Count;
+
+                                       int Get()
+                                       {
+                                           return Count;
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   class B
+                                   {
+                                       int M(A a)
+                                       {
+                                           return a.count; // read
+                                       }
+                                   }
+                                   """;
+        const string fixedOtherSource = """
+                                        class B
+                                        {
+                                            int M(A a)
+                                            {
+                                                return a.Count; // read
+                                            }
+                                        }
+                                        """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", otherSource));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", fixedOtherSource));
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
+    }
+
+    /// <summary>
     /// Asserts that the fix was withheld, or that it renamed the field and every reference in every project without a
     /// compile error that the solution did not have
     /// </summary>

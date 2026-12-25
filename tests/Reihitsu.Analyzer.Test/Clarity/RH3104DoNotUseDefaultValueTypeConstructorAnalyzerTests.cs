@@ -888,7 +888,8 @@ public class RH3104DoNotUseDefaultValueTypeConstructorAnalyzerTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies the comments in front of and after a creation do not withhold the fix and stay
+    /// Verifies the comments in front of and after a creation do not withhold the fix and stay, in an interpolated string that
+    /// spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -896,25 +897,23 @@ public class RH3104DoNotUseDefaultValueTypeConstructorAnalyzerTests : BatchCodeF
     [Requirement("RH3104-006")]
     public async Task CommentsAroundTheCreationDoNotWithholdTheFix()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        var a = /* a */ new {|RH3104:int|}() /* b */;
-                                    }
+                                    string M() => $"""
+                                        {/* a */ new {|RH3104:int|}() /* b */}
+                                        """;
                                 }
-                                """;
+                                """";
 
-        const string fixedCode = """
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         var a = /* a */ default(int) /* b */;
-                                     }
+                                     string M() => $"""
+                                         {/* a */ default(int) /* b */}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }

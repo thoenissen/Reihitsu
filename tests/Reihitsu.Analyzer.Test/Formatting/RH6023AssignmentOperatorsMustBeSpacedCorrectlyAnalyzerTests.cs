@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
@@ -1086,6 +1087,76 @@ public class RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzerTests : Batch
                                  """;
 
         await VerifyBothLineEndings(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment behind a declaration withholds the fix that writes spaces around its
+    /// <c>=</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineOfTheEqualsSignWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      int local{|RH6023:=|}1; // one
+
+                                      return local;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All spaces the <c>=</c> on the line without a comment and leaves the one on a line that a comment
+    /// shares
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllLeavesTheEqualsSignOnALineWithAComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a{|RH6023:=|}1; // c
+                                      a{|RH6023:=|}2;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a{|RH6023:=|}1; // c
+                                           a = 2;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
     }
 
     /// <summary>

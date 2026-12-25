@@ -699,10 +699,11 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                               {
                                   private string M(bool condition)
                                   {
-                                      string /* c */ value = condition {|RH5308:?|} "1"
+                                      string /* c */ other = null,
+                                                     value = condition {|RH5308:?|} "1"
                                                                  : "2";
 
-                                      return value;
+                                      return value + other;
                                   }
                               }
                               """;
@@ -711,11 +712,12 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                    {
                                        private string M(bool condition)
                                        {
-                                           string /* c */ value = condition
+                                           string /* c */ other = null,
+                                                          value = condition
                                                                       ? "1"
                                                                       : "2";
 
-                                           return value;
+                                           return value + other;
                                        }
                                    }
                                    """;
@@ -1112,7 +1114,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                     int M(bool a, bool b)
                                     {
                                         var x = (a {|RH5308:?|}
-                                            1 : 2) + (b ? /* c */ 3 : 4);
+                                            1 : 2)
+                                            + (b ? /* c */ 3 : 4);
 
                                         return x;
                                     }
@@ -1125,7 +1128,8 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzerTests
                                      {
                                          var x = (a
                                                       ? 1
-                                                      : 2) + (b ? /* c */ 3 : 4);
+                                                      : 2)
+                                             + (b ? /* c */ 3 : 4);
 
                                          return x;
                                      }

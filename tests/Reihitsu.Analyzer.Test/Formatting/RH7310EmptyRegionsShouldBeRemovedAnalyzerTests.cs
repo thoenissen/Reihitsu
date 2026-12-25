@@ -1923,6 +1923,42 @@ public class RH7310EmptyRegionsShouldBeRemovedAnalyzerTests : BatchCodeFixTestsB
                      });
     }
 
+    /// <summary>
+    /// Verifies that comments behind the code above and below an empty region, whose directives the fix removes, do not
+    /// withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLinesNextToAnEmptyRegionDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a; // a
+
+                                  {|RH7310:#region Empty|}
+
+                                  #endregion
+
+                                  int _b; // b
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a; // a
+
+                                       int _b; // b
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -646,9 +646,9 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies that a block comment in front of the closing <c>&gt;</c>, inside the angle brackets, does not withhold the
-    /// fix of a type that ends its line: the comment stays next to the type argument and the name stays on its line, with
-    /// the document's line ending
+    /// Verifies that a block comment in front of the closing <c>&gt;</c>, inside the angle brackets, does not withhold the fix
+    /// of a type that ends its line: the comment stays next to the type argument and the name stays on its line, with the
+    /// document's line ending, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -659,28 +659,42 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
     [Requirement("RH3103-005")]
     public async Task FixKeepsACommentInFrontOfTheClosingBracketOfATypeThatEndsItsLine(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 using System;
 
                                 class C
                                 {
-                                    private {|RH3103:Nullable<int /* b */>|}
-                                        _n;
+                                    static int N(Func<int> f) => f();
 
-                                    int? Read() => _n;
+                                    string M() => $"""
+                                        {N(() =>
+                                        {
+                                            {|RH3103:Nullable<int /* b */>|}
+                                                n = 1;
+
+                                            return n.Value;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  using System;
 
                                  class C
                                  {
-                                     private int /* b */?
-                                         _n;
+                                     static int N(Func<int> f) => f();
 
-                                     int? Read() => _n;
+                                     string M() => $"""
+                                         {N(() =>
+                                         {
+                                             int /* b */?
+                                                 n = 1;
+
+                                             return n.Value;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }

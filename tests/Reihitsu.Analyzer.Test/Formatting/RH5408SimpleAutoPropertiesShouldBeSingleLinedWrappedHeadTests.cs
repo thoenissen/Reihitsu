@@ -309,7 +309,9 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
                                     {
                                         get;
                                         set;
-                                    } = N(/* first */ 1, 2);|}
+                                    } = N(
+                                          /* first */
+                                          1, 2);|}
 
                                     {|RH5408:int F
                                     {
@@ -340,7 +342,10 @@ public class RH5408SimpleAutoPropertiesShouldBeSingleLinedWrappedHeadTests : Bat
                                                                                           [0] = "none"
                                                                                       };
 
-                                     int E { get; set; } = N(/* first */ 1, 2);
+                                     int E { get; set; } = N(
+                                                             /* first */
+                                                             1,
+                                                             2);
 
                                      int F { get; set; } = N(1,
                                  #pragma warning disable CS0618

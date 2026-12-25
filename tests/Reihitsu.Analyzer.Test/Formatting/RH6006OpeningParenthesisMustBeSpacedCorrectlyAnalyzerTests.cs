@@ -209,7 +209,7 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a comment after the next token, outside the token gap, does not withhold the fix
+    /// Verifies that a comment on the line below the next token, outside the token gap, does not withhold the fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -218,26 +218,30 @@ public class RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzerTests : BatchC
     [Requirement("SHARED-WS-002")]
     public async Task VerifyFixIsOfferedWhenACommentFollowsTheNextToken()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    void Method(int a)
-                                    {
-                                        Method({|#0: |}a /* note */);
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void Method(int a)
-                                     {
-                                         Method(a /* note */);
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              internal class TestClass
+                              {
+                                  void Method(int a)
+                                  {
+                                      Method({|RH6006: |}a
+                                             /* note */
+                                             );
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class TestClass
+                                   {
+                                       void Method(int a)
+                                       {
+                                           Method(a
+                                                  /* note */
+                                                  );
+                                       }
+                                   }
+                                   """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6006OpeningParenthesisMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     #endregion // Tests

@@ -1596,6 +1596,36 @@ public class RH4001TypeNameShouldMatchFileNameAnalyzerTests : SingleCodeFixTests
                      });
     }
 
+    /// <summary>
+    /// Verifies that a comment on the line of the type does not withhold the fix, which renames the file and changes no line of
+    /// it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CodeFixRenamesFileWithACommentOnTheLineOfTheType()
+    {
+        const string testCode = """
+                                public class {|RH4001:Order|} // note
+                                {
+                                }
+                                """;
+        const string fixedCode = """
+                                 public class Order // note
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testCode,
+                     null,
+                     test =>
+                     {
+                         test.TestState.Sources.Clear();
+                         test.TestState.Sources.Add(("/0/Invoice.cs", testCode));
+                         test.FixedState.Sources.Add(("/0/Order.cs", fixedCode));
+                     });
+    }
+
     #endregion // Tests
 
     #region Helpers

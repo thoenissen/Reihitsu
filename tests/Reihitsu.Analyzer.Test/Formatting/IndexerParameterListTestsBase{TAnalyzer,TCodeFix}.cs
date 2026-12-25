@@ -562,8 +562,8 @@ public abstract class IndexerParameterListTestsBase<TAnalyzer, TCodeFix> : Batch
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the declaration and one behind the closing bracket lie outside the list, so the fix is
-    /// offered and leaves them where they are, under LF and CRLF line endings
+    /// Verifies that a comment above the declaration and one below the line of the closing bracket lie outside the list, so the fix
+    /// is offered and leaves them where they are, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -574,8 +574,8 @@ public abstract class IndexerParameterListTestsBase<TAnalyzer, TCodeFix> : Batch
     [Requirement("SHARED-JOIN-005")]
     public async Task CommentsAroundTheListKeepTheFix(string endOfLine)
     {
-        var source = WriteInterface("    // c\n" + WriteReportedIndexer("int", "int\nb").Replace(" { get;", " /* d */ { get;"));
-        var fixedSource = WriteInterface("    // c\n    int this[int a, int b] /* d */ { get; set; }");
+        var source = WriteInterface("    // c\n" + WriteReportedIndexer("int", "int\nb").Replace(" { get;", "\n        /* d */\n        { get;"));
+        var fixedSource = WriteInterface("    // c\n    int this[int a, int b]\n        /* d */\n        { get; set; }");
 
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }

@@ -75,8 +75,8 @@ public class RH5509EnumAttributesMustFollowPlacementRulesAnalyzerTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -88,7 +88,8 @@ public class RH5509EnumAttributesMustFollowPlacementRulesAnalyzerTests : BatchCo
     public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
         const string testCode = """
-                                {|RH5509:[A /* c */]|} enum E
+                                {|RH5509:[A // c
+                                ]|} enum E
                                 {
                                     V
                                 }
@@ -96,7 +97,8 @@ public class RH5509EnumAttributesMustFollowPlacementRulesAnalyzerTests : BatchCo
                                 sealed class A : System.Attribute;
                                 """;
         const string fixedCode = """
-                                 [A /* c */]
+                                 [A // c
+                                 ]
                                  enum E
                                  {
                                      V

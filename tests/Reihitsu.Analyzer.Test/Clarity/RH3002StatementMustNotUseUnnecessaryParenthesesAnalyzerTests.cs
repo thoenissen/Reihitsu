@@ -393,8 +393,7 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifying that a comment written before the parenthesized expression does not withhold the code fix. The
-    /// rewrite transplants the node's own outer trivia onto the replacement, so that comment is never crossed
+    /// Verifying that a comment written on its own line before the parenthesized expression does not withhold the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -402,30 +401,30 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     [Requirement("RH3002-009")]
     public async Task VerifyCommentBeforeTheParenthesesIsOfferedACodeFix()
     {
-        const string codeFixData = """
+        const string source = """
+                              internal class TestClass
+                              {
+                                  private static int Method(int y)
+                                  {
+                                      return
+                                          /* note */
+                                          {|RH3002:(y)|};
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
                                    internal class TestClass
                                    {
                                        private static int Method(int y)
                                        {
                                            return
-                                               /* note */ (y);
+                                               /* note */
+                                               y;
                                        }
                                    }
                                    """;
 
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<ParenthesizedExpressionSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsNotEmpty(actions);
-
-        var fixedCode = await ApplyCodeFixAsync(codeFixData);
-
-        Assert.Contains("/* note */ y;", fixedCode);
-        Assert.DoesNotContain("(y)", fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -823,21 +822,24 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     [TestMethod]
     public async Task VerifyCommentBeforeThrowExpressionParenthesesIsKept()
     {
-        const string testCode = """
-                                public class Test
-                                {
-                                    public int X => throw /* note */ {|#0:(new System.Exception())|};
-                                }
-                                """;
+        const string source = """
+                              public class Test
+                              {
+                                  public int X => throw
+                                      /* note */
+                                      {|RH3002:(new System.Exception())|};
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class Test
+                                   {
+                                       public int X => throw
+                                           /* note */
+                                           new System.Exception();
+                                   }
+                                   """;
 
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     public int X => throw /* note */ new System.Exception();
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1109,27 +1111,39 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifying the code fix adds no whitespace when trivia already separates the keyword from the parentheses
+    /// Verifying the code fix adds no whitespace when a comment already separates the keyword from the parentheses, in an
+    /// interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     public async Task CommentBetweenKeywordAndParenthesesAddsNoSpace()
     {
-        const string testCode = """
-                                public class Test
-                                {
-                                    public int X => throw/* note */{|#0:(new System.Exception())|};
-                                }
-                                """;
+        const string source = """"
+                              using System;
 
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     public int X => throw/* note */new System.Exception();
-                                 }
-                                 """;
+                              class C
+                              {
+                                  static int N(Func<int> f) => f();
 
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+                                  string M() => $"""
+                                      {N(() => throw/* note */{|RH3002:(new Exception())|})}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
+                                   class C
+                                   {
+                                       static int N(Func<int> f) => f();
+
+                                       string M() => $"""
+                                           {N(() => throw/* note */new Exception())}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1356,21 +1370,24 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     [TestMethod]
     public async Task VerifyCommentAfterThrowExpressionParenthesesIsKept()
     {
-        const string testCode = """
-                                public class Test
-                                {
-                                    public int X => throw {|#0:(new System.Exception())|} /* note */;
-                                }
-                                """;
+        const string source = """
+                              public class Test
+                              {
+                                  public int X => throw {|RH3002:(new System.Exception())|}
+                                      /* note */
+                                      ;
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class Test
+                                   {
+                                       public int X => throw new System.Exception()
+                                           /* note */
+                                           ;
+                                   }
+                                   """;
 
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     public int X => throw new System.Exception() /* note */;
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1970,37 +1987,44 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
     [Requirement("RH3002-008")]
     public async Task FixSeparatesTheKeywordAndKeepsTheCommentsAroundTheParentheses()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int M(int a)
-                                    {
-                                        return{|RH3002:(a)|};
-                                    }
+        const string source = """
+                              class C
+                              {
+                                  int M(int a)
+                                  {
+                                      return{|RH3002:(a)|};
+                                  }
 
-                                    int N(int a)
-                                    {
-                                        return /* x */ {|RH3002:(a)|} /* y */;
-                                    }
-                                }
-                                """;
+                                  int N(int a)
+                                  {
+                                      return
+                                          // x
+                                          {|RH3002:(a)|}
+                                          // y
+                                          + 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M(int a)
+                                       {
+                                           return a;
+                                       }
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int M(int a)
-                                     {
-                                         return a;
-                                     }
+                                       int N(int a)
+                                       {
+                                           return
+                                               // x
+                                               a
+                                               // y
+                                               + 1;
+                                       }
+                                   }
+                                   """;
 
-                                     int N(int a)
-                                     {
-                                         return /* x */ a /* y */;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2771,6 +2795,53 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
                      {
                          test.TestState.Sources.Clear();
                          test.TestState.Sources.Add(("Test.g.cs", testCode));
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that Fix All removes the parentheses on the line without a comment and leaves the ones on a line that a comment
+    /// shares
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixAllLeavesTheParenthesesWithACommentOnTheirLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a)
+                                  {
+                                      a = {|RH3002:(a)|}; // c
+                                      a = {|RH3002:(a)|};
+
+                                      return a;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int M(int a)
+                                       {
+                                           a = {|RH3002:(a)|}; // c
+                                           a = a;
+
+                                           return a;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      });
     }
 

@@ -213,31 +213,22 @@ public class RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a comment trailing the semicolon survives the fix
+    /// Verifies that a comment trailing the semicolon of a finalizer withholds the fix: a comment that RH5104 reports stands on
+    /// a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BODY-003")]
-    public async Task VerifyCommentTrailingTheSemicolonSurvivesFix()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentTrailingTheSemicolonWithholdsTheFix()
     {
-        const string testData = """
-                                internal class RH3207Second
-                                {
-                                    ~RH3207Second() {|#0:=> System.GC.KeepAlive(this)|}; // because
-                                }
-                                """;
+        const string source = """
+                              internal class RH3207Second
+                              {
+                                  ~RH3207Second() {|RH3207:=> System.GC.KeepAlive(this)|}; // because
+                              }
+                              """;
 
-        const string resultData = """
-                                  internal class RH3207Second
-                                  {
-                                      ~RH3207Second()
-                                      {
-                                          System.GC.KeepAlive(this);
-                                      } // because
-                                  }
-                                  """;
-
-        await Verify(testData, resultData, Diagnostics(RH3207ExpressionStyleFinalizersShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

@@ -817,16 +817,42 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that the fix replaces an old delimited header and puts a line break between the header and code that
-    /// followed the old header on its line
+    /// Verifies that an old delimited header that shares its line with code withholds the fix: Fix All writes the header of the
+    /// other file only, and leaves the file with the shared line as written and reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-006")]
-    public async Task FixReplacesOldDelimitedHeaderFollowedByCodeOnItsLine()
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixIsWithheldForAnOldDelimitedHeaderFollowedByCodeOnItsLine()
     {
-        await VerifySpecificationFileFix("/* Copyright (c) Old Corp. */ namespace N;\n",
-                                         "// <copyright file=\"C.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>\nnamespace N;\n");
+        const string source = "/* Copyright (c) Old Corp. */ namespace N;\n";
+        const string otherSource = "namespace M;\n";
+        const string otherFixedSource = "// <copyright file=\"D.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>\nnamespace M;\n";
+        const string otherPath = "/0/D.cs";
+
+        await Verify(source,
+                     source,
+                     test =>
+                     {
+                         test.TestState.Sources.Clear();
+                         test.TestState.Sources.Add((SpecificationFilePath, source));
+                         test.TestState.Sources.Add((otherPath, otherSource));
+                         test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateSpecificationConfiguration()));
+                         test.FixedState.Sources.Clear();
+                         test.FixedState.Sources.Add((SpecificationFilePath, source));
+                         test.FixedState.Sources.Add((otherPath, otherFixedSource));
+                         test.FixedState.AdditionalFiles.Add(("reihitsu.json", CreateSpecificationConfiguration()));
+                         test.FixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
+                         test.BatchFixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
+                         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     },
+                     CreateSpecificationFileDiagnostic(),
+                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(otherPath, 1, 1, 1, 1)
+                                                                                                              .WithMessage(MessageFormat));
     }
 
     /// <summary>
@@ -908,20 +934,6 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     {
         await VerifySpecificationFileFix("// Copyright (c) Old Corp.\n\n\nnamespace N;\n",
                                          "// <copyright file=\"C.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>\n\n\nnamespace N;\n",
-                                         SpecificationCopyrightTextEndingInLineBreak);
-    }
-
-    /// <summary>
-    /// Verifies that a configured header that ends with a line break separates code that followed the old delimited
-    /// header on its line with its own line break and adds none
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH8402-006")]
-    public async Task FixWithHeaderEndingInLineBreakReplacesOldDelimitedHeaderFollowedByCodeOnItsLine()
-    {
-        await VerifySpecificationFileFix("/* Copyright (c) Old Corp. */ namespace N;\n",
-                                         "// <copyright file=\"C.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>\nnamespace N;\n",
                                          SpecificationCopyrightTextEndingInLineBreak);
     }
 

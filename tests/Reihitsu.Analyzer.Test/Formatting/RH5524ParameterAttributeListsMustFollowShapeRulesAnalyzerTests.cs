@@ -1504,7 +1504,8 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the first list and a comment after the token that follows the last list do not withhold the code fix
+    /// Verifies that a comment in front of the first list and a comment on the line below the last list do not withhold the
+    /// code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1514,48 +1515,49 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     [Requirement("SHARED-ATTR-020")]
     public async Task VerifyCodeFixIsOfferedWhenCommentsLieOutsideTheGroup()
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(
-                                           // c
-                                           [A] {|#0:[B]|} int a,
-                                           [A] {|#1:[B]|} int b /* c */)
-                                    {
-                                    }
-                                }
-                                sealed class A : System.Attribute
-                                {
-                                }
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(
-                                            // c
-                                            [A, B] int a,
-                                            [A, B] int b /* c */)
-                                     {
-                                     }
-                                 }
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M(
+                                         // c
+                                         [A] {|RH5524:[B]|} int a,
+                                         [A] {|RH5524:[B]|} int b
+                                         /* c */)
+                                  {
+                                  }
+                              }
+                              sealed class A : System.Attribute
+                              {
+                              }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(
+                                              // c
+                                              [A, B] int a,
+                                              [A, B] int b
+                                              /* c */)
+                                       {
+                                       }
+                                   }
+                                   sealed class A : System.Attribute
+                                   {
+                                   }
+                                   sealed class B : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the first list and a comment after the token that follows the last list do not withhold the code fix, under CRLF line endings
+    /// Verifies that a comment in front of the first list and a comment on the line below the last list do not withhold the
+    /// code fix, under CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1565,44 +1567,44 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     [Requirement("SHARED-ATTR-020")]
     public async Task VerifyCodeFixIsOfferedWhenCommentsLieOutsideTheGroupWithCarriageReturnLineFeed()
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(
-                                           // c
-                                           [A] {|#0:[B]|} int a,
-                                           [A] {|#1:[B]|} int b /* c */)
-                                    {
-                                    }
-                                }
-                                sealed class A : System.Attribute
-                                {
-                                }
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(
-                                            // c
-                                            [A, B] int a,
-                                            [A, B] int b /* c */)
-                                     {
-                                     }
-                                 }
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M(
+                                         // c
+                                         [A] {|RH5524:[B]|} int a,
+                                         [A] {|RH5524:[B]|} int b
+                                         /* c */)
+                                  {
+                                  }
+                              }
+                              sealed class A : System.Attribute
+                              {
+                              }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(
+                                              // c
+                                              [A, B] int a,
+                                              [A, B] int b
+                                              /* c */)
+                                       {
+                                       }
+                                   }
+                                   sealed class A : System.Attribute
+                                   {
+                                   }
+                                   sealed class B : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     NormalizeToCarriageReturnLineFeed(fixedData),
-                     Diagnostics(RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>

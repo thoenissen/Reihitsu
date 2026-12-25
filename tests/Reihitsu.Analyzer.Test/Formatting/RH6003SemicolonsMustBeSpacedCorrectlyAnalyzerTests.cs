@@ -435,7 +435,7 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that a comment after the semicolon, outside the token gap, does not withhold the fix, which deletes
+    /// Verifies that a comment on the line below the semicolon, outside the token gap, does not withhold the fix, which deletes
     /// exactly the reported whitespace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -444,26 +444,28 @@ public class RH6003SemicolonsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFixTe
     [Requirement("SHARED-WS-001")]
     public async Task VerifyFixIsOfferedWhenACommentFollowsTheSemicolon()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    void Method(int a)
-                                    {
-                                        Method(a){|#0:  |}; // note
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void Method(int a)
-                                     {
-                                         Method(a); // note
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              internal class TestClass
+                              {
+                                  void Method(int a)
+                                  {
+                                      Method(a){|RH6003:  |};
+                                      // note
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class TestClass
+                                   {
+                                       void Method(int a)
+                                       {
+                                           Method(a);
+                                           // note
+                                       }
+                                   }
+                                   """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6003SemicolonsMustBeSpacedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

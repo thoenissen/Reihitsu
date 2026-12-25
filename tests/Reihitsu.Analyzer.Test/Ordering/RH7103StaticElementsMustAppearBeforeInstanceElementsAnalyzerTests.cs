@@ -2968,6 +2968,35 @@ public class RH7103StaticElementsMustAppearBeforeInstanceElementsAnalyzerTests :
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the fix moves the field together with the comment on its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineTheFixOnlyMovesDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a;
+                                  static int {|RH7103:_b|}; // shared
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       static int _b; // shared
+                                       int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -387,7 +387,7 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that an empty struct with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -400,13 +400,15 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         const string testData = """
                                 struct {|RH5413:S|}
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 struct E;
                                 """;
         const string fixedData = """
-                                 struct S; // note
+                                 struct S;
+                                 // note
 
                                  struct E;
                                  """;

@@ -135,7 +135,6 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
     [DataRow("        var x = a\n                {|RH5302:&&|}\n\n                b;", "        var x = a\n                && b;", DisplayName = "Blank line behind the operator")]
     [DataRow("        var x = a\n                && b\n                {|RH5302:&&|}\n                c\n                && a;", "        var x = a\n                && b\n                && c\n                && a;", DisplayName = "Middle operator of a chain")]
     [DataRow("        var x = a\n                || b\n                   {|RH5302:&&|}\n                   c;", "        var x = a\n                || b\n                   && c;", DisplayName = "Operator that binds tighter")]
-    [DataRow("        var x = a\n                /* note */ {|RH5302:&&|}\n                           b;", "        var x = a\n                /* note */ && b;", DisplayName = "Comment in front of the operator")]
     [DataRow("        var x = a // note\n                {|RH5302:&&|}\n                b;", "        var x = a // note\n                && b;", DisplayName = "Comment behind the left operand")]
     [DataRow("        var x = a\n                // note\n                {|RH5302:&&|}\n                b;", "        var x = a\n\n                // note\n                && b;", DisplayName = "Comment line above the operator")]
     [DataRow("        var x = a\n#pragma warning disable CS0168\n                {|RH5302:&&|}\n                b;", "        var x = a\n#pragma warning disable CS0168\n                && b;", DisplayName = "Directive above the operator")]
@@ -154,6 +153,42 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyLoneOperatorTests
         {
             await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
         }
+    }
+
+    /// <summary>
+    /// Verifies that an operator without its right operand on its line is joined with it and stays behind the comment in front
+    /// of it, in an interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5302-004")]
+    [Requirement("RH5302-006")]
+    public async Task FixJoinsALoneOperatorBehindACommentWithItsRightOperand(string endOfLine)
+    {
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool a, bool b) => $"""
+                                      {a
+                                       /* note */ {|RH5302:&&|}
+                                                  b}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool a, bool b) => $"""
+                                           {a
+                                            /* note */ && b}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

@@ -160,8 +160,6 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
     [DataRow("        var x = a\n                    ? b\n                        ? 1\n                        {|RH5308::|}\n                        2\n                    : 3;", "        var x = a\n                    ? b\n                        ? 1\n                        : 2\n                    : 3;", DisplayName = "Colon of a conditional in the true branch")]
     [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    b\n                        ? 2\n                        : 3;", "        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        : 3;", DisplayName = "Colon in front of a conditional")]
     [DataRow("        var x = a\n                    ? 1\n                    {|RH5308::|}\n                    b ? 2\n                    : 3;", "        var x = a\n                    ? 1\n                    : b\n                        ? 2\n                        : 3;", DisplayName = "Colon in front of a misplaced nested operator")]
-    [DataRow("        var x = a\n                    /* note */ {|RH5308:?|}\n                               1\n                    : 2;", "        var x = a\n                    /* note */ ? 1\n                    : 2;", DisplayName = "Comment in front of the question mark")]
-    [DataRow("        var x = a\n                    ? 1\n                    /* note */ {|RH5308::|}\n                               2;", "        var x = a\n                    ? 1\n                    /* note */ : 2;", DisplayName = "Comment in front of the colon")]
     [DataRow("        var x = a // note\n                    {|RH5308:?|}\n                    1\n                    : 2;", "        var x = a // note\n                    ? 1\n                    : 2;", DisplayName = "Comment behind the condition")]
     [DataRow("        var x = a\n                    ? 1\n                    // note\n                    {|RH5308::|}\n                    2;", "        var x = a\n                    ? 1\n\n                    // note\n                    : 2;", DisplayName = "Comment line above the colon")]
     [DataRow("        var x = a\n#pragma warning disable CS0168\n                    {|RH5308:?|}\n                    1\n                    : 2;", "        var x = a\n#pragma warning disable CS0168\n                    ? 1\n                    : 2;", DisplayName = "Directive above the question mark")]
@@ -182,6 +180,52 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyLoneOperatorT
         {
             await VerifyCodeFixWithEndOfLine(InMethod(statement), InMethod(expected), endOfLine);
         }
+    }
+
+    /// <summary>
+    /// Verifies that a question mark and a colon without their branch on their line are joined with it and stay behind the
+    /// comment in front of them, in an interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
+    [Requirement("RH5308-008")]
+    public async Task FixJoinsALoneOperatorBehindACommentWithItsBranch(string endOfLine)
+    {
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool a) => $"""
+                                      {(a
+                                            /* note */ {|RH5308:?|}
+                                                       1
+                                            : 2)}
+                                      {(a
+                                            ? 1
+                                            /* note */ {|RH5308::|}
+                                                       2)}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool a) => $"""
+                                           {(a
+                                                 /* note */ ? 1
+                                                 : 2)}
+                                           {(a
+                                                 ? 1
+                                                 /* note */ : 2)}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

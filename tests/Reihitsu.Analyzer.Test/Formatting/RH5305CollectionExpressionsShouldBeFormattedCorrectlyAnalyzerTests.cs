@@ -353,20 +353,20 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the
-    /// closing bracket in the column of the opening bracket, and that a comment behind an element stays behind it
+    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the closing
+    /// bracket in the column of the opening bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5305-004")]
-    public async Task VerifyFixLaysOutCollectionExpressionAndKeepsTrailingComment()
+    public async Task VerifyFixLaysOutCollectionExpression()
     {
         const string testCode = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        int[] a = {|RH5305:[1, // one
+                                        int[] a = {|RH5305:[1,
                                                    2]|};
                                     }
                                 }
@@ -377,7 +377,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          int[] a = [
-                                                       1, // one
+                                                       1,
                                                        2
                                                    ];
                                      }
@@ -388,21 +388,20 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the
-    /// closing bracket in the column of the opening bracket, and that a comment behind an element stays behind it, with
-    /// CRLF line endings
+    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the closing
+    /// bracket in the column of the opening bracket, with CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5305-004")]
-    public async Task VerifyFixLaysOutCollectionExpressionAndKeepsTrailingCommentWithCarriageReturnLineFeed()
+    public async Task VerifyFixLaysOutCollectionExpressionWithCarriageReturnLineFeed()
     {
         const string testCode = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        int[] a = {|RH5305:[1, // one
+                                        int[] a = {|RH5305:[1,
                                                    2]|};
                                     }
                                 }
@@ -413,7 +412,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          int[] a = [
-                                                       1, // one
+                                                       1,
                                                        2
                                                    ];
                                      }
@@ -498,7 +497,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                 {
                                     void M()
                                     {
-                                        int[]  a={|RH5305:[1, // one
+                                        int[]  a={|RH5305:[1,
                                                    2]|};
                                     }
                                 }
@@ -509,7 +508,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          int[]  a=[
-                                                      1, // one
+                                                      1,
                                                       2
                                                   ];
                                      }

@@ -902,7 +902,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                 {
                                     int Run()
                                     {
-                                        return {|RH3101:base|} /* a */ [0];
+                                        return {|RH3101:base|}
+                                            /* a */
+                                            [0];
                                     }
                                 }
                                 """;
@@ -917,7 +919,9 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
                                  {
                                      int Run()
                                      {
-                                         return this /* a */ [0];
+                                         return this
+                                             /* a */
+                                             [0];
                                      }
                                  }
                                  """;

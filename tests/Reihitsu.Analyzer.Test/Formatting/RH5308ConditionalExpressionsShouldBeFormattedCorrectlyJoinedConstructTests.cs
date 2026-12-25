@@ -66,7 +66,6 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
     [DataRow("a ‹?› limit : ((b\n ? count : limit))", "a\n    ? limit\n    : ((b\n            ? count\n            : limit))", DisplayName = "Several pairs of parentheses")]
     [DataRow("a ‹?› limit : (b ? count : (c\n ? limit : count))", "a\n    ? limit\n    : (b\n           ? count\n           : (c\n                  ? limit\n                  : count))", DisplayName = "Branch of a branch")]
     [DataRow("a ‹?› limit : (b\n ? count : c ? limit : count)", "a\n    ? limit\n    : (b\n           ? count\n           : c\n               ? limit\n               : count)", DisplayName = "Conditional without parentheses inside the branch")]
-    [DataRow("a ‹?› limit : (b // c\n ? count : limit)", "a\n    ? limit\n    : (b // c\n           ? count\n           : limit)", DisplayName = "Conditional that cannot stand on one line")]
     [DataRow("Get(a ‹?› limit : (b\n ? count : limit))", "Get(a\n        ? limit\n        : (b\n               ? count\n               : limit))", DisplayName = "In an argument")]
     [DataRow("Run(() => a ‹?› limit : (b\n ? count : limit))", "Run(() => a\n              ? limit\n              : (b\n                     ? count\n                     : limit))", DisplayName = "In the expression body of a lambda")]
     [DataRow("values[a ‹?› limit : (b\n ? count : limit)]", "values[a\n           ? limit\n           : (b\n                  ? count\n                  : limit)]", DisplayName = "In an index")]
@@ -83,6 +82,44 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyJoinedConstru
         {
             await VerifyFirstFix(PutInto(position, construct), PutInto(position, expected));
         }
+    }
+
+    /// <summary>
+    /// Verifies that a conditional whose branch in parentheses holds a comment, and so cannot stand on one line, is spread with
+    /// the branch, in an interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5308-003")]
+    [Requirement("RH5308-004")]
+    public async Task FixSpreadsAConditionalWithABranchInParenthesesThatCannotStandOnOneLine(string endOfLine)
+    {
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool a, bool b, int count, int limit) => $"""
+                                      {(a {|RH5308:?|} limit : (b // c
+                               ? count : limit))}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool a, bool b, int count, int limit) => $"""
+                                           {(a
+                                                 ? limit
+                                                 : (b // c
+                                                        ? count
+                                                        : limit))}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>

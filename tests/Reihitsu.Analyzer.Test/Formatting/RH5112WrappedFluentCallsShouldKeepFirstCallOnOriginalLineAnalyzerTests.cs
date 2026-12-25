@@ -990,9 +990,8 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a comment inside the argument list of the root does not keep the wrapped first link from being
-    /// reported and fixed, because it is not in the gap in front of the first link's operator. The fix gives the chain
-    /// its formatted layout, which keeps the space between the comment and the argument behind it
+    /// Verifies that a comment on a line of its own inside the argument list of the root does not keep the wrapped first link
+    /// from being reported and fixed, because it is not in the gap in front of the first link's operator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1001,39 +1000,41 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
     [Requirement("SHARED-CHAIN-001")]
     public async Task VerifyCommentInsideRootArgumentListDoesNotKeepFirstLinkInPlace()
     {
-        const string testData = """
-                                using System.Linq;
+        const string source = """
+                              using System.Linq;
 
-                                internal sealed class Example
-                                {
-                                    private static int[] Convert()
-                                    {
-                                        return Get(/* value */ 1)
-                                            {|#0:.|}Where(value => value > 0)
-                                            .ToArray();
-                                    }
-
-                                    private static int[] Get(int value) => [value];
-                                }
-                                """;
-        const string resultData = """
-                                  using System.Linq;
-
-                                  internal sealed class Example
+                              internal sealed class Example
+                              {
+                                  private static int[] Convert()
                                   {
-                                      private static int[] Convert()
-                                      {
-                                          return Get(/* value */ 1).Where(value => value > 0)
-                                                                   .ToArray();
-                                      }
-
-                                      private static int[] Get(int value) => [value];
+                                      return Get(
+                                                 /* value */
+                                                 1)
+                                          {|RH5112:.|}Where(value => value > 0)
+                                          .ToArray();
                                   }
-                                  """;
 
-        await Verify(testData,
-                     resultData,
-                     Diagnostics(RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzer.DiagnosticId, MessageFormat));
+                                  private static int[] Get(int value) => [value];
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Linq;
+
+                                   internal sealed class Example
+                                   {
+                                       private static int[] Convert()
+                                       {
+                                           return Get(
+                                                      /* value */
+                                                      1).Where(value => value > 0)
+                                                        .ToArray();
+                                       }
+
+                                       private static int[] Get(int value) => [value];
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1679,9 +1680,9 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
 
     /// <summary>
     /// Verifies that the fix of a chain whose root stands behind a comment that leads a continuation line joins the first link
-    /// onto the root's line and gives the chain the layout the formatter gives it.
-    /// The line follows the opening parenthesis of a parenthesized expression, because a comment behind an assignment operator
-    /// makes the statement unsupported and withholds the fix
+    /// onto the root's line and gives the chain the layout the formatter gives it. The line follows the opening parenthesis of
+    /// a parenthesized expression, because a comment behind an assignment operator makes the statement unsupported and
+    /// withholds the fix, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1691,29 +1692,33 @@ public class RH5112WrappedFluentCallsShouldKeepFirstCallOnOriginalLineAnalyzerTe
     [Requirement("RH5112-003")]
     public async Task VerifyFixOfChainBehindLineLeadingCommentMatchesTheFormatter(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(string s)
+                                    string M(string s)
                                     {
-                                        _ = (
-                                            /* c */ s
-                                                {|RH5112:.|}Trim()
-                                                .ToUpper());
+                                        return $"""
+                                                {(
+                                                    /* c */ s
+                                                        {|RH5112:.|}Trim()
+                                                        .ToUpper())}
+                                                """;
                                     }
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(string s)
+                                     string M(string s)
                                      {
-                                         _ = (
-                                             /* c */ s.Trim()
-                                                      .ToUpper());
+                                         return $"""
+                                                 {(
+                                                     /* c */ s.Trim()
+                                                              .ToUpper())}
+                                                 """;
                                      }
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
 

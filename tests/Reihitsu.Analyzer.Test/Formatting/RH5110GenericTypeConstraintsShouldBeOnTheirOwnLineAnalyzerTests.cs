@@ -523,36 +523,39 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the spec example: the fix is offered where a comment behind the colon keeps its line break, and it lays out the
-    /// lines around it
+    /// Verifies the spec example: the fix is offered where a comment on a line of its own below the colon blocks the join, and
+    /// it lays out the lines around it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
     public async Task VerifyFixIsOfferedWhereCommentBlocksJoin()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    void M<T>() {|#0:where|} T : // c
-                                        class, new()
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void M<T>()
-                                         where T : // c
-                                                   class,
-                                                   new()
-                                     {
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M<T>() {|RH5110:where|} T :
+                                      // c
+                                      class, new()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M<T>()
+                                           where T :
 
-        await Verify(testData, fixedData, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
+                                                     // c
+                                                     class,
+                                                     new()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -603,36 +606,39 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix is offered where a comment behind the type parameter keeps the colon on its own line, and
-    /// that it indents the colon one level deeper than <c>where</c> with the constraints aligned behind it
+    /// Verifies that the fix is offered where a comment on a line of its own below the type parameter keeps the colon on its
+    /// own line, and that it indents the colon one level deeper than <c>where</c> with the constraints aligned behind it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-003")]
     public async Task VerifyFixIsOfferedWhereCommentKeepsColonOnItsOwnLine()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    void M<T>() {|#0:where|} T // c
-                                        : class, new()
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void M<T>()
-                                         where T // c
-                                             : class,
-                                               new()
-                                     {
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              internal class TestClass
+                              {
+                                  void M<T>() {|RH5110:where|} T
+                                      // c
+                                      : class, new()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class TestClass
+                                   {
+                                       void M<T>()
+                                           where T
 
-        await Verify(testData, fixedData, Diagnostics(RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzer.DiagnosticId, MessageFormat));
+                                               // c
+                                               : class,
+                                                 new()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -791,8 +797,8 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the type parameter below <c>where</c> where a line comment behind the keyword blocks the
-    /// join, as whole-document formatting does
+    /// Verifies that the fix keeps the type parameter below <c>where</c> where a line comment on a line of its own below the
+    /// keyword blocks the join, as whole-document formatting does
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -800,12 +806,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("FMT-BREAK-037")]
-    public async Task VerifyFixKeepsTheTypeParameterBelowWhereWithACommentBehindIt(string endOfLine)
+    public async Task VerifyFixKeepsTheTypeParameterBelowWhereWithACommentBelowIt(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
-                                    void M<T>() {|RH5110:where|} // c
+                                    void M<T>() {|RH5110:where|}
+                                        // c
                                         T : class
                                     {
                                     }
@@ -815,7 +822,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  class C
                                  {
                                      void M<T>()
-                                         where // c
+                                         where
+
+                                             // c
                                              T : class
                                      {
                                      }
@@ -2147,9 +2156,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the second example of RH5110-006: a comment behind the first token, a comment in front of a token that is not the
-    /// first, a field directly in front of the first token on its line, also behind a comment earlier on that line, and a comment
-    /// on the line above the first token do not stop the report, and the fix lays out every declaration
+    /// Verifies the second example of RH5110-006: a comment in front of a token that is not the first, a field directly in
+    /// front of the first token on its line, also behind a documentation comment earlier on that line, and a comment on the
+    /// line above the first token do not stop the report, and the fix lays out every reported declaration; a clause that starts
+    /// its line one level deeper than the declaration, below a comment, is not reported
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2163,14 +2173,19 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         const string testCode = """
                                 using System;
 
-                                class C<T> /* c */ {|RH5110:where|} T : class
+                                class C<T>
+                                    /* c */
+                                    where T : class
                                 {
-                                    void M<U>() /* d */ {|RH5110:where|} U : struct
+                                    void M<U>()
+                                        /* d */
+                                        where U : struct
                                     {
                                     }
 
                                     [Obsolete]
-                                    /* e */ void N<U>() {|RH5110:where|} U : struct
+                                    /* e */
+                                    void N<U>() {|RH5110:where|} U : struct
                                     {
                                     }
 
@@ -2178,7 +2193,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                     {
                                     }
 
-                                    /* f */ int _b; void Q<U>() {|RH5110:where|} U : struct
+                                    /** f */ int _b; void Q<U>() {|RH5110:where|} U : struct
                                     {
                                     }
                                 }
@@ -2195,16 +2210,19 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         const string fixedCode = """
                                  using System;
 
-                                 class C<T> /* c */
+                                 class C<T>
+                                     /* c */
                                      where T : class
                                  {
-                                     void M<U>() /* d */
+                                     void M<U>()
+                                         /* d */
                                          where U : struct
                                      {
                                      }
 
                                      [Obsolete]
-                                     /* e */ void N<U>()
+                                     /* e */
+                                     void N<U>()
                                          where U : struct
                                      {
                                      }
@@ -2215,7 +2233,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                      {
                                      }
 
-                                     /* f */ int _b;
+                                     /** f */ int _b;
                                      void Q<U>()
                                          where U : struct
                                      {
@@ -2234,6 +2252,31 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
                                  """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment that stands only behind the first token of a declaration, on the line of its constraint clause,
+    /// does not stop the report, and withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-006")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentBehindTheFirstTokenDoesNotStopTheReportAndWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C<T> /* c */ {|RH5110:where|} T : class
+                              {
+                                  void M<U>() /* d */ {|RH5110:where|} U : struct
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -3301,8 +3344,9 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that an extension block behind a field is reported and fixed where a block comment stands in front of that field
-    /// on the same line: a token stands directly in front of <c>extension</c>, and the extension block gets a line of its own
+    /// Verifies that an extension block behind a field is reported and fixed where a documentation comment stands in front of
+    /// that field on the same line: a token stands directly in front of <c>extension</c>, and the extension block gets a line
+    /// of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3316,7 +3360,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         const string testCode = """
                                 static class E
                                 {
-                                    /* f */ static int _b; extension<T>(T value) {|RH5110:where|} T : class
+                                    /** f */ static int _b; extension<T>(T value) {|RH5110:where|} T : class
                                     {
                                         public T Get => value;
                                     }
@@ -3325,7 +3369,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineAnalyzerTests : B
         const string fixedCode = """
                                  static class E
                                  {
-                                     /* f */ static int _b;
+                                     /** f */ static int _b;
                                      extension<T>(T value)
                                          where T : class
                                      {

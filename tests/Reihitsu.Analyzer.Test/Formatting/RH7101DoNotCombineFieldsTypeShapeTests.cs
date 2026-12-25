@@ -479,17 +479,17 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
     }
 
     /// <summary>
-    /// Verifies that a method with a refused comment that shares a line with a member in front of the declaration, but not with the
-    /// declaration itself, does not withhold the fix: only the member directly in front shares the declaration's line, and it starts
-    /// the first field's line as it does without the comment, under LF and CRLF
+    /// Verifies that a comment inside a method that shares its line with the declaration, with another member between the two,
+    /// withholds the fix, which would split the line: a comment that RH5104 reports stands on a line that the fix would change,
+    /// so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7101-008")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task MethodWithARefusedCommentOnTheLineOfTheMemberInFrontDoesNotWithholdTheFix(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentInAMemberInFrontOfTheMemberInFrontWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -497,16 +497,8 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
                                   int M(int x) { return x + /* c */ 1; } private int _p; private int _x, {|RH7101:_y|};
                               }
                               """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       int M(int x) { return x + /* c */ 1; } private int _p;
-                                       private int _x;
-                                       private int _y;
-                                   }
-                                   """;
 
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

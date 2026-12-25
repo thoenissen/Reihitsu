@@ -612,37 +612,6 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifying that a comment written before the comparison does not withhold the code fix. The swap transplants
-    /// the comparison's own outer trivia onto the replacement, so that comment is never crossed
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3005-006")]
-    public async Task VerifyCommentBeforeTheComparisonIsOfferedACodeFix()
-    {
-        const string codeFixData = """
-                                   public class Test
-                                   {
-                                       public bool Run(int count)
-                                       {
-                                           return
-                                               /* note */ 0 < count;
-                                       }
-                                   }
-                                   """;
-
-        var actions = await GetCodeFixActionsAsync(codeFixData,
-                                                   RH3005UseReadableConditionsAnalyzer.DiagnosticId,
-                                                   FirstComparisonOperatorLocation);
-
-        Assert.IsNotEmpty(actions);
-
-        var fixedCode = await ApplyCodeFixAsync(codeFixData);
-
-        Assert.Contains("/* note */ count > 0;", fixedCode);
-    }
-
-    /// <summary>
     /// Verifying that a comment written inside the comparison still withholds the code fix, because the swap would
     /// relocate it relative to the operands
     /// </summary>
@@ -823,7 +792,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a comment in front of the comparison stays in front of the swapped comparison
+    /// Verifies the specification example: a comment on a line of its own in front of the comparison stays in front of the
+    /// swapped comparison
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -831,27 +801,30 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     [Requirement("RH3005-006")]
     public async Task CommentInFrontOfTheComparisonStaysInFront()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    bool M(int a)
-                                    {
-                                        return /* x */ 0 {|RH3005:<|} a;
-                                    }
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  bool M(int a)
+                                  {
+                                      return
+                                          // x
+                                          0 {|RH3005:<|} a;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       bool M(int a)
+                                       {
+                                           return
+                                               // x
+                                               a > 0;
+                                       }
+                                   }
+                                   """;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     bool M(int a)
-                                     {
-                                         return /* x */ a > 0;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1492,8 +1465,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies the fix of a comparison on the line after <c>return</c>, with a comment in front of it, keeps the line break in
-    /// front of it, under LF and CRLF
+    /// Verifies the fix of a comparison on the line after <c>return</c>, with a comment on a line of its own in front of it,
+    /// keeps the line break in front of it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1510,7 +1483,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                     bool M(int a, bool b)
                                     {
                                         return
-                                            /* x */ 0 {|RH3005:<|} a;
+                                            /* x */
+                                            0 {|RH3005:<|} a;
                                     }
                                 }
                                 """;
@@ -1521,7 +1495,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                      bool M(int a, bool b)
                                      {
                                          return
-                                             /* x */ a > 0;
+                                             /* x */
+                                             a > 0;
                                      }
                                  }
                                  """;
@@ -1570,8 +1545,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies the fix of a comparison on the line after <c>&amp;&amp;</c>, with a comment in front of it, keeps the line break in
-    /// front of it, under LF and CRLF
+    /// Verifies the fix of a comparison on the line after <c>&amp;&amp;</c>, with a comment on a line of its own in front of
+    /// it, keeps the line break in front of it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1588,7 +1563,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                     bool M(int a, bool b)
                                     {
                                         return b &&
-                                            /* x */ 0 {|RH3005:<|} a;
+                                            /* x */
+                                            0 {|RH3005:<|} a;
                                     }
                                 }
                                 """;
@@ -1599,7 +1575,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
                                      bool M(int a, bool b)
                                      {
                                          return b &&
-                                             /* x */ a > 0;
+                                             /* x */
+                                             a > 0;
                                      }
                                  }
                                  """;
@@ -1608,7 +1585,8 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies the fix of a comparison followed by a comment and a line break keeps the line break behind it, under LF and CRLF
+    /// Verifies the fix of a comparison followed by a comment and a line break keeps the line break behind it, under LF and
+    /// CRLF, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1619,27 +1597,25 @@ public class RH3005UseReadableConditionsAnalyzerTests : BatchCodeFixTestsBase<RH
     [Requirement("RH3005-004")]
     public async Task FixOfComparisonFollowedByACommentAndALineBreakKeepsTheLineBreakBehindIt(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    bool M(int a, bool b)
-                                    {
-                                        return 0 {|RH3005:<|} a /* x */ &&
-                                            b;
-                                    }
+                                    string M(int a, bool b) => $"""
+                                        {0 {|RH3005:<|} a /* x */ &&
+                                            b}
+                                        """;
                                 }
-                                """;
+                                """";
 
-        const string fixedCode = """
+        const string fixedCode = """"
                                  class C
                                  {
-                                     bool M(int a, bool b)
-                                     {
-                                         return a > 0 /* x */ &&
-                                             b;
-                                     }
+                                     string M(int a, bool b) => $"""
+                                         {a > 0 /* x */ &&
+                                             b}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }

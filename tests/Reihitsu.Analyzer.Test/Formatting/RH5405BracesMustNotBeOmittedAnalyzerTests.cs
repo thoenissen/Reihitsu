@@ -1048,36 +1048,49 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies a line comment behind a body on the line of its if is written once, behind the body inside the block
+    /// Verifies a line comment behind a body on the line of its if is written once, behind the body inside the block, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BRACE-002")]
     public async Task VerifyFixWritesTrailingCommentOfBodyOnLineOfIfOnce()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(bool a, int b)
-                                    {
-                                        if (a) {|RH5405:M(a, b);|} // trail
-                                        b++;
-                                    }
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool a, int b) => $"""
+                                        {N(() =>
+                                        {
+                                            if (a) {|RH5405:b--;|} // trail
+                                            b++;
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(bool a, int b)
-                                     {
-                                         if (a)
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool a, int b) => $"""
+                                         {N(() =>
                                          {
-                                             M(a, b); // trail
-                                         }
-                                         b++;
-                                     }
+                                             if (a)
+                                             {
+                                                 b--; // trail
+                                             }
+                                             b++;
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -1788,7 +1801,7 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
                                 {
                                     void M(bool a, int b)
                                     {
-                                        if (a) {|RH5405:M(a, b);|} /* c */ b++;
+                                        if (a) {|RH5405:M(a, b);|} b++;
                                     }
                                 }
                                 """;
@@ -1799,7 +1812,7 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
                                      {
                                          if (a)
                                          {
-                                             M(a, b); /* c */
+                                             M(a, b);
                                          }
                                          b++;
                                      }
@@ -1932,34 +1945,47 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies that a delimited comment between the if and a body on its line stays behind the header
+    /// Verifies that a delimited comment between the if and a body on its line stays behind the header, in an interpolated
+    /// string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BRACE-002")]
     public async Task FixKeepsADelimitedCommentBetweenTheHeaderAndTheBodyBehindTheHeader()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(bool a, int b)
-                                    {
-                                        if (a) /* h */ {|RH5405:M(a, b);|}
-                                    }
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool a, int b) => $"""
+                                        {N(() =>
+                                        {
+                                            if (a) /* h */ {|RH5405:b--;|}
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(bool a, int b)
-                                     {
-                                         if (a) /* h */
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool a, int b) => $"""
+                                         {N(() =>
                                          {
-                                             M(a, b);
-                                         }
-                                     }
+                                             if (a) /* h */
+                                             {
+                                                 b--;
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -2041,30 +2067,26 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies that whitespace at the end of the line of a body on the line of its if stays at the end of the body's
-    /// line, with and without a delimited comment, and nothing is written behind the closing brace, under LF and CRLF
-    /// line endings
+    /// Verifies that whitespace at the end of the line of a body on the line of its if stays at the end of the body's line and
+    /// nothing is written behind the closing brace, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="behindBody">What stands behind the body on its line, in front of the whitespace</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-BRACE-002")]
-    [DataRow("\n", "")]
-    [DataRow("\r\n", "")]
-    [DataRow("\n", " /* x */")]
-    [DataRow("\r\n", " /* x */")]
-    public async Task FixKeepsTrailingWhitespaceOfABodyOnTheLineOfItsIfOnTheBodyLine(string endOfLine, string behindBody)
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixKeepsTrailingWhitespaceOfABodyOnTheLineOfItsIfOnTheBodyLine(string endOfLine)
     {
         var testCode = ExpandWhitespaceMarkers("""
                                                class C
                                                {
                                                    void M(bool a, int b)
                                                    {
-                                                       if (a) {|RH5405:M(a, b);|}BEHIND···
+                                                       if (a) {|RH5405:M(a, b);|}···
                                                    }
                                                }
-                                               """).Replace("BEHIND", behindBody, StringComparison.Ordinal);
+                                               """);
         var fixedCode = ExpandWhitespaceMarkers("""
                                                 class C
                                                 {
@@ -2072,11 +2094,11 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
                                                     {
                                                         if (a)
                                                         {
-                                                            M(a, b);BEHIND···
+                                                            M(a, b);···
                                                         }
                                                     }
                                                 }
-                                                """).Replace("BEHIND", behindBody, StringComparison.Ordinal);
+                                                """);
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
@@ -2146,8 +2168,9 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies the spec example: a body on the line of its if with a delimited comment closed on that line behind it
-    /// gets the fix, and the comment stays behind the body
+    /// Verifies the spec example: a body on the line of its if with a delimited comment closed on that line behind it gets the
+    /// fix, and the comment stays behind the body, in an interpolated string that spans lines, where RH5104 does not report the
+    /// comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2155,27 +2178,39 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     [Requirement("SHARED-BRACE-003")]
     public async Task FixIsOfferedForABodyOnTheLineOfItsIfWithAClosedDelimitedCommentBehindIt()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(bool a, int b)
-                                    {
-                                        if (a) {|RH5405:M(a, b);|} /* one */
-                                    }
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool a, int b) => $"""
+                                        {N(() =>
+                                        {
+                                            if (a) {|RH5405:b--;|} /* one */
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(bool a, int b)
-                                     {
-                                         if (a)
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool a, int b) => $"""
+                                         {N(() =>
                                          {
-                                             M(a, b); /* one */
-                                         }
-                                     }
+                                             if (a)
+                                             {
+                                                 b--; /* one */
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }
@@ -2779,40 +2814,53 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
 
     /// <summary>
     /// Verifies that a line break inside a delimited comment between the header and the body does not count as one between
-    /// them: the body starts on the header's last line, the comment stays behind the closing parenthesis, and the body
-    /// moves below the opening brace, under LF and CRLF line endings, line endings included
+    /// them: the body starts on the header's last line, the comment stays behind the closing parenthesis, and the body moves
+    /// below the opening brace, under LF and CRLF line endings, line endings included, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-BRACE-002")]
     [DataRow("\n")]
     [DataRow("\r\n")]
+    [Requirement("SHARED-BRACE-002")]
     public async Task FixKeepsAMultiLineDelimitedCommentBehindTheHeaderAndMovesTheBodyBelowTheOpeningBrace(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(bool a, int b)
-                                    {
-                                        if (a) /* x
-                                            y */ {|RH5405:M(a, b);|}
-                                    }
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool a, int b) => $"""
+                                        {N(() =>
+                                        {
+                                            if (a) /* x
+                                                y */ {|RH5405:b--;|}
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(bool a, int b)
-                                     {
-                                         if (a) /* x
-                                             y */
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool a, int b) => $"""
+                                         {N(() =>
                                          {
-                                             M(a, b);
-                                         }
-                                     }
+                                             if (a) /* x
+                                                 y */
+                                             {
+                                                 b--;
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }

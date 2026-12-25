@@ -2011,9 +2011,9 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies the example of RH5107-004 where the fix stays offered: a comment behind the closing parenthesis (<c>M</c>) and a
-    /// comment on the line of the token in front of the opening parenthesis (<c>N</c>) stay where they are, under LF and CRLF
-    /// line endings
+    /// Verifies the example of RH5107-004 where the fix stays offered: a comment below the closing parenthesis (<c>M</c>) and a
+    /// comment on the line of the token in front of the opening parenthesis (<c>N</c>), on lines the fix does not change, stay
+    /// where they are, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2028,11 +2028,13 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
                                 class C
                                 {
                                     void M(int a
-                                           {|RH5107:,|} int b) // note
+                                           {|RH5107:,|} int b)
+                                        // note
                                     {
                                     }
 
-                                    void N /* note */ (int a
+                                    void N /* note */
+                                        (int a
                                                        {|RH5107:,|} int b)
                                     {
                                     }
@@ -2042,12 +2044,14 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
                                  class C
                                  {
                                      void M(int a,
-                                            int b) // note
+                                            int b)
+                                         // note
                                      {
                                      }
 
-                                     void N /* note */ (int a,
-                                                        int b)
+                                     void N /* note */
+                                         (int a,
+                                          int b)
                                      {
                                      }
                                  }
@@ -2057,39 +2061,30 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a comment behind a closing parenthesis that stands on its own line leaves the fix offered, and stays behind
-    /// the parenthesis when it joins the last parameter, under LF and CRLF line endings
+    /// Verifies that a comment behind a closing parenthesis that stands on its own line and would join the last parameter
+    /// withholds the fix, under LF and CRLF line endings: a comment that RH5104 reports stands on a line that the fix would
+    /// change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5107-004")]
-    [Requirement("RH5107-003")]
-    public async Task FixIsOfferedForACommentBehindAClosingParenthesisOnItsOwnLine(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBehindAClosingParenthesisThatJoinsTheLastParameterWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(int a
-                                           {|RH5107:,|} int b
-                                        ) // note
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(int a,
-                                            int b) // note
-                                     {
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M(int a
+                                         {|RH5107:,|} int b
+                                      ) // note
+                                  {
+                                  }
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

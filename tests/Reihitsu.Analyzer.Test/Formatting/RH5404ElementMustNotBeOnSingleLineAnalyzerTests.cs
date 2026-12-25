@@ -681,7 +681,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that the fix of an extension block whose header carries a block comment in front of the opening brace is
-    /// offered, keeps the comment on the header line, and gives the brace its own line in one pass
+    /// offered, keeps the comment on the header line, and lays out the block, whose opening brace starts the next line, in one
+    /// pass
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -694,7 +695,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string testData = """
                                 static class X
                                 {
-                                    {|RH5404:extension|}(int value) /* c */ { public int D => value; }
+                                    {|RH5404:extension|}(int value) /* c */
+                                    { public int D => value; }
                                 }
                                 """;
         const string fixedData = """
@@ -711,33 +713,25 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix of an empty extension block that holds a block comment is offered, keeps the comment behind the
-    /// opening brace, and gives the closing brace its own line in one pass
+    /// Verifies that a block comment inside an empty extension block on one line withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixOfAnEmptyExtensionBlockHoldingACommentKeepsTheComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentInsideAnEmptyExtensionBlockWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                static class X
-                                {
-                                    {|RH5404:extension|}(long value) { /* c */ }
-                                }
-                                """;
-        const string fixedData = """
-                                 static class X
-                                 {
-                                     extension(long value)
-                                     { /* c */
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              static class X
+                              {
+                                  {|RH5404:extension|}(long value) { /* c */ }
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1436,7 +1430,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
         const string testData = """
                                 class C
                                 {
-                                    enum {|RH5404:E|} { A, B }; // note
+                                    enum {|RH5404:E|} { A, B };
+                                    // note
                                 }
                                 """;
         const string fixedData = """
@@ -1446,7 +1441,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                      {
                                          A,
                                          B
-                                     } // note
+                                     }
+                                     // note
                                  }
                                  """;
 
@@ -1455,7 +1451,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies the change doc's RH5404 example of enums that own a semicolon with Fix All: fixing both one-line enums of one
-    /// document lays them out and removes each semicolon, and the comment behind the second one stays behind its closing brace
+    /// document lays them out and removes each semicolon
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1474,7 +1470,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
 
                                 class D
                                 {
-                                    enum {|RH5404:E|} { A, B }; // note
+                                    enum {|RH5404:E|} { A, B };
                                 }
                                 """;
         const string fixedData = """
@@ -1493,7 +1489,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
                                      {
                                          A,
                                          B
-                                     } // note
+                                     }
                                  }
                                  """;
 
@@ -1572,55 +1568,24 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side of the condition: a comment in front of the semicolon of a class
-    /// nested inside the reported class does not withhold the fix, which keeps the nested class as written, with the comment and
-    /// the semicolon. The nested class stays reported, and its own fix is withheld
+    /// Verifies the specification example of a comment in front of the semicolon of a class nested inside the reported class,
+    /// on the line of both classes, for both classes: a comment that RH5104 reports stands on a line that the fix would change,
+    /// so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5404-003")]
     [Requirement("RH5404-004")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task VerifySpecificationExampleOfCommentInFrontOfTheSemicolonOfANestedClassIsFixed(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfCommentInFrontOfTheSemicolonOfANestedClassWithholdsBothFixes(string endOfLine)
     {
-        const string testData = """
-                                namespace N
-                                {
-                                    class {|RH5404:H|} { class {|RH5404:I|} { int _x; } /* c */; }
-                                }
-                                """;
-        const string fixedData = """
-                                 namespace N
-                                 {
-                                     class H
-                                     {
-                                         class {|RH5404:I|} { int _x; } /* c */;
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class {|RH5404:H|} { class {|RH5404:I|} { int _x; } /* c */; }
+                              """;
 
-        await Verify(ConvertEndOfLine(testData, endOfLine),
-                     ConvertEndOfLine(fixedData, endOfLine),
-                     test =>
-                     {
-                         test.FixedState.MarkupHandling = Microsoft.CodeAnalysis.Testing.MarkupMode.Allow;
-                         test.BatchFixedState.MarkupHandling = Microsoft.CodeAnalysis.Testing.MarkupMode.Allow;
-                     });
-
-        var fixedByType = await TryApplyCodeFixAtAsync(RemoveMarkup(ConvertEndOfLine(testData, endOfLine)),
-                                                       RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
-                                                       root => GetTypeNameLocation(root, "H"));
-
-        Assert.AreEqual(RemoveMarkup(ConvertEndOfLine(fixedData, endOfLine)), fixedByType);
-
-        var nestedActions = await GetCodeFixActionsAsync(ConvertEndOfLine(RemoveMarkup(testData), endOfLine),
-                                                         RH5404ElementMustNotBeOnSingleLineAnalyzer.DiagnosticId,
-                                                         root => GetTypeNameLocation(root, "I"));
-
-        Assert.IsEmpty(nestedActions, "No fix must be offered for the nested class with a comment in front of its own semicolon.");
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2113,30 +2078,30 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a block comment between the opening brace and a first member on the brace's line does not hide the member:
-    /// the declaration is reported, and the fix keeps the comment behind the opening brace
+    /// Verifies that a block comment between the opening brace and a first member on the brace's line, or between a last member
+    /// and the closing brace on its line, does not hide the member: the declaration is reported, and the comment withholds the
+    /// fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code
+    /// fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyBlockCommentInFrontOfAFirstMemberOnTheOpeningBraceLineIsReportedAndFixed(string endOfLine)
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyBlockCommentBesideAMemberOnABraceLineIsReportedAndWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class {|RH5404:P|} { /* c */ int _a;
-                                }
-                                """;
-        const string fixedData = """
-                                 class P
-                                 { /* c */
-                                     int _a;
-                                 }
-                                 """;
+        const string source = """
+                              class {|RH5404:P|} { /* c */ int _a;
+                              }
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+                              class {|RH5404:K|}
+                              {
+                                  int _y; /* c */ }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2167,60 +2132,27 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a block comment between a last member on the closing brace's line and the closing brace does not hide the
-    /// member: the declaration is reported, and the fix keeps the comment behind the member
-    /// </summary>
-    /// <param name="endOfLine">Line break of the source and the expected result</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyBlockCommentBehindALastMemberOnTheClosingBraceLineIsReportedAndFixed(string endOfLine)
-    {
-        const string testData = """
-                                class {|RH5404:K|}
-                                {
-                                    int _y; /* c */ }
-                                """;
-        const string fixedData = """
-                                 class K
-                                 {
-                                     int _y; /* c */
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that a documentation-style block comment between the last member and the closing brace on the brace's line is
-    /// trivia: the last member still ends on the closing brace's line, so the declaration is reported, and the fix keeps the
-    /// comment behind the member
+    /// trivia: the last member still ends on the closing brace's line, so the declaration is reported, and the comment, which
+    /// documents nothing, withholds the fix: a comment that RH5104 reports stands on a line that the fix would change, so the
+    /// diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-005")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyDocumentationCommentBehindALastMemberOnTheClosingBraceLineIsReportedAndFixed(string endOfLine)
+    [Requirement("RH5404-005")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyDocumentationCommentBehindALastMemberOnTheClosingBraceLineIsReportedAndWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class {|RH5404:K|}
-                                {
-                                    int _y; /** a */ }
-                                """;
-        const string fixedData = """
-                                 class K
-                                 {
-                                     int _y; /** a */
-                                 }
-                                 """;
+        const string source = """
+                              class {|RH5404:K|}
+                              {
+                                  int _y; /** a */ }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -3009,35 +2941,24 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that a comment behind the semicolon of a class does not withhold the fix, which lays the class out, removes the
-    /// semicolon, and leaves the comment behind the closing brace; the file-scoped namespace gives the document a line break,
-    /// so the fix's line ending is taken from the document
+    /// Verifies that a comment behind the semicolon of a one-line class withholds the fix: a comment that RH5104 reports stands
+    /// on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5404-003")]
-    [Requirement("RH5404-004")]
-    [Requirement("RH5404-006")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyCommentBehindTheSemicolonOfAClassIsFixed(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentBehindTheSemicolonOfAClassWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                namespace N;
+        const string source = """
+                              namespace N;
 
-                                class {|RH5404:C|} { int _x; }; // note
-                                """;
-        const string fixedData = """
-                                 namespace N;
+                              class {|RH5404:C|} { int _x; }; // note
+                              """;
 
-                                 class C
-                                 {
-                                     int _x;
-                                 } // note
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -3347,9 +3268,8 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix of a one-line enum with three members and a block comment behind the first comma puts each member
-    /// on its own line, keeps the comment behind its comma, and keeps the end-of-line comment behind the closing brace; the
-    /// source holds a line break so that its line ending decides the line ending of the result
+    /// Verifies that the fix of a one-line enum with three members puts each member on its own line; the source holds a line
+    /// break so that its line ending decides the line ending of the result
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3357,22 +3277,22 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     [Requirement("RH5404-003")]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    public async Task VerifyFixPutsEachEnumMemberOnItsOwnLineAndKeepsTheCommentBehindTheComma(string endOfLine)
+    public async Task VerifyFixPutsEachEnumMemberOnItsOwnLine(string endOfLine)
     {
         const string testData = """
                                 using System;
 
-                                enum {|RH5404:E|} { A, /* c */ B, C } // tail
+                                enum {|RH5404:E|} { A, B, C }
                                 """;
         const string fixedData = """
                                  using System;
 
                                  enum E
                                  {
-                                     A, /* c */
+                                     A,
                                      B,
                                      C
-                                 } // tail
+                                 }
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
@@ -3654,8 +3574,7 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the fix leaves no blank line below a documentation comment that it moves off the opening brace together with the
-    /// ordinary comment behind it
+    /// Verifies that the fix leaves no blank line below a documentation comment that it moves off the opening brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -3666,14 +3585,14 @@ public class RH5404ElementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTests
     {
         const string testData = """
                                 class {|RH5404:C|}
-                                { /** a */ // b
+                                { /** a */
 
                                     int _a; }
                                 """;
         const string fixedData = """
                                  class C
                                  {
-                                     /** a */ // b
+                                     /** a */
                                      int _a;
                                  }
                                  """;

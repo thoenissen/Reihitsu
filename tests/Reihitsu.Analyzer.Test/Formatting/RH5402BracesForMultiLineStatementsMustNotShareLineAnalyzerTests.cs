@@ -419,31 +419,37 @@ public class RH5402BracesForMultiLineStatementsMustNotShareLineAnalyzerTests : B
     [Requirement("SHARED-FIX-016")]
     public async Task SpecExampleTheMovedBraceCopiesATabInsideACommentAsASpace(string endOfLine)
     {
-        const string source = """
+        const string source = """"
+                              using System;
+
                               class C
                               {
-                                  void M(int a)
-                                  {
-                                      /* a
+                                  static int N(Func<int> f) => f();
+
+                                  string M(int a) => $"""
+                                      {N(() => { /* a
                               →*/ if (a > 0) {|RH5402:{|}
                                           a++;
-                                      }
-                                  }
+                                      } return a; })}
+                                      """;
                               }
-                              """;
-        const string fixedSource = """
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
                                    class C
                                    {
-                                       void M(int a)
-                                       {
-                                           /* a
+                                       static int N(Func<int> f) => f();
+
+                                       string M(int a) => $"""
+                                           {N(() => { /* a
                                    →*/ if (a > 0)
                                     {
                                                a++;
-                                           }
-                                       }
+                                           } return a; })}
+                                           """;
                                    }
-                                   """;
+                                   """";
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }

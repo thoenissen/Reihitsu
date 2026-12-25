@@ -279,34 +279,38 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     [Requirement("RH3004-006")]
     public async Task CommentInsideSingleReturnBlockIsPreserved()
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                public class Test
-                                {
-                                    public void Process()
-                                    {
-                                        Func<int, int> square = {|#0:delegate|}(int x) { return x * x; /* keep me */ };
-                                    }
-                                }
-                                """;
+                              public class Test
+                              {
+                                  public void Process()
+                                  {
+                                      Func<int, int> square = {|RH3004:delegate|}(int x)
+                                                              {
+                                                                  return x * x;
+                                                                  /* keep me */
+                                                              };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
 
-        const string fixedCode = """
-                                 using System;
+                                   public class Test
+                                   {
+                                       public void Process()
+                                       {
+                                           Func<int, int> square = (int x) =>
+                                                                   {
+                                                                       return x * x;
+                                                                       /* keep me */
+                                                                   };
+                                       }
+                                   }
+                                   """;
 
-                                 public class Test
-                                 {
-                                     public void Process()
-                                     {
-                                         Func<int, int> square = (int x) =>
-                                                                 {
-                                                                     return x * x; /* keep me */
-                                                                 };
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3004UseLambdaSyntaxAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -600,48 +604,52 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
     [Requirement("RH3004-006")]
     public async Task FixWritesAnExpressionBodyOnlyForASingleReturnStatement()
     {
-        const string testCode = """
-                                using System;
-                                using System.Threading.Tasks;
+        const string source = """
+                              using System;
+                              using System.Threading.Tasks;
 
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        Func<int, int> a = {|RH3004:delegate|} (int x) { return x + 1; };
-                                        Action<int> b = {|RH3004:delegate|} (int x) { Console.WriteLine(x); };
-                                        Func<Task> c = async {|RH3004:delegate|} () { await Task.Delay(1); };
-                                        Func<int, int> d = {|RH3004:delegate|} (int x) { return x; /* c */ };
-                                    }
-                                }
-                                """;
-
-        const string fixedCode = """
-                                 using System;
-                                 using System.Threading.Tasks;
-
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Func<int, int> a = (int x) => x + 1;
-                                         Action<int> b = (int x) =>
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Func<int, int> a = {|RH3004:delegate|} (int x) { return x + 1; };
+                                      Action<int> b = {|RH3004:delegate|} (int x) { Console.WriteLine(x); };
+                                      Func<Task> c = async {|RH3004:delegate|} () { await Task.Delay(1); };
+                                      Func<int, int> d = {|RH3004:delegate|} (int x)
                                                          {
-                                                             Console.WriteLine(x);
+                                                             // c
+                                                             return x;
                                                          };
-                                         Func<Task> c = async () =>
-                                                        {
-                                                            await Task.Delay(1);
-                                                        };
-                                         Func<int, int> d = (int x) =>
-                                                            {
-                                                                return x; /* c */
-                                                            };
-                                     }
-                                 }
-                                 """;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+                                   using System.Threading.Tasks;
 
-        await Verify(testCode, fixedCode);
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Func<int, int> a = (int x) => x + 1;
+                                           Action<int> b = (int x) =>
+                                                           {
+                                                               Console.WriteLine(x);
+                                                           };
+                                           Func<Task> c = async () =>
+                                                          {
+                                                              await Task.Delay(1);
+                                                          };
+                                           Func<int, int> d = (int x) =>
+                                                              {
+                                                                  // c
+                                                                  return x;
+                                                              };
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2171,6 +2179,153 @@ public class RH3004UseLambdaSyntaxAnalyzerTests : BatchCodeFixTestsBase<RH3004Us
         await Verify(ConvertEndOfLine(testData, endOfLine),
                      ConvertEndOfLine(fixedData, endOfLine),
                      Diagnostics(RH3004UseLambdaSyntaxAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix gives a line of the body another indentation, and the comment behind its
+    /// statement does not withhold it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineTheFixOnlyIndentsDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M(int b)
+                                  {
+                                      Action a = {|RH3004:delegate|} ()
+                                      {
+                                          b++; // one
+                                      };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M(int b)
+                                       {
+                                           Action a = () =>
+                                                      {
+                                                          b++; // one
+                                                      };
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that comments behind a statement of the body and behind its closing brace, on lines that the fix only indents,
+    /// do not withhold the fix, and that one behind the <c>delegate</c> keyword's line does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindTheClosingBraceOfTheBodyDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M(int b)
+                                  {
+                                      Action a = {|RH3004:delegate|} ()
+                                      {
+                                          b++; // one
+                                      }; // tail
+                                      Action c = {|RH3004:delegate|} () // head
+                                      {
+                                          b++;
+                                      };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M(int b)
+                                       {
+                                           Action a = () =>
+                                                      {
+                                                          b++; // one
+                                                      }; // tail
+                                           Action c = {|RH3004:delegate|} () // head
+                                           {
+                                               b++;
+                                           };
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the spacing of a body line with a comment as written, and that the comment does not
+    /// withhold it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnABodyLineTheFormatterWouldRespaceDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M(int b)
+                                  {
+                                      Action a = {|RH3004:delegate|} ()
+                                      {
+                                          b ++; // one
+                                      };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M(int b)
+                                       {
+                                           Action a = () =>
+                                                      {
+                                                          b ++; // one
+                                                      };
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

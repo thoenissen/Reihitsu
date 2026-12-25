@@ -1002,7 +1002,7 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
     public async Task SpecExampleTheFurtherListCopiesATabInsideACommentAsASpace(string endOfLine)
     {
         const string source = """
-                              /* a
+                              /** a
                               →*/ {|RH5506:[A, B]|}
                               class C
                               {
@@ -1017,7 +1017,7 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesAnalyzerTests : BatchC
                               }
                               """;
         const string fixedSource = """
-                                   /* a
+                                   /** a
                                    →*/ [A]
                                     [B]
                                    class C

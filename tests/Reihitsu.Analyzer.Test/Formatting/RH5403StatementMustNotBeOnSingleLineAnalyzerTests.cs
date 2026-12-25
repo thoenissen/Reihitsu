@@ -2929,7 +2929,7 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
 
     /// <summary>
     /// Verifies the FMT-PIPE-036 example of a comment between <c>else</c> and <c>if</c>: they stay on one line, and the braces
-    /// stand under the <c>else</c>
+    /// stand under the <c>else</c>, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2939,43 +2939,56 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     [Requirement("FMT-PIPE-036")]
     public async Task FixOfAnElseIfWithACommentBetweenElseAndIfPutsTheBracesUnderTheElse(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(bool x, bool y)
-                                    {
-                                        if (x)
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool x, bool y) => $"""
+                                        {N(() =>
                                         {
-                                            M(x, y);
-                                        }
-                                        else /* c */ if (y) {|RH5403:{|} M(y, x); }
-                                    }
+                                            if (x)
+                                            {
+                                                x = y;
+                                            }
+                                            else /* c */ if (y) {|RH5403:{|} y = x; }
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(bool x, bool y)
-                                     {
-                                         if (x)
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool x, bool y) => $"""
+                                         {N(() =>
                                          {
-                                             M(x, y);
-                                         }
-                                         else /* c */ if (y)
-                                         {
-                                             M(y, x);
-                                         }
-                                     }
+                                             if (x)
+                                             {
+                                                 x = y;
+                                             }
+                                             else /* c */ if (y)
+                                             {
+                                                 y = x;
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
-    /// Verifies FMT-PIPE-036 with a documentation comment between <c>else</c> and <c>if</c>, which leads the <c>if</c> on the line
-    /// of the <c>else</c>: they stay on one line, and the braces and the body are laid out from the <c>else</c> that starts the
-    /// line, not from the column of the comment
+    /// Verifies FMT-PIPE-036 with a documentation comment between <c>else</c> and <c>if</c>, which leads the <c>if</c> on the
+    /// line of the <c>else</c>: they stay on one line, and the braces and the body are laid out from the <c>else</c> that
+    /// starts the line, not from the column of the comment, in an interpolated string that spans lines, where RH5104 does not
+    /// report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2985,33 +2998,45 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     [Requirement("FMT-PIPE-036")]
     public async Task FixOfAnElseIfWithADocumentationCommentBetweenElseAndIfPutsTheBracesUnderTheElse(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(bool a, bool b, int c)
-                                    {
-                                        if (a)
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool a, bool b, int c) => $"""
+                                        {N(() =>
                                         {
-                                        }
-                                        else /** d */ if (b) {|RH5403:{|} c++; }
-                                    }
+                                            if (a)
+                                            {
+                                            }
+                                            else /** d */ if (b) {|RH5403:{|} c++; }
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(bool a, bool b, int c)
-                                     {
-                                         if (a)
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool a, bool b, int c) => $"""
+                                         {N(() =>
                                          {
-                                         }
-                                         else /** d */ if (b)
-                                         {
-                                             c++;
-                                         }
-                                     }
+                                             if (a)
+                                             {
+                                             }
+                                             else /** d */ if (b)
+                                             {
+                                                 c++;
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
@@ -3479,7 +3504,8 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
 
     /// <summary>
     /// Verifies the FMT-PIPE-036 boundary of an <c>if</c> behind the last line of a multi-line comment that began behind its
-    /// <c>else</c>: the <c>if</c> does not stand on the <c>else</c>'s line, and its braces stand under its <c>if</c> keyword
+    /// <c>else</c>: the <c>if</c> does not stand on the <c>else</c>'s line, and its braces stand under its <c>if</c> keyword,
+    /// in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -3489,37 +3515,49 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
     [Requirement("FMT-PIPE-036")]
     public async Task FixOfAnIfBehindAMultiLineCommentThatBeganBehindItsElsePutsTheBracesUnderTheIf(string endOfLine)
     {
-        const string testData = """
+        const string testData = """"
                                 class C
                                 {
-                                    void M(bool x, bool y)
-                                    {
-                                        if (x)
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(bool x, bool y) => $"""
+                                        {N(() =>
                                         {
-                                            M(x, y);
-                                        }
-                                        else /* a
-                                                b */ if (y) {|RH5403:{|} M(y, x); }
-                                    }
+                                            if (x)
+                                            {
+                                                x = y;
+                                            }
+                                            else /* a
+                                                    b */ if (y) {|RH5403:{|} y = x; }
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedData = """
+                                """";
+        const string fixedData = """"
                                  class C
                                  {
-                                     void M(bool x, bool y)
-                                     {
-                                         if (x)
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(bool x, bool y) => $"""
+                                         {N(() =>
                                          {
-                                             M(x, y);
-                                         }
-                                         else /* a
-                                                 b */ if (y)
-                                                      {
-                                                          M(y, x);
-                                                      }
-                                     }
+                                             if (x)
+                                             {
+                                                 x = y;
+                                             }
+                                             else /* a
+                                                     b */ if (y)
+                                                          {
+                                                              y = x;
+                                                          }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }

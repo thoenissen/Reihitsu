@@ -257,71 +257,50 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
 
     /// <summary>
     /// Verifies the specification example of a method whose line begins with the tail of a comment that started on the line
-    /// above behind a member: the token behind the tail is the method's own, so the line is not followed further, the
-    /// members stay where they are, and the method is laid out from its column, under LF and CRLF
+    /// above behind a member: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is
+    /// reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfACommentTailInFrontOfTheMethodsOwnToken(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentTailInFrontOfTheMethodsOwnTokenWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a; /* a
-                                       b */ int Get() {|RH3202:=> _a|}; int _y;
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a; /* a
-                                        b */ int Get()
-                                             {
-                                                 return _a;
-                                             } int _y;
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  int _a; /* a
+                                     b */ int Get() {|RH3202:=> _a|}; int _y;
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies the specification example across the comment-tail boundary: the token behind the tail belongs to the member
-    /// in front, so the line is followed back to where that member's chain starts, and the method gets lines of its own in
-    /// that line's column, under LF and CRLF
+    /// Verifies the specification example across the comment-tail boundary, where the token behind the tail belongs to the
+    /// member in front: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported
+    /// and no code fix is offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfACommentTailInFrontOfATokenOfTheMemberInFront(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentTailInFrontOfATokenOfTheMemberInFrontWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a; int P /* a
-                                       b */ => 1; int Q() {|RH3202:=> 2|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a; int P /* a
-                                        b */ => 1;
-                                     int Q()
-                                     {
-                                         return 2;
-                                     }
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  int _a; int P /* a
+                                     b */ => 1; int Q() {|RH3202:=> 2|};
+                              }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -740,40 +719,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedChainedMemberTests : Bat
                                          {
                                              return i;
                                          }
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that an ordinary comment in the gap that the fix breaks on a chain stays behind the token in front of it,
-    /// under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixSeparatesAChainedMethodAcrossACommentThatStaysBehindTheTokenInFront(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int P
-                                        => 1; /* c */ int Q() {|RH3202:=> 2|};
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int P
-                                         => 1; /* c */
-                                     int Q()
-                                     {
-                                         return 2;
                                      }
                                  }
                                  """;

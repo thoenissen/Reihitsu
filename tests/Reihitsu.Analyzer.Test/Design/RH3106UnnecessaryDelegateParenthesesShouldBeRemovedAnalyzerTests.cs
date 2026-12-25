@@ -594,7 +594,8 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies a comment in front of the parameter list does not withhold the fix and stays
+    /// Verifies a comment in front of the parameter list does not withhold the fix and stays, in an interpolated string that
+    /// spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -602,29 +603,31 @@ public class RH3106UnnecessaryDelegateParenthesesShouldBeRemovedAnalyzerTests : 
     [Requirement("SHARED-PARENS-003")]
     public async Task CommentInFrontOfTheParameterListDoesNotWithholdTheFix()
     {
-        const string testCode = """
+        const string testCode = """"
                                 using System;
 
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        Action a = delegate /* a */ {|RH3106:()|} { };
-                                    }
-                                }
-                                """;
+                                    static int N(Func<int> f) => f();
 
-        const string fixedCode = """
+                                    string M() => $"""
+                                        {N(delegate /* a */ {|RH3106:()|} { return 1; })}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
                                  using System;
 
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         Action a = delegate /* a */ { };
-                                     }
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N(delegate /* a */ { return 1; })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }

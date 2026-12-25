@@ -121,32 +121,23 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that a block comment between the directives stays on the line of the previous directive
+    /// Verifies that a block comment between the directives withholds the fix: a comment that RH5104 reports stands on a line
+    /// that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5114-001")]
-    [Requirement("RH5114-002")]
-    [Requirement("RH5114-003")]
-    public async Task BlockCommentStaysWithPreviousDirective()
+    [Requirement("SHARED-FIX-017")]
+    public async Task BlockCommentBetweenTheDirectivesWithholdsTheFix()
     {
-        const string testData = """
-                                using System; /* core */ {|#0:using System.Linq;|}
+        const string source = """
+                              using System; /* core */ {|RH5114:using System.Linq;|}
 
-                                internal class TestClass
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 using System; /* core */
-                                 using System.Linq;
+                              internal class TestClass
+                              {
+                              }
+                              """;
 
-                                 internal class TestClass
-                                 {
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -666,74 +657,26 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the fix places the moved directive at the indentation of its scope's line when a block
-    /// comment precedes the first directive on that line
+    /// Verifies that a block comment that precedes the first directive on its line withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5114-003")]
-    [Requirement("SHARED-USING-010")]
-    public async Task DirectiveBehindCommentedFirstDirectiveIsMovedToTheLineIndentation()
+    [Requirement("SHARED-FIX-017")]
+    public async Task BlockCommentInFrontOfTheFirstDirectiveWithholdsTheFix()
     {
-        const string testData = """
-                                namespace Example
-                                {
-                                    /* core */ using System; {|#0:using System.Linq;|}
+        const string source = """
+                              namespace Example
+                              {
+                                  /* core */ using System; {|RH5114:using System.Linq;|}
 
-                                    internal class TestClass
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 namespace Example
-                                 {
-                                     /* core */ using System;
-                                     using System.Linq;
+                                  internal class TestClass
+                                  {
+                                  }
+                              }
+                              """;
 
-                                     internal class TestClass
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that the fix adds no indentation when the first directive's line starts inside a comment
-    /// that spans lines
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5114-003")]
-    [Requirement("SHARED-USING-010")]
-    public async Task DirectiveBehindCommentContinuationLineIsMovedWithoutIndentation()
-    {
-        const string testData = "/* first\n   second */ using System; using System.Linq;\n\ninternal class TestClass\n{\n}\n";
-        const string expected = "/* first\n   second */ using System;\nusing System.Linq;\n\ninternal class TestClass\n{\n}\n";
-
-        var actual = await ApplyCodeFixAsync(testData);
-
-        Assert.AreEqual(expected, actual);
-    }
-
-    /// <summary>
-    /// Verifies that the fix places the moved directive at the indentation of the line on which a comment
-    /// continued by the first directive's line starts
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5114-003")]
-    [Requirement("SHARED-USING-010")]
-    public async Task DirectiveBehindIndentedCommentContinuationLineIsMovedToTheCommentIndentation()
-    {
-        const string testData = "namespace Example\n{\n    /* first\n       second */ using System; using System.Linq;\n\n    internal class TestClass\n    {\n    }\n}\n";
-        const string expected = "namespace Example\n{\n    /* first\n       second */ using System;\n    using System.Linq;\n\n    internal class TestClass\n    {\n    }\n}\n";
-
-        var actual = await ApplyCodeFixAsync(testData);
-
-        Assert.AreEqual(expected, actual);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

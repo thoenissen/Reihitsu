@@ -175,20 +175,33 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
     [TestMethod]
     public async Task VerifyCodeFixForListPatternWithDocumentationCommentPreservesTheComment()
     {
-        const string codeFixData = """
+        const string source = """
+                              internal class Example
+                              {
+                                  private static bool Method(int[] values)
+                                  {
+                                      return values is {|RH5306:[
+                                          /** doc */
+                                          1,
+                                          2]|};
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
                                    internal class Example
                                    {
                                        private static bool Method(int[] values)
                                        {
-                                           return values is [/** doc */ 1,
-                                               2];
+                                           return values is [
+                                                                /** doc */
+                                                                1,
+                                                                2
+                                                            ];
                                        }
                                    }
                                    """;
 
-        var fixedCode = await ApplyCodeFixAsync(codeFixData);
-
-        Assert.Contains("/** doc */", fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

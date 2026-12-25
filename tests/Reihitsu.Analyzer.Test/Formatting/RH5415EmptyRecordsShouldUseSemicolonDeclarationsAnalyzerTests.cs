@@ -253,7 +253,7 @@ public class RH5415EmptyRecordsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that an empty record with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -266,13 +266,15 @@ public class RH5415EmptyRecordsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         const string testData = """
                                 record {|RH5415:R|}(int Value)
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 record E;
                                 """;
         const string fixedData = """
-                                 record R(int Value); // note
+                                 record R(int Value);
+                                 // note
 
                                  record E;
                                  """;

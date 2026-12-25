@@ -729,35 +729,50 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzerTests : Batc
     }
 
     /// <summary>
-    /// Verifies that a comment on the line of the token in front of the opening parenthesis does not withhold the
-    /// code fix
+    /// Verifies the specification example: a comment behind the list and one on the line of the token in front of the opening
+    /// parenthesis, on lines the fix does not change, do not withhold the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5109-004")]
     public async Task VerifyCommentBehindTokenBeforeOpeningParenthesisIsOfferedACodeFix()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    void Method /* note */ {|#0:(|}int first, int second,
-                                                          int third)
-                                    {
-                                    }
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  void M{|RH5109:(|}int a, int b,
+                                         int c)
+                                      // note
+                                  {
+                                  }
 
-        await Verify(testData, Diagnostics(RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+                                  void N /* note */
+                                      {|RH5109:(|}int a, int b,
+                                                   int c)
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a,
+                                              int b,
+                                              int c)
+                                           // note
+                                       {
+                                       }
 
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty),
-                                                   RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<ParameterListSyntax>()
-                                                               .First()
-                                                               .OpenParenToken
-                                                               .GetLocation());
+                                       void N /* note */
+                                           (int a,
+                                            int b,
+                                            int c)
+                                       {
+                                       }
+                                   }
+                                   """;
 
-        Assert.IsNotEmpty(actions);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

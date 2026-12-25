@@ -604,51 +604,66 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesWholeExpressionPosit
     }
 
     /// <summary>
-    /// Verifies the fix keeps the comments in front of and after the parentheses in a condition and in a <c>when</c>
-    /// clause, and adds no space next to them
+    /// Verifies the fix keeps the comments in front of and after the parentheses in a condition and in a <c>when</c> clause,
+    /// and adds no space next to them, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3002-008")]
     public async Task FixKeepsTheCommentsAroundTheParenthesesOfAConditionAndAWhenClause()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(bool c, int a)
-                                    {
-                                        if (/* a */{|RH3002:(c)|}/* b */)
-                                        {
-                                        }
+        const string source = """"
+                              using System;
 
-                                        switch (a)
-                                        {
-                                            case 1 when /* c */{|RH3002:(c)|} /* d */:
-                                                break;
-                                        }
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  static int N(Func<int> f) => f();
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(bool c, int a)
-                                     {
-                                         if (/* a */c/* b */)
-                                         {
-                                         }
+                                  string M(bool c, int a) => $"""
+                                      {N(() =>
+                                      {
+                                          if (/* a */{|RH3002:(c)|}/* b */)
+                                          {
+                                          }
 
-                                         switch (a)
-                                         {
-                                             case 1 when /* c */c /* d */:
-                                                 break;
-                                         }
-                                     }
-                                 }
-                                 """;
+                                          switch (a)
+                                          {
+                                              case 1 when /* c */{|RH3002:(c)|} /* d */:
+                                                  break;
+                                          }
 
-        await Verify(testCode, fixedCode);
+                                          return 0;
+                                      })}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
+                                   class C
+                                   {
+                                       static int N(Func<int> f) => f();
+
+                                       string M(bool c, int a) => $"""
+                                           {N(() =>
+                                           {
+                                               if (/* a */c/* b */)
+                                               {
+                                               }
+
+                                               switch (a)
+                                               {
+                                                   case 1 when /* c */c /* d */:
+                                                       break;
+                                               }
+
+                                               return 0;
+                                           })}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

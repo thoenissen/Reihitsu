@@ -609,8 +609,9 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies the third spec example of RH5108-003: a comment behind the closing parenthesis and a comment on the line of
-    /// the token in front of the opening parenthesis lie outside the list and keep the fix, under LF and CRLF line endings
+    /// Verifies the third spec example of RH5108-003: a comment below the closing parenthesis and a comment on the line of the
+    /// token in front of the opening parenthesis lie outside the list, on lines the fix does not change, and keep the fix,
+    /// under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -626,11 +627,13 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                 {
                                     void M(
                                         {|RH5108:int|} a,
-                                        int b) // after
+                                        int b)
+                                        // after
                                     {
                                     }
 
-                                    void N /* note */ (
+                                    void N /* note */
+                                        (
                                         {|RH5108:int|} a,
                                         int b)
                                     {
@@ -641,12 +644,14 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                  class C
                                  {
                                      void M(int a,
-                                            int b) // after
+                                            int b)
+                                         // after
                                      {
                                      }
 
-                                     void N /* note */ (int a,
-                                                        int b)
+                                     void N /* note */
+                                         (int a,
+                                          int b)
                                      {
                                      }
                                  }
@@ -2183,9 +2188,10 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix of a lambda whose opening parenthesis starts a line keeps the parenthesis in its line and
-    /// column, and that a comment behind the comma in front of it, one on the line of the parenthesis in front of it, and one
-    /// behind the closing parenthesis lie outside the list and keep the fix, under LF and CRLF line endings
+    /// Verifies that the fix of a lambda whose opening parenthesis starts a line keeps the parenthesis in its line and column,
+    /// and that a comment behind the comma on the line above it, one behind the equals sign on the line above it, and one below
+    /// the closing parenthesis lie outside the list, on lines the fix does not change, and keep the fix, under LF and CRLF line
+    /// endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2214,8 +2220,11 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                             (
                                                 {|RH5108:int|} x,
                                                 int y) => x);
-                                        Func<int, int> f = /* before */ (
-                                            {|RH5108:int|} x) /* behind */ => x;
+                                        Func<int, int> f = // before
+                                            (
+                                            {|RH5108:int|} x)
+                                                // behind
+                                                => x;
                                     }
                                 }
                                 """;
@@ -2235,7 +2244,10 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzerTests : BatchCodeFi
                                          Run(2, // behind the comma
                                              (int x,
                                               int y) => x);
-                                         Func<int, int> f = /* before */ (int x) /* behind */ => x;
+                                         Func<int, int> f = // before
+                                             (int x)
+                                                 // behind
+                                                 => x;
                                      }
                                  }
                                  """;

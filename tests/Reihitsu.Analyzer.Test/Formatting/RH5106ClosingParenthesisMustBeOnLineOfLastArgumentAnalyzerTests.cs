@@ -670,8 +670,8 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment behind the closing parenthesis and a comment on the line of the token in front of the opening
-    /// parenthesis lie outside the list and keep the fix, under LF and CRLF line endings
+    /// Verifies that a comment below the closing parenthesis and a comment on the line of the token in front of the opening
+    /// parenthesis, on lines the fix does not change, lie outside the list and keep the fix, under LF and CRLF line endings
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -687,11 +687,13 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
                                 {
                                     void M(int a,
                                         int b
-                                        {|RH5106:)|} // after
+                                        {|RH5106:)|}
+                                        // after
                                     {
                                     }
 
-                                    void N /* note */ (int a,
+                                    void N /* note */
+                                        (int a,
                                         int b
                                         {|RH5106:)|}
                                     {
@@ -702,12 +704,14 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzerTests : B
                                  class C
                                  {
                                      void M(int a,
-                                            int b) // after
+                                            int b)
+                                         // after
                                      {
                                      }
 
-                                     void N /* note */ (int a,
-                                                        int b)
+                                     void N /* note */
+                                         (int a,
+                                          int b)
                                      {
                                      }
                                  }

@@ -787,40 +787,50 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifying that a comment on the line of the token in front of the opening parenthesis does not withhold the
-    /// code fix
+    /// Verifying the specification example: comments outside the parentheses, on lines the fix does not change, do not withhold
+    /// the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5101-004")]
     public async Task VerifyCommentBehindTokenBeforeOpeningParenthesisIsOfferedACodeFix()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    private static int Add(int x, int y) => x + y;
+        const string source = """
+                              class C
+                              {
+                                  void N()
+                                  {
+                                      M(
+                                          {|RH5101:1|},
+                                          2);
+                                      // note
+                                      _ = // note
+                                          M(
+                                          {|RH5101:1|},
+                                          2);
+                                  }
 
-                                    private static int Use()
-                                    {
-                                        return Add /* note */ (
-                                            {|#0:1|},
-                                            2);
-                                    }
-                                }
-                                """;
+                                  int M(params int[] values) => 0;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N()
+                                       {
+                                           M(1,
+                                             2);
+                                           // note
+                                           _ = // note
+                                               M(1,
+                                                 2);
+                                       }
 
-        await Verify(testData, Diagnostics(RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId, MessageFormat));
+                                       int M(params int[] values) => 0;
+                                   }
+                                   """;
 
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty),
-                                                   RH5101FirstArgumentShouldBeOnSameLineAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<ArgumentListSyntax>()
-                                                               .First()
-                                                               .Arguments
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsNotEmpty(actions);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
