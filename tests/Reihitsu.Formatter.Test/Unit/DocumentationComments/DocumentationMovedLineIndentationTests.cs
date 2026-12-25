@@ -328,5 +328,286 @@ public class DocumentationMovedLineIndentationTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that the lines of an element behind a joined element whose start tag spans lines, with text in between,
+    /// take the indentation of the later line of that start tag, because the end tag moves to that line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    public void ElementBehindTextAndAJoinedElementWhoseStartTagSpansLinesTakesTheLaidOutIndentation()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 /// <note
+                                 ///      type="tip">Only.
+                                 /// </note> and <note>First.
+                                 /// Second.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// <note
+                                    ///      type="tip">Only.</note> and <note>
+                                    ///      First.
+                                    /// Second.
+                                    ///      </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an inline element between a joined element whose start tag spans lines and the element behind it
+    /// changes nothing: the later line of that start tag gives the indentation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    public void ElementBehindAnInlineElementAndAJoinedElementWhoseStartTagSpansLinesTakesTheLaidOutIndentation()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 /// <note
+                                 ///      type="tip">Only.
+                                 /// </note><c>text</c><note>First.
+                                 /// Second.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// <note
+                                    ///      type="tip">Only.</note><c>text</c><note>
+                                    ///      First.
+                                    /// Second.
+                                    ///      </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that an element separated from an element of one tag, which stands behind a joined element whose start
+    /// tag spans lines, has its start tag, its first line, and its end tag in the same column
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    [Requirement("FMT-DOC-020")]
+    public void ElementSeparatedFromAOneTagElementBehindAJoinedStartTagThatSpansLinesIsIndentedAsItsStartTag()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 /// <note
+                                 ///      type="tip">Only.
+                                 /// </note> text<br/><para>First.
+                                 /// Second.</para>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// <note
+                                    ///      type="tip">Only.</note> text<br/>
+                                    ///      <para>
+                                    ///      First.
+                                    /// Second.
+                                    ///      </para>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the lines of an element behind a rebuilt element whose end tag spans lines take the indentation of
+    /// the later line of that end tag, on which the element begins
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    public void ElementBehindARebuiltElementWhoseEndTagSpansLinesTakesTheIndentationOfTheLaterLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 /// <note>First.
+                                 /// Second.</note
+                                 ///      > and <note>Third.
+                                 /// Fourth.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// <note>
+                                    /// First.
+                                    /// Second.
+                                    /// </note
+                                    ///      > and <note>
+                                    ///      Third.
+                                    /// Fourth.
+                                    ///      </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the boundary: behind a joined element whose tags are on one line each, the line of its
+    /// start tag gives the indentation, not the line on which its end tag was written
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    public void ElementBehindAJoinedElementWithTagsOnOneLineTakesTheIndentationOfItsStartTag()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 ///   <note>Only.
+                                 ///       </note> and <note>First.
+                                 ///   Second.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    ///   <note>Only.</note> and <note>
+                                    ///   First.
+                                    ///   Second.
+                                    ///   </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the boundary: behind a rebuilt element whose start tag spans lines and whose end tag
+    /// moves to a line of its own, that end tag gives the indentation
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    public void ElementBehindARebuiltElementWhoseStartTagSpansLinesTakesTheIndentationOfTheMovedEndTag()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 ///   <note
+                                 ///        type="tip">First.
+                                 ///   Second.</note> and <note>Third.
+                                 ///   Fourth.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    ///   <note
+                                    ///        type="tip">
+                                    ///   First.
+                                    ///   Second.
+                                    ///   </note> and <note>
+                                    ///   Third.
+                                    ///   Fourth.
+                                    ///   </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the boundary: an element directly behind a joined element whose start tag spans lines
+    /// is separated from it and takes the indentation of the line on which that start tag begins
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    [Requirement("FMT-DOC-020")]
+    public void ElementSeparatedFromAJoinedElementWhoseStartTagSpansLinesIsIndentedAsThatStartTag()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>
+                                 /// <note
+                                 ///      type="tip">Only.
+                                 /// </note><note>First.
+                                 /// Second.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// <note
+                                    ///      type="tip">Only.</note>
+                                    /// <note>
+                                    /// First.
+                                    /// Second.
+                                    /// </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }

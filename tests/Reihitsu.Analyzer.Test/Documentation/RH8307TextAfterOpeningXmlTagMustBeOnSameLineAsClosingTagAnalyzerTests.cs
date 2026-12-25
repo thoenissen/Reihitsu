@@ -1630,6 +1630,49 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
         await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix indents the lines of a nested element behind a joined element whose start tag spans lines as
+    /// the later line of that start tag, to which the end tag moves, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-DOC-019")]
+    [Requirement("RH8307-004")]
+    public async Task VerifyFixIndentsANestedElementBehindAJoinedStartTagThatSpansLinesAsItIsLaidOut(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8307:<remarks>Intro.
+                                  /// <note
+                                  ///      type="tip">Only.
+                                  /// </note> and <note>First.
+                                  /// Second.</note>
+                                  /// </remarks>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <remarks>
+                                       /// Intro.
+                                       /// <note
+                                       ///      type="tip">Only.</note> and <note>
+                                       ///      First.
+                                       /// Second.
+                                       ///      </note>
+                                       /// </remarks>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
