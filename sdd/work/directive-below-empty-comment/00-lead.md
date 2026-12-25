@@ -23,7 +23,7 @@ None.
 | 5 | Skeptic | RH3201-010 lists shapes, two statements about them are wrong, and RH3201-005/-007 do not name it | Amend: the first paragraph decides; correct or drop the statements; add the references | 02-skeptic.md, runs and compiles | Outputs follow from SHARED-FIX-003 and SHARED-FIX-002 | 9783b0b |
 | 6 | Skeptic | Issue's pointer to `IsBlankLineRequiredForDirective` | Dropped as a goal | It misses the second cause and withholds fixes whose result compiles | Internal | – |
 | 7 | Skeptic | Declare a shape unsupported (escalation 10)? | Not asked | `/* b */ /// c`: the maintainer already answered in the RH8302 run; `/** */` in front of a directive: deletes no special case, so policy.md rules it out | Nothing changes | – |
-| 8 | Audit 1, #1 | RH3201-010 promises a fix for one of several empty comments in front of a directive with disabled code, where the code offers none | Keep the refusal; state it in the spec; add a test row | Rare input class; no production change needed | The output equals main's; withholding for a rare class is not an output question | – |
+| 8 | Audit 1, #1 | RH3201-010 promises a fix for one of several empty comments in front of a directive with disabled code, where the code offers none | Keep the refusal; state it in the spec; add a test row | Rare input class; no production change needed | The output equals main's; withholding for a rare class is not an output question | 0e569f2 |
 
 ## Worklist, repair round 1 (audited 9699d26, 08-auditor.md)
 
