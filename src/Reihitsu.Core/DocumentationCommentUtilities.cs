@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -12,7 +13,8 @@ namespace Reihitsu.Core;
 
 /// <summary>
 /// Provides shared helpers for working with XML documentation comments: which of them keep their text as written,
-/// and the text of their lines. Which of them document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
+/// the text of their lines, which of their elements are inline, and where the content of an element stands.
+/// Which of the comments document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
 public static class DocumentationCommentUtilities
 {
@@ -34,6 +36,28 @@ public static class DocumentationCommentUtilities
     private const char ByteOrderMark = '\uFEFF';
 
     #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The names of the elements that mark words of a sentence
+    /// </summary>
+    private static readonly HashSet<string> _inlineElementNames = [
+                                                                      with(StringComparer.OrdinalIgnoreCase),
+                                                                      "a",
+                                                                      "b",
+                                                                      "c",
+                                                                      "em",
+                                                                      "i",
+                                                                      "paramref",
+                                                                      "see",
+                                                                      "strong",
+                                                                      "tt",
+                                                                      "typeparamref",
+                                                                      "u"
+                                                                  ];
+
+    #endregion // Fields
 
     #region Methods
 
@@ -265,6 +289,54 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
+    /// Determines whether an XML element is an inline element, which marks words of a sentence and therefore keeps its line
+    /// breaks (FMT-DOC-017). The name alone decides, compared case-insensitively; a name with a prefix is another name
+    /// </summary>
+    /// <param name="element">XML element, with an end tag or without one</param>
+    /// <returns><see langword="true"/> when the node is an inline element</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
+    public static bool IsInlineElement(XmlNodeSyntax element)
+    {
+        if (element == null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+
+        var name = element is XmlElementSyntax elementWithEndTag
+                       ? elementWithEndTag.StartTag.Name
+                       : (element as XmlEmptyElementSyntax)?.Name;
+
+        return name is { Prefix: null }
+               && _inlineElementNames.Contains(name.LocalName.ValueText);
+    }
+
+    /// <summary>
+    /// Gets the span from the first to the last content of an XML element. Its content is every character of its text that is
+    /// not white space and every other XML node, such as a nested element, an XML comment, or a CDATA section
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <returns>The span of the content, or <see langword="null"/> when the element holds only white space</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/></exception>
+    public static TextSpan? GetContentSpan(XmlElementSyntax element)
+    {
+        if (element == null)
+        {
+            throw new ArgumentNullException(nameof(element));
+        }
+
+        var contentSpans = element.Content
+                                  .SelectMany(node => node is XmlTextSyntax text
+                                                          ? text.TextTokens.Select(GetSpanWithoutWhiteSpace)
+                                                          : [node.Span])
+                                  .Where(span => span.IsEmpty == false)
+                                  .ToList();
+
+        return contentSpans.Count == 0
+                   ? null
+                   : TextSpan.FromBounds(contentSpans[0].Start, contentSpans[contentSpans.Count - 1].End);
+    }
+
+    /// <summary>
     /// Determines whether a documentation comment holds an XML element, at the top level or nested inside another
     /// element, that has no end tag of its own (see <see cref="HasOwnEndTag"/>)
     /// </summary>
@@ -322,6 +394,18 @@ public static class DocumentationCommentUtilities
         return DocumentingCommentUtilities.IsDocumentationOfNothing(documentationCommentTrivia)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
+    }
+
+    /// <summary>
+    /// Gets the span of a text token without the white space at its start and end
+    /// </summary>
+    /// <param name="token">XML text token</param>
+    /// <returns>The span, empty when the token holds only white space</returns>
+    private static TextSpan GetSpanWithoutWhiteSpace(SyntaxToken token)
+    {
+        var text = token.Text.TrimStart();
+
+        return new TextSpan(token.Span.End - text.Length, text.TrimEnd().Length);
     }
 
     /// <summary>

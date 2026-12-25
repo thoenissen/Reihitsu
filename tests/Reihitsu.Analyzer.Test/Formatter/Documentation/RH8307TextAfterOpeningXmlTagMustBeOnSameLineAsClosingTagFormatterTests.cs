@@ -144,5 +144,32 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagFormatterTe
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that an inline element that wraps at the top level of a comment is neither reported nor changed by the
+    /// formatter, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("RH8307-002")]
+    public async Task VerifyFormatterLeavesTopLevelInlineElementsUnchanged()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets A
+                                 /// </summary>
+                                 /// <b>Bold
+                                 /// text</b>
+                                 /// <see cref="C">The
+                                 /// </see>
+                                 int A;
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

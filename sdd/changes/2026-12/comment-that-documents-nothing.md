@@ -5,7 +5,7 @@
 | Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-DOC-003, FMT-DOC-004, FMT-DOC-013, FMT-DOC-014, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-018, FMT-BLANK-020, FMT-CLEAN-006, FMT-SWITCH-007, FMT-USING-006, FMT-USING-010, SHARED-BLANK-011, RH3201-001, RH3201-002, RH3201-003, RH3201-004, RH3201-005, RH3201-009, RH5020-001, RH5020-002, RH5020-004, RH5020-005, RH8301-001, RH8301-002, RH8302-001, RH8302-002, RH8303-001, RH8303-002, RH8304-001, RH8304-002, RH8305-001, RH8305-002, RH8307-001, RH8307-002, RH8308-001, RH8308-002, RH5306-001, RH5203-003, RH5101-004, RH5102-004, RH5107-004, RH5108-004, RH5109-004, RH7004-004, RH7004-007, RH3102-004, RH3103-004, RH3103-005, SHARED-ORDER-009, SHARED-AFTERBRACE-001 (all changed), SHARED-COMMENT-013 (added), FMT-BLANK-012, RH5030-003, RH5114-003, RH5306-002, RH8304-004, SHARED-AFTERBRACE-002, SHARED-BRACE-002, SHARED-STMT-004, SHARED-STMT-006 (all clarified) |
-| Depends on | [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md), [A comment that starts with three stars is an ordinary comment for every rule](three-star-comments-are-ordinary.md) |
+| Depends on | [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md), [A comment that starts with three stars is an ordinary comment for every rule](three-star-comments-are-ordinary.md), [End tags behind the content and elements directly behind another one move, and inline elements and code samples keep their line breaks](documentation-element-tags-and-inline-elements.md) |
 
 ## What
 
@@ -340,7 +340,8 @@ class C
 
         /// <summary>
         /// One.
-        /// </summary><remarks>
+        /// </summary>
+        /// <remarks>
         /// Two
         /// three
         /// </remarks>
@@ -680,6 +681,79 @@ class C
 
                     2
                 };
+    }
+}
+```
+
+The fix of RH5205 lays out a statement lambda. A comment in front of a local function in it documents nothing, so its elements stay as written, as FMT-DOC-003 states. Input:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Action a = () =>
+        {
+            /// <remarks>
+            /// First line.
+            /// Second line.</remarks>
+            void L()
+            {
+            }
+
+            L();
+        };
+    }
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Action a = () =>
+                   {
+                       /// <remarks>
+                       /// First line.
+                       /// Second line.
+                       /// </remarks>
+                       void L()
+                       {
+                       }
+
+                       L();
+                   };
+    }
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    void M()
+    {
+        Action a = () =>
+                   {
+                       /// <remarks>
+                       /// First line.
+                       /// Second line.</remarks>
+                       void L()
+                       {
+                       }
+
+                       L();
+                   };
     }
 }
 ```
@@ -1149,6 +1223,10 @@ Where a fix takes code along by its tokens, the parser's choice of the token beh
 ### The cause decides, not the place
 
 The requirements ask one question, whether the comment documents a declaration. Where the comment stands still decides its line: one behind code stays there, and one on a line of its own stays on that line. A second set of requirements for comments on their own line would repeat the first.
+
+### The element layout holds for documentation only
+
+The requirements that lay out an element's tags and separate neighbouring elements (FMT-DOC-008 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020) do not apply to a comment that documents nothing: answer 3 keeps its text in every such position. This includes a comment in front of a local function, which the compiler does not read as documentation. The example with two local functions in [the change doc of that layout](documentation-element-tags-and-inline-elements.md), entry 9, shows the output before this decision; what the entry states, that a code fix writes such a comment as the formatter does, still holds. In front of a member of a type, nothing changes.
 
 ### Two comments that sorting joins keep their text
 

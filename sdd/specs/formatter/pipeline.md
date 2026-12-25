@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstructs`, `RootConstructsExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout`, `FormattingContextObserverScope` |
-| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-006, FMT-USING-010 |
+| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-006, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -2241,7 +2241,7 @@ class E
 In the layout-only mode (FMT-PIPE-035), where the caller asks for it, the lines above each part MUST stay with the part: each keeps its text as written, and moves with the part as the part's own later lines move, so that the part and the lines above it keep their columns relative to each other. The lines above a part are the lines in front of the line of the part's first token that start inside that token's leading trivia, where that trivia starts at the start of a line. In particular:
 
 - **Which lines.** The token in front of a part ends its line with its trailing trivia, so the leading trivia of the part's first token starts at the start of the next line and holds the lines between that line and the part's first line: the comment lines, the documentation comments, the directive lines, the blank lines, and the lines of disabled text above the part. Where that leading trivia starts behind code instead — the compiler gives a `///` comment written behind the code in front of the part to the part's first token — the part has no lines above it: that comment, and every line of the trivia behind it, belong to the gap in front of the part, which the phases lay out, as they move such a comment onto a line of its own where it documents the part's declaration (FMT-DOC-001) and leave it behind the code in front where it documents nothing (FMT-DOC-003). The line of the part's first token is the part's first line and no line above it, also where a comment stands in front of the token on that line: such a comment is in the gap in front of the part, which the phases lay out, and the lines above the part move by the part's shift, the number of columns the part's first token moves (FMT-PIPE-035, *The later lines of a part*), not by the columns that comment moves. A comment in front of a token of the target, such as one in front of the closing brace of a type body, is in the gap in front of that token and above no part.
-- **Text.** Every line above a part MUST keep its text as written, from its first character that is not whitespace through the end of the last comment, documentation comment, directive, or disabled text on the line: a documentation comment is not rewritten, as FMT-DOC-005, FMT-DOC-008, and FMT-DOC-009 rewrite it elsewhere, so `/// <summary>x</summary>` stays on one line, and a comment keeps its text, the whitespace at its end included, as FMT-CLEAN-004 keeps it. Whitespace trivia behind that text at the end of the line is not its text: it is removed, as FMT-CLEAN-001 removes it behind a part's own lines, so the spaces behind `/* c */` on a line above a part go, while the spaces at the end of `// c` on a line of its own are part of the comment and stay. A directive line above a part, other than a `#region` or `#endregion` line, MUST lose the whitespace at its end as FMT-CLEAN-011 removes it, a comment on it included; at the end of a `#region` or `#endregion` line it is not removed (FMT-PIPE-028).
+- **Text.** Every line above a part MUST keep its text as written, from its first character that is not whitespace through the end of the last comment, documentation comment, directive, or disabled text on the line: a documentation comment is not rewritten, as FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-016, and FMT-DOC-020 rewrite it elsewhere, so `/// <summary>x</summary>` stays on one line, and a comment keeps its text, the whitespace at its end included, as FMT-CLEAN-004 keeps it. Whitespace trivia behind that text at the end of the line is not its text: it is removed, as FMT-CLEAN-001 removes it behind a part's own lines, so the spaces behind `/* c */` on a line above a part go, while the spaces at the end of `// c` on a line of its own are part of the comment and stay. A directive line above a part, other than a `#region` or `#endregion` line, MUST lose the whitespace at its end as FMT-CLEAN-011 removes it, a comment on it included; at the end of a `#region` or `#endregion` line it is not removed (FMT-PIPE-028).
 - **Columns.** A line above a part MUST keep its column, with the whitespace in front of it as written, where FMT-PIPE-035 (*The later lines of a part*) keeps the column of such a line of a part: a comment line in column 0 and the line of a directive other than `#region` and `#endregion`, as SHARED-FIX-007 (*Moved code*) classifies these lines, a later line of a comment that spans lines, and a line of disabled text. Every other line above a part that holds text MUST start the part's shift (FMT-PIPE-035, *The later lines of a part*) further right than it is written: a comment line whose first comment starts in another column than column 0, a line of a `///` comment whose marker does not start in column 0, the first line of a comment that spans lines, and a `#region` or `#endregion` line. These are the only rules that decide the column of a line above a part: no rule of the indentation phase that places a comment, a documentation comment, or a directive line applies to it — not FMT-INDENT-006, FMT-INDENT-008, FMT-INDENT-009, or FMT-INDENT-010. These are the columns the indentation phase gives these lines: no step after it moves a line (FMT-PIPE-017).
 - **Blank lines.** This requirement does not decide the blank lines above a part: between two parts they stay as written, and in every other gap, such as one between an opening brace or a comma and the part, the phases decide them, as FMT-PIPE-035 (*Blank lines between parts*) states.
 - **A line that would land left of the target's line.** Where a line above a part that moves would, by the part's shift, start left of the indentation of the line on which the target's first token stands, as FMT-PIPE-035 (*A part that cannot keep its lines*) measures it, none of the lines above that part MUST stay with it: they belong to the gap in front of the part, which the phases lay out, and the part keeps its own code. A line that keeps its column and a blank line do not count, and a line that would start in exactly that column stays with the part. Where a part itself does not keep its code (FMT-PIPE-035, *A part that cannot keep its lines*, and *Joins inside a part*, case 3), the lines above it do not stay with it either.
@@ -3534,20 +3534,22 @@ the method returns false for `X, Y`, and true for `Width, Height`, for `_first, 
 
 ### FMT-PIPE-032 — The documentation entry point lays out one documentation element
 
-`FormatDocumentationElementInDocumentAsync` is given a document and one XML element of a single-line (`///`) documentation comment in that document. It MUST replace the element's text, from the start of its start tag through the end of its end tag, with the text the documentation-comment phase gives that element when it formats the comment: a summary spans at least three lines (FMT-DOC-008), content that starts on the start-tag line and continues below it is moved off that line or collapsed onto it (FMT-DOC-009), an element already in a canonical shape is left as it is (FMT-DOC-010), and the content is kept, with the nested elements that need it rebuilt in the same run (FMT-DOC-011).
+`FormatDocumentationElementInDocumentAsync` is given a document and one XML element of a single-line (`///`) documentation comment in that document. It MUST replace the element's text, from the start of its start tag through the end of its end tag, with the text the documentation-comment phase gives that element when it formats the comment: a summary spans at least three lines (FMT-DOC-008), content that starts on the line on which the start tag ends and continues below it is moved off that line or collapsed onto it (FMT-DOC-009), an end tag behind the last content line starts a line of its own (FMT-DOC-016), an inline element nested in it and every element inside a `<code>` element keep their line breaks (FMT-DOC-017, FMT-DOC-018), the moved lines take the indentation of the start tag's line (FMT-DOC-019), an element nested in it that starts directly behind another one starts a line of its own when one of the two spans lines (FMT-DOC-020), an element already in a canonical shape is left as it is (FMT-DOC-010), and the content is kept, with the nested elements that need it rebuilt in the same run (FMT-DOC-011).
 
-The entry point MUST change nothing outside the element: the text in front of its start tag and behind its end tag on their lines, the `///` separator in front of the start tag, the comment's other lines and elements, the declaration's other documentation comments and the blank lines between them, the documented code, and the rest of the document stay as they are written, also where the formatter would lay them out differently. It MUST run no other phase and no other requirement of the documentation-comment phase on the document: it does not move the comment (FMT-DOC-001), does not normalize the separator of a line outside the element (FMT-DOC-005), and decides no line's column (FMT-INDENT), so its output is the element's final text in that document.
+In one point the text MUST differ from the phase's: where a line takes the indentation of the line on which the element's own start tag begins (FMT-DOC-019, FMT-DOC-020), that line is read as it is written, not as the phase would lay it out. The two differ where the phase would put an end tag at the start of that line or start a new line in front of the element.
+
+The entry point MUST change nothing outside the element: the text in front of its start tag and behind its end tag on their lines, the `///` separator in front of the start tag, the comment's other lines and elements, the declaration's other documentation comments and the blank lines between them, the documented code, and the rest of the document stay as they are written, also where the formatter would lay them out differently. It MUST run no other phase and no other requirement of the documentation-comment phase on the document: it does not move the comment (FMT-DOC-001), does not start a new line in front of the element or of the one behind it (FMT-DOC-020), does not normalize the separator of a line outside the element (FMT-DOC-005), and decides no line's column (FMT-INDENT), so its output is the element's final text in that document.
 
 The element MUST be laid out where it stands in the document, not as a copy in a root of its own (FMT-PIPE-023 does not apply to this entry point):
 
-- Each line the element's new text has after its first line MUST start with the spaces and tabs that stand in front of the `///` on the line of the element's start tag, followed by `///` and what the phase writes behind it (FMT-DOC-011). A byte order mark or other text in front of that `///` is not repeated.
+- Each line the element's new text has after its first line MUST start with the spaces and tabs that stand in front of the `///` on the line of the element's start tag, followed by `///` and what the phase writes behind it (FMT-DOC-011, FMT-DOC-019). A byte order mark or other text in front of that `///` is not repeated.
 - Each line break in the element's new text MUST be the document's line ending (FMT-PIPE-007).
 
 It checks neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006), refuses no input as unsupported (FMT-UNSUP-002), and returns the document, not a formatting result object.
 
 This requirement decides the input the RH8305 and RH8307 code fixes pass (`sdd/policy.md`, *Supported inputs*): an element the rule reports, closed by its own end tag, in a `///` documentation comment of a declaration that starts its own line and that FMT-DOC-013 does not leave as written, in a document without syntax errors. An element of a comment written behind code (FMT-DOC-003), of a comment that holds an element without an end tag of its own (FMT-DOC-013), or of a delimited comment (FMT-DOC-012), and an element without an end tag of its own, are not passed, and this requirement does not decide them.
 
-Why: The RH8305 and RH8307 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment.
+Why: The RH8305 and RH8307 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment. The entry point leaves everything in front of the element where it stands, so the element's lines fit the line it stands on; reading that line as the phase would lay it out would mean predicting the layout of other elements, for lines the entry point does not write.
 
 Example — `FormatDocumentationElementInDocumentAsync` with the `<remarks>` element as the element, as the RH8307 fix passes it; the summary, which the phase would also lay out, the `///Text` line, and the class stay as written:
 
@@ -3592,6 +3594,93 @@ class C
     void M()
     {
     }
+}
+```
+
+Example — the same with a `<summary>` element that is indented behind the `///`, as the RH8305 fix passes it; its first line and its end tag take that indentation (FMT-DOC-019), and its second line keeps its own:
+
+```csharp
+class C
+{
+    ///   <summary>Runs
+    /// now</summary>
+    ///<remarks>Remarks</remarks>
+    void M()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    ///   <summary>
+    ///   Runs
+    /// now
+    ///   </summary>
+    ///<remarks>Remarks</remarks>
+    void M()
+    {
+    }
+}
+```
+
+Example — the same with the `<remarks>` element of a comment, as the RH8307 fix passes it; the nested `<para>` elements each get a line of their own, while the `<remarks>` element stays behind the summary's end tag and `<example>` behind its own, although the phase starts a new line in front of both (FMT-DOC-020):
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary><remarks><para>First
+    /// line</para><para>Second</para></remarks><example>E</example>
+    void M()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary><remarks>
+    /// <para>
+    /// First
+    /// line
+    /// </para>
+    /// <para>Second</para>
+    /// </remarks><example>E</example>
+    void M()
+    {
+    }
+}
+```
+
+Example — the same with the `<example>` element, which starts behind an end tag that the phase would move; its lines take the indentation of the line as written:
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>Third line.
+    ///   Fourth line.</example>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>
+    ///       Third line.
+    ///   Fourth line.
+    ///       </example>
+    int A;
 }
 ```
 
