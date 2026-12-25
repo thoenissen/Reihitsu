@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH7501-004 |
 
@@ -18,7 +18,7 @@ A comment that ends on a line above the brace's line, and a comment behind the b
 
 The fix copied everything in front of the brace on its line as if it were indentation, a comment included. The result held the comment twice. Where the comment began on an earlier line, the copy held only its end, and the result did not compile, which SHARED-FIX-003 rules out.
 
-The shape is rare: no file of this repository's `src/` or of `thoenissen/Scruffy` holds it. RH5104 reports the comment, and its fix puts the brace on a line of its own below the comment. The RH7501 fix is then offered.
+The shape is rare: no file of this repository's `src/` or of `thoenissen/Scruffy` holds it. RH5104 reports the comment. When the comment starts below the line on which the `break` statement ends, as in both inputs below, the RH5104 fix puts the brace on a line of its own below the comment, and the comment then no longer withholds the RH7501 fix.
 
 ## Visible output changes
 
@@ -210,7 +210,7 @@ Maintainer answer (option A of the output question): the fix is withheld for bot
 
 ### The text in front of the brace decides
 
-The condition is that only whitespace stands between the start of the closing brace's line and the brace. It lists no comment kinds or positions, so it covers a comment that begins on an earlier line without a case of its own, and it does not depend on the documentation mode of the parse. It is a cheap check of the text the fix already reads (`sdd/policy.md`, *Special cases do not grow the source*).
+The condition is that the closing brace starts its line, as SHARED-BLANK-008 decides it for every rule and the formatter. It lists no comment kinds or positions, so it covers a comment that begins on an earlier line without a case of its own, and it does not depend on the documentation mode of the parse. It is a cheap check of the text the fix already reads (`sdd/policy.md`, *Special cases do not grow the source*).
 
 ## Alternatives considered
 
