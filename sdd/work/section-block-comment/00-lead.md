@@ -42,12 +42,14 @@ Batch 1 (questions 1 and 2 of `01-spec-author.md`; question 3 is the comment on 
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Is the one-line comment on the label's line decided without a question? | No: asked as question 3 of batch 1 | The issue names it as an output question | It is asked | - |
 | 2 | Spec author | One rule for every brace, or a section's block only? | A section's block only | thoenissen/Reihitsu#1572 and #1864 hold the wider rule | The other braces keep their output | - |
+| 3 | Spec author | `case 1: /* a` + line break + `b */ /* c */ {`: does the `{` move? | Yes | Follows 2A as an answered pattern: any other first statement moves below such a comment, and `A();` there does on `main`. List it in the PR with before and after | Answered pattern 2A | aef087a0 |
+| 4 | Spec author | Extend FMT-BREAK-008 or add a requirement; change doc or bug fix | FMT-BREAK-103 of its own, with a change doc | A different reason and one brace only; 2A changes output that a spec did not state clearly | The outputs are those of 1A, 2A, 3A | aef087a0 |
 
 ## Follow-up candidates
 
-- `01-spec-author.md`: other braces behind the `*/` of a comment that starts on the previous token's line. `register`: a sighting in `line-start-token-behind-multi-line-comment-tail.md` (no damage, no corpus hit).
+- `01-spec-author.md`: other braces behind the `*/` of a comment that starts on the previous token's line. `register`: a sighting in `line-start-token-behind-multi-line-comment-tail.md` (no damage, no corpus hit). Its sighting of a section's block is settled by 2A.
 - `doc-comment-between-case-label-and-section-block.md` holds question 3. Once answered, state so there; deleting the entry needs the maintainer.
 
 ## State
 
-Spec author done (`shape question`). Batch 1 answered. Next: the spec author writes the full draft, then the skeptic.
+Spec author done (`shape question`). Full draft: `02-spec-author.md`, change doc still `Draft`. Next: the skeptic, then accept the change doc.
