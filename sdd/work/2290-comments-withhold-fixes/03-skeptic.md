@@ -13,7 +13,7 @@ Two claims the draft rests on do not hold as written:
 1. **"After the RH5104 fix has moved the comment, the fix is offered"** (issue, Motivation; change doc, line 28; `general-notes.md`, "the other code fixes are then offered"). It is false when the comment stands behind the last line of a wrapped statement or member. The RH5104 fix puts it above that last line, so inside the construct. There the target fix is withheld for the comment, a rule without a fix reports the comment, and the formatter refuses the file. See question 1; this is the main finding.
 2. **"The change deletes the comment special cases"** (issue). Only the one of RH7004-004 goes. See *Issue goals*.
 
-The restriction to people's code is mild: RH5104 reports nothing in either corpus (spec author's run), so every input is rare by `sdd/policy.md`, *Code-fix coverage*, for a project that uses the rules. For a project that adopts them it is not rare, and the maintainer decided that with 1A.
+Severity: RH5104 reports nothing in either corpus (spec author's run), and an input that violates a rule is rare by `sdd/policy.md`, *Code-fix coverage*. In a project that only starts to use the rules, such comments are common; the maintainer decided with 1A that they withhold the fixes there too.
 
 ## Mechanism and candidates
 
@@ -157,7 +157,7 @@ After, A (recommended) — a comment behind the last token of a statement or mem
     int M(int a)
         => a;
 ```
-Then the RH5111 and the RH3202 fix are offered. `// inside` and `// brace` go where they go today. The boundary is complete: a comment behind a line in the middle of a construct, behind a base list, or behind a switch arm also goes where it goes today, so the formatter still refuses a file after a move behind a base list or a switch arm whose value stands below `=>`.
+Then the RH5111 and the RH3202 fix are offered (run on `main` with this code), and the formatter accepts the file. `// inside` and `// brace` go where they go today. The boundary is complete: a comment behind a line in the middle of a construct, behind a base list, or behind a switch arm also goes where it goes today, so the formatter still refuses a file after a move behind a base list or a switch arm whose value stands below `=>`.
 
 After, B: the RH5104 fix stays as it is. The comment is moved by hand in these cases, and the rule page text says so (question 2).
 
