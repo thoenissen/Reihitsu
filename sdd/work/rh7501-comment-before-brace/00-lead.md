@@ -40,4 +40,4 @@ None yet.
 
 ## State
 
-Next: spec amendment for the skeptic's findings 1 to 3 (`03-skeptic.md`) and `Status: Accepted`, then test implementer.
+Next: test implementer (reads 01 to 04), then implementer.
