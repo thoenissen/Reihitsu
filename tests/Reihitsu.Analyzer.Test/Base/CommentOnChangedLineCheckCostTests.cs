@@ -47,9 +47,16 @@ public class CommentOnChangedLineCheckCostTests
     private const int MaximumRounds = 9;
 
     /// <summary>
-    /// The number of lines in the base input
+    /// The number of lines with a comment in the base input of a fix that changes one line. It is large, because one registration
+    /// takes only milliseconds, which hide the cost of looking up a line from the start of a short document
     /// </summary>
-    private const int BaseLineCount = 250;
+    private const int BaseLineCount = 1000;
+
+    /// <summary>
+    /// The number of uses in the base input of a rename, which is smaller than <see cref="BaseLineCount"/> because a rename binds
+    /// the whole document: with more uses, a garbage collection falls into every sample of one size and into none of the other
+    /// </summary>
+    private const int RenameBaseCount = 100;
 
     /// <summary>
     /// The number of registrations of the large input in one sample
@@ -61,6 +68,13 @@ public class CommentOnChangedLineCheckCostTests
     /// Fix All applies to every one of them
     /// </summary>
     private const int FixAllBaseCount = 200;
+
+    /// <summary>
+    /// The number of reported fields in one class, and of uses of the renamed local in one block. It is the same for both sizes,
+    /// because the fix and the rename themselves walk the siblings of each node they change: with all of them under one parent,
+    /// that walk costs the square of their number, with or without a comment, and hides the growth of the check
+    /// </summary>
+    private const int GroupSize = 25;
 
     /// <summary>
     /// The largest number of rounds of a Fix All, which is smaller than <see cref="MaximumRounds"/> because one round takes
@@ -91,6 +105,7 @@ public class CommentOnChangedLineCheckCostTests
     public async Task RegisteringTheFixGrowsLinearlyWithTheCommentsBehindCode()
     {
         await VerifyRegistrationGrowsLinearlyAsync("comments behind code",
+                                                   BaseLineCount,
                                                    (lineCount, endOfLine) => CreateStatementSource(lineCount, "a++; b++;", endOfLine),
                                                    new RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider(),
                                                    RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
@@ -108,6 +123,7 @@ public class CommentOnChangedLineCheckCostTests
     public async Task WithholdingTheFixGrowsLinearlyWithTheCommentsBehindCode()
     {
         await VerifyRegistrationGrowsLinearlyAsync("comments behind code",
+                                                   BaseLineCount,
                                                    (lineCount, endOfLine) => CreateStatementSource(lineCount, "a++; b++; // both", endOfLine),
                                                    new RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider(),
                                                    RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer.DiagnosticId,
@@ -125,6 +141,7 @@ public class CommentOnChangedLineCheckCostTests
     public async Task RegisteringARenameGrowsLinearlyWithTheChangedLines()
     {
         await VerifyRegistrationGrowsLinearlyAsync("uses of a renamed local",
+                                                   RenameBaseCount,
                                                    CreateRenameSource,
                                                    new RH4115LocalVariableCasingCodeFixProvider(),
                                                    RH4115LocalVariableCasingAnalyzer.DiagnosticId,
@@ -137,8 +154,9 @@ public class CommentOnChangedLineCheckCostTests
     }
 
     /// <summary>
-    /// Verifies that a Fix All that corrects its diagnostics together corrects every one of them in a document with one comment
-    /// behind code on a line it does not change, and that it costs time in proportion to the number of diagnostics
+    /// Verifies that a Fix All that corrects its diagnostics together corrects every one of them in a document with comments
+    /// behind code on lines it does not change, one below each changed line, and that it costs time in proportion to the number
+    /// of diagnostics
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -161,7 +179,7 @@ public class CommentOnChangedLineCheckCostTests
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   endingName,
-                                                                  $"Fix All for {FixAllBaseCount} and {FixAllBaseCount * LinearCostVerifier.GrowthFactor} attribute lists beside one comment behind code under {endingName} line endings must take time in proportion to the number of lists",
+                                                                  $"Fix All for {FixAllBaseCount} and {FixAllBaseCount * LinearCostVerifier.GrowthFactor} attribute lists beside as many comments behind code under {endingName} line endings must take time in proportion to the number of lists",
                                                                   "Fix All",
                                                                   new LinearCostLimits(MaximumCostRatio, FixAllMaximumRounds, LargeRepetitions, true),
                                                                   async () => Assert.AreEqual(baseResult,
@@ -200,7 +218,7 @@ public class CommentOnChangedLineCheckCostTests
 
     /// <summary>
     /// Creates the source of a method with a local variable, the given number of statements that use it, and as many statements with
-    /// a comment behind them that do not
+    /// a comment behind them that do not, in blocks of <see cref="GroupSize"/> uses
     /// </summary>
     /// <param name="lineCount">The number of uses</param>
     /// <param name="endOfLine">Line ending</param>
@@ -208,7 +226,14 @@ public class CommentOnChangedLineCheckCostTests
     private static string CreateRenameSource(int lineCount, string endOfLine)
     {
         var lines = Enumerable.Range(0, lineCount)
-                              .SelectMany(index => new[] { $"        Total += {index};", $"        a += {index}; // {index}" })
+                              .Chunk(GroupSize)
+                              .SelectMany(indices => indices.SelectMany(index => new[]
+                                                                                 {
+                                                                                     $"            Total += {index};",
+                                                                                     $"            a += {index}; // {index}"
+                                                                                 })
+                                                            .Prepend("        {")
+                                                            .Append("        }"))
                               .Prepend("        var Total = 0;")
                               .Prepend("    {")
                               .Prepend("    void M(int a)")
@@ -221,7 +246,7 @@ public class CommentOnChangedLineCheckCostTests
 
     /// <summary>
     /// Creates the source of a class with a field with a comment behind it, and below it the given number of fields with two
-    /// attributes each
+    /// attributes and a comment each, in classes of <see cref="GroupSize"/> fields
     /// </summary>
     /// <param name="count">The number of fields with two attributes</param>
     /// <param name="isSplit">Whether each attribute stands in a list of its own instead of both in one list</param>
@@ -231,13 +256,20 @@ public class CommentOnChangedLineCheckCostTests
     {
         string[] attributeLines = isSplit ? ["    [Obsolete]", "    [ThreadStatic]"] : ["    [Obsolete, ThreadStatic]"];
         var lines = Enumerable.Range(0, count)
-                              .SelectMany(index => attributeLines.Append($"    static int _field{index};"))
+                              .Chunk(GroupSize)
+                              .SelectMany((indices,
+                                           classIndex) => indices.SelectMany(index => attributeLines.Append($"    static int _field{index}; // {index}"))
+                                                                 .Prepend("{")
+                                                                 .Prepend($"class C{classIndex}")
+                                                                 .Prepend(string.Empty)
+                                                                 .Append("}"))
+                              .Prepend("}")
                               .Prepend("    int _count; // number of items")
                               .Prepend("{")
                               .Prepend("class C")
                               .Prepend(string.Empty)
                               .Prepend("using System;")
-                              .Concat(["}", string.Empty]);
+                              .Append(string.Empty);
 
         return string.Join(endOfLine, lines);
     }
@@ -361,6 +393,7 @@ public class CommentOnChangedLineCheckCostTests
     /// proportion to the number of lines, under both line endings
     /// </summary>
     /// <param name="lineName">What the lines hold, for the message</param>
+    /// <param name="baseCount">The number of lines in the base input</param>
     /// <param name="createSource">Creates the source for a number of lines and a line ending</param>
     /// <param name="codeFixProvider">The provider under test</param>
     /// <param name="diagnosticId">The ID of the diagnostic</param>
@@ -368,6 +401,7 @@ public class CommentOnChangedLineCheckCostTests
     /// <param name="expectedActionCount">The number of actions the provider registers</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task VerifyRegistrationGrowsLinearlyAsync(string lineName,
+                                                            int baseCount,
                                                             Func<int, string, string> createSource,
                                                             CodeFixProvider codeFixProvider,
                                                             string diagnosticId,
@@ -381,12 +415,12 @@ public class CommentOnChangedLineCheckCostTests
             using (var workspace = new AdhocWorkspace())
             {
                 var project = AddProject(workspace);
-                var baseSource = createSource(BaseLineCount, endOfLine);
-                var largeSource = createSource(BaseLineCount * LinearCostVerifier.GrowthFactor, endOfLine);
+                var baseSource = createSource(baseCount, endOfLine);
+                var largeSource = createSource(baseCount * LinearCostVerifier.GrowthFactor, endOfLine);
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   endingName,
-                                                                  $"Registering the fix in a document with {BaseLineCount} and {BaseLineCount * LinearCostVerifier.GrowthFactor} {lineName} under {endingName} line endings must take time in proportion to the number of lines",
+                                                                  $"Registering the fix in a document with {baseCount} and {baseCount * LinearCostVerifier.GrowthFactor} {lineName} under {endingName} line endings must take time in proportion to the number of lines",
                                                                   "registration",
                                                                   new LinearCostLimits(MaximumCostRatio, MaximumRounds, LargeRepetitions, true),
                                                                   async () => await RegisterAndCountAsync(baseSource).ConfigureAwait(false),
