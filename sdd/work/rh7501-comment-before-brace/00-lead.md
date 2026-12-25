@@ -40,4 +40,6 @@ None yet.
 
 ## State
 
-Next: full audit, then validator. No output question is open.
+Audited SHA: 49a807e7a2e1a2d9e8c45098b6f6906196f6bbef (pass, no findings).
+
+Next: validator, then publish (section 8). No follow-up candidates, no open questions.
