@@ -1592,11 +1592,11 @@ class C
 
 ### FMT-DOC-017 — Inline elements keep their line breaks
 
-The formatter MUST NOT rebuild an inline element: its tags and its content stay on the lines on which they were written, also when it spans lines, wherever it stands — inside another element or at the top level of the comment, in the middle of a line, at its start, or directly behind the end tag of another element (FMT-DOC-020).
+The formatter MUST NOT rebuild an inline element: its tags and its text stay on the lines on which they were written, also when it spans lines, wherever it stands — inside another element or at the top level of the comment, in the middle of a line, at its start, or directly behind another element (FMT-DOC-020).
 
 An element is an inline element when the name in its start tag has no prefix and is one of `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, and `u`, compared case-insensitively as FMT-DOC-008 compares `summary`. The list is complete: every other element, such as `<seealso>` or an element the compiler does not know, is laid out as FMT-DOC-008 to FMT-DOC-010 and FMT-DOC-016 state, unless it stands inside a `<code>` element (FMT-DOC-018). The name alone decides, not the element's position.
 
-The element around an inline element and an element nested inside one are each judged on their own. When the element around it is rebuilt, the lines of the inline element are content lines of that element and are kept as FMT-DOC-011 states. The `///` separators of its lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
+The element around an inline element and an element nested inside one are each judged on their own, and two elements nested in an inline element are separated like any others (FMT-DOC-020). When the element around it is rebuilt, the lines of the inline element are content lines of that element and are kept as FMT-DOC-011 states. The `///` separators of its lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
 
 Why: An inline element marks words of a sentence, so its line breaks are those of the running text, which the formatter does not reflow. Putting its tags on lines of their own tears the sentence apart. A prefix makes another name, and what an element of another name means is unknown, so it is laid out like every unknown element.
 
@@ -1799,7 +1799,7 @@ class C
 
 ### FMT-DOC-019 — Moved lines take the indentation of the start tag's line
 
-When the formatter rebuilds an element so that its end tag starts a `///` line of its own (FMT-DOC-008, FMT-DOC-009, FMT-DOC-016), it MUST indent the end tag, and the first content line when that content stood behind the start tag, as the line on which the start tag begins is indented. The indentation of a line is the white space between its `///` separator — the one character of FMT-DOC-005 — and its first other character. Text in front of the start tag on that line does not count as indentation, and neither does the indentation of a later line of a start tag that spans lines. The line is read as it is laid out: where another element's end tag moves to the start of that line, or the element itself moves to a line of its own (FMT-DOC-020), the new indentation counts, not that of the line as written.
+When the formatter rebuilds an element so that its end tag starts a `///` line of its own (FMT-DOC-008, FMT-DOC-009, FMT-DOC-016), it MUST indent the end tag, and the first content line when that content stood behind the start tag, as the line on which the start tag begins is indented. The indentation of a line is the white space between its `///` separator — the one character of FMT-DOC-005 — and its first other character. Text in front of the start tag on that line does not count as indentation, and neither does the indentation of a later line of a start tag that spans lines. The line is read as it is laid out: where another element's end tag moves to the start of that line, or the element itself moves to a line of its own (FMT-DOC-020), the new indentation counts, not that of the line as written. The entry point that lays out one element alone moves nothing in front of that element, so it reads the line of that element's start tag as written (FMT-PIPE-032).
 
 The end tag of a rebuilt element is indented this way also when it already had a line of its own. The other content lines keep their indentation (FMT-DOC-011), and an element that is not rebuilt keeps that of its end tag (FMT-DOC-010).
 
@@ -1966,15 +1966,17 @@ class C
 }
 ```
 
-### FMT-DOC-020 — An element behind an end tag starts its own line when one of the two spans lines
+### FMT-DOC-020 — An element directly behind another one starts its own line when one of the two spans lines
 
-When an XML element with an end tag starts on the line on which the element directly before it ends, with nothing but white space between that element's end tag and its own start tag, and at least one of the two elements stands on several lines once it is laid out, the formatter MUST start a new `///` line in front of the element and MUST remove the white space between the two. An element stands on several lines when its end tag ends on a later line than the one on which its start tag begins, so an element whose start tag alone spans lines counts as well. Where each of the two elements is written on one line and keeps it, both MUST stay on their line.
+When an XML element starts on the line on which the element directly before it ends, with nothing but white space between the two, and at least one of the two stands on several lines once it is laid out, the formatter MUST start a new `///` line in front of the element and MUST remove the white space between the two. An element stands on several lines when it ends on a later line than the one on which its start tag begins, so an element whose start tag alone spans lines counts as well. When each of the two stands on one line once it is laid out, both MUST stay on their line, also when one of them was written on several lines and is collapsed onto one (FMT-DOC-009).
 
-This holds at the top level of the comment and for elements nested in another element. Each element is judged against the one directly before it. This requirement decides two elements that are both laid out as FMT-DOC-008 to FMT-DOC-010 and FMT-DOC-016 state. An inline element keeps its place behind an end tag (FMT-DOC-017), and an element inside a `<code>` element stays as written (FMT-DOC-018); a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written is not covered. Anything between the two elements other than white space — text, an XML comment, a CDATA section, or a character reference, one that stands for white space such as `&#32;` included — keeps the element on its line.
+This holds at the top level of the comment and for elements nested in another element, an inline element included. Each element is judged against the one directly before it. An element that consists of one tag, such as `<br/>`, `<hr/>`, or `<include/>`, counts like every other element, in front and behind; its tag is its start tag.
 
-The new line starts as FMT-DOC-011 states for a line a rebuild adds, and takes the indentation of the line on which the element before it begins, as that line is laid out (FMT-DOC-019). This decides the indentation where the end tag of the element before stands on that line too or starts a line that is indented alike. Text behind the element's own end tag stays on the line of that end tag.
+An inline element (FMT-DOC-017) counts as text, with an end tag or without one: it keeps its place behind another element, and an element behind it stays on its line, whichever of the two spans lines. Everything else that is not white space between the two elements — text, an XML comment, a CDATA section, or a character reference, one that stands for white space such as `&#32;` included — keeps the element on its line as well. An element inside a `<code>` element stays as written (FMT-DOC-018), and a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written is not covered.
 
-Why: Elements beside each other are parts of the same kind, such as the items of a list or the parameters of a method. Once one of them takes several lines, an element that starts behind an end tag is easy to miss, and its tags do not stand under each other. Two short elements on one line, such as a term and its description, read as one entry, so the author's line stays; whether two such elements at the top level share a line is reported by RH8304 (RH8304-001) and not decided by the formatter. The elements are judged as they are laid out, because a summary written on one line spans three lines afterwards, and a second run must not change what the first one wrote (FMT-PIPE-004).
+The new line starts as FMT-DOC-011 states for a line a rebuild adds, and MUST take the indentation of the line on which the start tag of the element before it begins, as that line is laid out (FMT-DOC-019), wherever that element ends. Text behind the moved element stays on the line on which that element ends.
+
+Why: Elements beside each other are parts of the same kind, such as the items of a list or the parameters of a method. Once one of them takes several lines, an element that starts behind another one is easy to miss, and its tags do not stand under each other. Two short elements on one line, such as a term and its description, read as one entry, so the author's line stays; whether two such elements at the top level share a line is reported by RH8304 (RH8304-001) and not decided by the formatter. The elements are judged as they are laid out, so the result does not depend on how an element was written that ends up on one line, and a summary written on one line, which spans three lines afterwards, needs no second run (FMT-PIPE-004). An inline element marks words of a sentence, and an element behind words stays on their line. The indentation comes from the start tag in front, so the two start tags stand under each other also where the element in front ends on a line that is indented differently.
 
 Example — in a list, the second item starts behind the end tag of the first, and both span lines; `<term>` and `<description>` are on one line each and stay together:
 
@@ -2106,7 +2108,218 @@ class C
 }
 ```
 
-The other side — text or an XML comment between the elements, an inline element, and elements inside `<code>`:
+An element that is collapsed onto one line, in front and behind, and, on the other side, `<term>` in block form, which keeps its three lines:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <term>Name
+    /// </term><description>Text.</description>
+    /// <term>Name</term><description>Text.
+    /// </description>
+    /// <term>
+    /// Name
+    /// </term><description>Text.</description>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <term>Name</term><description>Text.</description>
+    /// <term>Name</term><description>Text.</description>
+    /// <term>
+    /// Name
+    /// </term>
+    /// <description>Text.</description>
+    /// </remarks>
+    int A;
+}
+```
+
+Elements that consist of one tag, in front and behind; on the last line, each element is on one line, so all stay:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para><br/>
+    /// <hr/><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <include file="a.xml"
+    /// path="b"/><para>Text.</para>
+    /// <hr/><para>Text.</para><br/>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <br/>
+    /// <hr/>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <include file="a.xml"
+    /// path="b"/>
+    /// <para>Text.</para>
+    /// <hr/><para>Text.</para><br/>
+    /// </remarks>
+    int A;
+}
+```
+
+An inline element in front, also one without an end tag — the element behind it is laid out where it stands:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <b>Note</b><para>First line.
+    /// Second line.</para>
+    /// <b>Bold
+    /// text</b><para>Third line.</para>
+    /// <see cref="C"/><para>First line.
+    /// Second line.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <b>Note</b><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <b>Bold
+    /// text</b><para>Third line.</para>
+    /// <see cref="C"/><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// </remarks>
+    int A;
+}
+```
+
+Two elements nested in an inline element are separated, while the tags of the inline element stay where they are:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <i><para>First line.
+    /// Second line.</para><para>Third line.</para></i>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <i><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <para>Third line.</para></i>
+    /// </remarks>
+    int A;
+}
+```
+
+The element in front ends on a line that is indented differently from the one on which it begins — its end tag has another indentation, or its start tag spans lines:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <list type="bullet">
+    ///   <item>
+    ///     First line.
+    ///     </item><item>
+    ///     Second line.
+    ///   </item>
+    /// </list>
+    /// <remarks>
+    ///   <note
+    ///       type="tip">Text.</note><para>Text.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <list type="bullet">
+    ///   <item>
+    ///     First line.
+    ///     </item>
+    ///   <item>
+    ///     Second line.
+    ///   </item>
+    /// </list>
+    /// <remarks>
+    ///   <note
+    ///       type="tip">Text.</note>
+    ///   <para>Text.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+The other side — text or an XML comment between the elements, an inline element behind another one, and elements inside `<code>`:
 
 ```csharp
 class C

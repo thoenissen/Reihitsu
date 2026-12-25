@@ -3534,7 +3534,9 @@ the method returns false for `X, Y`, and true for `Width, Height`, for `_first, 
 
 ### FMT-PIPE-032 — The documentation entry point lays out one documentation element
 
-`FormatDocumentationElementInDocumentAsync` is given a document and one XML element of a single-line (`///`) documentation comment in that document. It MUST replace the element's text, from the start of its start tag through the end of its end tag, with the text the documentation-comment phase gives that element when it formats the comment: a summary spans at least three lines (FMT-DOC-008), content that starts on the line on which the start tag ends and continues below it is moved off that line or collapsed onto it (FMT-DOC-009), an end tag behind the last content line starts a line of its own (FMT-DOC-016), an inline element nested in it and every element inside a `<code>` element keep their line breaks (FMT-DOC-017, FMT-DOC-018), the moved lines take the indentation of the start tag's line (FMT-DOC-019), an element nested in it that starts behind another one's end tag starts a line of its own when one of the two spans lines (FMT-DOC-020), an element already in a canonical shape is left as it is (FMT-DOC-010), and the content is kept, with the nested elements that need it rebuilt in the same run (FMT-DOC-011).
+`FormatDocumentationElementInDocumentAsync` is given a document and one XML element of a single-line (`///`) documentation comment in that document. It MUST replace the element's text, from the start of its start tag through the end of its end tag, with the text the documentation-comment phase gives that element when it formats the comment: a summary spans at least three lines (FMT-DOC-008), content that starts on the line on which the start tag ends and continues below it is moved off that line or collapsed onto it (FMT-DOC-009), an end tag behind the last content line starts a line of its own (FMT-DOC-016), an inline element nested in it and every element inside a `<code>` element keep their line breaks (FMT-DOC-017, FMT-DOC-018), the moved lines take the indentation of the start tag's line (FMT-DOC-019), an element nested in it that starts directly behind another one starts a line of its own when one of the two spans lines (FMT-DOC-020), an element already in a canonical shape is left as it is (FMT-DOC-010), and the content is kept, with the nested elements that need it rebuilt in the same run (FMT-DOC-011).
+
+In one point the text MUST differ from the phase's: where a line takes the indentation of the line on which the element's own start tag begins (FMT-DOC-019, FMT-DOC-020), that line is read as it is written, not as the phase would lay it out. The two differ where the phase would put an end tag at the start of that line or start a new line in front of the element.
 
 The entry point MUST change nothing outside the element: the text in front of its start tag and behind its end tag on their lines, the `///` separator in front of the start tag, the comment's other lines and elements, the declaration's other documentation comments and the blank lines between them, the documented code, and the rest of the document stay as they are written, also where the formatter would lay them out differently. It MUST run no other phase and no other requirement of the documentation-comment phase on the document: it does not move the comment (FMT-DOC-001), does not start a new line in front of the element or of the one behind it (FMT-DOC-020), does not normalize the separator of a line outside the element (FMT-DOC-005), and decides no line's column (FMT-INDENT), so its output is the element's final text in that document.
 
@@ -3547,7 +3549,7 @@ It checks neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FM
 
 This requirement decides the input the RH8305 and RH8307 code fixes pass (`sdd/policy.md`, *Supported inputs*): an element the rule reports, closed by its own end tag, in a `///` documentation comment of a declaration that starts its own line and that FMT-DOC-013 does not leave as written, in a document without syntax errors. An element of a comment written behind code (FMT-DOC-003), of a comment that holds an element without an end tag of its own (FMT-DOC-013), or of a delimited comment (FMT-DOC-012), and an element without an end tag of its own, are not passed, and this requirement does not decide them.
 
-Why: The RH8305 and RH8307 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment.
+Why: The RH8305 and RH8307 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment. The entry point leaves everything in front of the element where it stands, so the element's lines fit the line it stands on; reading that line as the phase would lay it out would mean predicting the layout of other elements, for lines the entry point does not write.
 
 Example — `FormatDocumentationElementInDocumentAsync` with the `<remarks>` element as the element, as the RH8307 fix passes it; the summary, which the phase would also lay out, the `///Text` line, and the class stay as written:
 
@@ -3653,6 +3655,32 @@ class C
     void M()
     {
     }
+}
+```
+
+Example — the same with the `<example>` element, which starts behind an end tag that the phase would move; its lines take the indentation of the line as written:
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>Third line.
+    ///   Fourth line.</example>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>
+    ///       Third line.
+    ///   Fourth line.
+    ///       </example>
+    int A;
 }
 ```
 

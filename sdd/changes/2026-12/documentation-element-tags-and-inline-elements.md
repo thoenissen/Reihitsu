@@ -1,4 +1,4 @@
-# End tags behind the content and elements behind an end tag move, and inline elements and code samples keep their line breaks
+# End tags behind the content and elements directly behind another one move, and inline elements and code samples keep their line breaks
 
 | | |
 |---|---|
@@ -13,8 +13,8 @@ These decisions about the XML elements of a `///` documentation comment change:
 - **An end tag behind the last content line starts its own line** (FMT-DOC-016). It holds for every laid-out element, nested ones included, whatever its length. An element with one content line below its start tag gets its end tag moved as well; it is not joined onto one line.
 - **Inline elements keep their line breaks** (FMT-DOC-017). `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, and `u` stay as written, wherever they stand. The list is complete; every other element outside `<code>` is laid out, `seealso` and an unknown one included.
 - **Elements inside `<code>` stay as written** (FMT-DOC-018), at any depth. Only the tags of `<code>` itself are laid out.
-- **Moved lines take the indentation of the start tag's line** (FMT-DOC-019). An end tag and a first content line that the formatter puts on lines of their own are indented as the line on which the start tag begins, as that line is laid out.
-- **An element behind an end tag starts its own line when one of the two spans lines** (FMT-DOC-020). It holds for an element directly behind the end tag of another one, at the top level and nested. Two elements that are each on one line stay together. Text between the two, an inline element, and everything inside `<code>` are left alone.
+- **Moved lines take the indentation of the start tag's line** (FMT-DOC-019). An end tag and a first content line that the formatter puts on lines of their own are indented as the line on which the start tag begins, as that line is laid out. The fixes of RH8305 and RH8307 take the line of the reported element as it is written (FMT-PIPE-032).
+- **An element directly behind another one starts its own line when one of the two spans lines** (FMT-DOC-020). It holds at the top level and nested, also for elements that consist of one tag, such as `<br/>`. The elements are judged as they are laid out, and two that are then each on one line stay together. The moved element is indented as the line on which the element in front begins. An element behind text or behind an inline element, an inline element itself, and everything inside `<code>` are left alone.
 - **A start tag that spans lines counts with the line on which it ends** (FMT-DOC-008, FMT-DOC-009). Content beside its end is laid out as for a start tag on one line.
 
 RH8307 no longer reports an inline element at the top level of a comment, because the formatter keeps it (SHARED-DIAG-010). It does not report the moved end tag or content beside the end of a start tag that spans lines: neither shape has ever been its subject.
@@ -806,6 +806,68 @@ class C
 }
 ```
 
+The fixes on an element that starts behind an end tag in another indentation than that element's start tag: the added lines are indented as the line on which the reported element starts, which the fix leaves as written. RH8307 on `<example>` in `A`, RH8305 on `<summary>` in `B`:
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>Third line.
+    ///   Fourth line.</example>
+    int A;
+
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><summary>Gets the value.</summary>
+    int B;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>
+    /// Third line.
+    ///   Fourth line.
+    /// </example>
+    int A;
+
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><summary>
+    /// Gets the value.
+    /// </summary>
+    int B;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><example>
+    ///       Third line.
+    ///   Fourth line.
+    ///       </example>
+    int A;
+
+    ///   <remarks>
+    ///       First line.
+    ///       Second line.</remarks><summary>
+    ///       Gets the value.
+    ///       </summary>
+    int B;
+}
+```
+
 ### 9. Code fixes that format code
 
 A code fix that formats a node writes a `///` comment inside that node as the formatter does (SHARED-FIX-007), so it follows items 1 to 6 and item 10. A comment in front of the node stays as written (FMT-PIPE-010). The RH5205 fix, which lays out a statement lambda, is an example; every other fix whose formatted node holds such a comment changes the same way.
@@ -910,7 +972,7 @@ class C
 }
 ```
 
-### 10. An element behind an end tag
+### 10. An element directly behind another one
 
 In a list, the second item starts behind the end tag of the first. `<term>` and `<description>` are on one line each and stay together.
 
@@ -1117,7 +1179,297 @@ class C
 }
 ```
 
-The other side — an element behind text, behind an XML comment, or inside `<code>`, and an inline element:
+An element that was written on two lines and is joined onto one counts as an element on one line, in front and behind. `<term>` in block form keeps its three lines, so the element behind it moves:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <term>Name
+    /// </term><description>Text.</description>
+    /// <term>Name</term><description>Text.
+    /// </description>
+    /// <term>
+    /// Name
+    /// </term><description>Text.</description>
+    /// </remarks>
+    int A;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <term>Name</term><description>Text.</description>
+    /// <term>Name</term><description>Text.</description>
+    /// <term>
+    /// Name
+    /// </term><description>Text.</description>
+    /// </remarks>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <term>Name</term><description>Text.</description>
+    /// <term>Name</term><description>Text.</description>
+    /// <term>
+    /// Name
+    /// </term>
+    /// <description>Text.</description>
+    /// </remarks>
+    int A;
+}
+```
+
+Elements that consist of one tag count like every other element. On the last line, each element is on one line, so all stay:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para><br/>
+    /// <hr/><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <include file="a.xml"
+    /// path="b"/><para>Text.</para>
+    /// <hr/><para>Text.</para><br/>
+    /// </remarks>
+    int A;
+}
+```
+
+Before: the input unchanged.
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <br/>
+    /// <hr/>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <include file="a.xml"
+    /// path="b"/>
+    /// <para>Text.</para>
+    /// <hr/><para>Text.</para><br/>
+    /// </remarks>
+    int A;
+}
+```
+
+An inline element in front counts as text, with an end tag or without one, so the element behind it stays on its line:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <b>Note</b><para>First line.
+    /// Second line.</para>
+    /// <b>Bold
+    /// text</b><para>Third line.</para>
+    /// <see cref="C"/><para>First line.
+    /// Second line.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <b>Note</b><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <b>
+    /// Bold
+    /// text
+    /// </b><para>Third line.</para>
+    /// <see cref="C"/><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// </remarks>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <b>Note</b><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <b>Bold
+    /// text</b><para>Third line.</para>
+    /// <see cref="C"/><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// </remarks>
+    int A;
+}
+```
+
+Two elements nested in an inline element are separated; the tags of the inline element stay where they are (item 2):
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <i><para>First line.
+    /// Second line.</para><para>Third line.</para></i>
+    /// </remarks>
+    int A;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <i>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para><para>Third line.</para>
+    /// </i>
+    /// </remarks>
+    int A;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <i><para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <para>Third line.</para></i>
+    /// </remarks>
+    int A;
+}
+```
+
+The moved element is indented as the line on which the element in front begins, also where that element ends on a line with another indentation:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <list type="bullet">
+    ///   <item>
+    ///     First line.
+    ///     </item><item>
+    ///     Second line.
+    ///   </item>
+    /// </list>
+    /// <remarks>
+    ///   <note
+    ///       type="tip">Text.</note><para>Text.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+Before: the input unchanged.
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <list type="bullet">
+    ///   <item>
+    ///     First line.
+    ///     </item>
+    ///   <item>
+    ///     Second line.
+    ///   </item>
+    /// </list>
+    /// <remarks>
+    ///   <note
+    ///       type="tip">Text.</note>
+    ///   <para>Text.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+The other side — an element behind text, behind an XML comment, or inside `<code>`, and an inline element behind another one:
 
 ```csharp
 class C
@@ -1202,7 +1554,7 @@ class C
 }
 ```
 
-RH8304 reports what it reported, two top-level elements that are each on one line included, and its fix is unchanged. Where one of the two spans lines, the formatter now separates them as well; it still leaves an inline element, such as `<c>`, behind the end tag, which RH8304 keeps reporting too.
+RH8304 reports what it reported, and its fix is unchanged. Where one of two top-level elements spans lines, the formatter now separates them as well; the pairs it still keeps on one line — two elements that are each on one line, and an inline element, such as `<c>`, with the element in front of it or behind it — RH8304 keeps reporting.
 
 ## Decisions
 
@@ -1240,13 +1592,29 @@ The maintainer chose that the empty first line goes when the end tag moves, as i
 
 The maintainer chose that empty lines at the edge of a sample go when the tags of `<code>` are laid out, as in every other element. A `<code>` element whose tags already have lines of their own is not rebuilt and keeps them.
 
-### An element behind an end tag moves when one of the two spans lines
+### An element directly behind another one moves when one of the two spans lines
 
-The maintainer decided that an element that starts right behind another element's end tag, with nothing but white space between them, moves to a `///` line of its own when it or the element before it spans several lines, nested or not, and that two elements that each fit on one line stay together. Inline elements, everything inside `<code>`, and elements with text between them are not affected. RH8304 keeps reporting two top-level elements that are each on one line, so it asks for more than the formatter there, by exception to SHARED-DIAG-010.
+The maintainer decided that an element that starts right behind another element's end tag, with nothing but white space between them, moves to a `///` line of its own when it or the element before it spans several lines, nested or not, and that two elements that each fit on one line stay together. Inline elements, everything inside `<code>`, and elements with text between them are not affected. RH8304 keeps reporting the top-level pairs the formatter keeps on one line, so it asks for more than the formatter there, by exception to SHARED-DIAG-010. "Nested or not" includes two elements nested in an inline element: only the tags and the text of the inline element are a matter of the sentence.
 
-The elements are judged as they are laid out. A summary on one line spans three lines after the run, so judging the text as written would move the element behind it only in the next run (FMT-PIPE-004). For the same reason of one final shape, the lines of an element whose start tag stands behind a moved end tag are indented as the line that end tag then starts: the end tag stands under its start tag there as well.
+The maintainer chose that the result decides whether an element spans several lines, so elements that the formatter joins onto one line stay together. A summary on one line spans three lines after the run, so judging the text as written would move the element behind it only in the next run (FMT-PIPE-004). For the same reason of one final shape, the lines of an element whose start tag stands behind a moved end tag are indented as the line that end tag then starts: the end tag stands under its start tag there as well.
 
 A character reference such as `&#32;` between two elements is text the author wrote, so the formatter keeps the element on its line, although RH8304 counts it as white space.
+
+### An element that consists of one tag counts like any other
+
+The maintainer chose that an element without an end tag, such as `<br/>`, `<hr/>`, or `<include/>`, counts in front and behind as every other element does, inline elements excepted. RH8304 already treats it that way.
+
+### An inline element in front counts as text
+
+The maintainer chose that an element behind an inline element stays on its line, whichever of the two spans lines. An inline element marks words of a sentence, and an element behind words stays on their line. At the top level, RH8304 keeps reporting such a pair.
+
+### A moved element is indented as the element in front
+
+The maintainer chose that a moved element takes the indentation of the line on which the start tag of the element in front begins, not that of the line on which that element ends. The two start tags then stand under each other.
+
+### The fixes indent as the line of the reported element is written
+
+The maintainer chose that the fixes of RH8305 and RH8307 indent the lines they move as the line, as written, on which the start tag of the reported element begins. The fix changes only the reported element, so its lines fit the line it stands on. The formatter, which also moves the end tag in front, can give another indentation when it lays out the comment as a whole.
 
 ### RH8307 follows the formatter for inline elements
 
@@ -1267,6 +1635,11 @@ The formatter may do more than the rules. RH8307 judges content that starts besi
 - **Lay out an element inside `<code>` like every other element** — rejected: it changes the sample the documentation shows.
 - **Keep the empty first line and move only the end tag** — rejected: every other element the formatter lays out loses it.
 - **Keep the empty lines at the edge of a `<code>` sample as part of the sample** — rejected: every other laid-out element loses them, and `<code>` already loses them when its content starts beside the start tag.
-- **Leave an element behind an end tag where it stands, whatever its length** — rejected: its tags then stand under nothing, and the line `</item><item>` hides where one element ends and the next begins.
-- **Start a new line in front of every element behind an end tag** — rejected: a term and its description on one line are one short entry, and the author's line is as good as two.
+- **Leave an element behind another one where it stands, whatever its length** — rejected: its tags then stand under nothing, and the line `</item><item>` hides where one element ends and the next begins.
+- **Start a new line in front of every element behind another one** — rejected: a term and its description on one line are one short entry, and the author's line is as good as two.
+- **Judge an element that is joined onto one line as written on several** — rejected: the result would depend on how the element was written.
+- **Move an element only behind an end tag, so one behind `<hr/>` stays** — rejected: RH8304 treats an element without an end tag like every other one.
+- **Move an element behind an inline element** — rejected: it breaks the line behind the words the inline element marks.
+- **Indent a moved element as the line on which the element in front ends** — rejected: the two start tags then do not stand under each other.
+- **Indent the lines a fix moves as the formatter will indent them** — rejected: the fix leaves the elements in front where they are, so its lines would not fit the line the reported element stands on.
 - **Leave out of RH8304 the elements the formatter keeps together** — rejected: at the top level, each element is a part of the documentation of its own, whatever its length.
