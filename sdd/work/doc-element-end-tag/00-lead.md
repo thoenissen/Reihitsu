@@ -103,4 +103,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Repair audited: pass with text cleanup (24-auditor.md, audited SHA 24a8170978a917ef36e77225d802db3b8aa55952). Next: spec author states the exclusion by its cause (25, decision 26), proven with `scripts/verify-text-only.sh --base 24a8170 --head worktree`; then validator (26); then publishing: delete `squad/deferred/rh8307-misaligned-element-predicate-copy.md`, write the four `register` entries, the run's note, and the PR.
+Repair audited: pass with text cleanup (24-auditor.md, audited SHA 24a8170978a917ef36e77225d802db3b8aa55952). Text cleanup done and proven (821b3ae, 25-spec-author.md). Running: validator (26). Then publishing: delete `squad/deferred/rh8307-misaligned-element-predicate-copy.md`, write the four `register` entries, the note, and the PR.
