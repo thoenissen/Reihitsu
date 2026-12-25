@@ -106,6 +106,6 @@ Audit of fa99e59: findings (17-auditor.md). Repair round 2, worklist:
 - Finding 1, members 3 and 4 (decision 24): tests written (8387e80, 19); code done (76a3231, 20).
 - Finding 1, member 5 (decision 24): excluded in FMT-DOC-019 (56e24eb, 18).
 - Finding 2, code comments: done (76a3231, 20).
-- Decision 25: one test by the test implementer (21).
+- Decision 25: test written (c5da67f, 21).
 
 Then cleaner (22), spec checker (23), auditor on the repair (24), validator (25). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
