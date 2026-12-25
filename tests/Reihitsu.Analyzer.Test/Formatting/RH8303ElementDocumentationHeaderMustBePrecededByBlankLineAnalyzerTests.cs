@@ -818,14 +818,15 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a documentation header directly after a switch label is still flagged and fixed, because only an
-    /// opening brace exempts the first documentation header of a block
+    /// Verifies that a comment in front of a statement of a switch section documents nothing and is not reported, directly behind the switch
+    /// label and behind another statement
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDocumentationAfterSwitchLabelProducesDiagnostic()
+    [Requirement("RH8303-001")]
+    public async Task CommentBehindASwitchLabelIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public class C
                                 {
                                     public void M(int v)
@@ -833,29 +834,16 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
                                         switch (v)
                                         {
                                             case 1:
-                                                {|#0:///|} <summary>Doc.</summary>
+                                                /// <summary>Doc.</summary>
+                                                v++;
+                                                /** second */
                                                 break;
                                         }
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 public class C
-                                 {
-                                     public void M(int v)
-                                     {
-                                         switch (v)
-                                         {
-                                             case 1:
 
-                                                 /// <summary>Doc.</summary>
-                                                 break;
-                                         }
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData, Diagnostics(RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
@@ -1373,13 +1361,13 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies the specification example: documentation that is the first content of a record's parameter list and of a
+    /// Verifies that documentation that is the first content of a record's parameter list and of a
     /// type parameter list is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8303-002")]
-    public async Task SpecExampleFirstParameterAndFirstTypeParameterDocumentationIsNotReported()
+    [Requirement("RH8303-001")]
+    public async Task FirstParameterAndFirstTypeParameterDocumentationIsNotReported()
     {
         const string testData = """
                                 public record R(
@@ -1401,13 +1389,13 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies the specification example under CRLF line endings: documentation that is the first content of a record's
+    /// Verifies under CRLF line endings that documentation that is the first content of a record's
     /// parameter list and of a type parameter list is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8303-002")]
-    public async Task SpecExampleFirstParameterAndFirstTypeParameterDocumentationIsNotReportedWithCarriageReturnLineFeed()
+    [Requirement("RH8303-001")]
+    public async Task FirstParameterAndFirstTypeParameterDocumentationIsNotReportedWithCarriageReturnLineFeed()
     {
         const string testData = """
                                 public record R(
@@ -1429,14 +1417,14 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies the specification example: documentation syntax that is the first content behind the <c>&lt;</c> of a
+    /// Verifies that documentation syntax that is the first content behind the <c>&lt;</c> of a
     /// type argument list, the opening parenthesis of an argument list, and the opening bracket of a collection expression
     /// is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8303-002")]
-    public async Task SpecExampleFirstDocumentationBehindTypeArgumentArgumentOrCollectionOpenerIsNotReported()
+    [Requirement("RH8303-001")]
+    public async Task FirstDocumentationBehindTypeArgumentArgumentOrCollectionOpenerIsNotReported()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -1463,67 +1451,58 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies the specification example: documentation behind a comma of a parameter list is reported, and the fix inserts
-    /// the blank line above it
+    /// Verifies that documentation behind the comma of an enum member is reported, and that the fix inserts the blank line above it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8303-001")]
     [Requirement("RH8303-002")]
-    public async Task SpecExampleDocumentationBehindCommaOfParameterListIsReportedAndFixed()
+    public async Task DocumentationBehindTheCommaOfAnEnumMemberIsReportedAndFixed()
     {
-        const string testData = """
-                                public record R(int A,
-                                                {|RH8303:///|} <summary>second</summary>
-                                                int B);
+        const string testCode = """
+                                enum E
+                                {
+                                    First,
+                                    {|RH8303:///|} <summary>Second</summary>
+                                    Second
+                                }
                                 """;
-        const string fixedData = """
-                                 public record R(int A,
+        const string fixedCode = """
+                                 enum E
+                                 {
+                                     First,
 
-                                                 /// <summary>second</summary>
-                                                 int B);
+                                     /// <summary>Second</summary>
+                                     Second
+                                 }
                                  """;
 
-        await Verify(testData, fixedData);
+        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
-    /// Verifies both sides of the boundary in one type parameter list: documentation behind the <c>&lt;</c> is not
-    /// reported, documentation behind a comma of the same list is reported and fixed
+    /// Verifies that comments on type parameters document nothing and are not reported, behind the <c>&lt;</c> as behind a comma
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8303-001")]
     [Requirement("RH8303-002")]
-    public async Task FirstTypeParameterDocumentationIsNotReportedWhileDocumentationBehindCommaIsReported()
+    public async Task CommentsInATypeParameterListAreNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 class C
                                 {
                                     void M<
                                         /// <summary>first</summary>
                                         T,
-                                        {|RH8303:///|} <summary>second</summary>
+                                        /// <summary>second</summary>
                                         U>()
                                     {
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M<
-                                         /// <summary>first</summary>
-                                         T,
 
-                                         /// <summary>second</summary>
-                                         U>()
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData, fixedData);
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
@@ -1532,7 +1511,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8303-002")]
+    [Requirement("RH8303-001")]
     public async Task FirstParameterDocumentationBelowTrailingCommentOfOpeningParenthesisIsNotReported()
     {
         const string testData = """
@@ -1551,7 +1530,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8303-002")]
+    [Requirement("RH8303-001")]
     public async Task FirstParameterDelimitedDocumentationIsNotReported()
     {
         const string testData = """
@@ -1638,6 +1617,109 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzerTe
                                    """;
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8303-001: comments on lines of their own that document nothing are not reported next to one that documents a
+    /// field
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8303-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleCommentsOnTheirOwnLineThatDocumentNothingAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+                                        /// <c>x</c>
+                                        a--;
+                                        /** y */
+                                        a++;
+                                        /** z */ a--;
+                                    }
+
+                                    [Obsolete]
+                                    /** w */
+                                    void N()
+                                    {
+                                    }
+
+                                    int _a;
+                                    {|RH8303:/**|} documents _b */
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8303-002: documentation behind the comma of an enum member is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8303-001")]
+    [Requirement("RH8303-002")]
+    public async Task SpecExampleDocumentationBehindTheCommaOfAnEnumMemberIsReported()
+    {
+        const string testCode = """
+                                enum E
+                                {
+                                    First,
+                                    {|RH8303:///|} <summary>Second</summary>
+                                    Second
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8303-002: comments on a parameter, a type parameter, an argument, a type argument, and a collection element
+    /// document nothing and are not reported, behind the opening token as behind a comma
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8303-001")]
+    [Requirement("RH8303-002")]
+    public async Task SpecExampleCommentsInListsAreNotReported()
+    {
+        const string testCode = """
+                                using System.Collections.Generic;
+
+                                public record R(
+                                    /// <summary>first</summary>
+                                    int A,
+                                    /// <summary>second</summary>
+                                    int B);
+
+                                class C
+                                {
+                                    List<
+                                        /// <summary>x</summary>
+                                        int> M<
+                                        /// <summary>x</summary>
+                                        T>(int a)
+                                    {
+                                        M<int>(
+                                            /// <summary>x</summary>
+                                            a);
+                                        int[] b = [
+                                            /// <summary>x</summary>
+                                            1,
+                                        ];
+                                        return null;
+                                    }
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     #endregion // Tests

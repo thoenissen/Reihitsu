@@ -81,14 +81,14 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
 
     /// <summary>
     /// Verifies an empty comment line next to a <c>///</c> or <c>/** */</c> comment that documents nothing, in front of a
-    /// statement, is not reported, whether or not documentation comments are parsed
+    /// statement, is not reported, whether or not documentation comments are parsed. A neighbour without text at the edge of the block is
     /// </summary>
     /// <param name="neighbour">Comment lines next to the empty comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("/// text", DisplayName = "Triple-slash comment")]
     [DataRow("/// text\n/// more", DisplayName = "Two triple-slash lines")]
-    [DataRow("///", DisplayName = "Triple-slash comment without text")]
+    [DataRow("{|RH3201:///|}", DisplayName = "Triple-slash comment without text at the edge of the block")]
     [DataRow("/** text */", DisplayName = "Delimited documentation comment")]
     [DataRow("/** text,\n    continued. */", DisplayName = "Delimited documentation comment on two lines")]
     [DataRow("/** a */ /* text */", DisplayName = "Delimited documentation comment and block comment")]
@@ -838,6 +838,48 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
                                  """;
 
         await VerifyFixUntilNothingIsReported(testCode, fixedCode, 3);
+    }
+
+    /// <summary>
+    /// Verifies that an empty <c>///</c> or <c>/** */</c> comment that documents nothing is a paragraph break between two comment lines of
+    /// any kind
+    /// </summary>
+    /// <param name="emptyLine">The empty line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("///", DisplayName = "Triple-slash comment")]
+    [DataRow("///  ", DisplayName = "Triple-slash comment with whitespace")]
+    [DataRow("/** */", DisplayName = "Delimited documentation comment")]
+    [DataRow("/** */ /* */", DisplayName = "Delimited documentation comment and block comment")]
+    [DataRow("/** */ //", DisplayName = "Delimited documentation comment and slash comment")]
+    [DataRow("/* */ ///", DisplayName = "Block comment and triple-slash comment")]
+    [DataRow("///\n///", DisplayName = "Two triple-slash lines")]
+    [DataRow("///\n//\n/** */", DisplayName = "Three empty lines of different kinds")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyDocumentationCommentThatDocumentsNothingIsAParagraphBreak(string emptyLine)
+    {
+        foreach (var neighbour in new[] { "// text", "/// text", "/* text */", "/** text */" })
+        {
+            await VerifyDiagnostics(CreateStatements(neighbour, "/// Other.").Replace(EmptyCommentPlaceholder, emptyLine));
+            await VerifyDiagnostics(CreateStatements("// Other.", neighbour).Replace(EmptyCommentPlaceholder, emptyLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the single fixes and Fix All leave an empty line of <c>///</c> and <c>/** */</c> comments as the paragraph break
+    /// behind an empty comment that spans several lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task EmptyDocumentationCommentBehindOneOnSeveralLinesIsLeftAsTheParagraphBreak()
+    {
+        var testCode = CreateStatements("// First.", "// Second.").Replace(EmptyCommentPlaceholder, "{|RH3201:/**\n*/|} /** */");
+        var fixedCode = CreateStatements("// First.", "// Second.").Replace(EmptyCommentPlaceholder, "/** */");
+
+        await VerifySingleFixesAndFixAll(testCode, fixedCode);
     }
 
     /// <summary>

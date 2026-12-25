@@ -203,17 +203,31 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a documentation element on the last line of a file without a final line break, which the documentation
-    /// phase expands onto several lines, is written with the detected line ending, under LF and under CRLF, so a second pass
-    /// leaves the output unchanged
+    /// Verifies that a documentation element the documentation phase expands onto several lines is written with the detected
+    /// line ending, under LF and under CRLF, so a second pass leaves the output unchanged
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-019")]
     [Requirement("FMT-PIPE-004")]
-    public void ExpandedDocumentationElementOnTheLastLineIsWrittenWithTheDetectedLineEnding()
+    public void ExpandedDocumentationElementIsWrittenWithTheDetectedLineEnding()
+    {
+        const string input = "class C\n{\n    /// <summary>a</summary>\n    int _a;\n}";
+        const string expected = "class C\n{\n    /// <summary>\n    /// a\n    /// </summary>\n    int _a;\n}";
+
+        AssertEveryPhaseUsesTheDetectedLineEnding(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation element on the last line of a file without a final line break, which documents nothing,
+    /// keeps its text, and that the line breaks in front of it are the detected ones, under LF and under CRLF
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-019")]
+    [Requirement("FMT-DOC-003")]
+    public void DocumentationElementOnTheLastLineKeepsItsText()
     {
         const string input = "class C\n{\n}\n/// <summary>a</summary>";
-        const string expected = "class C;\n\n/// <summary>\n/// a\n/// </summary>";
+        const string expected = "class C;\n\n/// <summary>a</summary>";
 
         AssertEveryPhaseUsesTheDetectedLineEnding(input, expected);
     }

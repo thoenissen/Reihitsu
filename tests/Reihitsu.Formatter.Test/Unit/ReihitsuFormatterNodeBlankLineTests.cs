@@ -53,11 +53,11 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the blank line above a property is kept when the documentation-comment phase rewrites a comment inside the property
+    /// Verifies that the blank line above a property is kept, and with it the text of a comment inside the property that documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
-    public async Task KeepsBlankLineAbovePropertyWhenDocumentationCommentInsideIsRewritten()
+    public async Task KeepsBlankLineAbovePropertyAndTextOfDocumentationCommentInside()
     {
         const string input = """
                              public class TestClass
@@ -74,25 +74,50 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
                                  }
                              }
                              """;
+
+        await AssertFormatsTarget(input, input, SelectSingle<PropertyDeclarationSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line above a nested type is kept when the documentation-comment phase rewrites the documentation of a
+    /// member inside the type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    public async Task KeepsBlankLineAboveNestedTypeWhenDocumentationInsideIsRewritten()
+    {
+        const string input = """
+                             public class TestClass
+                             {
+                                 private string _d;
+
+                                 public class Inner
+                                 {
+                                     /// <summary>Holds the value</summary>
+                                     private int _e;
+                                 }
+                             }
+                             """;
         const string expected = """
                                 public class TestClass
                                 {
                                     private string _d;
 
-                                    public string Description
+                                    public class Inner
                                     {
-                                        set
-                                        {
-                                            /// <summary>
-                                            /// Assigns the value
-                                            /// </summary>
-                                            _d = value;
-                                        }
+                                        /// <summary>
+                                        /// Holds the value
+                                        /// </summary>
+                                        private int _e;
                                     }
                                 }
                                 """;
 
-        await AssertFormatsTarget(input, expected, SelectSingle<PropertyDeclarationSyntax>);
+        await AssertFormatsTarget(input,
+                                  expected,
+                                  root => root.DescendantNodes()
+                                              .OfType<ClassDeclarationSyntax>()
+                                              .Single(type => type.Identifier.ValueText == "Inner"));
     }
 
     /// <summary>

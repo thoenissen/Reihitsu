@@ -12,7 +12,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace Reihitsu.Core;
 
 /// <summary>
-/// Provides shared helpers for working with XML documentation comments: which of them stay where they were written,
+/// Provides shared helpers for working with XML documentation comments: which of them keep their text as written,
 /// the text of their lines, which of their elements are inline, and where the content of an element stands.
 /// Which of the comments document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
@@ -69,7 +69,7 @@ public static class DocumentationCommentUtilities
     /// <returns><see langword="true"/> when every continuation marker is aligned</returns>
     public static bool AreContinuationExteriorMarkersAligned(SyntaxTrivia documentationTrivia, int column)
     {
-        foreach (var exteriorTrivia in GetContinuationExteriorMarkers(documentationTrivia))
+        foreach (var exteriorTrivia in GetContinuationExteriorMarkers(documentationTrivia.GetStructure()))
         {
             var text = exteriorTrivia.ToFullString();
             var marker = text.TrimStart(' ', '\t');
@@ -377,37 +377,21 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Determines whether a documentation comment stays where it was written (FMT-DOC-003): it starts behind other source
-    /// text on its line and documents nothing (<see cref="DocumentingCommentUtilities.IsDocumentingComment"/>), so it is a
-    /// remark on the code in front of it like an ordinary comment there
+    /// Determines whether the formatter leaves the text of a single-line documentation comment as written: the comment
+    /// documents nothing (<see cref="DocumentingCommentUtilities.IsDocumentationOfNothing"/>), so it is an ordinary comment, on a
+    /// line of its own as behind code (FMT-DOC-003), or it holds an element without an end tag of its own (FMT-DOC-013).
+    /// Layout rules and the formatter share this decision, so a rule does not ask for a layout the formatter has decided against
     /// </summary>
     /// <param name="documentationCommentTrivia">Documentation comment trivia of a tree whose documentation comments are parsed</param>
-    /// <param name="sourceText">Source text the trivia belongs to</param>
-    /// <returns><see langword="true"/> when the documentation comment stays behind the source text in front of it</returns>
-    public static bool IsKeptBehindSource(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
-    {
-        return IsWrittenBehindSource(documentationCommentTrivia, sourceText)
-               && DocumentingCommentUtilities.IsDocumentingComment(documentationCommentTrivia,
-                                                                   SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == false;
-    }
-
-    /// <summary>
-    /// Determines whether the formatter leaves the text of a single-line documentation comment as written: the comment
-    /// holds an element without an end tag of its own, or it stays behind code because it documents nothing (see
-    /// <see cref="IsKeptBehindSource"/>). Layout rules and the formatter share this decision, so a rule does not ask
-    /// for a layout the formatter has decided against
-    /// </summary>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
-    /// <param name="sourceText">Source text the trivia belongs to</param>
     /// <returns><see langword="true"/> when the trivia is a single-line documentation comment whose text is left as written</returns>
-    public static bool IsLeftAsWritten(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
+    public static bool IsLeftAsWritten(SyntaxTrivia documentationCommentTrivia)
     {
         if (documentationCommentTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
         {
             return false;
         }
 
-        return IsKeptBehindSource(documentationCommentTrivia, sourceText)
+        return DocumentingCommentUtilities.IsDocumentationOfNothing(documentationCommentTrivia)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
     }
@@ -551,12 +535,11 @@ public static class DocumentationCommentUtilities
     /// <summary>
     /// Gets every continuation exterior marker after the first documentation line
     /// </summary>
-    /// <param name="documentationTrivia">Documentation comment trivia</param>
-    /// <returns>The continuation exterior markers</returns>
-    private static SyntaxTrivia[] GetContinuationExteriorMarkers(SyntaxTrivia documentationTrivia)
+    /// <param name="structure">Structure of a documentation comment</param>
+    /// <returns>The continuation exterior markers of the given structure</returns>
+    private static SyntaxTrivia[] GetContinuationExteriorMarkers(SyntaxNode structure)
     {
-        if (documentationTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false
-            || documentationTrivia.GetStructure() is not DocumentationCommentTriviaSyntax structure)
+        if (structure.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
         {
             return [];
         }
@@ -581,7 +564,8 @@ public static class DocumentationCommentUtilities
             return documentationTrivia;
         }
 
-        var continuationExteriorMarkers = GetContinuationExteriorMarkers(documentationTrivia);
+        // A trivia without a token gives a new structure on every call, so the markers come from the one that is rewritten
+        var continuationExteriorMarkers = GetContinuationExteriorMarkers(structure);
 
         if (continuationExteriorMarkers.Length == 0)
         {

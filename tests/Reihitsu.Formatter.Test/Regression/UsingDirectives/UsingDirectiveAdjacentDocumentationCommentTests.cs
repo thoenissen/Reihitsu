@@ -343,13 +343,13 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that an XML element that spans a header and the comment that leads the new first directive belongs to one comment, where a comment stood
+    /// Verifies that the text stays as written where an XML element that spans a header and the comment that leads the new first directive belongs to one comment, where a comment stood
     /// behind the directive between them
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
     public void HeaderAndLeadWithACommonElementBetweenWhichACommentTrailedADirectiveBecomeOneComment()
     {
@@ -368,10 +368,8 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
                              }
                              """;
         const string expected = """
-                                /// <summary>
-                                /// h
-                                /// v
-                                /// </summary>
+                                /// <summary>h
+                                /// v</summary>
                                 using System;
 
                                 using Microsoft.Win32; /** t */
@@ -426,12 +424,12 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that an XML element that spans a header and the comment that leads the new first directive belongs to one comment
+    /// Verifies that the text stays as written where an XML element that spans a header and the comment that leads the new first directive belongs to one comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
     public void HeaderAndLeadWithACommonElementBecomeOneComment()
     {
@@ -448,10 +446,8 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
                              }
                              """;
         const string expected = """
-                                /// <summary>
-                                /// h
-                                /// v
-                                /// </summary>
+                                /// <summary>h
+                                /// v</summary>
                                 using System;
 
                                 using Microsoft.Win32;
@@ -467,13 +463,13 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that an XML element that spans a lead below a blank line and the comment that moves below that lead belongs to one comment
+    /// Verifies that the text stays as written where an XML element that spans a lead below a blank line and the comment that moves below that lead belongs to one comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-006")]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
     public void LeadBelowABlankLineAndMovedCommentWithACommonElementBecomeOneComment()
     {
@@ -495,10 +491,8 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
 
                                 using Beta;
 
-                                /// <summary>
-                                /// m
-                                /// t
-                                /// </summary>
+                                /// <summary>m
+                                /// t</summary>
                                 using Zeta;
 
                                 class C
@@ -512,13 +506,13 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that an XML element that spans a header below another line and the comment that leads the new first directive belongs to one comment
+    /// Verifies that the text stays as written where an XML element that spans a header below another line and the comment that leads the new first directive belongs to one comment
     /// </summary>
     /// <param name="lineAbove">The line above the header</param>
     [TestMethod]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
     [DataRow("// c")]
     [DataRow("#pragma warning disable CS1")]
@@ -539,10 +533,8 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
                       """;
         var expected = $$"""
                          {{lineAbove}}
-                         /// <summary>
-                         /// h
-                         /// v
-                         /// </summary>
+                         /// <summary>h
+                         /// v</summary>
                          using System;
 
                          using Microsoft.Win32;
@@ -558,13 +550,13 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that an XML element that spans a header and the comment that leads the new first directive belongs to one comment in an indented block, with nothing and with another line above the header
+    /// Verifies that the text stays as written where an XML element that spans a header and the comment that leads the new first directive belongs to one comment in an indented block, with nothing and with another line above the header
     /// </summary>
     /// <param name="lineAbove">The line above the header, with its line break, or an empty string</param>
     [TestMethod]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
     [DataRow("")]
     [DataRow("    // c\n")]
@@ -588,10 +580,8 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
         var expected = $$"""
                          namespace N
                          {
-                         {{lineAbove}}    /// <summary>
-                             /// h
-                             /// v
-                             /// </summary>
+                         {{lineAbove}}    /// <summary>h
+                             /// v</summary>
                              using System;
 
                              using Microsoft.Win32;
@@ -608,13 +598,13 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that an XML element that spans a lead below a blank line and the comment that moves below that lead belongs to one comment in an indented block
+    /// Verifies that the text stays as written where an XML element that spans a lead below a blank line and the comment that moves below that lead belongs to one comment in an indented block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-006")]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-PIPE-021")]
-    [Requirement("FMT-DOC-004")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
     public void LeadBelowABlankLineAndMovedCommentWithACommonElementBecomeOneCommentInAnIndentedBlock()
     {
@@ -641,10 +631,8 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
 
                                     using Beta;
 
-                                    /// <summary>
-                                    /// m
-                                    /// t
-                                    /// </summary>
+                                    /// <summary>m
+                                    /// t</summary>
                                     using Zeta;
 
                                     class C
@@ -745,13 +733,13 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the comment that leads the new first directive stands directly below a header whose blank line is removed
+    /// Verifies that the comment that leads the new first directive keeps the blank line that separates it from a header
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-010")]
     [Requirement("FMT-BLANK-010")]
     [Requirement("FMT-PIPE-021")]
-    public void LeadStandsDirectlyBelowAHeaderThatLosesItsBlankLine()
+    public void LeadKeepsTheBlankLineBelowAHeader()
     {
         // Arrange
         const string input = """
@@ -768,6 +756,7 @@ public class UsingDirectiveAdjacentDocumentationCommentTests : FormatterTestsBas
                              """;
         const string expected = """
                                 /// h
+
                                 /// v
                                 using Alpha;
 

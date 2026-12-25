@@ -1612,6 +1612,46 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a body on several lines below a header with a <c>///</c> comment behind it moves one level deeper, and that the comments
+    /// behind the header and the body stay on their lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentsBehindTheHeaderAndTheBodyStayOnTheirLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int b, int c)
+                                    {
+                                        if (a) /// head
+                                            {|RH5406:M(a,
+                                              b,
+                                              c);|} /// one
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int b, int c)
+                                     {
+                                         if (a) /// head
+                                         {
+                                             M(a,
+                                               b,
+                                               c); /// one
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

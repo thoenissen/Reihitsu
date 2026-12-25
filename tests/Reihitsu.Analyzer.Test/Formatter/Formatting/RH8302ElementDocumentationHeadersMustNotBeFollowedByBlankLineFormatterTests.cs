@@ -222,5 +222,62 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineFormat
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps the blank line below comments on lines of their own that document nothing, and that the rule does not
+    /// report it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8302-002")]
+    [Requirement("FMT-BLANK-010")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task BlankLineBelowACommentThatDocumentsNothingStaysAndIsNotReported()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 void M(int a)
+                                 {
+                                     a++;
+
+                                     /** x */
+
+                                     a--;
+
+                                     /// first
+
+                                     /// second
+                                     a--;
+
+                                     /// last
+                                 }
+
+                                 [Obsolete]
+
+                                 /** z */
+
+                                 void A()
+                                 {
+                                 }
+
+                                 int N(int a,
+
+                                       /** v */
+
+                                       int b)
+                                 {
+                                     return a + b;
+                                 }
+
+                                 /** documents _b */
+                                 int _b;
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

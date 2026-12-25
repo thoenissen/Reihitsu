@@ -617,22 +617,30 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the directive is still reported but no fix is offered when a delimited documentation
-    /// comment leads it
+    /// Verifies that a <c>/** */</c> comment between the two directives stays behind the previous directive when the fix moves the next one
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixIsNotOfferedWhenDocumentationCommentLeadsTheMovedDirective()
+    [Requirement("RH5114-003")]
+    public async Task DelimitedDocumentationCommentStaysBehindThePreviousDirective()
     {
-        const string testData = """
-                                using System; /** core */ {|#0:using System.Linq;|}
+        const string testCode = """
+                                using System; /** core */ {|RH5114:using System.Linq;|}
 
                                 internal class TestClass
                                 {
                                 }
                                 """;
+        const string fixedCode = """
+                                 using System; /** core */
+                                 using System.Linq;
 
-        await Verify(testData, testData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+                                 internal class TestClass
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
     /// <summary>
@@ -771,6 +779,54 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
                                  """;
 
         await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5114-003: every comment behind the previous directive stays on that directive's line, a <c>/** */</c> comment
+    /// included, and Fix All splits every line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-003")]
+    public async Task SpecExampleCommentsBehindThePreviousDirectiveStayOnItsLine()
+    {
+        const string testCode = """
+                                using System; {|RH5114:using System.Linq;|}
+                                using System.Text; /* text */ {|RH5114:using System.IO;|}
+                                using System.Net; /** net */ {|RH5114:using System.Xml;|}
+                                using System.IO.Pipes; /** a */ /* b */ {|RH5114:using System.Net.Http;|}
+
+                                namespace N
+                                {
+                                    using System.Buffers; {|RH5114:using System.Threading;|}
+
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+                                 using System.Text; /* text */
+                                 using System.IO;
+                                 using System.Net; /** net */
+                                 using System.Xml;
+                                 using System.IO.Pipes; /** a */ /* b */
+                                 using System.Net.Http;
+
+                                 namespace N
+                                 {
+                                     using System.Buffers;
+                                     using System.Threading;
+
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
     #endregion // Tests

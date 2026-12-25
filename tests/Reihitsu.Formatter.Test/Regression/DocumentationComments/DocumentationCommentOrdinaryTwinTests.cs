@@ -242,6 +242,67 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
                                                                         ]
                                                                     ];
 
+    /// <summary>
+    /// The positions of a comment that starts its line, each with a name and the code, in which the place of the comment stands at
+    /// the start of the line of the code behind it
+    /// </summary>
+    public static IEnumerable<object[]> OwnLinePositions => [
+                                                                ["Statement", CreateMethodDocument("a++;\n@b++;")],
+                                                                ["First statement", CreateMethodDocument("@b++;")],
+                                                                ["Statement below a comment", CreateMethodDocument("a++; // x\n@b++;")],
+                                                                ["Closing brace of a block", CreateMethodDocument("if (c)\n{\na++;\n@}")],
+                                                                ["Else", CreateMethodDocument("if (c)\n{\na++;\n}\n@else\n{\nb++;\n}")],
+                                                                ["Opening brace", CreateMethodDocument("while (c)\n@{\na++;\n}")],
+                                                                ["Block statement", CreateMethodDocument("a++;\n@{\nb++;\n}")],
+                                                                ["If statement", CreateMethodDocument("a++;\n@if (c)\n{\nb++;\n}")],
+                                                                ["Return", CreateMethodDocument("a++;\n@return;")],
+                                                                ["Local function", CreateMethodDocument("a++;\n@int F() { return 1; }\n\nF();")],
+                                                                ["Local declaration", CreateMethodDocument("var x = 1;\n@var y = 2;\n\na = x + y;")],
+                                                                [
+                                                                    "Switch section",
+                                                                    CreateMethodDocument("switch (a)\n{\ncase 1:\nb++;\nbreak;\n@case 2:\na++;\nbreak;\n}")
+                                                                ],
+                                                                [
+                                                                    "First statement of a section",
+                                                                    CreateMethodDocument("switch (a)\n{\ncase 1:\n@b++;\na++;\nbreak;\n}")
+                                                                ],
+                                                                [
+                                                                    "Terminal break",
+                                                                    CreateMethodDocument("switch (a)\n{\ncase 1:\nb++;\na++;\n@break;\n}")
+                                                                ],
+                                                                ["Argument", CreateMethodDocument("M(a,\n@b,\nc, xs, o);")],
+                                                                ["First argument", CreateMethodDocument("M(\n@a, b, c, xs, o);")],
+                                                                ["Array element", CreateMethodDocument("var y = new[]\n{\n1,\n@2\n};")],
+                                                                ["Collection element", CreateMethodDocument("int[] y = [\n1,\n@2\n];")],
+                                                                ["Chain link", CreateMethodDocument("var y = o.ToString()\n@.Trim()\n.Trim();")],
+                                                                [
+                                                                    "Query clause",
+                                                                    CreateMethodDocument("var q = from x in xs\n@where x > 0\nselect x;")
+                                                                ],
+                                                                [
+                                                                    "Switch expression arm",
+                                                                    CreateMethodDocument("var y = a switch\n{\n1 => 2,\n@_ => 5\n};")
+                                                                ],
+                                                                [
+                                                                    "Behind an attribute list",
+                                                                    CreateTypeDocument("[System.Obsolete]\n@void N()\n{\n}")
+                                                                ],
+                                                                [
+                                                                    "Between attribute lists",
+                                                                    CreateTypeDocument("[System.Obsolete]\n@[System.CLSCompliant(false)]\nvoid N()\n{\n}")
+                                                                ],
+                                                                ["Parameter", CreateTypeDocument("void N(int a,\n@int b)\n{\n}")],
+                                                                ["Accessor", CreateTypeDocument("int P\n{\nget => 1;\n@set { }\n}")],
+                                                                ["Closing brace of a type", CreateTypeDocument("int _a;\n@")],
+                                                                ["Using directive", "using System;\n@using System.Linq;\n\nclass C\n{\nint _a;\n}"],
+                                                                [
+                                                                    "First using directive",
+                                                                    "@using System;\nusing System.Linq;\n\nclass C\n{\nint _a;\n}"
+                                                                ],
+                                                                ["Namespace", "@namespace N\n{\nclass C\n{\nint _a;\n}\n}"],
+                                                                ["Type behind its attribute list", "[System.Obsolete]\n@class C\n{\nint _a;\n}"]
+                                                            ];
+
     #endregion // Properties
 
     #region Tests
@@ -338,6 +399,61 @@ public class DocumentationCommentOrdinaryTwinTests : FormatterTestsBase
     {
         // Act & Assert
         AssertFormatsAsOrdinaryTwin(CreateMethodDocument(code.Replace(CommentPlace, "/** x */ /* y */ /** z */")));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment on a line of its own that documents nothing keeps its text and gets the blank lines and the
+    /// column of a <c>//</c> comment in the same place, whatever blank lines the author wrote around it
+    /// </summary>
+    /// <param name="position">The position</param>
+    /// <param name="code">The code</param>
+    [TestMethod]
+    [DynamicData(nameof(OwnLinePositions))]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-010")]
+    public void SingleLineDocumentationCommentOnItsOwnLineIsLaidOutAsAnOrdinaryComment(string position, string code)
+    {
+        foreach (var comment in new[] { "/// x\n", "/// x\n\n\n", "\n/// x\n\n", "///<c>x</c>\n///   \n///\ty\n\n" })
+        {
+            AssertFormatsAsOrdinaryTwin(code.Replace(CommentPlace, comment));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment on a line of its own that documents nothing gets the blank lines and the column of a
+    /// <c>/* */</c> comment in the same place, whatever blank lines the author wrote around it
+    /// </summary>
+    /// <param name="position">The position</param>
+    /// <param name="code">The code</param>
+    [TestMethod]
+    [DynamicData(nameof(OwnLinePositions))]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-010")]
+    public void DelimitedDocumentationCommentOnItsOwnLineIsLaidOutAsAnOrdinaryComment(string position, string code)
+    {
+        foreach (var comment in new[] { "/** x */\n", "/** x */\n\n\n", "\n/** x */\n\n" })
+        {
+            AssertFormatsAsOrdinaryTwin(code.Replace(CommentPlace, comment));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment that starts the line of the code behind it and documents nothing gets the blank lines and the
+    /// column of a <c>/* */</c> comment in the same place, with and without a blank line above it
+    /// </summary>
+    /// <param name="position">The position</param>
+    /// <param name="code">The code</param>
+    [TestMethod]
+    [DynamicData(nameof(OwnLinePositions))]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-BLANK-018")]
+    public void DelimitedDocumentationCommentThatSharesItsLineWithCodeIsLaidOutAsAnOrdinaryComment(string position, string code)
+    {
+        foreach (var comment in new[] { "/** x */ ", "\n/** x */ ", "\n\n\n/** x */ " })
+        {
+            AssertFormatsAsOrdinaryTwin(code.Replace(CommentPlace, comment));
+        }
     }
 
     #endregion // Tests

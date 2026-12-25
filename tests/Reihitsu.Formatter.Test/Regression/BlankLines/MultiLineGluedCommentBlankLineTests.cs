@@ -1306,18 +1306,41 @@ public class MultiLineGluedCommentBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line documentation comment that starts the line of a method body's opening brace is not glued
-    /// to the brace, so the blank line of a comment is inserted above it
+    /// Verifies that a multi-line documentation comment that starts the line of a method body's opening brace documents
+    /// nothing and is glued to the brace, so no blank line is inserted above it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-011")]
     [Requirement("FMT-BLANK-018")]
-    public void InsertsBlankLineAboveMultiLineDocumentationCommentStartingBraceLine()
+    public void InsertsNoBlankLineAboveMultiLineDocumentationCommentStartingBraceLine()
     {
         const string input = """
                              class C
                              {
                                  void N(int a)
+                                 /** d
+                                  */ {
+                                     a++;
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line above a multi-line documentation comment that starts the line of a method body's
+    /// opening brace is removed, as directly above the brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void RemovesBlankLineAboveMultiLineDocumentationCommentStartingBraceLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void N(int a)
+
                                  /** d
                                   */ {
                                      a++;
@@ -1328,7 +1351,6 @@ public class MultiLineGluedCommentBlankLineTests : FormatterTestsBase
                                 class C
                                 {
                                     void N(int a)
-
                                     /** d
                                      */ {
                                         a++;
@@ -1337,30 +1359,6 @@ public class MultiLineGluedCommentBlankLineTests : FormatterTestsBase
                                 """;
 
         AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the blank line above a multi-line documentation comment that starts the line of a method body's
-    /// opening brace is kept
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BLANK-011")]
-    [Requirement("FMT-BLANK-018")]
-    public void KeepsBlankLineAboveMultiLineDocumentationCommentStartingBraceLine()
-    {
-        const string input = """
-                             class C
-                             {
-                                 void N(int a)
-
-                                 /** d
-                                  */ {
-                                     a++;
-                                 }
-                             }
-                             """;
-
-        AssertRuleResult(input);
     }
 
     /// <summary>

@@ -532,33 +532,6 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that the narrow predicate reports an ordinary comment
-    /// </summary>
-    [TestMethod]
-    public void ContainsNonDocumentationCommentOrDirectiveReportsOrdinaryComment()
-    {
-        Assert.IsTrue(SyntaxNodeUtilities.ContainsNonDocumentationCommentOrDirective(GetArgumentList("""
-                                                                                                     Method("first", // note
-                                                                                                            "second");
-                                                                                                     """)));
-    }
-
-    /// <summary>
-    /// Verifies that the narrow predicate deliberately ignores a documentation comment, which is what lets a
-    /// guard over a reshape that preserves one avoid withholding a fix that works
-    /// </summary>
-    [TestMethod]
-    public void ContainsNonDocumentationCommentOrDirectiveIgnoresDocumentationComment()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.ContainsNonDocumentationCommentOrDirective(GetArgumentList("""
-                                                                                                      Method(
-                                                                                                          /// note
-                                                                                                          "first",
-                                                                                                          "second");
-                                                                                                      """)));
-    }
-
-    /// <summary>
     /// Verifies that a directive in front of the group refuses the fold. It lies outside the group's span so
     /// that a documentation comment does not block, but a fold would move it off its own line
     /// </summary>

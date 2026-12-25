@@ -1,7 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Immutable;
+using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
@@ -81,6 +84,10 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
     [DataRow("/** A */{|RH3201:/**/|}{|RH3201:/**/|}/** B */ int _a;", DisplayName = "Adjacent comments on the line of the declaration")]
     [DataRow("/// A\n\n{|RH3201://|}\n/// B\n{|RH3201://|}\n/// C\nint _a;", DisplayName = "Three documentation comments with an empty comment in each gap")]
     [DataRow("/// A\n{|RH3201://|}\n/// B\n[System.Obsolete]\nint _a;", DisplayName = "Declaration that starts with an attribute list")]
+    [DataRow("/** A */\n\n{|RH3201:/** */|}\n{|RH3201:/* */|}\n/** B */\nint _a;", DisplayName = "Empty delimited documentation comment in front of an empty block comment")]
+    [DataRow("/// A\n{|RH3201://|}\n\n{|RH3201:/**\n*/|}\n\n{|RH3201://|}\n/// B\nint _a;", DisplayName = "Empty delimited documentation comment on two lines")]
+    [DataRow("/// A\n///\n{|RH3201:///|}\n\n{|RH3201://|}\n/// B\nint _a;", DisplayName = "Last of two empty lines of the comment in front")]
+    [DataRow("/** A */ {|RH3201:/**/|} {|RH3201:/** */|} {|RH3201:/**/|} /** B */ int _a;", DisplayName = "Empty delimited documentation comment on the line of the declaration")]
     [Requirement("RH3201-009")]
     [Requirement("SHARED-FIX-003")]
     public async Task FixIsWithheldForEveryFormOfADetachingEmptyComment(string lines)
@@ -117,6 +124,131 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
                                 """;
 
         await VerifyNoCodeFixIsOffered(testCode, DocumentationMode.Parse);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an empty <c>///</c> or <c>/** */</c> comment that documents nothing is reported without a code
+    /// fix as a later line of the comment in front and between two other empty comments
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DocumentationMode.Parse)]
+    [DataRow("\r\n", DocumentationMode.Parse)]
+    [DataRow("\n", DocumentationMode.None)]
+    [DataRow("\r\n", DocumentationMode.None)]
+    [Requirement("RH3201-009")]
+    [Requirement("SHARED-COMMENT-003")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task EmptyDocumentationCommentThatDetachesADocumentationCommentIsReportedWithoutACodeFix(string endOfLine,
+                                                                                                          DocumentationMode documentationMode)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    /// <summary>First.</summary>
+                                    {|RH3201:///|}
+
+                                    {|RH3201://|}
+                                    /// <summary>Second.</summary>
+                                    int _a;
+
+                                    /// <summary>First.</summary>
+                                    {|RH3201://|}
+
+                                    {|RH3201:/** */|}
+
+                                    {|RH3201:/* */|}
+                                    /// <summary>Second.</summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine), documentationMode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: where the comment in front is empty itself, only the fix that removes it is offered at first, and
+    /// the fix of the comment behind it follows once it is gone, with single fixes and with Fix All, in every documentation mode, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="emptyComment">The empty comment in front</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("///", DisplayName = "Triple-slash comment")]
+    [DataRow("/** */", DisplayName = "Delimited comment")]
+    [DataRow("/**\n*/", DisplayName = "Delimited comment on two lines")]
+    [Requirement("RH3201-009")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixBehindAnEmptyDetachedCommentIsOfferedOnceThatCommentIsGone(string emptyComment)
+    {
+        const string declaration = "    /// <summary>Text.</summary>\n    int _a;\n}";
+
+        var source = $"class C\n{{\n    {{|RH3201:{emptyComment}|}}\n    {{|RH3201://|}}\n{declaration}";
+        var intermediateSource = $"class C\n{{\n    {{|RH3201://|}}\n{declaration}";
+        var fixedSource = $"class C\n{{\n{declaration}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyEachFixAllApplicationWithEndOfLine([source, intermediateSource, fixedSource], endOfLine);
+
+            foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose, DocumentationMode.None })
+            {
+                await VerifyOnlyTheFirstFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+                await VerifyCodeFixInDocumentationMode(source, fixedSource, endOfLine, documentationMode, 2);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that each empty line of a <c>///</c> comment that documents nothing is judged on its own: the first one has no comment in
+    /// front of it and is removed, the later one takes its place and is removed next, and the comment that detaches them follows last
+    /// </summary>
+    /// <param name="endOfLine">Line break of every source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3201-009")]
+    [Requirement("SHARED-COMMENT-003")]
+    public async Task EmptyLinesOfADetachedCommentAreRemovedOneAfterAnother(string endOfLine)
+    {
+        const string declaration = "/// <summary>Text.</summary>\nint _a;\n}";
+
+        await VerifyEachFixAllApplicationWithEndOfLine([
+                                                           $"class C\n{{\n{{|RH3201:///|}}\n///\n{{|RH3201://|}}\n{declaration}",
+                                                           $"class C\n{{\n{{|RH3201:///|}}\n{{|RH3201://|}}\n{declaration}",
+                                                           $"class C\n{{\n{{|RH3201://|}}\n{declaration}",
+                                                           $"class C\n{{\n{declaration}"
+                                                       ],
+                                                       endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an empty detached comment behind code, which the parser gives to the next declaration, withholds the fix of the comment
+    /// that detaches it until it is gone
+    /// </summary>
+    /// <param name="emptyComment">The empty comment behind code</param>
+    /// <param name="endOfLine">Line break of every source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("///", "\n")]
+    [DataRow("///", "\r\n")]
+    [DataRow("/** */", "\n")]
+    [DataRow("/** */", "\r\n")]
+    [Requirement("RH3201-009")]
+    public async Task FixBehindAnEmptyDetachedCommentBehindCodeIsOfferedOnceThatCommentIsGone(string emptyComment, string endOfLine)
+    {
+        const string declaration = "/// <summary>Text.</summary>\nint _b;\n}";
+
+        await VerifyEachFixAllApplicationWithEndOfLine([
+                                                           $"class C\n{{\nint _a; {{|RH3201:{emptyComment}|}}\n{{|RH3201://|}}\n{declaration}",
+                                                           $"class C\n{{\nint _a;\n{{|RH3201://|}}\n{declaration}",
+                                                           $"class C\n{{\nint _a;\n{declaration}"
+                                                       ],
+                                                       endOfLine);
     }
 
     /// <summary>
@@ -170,6 +302,11 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
                                         /// Second.
                                         M();
                                     }
+
+                                    {|RH3201:///|}
+                                    // First.
+                                    /// <summary>Second.</summary>
+                                    int _e;
                                 }
                                 """;
 
@@ -204,6 +341,10 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
                                          /// Second.
                                          M();
                                      }
+
+                                     // First.
+                                     /// <summary>Second.</summary>
+                                     int _e;
                                  }
                                  """;
 
@@ -314,29 +455,99 @@ public class RH3201DetachedDocumentationCommentTests : BatchCodeFixTestsBase<RH3
                      });
     }
 
+    /// <summary>
+    /// Verifies Fix All removes the empty first line of a <c>///</c> comment that documents nothing and leaves its empty last line and the
+    /// empty comment behind it, which both keep the text between them from documenting the declaration
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-009")]
+    [Requirement("SHARED-COMMENT-003")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task FixAllRemovesOnlyTheEmptyLineInFrontOfTheTextOfADetachedComment()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH3201:///|}
+                                    /// First.
+                                    {|RH3201:///|}
+
+                                    {|RH3201://|}
+                                    /// <summary>Second.</summary>
+                                    int _a;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     /// First.
+                                     {|RH3201:///|}
+
+                                     {|RH3201://|}
+                                     /// <summary>Second.</summary>
+                                     int _a;
+                                 }
+                                 """;
+
+        await VerifyEachFixAllApplicationWithEndOfLine([testCode, fixedCode], "\n");
+        await VerifyEachFixAllApplicationWithEndOfLine([testCode, fixedCode], "\r\n");
+        await VerifyNoCodeFixIsOffered(fixedCode, DocumentationMode.Parse);
+    }
+
     #endregion // Tests
 
     #region Methods
 
     /// <summary>
+    /// Verifies that the code fix is offered for the first diagnostic marked in the source and for none of the others
+    /// </summary>
+    /// <param name="source">Source with markup</param>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyOnlyTheFirstFixIsOffered(string source, DocumentationMode documentationMode)
+    {
+        TestFileMarkupParser.GetSpans(source, out var plainSource, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
+
+        var diagnosticSpans = spans[RH3201CommentsMustContainTextAnalyzer.DiagnosticId].OrderBy(span => span.Start)
+                                                                                       .ToList();
+
+        for (var index = 0; index < diagnosticSpans.Count; index++)
+        {
+            var diagnosticSpan = diagnosticSpans[index];
+            var actions = await GetCodeFixActionsAsync(plainSource,
+                                                       RH3201CommentsMustContainTextAnalyzer.DiagnosticId,
+                                                       root => Location.Create(root.SyntaxTree, diagnosticSpan),
+                                                       documentationMode);
+
+            Assert.HasCount(index == 0 ? 1 : 0,
+                            actions,
+                            $"Code fixes offered for the comment at {diagnosticSpan} in documentation mode {documentationMode}.");
+        }
+    }
+
+    /// <summary>
     /// Verifies the diagnostics marked in the source and that the fix removes each of them, one after another and with one Fix
-    /// All application, with the syntax tree parsed in the given documentation mode
+    /// All application unless stated otherwise, with the syntax tree parsed in the given documentation mode
     /// </summary>
     /// <param name="source">Source with markup</param>
     /// <param name="fixedSource">Expected result, on which nothing is reported</param>
     /// <param name="endOfLine">Line break of both texts</param>
     /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <param name="fixAllIterations">Number of Fix All applications</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task VerifyCodeFixInDocumentationMode(string source,
                                                                string fixedSource,
                                                                string endOfLine,
-                                                               DocumentationMode documentationMode)
+                                                               DocumentationMode documentationMode,
+                                                               int fixAllIterations = 1)
     {
         await Verify(ConvertEndOfLine(source, endOfLine),
                      ConvertEndOfLine(fixedSource, endOfLine),
                      test =>
                      {
-                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllIterations = fixAllIterations;
                          test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
                                                                                                                   projectId,
                                                                                                                   documentationMode));

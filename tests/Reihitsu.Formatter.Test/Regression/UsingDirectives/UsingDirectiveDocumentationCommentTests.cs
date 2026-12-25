@@ -263,12 +263,12 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-DOC-004: the text of a <c>///</c> comment that sorting puts on a line of its own is
-    /// normalized
+    /// Verifies the example of FMT-DOC-003: the text of a <c>///</c> comment that sorting puts on a line of its own stays as
+    /// written, because the comment documents nothing
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-DOC-004")]
-    public void TextOfTheCommentPlacedAboveItsDirectiveIsNormalized()
+    [Requirement("FMT-DOC-003")]
+    public void TextOfTheCommentPlacedAboveItsDirectiveStaysAsWritten()
     {
         // Arrange
         const string input = """
@@ -283,9 +283,7 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
         const string expected = """
                                 using System.Linq;
 
-                                /// <summary>
-                                /// a
-                                /// </summary>
+                                ///<summary>a</summary>
                                 using System.Text;
 
                                 class C
@@ -1028,16 +1026,15 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an element whose start tag leads the directive and whose end tag stands in the comment behind it is laid out in
-    /// the run that joins the two comments
+    /// Verifies that an element whose start tag leads the directive and whose end tag stands in the comment behind it keeps
+    /// its text as written where the two comments become one, because the comment documents nothing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-021")]
     [Requirement("FMT-PIPE-004")]
     [Requirement("FMT-USING-006")]
-    [Requirement("FMT-DOC-004")]
-    [Requirement("FMT-DOC-009")]
-    public void ElementSplitOverTheLeadingAndTheTrailingCommentIsLaidOutInTheSameRun()
+    [Requirement("FMT-DOC-003")]
+    public void ElementSplitOverTheLeadingAndTheTrailingCommentKeepsItsText()
     {
         // Arrange
         const string input = """
@@ -1051,10 +1048,8 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
                                 using System;
                                 using System.Linq;
 
-                                /// <summary>
-                                /// x
-                                /// y
-                                /// </summary>
+                                /// <summary>x
+                                /// y</summary>
                                 using System.Text;
 
                                 class C

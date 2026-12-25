@@ -604,13 +604,13 @@ public class LabelColonSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a <c>/** */</c> comment on the line below a labeled statement's colon leaves a gap that holds a line
-    /// break: the comment stays off the label's line, a blank line goes above it, and it gets only the space it lacks in front of
+    /// break: the comment stays off the label's line, no blank line goes above it, and it gets only the space it lacks in front of
     /// the empty statement
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
     [Requirement("FMT-SPACE-046")]
-    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-BLANK-018")]
     public void DocumentationCommentOnTheLineBelowTheLabelKeepsItsLine()
     {
         // Arrange
@@ -632,7 +632,6 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     {
                                         goto J;
                                         J:
-
                                         /** e */ ;
                                     }
                                 }

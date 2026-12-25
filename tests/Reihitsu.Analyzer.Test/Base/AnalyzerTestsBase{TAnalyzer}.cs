@@ -141,6 +141,27 @@ public abstract class AnalyzerTestsBase<TAnalyzer>
     }
 
     /// <summary>
+    /// Verifies that exactly the diagnostics marked in the source are reported in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyInEveryDocumentationMode(string source)
+    {
+        await VerifyInDocumentationModes(source, DocumentationMode.None, DocumentationMode.Parse, DocumentationMode.Diagnose);
+    }
+
+    /// <summary>
+    /// Verifies that exactly the diagnostics marked in the source are reported in the documentation modes that parse documentation
+    /// comments, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyInParsingDocumentationModes(string source)
+    {
+        await VerifyInDocumentationModes(source, DocumentationMode.Parse, DocumentationMode.Diagnose);
+    }
+
+    /// <summary>
     /// Applies <see cref="DocumentationMode.None"/> to the test project parse options
     /// </summary>
     /// <param name="solution">Solution</param>
@@ -233,6 +254,27 @@ public abstract class AnalyzerTestsBase<TAnalyzer>
         return (solution, projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
                                             ? solution.WithProjectParseOptions(projectId, parseOptions.WithLanguageVersion(languageVersion))
                                             : solution;
+    }
+
+    /// <summary>
+    /// Verifies that exactly the diagnostics marked in the source are reported in each of the documentation modes, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="documentationModes">The documentation modes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyInDocumentationModes(string source, params DocumentationMode[] documentationModes)
+    {
+        foreach (var documentationMode in documentationModes)
+        {
+            foreach (var endOfLine in new[] { "\n", "\r\n" })
+            {
+                await Verify(source.Replace("\r\n", "\n").Replace("\n", endOfLine),
+                             test => test.SolutionTransforms.Add((solution,
+                                                                  projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                    projectId,
+                                                                                                                    documentationMode)));
+            }
+        }
     }
 
     #endregion // Methods

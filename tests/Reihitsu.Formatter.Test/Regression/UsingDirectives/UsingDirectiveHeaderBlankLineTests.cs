@@ -399,7 +399,7 @@ public class UsingDirectiveHeaderBlankLineTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the empty line below a single-line documentation comment, parsed as documentation, ends the header, and
-    /// that the blank line below the documentation comment is removed
+    /// that the blank line stays below the comment, which documents nothing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-009")]
@@ -420,6 +420,7 @@ public class UsingDirectiveHeaderBlankLineTests : FormatterTestsBase
                              """;
         const string expected = """
                                 /// Doc
+
                                 using System;
 
                                 // About Linq
@@ -435,10 +436,12 @@ public class UsingDirectiveHeaderBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line of spaces below a single-line documentation comment, parsed as documentation, ends the header
+    /// Verifies that a line of spaces below a single-line documentation comment, parsed as documentation, ends the header,
+    /// and that a blank line stays below the comment, which documents nothing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-009")]
+    [Requirement("FMT-BLANK-010")]
     public void LineOfSpacesBelowDocumentationCommentEndsTheHeader()
     {
         const string input = """
@@ -455,6 +458,7 @@ public class UsingDirectiveHeaderBlankLineTests : FormatterTestsBase
                              """;
         const string expected = """
                                 /// Doc
+
                                 using System;
 
                                 // About Linq

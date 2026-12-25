@@ -3407,6 +3407,84 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                      Diagnostics(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-AFTERBRACE-001: a <c>///</c> comment behind the converted local function stays behind the new closing
+    /// brace, with the blank line below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-001")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleDocumentationCommentBehindTheLocalFunctionStaysBehindTheBrace()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int F(int a)
+                                    {
+                                        int L(int x) {|RH3208:=> x|}; /// local
+                                        return L(a);
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int F(int a)
+                                     {
+                                         int L(int x)
+                                         {
+                                             return x;
+                                         } /// local
+
+                                         return L(a);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment behind the converted local function stays behind the new closing brace, and that a comment line
+    /// below it stays above the statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-001")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DelimitedDocumentationCommentBehindTheLocalFunctionStaysBehindTheBrace()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int F(int a)
+                                    {
+                                        int L(int x) {|RH3208:=> x|}; /** local */
+                                        /// next
+                                        return L(a);
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int F(int a)
+                                     {
+                                         int L(int x)
+                                         {
+                                             return x;
+                                         } /** local */
+
+                                         /// next
+                                         return L(a);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
