@@ -54,6 +54,14 @@ The maintainer also took the recommended option of the second batch:
   ///   <item><term>Name</term><description>Text.</description></item>
   ```
 
+The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 to 14:
+
+- **10A** - Whether an element spans several lines is judged by the result: elements the formatter joins onto one line stay together.
+- **11A** - An element without an end tag (`<br/>`, `<hr/>`, `<include/>`) counts like any other, in front and behind; inline ones excepted.
+- **12A** - An inline element in front counts as text: the element behind it stays on its line. RH8304 keeps reporting such pairs that are not nested.
+- **13A** - The moved element is indented like the line on which the start tag of the element in front begins.
+- **14A** - The RH8307 and RH8305 fixes indent the lines they move like the line, as written, on which the reported element's start tag begins.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -88,4 +96,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-Skeptic on 9C done (09-skeptic.md). Asked: questions 10 to 14 = questions 1 to 5 of 09-skeptic.md, in that order (they replace the four of 08). After the answers: spec author (10 to 14, decisions 20 and 21), test implementer (9C to 14, decisions 14 to 17), implementer, cleaner, spec checker, auditor, validator.
+All output questions (1 to 14) are answered. Next: spec author (10A to 14A, decisions 20 and 21; 10-spec-author.md), then test implementer (9C to 14A, decisions 14 to 17), implementer, cleaner, spec checker, auditor, validator.
