@@ -870,6 +870,76 @@ class C
 }
 ```
 
+Empty lines at the edge of a `<code>` sample — `A` and `B` are rebuilt, because a tag of `<code>` moves (FMT-DOC-016, FMT-DOC-009), and lose them; in `D`, each tag already has a line of its own (FMT-DOC-010), so both stay:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    ///
+    /// if (x)
+    ///     M();</code>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>if (x)
+    ///     M();
+    ///
+    /// </code>
+    int B;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    ///
+    /// if (x)
+    ///     M();
+    ///
+    /// </code>
+    int D;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    /// if (x)
+    ///     M();
+    /// </code>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    /// if (x)
+    ///     M();
+    /// </code>
+    int B;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    ///
+    /// if (x)
+    ///     M();
+    ///
+    /// </code>
+    int D;
+}
+```
+
 Text in front of the start tag and behind the end tag:
 
 ```csharp
@@ -1636,11 +1706,11 @@ class C
 
 ### FMT-DOC-018 — Elements inside `<code>` stay as written
 
-The formatter MUST NOT rebuild an XML element that stands inside a `<code>` element, at any depth and whatever its name, a `<summary>`, an unknown element, and a further `<code>` included: its tags and its content stay on the lines on which they were written. The `<code>` element itself is laid out like every other element, so its own tags move as FMT-DOC-009 and FMT-DOC-016 state, unless it stands inside another `<code>` element.
+The formatter MUST NOT rebuild an XML element that stands inside a `<code>` element, at any depth and whatever its name, a `<summary>`, an unknown element, and a further `<code>` included: its tags and its content stay on the lines on which they were written. The `<code>` element itself is laid out like every other element, so its own tags move as FMT-DOC-009 and FMT-DOC-016 state, and it then loses the empty lines at the edges of its content (FMT-DOC-011), unless it stands inside another `<code>` element.
 
 An element is a `<code>` element when the name in its start tag has no prefix and is `code`, compared case-insensitively as FMT-DOC-008 compares `summary`. The `///` separators of the lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
 
-Why: The lines inside `<code>` are the sample itself, so a line break added or removed there changes what the documentation shows. The tags of `<code>` are not part of the sample.
+Why: The lines inside `<code>` are the sample itself, so a line break added or removed there changes what the documentation shows. The tags of `<code>` are not part of the sample, and an empty line between a tag and the sample separates nothing, as in every other element.
 
 Example — every element inside `<code>` keeps its line breaks, and the end tag of `<code>` moves:
 

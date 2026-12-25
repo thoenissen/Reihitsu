@@ -450,6 +450,64 @@ class C
 }
 ```
 
+The same holds for a `<code>` element: `A` loses the empty first line of its sample, and `B`, whose tags already have lines of their own, keeps the empty lines at both edges.
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    ///
+    /// if (x)
+    ///     M();</code>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    ///
+    /// if (x)
+    ///     M();
+    ///
+    /// </code>
+    int B;
+}
+```
+
+Before: the input unchanged.
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    /// if (x)
+    ///     M();
+    /// </code>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code>
+    ///
+    /// if (x)
+    ///     M();
+    ///
+    /// </code>
+    int B;
+}
+```
+
+An empty last line of a sample that starts beside `<code>` is dropped on `main` already, and still is.
+
 ### 7. RH8307 · Content after opening XML tag must be on same line as closing tag
 
 An inline element at the top level of a comment is no longer reported; every other element there still is. The shapes of item 4 are still not reported.
@@ -822,6 +880,10 @@ The maintainer chose that no element inside `<code>`, at any depth, is laid out,
 
 The maintainer chose that the empty first line goes when the end tag moves, as it does in every other element the formatter lays out. An element whose end tag already has a line of its own is not rebuilt and keeps it.
 
+### A `<code>` element that is laid out loses the empty lines at the edges of its sample
+
+The maintainer chose that empty lines at the edge of a sample go when the tags of `<code>` are laid out, as in every other element. A `<code>` element whose tags already have lines of their own is not rebuilt and keeps them.
+
 ### RH8307 follows the formatter for inline elements
 
 The maintainer accepted that RH8307 no longer reports an inline element at the top level. The fix would change nothing there, so the diagnostic would stay for good (SHARED-DIAG-010). The rule page does not change: it describes the elements that structure a comment, and an inline element outside every other element is a corner case. Which elements are inline has one definition, FMT-DOC-017, that the rule and the formatter share, so the rule never reports an element its fix would leave alone.
@@ -840,3 +902,4 @@ The formatter may do more than the rules. RH8307 judges content that starts besi
 - **Leave the content beside the end of a start tag that spans lines, or move only the end tag** — rejected: the layout of the content would depend on where the attributes wrap.
 - **Lay out an element inside `<code>` like every other element** — rejected: it changes the sample the documentation shows.
 - **Keep the empty first line and move only the end tag** — rejected: every other element the formatter lays out loses it.
+- **Keep the empty lines at the edge of a `<code>` sample as part of the sample** — rejected: every other laid-out element loses them, and `<code>` already loses them when its content starts beside the start tag.
