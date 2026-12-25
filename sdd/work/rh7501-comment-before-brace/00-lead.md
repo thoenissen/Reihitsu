@@ -40,4 +40,4 @@ None yet.
 
 ## State
 
-Next: implementer (reads 00, 03 to 05), then cleaner, spec checker, auditor, validator.
+Next: cleaner, then spec checker, auditor, validator.
