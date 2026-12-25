@@ -1133,14 +1133,28 @@ Example — a comment inside an accessor travels with it, for RH7107:
 ```csharp
 class C
 {
-    public int A { set { /* s */ } {|RH7107:get|} => 1; }
+    public int A
+    {
+        set
+        {
+            /* s */
+        }
+        {|RH7107:get|} => 1;
+    }
 }
 ```
 
 ```csharp
 class C
 {
-    public int A { get => 1; set { /* s */ } }
+    public int A
+    {
+        get => 1;
+        set
+        {
+            /* s */
+        }
+    }
 }
 ```
 

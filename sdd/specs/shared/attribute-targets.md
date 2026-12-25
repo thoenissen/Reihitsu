@@ -5,7 +5,7 @@
 | ID prefix | SHARED-ATTR |
 | Status | Active |
 | Code owners | `AttributeTargetRuleAnalyzerBase`, `TargetAttributePlacementAnalyzerBase`, `TargetAttributePlacementCodeFixProviderBase`, `TargetAttributeListShapeAnalyzerBase`, `TargetAttributeListShapeCodeFixProviderBase`, `AttributeTargetUtilities`, `AttributeListMergeSeparators` |
-| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016 |
+| Uses | FMT-BREAK-001, FMT-BREAK-024, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-069, FMT-INDENT-028, FMT-PIPE-005, FMT-STRUCT-028, FMT-STRUCT-029, FMT-UNSUP-004, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-DIAG-011, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-011, SHARED-FIX-013, SHARED-FIX-016, SHARED-FIX-017 |
 
 This spec covers the rules that check attribute lists by the target the attributes apply to: how the target of an attribute list is resolved, how a placement rule decides whether a list is placed on its own line or on the line of what follows it, how a list-shape rule decides whether a list holds one attribute or the lists of one target are merged, where the diagnostic is, and what the placement and list-shape fixes produce. Each rule that uses this spec names its target, the declarations that carry it, its placement or its list shape, and any exception of its own. The formatter's counterparts are FMT-BREAK-027 for the placement, and FMT-STRUCT-028, FMT-STRUCT-029, and FMT-BREAK-032 for the list shape.
 
@@ -653,12 +653,12 @@ namespace N
 }
 ```
 
-Example — RH5511, a comment in the gap on each side:
+Example — RH5511, a documentation comment in the gap on each side:
 
 ```csharp
 class C
 {
-    int _x; /* c */ {|RH5511:[A]|} C() { } /* d */ int _y;
+    int _x; /** c */ {|RH5511:[A]|} C() { } /** d */ int _y;
 }
 
 class AAttribute : System.Attribute
@@ -669,10 +669,10 @@ class AAttribute : System.Attribute
 ```csharp
 class C
 {
-    int _x; /* c */
-    [A]
-    C() { } /* d */
-    int _y;
+    int _x;
+    /** c */ [A]
+    C() { }
+    /** d */ int _y;
 }
 
 class AAttribute : System.Attribute
@@ -850,10 +850,6 @@ Example — RH5513:
 ```csharp
 class C
 {
-    {|RH5513:[A /* c */]|} void M()
-    {
-    }
-
     {|RH5513:[A // c
     ]|} void N()
     {
@@ -872,11 +868,6 @@ class C
 ```csharp
 class C
 {
-    [A /* c */]
-    void M()
-    {
-    }
-
     [A // c
     ]
     void N()
@@ -894,14 +885,25 @@ class C
 }
 ```
 
+A comment on the line of the declaration that the fix moves:
+
+```csharp
+class C
+{
+    {|RH5513:[A /* c */]|} void M()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
+
 Example — RH5523:
 
 ```csharp
 class C
 {
-    void M({|RH5523:[A /* c */]|}
-           int a,
-           {|RH5523:[B // c
+    void M({|RH5523:[B // c
            ]|}
            int b)
     {
@@ -912,13 +914,26 @@ class C
 ```csharp
 class C
 {
-    void M([A /* c */] int a,
-           [B // c
+    void M([B // c
            ] int b)
     {
     }
 }
 ```
+
+A comment on the line of the list and nothing behind the list on that line:
+
+```csharp
+class C
+{
+    void M({|RH5523:[A /* c */]|}
+           int a)
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — RH5513, a documentation comment in front of the list:
 
@@ -1068,7 +1083,8 @@ namespace N
         {
         }
 
-        {|RH5514:[method: A, B]|} // c
+        {|RH5514:[method: A, B]|}
+        // c
         void O()
         {
         }
@@ -1089,7 +1105,8 @@ namespace N
         }
 
         [method: A]
-        [method: B] // c
+        [method: B]
+        // c
         void O()
         {
         }
@@ -1224,7 +1241,7 @@ class C
     {
     }
 
-    /* c */ {|RH5514:[A, B]|}
+    /** c */ {|RH5514:[A, B]|}
     void O()
     {
     }
@@ -1246,7 +1263,7 @@ class C
     {
     }
 
-    /* c */ [A]
+    /** c */ [A]
     [B]
     void O()
     {
@@ -1261,10 +1278,10 @@ The list in front of the reported one, the list behind it, the comment, and the 
 
 Example — line endings: in a document whose line breaks are all CRLF, the line break the fix inserts between `[A]` and `[B]` is CRLF, and every other line break stays as it was. In a document whose line breaks are all a lone `\r`, the inserted line break is `\n`.
 
-Example — `→` marks a tab. RH5506, the line of the reported list begins inside a comment, behind a tab, which the fix copies as one space (SHARED-FIX-016):
+Example — `→` marks a tab. RH5506, the line of the reported list begins inside a documentation comment, behind a tab, which the fix copies as one space (SHARED-FIX-016):
 
 ```csharp
-/* a
+/** a
 →*/ {|RH5506:[A, B]|}
 class C
 {
@@ -1280,7 +1297,7 @@ class BAttribute : System.Attribute
 ```
 
 ```csharp
-/* a
+/** a
 →*/ [A]
  [B]
 class C
@@ -1455,7 +1472,8 @@ class C
     void M(
            // c
            [A] {|RH5524:[B]|} int a,
-           [A] {|RH5524:[B]|} int b /* c */)
+           [A] {|RH5524:[B]|} int b
+           /* c */)
     {
     }
 }
@@ -1467,7 +1485,8 @@ class C
     void M(
            // c
            [A, B] int a,
-           [A, B] int b /* c */)
+           [A, B] int b
+           /* c */)
     {
     }
 }

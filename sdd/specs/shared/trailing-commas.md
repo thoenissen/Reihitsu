@@ -5,7 +5,7 @@
 | ID prefix | SHARED-TRAIL |
 | Status | Active |
 | Code owners | `TrailingCommaAnalyzerBase<TNode>`, `TrailingCommaRemovalCodeFixProviderBase`, `TrailingCommaCodeFixHelper` |
-| Uses | FMT-STRUCT-019, FMT-STRUCT-020, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-003, SHARED-FIX-009, SHARED-FIX-012, SHARED-FIX-016 |
+| Uses | FMT-STRUCT-019, FMT-STRUCT-020, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-003, SHARED-FIX-009, SHARED-FIX-012, SHARED-FIX-016, SHARED-FIX-017 |
 
 This spec covers the rules that report a comma after the last element of a brace-delimited list: which comma is reported, when a conditional directive withholds the fix and when it does not, and what the code fix removes. Each rule that uses this spec names the kind of list it checks. The formatter's counterparts are FMT-STRUCT-019 and FMT-STRUCT-020.
 
@@ -130,8 +130,8 @@ Example — RH5409:
 ```csharp
 enum E
 {
-    A,
-    B{|RH5409:,|} // last
+    A, // first
+    B{|RH5409:,|}
 }
 
 enum F
@@ -145,8 +145,8 @@ enum F
 ```csharp
 enum E
 {
-    A,
-    B // last
+    A, // first
+    B
 }
 
 enum F
@@ -156,7 +156,19 @@ enum F
 }
 ```
 
-Example — RH5410, a comma that starts the line of the closing brace, and one with a comment between it and the brace:
+A comment on the line of the comma withholds the fix, which would change that line:
+
+```csharp
+enum E
+{
+    A,
+    B{|RH5409:,|} // last
+}
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
+
+Example — RH5410, a comma that starts the line of the closing brace:
 
 ```csharp
 class C
@@ -164,10 +176,6 @@ class C
     int[] _x = {
         1
         {|RH5410:,|} };
-
-    int[] _y = {
-        1
-        {|RH5410:,|} /* c */ };
 }
 ```
 
@@ -177,12 +185,21 @@ class C
     int[] _x = {
         1
     };
-
-    int[] _y = {
-        1
-         /* c */ };
 }
 ```
+
+A comment between the comma and the brace shares the line the fix changes:
+
+```csharp
+class C
+{
+    int[] _y = {
+        1
+        {|RH5410:,|} /* c */ };
+}
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — `→` marks a tab. RH5410, the line of the opening brace begins inside a comment, behind a tab, which the fix copies as one space (SHARED-FIX-016):
 

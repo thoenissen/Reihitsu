@@ -5,7 +5,7 @@
 | ID prefix | SHARED-EMPTY |
 | Status | Active |
 | Code owners | `EmptyTypeDeclarationShouldUseSemicolonAnalyzerBase`, `EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase`, `EmptyTypeDeclarationSemicolonAnalysisUtilities` |
-| Uses | FMT-BLANK-011, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-031, FMT-UNSUP-023, SHARED-DIAG-008, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-009 |
+| Uses | FMT-BLANK-011, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-031, FMT-UNSUP-023, SHARED-DIAG-008, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-009, SHARED-FIX-017 |
 
 This spec covers the rules that report a type declaration with an empty brace body: which declarations are reported, what the code fix produces, and when it is withheld. Each rule that uses this spec names the kind of type it checks and the C# version from which that kind has a semicolon declaration. The formatter's counterparts are FMT-STRUCT-017 and FMT-STRUCT-018.
 
@@ -110,14 +110,22 @@ class {|RH5412:A|}
 {
 }
 
-class {|RH5412:B|} { } // note
+class {|RH5412:B|} { }
 ```
 
 ```csharp
 class A;
 
-class B; // note
+class B;
 ```
+
+A comment behind the closing brace shares its line with the code the fix removes:
+
+```csharp
+class {|RH5412:B|} { } // note
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 ### SHARED-EMPTY-004 — The fix is withheld where the formatter keeps the braces
 
@@ -180,7 +188,7 @@ class {|RH5412:C|}
 
 class {|RH5412:D|}
 {
-}; // note
+};
 ```
 
 ```csharp
@@ -190,7 +198,7 @@ class B;
 
 class C;
 
-class D; // note
+class D;
 ```
 
 ### SHARED-EMPTY-006 — What lies between the closing brace and the semicolon stays behind the declaration
@@ -209,7 +217,8 @@ Example — RH5412, a comment between the closing brace and the semicolon:
 ```csharp
 class {|RH5412:A|}
 {
-} // note
+}
+// note
 ;
 
 class {|RH5412:B|}
@@ -220,23 +229,27 @@ class {|RH5412:B|}
 
 class {|RH5412:C|}
 {
-} /* note */;
+}
+/* note */
+;
 
 class E;
 ```
 
 ```csharp
-class A; // note
+class A;
+// note
 
 class B;
 // c
 
-class C; /* note */
+class C;
+/* note */
 
 class E;
 ```
 
-Example — RH5412, a comment behind the semicolon follows on the next line behind a `//` comment of the gap:
+Example — RH5412, a comment behind the semicolon, on its line:
 
 ```csharp
 class {|RH5412:I|}
@@ -245,10 +258,7 @@ class {|RH5412:I|}
 ; // tail
 ```
 
-```csharp
-class I; // note
-// tail
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — RH5412, directives, parsed without a symbol `X`: a conditional group that opens and closes in the gap and holds no disabled text, and a directive that opens no group:
 
@@ -324,15 +334,18 @@ Example — RH5412, a declaration behind the semicolon on its line is separated 
 ```csharp
 class {|RH5412:C|}
 {
-} /* note */; class E;
+}
+/* note */
+; class E;
 ```
 
 ```csharp
-class C; /* note */
+class C;
+/* note */
 class E;
 ```
 
-Example — RH5412, the containing namespace's closing brace behind the semicolon on its line, which the removal leaves on the converted declaration's line behind a comment of the gap, is separated (SHARED-FIX-007, *The closing brace of the list*):
+Example — RH5412, the containing namespace's closing brace behind the semicolon on its line, with a comment of the gap on that line:
 
 ```csharp
 namespace N
@@ -342,26 +355,23 @@ namespace N
     } /* note */; }
 ```
 
-```csharp
-namespace N
-{
-    class A; /* note */
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-Example — RH5412, code behind the semicolon that the removal puts at the start of a line starts in the converted declaration's column, behind a `//` comment, a delimited comment that ends its line, and a directive of the gap; a comment behind the semicolon starts there too, and the fix writes no blank line in front of it:
+Example — RH5412, code behind the semicolon that the removal puts at the start of a line starts in the converted declaration's column, behind a `//` comment, a delimited comment that ends its line, and a directive of the gap:
 
 ```csharp
 namespace N
 {
     class {|RH5412:B|}
     {
-    } // note
+    }
+    // note
     ; class E;
 
     class {|RH5412:C|}
     {
-    } /* note */
+    }
+    /* note */
     ; class F;
 
     class {|RH5412:D|}
@@ -370,30 +380,24 @@ namespace N
 #if X
 #endif
     ; class G;
-
-    class {|RH5412:H|}
-    {
-    } // note
-    ; // tail
 }
 ```
 
 ```csharp
 namespace N
 {
-    class B; // note
+    class B;
+    // note
     class E;
 
-    class C; /* note */
+    class C;
+    /* note */
     class F;
 
     class D;
 #if X
 #endif
     class G;
-
-    class H; // note
-    // tail
 }
 ```
 
@@ -476,18 +480,23 @@ Example — RH5412, comments that are not documentation comments:
 ```csharp
 class {|RH5412:K|}
 {
-} //// note
+}
+//// note
 ;
 
 class {|RH5412:L|}
 {
-} /**/;
+}
+/**/
+;
 ```
 
 ```csharp
-class K; //// note
+class K;
+//// note
 
-class L; /**/
+class L;
+/**/
 ```
 
 ### SHARED-EMPTY-009 — No fix where the removal puts the containing declaration's closing brace at the start of a line
@@ -532,7 +541,8 @@ namespace N
 {
     class {|RH5412:A|}
     {
-    } // note
+    }
+    // note
     ;
 }
 ```
@@ -540,7 +550,8 @@ namespace N
 ```csharp
 namespace N
 {
-    class A; // note
+    class A;
+    // note
 }
 ```
 
@@ -555,12 +566,7 @@ namespace N
     ; /* x */ }
 ```
 
-```csharp
-namespace N
-{
-    class A; // note
-    /* x */ }
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 A documentation comment in that place is SHARED-EMPTY-012's.
 
@@ -603,14 +609,16 @@ Example — RH5412, a region around the declaration and its semicolon:
 #region R
 class {|RH5412:D|}
 {
-} // note
+}
+// note
 ;
 #endregion
 ```
 
 ```csharp
 #region R
-class D; // note
+class D;
+// note
 #endregion
 ```
 
@@ -645,7 +653,8 @@ using System;
 
 namespace N { class {|RH5412:A|}
 {
-} // note
+}
+// note
 ;
 }
 
@@ -653,7 +662,8 @@ namespace O
 {
     [Serializable] class {|RH5412:B|}
     {
-    } // note
+    }
+    // note
     ; class E;
 }
 ```
@@ -661,13 +671,15 @@ namespace O
 ```csharp
 using System;
 
-namespace N { class A; // note
+namespace N { class A;
+// note
 }
 
 namespace O
 {
     [Serializable]
-    class B; // note
+    class B;
+    // note
     class E;
 }
 ```
@@ -682,7 +694,8 @@ namespace N
         int _x;
     } class {|RH5412:A|}
     {
-    } // note
+    }
+    // note
     ; class E;
 
     class F
@@ -701,7 +714,8 @@ namespace N
     {
         int _x;
     }
-    class A; // note
+    class A;
+    // note
     class E;
 
     class F
@@ -724,7 +738,8 @@ namespace N
         int _a = Compute(1,
                          2); class {|RH5412:A|}
         {
-        } // note
+        }
+        // note
         ; class E;
     }
 }
@@ -739,7 +754,8 @@ namespace N
 
         int _a = Compute(1,
                          2);
-        class A; // note
+        class A;
+        // note
         class E;
     }
 }
@@ -831,8 +847,9 @@ namespace V
 {
     class {|RH5412:C|}
     {
-    } // note
-    ; /* a */
+    }
+    // note
+    ;
     /// <summary>x</summary>
     class E;
 }
@@ -841,8 +858,8 @@ namespace V
 ```csharp
 namespace V
 {
-    class C; // note
-    /* a */
+    class C;
+    // note
     /// <summary>x</summary>
     class E;
 }
@@ -876,13 +893,7 @@ namespace T
 }
 ```
 
-```csharp
-namespace T
-{
-    class H; // note
-    // tail
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 Example — RH5412, in every documentation mode: an ordinary comment behind the semicolon at the end of the file:
 
@@ -893,7 +904,4 @@ Example — RH5412, in every documentation mode: an ordinary comment behind the 
     ; // x
 ```
 
-```csharp
-    class D; // note
-    // x
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).

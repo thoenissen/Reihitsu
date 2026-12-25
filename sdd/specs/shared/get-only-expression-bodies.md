@@ -5,7 +5,7 @@
 | ID prefix | SHARED-GETONLY |
 | Status | Active |
 | Code owners | `GetOnlyMemberExpressionBodyRewriteUtilities`, `GetOnlyMemberExpressionBodyAnalyzerBase`, `GetOnlyMemberExpressionBodyCodeFixProviderBase` |
-| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010 |
+| Uses | FMT-STRUCT-009, FMT-STRUCT-011, FMT-STRUCT-012, FMT-STRUCT-013, FMT-STRUCT-014, FMT-STRUCT-015, FMT-UNSUP-001, FMT-UNSUP-007, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-BODY-001, SHARED-DIAG-011, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, SHARED-FIX-017 |
 
 This spec covers what the rules share that report a get-only member whose accessor list the formatter replaces with an expression body — RH3209 (properties) and RH3210 (indexers): which declarations are reported, where the diagnostic is, what the code fix produces, and when it is withheld. Each rule's spec states which kind of member it reports. "The member" below is the property or indexer declaration the rule checks; "the getter" is the only accessor of its accessor list. The formatter's counterparts are FMT-STRUCT-014 and FMT-STRUCT-015. The decision whether a get-only member is converted, and the conversion itself, have one owner, `GetOnlyMemberExpressionBodyRewriteUtilities` in `Reihitsu.Core`, which the formatter's get-only transform, the analyzers, and the code fixes of both rules use. The analyzers of both rules share `GetOnlyMemberExpressionBodyAnalyzerBase`, which reports the member and places the diagnostic; their code fixes share `GetOnlyMemberExpressionBodyCodeFixProviderBase`, which decides whether the fix is offered and writes its result. The code-fix base hands two steps to helpers it shares with other fixes, which stay code owners of their own specs because a type owns at most one: `ExpressionBodyCodeFixUtilities` (SHARED-BODY) keeps the member as written and takes only the formatter's body and the gap in front of it, in both directions of the conversion (SHARED-GETONLY-005), and `BlankLineCodeFixUtilities` (SHARED-STMT) decides whether the member shares its line with a sibling, also across a gap that holds a comment, and gives it a line of its own (SHARED-GETONLY-008, SHARED-FIX-007).
 
@@ -139,7 +139,7 @@ class C
 }
 ```
 
-is reported, and no code fix is offered. A comment behind only one of the two is reported with a fix:
+is reported, and no code fix is offered. A comment behind only one of the two does not withhold the fix under this requirement, but it shares its line with the brace or the getter that the fix changes:
 
 ```csharp
 class C
@@ -155,16 +155,7 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    private int _value;
-
-    public int A => _value; // a
-
-    public int B => _value; // b
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 A delimited comment behind the getter's expression, in front of its semicolon on the same line, stands in front of the `;` of an accessor's expression body, and behind the returned expression of a getter block in front of a statement's `;`; the formatter refuses both (FMT-UNSUP-017), and each is reported, and no code fix is offered (SHARED-GETONLY-006):
 
@@ -242,7 +233,7 @@ class C
 
     public int D {|RH3209:{ get { throw new InvalidOperationException(); } }|}
 
-    public int E {|RH3209:{ get => _value; }|} // a
+    public int E {|RH3209:{ get => _value; }|}
 }
 ```
 
@@ -259,7 +250,7 @@ class C
 
     public int D => throw new InvalidOperationException();
 
-    public int E => _value; // a
+    public int E => _value;
 }
 ```
 
@@ -441,14 +432,9 @@ namespace N
 }
 ```
 
-```csharp
-namespace N
-{
-    class C { private int _value; /* c */ public int A => _value; }
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
-Example — RH3209, a comment in the gap to a sibling on the same line; the comment stays behind the code in front of it (SHARED-FIX-007):
+Example — RH3209, a comment in the gap to a sibling on the same line:
 
 ```csharp
 class C
@@ -459,16 +445,7 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    public int A => 1; /* c */
-    public int B => 2;
-
-    public int D => 3; /* c */
-    public int E => 4;
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 A documentation comment in the gap, where the document is parsed with documentation comments, goes to the next line with the member it documents (SHARED-FIX-007):
 
@@ -510,7 +487,8 @@ is reported, and no code fix is offered. The other side of that condition — th
 ```csharp
 class C
 {
-    public int A {|RH3209:{ get => 1; }|} /* c */
+    public int A {|RH3209:{ get => 1; }|}
+    /* c */
     public int B => 2;
 }
 ```
@@ -518,7 +496,8 @@ class C
 ```csharp
 class C
 {
-    public int A => 1; /* c */
+    public int A => 1;
+    /* c */
     public int B => 2;
 }
 ```

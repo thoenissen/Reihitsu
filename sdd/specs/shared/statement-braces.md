@@ -380,7 +380,7 @@ class C
 {
     void M(bool a, int b)
     {
-        if (a) {|RH5405:M(a, b);|} /* c */ b++;
+        if (a) {|RH5405:M(a, b);|} b++;
     }
 }
 ```
@@ -392,14 +392,14 @@ class C
     {
         if (a)
         {
-            M(a, b); /* c */
+            M(a, b);
         }
         b++;
     }
 }
 ```
 
-The comment stays behind the body, and `b++;` starts its own line in the column of the closing brace. With the body below the `if`, `if (a)` ⏎ `    M(a, b); b++;`, `b++;` likewise starts the line below the closing brace.
+`b++;` starts its own line in the column of the closing brace. With the body below the `if`, `if (a)` ⏎ `    M(a, b); b++;`, `b++;` likewise starts the line below the closing brace.
 
 Example — RH5405, blank lines and a comment between the `if` and its body:
 

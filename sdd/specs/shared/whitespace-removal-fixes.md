@@ -31,7 +31,7 @@ class C
     void M(int a)
     {
         M(a){|RH6003: |};
-        M(a){|RH6003:  |}; // note
+        M(a){|RH6003:  |};
     }
 }
 ```
@@ -42,7 +42,7 @@ class C
     void M(int a)
     {
         M(a);
-        M(a); // note
+        M(a);
     }
 }
 ```
@@ -80,7 +80,9 @@ class C
 {
     void M(int a)
     {
-        M({|RH6006: |}a /* note */);
+        M({|RH6006: |}a
+          /* note */
+          );
     }
 }
 ```

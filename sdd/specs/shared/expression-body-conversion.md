@@ -5,7 +5,7 @@
 | ID prefix | SHARED-BODY |
 | Status | Active |
 | Code owners | `ExpressionBodyAnalyzerBase<TNode>`, `ExpressionBodyToBlockCodeFixProviderBase<TNode>`, `ExpressionBodyCodeFixUtilities`, `ExpressionBodyRewriteUtilities` |
-| Uses | FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-006, FMT-STRUCT-007, FMT-STRUCT-025, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010 |
+| Uses | FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-006, FMT-STRUCT-007, FMT-STRUCT-025, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, SHARED-COMMENT-001, SHARED-FIX-003, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-010, SHARED-FIX-017 |
 
 This spec covers what the rules share that report an expression-bodied member so that it gets a block body — RH3202 (methods), RH3203 (constructors), RH3205 (operators), RH3206 (conversion operators), RH3207 (finalizers), and RH3208 (local functions): which members are left alone because the formatter cannot convert them, where the diagnostic is, and what the code fix produces. Each rule's spec states which kind of member it reports. "The member" below is the declaration the rule reports, a local function included.
 
@@ -243,12 +243,13 @@ class C
 }
 ```
 
-Example — RH3202, a comment behind the semicolon, which FMT-STRUCT-006 puts behind the closing brace:
+Example — RH3202, a comment behind the semicolon that documents the next member (SHARED-COMMENT-001), which FMT-STRUCT-006 puts behind the closing brace:
 
 ```csharp
 class C
 {
-    int Get() {|RH3202:=> 42|}; // why
+    int Get() {|RH3202:=> 42|}; /// <summary>The value</summary>
+    int _value;
 }
 ```
 
@@ -258,9 +259,21 @@ class C
     int Get()
     {
         return 42;
-    } // why
+    } /// <summary>The value</summary>
+    int _value;
 }
 ```
+
+A comment that documents nothing withholds the fix there:
+
+```csharp
+class C
+{
+    int Get() {|RH3202:=> 42|}; // why
+}
+```
+
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 The documentation comment and the attribute on the member's line stay as written as well; SHARED-FIX-006 shows that for RH3203.
 

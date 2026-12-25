@@ -70,7 +70,10 @@ Example — RH3107:
 ```csharp
 using System;
 
-[Obsolete{|RH3107:()|}, Serializable /* a */{|RH3107:()|}]
+[Obsolete{|RH3107:()|},
+ Serializable
+ /* a */
+ {|RH3107:()|}]
 class C
 {
 }
@@ -79,7 +82,10 @@ class C
 ```csharp
 using System;
 
-[Obsolete, Serializable /* a */]
+[Obsolete,
+ Serializable
+ /* a */
+ ]
 class C
 {
 }
@@ -92,7 +98,7 @@ using System;
 
 class C
 {
-    [Obsolete /* a */ {|RH3107:()|}]
+    [Obsolete {|RH3107:()|}]
     void M()
     {
         Action a = delegate {|RH3106:()|} { };
@@ -105,7 +111,7 @@ using System;
 
 class C
 {
-    [Obsolete /* a */]
+    [Obsolete ()]
     void M()
     {
         Action a = delegate { };

@@ -50,7 +50,9 @@ class C // note
 {
     int M(string s)
     {
-        return s /* note */{|RH6016:.|} Length;
+        return s
+            /* note */
+            {|RH6016:.|} Length;
     }
 }
 ```
@@ -67,7 +69,9 @@ class C // note
 {
     int M(string s)
     {
-        return s /* note */.Length;
+        return s
+            /* note */
+            .Length;
     }
 }
 ```

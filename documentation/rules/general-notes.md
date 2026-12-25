@@ -32,6 +32,10 @@ Generated code is not analyzed. This covers files with names such as `*.g.cs` or
 
 Some violations can only be corrected by hand. A code fix is offered only where it can change the code safely; where the change could alter what the code does, or the corrected name would collide with a name that already exists, the diagnostic is reported without a code fix. This is intended behavior, not an error in the rule.
 
+## Comments that share a line with code
+
+While an ordinary comment shares a line with code, no code fix that changes that line is offered, except those of [RH3201](RH3201.md), [RH5104](RH5104.md), [RH5601](RH5601.md), [RH6025](RH6025.md), and [RH8401](RH8401.md). Apply the fix of [RH5104](RH5104.md) first, which moves the comment above the line, or move the comment by hand where that rule offers no fix; the other code fixes are then offered. A code fix that only moves the line as a whole or changes its indentation stays offered. This also applies when RH5104 is turned off.
+
 ## Files with tab characters
 
 While a file contains a tab character in its code, no code fix is offered in it, except the one of [RH5601](RH5601.md), which replaces the tabs with spaces. Apply that fix to the whole file first; the other code fixes are then offered. This also applies when RH5601 is turned off: turn it on, or replace the tabs another way. A tab inside a string or a comment does not matter, except on the line of a preprocessor directive such as `#region` or `#pragma`.

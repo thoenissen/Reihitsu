@@ -5,7 +5,7 @@
 | ID prefix | SHARED-AFTERBRACE |
 | Status | Active |
 | Code owners | — |
-| Uses | SHARED-BLANK-003, FMT-BLANK-005, SHARED-FIX-008, SHARED-STMT-004, SHARED-STMT-007, RH5030-003 |
+| Uses | RH5104-002, SHARED-BLANK-003, FMT-BLANK-005, SHARED-FIX-008, SHARED-FIX-017, SHARED-STMT-004, SHARED-STMT-007, RH5030-003 |
 
 This spec covers where a code fix puts the blank line that SHARED-BLANK-003 requires between a statement ending with `}` and the next statement of the same block or switch section — the RH5030 fix, which inserts it for the diagnostic it corrects, and the RH3208 fix, which inserts it after the block it creates. Whether the blank line is needed is SHARED-BLANK-003; each rule's spec states when its fix inserts one.
 
@@ -131,7 +131,42 @@ When at least one line break stands between the closing brace and the next state
 
 Why: Inserting only a line break at the start of the statement's leading trivia, as SHARED-AFTERBRACE-001 does, would land behind the comment, leave whitespace at the end of its line, and start the statement at the first column. Moving the statement out from behind the comment gives the output that the statement blank-line fixes give for a statement behind a comment that starts behind the statement before it (SHARED-STMT-004), and that the formatter gives for the same input. The moved statement is indented as the statements the statement blank-line fixes move do (SHARED-STMT-007).
 
-Example — RH3208:
+Example — RH3208, in an interpolated string that spans lines, where RH5104 does not report the comment (RH5104-002):
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Func<int> f) => f();
+
+    string M() => $"""
+        {N(() => { int L() {|RH3208:=> 1|}; /* a
+        b */ return L(); })}
+        """;
+}
+```
+
+```csharp
+using System;
+
+class C
+{
+    static int N(Func<int> f) => f();
+
+    string M() => $"""
+        {N(() => { int L()
+                   {
+                       return 1;
+                   } /* a
+        b */
+
+            return L(); })}
+        """;
+}
+```
+
+Outside such a string, the comment shares its last line with the statement, which the fix would move:
 
 ```csharp
 class C
@@ -144,68 +179,67 @@ class C
 }
 ```
 
-```csharp
-class C
-{
-    void M()
-    {
-        int L()
-        {
-            return 1;
-        } /* a
-        b */
-
-        L();
-    }
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).
 
 A gap with no line break at all is outside this requirement, even when a comment stands in it: the statement stays behind the comment on the closing brace's line.
 
 ```csharp
+using System;
+
 class C
 {
-    void M()
-    {
-        int L() {|RH3208:=> 1|}; /* a */ L();
-    }
+    static int N(Func<int> f) => f();
+
+    string M() => $"""
+        {N(() => { int L() {|RH3208:=> 1|}; /* a */ return L(); })}
+        """;
 }
 ```
 
 ```csharp
+using System;
+
 class C
 {
-    void M()
-    {
-        int L()
-        {
-            return 1;
-        } /* a */ L();
-    }
+    static int N(Func<int> f) => f();
+
+    string M() => $"""
+        {N(() => { int L()
+                   {
+                       return 1;
+                   } /* a */ return L(); })}
+        """;
 }
 ```
 
-Example — inside an object initializer, the local function stands on the continuation line of a wrapped argument list; the moved statement takes column 16, one level below the line of its block's `{`, for RH3208:
+Example — inside an object initializer, the local function stands on the continuation line of a wrapped argument list; the moved statement takes column 20, one level below the line of its block's `{`, for RH3208:
 
 ```csharp
+using System;
+
 class Holder
 {
-    public System.Func<int, int> F { get; set; }
+    public Func<int, string> F { get; set; }
 }
 
 class C
 {
+    static int N(Func<int> f) => f();
+
     Holder Create()
     {
         return new Holder
         {
-            F = value =>
-            {
-                var a = Add(value,
-                            1); int M() {|RH3208:=> 1|}; /* a
-                b */ M();
-                return a;
-            },
+            F = value => $"""
+                {N(() =>
+                {
+                    var a = Add(value,
+                                1); int M() {|RH3208:=> 1|}; /* a
+                    b */ M();
+
+                    return a;
+                })}
+                """,
         };
     }
 
@@ -217,29 +251,36 @@ class C
 ```
 
 ```csharp
+using System;
+
 class Holder
 {
-    public System.Func<int, int> F { get; set; }
+    public Func<int, string> F { get; set; }
 }
 
 class C
 {
+    static int N(Func<int> f) => f();
+
     Holder Create()
     {
         return new Holder
         {
-            F = value =>
-            {
-                var a = Add(value,
-                            1); int M()
-                                {
-                                    return 1;
-                                } /* a
-                b */
+            F = value => $"""
+                {N(() =>
+                {
+                    var a = Add(value,
+                                1); int M()
+                                    {
+                                        return 1;
+                                    } /* a
+                    b */
 
-                M();
-                return a;
-            },
+                    M();
+
+                    return a;
+                })}
+                """,
         };
     }
 
