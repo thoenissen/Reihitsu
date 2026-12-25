@@ -32,6 +32,28 @@ The maintainer also took the recommended option of the second batch:
 - **7A** (03-skeptic.md, question 3) - The empty first line of an element whose end tag moves is dropped; an element whose end tag already has its own line keeps it.
 - **8A** (04-spec-author.md, question 1) - Empty lines at the edge of a `<code>` sample go when the tags of `<code>` are laid out, as in every other element. A `<code>` whose tags already have their own lines keeps them.
 
+- **9C** (question 9, the maintainer's own rule, confirmed against concrete outputs) - An element that starts right behind another element's end tag, with nothing but white space between them, moves to a `///` line of its own when it or the element before it spans several lines, nested or not. Two elements that each fit on one line stay together (RH8304 keeps reporting such elements that are not nested). Not affected: inline elements (3A), anything inside `<code>` (6A), and elements with text between them. This replaces both options of 07-implementer.md, item 1. The confirmed outputs, for one `<list type="bullet">`:
+
+  ```csharp
+  // input
+  ///   <item>
+  ///     First.
+  ///     Second.</item><item>Third.
+  ///     Fourth.</item>
+  ///   <item><term>Name</term><description>Text.</description></item>
+
+  // output
+  ///   <item>
+  ///     First.
+  ///     Second.
+  ///   </item>
+  ///   <item>
+  ///   Third.
+  ///     Fourth.
+  ///   </item>
+  ///   <item><term>Name</term><description>Text.</description></item>
+  ```
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -59,4 +81,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-Implementation green (ae57c08, 07-implementer.md). Open: question 9 (07-implementer.md, item 1: indentation of an element that starts behind an end tag that moves; A = line as laid out, B = line as written). The maintainer answered with a rule of their own: the second `<item>` should also go on a line of its own. Being confirmed as 9C (a block element directly behind another one's end tag moves when either spans several lines; elements that each fit on one line stay) or 9D (also when each fits on one line). After the answer: spec author (when the spec needs the sentence), test implementer (question 9, decisions 14 and 15), implementer, then cleaner, spec checker, auditor, validator.
+Implementation green without 9C (ae57c08, 07-implementer.md). All output questions (1 to 9) are answered. Next: spec author carries out 9C; then test implementer (9C, decisions 14 and 15), implementer, cleaner, spec checker, auditor, validator.
