@@ -23,14 +23,21 @@ The maintainer chose the recommended option of all four questions in `01-spec-au
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Lane | The issue proposes `bug-fix` | Claim behavior-change | FMT-USING-003's statement about the gap in front of the block contradicts the requested output | The lane decides no output; output questions are asked | dbc4226 |
-| 2 | Spec | How the requirement is stated | By its cause, not as a list of the three tokens | A list misses the case of question 4 | Questions 1 and 4 decide the outputs | spec draft |
-| 3 | Spec | Whitespace behind the token in front of the block | The line break replaces it, as an exception in FMT-PIPE-030 | `cleanup.md` makes a component without a cleanup phase behind it remove such whitespace itself | No visible text differs beyond trailing whitespace of a line the answers already change | spec draft |
-| 4 | Spec | Change doc and rule pages | Change doc required; rule pages unchanged | FMT-USING-003 changes; what is reported does not | Follows the answers | spec draft |
+| 2 | Spec | How the requirement is stated | By its cause, not as a list of the three tokens | A list misses the case of question 4 | Questions 1 and 4 decide the outputs | 15bf664 |
+| 3 | Spec | Whitespace behind the token in front of the block | The line break replaces it, as an exception in FMT-PIPE-030 | `cleanup.md` makes a component without a cleanup phase behind it remove such whitespace itself | No visible text differs beyond trailing whitespace of a line the answers already change | 15bf664 |
+| 4 | Spec | Change doc and rule pages | Change doc required; rule pages unchanged | FMT-USING-003 changes; what is reported does not | Follows the answers | 15bf664 |
+| 5 | Spec | Where the rule is stated | A requirement of its own, FMT-USING-013, stated by its cause (the text in front does not end its line) | One statement for formatter and fixes | Wording only | 15bf664 |
+| 6 | Spec | Code fixes behind `{`: a directive that shares the line of the comment's directive | It takes the comment's column too | Answered pattern of question 2 (A): the directives of the block line up as the formatter lays them out | Covered by the answer; the pull request lists it with input and output | 15bf664 |
+| 7 | Spec | Several comments above the directive | Only the first gets the line break; the others stay as written | FMT-USING-008 keeps them above their directive, and they already start lines | The answers move only the comment that would join a line | 15bf664 |
+
+## Open output questions
+
+The three questions of `02-spec-author.md`, for the next batch, after the skeptic and before the test implementer.
 
 ## Follow-up candidates
 
-None.
+- The neighbouring shape of question 1 in `02-spec-author.md` (named there): damages no code, no hit in `src/`; Scruffy not searched for it yet. Marked after question 1 is answered.
 
 ## State
 
-Last step: maintainer answered the first batch. Next: spec author's full draft and change doc, then the skeptic.
+Last step: spec draft and change doc (02). Next: skeptic (03), then the batch of output questions.
