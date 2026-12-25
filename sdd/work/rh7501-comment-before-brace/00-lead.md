@@ -36,4 +36,4 @@ None yet.
 
 ## State
 
-Next: spec author.
+Waiting for the maintainer: output question 1 of 01-spec-author.md (options A, B, C). Then: continue or respawn the spec author with the answer for the full draft; then skeptic.
