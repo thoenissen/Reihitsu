@@ -104,6 +104,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 14 | implementer | New type `CommentLineUtilities`, new protected property on the provider base, a Fix All up to about three times as long in a file with a reported comment | Accepted | Decision 1 needs the fix's result; files without such a comment pay only the lookup | No output changes; the PR states the cost | dbc5260 |
 | 15 | spec checker | Follow-up for a gap the RH5104 fix writes a comment into and the formatter refuses (`1 /* one */;` over lines) | None | 14A shows this output and leaves it as it is today, and the spec now states it as intended | The maintainer answered it | |
 | 16 | lead | `/***` comments are ordinary on `main` since #2488 | They count under SHARED-FIX-017 wherever RH5104 reports them; examples and tests of #2488 whose fix changes such a line expect no fix | 4A: exactly the comments RH5104 reports count | 4A and 11A decide it | |
+| 17 | spec checker | No third spec check after the two repairs of `16` (a list in the change doc, one RH5602 test, one tag removed) | The auditor reads both in its full audit; the architecture tests passed on each | A list and a test; no requirement changed | No output changes | 42a7c3c, d04a51b |
 
 ## Follow-up candidates
 
@@ -111,6 +112,6 @@ None yet.
 
 ## Next step
 
-`origin/main` (738d9ca) is merged (f146ae9). In parallel: cleaner (`15-cleaner.md`) and a fresh spec checker (`16-spec-checker.md`). Then the auditor (`17-auditor.md`), full audit.
+Full audit (`19-auditor.md`) of the head that holds this line, against `origin/main` 738d9ca unless it moved. Then repairs, or the validator (`20`) and publishing.
 
-`05-spec-author.md` replaces `04`; `07` and `08` add to `05` and `06`.
+`05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
