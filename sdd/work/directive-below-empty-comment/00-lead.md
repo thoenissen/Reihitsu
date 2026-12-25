@@ -24,7 +24,7 @@ None.
 | 6 | Skeptic | Issue's pointer to `IsBlankLineRequiredForDirective` | Dropped as a goal | It misses the second cause and withholds fixes whose result compiles | Internal | – |
 | 7 | Skeptic | Declare a shape unsupported (escalation 10)? | Not asked | `/* b */ /// c`: the maintainer already answered in the RH8302 run; `/** */` in front of a directive: deletes no special case, so policy.md rules it out | Nothing changes | – |
 | 8 | Audit 1, #1 | RH3201-010 promises a fix for one of several empty comments in front of a directive with disabled code, where the code offers none | Keep the refusal; state it in the spec; add a test row | Rare input class; no production change needed | The output equals main's; withholding for a rare class is not an output question | 0e569f2 |
-| 9 | Spec check 2 | RH3201-010, second paragraph, also covers a comment on a directive's own line, whose fix is offered | Narrow the wording to what the code does; no new example, no new test | The offered fix is safe; 12-spec-checker.md | Output equals main's | – |
+| 9 | Spec check 2 | RH3201-010, second paragraph, also covers a comment on a directive's own line, whose fix is offered | Narrow the wording to what the code does; no new example, no new test | The offered fix is safe; 12-spec-checker.md | Output equals main's | 45792bd |
 
 ## Worklist, repair round 2 (12-spec-checker.md)
 
