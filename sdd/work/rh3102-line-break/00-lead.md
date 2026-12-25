@@ -3,7 +3,7 @@
 - Issue: thoenissen/Reihitsu#2494 (`agent-filed`), draft PR #2497, branch `claude/youthful-tesla-k0gslp`
 - Slug: `rh3102-line-break`
 - Lane: not claimed yet; provisional `bug-fix`
-- Last step finished: intake check. Next step: act on the answer to escalation 4.
+- Last step finished: intake check. The run ended with the answer to escalation 4; PR #2497 is closed unmerged.
 
 ## Intake check (`main` at 0aabc44, `scripts/apply-fix.sh RH3102`, LF and CRLF)
 
@@ -13,7 +13,7 @@
 
 ## Maintainer answers
 
-_None yet._ Open: escalation 4, close the issue or narrow the run to the interpolated-string shape.
+- Escalation 4: close the issue without a run. The interpolated-string shape stays as it is.
 
 ## Decisions taken
 
@@ -21,4 +21,4 @@ _None._
 
 ## Follow-up candidates
 
-_None yet._ The interpolated-string shape is part of the open escalation.
+_None._ The interpolated-string shape was covered by the answer to escalation 4.
