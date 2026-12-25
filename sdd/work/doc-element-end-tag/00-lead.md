@@ -24,6 +24,13 @@ The maintainer took the recommended option of all three output questions in 01-s
 - **2A** - The same shape with one content line, in an element other than `<summary>`: the end tag moves down to its own line; the element is not joined.
 - **3A** - Inline elements stay as written, wherever they stand. Complete list: `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, `u`. Every other element is laid out, `seealso` and unknown ones included. RH8307 no longer reports a wrapped inline element that stands outside every other element; an unknown element there is still reported.
 
+The maintainer also took the recommended option of the second batch:
+
+- **4A** (02-spec-author.md, question 1) - A moved end tag and a moved first content line take the indentation of the line where the start tag begins; also in the RH8305 and RH8307 fixes.
+- **5A** (03-skeptic.md, question 1) - Content beside the end of a start tag that spans lines is laid out as for a start tag on one line; RH8307 stays silent on these shapes, as today.
+- **6A** (03-skeptic.md, question 2) - Everything inside `<code>` stays as written, at any depth; only the tags of `<code>` itself are laid out.
+- **7A** (03-skeptic.md, question 3) - The empty first line of an element whose end tag moves is dropped; an element whose end tag already has its own line keeps it.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -38,15 +45,8 @@ The maintainer took the recommended option of all three output questions in 01-s
 ## Follow-up candidates
 
 - `register` - RH8307 is silent on an end tag behind the last content line (02-spec-author.md). No corpus hit, no damage.
-- `register`, only when question 5 is answered A or B - RH8307 is silent on content beside the end of a start tag that spans lines (03-skeptic.md). No hit in `src/`, no damage.
-
-## Open output questions (asked, numbered for the maintainer)
-
-- 4: 02-spec-author.md, question 1 (indentation), with the neighbour in 03-skeptic.md.
-- 5: 03-skeptic.md, question 1 (start tag that spans lines).
-- 6: 03-skeptic.md, question 2 (elements inside `<code>`).
-- 7: 03-skeptic.md, question 3 (empty first line).
+- `register` - RH8307 is silent on content beside the end of a start tag that spans lines (03-skeptic.md). No hit in `src/`, no damage.
 
 ## State
 
-Skeptic done (4c23947). Waiting for the answers to 4 to 7; then a spec author carries them and decisions 3 and 4 out and sets `Status: Accepted`; then the test implementer.
+All output questions (1 to 7) are answered. Next: spec author carries out 4A to 7A and decisions 3 and 4, and sets `Status: Accepted`; then the test implementer.
