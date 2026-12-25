@@ -44,6 +44,7 @@ public sealed class CostTestCategoryTests
     /// </summary>
     private static readonly string[] _expectedCostClasses = [
                                                                 "Reihitsu.Analyzer.Test.Base.ChainedMemberFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Base.CommentOnChangedLineCheckCostTests",
                                                                 "Reihitsu.Analyzer.Test.Base.CommentPositionAnalyzerBaseCostTests",
                                                                 "Reihitsu.Analyzer.Test.Base.ReportedTabCheckCostTests",
                                                                 "Reihitsu.Analyzer.Test.Base.TargetAttributePlacementCodeFixProviderBaseCostTests",
