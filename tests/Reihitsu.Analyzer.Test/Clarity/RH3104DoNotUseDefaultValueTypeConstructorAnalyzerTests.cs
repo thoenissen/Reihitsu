@@ -1290,6 +1290,30 @@ public class RH3104DoNotUseDefaultValueTypeConstructorAnalyzerTests : BatchCodeF
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies that a comment on a line without code inside the argument list of a creation, which RH5104 does not report,
+    /// withholds the code fix, because the fix would delete it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3104-006")]
+    public async Task CommentOnItsOwnLineInsideTheArgumentListIsReportedWithoutACodeFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        var a = new {|RH3104:int|}(
+                                            // ctor
+                                            );
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

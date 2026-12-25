@@ -1168,6 +1168,32 @@ public class RH3105DoNotPrefixLocalMembersWithThisAnalyzerTests : BatchCodeFixTe
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a comment on a line without code between <c>this</c> and the member name, which RH5104 does not report,
+    /// withholds the code fix, because the fix would delete it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3105-006")]
+    public async Task CommentOnItsOwnLineInFrontOfTheDotIsReportedWithoutACodeFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+
+                                    int M()
+                                    {
+                                        return {|RH3105:this|}
+                                            // dot
+                                            ._a;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

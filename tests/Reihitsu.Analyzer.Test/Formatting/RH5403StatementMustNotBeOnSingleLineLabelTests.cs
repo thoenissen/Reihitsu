@@ -730,6 +730,38 @@ public class RH5403StatementMustNotBeOnSingleLineLabelTests : BatchCodeFixTestsB
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that no code fix is offered when a comment stands on the line in front of the label of an <c>if</c> inside an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5403-003")]
+    public async Task NoFixIsOfferedForAnIfBehindALabelBehindACommentInsideAnInterpolatedString()
+    {
+        const string source = """"
+                              using System;
+
+                              class C
+                              {
+                                  static int F(Func<int> f) => f();
+
+                                  string M() => $"""
+                                      {F(() =>
+                                      {
+                                          var a = 0;
+
+                                          /* a */ L: if (a > 0) {|RH5403:{|} a++; }
+
+                                          return a;
+                                      })}
+                                      """;
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
     #endregion // Tests
 
     #region Methods

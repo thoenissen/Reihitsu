@@ -2592,6 +2592,44 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineAnalyzerTests : Ba
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a comment between the <c>break</c> statement and a statement on its line withholds the code fix inside an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5011-006")]
+    public async Task VerifyCommentBetweenBreakAndSameLineStatementInsideAnInterpolatedStringIsReportedWithoutFix()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() =>
+                                        {
+                                            var a = 0;
+
+                                            switch (a)
+                                            {
+                                                case 0:
+                                                    {|RH5011:break|}; /* keep */ a++;
+
+                                                    break;
+                                            }
+
+                                            return a;
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

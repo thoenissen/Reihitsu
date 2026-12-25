@@ -385,6 +385,29 @@ public class RH3107UnnecessaryAttributeConstructorParenthesesShouldBeRemovedAnal
         await VerifyNoCodeFixIsOffered(source);
     }
 
+    /// <summary>
+    /// Verifies that a comment on a line without code inside the empty argument list, which RH5104 does not report, withholds the
+    /// code fix, because the fix would delete it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-PARENS-003")]
+    public async Task CommentOnItsOwnLineInsideTheArgumentListIsReportedWithoutACodeFix()
+    {
+        const string testCode = """
+                                using System;
+
+                                [Obsolete{|RH3107:(
+                                    // empty
+                                    )|}]
+                                class C
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -24,8 +25,8 @@ namespace Reihitsu.Analyzer.Test.Base;
 /// Regression tests for the cost of the check that withholds every code fix that would change a line on which a comment stands
 /// that RH5104 reports. The check looks at every such comment of the document and at every line the fix changes, so a check that
 /// looks up each comment or line from the start of the document costs the square of their number. The tests parse a document
-/// and register a fix for it, with a base number of lines and with eight times as many, and compare the time it takes; the
-/// comparison is a ratio, never an absolute budget
+/// and register a fix for it, or apply a Fix All to it, with a base number of lines and with eight times as many, and compare
+/// the time it takes; the comparison is a ratio, never an absolute budget
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -54,6 +55,18 @@ public class CommentOnChangedLineCheckCostTests
     /// The number of registrations of the large input in one sample
     /// </summary>
     private const int LargeRepetitions = 1;
+
+    /// <summary>
+    /// The number of diagnostics in the base input of a Fix All, which is smaller than <see cref="BaseLineCount"/> because the
+    /// Fix All applies to every one of them
+    /// </summary>
+    private const int FixAllBaseCount = 200;
+
+    /// <summary>
+    /// The largest number of rounds of a Fix All, which is smaller than <see cref="MaximumRounds"/> because one round takes
+    /// seconds when the cost is not linear
+    /// </summary>
+    private const int FixAllMaximumRounds = 5;
 
     #endregion // Constants
 
@@ -123,6 +136,43 @@ public class CommentOnChangedLineCheckCostTests
                                                    1).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Verifies that a Fix All that corrects its diagnostics together corrects every one of them in a document with one comment
+    /// behind code on a line it does not change, and that it costs time in proportion to the number of diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ApplyingAJointFixAllGrowsLinearlyBesideACommentOnALineItDoesNotChange()
+    {
+        foreach (var endOfLine in LinearCostVerifier.LineEndings)
+        {
+            var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
+
+            using (var workspace = new AdhocWorkspace())
+            {
+                var project = AddProject(workspace);
+                var baseInput = await CreateAttributeListInputAsync(project, FixAllBaseCount, endOfLine).ConfigureAwait(false);
+                var largeInput = await CreateAttributeListInputAsync(project,
+                                                                     FixAllBaseCount * LinearCostVerifier.GrowthFactor,
+                                                                     endOfLine).ConfigureAwait(false);
+                var baseResult = CreateAttributeListSource(FixAllBaseCount, true, endOfLine);
+                var largeResult = CreateAttributeListSource(FixAllBaseCount * LinearCostVerifier.GrowthFactor, true, endOfLine);
+
+                await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
+                                                                  endingName,
+                                                                  $"Fix All for {FixAllBaseCount} and {FixAllBaseCount * LinearCostVerifier.GrowthFactor} attribute lists beside one comment behind code under {endingName} line endings must take time in proportion to the number of lists",
+                                                                  "Fix All",
+                                                                  new LinearCostLimits(MaximumCostRatio, FixAllMaximumRounds, LargeRepetitions, true),
+                                                                  async () => Assert.AreEqual(baseResult,
+                                                                                              await ApplyFixAllAsync(baseInput).ConfigureAwait(false)),
+                                                                  async () => Assert.AreEqual(largeResult,
+                                                                                              await ApplyFixAllAsync(largeInput).ConfigureAwait(false)))
+                                        .ConfigureAwait(false);
+            }
+        }
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -170,6 +220,113 @@ public class CommentOnChangedLineCheckCostTests
     }
 
     /// <summary>
+    /// Creates the source of a class with a field with a comment behind it, and below it the given number of fields with two
+    /// attributes each
+    /// </summary>
+    /// <param name="count">The number of fields with two attributes</param>
+    /// <param name="isSplit">Whether each attribute stands in a list of its own instead of both in one list</param>
+    /// <param name="endOfLine">Line ending</param>
+    /// <returns>The source</returns>
+    private static string CreateAttributeListSource(int count, bool isSplit, string endOfLine)
+    {
+        string[] attributeLines = isSplit ? ["    [Obsolete]", "    [ThreadStatic]"] : ["    [Obsolete, ThreadStatic]"];
+        var lines = Enumerable.Range(0, count)
+                              .SelectMany(index => attributeLines.Append($"    static int _field{index};"))
+                              .Prepend("    int _count; // number of items")
+                              .Prepend("{")
+                              .Prepend("class C")
+                              .Prepend(string.Empty)
+                              .Prepend("using System;")
+                              .Concat(["}", string.Empty]);
+
+        return string.Join(endOfLine, lines);
+    }
+
+    /// <summary>
+    /// Creates a document of a class with the given number of fields with two attributes in one list, parses and compiles it, and
+    /// creates the diagnostic of every list
+    /// </summary>
+    /// <param name="project">Project that hosts the document</param>
+    /// <param name="count">The number of lists</param>
+    /// <param name="endOfLine">Line ending</param>
+    /// <returns>The document and its diagnostics</returns>
+    private static async Task<(Document Document, ImmutableArray<Diagnostic> Diagnostics)> CreateAttributeListInputAsync(Project project,
+                                                                                                                         int count,
+                                                                                                                         string endOfLine)
+    {
+        var document = project.AddDocument("Test.cs", SourceText.From(CreateAttributeListSource(count, false, endOfLine)));
+        var root = await document.GetSyntaxRootAsync(CancellationToken.None).ConfigureAwait(false)
+                       ?? throw new InvalidOperationException("Failed to parse test document.");
+        var descriptor = CreateDescriptor(RH5518FieldAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId);
+        var diagnostics = root.DescendantNodes()
+                              .OfType<AttributeListSyntax>()
+                              .Select(attributeList => Diagnostic.Create(descriptor, attributeList.GetLocation()))
+                              .ToImmutableArray();
+
+        Assert.HasCount(count, diagnostics, "Every attribute list of the input must be reported.");
+
+        return (document, diagnostics);
+    }
+
+    /// <summary>
+    /// Applies Fix All to every attribute list of the input in the scope of the document, and returns the text of the changed
+    /// document
+    /// </summary>
+    /// <param name="input">The document and its diagnostics</param>
+    /// <returns>The text of the changed document</returns>
+    private static async Task<string> ApplyFixAllAsync((Document Document, ImmutableArray<Diagnostic> Diagnostics) input)
+    {
+        var codeFixProvider = new RH5518FieldAttributeListsMustFollowShapeRulesCodeFixProvider();
+        var context = new FixAllContext(input.Document,
+                                        codeFixProvider,
+                                        FixAllScope.Document,
+                                        codeFixProvider.GetType().Name,
+                                        codeFixProvider.FixableDiagnosticIds,
+                                        new FixedDiagnosticProvider(input.Document, input.Diagnostics),
+                                        CancellationToken.None);
+        var action = await codeFixProvider.GetFixAllProvider().GetFixAsync(context).ConfigureAwait(false)
+                         ?? throw new InvalidOperationException("Fix All must produce an action.");
+        var operations = await action.GetOperationsAsync(CancellationToken.None).ConfigureAwait(false);
+        var changedDocument = operations.OfType<ApplyChangesOperation>()
+                                        .Single()
+                                        .ChangedSolution
+                                        .GetDocument(input.Document.Id)
+                                  ?? throw new InvalidOperationException("Failed to get the changed document.");
+
+        return (await changedDocument.GetTextAsync(CancellationToken.None).ConfigureAwait(false)).ToString();
+    }
+
+    /// <summary>
+    /// Adds an empty project to the workspace
+    /// </summary>
+    /// <param name="workspace">Workspace that hosts the project</param>
+    /// <returns>The project</returns>
+    private static Project AddProject(AdhocWorkspace workspace)
+    {
+        return workspace.AddProject(ProjectInfo.Create(ProjectId.CreateNewId(),
+                                                       VersionStamp.Create(),
+                                                       "Comments",
+                                                       "Comments",
+                                                       LanguageNames.CSharp,
+                                                       metadataReferences: HostMetadataReferences.Create()));
+    }
+
+    /// <summary>
+    /// Creates a descriptor for diagnostics a test reports itself
+    /// </summary>
+    /// <param name="diagnosticId">The ID of the diagnostic</param>
+    /// <returns>The descriptor</returns>
+    private static DiagnosticDescriptor CreateDescriptor(string diagnosticId)
+    {
+        return new DiagnosticDescriptor(diagnosticId,
+                                        "Title",
+                                        "Message",
+                                        "Category",
+                                        DiagnosticSeverity.Warning,
+                                        true);
+    }
+
+    /// <summary>
     /// Parses the source as a new document, so that no result of an earlier registration can be reused, registers the fix, and
     /// returns the registered actions
     /// </summary>
@@ -188,15 +345,9 @@ public class CommentOnChangedLineCheckCostTests
         var document = project.AddDocument("Test.cs", SourceText.From(source));
         var root = await document.GetSyntaxRootAsync(CancellationToken.None).ConfigureAwait(false)
                        ?? throw new InvalidOperationException("Failed to parse test document.");
-        var descriptor = new DiagnosticDescriptor(diagnosticId,
-                                                  "Title",
-                                                  "Message",
-                                                  "Category",
-                                                  DiagnosticSeverity.Warning,
-                                                  true);
         var actions = new List<CodeAction>();
         var context = new CodeFixContext(document,
-                                         Diagnostic.Create(descriptor, findLocation(root)),
+                                         Diagnostic.Create(CreateDescriptor(diagnosticId), findLocation(root)),
                                          (action, _) => actions.Add(action),
                                          CancellationToken.None);
 
@@ -229,12 +380,7 @@ public class CommentOnChangedLineCheckCostTests
 
             using (var workspace = new AdhocWorkspace())
             {
-                var project = workspace.AddProject(ProjectInfo.Create(ProjectId.CreateNewId(),
-                                                                      VersionStamp.Create(),
-                                                                      "Comments",
-                                                                      "Comments",
-                                                                      LanguageNames.CSharp,
-                                                                      metadataReferences: HostMetadataReferences.Create()));
+                var project = AddProject(workspace);
                 var baseSource = createSource(BaseLineCount, endOfLine);
                 var largeSource = createSource(BaseLineCount * LinearCostVerifier.GrowthFactor, endOfLine);
 

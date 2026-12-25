@@ -2845,6 +2845,30 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzerTests : Batc
                      });
     }
 
+    /// <summary>
+    /// Verifies that a comment on a line without code inside the parentheses, which RH5104 does not report, withholds the code
+    /// fix, because the fix would delete it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3002-009")]
+    public async Task CommentOnItsOwnLineInsideTheParenthesesWithholdsTheCodeFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        return {|RH3002:(
+                                            // inside
+                                            a)|};
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

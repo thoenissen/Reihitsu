@@ -1508,6 +1508,35 @@ public class RH3101DoNotPrefixCallsWithBaseUnlessLocalImplementationExistsAnalyz
         await Verify(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a comment on a line without code between <c>base</c> and the member name, which RH5104 does not report,
+    /// withholds the code fix, because the fix would delete it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3101-006")]
+    public async Task CommentOnItsOwnLineInFrontOfTheDotIsReportedWithoutACodeFix()
+    {
+        const string testCode = """
+                                class B
+                                {
+                                    public int M() => 1;
+                                }
+
+                                class D : B
+                                {
+                                    int Run()
+                                    {
+                                        return {|RH3101:base|}
+                                            // dot
+                                            .M();
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
