@@ -37,5 +37,6 @@ _None yet._
 
 ## State
 
-Last: spec author handed over `shape question` (01-spec-author.md). Batch 1 is asked in the chat, with the handover's option labels: questions 1 to 5 of the handover, and 6 (6A: RH5020 stops for a glued comment inside a construct, recommended; 6B: it keeps reporting), which the handover lists as an internal choice but which changes a diagnostic.
-Next: record the answers above, then continue the spec author with them for the full draft.
+Batch 1 (questions 1 to 6) was asked with the handover's recommendations. The maintainer answered none of them: they asked for new recommendations and pointed out that a blank line above a `//` comment is already the defined rule. Checked: FMT-BLANK-011 and RH5020-001 say so, and the 2026-11-16 answer confirms it for the comma. The issue's motivation (RH5110 and RH5203 report the formatter's output) no longer holds on `main`: neither reports the formatted inputs.
+Asked instead (escalation 4): A keep the rule and end the run without a change (recommended); B narrow it, going back to batch 1.
+Next: on A, close the draft PR and end the run; on B, take the answers to batch 1 and continue the spec author.
