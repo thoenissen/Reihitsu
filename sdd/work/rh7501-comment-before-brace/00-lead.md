@@ -31,6 +31,8 @@ The gate of #2290 therefore does not withhold the RH7501 fix for these inputs.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec | Accept the change doc `rh7501-comment-before-brace.md`? | Yes, with the skeptic's three wording corrections in the same pass | Skeptic: proceed; both visible changes are answer 1 | Answer 1 decides them | the amendment commit |
+| 2 | Spec | Restate where a token starts its line, or refer to SHARED-BLANK-008 (skeptic finding 1)? | Refer to it | One rule, one statement | Spec wording only | the amendment commit |
 
 ## Follow-up candidates
 
@@ -38,4 +40,4 @@ None yet.
 
 ## State
 
-Next: full spec draft (spec author, on answer 1), then skeptic.
+Next: spec amendment for the skeptic's findings 1 to 3 (`03-skeptic.md`) and `Status: Accepted`, then test implementer.
