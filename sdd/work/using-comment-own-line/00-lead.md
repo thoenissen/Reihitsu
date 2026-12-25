@@ -14,13 +14,13 @@ Run on `main` at 0aabc44, with the issue's inputs for `{`, an extern alias `;`, 
 
 ## Maintainer answers
 
-None.
+Waiting: the four output questions of `01-spec-author.md`, asked as the first batch with the handover's option labels.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Lane | The issue proposes `bug-fix` | Claim behavior-change | FMT-USING-003's statement about the gap in front of the block contradicts the requested output | The lane decides no output; output questions are asked | this one |
+| 1 | Lane | The issue proposes `bug-fix` | Claim behavior-change | FMT-USING-003's statement about the gap in front of the block contradicts the requested output | The lane decides no output; output questions are asked | dbc4226 |
 
 ## Follow-up candidates
 
@@ -28,4 +28,4 @@ None.
 
 ## State
 
-Last step: lane claimed. Next: spec author (01).
+Last step: spec author handed over a shape question (01). Next: record the maintainer's answers, then continue the spec author for the full draft and the change doc, then the skeptic.
