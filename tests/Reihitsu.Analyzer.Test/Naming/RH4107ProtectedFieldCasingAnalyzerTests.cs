@@ -527,6 +527,157 @@ public class RH4107ProtectedFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4
     }
 
     /// <summary>
+    /// Verifies that a Fix All skips both members of a group that would receive the same name when a comment on the line of
+    /// one of them withholds its own fix, and renames the field outside the group. The single fixes rename the member
+    /// without a comment
+    /// </summary>
+    /// <param name="firstComment">Text behind the first member of the group</param>
+    /// <param name="secondComment">Text behind the second member of the group</param>
+    /// <param name="firstName">Name of the first member of the group after the single fixes</param>
+    /// <param name="secondName">Name of the second member of the group after the single fixes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow(" // items", "", "{|RH4107:Total|}", "_total", DisplayName = "Comment behind the first member")]
+    [DataRow("", " // items", "_total", "{|RH4107:total|}", DisplayName = "Comment behind the second member")]
+    public async Task FixAllSkipsAGroupWhoseMemberSharesItsLineWithAComment(string firstComment,
+                                                                            string secondComment,
+                                                                            string firstName,
+                                                                            string secondName)
+    {
+        var source = $$"""
+                       public class C
+                       {
+                           protected int {|RH4107:Total|};{{firstComment}}
+
+                           protected int {|RH4107:total|};{{secondComment}}
+
+                           protected int {|RH4107:Limit|};
+
+                           public int Sum => Limit;
+                       }
+                       """;
+        var fixedSource = $$"""
+                            public class C
+                            {
+                                protected int {{firstName}};{{firstComment}}
+
+                                protected int {{secondName}};{{secondComment}}
+
+                                protected int _limit;
+
+                                public int Sum => _limit;
+                            }
+                            """;
+        var batchFixedSource = $$"""
+                                 public class C
+                                 {
+                                     protected int {|RH4107:Total|};{{firstComment}}
+
+                                     protected int {|RH4107:total|};{{secondComment}}
+
+                                     protected int _limit;
+
+                                     public int Sum => _limit;
+                                 }
+                                 """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.BatchFixedCode = batchFixedSource;
+
+                         // The diagnostics that keep no fix are marked in the expected sources
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 2;
+
+                         // The skipped group keeps the Fix All loop running for a second pass that changes nothing
+                         test.NumberOfFixAllIterations = -2;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All skips both members of a group that would receive the same name when a comment on the line of a
+    /// use of one of them withholds its own fix, and renames the field outside the group. The single fixes rename the
+    /// member that is not used next to the comment
+    /// </summary>
+    /// <param name="usedName">Name of the group that is used on the line of the comment</param>
+    /// <param name="firstName">Name of the first member of the group after the single fixes</param>
+    /// <param name="secondName">Name of the second member of the group after the single fixes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("Total", "{|RH4107:Total|}", "_total", DisplayName = "First member used next to the comment")]
+    [DataRow("total", "_total", "{|RH4107:total|}", DisplayName = "Second member used next to the comment")]
+    public async Task FixAllSkipsAGroupWhoseMemberIsUsedOnALineWithAComment(string usedName, string firstName, string secondName)
+    {
+        var source = $$"""
+                       public class C
+                       {
+                           protected int {|RH4107:Total|};
+
+                           protected int {|RH4107:total|};
+
+                           protected int {|RH4107:Limit|};
+
+                           public int Get()
+                           {
+                               return {{usedName}}; // current
+                           }
+                       }
+                       """;
+        var fixedSource = $$"""
+                            public class C
+                            {
+                                protected int {{firstName}};
+
+                                protected int {{secondName}};
+
+                                protected int _limit;
+
+                                public int Get()
+                                {
+                                    return {{usedName}}; // current
+                                }
+                            }
+                            """;
+        var batchFixedSource = $$"""
+                                 public class C
+                                 {
+                                     protected int {|RH4107:Total|};
+
+                                     protected int {|RH4107:total|};
+
+                                     protected int _limit;
+
+                                     public int Get()
+                                     {
+                                         return {{usedName}}; // current
+                                     }
+                                 }
+                                 """;
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.BatchFixedCode = batchFixedSource;
+
+                         // The diagnostics that keep no fix are marked in the expected sources
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 2;
+
+                         // The skipped group keeps the Fix All loop running for a second pass that changes nothing
+                         test.NumberOfFixAllIterations = -2;
+                     });
+    }
+
+    /// <summary>
     /// Verifies that a Fix All skips both members of a group that would receive the same name when a third document that
     /// uses one of them holds a hiding carrier, and renames the field outside the group. The single fixes rename the
     /// member that the third document does not use
