@@ -1,8 +1,8 @@
 Role: test implementer
-Commit: 2140947 (formatter tests in 8bbfcb9)
+Commit: bca4fbe (formatter tests in 8bbfcb9, analyzer tests in 2140947, mode `None` in bca4fbe)
 Verdict: tests written
 
-"Red" is what the current code does with the committed tests. Totals: the changed formatter classes 114 red / 850 green, the changed analyzer classes 76 red / 2562 green, architecture 368 green (SHARED-COMMENT-013 is tagged now). I read the message of every red analyzer test: each one is a wrong diagnostic or a wrong fix output, none a compile error or a refusal. The prompt named no cause and no fix.
+"Red" is what the current code does with the committed tests. Totals: the changed formatter classes 114 red / 850 green, the changed analyzer classes 77 red / 2578 green, architecture 368 green (SHARED-COMMENT-013 is tagged now). I read the message of every red analyzer test: each one is a wrong diagnostic or a wrong fix output, none a compile error or a refusal. The prompt named no cause and no fix.
 
 ## Tests
 
@@ -64,9 +64,25 @@ Answers are those of the change doc's *Maintainer answers*. All are red today, u
 
 No difference. The *Before* source of entry 9, run in mode `None` on the current code, gives exactly its four marks. Entry 4's source without its RH8303 marks gives, in mode `None`, the three comments the *After* marks and the documentation of `_b`. In mode `Parse`, RH5020 reports nothing on the source of entry 9 today.
 
-## For the lead to decide
+## Withheld fixes in documentation mode None (decision 13)
 
-**Withheld fixes in mode `None`.** The withheld fixes of the table above are offered there today: I ran the same tests in mode `None`, and all of them fail — RH3102, RH3103, RH5101, RH5102, RH5107 to RH5109, RH7004, RH7102, RH7103, RH7107 to RH7109. The specs give the reason that the parser gives the comment to the token behind it, which holds only where documentation is parsed. RH5108-004 says that itself; the others state "MUST NOT be offered" without a mode. My tests cover `Parse` only. Either the specs limit the sentence to modes that parse documentation, or the fixes read the text of the comment in mode `None` as well, and the tests get that mode.
+The 17 tests of bca4fbe. Two new base helpers in `AnalyzerTestsBase{TAnalyzer,TCodeFix}` carry them, both under LF and CRLF: `VerifyCodeFixWhereDocumentationIsNotParsed` checks single fixes and Fix All in mode `None`, and the same code with `//` and `/* */` comments, against the same result. `VerifyNoCodeFixIsOfferedInEveryDocumentationMode` checks `None`, `Parse`, `Diagnose`, and the ordinary comments. `VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed` now covers `Diagnose` as well as `Parse`.
+
+| Test | Requirement | Expected now |
+|---|---|---|
+| RH5101, RH5102, RH5107, RH5108, RH5109 `DocumentationCommentInFrontOfTheOpeningParenthesisKeepsTheFixWithoutDocumentationParsing` (`///` only for RH5101) | each rule's -004 | green |
+| RH7004 `DocumentationCommentsBehindTheMovedCodeStayThereWithoutDocumentationParsing` | RH7004-007 | green |
+| RH3103 `DelimitedDocumentationCommentStaysNextToTheTypeWithoutDocumentationParsing` | RH3103-005 | green |
+| RH3102 `DocumentationCommentsBehindTheCodeAboveTheStatementStayWithoutDocumentationParsing` | RH3102-004 | green |
+| RH7102 `DocumentationCommentBehindTheConstantMovesWithItWithoutDocumentationParsing`, RH7107 `...BehindTheGetter...`, RH7108 `...BehindTheAddAccessor...` | SHARED-ORDER-009 | green |
+| RH5101, RH5102, RH5109 `DocumentationCommentInTheListOrOnItsOwnLineWithholdsTheFixInEveryDocumentationMode` | each rule's -004 | green |
+| RH7004 `DocumentationCommentInFrontOfTheSemicolonWithholdsTheFixInEveryDocumentationMode` | RH7004-007 | green |
+| RH7107 `DocumentationCommentInAnAccessorListOnOneLineWithholdsTheSwapInEveryDocumentationMode` | SHARED-ORDER-009 | green |
+| RH3102 `DocumentationCommentBehindOrAboveTheStatementWithholdsTheFixInEveryDocumentationMode` (`; /// done`, `; /** done */`, a comment line above) | RH3102-004 | red: the fix is offered in mode `Parse`; the ordinary comments and mode `None` get no fix today |
+
+In every shape tested, the output in mode `None` equals that of the ordinary comment. One shape is bad in both and has no test: follow-up candidate 1.
+
+RH7103 and RH7109 have no test for mode `None`: they share the code-fix base of RH7102. In-list comments of RH5107 and RH5108, and comments behind `>` of RH3103, had tests for every mode before this run.
 
 ## Not covered, and why
 
@@ -87,4 +103,4 @@ scripts/test.sh --project architecture
 
 ## Follow-up candidates
 
-_None._
+1. **The RH3102 fix joins two lines when a comment stands in front of the `;` on its line, and the result can fail to compile.** This is candidate 3 of `00-lead.md`, with one correction: it does damage code when a directive follows. `N(); /* h */ ;` above `#region R` becomes `N(); /* h */         #region R`, and `scripts/apply-fix.sh` reports `invalid-result`. The same happens to `/** h */` in mode `None`, where I saw the closing brace joined. Without the comment, the line break stays. Damages user code: yes, the result does not compile. Corpus: no corpus hit in `src/`; `thoenissen/Scruffy` not searched. I wrote no test, because no requirement decides the output.
