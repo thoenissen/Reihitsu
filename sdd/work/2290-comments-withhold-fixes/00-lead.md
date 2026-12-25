@@ -121,9 +121,8 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 and the merge of `origin/main` da0ea35 (1b239e0) are done.
+Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 and the merge of `origin/main` da0ea35 (1b239e0) are done; the spec checker's one finding (`29`) is fixed by script comparison (`30-spec-author.md`), so no further spec check.
 
-1. In parallel: cleaner (`28-cleaner.md`) and spec checker (`29-spec-checker.md`).
-2. Auditor on the repair and the merge (`30-auditor.md`), then the validator (`31`) and publishing.
+Auditor on the repair and the merge (`31-auditor.md`), then the validator (`32-validator.md`) and publishing.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
