@@ -27,3 +27,4 @@ None.
 ## Follow-up candidates
 
 - issue (damages user code: the fix result does not compile; no corpus hit) — RH5104: `a++; /** x */ #pragma warning disable CS0618` becomes a result with CS1040; 02-skeptic.md.
+- register (no damage to user code, no corpus hit) — `RewriteParseUtilities.ParsesAsWritten` parses incrementally, whose time grows quadratically with the number of `#pragma` directives in a document; 05-implementer.md.
