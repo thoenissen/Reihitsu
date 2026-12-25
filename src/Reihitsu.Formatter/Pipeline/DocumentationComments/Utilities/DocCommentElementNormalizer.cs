@@ -45,6 +45,18 @@ internal static class DocCommentElementNormalizer
     }
 
     /// <summary>
+    /// Determines whether the start tag or the end tag of an element spans lines
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if one of the two tags ends on a later line than it begins</returns>
+    public static bool HasTagSpanningLines(XmlElementSyntax element, SourceText sourceText)
+    {
+        return GetLineNumber(sourceText, element.StartTag.Span.Start) != GetLineNumber(sourceText, element.StartTag.Span.End)
+               || GetLineNumber(sourceText, element.EndTag.Span.Start) != GetLineNumber(sourceText, element.EndTag.Span.End);
+    }
+
+    /// <summary>
     /// Builds the normalized text for the specified element: on one line when its only content line starts beside the start
     /// tag and the element is no summary, otherwise with the content and the end tag on lines of their own
     /// </summary>
