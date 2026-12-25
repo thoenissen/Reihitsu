@@ -76,6 +76,8 @@ Batch 2 (numbers 8 to 13): the maintainer took every recommendation, so 8C, 9A, 
 - **12A** — `general-notes.md` gets the text of `03-skeptic.md`, question 2, option A; the examples of RH5409 to RH5411 move their comment onto its own line.
 - **13B** — a comment on a line with code is not declared unsupported.
 
+Batch 3 (numbers 14 to 18), no answer yet: 14 to 17 as in `04-spec-author.md`, same options; 18 confirms the change doc's entry 12 (A: the RH5104 fix is withheld in its four cases, recommended; B: there the comment goes above its own line as today).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -85,6 +87,7 @@ Batch 2 (numbers 8 to 13): the maintainer took every recommendation, so 8C, 9A, 
 | 3 | skeptic | A fix that changes no text (RH4001 renames the file) | A test, no new wording | "Changes a line" already gives "offered" | No line changes | |
 | 4 | skeptic | The goal "delete the comment special cases" | Delete only the cases no input reaches any more; the PR says so | Own-line comments, directives, and comments in multi-line interpolated strings still reach the others | No output changes | |
 | 5 | skeptic | Comment inside a multi-line interpolated string, declared unsupported | Not raised: it deletes nothing, so `sdd/policy.md` rules the declaration out | A shape that deletes nothing is not declared | The option does not exist | |
+| 6 | spec author | Cases that follow 8C and 9A | The first table of `04-spec-author.md`, *Cases that follow an answer*, except its two withheld rows, which question 18 covers | The reasons of 8C and 9A give one output for each | The answers cover them as patterns; the PR lists them | 02a95cb |
 
 ## Follow-up candidates
 
@@ -92,4 +95,4 @@ None yet.
 
 ## Next step
 
-Fresh spec author amends the draft (`04-spec-author.md`): answers 8 to 13, decisions 2 and 4, the change doc's sentence that the fix is offered after the RH5104 fix. Then the test implementer (`05`).
+Wait for the answers to 14 to 18. Then a spec author carries them out and accepts the change doc; then the test implementer.
