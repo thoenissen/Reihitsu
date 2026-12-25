@@ -26,7 +26,7 @@ None. Both comments on the issue carry the agent footer and concern the order of
 | 2 | Spec author | Withhold only in front of a directive, or for the whole class of SHARED-BLANK-011 (any comment, directive, or disabled text below the run)? | The whole class | One existing cheap check serves every reader; a finer one would be a second statement for a rare shape | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*); named under the PR's `Review notes` | same |
 | 3 | Skeptic | RH8302-004 says the fix is offered for every other reported run, which is false (a tab on the blank line withholds it too) | State only the refusal; correct the same sentence in RH5022-004 in the same edit | The sentence contradicts SHARED-FIX-015 and SHARED-FIX-012 | Spec wording only | `0578fea` |
 | 4 | Skeptic | Correction to a fresh spec author instead of continuing the first | Fresh | Its context grew by about 114 thousand tokens and its cache is cold | Internal | — |
-| 5 | Implementer | RH8302's fix now runs on the owner of SHARED-WS, whose spec asks each such rule to name the requirements its fix follows; RH8302-004 names none | Add the reference, next to the cleaner | The spec asks for it | Reference only, same output | (spec author, third pass) |
+| 5 | Implementer | RH8302's fix now runs on the owner of SHARED-WS, whose spec asks each such rule to name the requirements its fix follows; RH8302-004 names none | Add the reference, next to the cleaner | The spec asks for it | Reference only, same output | `06c6ac4` |
 
 ## Follow-up candidates
 
@@ -35,4 +35,4 @@ None. Both comments on the issue carry the agent footer and concern the order of
 
 ## State
 
-Implemented (`d583950`), focused tests green. Running: cleaner, and spec author for decision 5. Then spec checker, auditor, validator, issue manager (candidate 2).
+Implemented (`d583950`), cleaned (no change), decision 5 done (`06c6ac4`). Next: spec checker, auditor, validator, issue manager (candidate 2).
