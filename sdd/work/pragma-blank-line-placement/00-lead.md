@@ -46,6 +46,7 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 | 6 | Implementer | Two rows of `LineThatEndsAtALineBreakKeepsOneLineBreakInFrontOfTheSemicolon` (06) assert no blank line in front of a `#warning` / `#pragma warning disable` between two classes | The rows are wrong; the test implementer updates them | answers 1B and 3A give one output | decided by 1B and 3A | 51ebeaa |
 | 7 | Auditor | Finding 1 (10): the blank-line phase is quadratic in a gap of alternating restoring and switching directives | Repair round 1, although other phases are quadratic there on `main` too | PR-introduced, and a small repair | cost only | 73bd4d6 |
 | 8 | Auditor | Hints (10): FMT-BLANK-026 does not name FMT-BLANK-011's blank line in front of a group behind the using block; three old test names | Both repaired in round 1 | cheap, and the spec stays exact | wording; today's output is unchanged and FMT-BLANK-011 demands it | f22b7bb, 86cf108 |
+| 9 | Auditor | Hint (16): the new sentence says the blank line above a comment "is not one of these" also where no group follows | Left as written | FMT-BLANK-011 and FMT-BLANK-026 ask for the same blank line there | same output either way | |
 
 ## Follow-up candidates
 
@@ -53,5 +54,4 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 
 ## Status
 
-Audited SHA: 7ac4d4d (findings: one medium, cost). Repair round 1 of 3: every owner is done (11 f22b7bb, 12 86cf108, 13 73bd4d6).
-Cleaner clean (14, Release build green). Spec checker consistent (15). Next: auditor on the repair only (16), validator (17), publish.
+Audited SHA: c3766ae (pass, 16-auditor.md, after repair round 1). Next: validator (17), then publish; no candidate is marked `issue`, so no issue manager.
