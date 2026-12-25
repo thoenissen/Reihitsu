@@ -224,6 +224,23 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that the whitespace in front of a comment and between two comments of the label's line stays as written when the
+    /// brace starts the line below them
+    /// </summary>
+    /// <param name="comments">The text between the label's colon and the space in front of the brace</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-103")]
+    [Requirement("FMT-SPACE-001")]
+    [Requirement("FMT-SPACE-046")]
+    [DataRow("    /* a\n                b */", DisplayName = "Several spaces in front of the comment")]
+    [DataRow(" /* c\n                d */    /* e */", DisplayName = "Several spaces between two comments")]
+    [DataRow(" /* f\n                g *//* h */", DisplayName = "Two comments without a space")]
+    public void SpacingOfTheCommentsOfTheLabelsLineStaysAsWritten(string comments)
+    {
+        AssertGap(comments + " ", comments + "\n                ");
+    }
+
+    /// <summary>
     /// Verifies that the brace stays where it stands behind a line break outside the comments' text, and that the comments and
     /// directives in front of it stay as well
     /// </summary>
