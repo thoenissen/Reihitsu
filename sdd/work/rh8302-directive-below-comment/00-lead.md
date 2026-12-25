@@ -24,11 +24,14 @@ None yet.
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Is a change doc required? | No | SHARED-FIX-003 already forbids the result; the spec change is a clarification | An unchanged requirement demands the withheld fix | the spec commit after `11e48e1` |
 | 2 | Spec author | Withhold only in front of a directive, or for the whole class of SHARED-BLANK-011 (any comment, directive, or disabled text below the run)? | The whole class | One existing cheap check serves every reader; a finer one would be a second statement for a rare shape | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*); named under the PR's `Review notes` | same |
+| 3 | Skeptic | RH8302-004 says the fix is offered for every other reported run, which is false (a tab on the blank line withholds it too) | State only the refusal; correct the same sentence in RH5022-004 in the same edit | The sentence contradicts SHARED-FIX-015 and SHARED-FIX-012 | Spec wording only | (spec author, second pass) |
+| 4 | Skeptic | Correction to a fresh spec author instead of continuing the first | Fresh | Its context grew by about 114 thousand tokens and its cache is cold | Internal | — |
 
 ## Follow-up candidates
 
-1. RH8302 reports nothing below a one-line `/* b */ /// c` (`01-spec-author.md`, *Follow-up candidates* 1) — `register`: damages no user code, no corpus hit.
+1. RH8302 reports nothing below a one-line `/* b */ /// c` (`01-spec-author.md`, *Follow-up candidates* 1) — `register`: damages no user code, no corpus hit. The skeptic agrees.
+2. The RH3201 fix gives code that does not compile by the same mechanism (`02-skeptic.md`, *Follow-up candidates* 1) — `issue`: it damages user code. Another rule's component, so no adjacent fix.
 
 ## State
 
-Spec author done; next step: skeptic.
+Skeptic: proceed. Next: spec author amendment (decision 3), then escalation 10 of `02-skeptic.md`, *Output questions* 1, is asked and waited for before the test implementer.
