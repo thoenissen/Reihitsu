@@ -96,8 +96,9 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
     /// <summary>
     /// Creates a Fix All provider that applies the provider's fixes to one document at a time without registering them, and
-    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). The
-    /// diagnostics whose own fix is withheld for a comment on a line it would change are left out (SHARED-FIX-017)
+    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). When the
+    /// result for all diagnostics changes a line of a comment that RH5104 reports, the diagnostics whose own fix is withheld
+    /// for it are left out (SHARED-FIX-017)
     /// </summary>
     /// <param name="fixAllAsync">Applies every fix of the given diagnostics to a document in which a fix may be offered</param>
     /// <returns>The Fix All provider, for the scopes document, project, and solution</returns>
@@ -121,6 +122,17 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
                                          if (await MayOfferFixesAsync(document, context.CancellationToken).ConfigureAwait(false) == false)
                                          {
                                              return document;
+                                         }
+
+                                         var changedDocument = await fixAllAsync(context, document, diagnostics).ConfigureAwait(false);
+
+                                         // Each diagnostic costs an application of its own fix, so they are told apart only when there is something to leave out
+                                         if (IsWithheldForCommentsOnChangedLines == false
+                                             || await ChangesCommentLineAsync(document,
+                                                                              changedDocument.Project.Solution,
+                                                                              context.CancellationToken).ConfigureAwait(false) == false)
+                                         {
+                                             return changedDocument;
                                          }
 
                                          var fixableDiagnostics = await GetDiagnosticsWithoutCommentLineChangeAsync(document,
@@ -277,19 +289,6 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     }
 
     /// <summary>
-    /// Determines whether the lines a fix changes have to be compared: the fix is no exception of SHARED-FIX-017, and the
-    /// document holds a comment that RH5104 reports
-    /// </summary>
-    /// <param name="document">The document</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the result of each fix has to be compared; otherwise, <see langword="false"/></returns>
-    private async Task<bool> HasToCompareLinesAsync(Document document, CancellationToken cancellationToken)
-    {
-        return IsWithheldForCommentsOnChangedLines
-               && await HoldsReportedCommentAsync(document, cancellationToken).ConfigureAwait(false);
-    }
-
-    /// <summary>
     /// Leaves out the diagnostics whose own fix is withheld because it would change a line on which a comment stands that
     /// RH5104 reports (SHARED-FIX-017). A diagnostic for which the provider registers no fix at all stays, because the Fix All
     /// decides about it itself
@@ -302,11 +301,6 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
                                                                                                ImmutableArray<Diagnostic> diagnostics,
                                                                                                CancellationToken cancellationToken)
     {
-        if (await HasToCompareLinesAsync(document, cancellationToken).ConfigureAwait(false) == false)
-        {
-            return diagnostics;
-        }
-
         var remaining = ImmutableArray.CreateBuilder<Diagnostic>(diagnostics.Length);
 
         foreach (var diagnostic in diagnostics)
@@ -347,7 +341,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
             return;
         }
 
-        if (await HasToCompareLinesAsync(context.Document, context.CancellationToken).ConfigureAwait(false) == false)
+        if (IsWithheldForCommentsOnChangedLines == false
+            || await HoldsReportedCommentAsync(context.Document, context.CancellationToken).ConfigureAwait(false) == false)
         {
             await RegisterCodeFixesCoreAsync(context).ConfigureAwait(false);
 

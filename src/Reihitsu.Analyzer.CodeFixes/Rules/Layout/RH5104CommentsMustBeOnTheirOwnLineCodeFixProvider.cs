@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
 using System.Composition;
 using System.Threading;
 using System.Threading.Tasks;
@@ -125,30 +124,26 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     /// <param name="lines">Lines of the source text</param>
     /// <param name="commentStart">Start position of the comment</param>
     /// <param name="targetLineStart">Start position of the target line</param>
-    /// <param name="documentationSpans">For each declaration the comment passes, the span from its documentation comments or attribute lists to its first token</param>
     /// <returns>
-    /// <see langword="false"/> if a member, its attribute lists, or its documentation starts on another line than the
-    /// comment's behind other code, so that the comment would stand with that code (RH5104-007)
+    /// <see langword="false"/> if one of the lines found above the comment's line starts outside the member for which it was
+    /// found, so that the comment would leave that member (RH5104-007)
     /// </returns>
     private static bool TryFindTargetLine(SyntaxNode root,
                                           TextLineCollection lines,
                                           int commentStart,
-                                          out int targetLineStart,
-                                          out List<TextSpan> documentationSpans)
+                                          out int targetLineStart)
     {
         var commentLineStart = lines.GetLineFromPosition(commentStart).Start;
         var codeInFront = GetCodeInFrontOfComment(root, commentLineStart, commentStart);
 
-        documentationSpans = [];
         targetLineStart = commentLineStart;
 
         if (codeInFront != null)
         {
             targetLineStart = lines.GetLineFromPosition(codeInFront.SpanStart).Start;
 
-            if (codeInFront is MemberDeclarationSyntax
-                && targetLineStart != commentLineStart
-                && HasCodeInFront(root, targetLineStart, codeInFront.SpanStart))
+            if (targetLineStart != commentLineStart
+                && StartsOutsideMember(root, targetLineStart, codeInFront))
             {
                 return false;
             }
@@ -160,11 +155,9 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
             var partsStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(firstToken, SyntaxTriviaUtilities.IsDocumentationCommentTrivia)
                                  ?? firstToken.SpanStart;
 
-            documentationSpans.Add(TextSpan.FromBounds(partsStart, firstToken.SpanStart));
             targetLineStart = lines.GetLineFromPosition(partsStart).Start;
 
-            if (declaration is MemberDeclarationSyntax
-                && HasCodeInFront(root, targetLineStart, partsStart))
+            if (StartsOutsideMember(root, targetLineStart, declaration))
             {
                 return false;
             }
@@ -333,15 +326,21 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
-    /// Determines whether code stands on the line in front of the position
+    /// Determines whether the first token of the line stands in front of the innermost member that holds the node, or that the
+    /// node is. A namespace and a top-level statement are no members here
     /// </summary>
     /// <param name="root">Syntax root whose documentation comments are parsed</param>
-    /// <param name="lineStart">Start position of the line</param>
-    /// <param name="position">Position on the line</param>
-    /// <returns><see langword="true"/> if a token stands in front of the position</returns>
-    private static bool HasCodeInFront(SyntaxNode root, int lineStart, int position)
+    /// <param name="lineStart">Start position of the line, on which the node or its documentation starts</param>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the line starts outside the member; <see langword="false"/> if it starts inside it, or if no member holds the node</returns>
+    private static bool StartsOutsideMember(SyntaxNode root, int lineStart, SyntaxNode node)
     {
-        return GetFirstTokenOfLine(root, lineStart).SpanStart < position;
+        var member = node.AncestorsAndSelf()
+                         .FirstOrDefault(static ancestor => ancestor is MemberDeclarationSyntax
+                                                                     and not (BaseNamespaceDeclarationSyntax or GlobalStatementSyntax));
+
+        return member != null
+               && GetFirstTokenOfLine(root, lineStart).SpanStart < member.SpanStart;
     }
 
     /// <summary>
@@ -424,20 +423,20 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     /// Determines whether another comment or a directive stands between the start of the target line and the comment. The fix
     /// would move the comment in front of it, and so reverse the order the author wrote the comments in or take the comment
     /// out of its directive branch, so it is withheld until the other comment has left (RH5104-007). The documentation
-    /// comments of a declaration above which the comment goes count only on the comment's line
+    /// comments of the declaration that starts the target line count only on the comment's line
     /// </summary>
     /// <param name="root">Syntax root whose documentation comments are parsed</param>
     /// <param name="targetLineStart">Start position of the target line</param>
     /// <param name="commentLineStart">Start position of the line on which the comment starts</param>
     /// <param name="commentStart">Start position of the comment</param>
-    /// <param name="documentationSpans">Spans in which documentation comments belong to a declaration the comment goes above</param>
     /// <returns><see langword="true"/> if another comment or a directive stands there</returns>
     private static bool WouldPassCommentOrDirective(SyntaxNode root,
                                                     int targetLineStart,
                                                     int commentLineStart,
-                                                    int commentStart,
-                                                    List<TextSpan> documentationSpans)
+                                                    int commentStart)
     {
+        var firstToken = GetFirstTokenOfLine(root, targetLineStart);
+
         return commentStart > targetLineStart
                && root.DescendantTrivia(TextSpan.FromBounds(targetLineStart, commentStart))
                       .Any(trivia => trivia.FullSpan.Start >= targetLineStart
@@ -445,8 +444,9 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
                                      && (trivia.IsDirective
                                          || (SyntaxTriviaUtilities.IsCommentTrivia(trivia)
                                              && (trivia.FullSpan.End > commentLineStart
-                                                 || SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia) == false
-                                                 || documentationSpans.Exists(span => span.Contains(trivia.FullSpan)) == false))));
+                                                 || trivia.Token != firstToken
+                                                 || DocumentingCommentUtilities.IsDocumentingComment(trivia,
+                                                                                                     SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == false))));
     }
 
     /// <summary>
@@ -559,10 +559,10 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
             var commentStart = commentSpan.Start;
             var commentLineStart = sourceText.Lines.GetLineFromPosition(commentStart).Start;
 
-            if (TryFindTargetLine(root, sourceText.Lines, commentStart, out var targetLineStart, out var documentationSpans) == false
+            if (TryFindTargetLine(root, sourceText.Lines, commentStart, out var targetLineStart) == false
                 || StartsInsideLiteralOrComment(root, targetLineStart)
                 || StandsDirectlyBehindLiteral(root, commentLineStart, commentStart)
-                || WouldPassCommentOrDirective(root, targetLineStart, commentLineStart, commentStart, documentationSpans)
+                || WouldPassCommentOrDirective(root, targetLineStart, commentLineStart, commentStart)
                 || WouldDocumentDeclaration(root, targetLineStart, commentStart, sourceText.ToString(commentSpan)))
             {
                 continue;
