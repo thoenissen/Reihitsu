@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
@@ -834,6 +835,34 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
 
         await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
         await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the type withholds the fix inside an interpolated string that spans lines, where RH5104 does not
+    /// report the comment, whichever of the two tokens around it holds it, in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comment under test</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/* c */")]
+    [DataRow("/** c */")]
+    [Requirement("RH3103-005")]
+    public async Task CommentBehindTheTypeInsideAnInterpolatedStringWithholdsTheFix(string comment)
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() => { {|RH3103:Nullable<int>|} COMMENT a = 1; return a.Value; })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode.Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     #endregion // Tests

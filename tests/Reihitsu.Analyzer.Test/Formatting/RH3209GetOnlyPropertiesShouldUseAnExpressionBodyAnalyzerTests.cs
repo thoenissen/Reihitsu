@@ -2486,6 +2486,46 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifying that the fix is withheld when a documentation comment that spans lines separates the member from the member behind it,
+    /// which it documents, so that RH5104 does not report it, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task MultiLineDocumentationOfAMemberBehindTheMemberWithholdsFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    public int P {|RH3209:{ get { return 1; } }|} /** <summary>
+                                        q</summary> */ int _q;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifying that the fix is withheld when a documentation comment that spans lines separates the member, which it documents, from
+    /// the member in front of it, so that RH5104 does not report it, under LF and CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-GETONLY-008")]
+    public async Task MultiLineDocumentationOfTheMemberBehindAMemberWithholdsFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _q; /** <summary>
+                                        p</summary> */ public int P {|RH3209:{ get { return 1; } }|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

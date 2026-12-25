@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -473,6 +474,38 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the semicolon that documents the declaration below it, so that RH5104 does not
+    /// report it, withholds the fix where a comment or a directive lies in front of the semicolon, in every documentation mode, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="gap">Line between the closing brace and the semicolon</param>
+    /// <param name="comment">Documentation comment behind the semicolon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// note", "/// <summary>d</summary>")]
+    [DataRow("// note", "/** <summary>d</summary> */")]
+    [DataRow("#pragma warning disable CS0169", "/// <summary>d</summary>")]
+    [Requirement("SHARED-EMPTY-012")]
+    public async Task VerifyDocumentationOfTheNextDeclarationBehindTheSemicolonWithholdsTheFix(string gap, string comment)
+    {
+        const string testCode = """
+                                struct {|RH5413:S|}
+                                {
+                                }
+                                GAP
+                                ; COMMENT
+                                class E;
+                                """;
+
+        var source = testCode.Replace("GAP", gap, StringComparison.Ordinal)
+                             .Replace("COMMENT", comment, StringComparison.Ordinal);
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+        await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source), DocumentationMode.None);
     }
 
     #endregion // Tests

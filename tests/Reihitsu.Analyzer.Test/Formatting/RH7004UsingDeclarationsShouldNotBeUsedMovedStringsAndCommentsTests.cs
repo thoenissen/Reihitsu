@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -1937,6 +1938,38 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
                                                   """");
 
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that a <c>///</c> or <c>/** */</c> comment behind a using declaration that is the last statement of a block in a hole
+    /// of an interpolated string that spans lines, where RH5104 does not report the comment, withholds the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comment under test</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// r")]
+    [DataRow("/** r */")]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentBehindALastUsingDeclarationInAnInterpolationWithholdsTheFix(string comment)
+    {
+        const string testCode = """"
+                                using System;
+                                using System.IO;
+
+                                class C
+                                {
+                                    static string Run(Action f) => "";
+
+                                    string M() => $"""
+                                        {Run(() =>
+                                        {
+                                            {|RH7004:using|} var s = new MemoryStream(); COMMENT
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode.Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     #endregion // Tests
