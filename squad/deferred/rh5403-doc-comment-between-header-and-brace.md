@@ -40,3 +40,4 @@ Observed with `scripts/apply-fix.sh RH5403 <fixture-dir>` on the branch of PR #2
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-13 | fix-scope-p9 (issue #1140) | #2316 |
+| 2026-12-25 | section-block-comment: whole-document formatting inserts the same blank line above a one-line `/** a */ {` on a line of its own below an `if`, `while`, or `switch` header; `TokenLocator.TryGetPreviousToken` returns a token inside the comment, so the line break in front of the comment is missed | #2491 |
