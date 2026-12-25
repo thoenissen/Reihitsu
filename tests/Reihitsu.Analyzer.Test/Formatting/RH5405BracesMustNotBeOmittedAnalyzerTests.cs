@@ -3042,6 +3042,207 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the body stays inside the block, and that the blank line and the <c>///</c> comment
+    /// above the next statement stay below the closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentAboveTheNextStatementStaysBelowTheBlockBehindABodyWithADocumentationComment()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        if (a)
+                                            {|RH5405:c++;|} /// x
+
+                                        /// lead
+                                        c--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             c++; /// x
+                                         }
+
+                                         /// lead
+                                         c--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment behind the body stays inside the block, and that a <c>///</c> comment directly below it, without
+    /// a blank line between them, stays below the closing brace with the next statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentDirectlyBelowADelimitedDocumentationCommentBehindTheBodyStaysBelowTheBlock()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        if (a)
+                                            {|RH5405:c++;|} /** x */
+                                        /// lead
+                                        c--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             c++; /** x */
+                                         }
+                                         /// lead
+                                         c--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line between a body with a <c>///</c> comment behind it and the next statement stays below the closing
+    /// brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task BlankLineBehindABodyWithADocumentationCommentStaysBelowTheBlock()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        if (a)
+                                            {|RH5405:c++;|} /// x
+
+                                        c--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             c++; /// x
+                                         }
+
+                                         c--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a body on the line of its if with a <c>///</c> comment behind it, also with a comment on its own
+    /// line above the next statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task NoFixIsOfferedForABodyOnTheLineOfItsIfWithADocumentationCommentBehindIt()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        if (a) {|RH5405:c++;|} /// x
+
+                                        /// lead
+                                        c--;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that, in an interpolated string that spans lines, where RH5104 does not report the comment, a body on the line of its if gets
+    /// the fix, its <c>///</c> comment stays inside the block, and the comment above the next statement stays below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task DocumentationCommentsInAnInterpolatedStringStayOnTheirSidesOfTheBlock()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static string Run(Action f) => "";
+
+                                    string M(bool a, int c) => $"""
+                                        {Run(() =>
+                                        {
+                                            if (a) {|RH5405:c++;|} /// x
+
+                                            /// lead
+                                            c--;
+                                        })}
+                                        """;
+                                }
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     static string Run(Action f) => "";
+
+                                     string M(bool a, int c) => $"""
+                                         {Run(() =>
+                                         {
+                                             if (a)
+                                             {
+                                                 c++; /// x
+                                             }
+
+                                             /// lead
+                                             c--;
+                                         })}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region Methods
