@@ -67,6 +67,7 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 | 10 | Spec author | RH7004 with such a comment behind a declaration that ends its block | Withheld; extends decision 5 | `main` puts the comment behind the new `}`, against RH7004-004 | Withheld fix for a rare class; name it in `Review notes` | 6b71e8c |
 | 11 | Spec author | Where the refusal of member and accessor moves is stated | SHARED-ORDER-009, so for RH7103, RH7107, RH7108, RH7109 too | All are withheld on `main` already | No output changes | 6b71e8c |
 | 12 | Spec author | New requirement SHARED-COMMENT-013 for the cause | Yes | One statement instead of one per spec | Internal | 6b71e8c |
+| 13 | Test implementer | Do the fixes of decisions 5, 10, and 11 also have to be withheld in documentation mode `None`? | No. The specs limit the withholding to the modes `Parse` and `Diagnose`; in `None` the fix is offered as for the `//` or `/* */` twin. Where the twin is withheld too, such as RH3102 `; // done`, it is withheld in every mode | In `None` the comment is trailing trivia of the token in front, so the reason for withholding does not exist, and the twin's output is right | The output in `None` stays as on `main`; withholding in the parsing modes is the rare class of decision 5 | pending |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
@@ -79,6 +80,6 @@ Before publishing, re-check the seven deferred-register entries `03-skeptic.md` 
 
 ## Next step
 
-Test implementer, on 6b71e8c. The architecture test `EveryRequirementOfAnEnforcedSpecIsCovered` fails until a test carries SHARED-COMMENT-013. Then the implementer.
+Carry out decision 13: spec author (wording, `06-spec-author.md`) and test implementer (mode `None`, `05-test-implementer.md` extended), side by side on separate files. Then the implementer.
 
 For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it; `ContainsNonDocumentationCommentOrDirective` loses its only caller with batch 2, answer 4.
