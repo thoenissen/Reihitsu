@@ -40,5 +40,5 @@ _None._
 
 ## Progress
 
-- Last finished: implementer, tests pass (`06-implementer.md`, 4b1bad27). Next: cleaner (`07-cleaner.md`), spec checker (`08-spec-checker.md`), merge main if behind, Release build, full audit (`09-auditor.md`).
+- Last finished: cleaner, clean, Release build 0 warnings (`07-cleaner.md`, 0037e4cf). Next: spec checker (`08-spec-checker.md`), merge main if behind, full audit (`09-auditor.md`).
 - Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them. Row 7 also ends `rh3201-fix-joins-detached-doc-comment.md`.
