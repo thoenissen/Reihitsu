@@ -54,4 +54,4 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 ## Status
 
 Audited SHA: 7ac4d4d (findings: one medium, cost). Repair round 1 of 3: every owner is done (11 f22b7bb, 12 86cf108, 13 73bd4d6).
-Next: cleaner (14), spec checker (15), auditor on the repair only (16), validator (17), publish.
+Cleaner clean (14, Release build green). Next: spec checker (15), auditor on the repair only (16), validator (17), publish.
