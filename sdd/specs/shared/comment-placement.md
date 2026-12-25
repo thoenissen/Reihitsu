@@ -24,11 +24,11 @@ It also states, for the rules that list them under `Uses`, which comments are or
 
 A rule MUST check only ordinary comments, and MUST treat every kind of them alike: a `//` comment, a `/* */` comment, and a `///` or `/** */` comment that documents nothing. It MUST NOT report a documentation comment that documents a declaration. A `///` or `/** */` comment documents a declaration exactly when the compiler reads it as that declaration's documentation and does not report it as misplaced (CS1587). The compiler reads documentation only in front of a type, a delegate, a member, or an enum member, ahead of the declaration's attribute lists and modifiers; a `///` or `/** */` comment anywhere else documents nothing — behind an attribute list, inside an argument list or a statement, in front of a namespace, an accessor, a parameter, a local function, or a statement, or behind the last member of a type. In front of a declaration that takes documentation, a `///` or `/** */` comment also documents nothing when a later `///` or `/** */` comment follows it in the same leading trivia and an ordinary comment or a preprocessor directive stands between the two: only the comments from the later one on document the declaration. A blank line alone between two documentation comments does not detach the earlier one, and neither do ordinary comments that only follow it.
 
-The verdict MUST NOT depend on whether the compiler parses documentation comments. When it does not, a comment counts as a `///` or `/** */` comment by its text — a `//` comment that starts with exactly three slashes, and a `/* */` comment that starts with `/**` and is not the empty comment `/**/` — and it documents a declaration exactly where it would if documentation comments were parsed.
+A comment is a `///` or `/** */` comment exactly when the compiler reads it as one while it parses documentation comments. The verdict MUST NOT depend on whether the compiler parses them: when it does not, a comment counts as what the compiler would read it as if it did, and it documents a declaration exactly where it would then. The text of a comment gives this verdict: a `///` comment starts with exactly three slashes, and a `/** */` comment starts with `/**`, with neither a `*` nor a `/` behind it. So the empty comment `/**/` and a comment that starts with `/***`, `/***/` included, are `/* */` comments: each is an ordinary comment wherever it stands, also in front of a declaration, and between two documentation comments it detaches the earlier one like any other ordinary comment.
 
 Wherever a rule distinguishes a line that holds only a comment from a line that holds code, a line holding only a `/* */` comment MUST count like a line holding only a `//` comment.
 
-Why: A documentation comment belongs to the declaration it documents; it is not a remark on the code around it. A `///` or `/** */` comment that documents nothing belongs to no declaration — the compiler discards it — so it is a remark like any other comment, however its delimiters are written. Whether the compiler parses documentation comments is a project setting; the same source must not change its diagnostics with it. A line that holds only a comment reads as a comment line whichever delimiters the comment uses.
+Why: A documentation comment belongs to the declaration it documents; it is not a remark on the code around it. A `///` or `/** */` comment that documents nothing belongs to no declaration — the compiler discards it — so it is a remark like any other comment, however its delimiters are written. Whether the compiler parses documentation comments is a project setting; the same source must not change its diagnostics with it. The compiler never reads a comment that starts with `/***`, such as a banner, as documentation, so it documents nothing, and a verdict that took it for documentation would disagree with the documentation the declaration has. A line that holds only a comment reads as a comment line whichever delimiters the comment uses.
 
 Example — RH5033, which reports the empty block comment because `/**/` is not a `/** */` comment:
 
@@ -77,6 +77,21 @@ class C
 ```
 
 is not reported, whether or not documentation comments are parsed: `/// a` and `// note` are ordinary comments in front of the documentation comment of `N`, which RH5034 does not report.
+
+Example — RH5034, where a comment that starts with `/***` is an ordinary comment behind the documentation of `M`:
+
+```csharp
+class C
+{
+    /// <summary>M</summary>
+    {|RH5034:/*** note ***/|}
+    void M()
+    {
+    }
+}
+```
+
+is reported, whether or not documentation comments are parsed.
 
 ### SHARED-COMMENT-002 — A comment inside a preprocessor directive is not checked
 

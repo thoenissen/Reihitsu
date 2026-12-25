@@ -561,5 +561,106 @@ public class RH5034CommentsMustNotBePlacedBetweenDocumentationAndDeclarationAnal
                      Diagnostics(RH5034CommentsMustNotBePlacedBetweenDocumentationAndDeclarationAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a comment that starts with <c>/***</c> is reported between a documentation comment and its declaration, together with an ordinary comment in front of it, and neither it nor the comment behind it is reported in front of a declaration without documentation, whether or not documentation comments are parsed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH5034-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task VerifyCommentThatStartsWithThreeStarsIsNoDocumentation(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// <summary>M</summary>
+                                    {|RH5034:/*** note ***/|}
+                                    void M()
+                                    {
+                                    }
+
+                                    /// <summary>N</summary>
+                                    {|RH5034:// note|}
+                                    {|RH5034:/*** note ***/|}
+                                    void N()
+                                    {
+                                    }
+
+                                    /*** Section ***/
+                                    // note
+                                    void O()
+                                    {
+                                    }
+
+                                    /** <summary>P</summary> */
+                                    {|RH5034:// note|}
+                                    void P()
+                                    {
+                                    }
+                                }
+                                """;
+
+        var source = testData.Replace("\r\n", "\n").Replace("\n", endOfLine);
+
+        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment is an ordinary comment behind a documentation comment when a star or a slash follows its <c>/**</c>, whether or not documentation comments are parsed
+    /// </summary>
+    /// <param name="comment">Comment between the documentation comment and the declaration</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/**/")]
+    [DataRow("/***/")]
+    [DataRow("/****/")]
+    [DataRow("/*** first\n     second ***/")]
+    [Requirement("RH5034-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task VerifyDelimitedCommentThatIsNoDocumentationCommentIsReported(string comment)
+    {
+        var testData = $"class C\n{{\n    /// a\n    {{|RH5034:{comment}|}}\n    void N()\n    {{\n    }}\n}}";
+
+        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts with <c>/***</c> detaches the documentation comment in front of it from a later one, so it is not reported between the two and an ordinary comment next to it is not reported either, whether or not documentation comments are parsed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5034-001")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task VerifyNoDiagnosticForThreeStarCommentBetweenDetachedAndLaterDocumentationComment()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    /// a
+                                    /*** note ***/
+                                    /// b
+                                    void N()
+                                    {
+                                    }
+
+                                    /** a */
+                                    // note
+                                    /*** note ***/
+                                    /** b */
+                                    void O()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+        await Verify(testData, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
     #endregion // Tests
 }
