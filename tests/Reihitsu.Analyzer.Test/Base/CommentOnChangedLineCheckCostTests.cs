@@ -26,7 +26,9 @@ namespace Reihitsu.Analyzer.Test.Base;
 /// that RH5104 reports. The check looks at every such comment of the document and at every line the fix changes, so a check that
 /// looks up each comment or line from the start of the document costs the square of their number. The tests parse a document
 /// and register a fix for it, or apply a Fix All to it, with a base number of lines and with eight times as many, and compare
-/// the time it takes; the comparison is a ratio, never an absolute budget
+/// the time it takes; the comparison is a ratio, never an absolute budget. The test of a rename bounds its registration as a
+/// whole and does not show such a lookup, because the rename costs far more than the check; the test of a Fix All bounds the
+/// check over many changed lines
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -54,7 +56,8 @@ public class CommentOnChangedLineCheckCostTests
 
     /// <summary>
     /// The number of uses in the base input of a rename, which is smaller than <see cref="BaseLineCount"/> because a rename binds
-    /// the whole document: with more uses, a garbage collection falls into every sample of one size and into none of the other
+    /// the whole document: with more uses, a garbage collection falls into every sample of one size and into none of the other.
+    /// With this number, the rename costs far more than the check, so its test bounds the registration as a whole
     /// </summary>
     private const int RenameBaseCount = 100;
 
@@ -133,7 +136,9 @@ public class CommentOnChangedLineCheckCostTests
 
     /// <summary>
     /// Verifies that a rename that changes many lines without a comment, between as many lines of code with one, is offered and is
-    /// registered at a cost in proportion to the number of those lines
+    /// registered at a cost in proportion to the number of those lines. The bound is on the registration as a whole, such as on a
+    /// rename applied once per use. It does not show a check that looks up each line from the start of the document; the test of
+    /// a Fix All bounds the check over many changed lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -275,8 +280,8 @@ public class CommentOnChangedLineCheckCostTests
     }
 
     /// <summary>
-    /// Creates a document of a class with the given number of fields with two attributes in one list, parses and compiles it, and
-    /// creates the diagnostic of every list
+    /// Creates a document with the given number of fields with two attributes in one list, parses it, and creates the diagnostic
+    /// of every list
     /// </summary>
     /// <param name="project">Project that hosts the document</param>
     /// <param name="count">The number of lists</param>
