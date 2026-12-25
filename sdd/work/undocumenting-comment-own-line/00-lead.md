@@ -86,8 +86,6 @@ Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-do
 
 ## Next step
 
-The cleaner is clean (`15-cleaner.md`). Spec checker worklist (`16-spec-checker.md`), all wording, no output affected: findings 1 and 2 to the spec author (`17-spec-author.md`), finding 3 to the implementer (`18-implementer.md`, a comment only), side by side. The spec checker does not run again for them: the first two are table entries, the third a comment. The auditor reads them.
-
-Then auditor (full), validator, issue manager (candidate 3).
+The three findings of the spec checker are repaired (`17-spec-author.md`, `18-implementer.md`). Auditor, full audit against `origin/main` 738d9ca (`19-auditor.md`). Then validator, issue manager (candidate 3), publish.
 
 For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
