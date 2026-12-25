@@ -20,15 +20,15 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 14 on milestone 18 (2026-12-24); given runs from other milestones keep their milestone until done: #1157 #2449 `#2145 #2144` (1.12.0).
+Open issues: 9 on milestone 18 (2026-12-25): #2494 #2492 #2483 #2482 #2470 #2363 #2340 #1572 #959.
 
-Merged since (e): #2452 (R1), #2474 (#1650), #2477 (#2439), #2478 (#1709), #2479 (`#1445 #1033`), #2480 (#1356, new-rule chain head). Main green.
+Merged since (h): #2452 (R1), #2486 (R18 #1077), #2487 (R17 #2290), #2488 (R16 #1661), #2489 (#2447), #2490 (R13 #961), #2491 (R15 #1563); #2481 (vNext #2047). #1148 (R12) closed not planned. CI of main 0aabc44b still running.
 
-Runs in progress: none with a PR in 1.10.0 (#2481 is vNext #2047). Given, no PR yet: #2483, #2482.
+Runs in progress: no open PR. Given, not started (no PR): #2494, #2492, #2483, #2482 (1.10.0); #1157, #2449, `#2145 #2144` (1.12.0); #2493 (Backlog).
 
-Start-now set (given 2026-12-24 (h)): R12 #1148 · R13 #961 · R15 #1563 · R16 #1661 · R17 #2290 · R18 #1077 · #2447 (from 1.10.0 triage) · #1157 (from 1.12.0) · #2449 (from 1.12.0) · `#2145 #2144` (from 1.12.0; new-rule chain, registries).
+Start-now set (given 2026-12-25 (e)): #2363 (blank-lines.md, BlankLineEditor) · #959 (cleanup.md, pipeline.md, documentation-comments.md, line-endings.md, CleanupPhase, DocCommentElementNormalizer, RH8305 test) · #2470 (RH7501 fix) — 1.10.0; #1444 (RH5601, RH6004, RH6005, RH6021, RH7302) — 1.11.0; #1272 (RH5305, RH5306) — 1.12.0.
 
-After-merge list: R12 → R19 #2363; R13 → R20 #959 (R14 R6 merged); R13 → #1091 doc chain (→ #1449 → #1092 → #1341); R17 → #2470; R1 + R12 → #1272; R18 → #1444 → #1083 (also R20); R20 → #1355; R20 + R21 → #1585; R21 → `#1154 #1844`; R17 + R21 → `#1864 #2074`; R16 + R19 + R15 + R20 → R21 #1572; new-rule chain after `#2145 #2144`: `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; #2254 alone, last; #2340 blocked (SDK 11.0.101).
+After-merge list: #2363 + #959 → R21 #1572 (last 1.10.0 run); #959 → #1091 (RH8305 test; then #1449 → #1092 → #1341), #1355; #1444 + #959 → #1083; #1572 → #1585, `#1154 #1844`, `#1864 #2074`; new-rule chain after `#2145 #2144`: `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; #2254 alone, last; #2340 blocked (SDK 11.0.101), to 1.11.0 at finish if still blocked.
 
 Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124 2135 1650 1445 1033 1157 2449 2145 2144; Backlog — 2439; 1.11.0 also 1709 1448.
 
@@ -48,6 +48,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-25 (e): batch — 7 PRs merged, #1148 closed not planned; given #2363 #959 #2470 (1.10.0), #1444 (1.11.0), #1272 (1.12.0). No closed issue from another milestone left outside 1.10.0 (checked: none since (h)).
 Status 2026-12-25 (d): triage answered 1A, applied; given #2494.
 Status 2026-12-25 (c): triage asked — #2494 (RH3102 fix drops the line break behind a comment before `;`) → 1.10.0, own run, start now. 1A apply / 1B change; recommended 1A.
 Status 2026-12-25 (b): triage answered 1A, applied; given #2492 (from 1.10.0) and #2493 (from Backlog).
