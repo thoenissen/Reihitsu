@@ -2985,7 +2985,7 @@ class C
 {
     void M(int a)
     {
-        a++; /* note */ {|RH5103:if|} (a > 0) { }
+        a++; /* note */ {|RH5103:if (a > 0) { }|}
     }
 
     void N(int a)
@@ -3009,7 +3009,7 @@ class C
 {
     void M(int a)
     {
-        a++; /* note */ {|RH5103:if|} (a > 0) { }
+        a++; /* note */ {|RH5103:if (a > 0) { }|}
     }
 
     void N(int a)
@@ -3303,7 +3303,7 @@ class C
     {
         a++; {|RH3201://|}
         a++;{|RH6025:// touches|}
-        a++; {|RH8401:/// slashes|}
+        a++; {|RH8401:///|} slashes
     }
 }
 ```
