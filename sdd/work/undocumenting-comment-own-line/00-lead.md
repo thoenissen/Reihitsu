@@ -32,7 +32,15 @@ P6 (comment on thoenissen/Reihitsu#912): a `/** */` comment that does not preced
 
 ## Maintainer answers
 
-Batch 1 asked, waiting: questions 1 to 5 of `01-spec-author.md` (verdict: shape question), with their labels unchanged.
+Batch 1 (questions 1 to 5 of `01-spec-author.md`), answered "as recommended":
+
+1. 1A: the blank line below a comment that documents nothing stays, for `///` and `/** */` alike, collapsed to one; RH8302 does not report it. Directly in front of a closing brace it goes, as below a `//` comment.
+2. 2A: the blank line above a `/** */` that documents nothing and shares its line with the code behind it is decided as for `/* */`.
+3. 3A: the text of a `///` on its own line that documents nothing stays as written, also when sorting moves it above its using directive; RH8301, RH8304, RH8305, and RH8307 do not report it. RH8401 is unchanged.
+4. 4A: RH5020 reports such a comment wherever it reports a `//` or `/* */` comment; RH8303 reports only a comment that documents a declaration.
+5. 5A: RH3201 reports an empty `///` or `/** */` that documents nothing, on its own line and behind code; not one that documents a declaration.
+
+Each answer holds for every position in which the comment documents nothing.
 
 ## Decisions taken
 
@@ -48,4 +56,4 @@ None yet.
 
 ## Next step
 
-Wait for the maintainer's answers to batch 1; record them; then a fresh spec author writes the full draft (the first one is above the size limit for continuing).
+Spec author (fresh): change doc and full spec draft on the answers. Then the skeptic.
