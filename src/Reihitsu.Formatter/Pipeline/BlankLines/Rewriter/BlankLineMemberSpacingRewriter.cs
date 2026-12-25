@@ -13,7 +13,7 @@ namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 /// Subphase that separates two members of a member list by a blank line (FMT-BLANK-021), keeps two fields of one group
 /// together (FMT-BLANK-022), and separates the using block (FMT-BLANK-023) and the head of a file-scoped namespace
 /// (FMT-BLANK-024) from the element behind them. Where the gap holds a directive, <see cref="BlankLineEditor"/> places the
-/// blank line at the gap's separation points (FMT-BLANK-026). Each member is decided against its preceding sibling; a
+/// blank lines at the gap's separation points (FMT-BLANK-026). Each member is decided against its preceding sibling; a
 /// formatting root that is itself a member has no sibling in front of it, and the node-level entry points write back its
 /// leading trivia as it stands in the document (FMT-PIPE-010)
 /// </summary>
@@ -122,7 +122,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Decides the blank lines in front of a member behind another member of the same list: two top-level statements are
     /// left to the statement rules, two declarations of one field group get none (FMT-BLANK-022), and every other pair is
-    /// separated by one blank line (FMT-BLANK-021)
+    /// separated by a blank line (FMT-BLANK-021), at every separation point of a gap that holds a directive (FMT-BLANK-026)
     /// </summary>
     /// <param name="previous">The member in front</param>
     /// <param name="member">The member behind it</param>
@@ -186,7 +186,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Ensures the blank line behind the last using directive of a scope in front of the element behind it (FMT-BLANK-023)
+    /// Ensures the blank lines behind the last using directive of a scope in front of the element behind it (FMT-BLANK-023)
     /// </summary>
     /// <typeparam name="TNode">The type of the scope</typeparam>
     /// <param name="node">The compilation unit or namespace</param>
@@ -203,7 +203,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
         }
 
         var firstToken = nextElement.GetFirstToken();
-        var updatedToken = _editor.EnsureBlankLineAtLastSeparationPoint(firstToken, EndsLine(usings.Last().GetLastToken()));
+        var updatedToken = _editor.EnsureBlankLinesBehindUsingBlock(firstToken, EndsLine(usings.Last().GetLastToken()));
 
         return updatedToken == firstToken
                    ? node
@@ -264,7 +264,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
 
         node = SeparateUsingBlock(node, node.Usings, node.Members.FirstOrDefault());
 
-        // The head of the namespace is followed by a blank line (FMT-BLANK-024)
+        // The head of the namespace is followed by a blank line, or by several in a gap that holds a directive (FMT-BLANK-024)
         var elementBehindHead = (SyntaxNode)node.Externs.FirstOrDefault()
                                     ?? (SyntaxNode)node.Usings.FirstOrDefault()
                                     ?? node.Members.FirstOrDefault();
@@ -275,7 +275,7 @@ internal sealed class BlankLineMemberSpacingRewriter : CSharpSyntaxRewriter
         }
 
         var firstToken = elementBehindHead.GetFirstToken();
-        var updatedToken = _editor.EnsureBlankLineAtFirstSeparationPoint(firstToken, EndsLine(node.SemicolonToken));
+        var updatedToken = _editor.EnsureBlankLinesBehindNamespaceHead(firstToken, EndsLine(node.SemicolonToken));
 
         return updatedToken == firstToken
                    ? node
