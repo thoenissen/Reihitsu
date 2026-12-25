@@ -105,7 +105,4 @@ None yet.
 
 ## Next step
 
-1. Spec author (`07-spec-author.md`): the four wrong diagnostic marks of `06`, and decision 10. In parallel a fresh test implementer (`08-test-implementer.md`): the test for decision 10.
-2. Then the implementer (`09`).
-
-`05-spec-author.md` replaces `04`.
+Implementer (`09-implementer.md`), then cleaner, spec checker, merge of `origin/main`, auditor. `05-spec-author.md` replaces `04`; `07` and `08` add to `05` and `06`.
