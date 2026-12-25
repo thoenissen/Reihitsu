@@ -18,19 +18,24 @@ internal static class DocCommentElementNormalizer
     #region Methods
 
     /// <summary>
-    /// Determines whether the specified element requires normalization
+    /// Determines whether the specified element requires normalization: a summary whose end tag starts less than two lines
+    /// below the end of its start tag, or an element that is not on one line and whose content shares a line with one of its
+    /// tags. An inline element and an element inside a <c>&lt;code&gt;</c> element stay as written
     /// </summary>
     /// <param name="element">Element</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the element requires normalization</returns>
     public static bool RequiresNormalization(XmlElementSyntax element, SourceText sourceText)
     {
-        return (IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
-               || NeedsLineAlignmentNormalization(element, sourceText);
+        return DocumentationCommentUtilities.IsInlineElement(element) == false
+               && ((IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
+                   || NeedsLineAlignmentNormalization(element, sourceText))
+               && IsInsideCodeElement(element) == false;
     }
 
     /// <summary>
-    /// Builds the normalized text for the specified element, collapsing it to a single line when possible
+    /// Builds the normalized text for the specified element: on one line when its only content line starts beside the start
+    /// tag and the element is no summary, otherwise with the content and the end tag on lines of their own
     /// </summary>
     /// <param name="element">XML element</param>
     /// <param name="sourceText">Source text</param>
@@ -38,26 +43,27 @@ internal static class DocCommentElementNormalizer
     /// <returns>The normalized element text</returns>
     public static string BuildReplacement(XmlElementSyntax element, SourceText sourceText, string endOfLine)
     {
-        return CanCollapseToSingleLine(element, sourceText)
-                   ? BuildCollapsedElement(element,
-                                           sourceText,
-                                           DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
-                                                                                               sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start)))
-                   : BuildExpandedElement(element, sourceText, endOfLine);
-    }
-
-    /// <summary>
-    /// Builds a single-line form of the XML documentation element
-    /// </summary>
-    /// <param name="element">XML element</param>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="documentationPrefix">Documentation prefix for continuation lines</param>
-    /// <returns>The normalized single-line element text</returns>
-    private static string BuildCollapsedElement(XmlElementSyntax element, SourceText sourceText, string documentationPrefix)
-    {
+        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
+                                                                                      sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
         var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
+        var startsBesideStartTag = DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
+                                   && GetLineNumber(sourceText, contentSpan.Start) == GetLineNumber(sourceText, element.StartTag.Span.End);
 
-        return $"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}";
+        if (startsBesideStartTag
+            && contentLines.Count == 1
+            && IsSummaryElement(element) == false)
+        {
+            return $"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}";
+        }
+
+        var indentation = GetStartTagLineIndentation(element, sourceText);
+
+        if (startsBesideStartTag)
+        {
+            contentLines[0] = $"{indentation}{contentLines[0]}";
+        }
+
+        return BuildExpandedElement(element, sourceText, endOfLine, contentLines, documentationPrefix, indentation);
     }
 
     /// <summary>
@@ -66,37 +72,48 @@ internal static class DocCommentElementNormalizer
     /// <param name="element">XML element</param>
     /// <param name="sourceText">Source text</param>
     /// <param name="lineBreak">The detected line ending, written between the lines of the element</param>
+    /// <param name="contentLines">Content lines, each with its indentation</param>
+    /// <param name="documentationPrefix">Documentation prefix for continuation lines</param>
+    /// <param name="endTagIndentation">Indentation of the end tag behind the documentation prefix</param>
     /// <returns>The normalized multi-line element text</returns>
-    private static string BuildExpandedElement(XmlElementSyntax element, SourceText sourceText, string lineBreak)
+    private static string BuildExpandedElement(XmlElementSyntax element,
+                                               SourceText sourceText,
+                                               string lineBreak,
+                                               List<string> contentLines,
+                                               string documentationPrefix,
+                                               string endTagIndentation)
     {
-        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
-                                                                                      sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
-        var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
         var formattedContentLines = contentLines.Select(obj => string.IsNullOrWhiteSpace(obj) && contentLines.Count > 1
                                                                    ? documentationPrefix.TrimEnd()
                                                                    : $"{documentationPrefix}{obj}");
 
-        return $"{sourceText.ToString(element.StartTag.Span)}{lineBreak}{string.Join(lineBreak, formattedContentLines)}{lineBreak}{documentationPrefix}{sourceText.ToString(element.EndTag.Span)}";
+        return $"{sourceText.ToString(element.StartTag.Span)}{lineBreak}{string.Join(lineBreak, formattedContentLines)}{lineBreak}{documentationPrefix}{endTagIndentation}{sourceText.ToString(element.EndTag.Span)}";
     }
 
     /// <summary>
-    /// Determines whether the specified element can be collapsed to a single line
+    /// Gets the indentation of the line on which the start tag of the specified element begins: the white space between the
+    /// separator behind the line's <c>///</c> and the first other character. The exterior is looked up inside the comment, so
+    /// slashes in code in front of the comment are not mistaken for it
     /// </summary>
     /// <param name="element">XML element</param>
     /// <param name="sourceText">Source text</param>
-    /// <returns><see langword="true"/> if the element can be collapsed</returns>
-    private static bool CanCollapseToSingleLine(XmlElementSyntax element, SourceText sourceText)
+    /// <returns>The indentation, or an empty string when the line has no documentation exterior</returns>
+    private static string GetStartTagLineIndentation(XmlElementSyntax element, SourceText sourceText)
     {
-        if (IsSummaryElement(element))
+        var line = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start);
+        var commentStart = element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>()?.FullSpan.Start ?? line.Start;
+        var lineText = sourceText.ToString(TextSpan.FromBounds(Math.Max(line.Start, commentStart), line.End));
+        var exteriorIndex = lineText.IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
+
+        if (exteriorIndex < 0)
         {
-            return false;
+            return string.Empty;
         }
 
-        var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText,
-                                                                                      sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
-        var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
+        var suffix = lineText.Substring(exteriorIndex + DocumentationCommentUtilities.DocumentationExterior.Length);
+        var content = DocumentationCommentUtilities.NormalizeExteriorSuffix(suffix).Substring(1);
 
-        return contentLines.Count == 1;
+        return content.Substring(0, content.Length - content.TrimStart().Length);
     }
 
     /// <summary>
@@ -171,96 +188,57 @@ internal static class DocCommentElementNormalizer
     }
 
     /// <summary>
-    /// Determines whether the specified element requires line-alignment normalization
+    /// Determines whether the specified element stands inside a <c>&lt;code&gt;</c> element, at any depth
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if a <c>&lt;code&gt;</c> element encloses the element</returns>
+    private static bool IsInsideCodeElement(XmlElementSyntax element)
+    {
+        return element.Ancestors(ascendOutOfTrivia: false)
+                      .OfType<XmlElementSyntax>()
+                      .Any(obj => obj.StartTag.Name.Prefix == null
+                                  && string.Equals(obj.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// Determines whether the specified element requires line-alignment normalization: its end tag starts below the line on
+    /// which its start tag ends, and its content starts on that line or ends on the line of the end tag
     /// </summary>
     /// <param name="element">Element</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the element requires normalization</returns>
     private static bool NeedsLineAlignmentNormalization(XmlElementSyntax element, SourceText sourceText)
     {
-        if (TryGetFirstMeaningfulContentPosition(element, out var firstContentPosition) == false)
-        {
-            return false;
-        }
+        var startTagLine = GetLineNumber(sourceText, element.StartTag.Span.End);
+        var endTagLine = GetLineNumber(sourceText, element.EndTag.Span.Start);
 
-        var startTagLine = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start).LineNumber;
-        var firstContentLine = sourceText.Lines.GetLineFromPosition(firstContentPosition).LineNumber;
-        var endTagLine = sourceText.Lines.GetLineFromPosition(element.EndTag.Span.Start).LineNumber;
-
-        return startTagLine == firstContentLine
-               && firstContentLine != endTagLine;
+        return startTagLine != endTagLine
+               && DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
+               && (GetLineNumber(sourceText, contentSpan.Start) == startTagLine
+                   || GetLineNumber(sourceText, contentSpan.End) == endTagLine);
     }
 
     /// <summary>
-    /// Determines whether the specified summary element already spans at least three lines
+    /// Determines whether the end tag of the specified summary element starts at least two lines below the line on which its
+    /// start tag ends
     /// </summary>
     /// <param name="summaryElement">Summary element</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the summary spans at least three lines</returns>
     private static bool SpansAtLeastThreeLines(XmlElementSyntax summaryElement, SourceText sourceText)
     {
-        var startTagLine = sourceText.Lines.GetLineFromPosition(summaryElement.StartTag.Span.Start).LineNumber;
-        var endTagLine = sourceText.Lines.GetLineFromPosition(summaryElement.EndTag.Span.Start).LineNumber;
-
-        return endTagLine - startTagLine >= 2;
+        return GetLineNumber(sourceText, summaryElement.EndTag.Span.Start) - GetLineNumber(sourceText, summaryElement.StartTag.Span.End) >= 2;
     }
 
     /// <summary>
-    /// Attempts to get the position of the first meaningful content within the XML element
+    /// Gets the number of the line that holds the specified position
     /// </summary>
-    /// <param name="element">Element</param>
-    /// <param name="position">Position of the first meaningful content</param>
-    /// <returns><see langword="true"/> if meaningful content was found</returns>
-    private static bool TryGetFirstMeaningfulContentPosition(XmlElementSyntax element, out int position)
+    /// <param name="sourceText">Source text</param>
+    /// <param name="position">Position</param>
+    /// <returns>The line number</returns>
+    private static int GetLineNumber(SourceText sourceText, int position)
     {
-        position = 0;
-
-        foreach (var node in element.Content)
-        {
-            if (node is XmlTextSyntax textSyntax)
-            {
-                if (TryGetFirstMeaningfulContentPosition(textSyntax, out position))
-                {
-                    return true;
-                }
-
-                continue;
-            }
-
-            position = node.SpanStart;
-
-            return true;
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Attempts to get the position of the first meaningful content within the XML text node
-    /// </summary>
-    /// <param name="textSyntax">XML text syntax</param>
-    /// <param name="position">Position of the first meaningful content</param>
-    /// <returns><see langword="true"/> if meaningful content was found</returns>
-    private static bool TryGetFirstMeaningfulContentPosition(XmlTextSyntax textSyntax, out int position)
-    {
-        position = 0;
-
-        foreach (var token in textSyntax.TextTokens)
-        {
-            var tokenText = token.Text;
-
-            for (var index = 0; index < tokenText.Length; index++)
-            {
-                if (char.IsWhiteSpace(tokenText[index]) == false)
-                {
-                    position = token.SpanStart + index;
-
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return sourceText.Lines.GetLineFromPosition(position).LineNumber;
     }
 
     #endregion // Methods
