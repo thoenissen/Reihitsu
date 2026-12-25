@@ -43,7 +43,7 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 | 3 | Skeptic | Define a whole conditional group by its `#if` and `#endif` standing in the gap (03, internal choice 3) | Yes | a cheap check on the cause | no output depends on it beyond question 9's answer | ef441b8 |
 | 4 | Spec author | Reading of 8A for a directive on the outer side of a group (04, cases 17 and 19) | Accepted: 8A covers the inner side; the outer side follows 4A and 5A | the question tied its comment cases to "as today", where the outer side already has the blank line below the directive | covered by answers 4A, 5A, 8A; list it in the PR | ef441b8 |
 | 5 | Spec author | Accept the change doc | Accepted | every visible change is answered or listed as following an answer (04, table of 24 cases, which goes into the PR's Review notes) | all decided by 1B to 9A | ef441b8 |
-| 6 | Implementer | Two rows of `LineThatEndsAtALineBreakKeepsOneLineBreakInFrontOfTheSemicolon` (06) assert no blank line in front of a `#warning` / `#pragma warning disable` between two classes | The rows are wrong; the test implementer updates them | answers 1B and 3A give one output | decided by 1B and 3A | |
+| 6 | Implementer | Two rows of `LineThatEndsAtALineBreakKeepsOneLineBreakInFrontOfTheSemicolon` (06) assert no blank line in front of a `#warning` / `#pragma warning disable` between two classes | The rows are wrong; the test implementer updates them | answers 1B and 3A give one output | decided by 1B and 3A | 51ebeaa |
 
 ## Follow-up candidates
 
@@ -51,4 +51,4 @@ _None yet._
 
 ## Status
 
-Last step: implementation done (06-implementer.md, 0661eab). Next: test implementer updates the two disputed rows (07), then cleaner (08), spec checker, auditor, validator.
+Last step: disputed rows corrected (07, 51ebeaa). Next: cleaner (08), spec checker (09), auditor (10), validator (11).
