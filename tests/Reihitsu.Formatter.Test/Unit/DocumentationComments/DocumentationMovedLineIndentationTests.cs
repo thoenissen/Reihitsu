@@ -281,5 +281,52 @@ public class DocumentationMovedLineIndentationTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the lines of an element whose start tag stands on a line that an end tag moves to
+    /// take the indentation which that line has once it is laid out
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-019")]
+    public void LineThatAnEndTagMovesToIsReadAsItIsLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks>
+                                 ///   <note>
+                                 ///       First line.
+                                 ///       Second line.</note> and <note>First line.
+                                 ///       Second line.</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks>
+                                    ///   <note>
+                                    ///       First line.
+                                    ///       Second line.
+                                    ///   </note> and <note>
+                                    ///   First line.
+                                    ///       Second line.
+                                    ///   </note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }

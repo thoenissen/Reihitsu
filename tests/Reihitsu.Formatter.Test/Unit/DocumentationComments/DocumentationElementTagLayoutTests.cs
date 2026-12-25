@@ -748,13 +748,13 @@ public class DocumentationElementTagLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an element whose start tag stands behind the end tag of another one stays on the line of that end
-    /// tag, while both are laid out
+    /// Verifies that an element whose start tag stands behind the end tag of another one starts its own line, while both
+    /// are laid out
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-DOC-011")]
     [Requirement("FMT-DOC-016")]
-    public void ElementThatStartsBehindAMovedEndTagStaysOnItsLine()
+    [Requirement("FMT-DOC-020")]
+    public void ElementThatStartsBehindAMovedEndTagStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -773,7 +773,8 @@ public class DocumentationElementTagLayoutTests : FormatterTestsBase
                                     /// <remarks>
                                     /// First line.
                                     /// Second line.
-                                    /// </remarks><param name="x">
+                                    /// </remarks>
+                                    /// <param name="x">
                                     /// A
                                     /// B
                                     /// </param>
@@ -809,6 +810,86 @@ public class DocumentationElementTagLayoutTests : FormatterTestsBase
                                     /// First line.
                                     /// Second line.
                                     /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that three slashes directly behind a start tag, which are text and not the start of a documentation line, are
+    /// kept in every form a rebuilt element takes
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-011")]
+    public void SlashesBehindTheStartTagAreContent()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>/// Total</summary>
+                                 /// <remarks>/// First line.
+                                 /// Second line.
+                                 /// </remarks>
+                                 /// <example>///Only line.
+                                 /// </example>
+                                 /// <note
+                                 /// type="tip">/// First line.
+                                 /// Second line.</note>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// /// Total
+                                    /// </summary>
+                                    /// <remarks>
+                                    /// /// First line.
+                                    /// Second line.
+                                    /// </remarks>
+                                    /// <example>///Only line.</example>
+                                    /// <note
+                                    /// type="tip">
+                                    /// /// First line.
+                                    /// Second line.
+                                    /// </note>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that three slashes directly behind a start tag are kept in a comment that starts in the first column
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-011")]
+    public void SlashesBehindTheStartTagOfACommentWithoutIndentationAreContent()
+    {
+        // Arrange
+        const string input = """
+                             /// <remarks>/// First line.
+                             /// Second line.
+                             /// </remarks>
+                             class C
+                             {
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                /// <remarks>
+                                /// /// First line.
+                                /// Second line.
+                                /// </remarks>
+                                class C
+                                {
                                     int A;
                                 }
                                 """;

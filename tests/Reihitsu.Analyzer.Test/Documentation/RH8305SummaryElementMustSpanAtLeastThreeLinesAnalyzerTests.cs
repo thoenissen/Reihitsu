@@ -1186,6 +1186,116 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
         await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: nested elements behind each other are separated when one of them spans lines, and
+    /// two on one line each stay together, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleFixSeparatesNestedElements(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary><para>One</para><para>Two</para><para>Three
+                                  /// lines</para></summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// <para>One</para><para>Two</para>
+                                       /// <para>
+                                       /// Three
+                                       /// lines
+                                       /// </para>
+                                       /// </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the lines of a reported summary behind the end tag of another element are indented
+    /// as the line on which it starts is written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleFixKeepsTheIndentationOfTheLineAsWritten(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   <remarks>
+                                  ///       First line.
+                                  ///       Second line.</remarks>{|RH8305:<summary>Gets the value.</summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <remarks>
+                                       ///       First line.
+                                       ///       Second line.</remarks><summary>
+                                       ///       Gets the value.
+                                       ///       </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All gives two reported summaries behind each other, of which the first ends on a deeper indented
+    /// line, the indentation they get when they are fixed one after another, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("RH8305-004")]
+    public async Task VerifyFixAllIndentsElementsBehindEachOtherAsFixingThemOneByOne(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   {|RH8305:<summary>First line.
+                                  ///       Second line.</summary>|}{|RH8305:<summary>Third line.</summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <summary>
+                                       ///   First line.
+                                       ///       Second line.
+                                       ///   </summary><summary>
+                                       ///   Third line.
+                                       ///   </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
