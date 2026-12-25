@@ -15,7 +15,18 @@ Maintainer clarifications: none on the issue (no comments).
 
 ## Maintainer answers
 
-_None yet._ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines-members-types.md`, *Which cases follow from it* (`#if`/`#endif` placement; comment behind a directive; "as written for now" for a directive directly above a member).
+First batch, answered 2026-12-25 "as recommended" to `1B, 2A, 3A, 4A, 5A, 6A` (inputs and outputs of 1 to 5 in 01-spec-author.md):
+
+- **1B** — in all four gaps: a blank line in front of a directive that switches something for the code below, behind one that restores it, like `#if`/`#endif`; between a restoring directive and a switching one below it. Shown to the maintainer as holding under every option: authored blank lines are kept, and one on the other side does not replace the missing one; two neighbouring fields of one kind, and a switch section behind an unbraced `break;`, get no blank line next to a directive.
+- **2A** — restoring directives, complete list: `#pragma warning restore`, `#nullable restore`, `#line default`. Every other directive goes with the code below (`#nullable enable`, `#line hidden` included), never depending on a directive elsewhere in the file.
+- **3A** — `#warning` (and `#error`) goes with the member below.
+- **4A** — a comment, a documentation comment, or an `#if` directly behind a `disable`: a blank line on both sides of the `disable`. Behind a `restore` followed by a comment: only the one between them, as today.
+- **5A** — a `restore` behind an `#endif` stays with the code above: none between them, one behind the `restore`; an authored blank line between them is kept. A `disable` there stays as today.
+- **6A** — a documentation comment or an ordinary own-line `//` comment above a `restore` (or a `disable`) directly above the member: only the blank line above the comment, none behind the directive. Input: `}`, `/// <summary>` … `/// </summary>`, `#pragma warning restore CA1822`, `void O()`; output: a blank line above the comment, nothing else, as on `main`.
+
+6A overrides the internal choice in 01-spec-author.md that a comment above a `restore` also gives a blank line behind the `restore`.
+
+Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines-members-types.md`, *Which cases follow from it* (`#if`/`#endif` placement; comment behind a directive; "as written for now" for a directive directly above a member).
 
 ## Decisions taken
 
@@ -28,4 +39,4 @@ _None yet._
 
 ## Status
 
-Last step: spec author handed over `shape question` (01-spec-author.md). First batch asked in the chat on 2026-12-25: questions 1–5 as in the handover, with the same labels, plus question 6 from the lead (only with 1B): a documentation comment above `#pragma warning restore` directly above its member — A: unchanged from `main`, blank line above the comment only; B: also a blank line behind the `restore`. Waiting for the answers. Next: record them, then continue or respawn the spec author for the full draft.
+Last step: first batch answered. Next: spec author writes the change doc and the spec diff on the answers (02-spec-author.md), then the skeptic.
