@@ -94,6 +94,9 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 4 | skeptic | The goal "delete the comment special cases" | Delete only the cases no input reaches any more; the PR says so | Own-line comments, directives, and comments in multi-line interpolated strings still reach the others | No output changes | |
 | 5 | skeptic | Comment inside a multi-line interpolated string, declared unsupported | Not raised: it deletes nothing, so `sdd/policy.md` rules the declaration out | A shape that deletes nothing is not declared | The option does not exist | |
 | 6 | spec author | Cases that follow 8C and 9A | The first table of `04-spec-author.md`, *Cases that follow an answer*, except its two withheld rows, which question 18 covers | The reasons of 8C and 9A give one output for each | The answers cover them as patterns; the PR lists them | 02a95cb |
+| 7 | spec author | Change doc | Accepted | Skeptic has run, every visible output change is answered | Answers 1 to 18 | 92170d9 |
+| 8 | spec author | `catch { } // c`, and a one-line block below `finally`, `checked`, or `unsafe` | The output stays that of `main`, above the comment's line | 16A's reason: the comment stays with the branch it was written in | Follows 16A; the output does not change | 92170d9 |
+| 9 | spec author | Other cases that follow an answer, such as `int _a; int _b =` / `1; // c` (no fix) | As the table in `05-spec-author.md` | The reasons of 8C, 9A, and 14A to 18A give one output for each | Covered as patterns; the PR lists them | 92170d9 |
 
 ## Follow-up candidates
 
@@ -101,4 +104,4 @@ None yet.
 
 ## Next step
 
-Fresh spec author carries out 14 to 18 and accepts the change doc (`05-spec-author.md`). Then the test implementer (`06`).
+Test implementer (`06-test-implementer.md`), then the implementer (`07`). `05-spec-author.md` replaces `04`.
