@@ -39,4 +39,4 @@ _None yet._
 
 ## Status
 
-Last step: first batch answered. Next: spec author writes the change doc and the spec diff on the answers (02-spec-author.md), then the skeptic.
+Last step: spec diff and change doc drafted (02-spec-author.md, 65283ef); output question 7 (comment above `restore`+`disable`, or above `#if`+`restore`) is held for the batch before the test implementer. Next: skeptic (03-skeptic.md), then the batch.
