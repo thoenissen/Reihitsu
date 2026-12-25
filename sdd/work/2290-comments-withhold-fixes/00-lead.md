@@ -109,6 +109,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 19 | auditor (finding 2) | `/** d */ int _b =` / `1; // c`: no fix, though RH5104-007 offers it | The code follows the requirement, the fix is offered above the declaration's line | 18A was confirmed as the complete list of causes, and this is none of them | An unchanged requirement decides it | |
 | 20 | auditor (finding 3) | A joint Fix All is quadratic in a file with one reported comment | The joint fix is applied once and returned when it changes no line of a reported comment; only otherwise is each diagnostic compared. The remaining cost, when a comment is on a changed line, is accepted | The common case costs one application again; the other needs hundreds of diagnostics in one file to be felt | The result is the same | |
 | 21 | auditor (finding 4) | Comment guards no test isolates any more | One no-fix test per guard the auditor names, with a comment that does not count under SHARED-FIX-017 | Without them a regression would delete comments unseen | Tests only | |
+| 22 | spec author | How decision 18 is judged | The three internal choices of `20-spec-author.md`: per step of RH5104-010, so `int _s; int _t; // t` below documentation keeps its fix; top-level statements and namespaces are no members; a brace in front counts as code outside | Decision 18 read literally would refuse what 15A offers | 15A, 18A and decision 9 decide each | ade4b4f |
 
 ## Follow-up candidates
 
