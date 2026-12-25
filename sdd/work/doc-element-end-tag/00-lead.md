@@ -89,6 +89,7 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 | 21 | Skeptic | SHARED-DIAG-010 and RH8304-001 state the RH8304 exception by one instance | State it by its cause | Also covers an inline element and an element behind `&#32;` | RH8304 reports as today | - |
 | 22 | Test implementer | Fix All of RH8305 and RH8307 differs from the single fixes in document order (11-test-implementer.md, *Finding*) | In scope, repaired in this run | Introduced by 4A; SHARED-FIX-002 is unchanged and demands equality; the repository has a shared provider for document order (`DocumentOrderFixAllProvider`), so no new mechanism is due | SHARED-FIX-002 and 14A give the one output | - |
 | 23 | Implementer | Optional parameter of `BuildReplacement` kept for four tests; row of the phase in `sdd/formatter-architecture.md` | Leave both as they are | The default means "not indented"; the row is still true | Internal | b19ee6f |
+| 24 | Auditor | Finding 1: indentation of an element behind a rebuilt element with a tag that spans lines (17-auditor.md) | Form (b) for members 3 and 4: behind such an element, the rest of that line waits for the next round. Member 5 is excluded in FMT-DOC-019 by its cause | One cheap condition that reads the line again instead of computing it; member 5 would need more reasoning for a rare class, which `sdd/policy.md` refuses | Members 3 and 4 get the output FMT-DOC-019 already demands; member 5 is a refused rare class; name it in the PR | - |
 
 ## Follow-up candidates
 
@@ -99,4 +100,10 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Text repair done (9a51e2a, 15-spec-author.md). Running: spec checker on the repair (16) and the full audit (17); then validator (18). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
+Audit of fa99e59: findings (17-auditor.md). Repair round 2, worklist:
+
+- Finding 1, members 3 and 4 (decision 24): tests by the test implementer (19), code by the implementer (20).
+- Finding 1, member 5 (decision 24): one sentence in FMT-DOC-019 by the spec author (18), at the same time as 19.
+- Finding 2, code comments: the implementer (20), who edits that file anyway.
+
+Then cleaner (21), spec checker (22), auditor on the repair (23), validator (24). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
