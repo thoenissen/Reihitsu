@@ -119,17 +119,20 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 29 | auditor (finding 6 of `33`, repeats the class) | RH5402's own `guardSpan` is isolated by no test | One no-fix test, plus the hint of `33`: a `/** */` comment over lines behind a body in `StatementBracesCodeFixProviderBase`. `33` missed one more, RH5203, which `35` found and pinned while mutating every comment check no handover names. A check hidden behind a helper whose name does not show it may remain; that rest is accepted | The code is right, only tests are missing | Tests only | |
 | 30 | lead | The validator was stopped after its build | It starts again on the tree with the test of decision 29 | It has to run on the final tree | No output changes | |
 | 31 | validator (`34`) | Cost test `ApplyingAJointFixAllGrowsLinearlyBesideACommentOnALineItDoesNotChange`: ratio 16.7, bound 16, once; 6 of 6 repeats by the lead passed on an idle machine. The default set passed whole | Repair round 2: find out whether the growth is the production code's or the measurement's, then repair that. The bound is not simply raised | A test at its bound fails CI at random, or hides a cost that is not linear | No output changes | |
+| 32 | auditor (`38`, pass) | Two wrong documentation comments in the cost test file | The cleaner corrects them, proven text-only; no further audit | `squad/lead.md`, section 7 | Comments only | |
 
 ## Follow-up candidates
 
 - Cleanup, test code only (`21`): the cost test classes of RH8205 and RH5107 each keep a private copy of the diagnostic provider that `Base/FixedDiagnosticProvider.cs` now holds. `register`, unless `findings.md` puts it in the run.
 
+- Cost, exists on `main` (`37`): the RH5518 joint Fix All walks the siblings of each attribute list, quadratic in the members of one class: 0.1 s for 1600 lists, 1.3 s for 6400. No damage to user code, no corpus file named. `register`.
+
 ## Next step
 
-Audited SHAs: dfaef9c (full, `19`), ec92cac (`31`), 45c6b23 (`33`), 5fbd7d9 (`36`, pass). The validator (`34`) failed on one cost test only.
+Audited SHAs: dfaef9c (full, `19`), ec92cac (`31`), 45c6b23 (`33`), 5fbd7d9 (`36`), 87f0aa3 (`38`, pass with two comment findings).
 
-1. Repair round 2 of 3: test implementer (`37-test-implementer.md`), decision 31; implementer only if the production code is the cause.
-2. In parallel: auditor on the repair (reads only) and validator, again on the whole tree.
-3. Publish (section 8 of `squad/lead.md`). The register entry `fixed-diagnostic-provider-copies.md` exists: sighting, and `Base/FixedDiagnosticProvider.cs` as the shared class. No issue manager. Fixtures for the PR's before and after examples: `/tmp/prfix`.
+1. Cleaner (`39-cleaner.md`): the two comments, text-only.
+2. Validator on the whole final tree (`40-validator.md`).
+3. Publish (section 8 of `squad/lead.md`): note, register, PR text (draft in `/tmp/pr-body.md`). No issue manager.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
