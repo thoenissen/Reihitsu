@@ -76,7 +76,13 @@ Batch 2 (numbers 8 to 13): the maintainer took every recommendation, so 8C, 9A, 
 - **12A** — `general-notes.md` gets the text of `03-skeptic.md`, question 2, option A; the examples of RH5409 to RH5411 move their comment onto its own line.
 - **13B** — a comment on a line with code is not declared unsupported.
 
-Batch 3 (numbers 14 to 18), no answer yet: 14 to 17 as in `04-spec-author.md`, same options; 18 confirms the change doc's entry 12 (A: the RH5104 fix is withheld in its four cases, recommended; B: there the comment goes above its own line as today).
+Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15A, 16A, 17A, 18A. 14 to 17 are the questions of `04-spec-author.md` with the same options, inputs, and boundaries.
+
+- **14A** — behind an accessor, or an element of a comma-separated list, that spans lines: above the line on which it starts.
+- **15A** — behind the first line of a member with attributes or documentation above it, or behind an attribute list below documentation or another attribute list: above both.
+- **16A** — behind an embedded statement without braces, or the statement behind a label: above that inner statement.
+- **17A** — behind the last token of a statement or member that ends with a string over several lines: above the statement or member.
+- **18A** — the change doc's entry 12 is confirmed: no RH5104 fix where the new place would stand with another member, in front of another comment, outside the comment's directive branch, or would make the comment documentation. Shown as the complete list of causes.
 
 ## Decisions taken
 
@@ -95,4 +101,4 @@ None yet.
 
 ## Next step
 
-Wait for the answers to 14 to 18. Then a spec author carries them out and accepts the change doc; then the test implementer.
+Fresh spec author carries out 14 to 18 and accepts the change doc (`05-spec-author.md`). Then the test implementer (`06`).
