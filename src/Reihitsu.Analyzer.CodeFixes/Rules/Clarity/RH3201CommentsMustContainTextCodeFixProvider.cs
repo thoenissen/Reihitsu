@@ -120,9 +120,9 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// Determines whether the comment can be removed without joining the token in front of it and the token after it
     /// into other tokens. Every comment between the two tokens is removed for the check, so a comment that stands
     /// next to other comments is withheld as well: removing them one after another, or together with Fix All, would
-    /// join the tokens just the same. The same check covers a conditional directive between the two tokens: where
-    /// the comments together decide which code the compiler reads, the fix can be withheld for each of them, although
-    /// removing one of them alone leaves every directive valid
+    /// join the tokens just the same. The same check can also withhold the fix where a
+    /// directive of any kind stands between the token in front of the comment and the token after it, or the end of the
+    /// file, although removing this comment alone leaves every directive valid
     /// </summary>
     /// <param name="root">Root</param>
     /// <param name="commentTrivia">Comment trivia</param>
