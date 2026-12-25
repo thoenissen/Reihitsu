@@ -83,6 +83,8 @@ Before publishing, re-check the seven deferred-register entries `03-skeptic.md` 
 
 ## Next step
 
-Test implementer corrects the two tests of decisions 14 and 15 (`08-test-implementer.md`). Then cleaner, spec checker, auditor, validator.
+Merge `origin/main` (a10fb12) into the branch. It brings thoenissen/Reihitsu#2488 (`/***` is an ordinary comment), thoenissen/Reihitsu#2489 (RH8302 keeps a blank line that keeps a directive valid), and thoenissen/Reihitsu#2491. Conflicts: specs RH3201, RH8302, SHARED-BLANK-011, comment-placement; code RH3201 fix, `CommentTouchUtilities`, `DocumentingCommentUtilities`; test `RH3201EmptyLineBetweenCommentsTests`. The merge stays open in the working tree while the owners resolve in turn, without a commit: spec author (`08-spec-author.md`), test implementer (`09-test-implementer.md`, with decisions 14 and 15), implementer (`10-implementer.md`), who concludes the merge commit. If the tree is lost, start the merge again.
+
+Then cleaner, spec checker, auditor, validator.
 
 For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
