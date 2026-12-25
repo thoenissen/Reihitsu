@@ -54,4 +54,4 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 ## Status
 
 Audited SHA: 7ac4d4d (findings: one medium, cost). Repair round 1 of 3 is open.
-Worklist: (a) test implementer: cost test for the gap without a comment, three test names (12); (b) spec author: wording hint (11); (c) implementer: linear insertion (13). Then cleaner, spec checker, auditor on the repair only, validator, publish.
+Done: (b) wording (11, f22b7bb), (a) tests (12, 86cf108; cost test red on the head). Next: (c) implementer: linear insertion (13), then cleaner (14), spec checker (15), auditor on the repair only (16), validator (17), publish.
