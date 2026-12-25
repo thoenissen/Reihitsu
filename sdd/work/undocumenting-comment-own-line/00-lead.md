@@ -78,14 +78,16 @@ If a repair under 4 needs more than a small change per place, the implementer re
 
 ## Follow-up candidates
 
-1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark (issue, register, or drop) before publishing.
-2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`), or a parameter, below a comment line of any kind; no requirement says so (`04-spec-author.md`, `06-spec-author.md`). Damages nothing, no hit in `src/`. Mark before publishing.
+1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark: register.
+2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`), or a parameter, below a comment line of any kind; no requirement says so (`04-spec-author.md`, `06-spec-author.md`). Damages nothing, no hit in `src/`. Mark: register.
 3. RH3102: the fix joins two lines when `/* a */` stands in front of the `;`: `O(); /* a */ ;` with `O();` below becomes `O(); /* a */         O();` (`06-spec-author.md`). With a directive on the next line the result does not compile (`N(); /* h */ ;` above `#region R`; `scripts/apply-fix.sh` reports `invalid-result`, `05-test-implementer.md`). Damages user code: yes. No hit in `src/`. Mark: issue.
 
 Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-doc-comment-between-header-and-brace.md` and `doc-comment-between-property-name-and-accessors.md` are out of date; `rh3201-fix-joins-detached-doc-comment.md` is decided on main), and *Deferred register* in `12-spec-author.md` (`doc-comments-separated-by-blank-line-at-end-of-file.md` is partly out of date), and re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
 ## Next step
 
-The second merge (738d9ca) is concluded (19ab76c); all five projects green. Next: cleaner (`15-cleaner.md`) and spec checker (`16-spec-checker.md`) side by side, since the first changes only C# and the second changes nothing; then auditor (full), validator, issue manager (candidate 3; mark candidates 1 and 2 first).
+The cleaner is clean (`15-cleaner.md`). Spec checker worklist (`16-spec-checker.md`), all wording, no output affected: findings 1 and 2 to the spec author (`17-spec-author.md`), finding 3 to the implementer (`18-implementer.md`, a comment only), side by side. The spec checker does not run again for them: the first two are table entries, the third a comment. The auditor reads them.
+
+Then auditor (full), validator, issue manager (candidate 3).
 
 For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
