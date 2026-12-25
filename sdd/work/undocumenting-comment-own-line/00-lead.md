@@ -85,6 +85,8 @@ Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-do
 
 ## Next step
 
-The merge of `origin/main` (a10fb12) is concluded (cc97634); all five projects green. Next: cleaner (`11-cleaner.md`), spec checker (`12-spec-checker.md`), auditor (full), validator, issue manager (candidate 3; mark candidates 1 and 2 first).
+The cleaner found nothing to change (`11-cleaner.md`). `origin/main` moved again: 738d9ca, thoenissen/Reihitsu#2490 (documentation elements laid out completely, inline elements kept as written). It conflicts in the specs RH8304, RH8305, RH8307, and FMT-DOC; the code `DocumentationCommentUtilities` and `DocumentationCommentFormattingPhase`; and the tests of RH8305 and RH8307. Same procedure as for the first merge, open in the working tree: spec author (`12-spec-author.md`), test implementer (`13-test-implementer.md`), implementer (`14-implementer.md`), who concludes the merge commit.
+
+Then cleaner, spec checker, auditor (full), validator, issue manager (candidate 3; mark candidates 1 and 2 first).
 
 For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
