@@ -72,7 +72,7 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 | 15 | Implementer | `RH5020...DocumentationOfADeclarationIsNotReported` holds an unmarked `// note` directly below a field | The fixture is wrong; it gets a blank line above `// note` | RH5020-001 reports an ordinary comment there on `main` too | Unchanged requirement | cc97634 |
 | 16 | Merge, spec author | RH3201-009: an empty `///` or `/** */` between an older detached comment and a declaration's documentation | Reported, no fix, like the empty `//` there | main's requirement reads so already; the fix would turn a remark into documentation | Withheld fix for a rare class; name it in `Review notes` | cc97634 |
 | 17 | Merge, spec author | RH3201-009: the older comment is itself empty | Only its own fix is offered at first; the separator's follows once it is gone | Same cause as 16, no extra code | Withheld fix for a rare class; name it in `Review notes` | cc97634 |
-| 18 | Second merge, spec author | Entry 9 of main's `documentation-element-tags-and-inline-elements.md` and the RH5205 test `FixLaysOutTheDocumentationElementsInsideTheLambda` lay out a comment in front of a local function | Its text stays as written; the test changes. Name it in `Review notes` | The comment documents nothing. That doc decided the element layout, not whether it holds for such a comment: no decision or question of that run names the case | Batch 1, answer 3 names every position in which the comment documents nothing | merge 2 |
+| 18 | Second merge, spec author | Entry 9 of main's `documentation-element-tags-and-inline-elements.md` and the RH5205 test `FixLaysOutTheDocumentationElementsInsideTheLambda` lay out a comment in front of a local function | Its text stays as written; the test changes. Name it in `Review notes` | The comment documents nothing. That doc decided the element layout, not whether it holds for such a comment: no decision or question of that run names the case | Batch 1, answer 3 names every position in which the comment documents nothing | 19ab76c |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
@@ -86,8 +86,6 @@ Before publishing, follow *Deferred register* in `08-spec-author.md` (`rh5403-do
 
 ## Next step
 
-The cleaner found nothing to change (`11-cleaner.md`). `origin/main` moved again: 738d9ca, thoenissen/Reihitsu#2490 (documentation elements laid out completely, inline elements kept as written). It conflicts in the specs RH8304, RH8305, RH8307, and FMT-DOC; the code `DocumentationCommentUtilities` and `DocumentationCommentFormattingPhase`; and the tests of RH8305 and RH8307. Same procedure as for the first merge, open in the working tree: spec author (`12-spec-author.md`), test implementer (`13-test-implementer.md`), implementer (`14-implementer.md`), who concludes the merge commit.
-
-Then cleaner, spec checker, auditor (full), validator, issue manager (candidate 3; mark candidates 1 and 2 first).
+The second merge (738d9ca) is concluded (19ab76c); all five projects green. Next: cleaner (`15-cleaner.md`) and spec checker (`16-spec-checker.md`) side by side, since the first changes only C# and the second changes nothing; then auditor (full), validator, issue manager (candidate 3; mark candidates 1 and 2 first).
 
 For the auditor's attention: `DocumentingCommentUtilities.IsDocumentingComment` now also counts, in mode `None`, a comment written behind one member as documentation of the next (SHARED-COMMENT-001); every rule that uses it is affected.
