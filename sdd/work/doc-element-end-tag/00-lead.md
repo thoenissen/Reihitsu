@@ -30,16 +30,23 @@ The maintainer took the recommended option of all three output questions in 01-s
 |---|---|---|---|---|---|---|
 | 1 | Spec author | The five internal choices of 01-spec-author.md (judge by name, case-insensitively; when the end side applies; nested block elements; RH8307 not widened) | Accepted | They follow existing requirements and P11 | The outputs they touch are shown in the open questions or stay as today | – |
 | 2 | Spec author | Internal choices of 02-spec-author.md (prefixed names, text beside a moved end tag, one block form, two requirements) | Accepted | 3A's list is complete; the formatter does not reflow prose | Prefixed names keep today's output; the rest follows FMT-DOC-009, FMT-DOC-011 and the change doc's shown outputs | b50a0a2 |
+| 3 | Skeptic | Architecture finding: RH8307 and the formatter would both own the inline names, next to their copied misalignment predicate | One owner in `Reihitsu.Core` for the inline decision and the predicate; the registered cleanup `rh8307-misaligned-element-predicate-copy` joins as an adjacent fix and its entry is deleted | The narrow fix would add a second copy; the run changes both holders | Moves a decision, changes no output | - |
+| 4 | Skeptic | Internal choices of 03-skeptic.md (line on which a start tag ends or starts; FMT-DOC-017 named alike in FMT-DOC-003, -004, -012, -013; RH8305 names FMT-DOC-016 and -017) | Take all; the start-tag wording follows the answer to question 5 | Precise wording | Wording only | - |
+| 5 | Skeptic | Goals: block list of goal 2 and the label "bug fix" | Replaced by answer 3A; stated in the PR | Maintainer answer | Decided by 3A | - |
+| 6 | Lead | Decision 2 took content beside the end of a multi-line start tag as internal | Withdrawn; asked as question 5 | It changes visible output | It does not hold; hence the question | - |
 
 ## Follow-up candidates
 
 - `register` - RH8307 is silent on an end tag behind the last content line (02-spec-author.md). No corpus hit, no damage.
-- `register` - Content beside the end of a start tag that spans lines is left as written (02-spec-author.md). Corpus not searched, no damage.
+- `register`, only when question 5 is answered A or B - RH8307 is silent on content beside the end of a start tag that spans lines (03-skeptic.md). No hit in `src/`, no damage.
 
-## Open output questions (next batch, after the skeptic)
+## Open output questions (asked, numbered for the maintainer)
 
-- 02-spec-author.md, question 1: indentation of the lines a nested, indented element gains (A, B, C).
+- 4: 02-spec-author.md, question 1 (indentation), with the neighbour in 03-skeptic.md.
+- 5: 03-skeptic.md, question 1 (start tag that spans lines).
+- 6: 03-skeptic.md, question 2 (elements inside `<code>`).
+- 7: 03-skeptic.md, question 3 (empty first line).
 
 ## State
 
-Change doc and spec diff written (b50a0a2, c1bdc19). Next: skeptic, then the batch, then the spec author with the answers and `Status: Accepted`, then the test implementer.
+Skeptic done (4c23947). Waiting for the answers to 4 to 7; then a spec author carries them and decisions 3 and 4 out and sets `Status: Accepted`; then the test implementer.
