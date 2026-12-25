@@ -111,7 +111,8 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 21 | auditor (finding 4) | Comment guards no test isolates any more | One no-fix test per guard the auditor names, with a comment that does not count under SHARED-FIX-017 | Without them a regression would delete comments unseen | Tests only | |
 | 22 | spec author | How decision 18 is judged | The three internal choices of `20-spec-author.md`: per step of RH5104-010, so `int _s; int _t; // t` below documentation keeps its fix; top-level statements and namespaces are no members; a brace in front counts as code outside | Decision 18 read literally would refuse what 15A offers | 15A, 18A and decision 9 decide each | ade4b4f |
 | 23 | implementer | `/** x */ a =` / `1; // c`, whose `/** */` documents nothing, is untested | One no-fix test (`23-test-implementer.md`) | The first paragraph of RH5104-007 refuses it | An unchanged requirement decides it | |
-| 24 | implementer | `/// <summary>a</summary>` / `int _a; } // type end`: no fix | Stays; no wording change unless the spec checker finds the text unclear | RH5104-010 goes to the type's first line, and the inner member's documentation stands in between (RH5104-007, first paragraph) | An unchanged requirement decides it | |
+| 24 | implementer | `/// <summary>a</summary>` / `int _a; } // type end`: no fix | Stays; RH5104-007 says it (finding 1 of `24`) | RH5104-010 goes to the type's first line, and the inner member's documentation stands in between (18A: in front of another comment; 9A excepts only the member's own documentation) | Follows 18A as a pattern; the PR lists it | |
+| 25 | lead | `main` moved to da0ea35 (#2486: a documentation comment that documents nothing is an ordinary comment everywhere), 15 conflicts | Merge before the audit of the repair, so that one audit covers both | The PR could not be merged otherwise | 4A and 11A decide the cells where both meet: such a comment counts wherever RH5104 reports it | |
 
 ## Follow-up candidates
 
@@ -119,9 +120,12 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 is implemented (be1c446).
+Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 is implemented (be1c446); the spec checker's two wording findings on it (`24`) are open.
 
-1. In parallel: test implementer (`23-test-implementer.md`: decision 23) and spec checker (`24-spec-checker.md`).
-2. Cleaner (`25`), then the auditor on the repair (`26`), then the validator (`27`).
+Merge of `origin/main` da0ea35 in one tree:
+
+1. In parallel: spec author (`25-spec-author.md`: the 7 conflicted specs, other specs that meet SHARED-FIX-017, and the two findings of `24` in the same files) and implementer (`26-implementer.md`: the RH5114 fix, production code only).
+2. Test implementer (`27-test-implementer.md`): the 7 conflicted test files, other tests, commits the merge.
+3. Cleaner (`28`) and spec checker (`29`) in parallel, auditor on the repair and the merge (`30`), validator (`31`).
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
