@@ -44,8 +44,8 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 | 4 | Spec author | Reading of 8A for a directive on the outer side of a group (04, cases 17 and 19) | Accepted: 8A covers the inner side; the outer side follows 4A and 5A | the question tied its comment cases to "as today", where the outer side already has the blank line below the directive | covered by answers 4A, 5A, 8A; list it in the PR | ef441b8 |
 | 5 | Spec author | Accept the change doc | Accepted | every visible change is answered or listed as following an answer (04, table of 24 cases, which goes into the PR's Review notes) | all decided by 1B to 9A | ef441b8 |
 | 6 | Implementer | Two rows of `LineThatEndsAtALineBreakKeepsOneLineBreakInFrontOfTheSemicolon` (06) assert no blank line in front of a `#warning` / `#pragma warning disable` between two classes | The rows are wrong; the test implementer updates them | answers 1B and 3A give one output | decided by 1B and 3A | 51ebeaa |
-| 7 | Auditor | Finding 1 (10): the blank-line phase is quadratic in a gap of alternating restoring and switching directives | Repair round 1, although other phases are quadratic there on `main` too | PR-introduced, and a small repair | cost only | |
-| 8 | Auditor | Hints (10): FMT-BLANK-026 does not name FMT-BLANK-011's blank line in front of a group behind the using block; three old test names | Both repaired in round 1 | cheap, and the spec stays exact | wording; today's output is unchanged and FMT-BLANK-011 demands it | |
+| 7 | Auditor | Finding 1 (10): the blank-line phase is quadratic in a gap of alternating restoring and switching directives | Repair round 1, although other phases are quadratic there on `main` too | PR-introduced, and a small repair | cost only | 73bd4d6 |
+| 8 | Auditor | Hints (10): FMT-BLANK-026 does not name FMT-BLANK-011's blank line in front of a group behind the using block; three old test names | Both repaired in round 1 | cheap, and the spec stays exact | wording; today's output is unchanged and FMT-BLANK-011 demands it | f22b7bb, 86cf108 |
 
 ## Follow-up candidates
 
@@ -53,5 +53,5 @@ Earlier answers that stand until changed are in `sdd/changes/2026-12/blank-lines
 
 ## Status
 
-Audited SHA: 7ac4d4d (findings: one medium, cost). Repair round 1 of 3 is open.
-Done: (b) wording (11, f22b7bb), (a) tests (12, 86cf108; cost test red on the head). Next: (c) implementer: linear insertion (13), then cleaner (14), spec checker (15), auditor on the repair only (16), validator (17), publish.
+Audited SHA: 7ac4d4d (findings: one medium, cost). Repair round 1 of 3: every owner is done (11 f22b7bb, 12 86cf108, 13 73bd4d6).
+Next: cleaner (14), spec checker (15), auditor on the repair only (16), validator (17), publish.
