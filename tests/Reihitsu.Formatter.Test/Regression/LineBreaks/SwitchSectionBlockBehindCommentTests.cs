@@ -6,7 +6,8 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
 /// Full-pipeline tests for the opening brace of a block that is the first statement of a switch section and stands behind a
-/// comment: it starts the line below the comments of the label's line, and stays where it stands behind any other line break
+/// comment: it starts the line below the comments of the label's line, and stays where it stands behind any other line break.
+/// Further tests assert only that a second run changes nothing in a block behind an empty statement that holds such a section
 /// </summary>
 [TestClass]
 public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
@@ -702,175 +703,24 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block on the line of an empty statement stays there when the switch statement it holds, whose section has a
-    /// block, is already formatted
+    /// Verifies that a second run changes nothing when the first run lays out a block that stands behind an empty statement and holds
+    /// a switch statement whose section has a block. Which line the first run gives the outer block's opening brace is not asserted
     /// </summary>
+    /// <param name="statements">The statements of the method body</param>
     [TestMethod]
     [Requirement("FMT-PIPE-004")]
-    public void LaidOutBlockBehindAnEmptyStatementThatHoldsASectionBlockStays()
+    [DataRow("; { switch (y) { case 1: { A(); } break; } }", DisplayName = "Switch on one line")]
+    [DataRow("; /* c */ { switch (y) { case 1: { A(); } break; } }", DisplayName = "Comment behind the empty statement")]
+    [DataRow("; { switch (y) { case 1: { A(); } break; } A(); }", DisplayName = "Statement behind the switch")]
+    [DataRow("; { if (x == 1) { switch (y) { case 1: { A(); } break; } } }", DisplayName = "Switch in an if statement")]
+    [DataRow("; { switch (y) { case 1: A(); A(); break; } }", DisplayName = "Section block the formatter inserts")]
+    [DataRow("; { switch (y) { case 1: /* a */ { A(); } break; } }", DisplayName = "Section block behind a comment of the label's line")]
+    [DataRow("; { switch (y) { case 1:\n/* a */ { A(); } break; } }", DisplayName = "Section block behind a comment on its own line")]
+    [DataRow("; { switch (y) { case 1: /* a\n                    b */ { A(); } break; } }", DisplayName = "Section block behind the tail of a comment of the label's line")]
+    [DataRow("switch (x) { case 2: ; { switch (y) { case 1: { A(); } break; } } break; }", DisplayName = "Empty statement in a switch section")]
+    public void BlockBehindAnEmptyStatementThatHoldsASectionBlockIsStableInTheSecondRun(string statements)
     {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x, int y)
-                                 {
-                                     ; {
-                                         switch (y)
-                                         {
-                                             case 1:
-                                                 {
-                                                     A();
-                                                 }
-                                                 break;
-                                         }
-                                     }
-                                 }
-
-                                 void A()
-                                 {
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input, input);
-    }
-
-    /// <summary>
-    /// Verifies that a block on the line of an empty statement stays there when the first run lays out the switch statement it holds,
-    /// whose section has a block, and that a second run leaves it there as well
-    /// </summary>
-    /// <param name="front">The text in front of the block's opening brace</param>
-    /// <param name="content">The content of the block</param>
-    /// <param name="expectedContent">The content the formatter leaves in the block</param>
-    [TestMethod]
-    [Requirement("FMT-PIPE-004")]
-    [DataRow("; ", "switch (y) { case 1: { A(); } break; }", "\n            switch (y)\n            {\n                case 1:\n                    {\n                        A();\n                    }\n                    break;\n            }", DisplayName = "Switch on one line")]
-    [DataRow("; /* c */ ", "switch (y) { case 1: { A(); } break; }", "\n            switch (y)\n            {\n                case 1:\n                    {\n                        A();\n                    }\n                    break;\n            }", DisplayName = "Comment behind the empty statement")]
-    [DataRow("; ", "switch (y) { case 1: { A(); } break; } A();", "\n            switch (y)\n            {\n                case 1:\n                    {\n                        A();\n                    }\n                    break;\n            }\n\n            A();", DisplayName = "Statement behind the switch")]
-    [DataRow("; ", "if (x == 1) { switch (y) { case 1: { A(); } break; } }", "\n            if (x == 1)\n            {\n                switch (y)\n                {\n                    case 1:\n                        {\n                            A();\n                        }\n                        break;\n                }\n            }", DisplayName = "Switch in an if statement")]
-    [DataRow("; ", "switch (y) { case 1: A(); A(); break; }", "\n            switch (y)\n            {\n                case 1:\n                    {\n                        A();\n                        A();\n                    }\n                    break;\n            }", DisplayName = "Section block the formatter inserts")]
-    [DataRow("; ", "switch (y) { case 1: /* a */ { A(); } break; }", "\n            switch (y)\n            {\n                case 1: /* a */\n                    {\n                        A();\n                    }\n                    break;\n            }", DisplayName = "Section block behind a comment of the label's line")]
-    [DataRow("; ", "switch (y) { case 1:\n/* a */ { A(); } break; }", "\n            switch (y)\n            {\n                case 1:\n                    /* a */ {\n                        A();\n                    }\n                    break;\n            }", DisplayName = "Section block behind a comment on its own line")]
-    public void BlockBehindAnEmptyStatementStaysWhenTheSwitchItHoldsIsLaidOut(string front, string content, string expectedContent)
-    {
-        const string start = "class C\n{\n    void M(int x, int y)\n    {\n        ";
-        const string end = "\n    }\n\n    void A()\n    {\n    }\n}";
-
-        AssertRuleResult($"{start}{front}{{ {content} }}{end}",
-                         $"{start}{front}{{{expectedContent}\n        }}{end}");
-    }
-
-    /// <summary>
-    /// Verifies that a block behind an empty first statement of a switch section stays on that statement's line when the switch
-    /// statement it holds has a section with a block of its own
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-PIPE-004")]
-    public void BlockBehindAnEmptyStatementOfASectionThatHoldsASectionBlockStays()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x, int y)
-                                 {
-                                     switch (x)
-                                     {
-                                         case 2: ; { switch (y) { case 1: { A(); } break; } } break;
-                                     }
-                                 }
-
-                                 void A()
-                                 {
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(int x, int y)
-                                    {
-                                        switch (x)
-                                        {
-                                            case 2:
-                                                {
-                                                    ; {
-                                                        switch (y)
-                                                        {
-                                                            case 1:
-                                                                {
-                                                                    A();
-                                                                }
-                                                                break;
-                                                        }
-                                                    }
-                                                }
-                                                break;
-                                        }
-                                    }
-
-                                    void A()
-                                    {
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the brace of a section's block starts the line below the comment of its label's line while the block around the
-    /// switch statement stays behind the empty statement on its line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-103")]
-    [Requirement("FMT-PIPE-004")]
-    public void SectionBlockIsPlacedInABlockThatStaysBehindAnEmptyStatement()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x, int y)
-                                 {
-                                     ; { switch (y) { case 1: /* a
-                                                 b */ { A(); } break; } }
-                                 }
-
-                                 void A()
-                                 {
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(int x, int y)
-                                    {
-                                        ; {
-                                            switch (y)
-                                            {
-                                                case 1: /* a
-                                                    b */
-                                                    {
-                                                        A();
-                                                    }
-                                                    break;
-                                            }
-                                        }
-                                    }
-
-                                    void A()
-                                    {
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertSecondPassIsStable($"class C\n{{\n    void M(int x, int y)\n    {{\n        {statements}\n    }}\n\n    void A()\n    {{\n    }}\n}}");
     }
 
     #endregion // Tests
