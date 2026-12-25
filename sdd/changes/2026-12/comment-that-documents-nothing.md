@@ -1,0 +1,700 @@
+# A comment that documents nothing is an ordinary comment, wherever it stands
+
+| | |
+|---|---|
+| Status | Draft |
+| Date | 2026-12 |
+| Affected requirements | FMT-DOC-003, FMT-DOC-004, FMT-DOC-013, FMT-DOC-014, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-018, FMT-BLANK-020, FMT-CLEAN-006, FMT-SWITCH-007, FMT-USING-006, FMT-USING-010, SHARED-BLANK-011, RH3201-001, RH3201-002, RH3201-003, RH3201-004, RH3201-005, RH5020-001, RH5020-002, RH5020-004, RH5020-005, RH8301-001, RH8301-002, RH8302-001, RH8302-002, RH8303-001, RH8303-002, RH8304-001, RH8304-002, RH8305-001, RH8305-002, RH8307-001, RH8307-002 (all changed), FMT-BLANK-012, RH5114-003, RH8304-004 (all clarified) |
+| Depends on | [A documentation comment behind code moves only when it documents a declaration](documentation-comments-behind-code.md) |
+
+## What
+
+A `///` or `/** */` comment that documents no declaration, as the compiler reads it (SHARED-COMMENT-001), is an ordinary comment for the formatter and for the rules named below. This held for a comment written behind code; now it holds wherever the comment stands, such as on a line of its own in a method body, behind an attribute list, or in front of a parameter.
+
+- **The blank lines below it** are decided as below a `//` or `/* */` comment: the author's stay, collapsed to one, and go in front of a closing brace (FMT-BLANK-010). RH8302 does not report them.
+- **The blank line above a `/** */` comment that shares its line with the code behind it** is decided as above a `/* */` comment there (FMT-BLANK-018).
+- **The text of a `///` comment** stays as written (FMT-DOC-003). RH8301, RH8304, RH8305, and RH8307 do not report it.
+- **RH5020 asks for the blank line above it**, where it asks for one above a `//` or `/* */` comment. RH8303 reports only a comment that documents a declaration.
+- **RH3201 reports it when it is empty**, on a line of its own and behind code.
+
+A comment that documents a declaration is laid out and reported as before.
+
+## Why
+
+The compiler ignores such a comment, so it is a remark like any other. The formatter and the rules treated it as documentation as soon as it stood on a line of its own: they removed the blank line the author left below it, rewrote its text into the layout of a documentation header, and asked for a blank line where the same remark in `/* */` gets none. The same comment behind code was already treated as an ordinary one, so the result depended on the line it stood on.
+
+## Visible output changes
+
+*Before* is the output on `main`, *After* the output of this change.
+
+### 1. The blank line below the comment stays
+
+Input:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+
+        /** x */
+
+        a--;
+
+        /// y
+
+        a++;
+
+        /// first
+
+        /// second
+        a--;
+    }
+
+    [Obsolete]
+
+    /** z */
+
+    void A()
+    {
+    }
+
+    int N(int a,
+
+          /** v */
+
+          int b)
+    {
+        return a + b;
+    }
+
+    /** documents _b */
+
+    int _b;
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+
+        /** x */
+        a--;
+
+        /// y
+        a++;
+
+        /// first
+        /// second
+        a--;
+    }
+
+    [Obsolete]
+
+    /** z */
+    void A()
+    {
+    }
+
+    int N(int a,
+
+          /** v */
+          int b)
+    {
+        return a + b;
+    }
+
+    /** documents _b */
+    int _b;
+}
+```
+
+RH8302 reports the blank line below each of the six comments of the input.
+
+After — RH8302 reports only the one below `/** documents _b */`:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+
+        /** x */
+
+        a--;
+
+        /// y
+
+        a++;
+
+        /// first
+
+        /// second
+        a--;
+    }
+
+    [Obsolete]
+
+    /** z */
+
+    void A()
+    {
+    }
+
+    int N(int a,
+
+          /** v */
+
+          int b)
+    {
+        return a + b;
+    }
+
+    /** documents _b */
+    int _b;
+}
+```
+
+### 2. No blank line above a `/** */` comment that shares its line with the code behind it
+
+Input:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete]
+    /** x */ void M(int a)
+    {
+        a++;
+        /** y */ a--;
+        N(a,
+          /** z */ 2);
+
+        if (a > 0)
+        {
+            a++;
+
+        /** b */ }
+
+        /** e */ else
+        {
+            a--;
+        }
+    }
+
+    void N(int a, int b)
+    {
+    }
+
+    int _a;
+    /** documents _b */ int _b;
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete]
+
+    /** x */ void M(int a)
+    {
+        a++;
+
+        /** y */ a--;
+        N(a,
+
+          /** z */ 2);
+
+        if (a > 0)
+        {
+            a++;
+
+        /** b */ }
+
+        /** e */ else
+        {
+            a--;
+        }
+    }
+
+    void N(int a, int b)
+    {
+    }
+
+    int _a;
+
+    /** documents _b */ int _b;
+}
+```
+
+After:
+
+```csharp
+using System;
+
+class C
+{
+    [Obsolete]
+    /** x */ void M(int a)
+    {
+        a++;
+        /** y */ a--;
+        N(a,
+          /** z */ 2);
+
+        if (a > 0)
+        {
+            a++;
+        /** b */ }
+        /** e */ else
+        {
+            a--;
+        }
+    }
+
+    void N(int a, int b)
+    {
+    }
+
+    int _a;
+
+    /** documents _b */ int _b;
+}
+```
+
+### 3. The text of a `///` comment stays as written
+
+Input:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+
+        ///w
+        a--;
+
+        ///<summary>Local.</summary>
+        a++;
+
+        /// <summary>One.</summary><remarks>Two
+        /// three</remarks>
+        a--;
+    }
+
+    [Obsolete]
+
+    /// <summary>Behind the attribute list.</summary>
+    void A()
+    {
+    }
+
+    ///<summary>Documents _b.</summary>
+    int _b;
+}
+```
+
+Before:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+
+        /// w
+        a--;
+
+        /// <summary>
+        /// Local.
+        /// </summary>
+        a++;
+
+        /// <summary>
+        /// One.
+        /// </summary><remarks>
+        /// Two
+        /// three
+        /// </remarks>
+        a--;
+    }
+
+    [Obsolete]
+
+    /// <summary>
+    /// Behind the attribute list.
+    /// </summary>
+    void A()
+    {
+    }
+
+    /// <summary>
+    /// Documents _b.
+    /// </summary>
+    int _b;
+}
+```
+
+RH8301 reports `///w` and both `///<summary>` lines, RH8305 all four summaries, and RH8304 and RH8307 the `<remarks>` element.
+
+After — RH8301 and RH8305 report only the comment that documents `_b`, and RH8304 and RH8307 nothing:
+
+```csharp
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        a++;
+
+        ///w
+        a--;
+
+        ///<summary>Local.</summary>
+        a++;
+
+        /// <summary>One.</summary><remarks>Two
+        /// three</remarks>
+        a--;
+    }
+
+    [Obsolete]
+
+    /// <summary>Behind the attribute list.</summary>
+    void A()
+    {
+    }
+
+    /// <summary>
+    /// Documents _b.
+    /// </summary>
+    int _b;
+}
+```
+
+A comment that sorting puts above its using directive (FMT-USING-006) keeps its text as well. Input:
+
+```csharp
+using System.Text; ///<summary>a</summary>
+using System.Linq;
+
+class C
+{
+    int _a;
+}
+```
+
+Before:
+
+```csharp
+using System.Linq;
+
+/// <summary>
+/// a
+/// </summary>
+using System.Text;
+
+class C
+{
+    int _a;
+}
+```
+
+After:
+
+```csharp
+using System.Linq;
+
+///<summary>a</summary>
+using System.Text;
+
+class C
+{
+    int _a;
+}
+```
+
+Whitespace behind `///` on a line without other text stays too, as behind `//`.
+
+### 4. RH5020 reports the comment instead of RH8303
+
+Before:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        {|RH8303:///|} <c>x</c>
+        /// more
+        a--;
+        {|RH8303:/**|} y */
+        a++;
+        {|RH8303:/**|} z */ a--;
+
+        switch (a)
+        {
+            case 1:
+                {|RH8303:/**|} first */
+                a++;
+                break;
+        }
+    }
+
+    int _a;
+    {|RH8303:/**|} documents _b */
+    int _b;
+}
+```
+
+After — the comment behind the `case` label is no longer reported, because the formatter writes no blank line there:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        {|RH5020:/// <c>x</c>|}
+        /// more
+        a--;
+        {|RH5020:/** y */|}
+        a++;
+        {|RH5020:/** z */|} a--;
+
+        switch (a)
+        {
+            case 1:
+                /** first */
+                a++;
+                break;
+        }
+    }
+
+    int _a;
+    {|RH8303:/**|} documents _b */
+    int _b;
+}
+```
+
+The fix inserts one blank line above the reported comment, as the fix of RH8303 did.
+
+### 5. RH3201 reports an empty comment that documents nothing
+
+Before, RH3201 reports nothing here. After:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++; {|RH3201:///|}
+        a--;
+
+        {|RH3201:///|}
+        a++;
+
+        {|RH3201:/** */|}
+        a--;
+    }
+
+    /** */
+    int _a;
+}
+```
+
+The fix removes the three comments:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        a++;
+        a--;
+
+        a++;
+
+        a--;
+    }
+
+    /** */
+    int _a;
+}
+```
+
+An empty line of such comments between two comment lines is a paragraph break and is not reported, as with `//`.
+
+### 6. Code fixes that lay out code around the comment
+
+A code fix that lays out a node through the formatter gives a comment inside it the layout above: the fixes of RH3202 to RH3209, RH5101 to RH5109, RH5111, RH5205, RH5206, RH5301 to RH5308, RH5401, RH5403, RH5404, RH5417, RH5419, and RH7101. The fixes of RH7201 to RH7207 only sort directives and never changed the text of a comment.
+
+RH3202, input:
+
+```csharp
+class C
+{
+    int N(int a, int b) => N(1,
+        /** x */ 2);
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    int N(int a, int b)
+    {
+        return N(1,
+
+                 /** x */ 2);
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    int N(int a, int b)
+    {
+        return N(1,
+                 /** x */ 2);
+    }
+}
+```
+
+RH5303, input:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var a = new List<int> { 1,
+            /// x
+
+            2 };
+    }
+}
+```
+
+Before:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var a = new List<int>
+                {
+                    1,
+
+                    /// x
+                    2
+                };
+    }
+}
+```
+
+After:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var a = new List<int>
+                {
+                    1,
+
+                    /// x
+
+                    2
+                };
+    }
+}
+```
+
+### 7. RH5114 splits a line with a `/** */` comment between two directives
+
+`using System; /** first */ using System.Linq;` is reported on `main` without a fix, although RH5114-003 names no exception. The fix now gives the output the requirement always demanded; only its example grew:
+
+```csharp
+using System; /** first */
+using System.Linq;
+```
+
+## Decisions
+
+### Maintainer answers
+
+All five questions were answered "as recommended". Each answer holds for every position in which the comment documents nothing.
+
+1. The blank line below such a comment stays, for `///` and `/** */` alike, collapsed to one, and RH8302 does not report it. Directly in front of a closing brace it goes, as below a `//` comment.
+2. The blank line above a `/** */` comment that documents nothing and shares its line with the code behind it is decided as for `/* */`.
+3. The text of a `///` comment on its own line that documents nothing stays as written, also when sorting moves the comment above its using directive. RH8301, RH8304, RH8305, and RH8307 do not report it. RH8401 is unchanged.
+4. RH5020 reports such a comment wherever it reports a `//` or `/* */` comment. RH8303 reports only a comment that documents a declaration.
+5. RH3201 reports an empty `///` or `/** */` comment that documents nothing, on its own line and behind code, and not one that documents a declaration.
+
+### The cause decides, not the place
+
+The requirements ask one question, whether the comment documents a declaration. Where the comment stands still decides its line: one behind code stays there, and one on a line of its own stays on that line. A second set of requirements for comments on their own line would repeat the first.
+
+### Two comments that sorting joins keep their text
+
+Two `///` comments that sorting brings together in front of one directive are one comment to the parser (FMT-USING-010, FMT-PIPE-021). They document nothing, so an XML element that spans both is not laid out any more; the two lines stay as written.
+
+### A directive below `/* b */` and `/// c`
+
+SHARED-BLANK-011 keeps a blank line only where a directive would not compile without it. Below two comments on two lines, the blank line went because `/// c` is a documentation comment. It now goes only when `/// c` documents a declaration.
+
+### What counts as empty
+
+RH3201 reads a `/** */` comment as it reads a `/* */` one: only whitespace and line breaks make it empty. A comment whose later lines hold a `*` has text and is not reported, in either form.
+
+## Alternatives considered
+
+- **Keep the blank line only below a `/** */` comment and remove it below `///`.** Rejected by answer 1: the two forms would differ without a reason, and the formatter keeps the blank line below both behind code.
+- **Keep removing the blank line below every such comment.** Rejected by answer 1: it detaches no documentation.
+- **Keep inserting the blank line above a `/** */` comment in front of code on its line.** Rejected by answer 2: a `/* */` comment there gets none.
+- **Keep laying out the text of a `///` comment on its own line.** Rejected by answer 3: the text is no documentation, and behind code it already stays.
+- **Let RH8303 keep asking for the blank line above the comment.** Rejected by answer 4: RH5020 is the rule for ordinary comments.
+- **Let no rule ask for that blank line.** Rejected by answer 4: the formatter still inserts it, and a `//` comment in the same place is reported.
+- **Leave an empty `///` or `/** */` comment to the documentation rules.** Rejected by answer 5: no rule reports an empty `/** */` comment in a method body.

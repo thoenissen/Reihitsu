@@ -761,7 +761,7 @@ int x; }
 
 ### SHARED-BLANK-011 — A blank line that keeps a directive valid is not removed
 
-When a `///` comment ends the line above a run of blank lines, and an ordinary delimited comment (`/* */`) stands in front of that `///` comment in the leading trivia of the same token, with no line break between the two except inside the text of a comment, and a directive, a comment, or disabled text follows the run in that leading trivia, the RH5022 fix (RH5022-004), the formatter's removals (FMT-BLANK-007, FMT-BLANK-010), and the start-of-body removal of the fixes that remove directive lines (SHARED-FIX-007) MUST leave a blank line there. Where the token itself follows the run, with no such trivia in between, this requirement keeps nothing, and the blank lines go as those requirements state. The formatter has one exception: where FMT-BLANK-018 removes the blank lines above a comment glued to a token, it removes them also here; the fixes leave the blank line there too. The fixes read the two comments where they stand in the source, the formatter on the lines the output keeps: where FMT-DOC-001 and FMT-DOC-002 start a new line in front of the `///` comment, that line break stands between the two comments, and this requirement keeps nothing. What follows the run is read on the result, without the directive lines the fix removes. RH5022 still reports the line (SHARED-DIAG-010).
+When a `///` comment ends the line above a run of blank lines, and an ordinary delimited comment (`/* */`) stands in front of that `///` comment in the leading trivia of the same token, with no line break between the two except inside the text of a comment, and a directive, a comment, or disabled text follows the run in that leading trivia, the RH5022 fix (RH5022-004), the formatter's removal behind an opening brace (FMT-BLANK-007), and the start-of-body removal of the fixes that remove directive lines (SHARED-FIX-007) MUST leave a blank line there. Where the token itself follows the run, with no such trivia in between, this requirement keeps nothing, and the blank lines go as those requirements state. The formatter has one exception: where FMT-BLANK-018 removes the blank lines above a comment glued to a token, it removes them also here; the fixes leave the blank line there too. The fixes read the two comments where they stand in the source, the formatter on the lines the output keeps: where FMT-DOC-001 and FMT-DOC-002 start a new line in front of the `///` comment, that line break stands between the two comments, and this requirement keeps nothing. What follows the run is read on the result, without the directive lines the fix removes. RH5022 still reports the line (SHARED-DIAG-010).
 
 Why: The compiler accepts a directive only where nothing but whitespace stands in front of it on its line. An ordinary delimited comment in a token's leading trivia ends that state, and the line break of a `///` comment does not restore it, because it belongs to the comment's text. Without the blank line, a directive on the next line is the compiler error CS1040. A comment between the run and a directive can carry the state on: a `///` line there joins the comment above it. Any comment therefore keeps the line, so one cheap check of the trivia serves every reader; the shape is rare. Directly in front of the token, no directive can follow, so the removal is safe. Above a glued comment, the formatter's removal is safe as well, because FMT-BLANK-018 removes nothing when a directive or disabled text stands in the gap. Below a `///` comment that the formatter puts on a line of its own, the removal is safe because the line break in front of the comment restores the state, so a directive on the next line compiles. The fixes do not tell a glued comment from another one, since the shape is rare. A comment that is the brace's own trailing trivia, as in `{ /* b */ /// c`, does not have this effect.
 
@@ -871,7 +871,7 @@ enum E
 }
 ```
 
-Example — the other side: in `M`, the ordinary comment is the brace's trailing trivia, and in `N`, a line break stands between the two comments, so the formatter removes both blank lines, and the RH5022 fix the one in `M`:
+Example — the other side: in `M`, the ordinary comment is the brace's trailing trivia, and in front of `_c`, a line break stands between the two comments, so this requirement keeps neither blank line. The formatter removes both, the second because `/// c` documents `_c` (FMT-BLANK-010), and the RH5022 fix the one in `M`:
 
 ```csharp
 class C
@@ -884,17 +884,15 @@ class C
 #endif
     }
 
-    void N(int a)
-    {
-        a++;
+    int _a;
 
-        /* b */
-        /// c
+    /* b */
+    /// c
 
 #if NEVER
-        a--;
+    int _x;
 #endif
-    }
+    int _c;
 }
 ```
 
@@ -908,15 +906,13 @@ class C
 #endif
     }
 
-    void N(int a)
-    {
-        a++;
+    int _a;
 
-        /* b */
-        /// c
+    /* b */
+    /// c
 #if NEVER
-        a--;
+    int _x;
 #endif
-    }
+    int _c;
 }
 ```
