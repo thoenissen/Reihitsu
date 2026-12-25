@@ -27,7 +27,17 @@ RH5103 also leaves `a++; /* note */ if (a > 0) { }` reported without a fix today
 
 ## Maintainer answers
 
-Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and labels) asked; no answer yet.
+Batch 1 (shape questions 1 to 7 of `01-spec-author.md`, same numbers and labels): the maintainer took every recommendation, so 1A, 2A, 3A, 4A, 5A, 6A, 7A. This also confirms the general rule the issue reports.
+
+| # | Answer |
+|---|---|
+| 1A | A comment withholds only the fixes that change its line |
+| 2A | Every kind of fix is withheld, renames and fixes within a line included |
+| 3A | A line that is only moved or re-indented does not count as changed |
+| 4A | Every comment RH5104 reports counts, also one RH5104 has no fix for; no other comment counts |
+| 5A | The same holds where RH5104 is turned off |
+| 6A | Complete list of fixes that stay offered: RH5104, RH5601, RH6025, RH8401, RH3201 |
+| 7A | Only comments in the file of the diagnostic count, on every line the fix changes there |
 
 ## Decisions taken
 
@@ -40,4 +50,4 @@ None yet.
 
 ## Next step
 
-Wait for the answers to batch 1, record them above, then the spec author writes the full draft from them and `01-spec-author.md` (a fresh agent: the first one is large).
+Fresh spec author: full draft from the answers and `01-spec-author.md`, handover `02-spec-author.md`. Then the skeptic (`03-skeptic.md`).
