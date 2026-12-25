@@ -778,7 +778,7 @@ One behavior for every fix needs no boundary between kinds of fixes. The cost is
 
 ### A line that is only moved or indented is not changed
 
-The comment travels on its line with its code. Otherwise a single remark in a method's body would keep the whole method from being moved.
+The comment travels on its line with its code. Otherwise a single remark in a method's body would keep the whole method from being moved. One rare case is refused instead of reasoned about: a fix may also be withheld when it leaves the comment's line alone but changes another line with the same text, because its result does not tell which of the two it changed.
 
 ### The comments are those RH5104 reports
 
