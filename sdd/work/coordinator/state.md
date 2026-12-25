@@ -9,6 +9,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Decisions
 
+- 2026-12-25 · #2047 1B: stays in vNext.
 - 2026-12-25 · maintainer: budget smaller again — focus on 1.10.0 only; no new runs from 1.11.0/1.12.0/Backlog are given. Given but not started from other milestones (#1444, #1272, #1157, #2449, `#2145 #2144`, #2493) are withdrawn unless already running.
 - 2026-12-25 · triage 1A: #2494 → 1.10.0, own run, start now. Comment posted.
 - 2026-12-25 · triage 1A: #2492 → 1.10.0 (start now), #2493 → Backlog (start any time; moves to 1.10.0 when done), #2484 → vNext. Comments posted.
@@ -49,7 +50,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
-Status 2026-12-25 (f): focus on 1.10.0; remaining 1.10.0 runs: #2363 #959 #2470 #2494 #2492 #2483 #2482, then #1572; #2340 blocked. Question on #2047 (1A move to 1.10.0 / 1B stay vNext) still open.
+Status 2026-12-25 (f): focus on 1.10.0; remaining 1.10.0 runs: #2363 #959 #2470 #2494 #2492 #2483 #2482, then #1572; #2340 blocked. #2047: 1B, stays in vNext.
 Status 2026-12-25 (e): batch — 7 PRs merged, #1148 closed not planned; given #2363 #959 #2470 (1.10.0), #1444 (1.11.0), #1272 (1.12.0). Moved #1356 (done, from 1.11.0) to 1.10.0; #2047 (vNext, done, Playground) asked.
 Status 2026-12-25 (d): triage answered 1A, applied; given #2494.
 Status 2026-12-25 (c): triage asked — #2494 (RH3102 fix drops the line break behind a comment before `;`) → 1.10.0, own run, start now. 1A apply / 1B change; recommended 1A.
@@ -72,4 +73,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`, 1.10.0 runs only (after #2363 + #959 → #1572). When only #2340 is left: ask to move it to 1.11.0, then `/coordinator finish`. Apply the #2047 answer when given. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`, 1.10.0 runs only (after #2363 + #959 → #1572). When only #2340 is left: ask to move it to 1.11.0, then `/coordinator finish`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
