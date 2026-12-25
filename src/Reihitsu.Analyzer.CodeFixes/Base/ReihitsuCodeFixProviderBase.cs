@@ -289,6 +289,25 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     }
 
     /// <summary>
+    /// Gets the first fix the provider registers for a diagnostic, before any fix is withheld for a comment
+    /// </summary>
+    /// <param name="document">Document of the diagnostic</param>
+    /// <param name="diagnostic">Diagnostic</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The first registered action, or <see langword="null"/> when the provider registers none</returns>
+    private async Task<CodeAction> GetFirstActionAsync(Document document, Diagnostic diagnostic, CancellationToken cancellationToken)
+    {
+        var actions = new List<CodeAction>();
+
+        await RegisterCodeFixesCoreAsync(new CodeFixContext(document,
+                                                            diagnostic,
+                                                            (action, _) => actions.Add(action),
+                                                            cancellationToken)).ConfigureAwait(false);
+
+        return actions.FirstOrDefault();
+    }
+
+    /// <summary>
     /// Leaves out the diagnostics whose own fix is withheld because it would change a line on which a comment stands that
     /// RH5104 reports (SHARED-FIX-017). A diagnostic for which the provider registers no fix at all stays, because the Fix All
     /// decides about it itself
@@ -305,15 +324,10 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
         foreach (var diagnostic in diagnostics)
         {
-            var actions = new List<CodeAction>();
+            var action = await GetFirstActionAsync(document, diagnostic, cancellationToken).ConfigureAwait(false);
 
-            await RegisterCodeFixesCoreAsync(new CodeFixContext(document,
-                                                                diagnostic,
-                                                                (action, _) => actions.Add(action),
-                                                                cancellationToken)).ConfigureAwait(false);
-
-            if (actions.Count == 0
-                || await ActionChangesCommentLineAsync(document, actions[0], cancellationToken).ConfigureAwait(false) == false)
+            if (action == null
+                || await ActionChangesCommentLineAsync(document, action, cancellationToken).ConfigureAwait(false) == false)
             {
                 remaining.Add(diagnostic);
             }
