@@ -218,6 +218,22 @@ internal sealed class BracePlacer
                                                 BlockSyntax block)
         where TNode : SyntaxNode
     {
+        return NormalizeContainedBlock(node, block, _gapNormalizer.NormalizeGapBeforeToken);
+    }
+
+    /// <summary>
+    /// Normalizes brace placement for a block contained by a parent syntax node that decides itself where the opening brace goes
+    /// </summary>
+    /// <typeparam name="TNode">The parent syntax node type</typeparam>
+    /// <param name="node">The parent node that contains the block</param>
+    /// <param name="block">The contained block</param>
+    /// <param name="placeOpenBrace">Places the block's opening brace in the current parent node</param>
+    /// <returns>The updated parent node</returns>
+    public TNode NormalizeContainedBlock<TNode>(TNode node,
+                                                BlockSyntax block,
+                                                Func<TNode, SyntaxToken, TNode> placeOpenBrace)
+        where TNode : SyntaxNode
+    {
         // Each edit shifts the positions of later tokens, so the block (and its brace tokens) are
         // re-resolved through an annotation before every step to keep operating on the current tree.
         var blockAnnotation = new SyntaxAnnotation();
@@ -225,11 +241,7 @@ internal sealed class BracePlacer
         node = node.ReplaceNode(block, block.WithAdditionalAnnotations(blockAnnotation));
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
-        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node,
-                                                           block.OpenBraceToken,
-                                                           (owner, token) => owner.ReplaceToken(TokenLocator.GetAnnotatedNode<BlockSyntax>(owner,
-                                                                                                                                           blockAnnotation).OpenBraceToken,
-                                                                                                token));
+        node = placeOpenBrace(node, block.OpenBraceToken);
 
         block = TokenLocator.GetAnnotatedNode<BlockSyntax>(node, blockAnnotation);
         node = EnsureFirstContentOnNewLine(node, block.OpenBraceToken);
