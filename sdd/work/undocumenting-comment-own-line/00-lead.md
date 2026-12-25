@@ -67,14 +67,15 @@ Batch 2 (questions as asked in the chat; inputs and outputs in `02-spec-author.m
 | 10 | Spec author | RH7004 with such a comment behind a declaration that ends its block | Withheld; extends decision 5 | `main` puts the comment behind the new `}`, against RH7004-004 | Withheld fix for a rare class; name it in `Review notes` | 6b71e8c |
 | 11 | Spec author | Where the refusal of member and accessor moves is stated | SHARED-ORDER-009, so for RH7103, RH7107, RH7108, RH7109 too | All are withheld on `main` already | No output changes | 6b71e8c |
 | 12 | Spec author | New requirement SHARED-COMMENT-013 for the cause | Yes | One statement instead of one per spec | Internal | 6b71e8c |
-| 13 | Test implementer | Do the fixes of decisions 5, 10, and 11 also have to be withheld in documentation mode `None`? | No. The specs limit the withholding to the modes `Parse` and `Diagnose`; in `None` the fix is offered as for the `//` or `/* */` twin. Where the twin is withheld too, such as RH3102 `; // done`, it is withheld in every mode | In `None` the comment is trailing trivia of the token in front, so the reason for withholding does not exist, and the twin's output is right | The output in `None` stays as on `main`; withholding in the parsing modes is the rare class of decision 5 | pending |
+| 13 | Test implementer | Do the fixes of decisions 5, 10, and 11 also have to be withheld in documentation mode `None`? | No. The specs limit the withholding to the modes `Parse` and `Diagnose`; in `None` the fix is offered as for the `//` or `/* */` twin. Where the twin is withheld too, such as RH3102 `; // done`, it is withheld in every mode | In `None` the comment is trailing trivia of the token in front, so the reason for withholding does not exist, and the twin's output is right | The output in `None` stays as on `main`; withholding in the parsing modes is the rare class of decision 5 | e57cb45 |
 
 If a repair under 4 needs more than a small change per place, the implementer reports it instead of building machinery.
 
 ## Follow-up candidates
 
 1. RH7108: moving `/* c */ add { ... }` above `remove` writes the accessor in column 1. Ordinary comment, outside the issue; text kept, no corpus hit. Mark (issue, register, or drop) before publishing.
-2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`) below a comment line (`04-spec-author.md`). Damages nothing, no hit in `src/`. Mark before publishing.
+2. RH3103: no fix for a field without a modifier (`Nullable<int> _a;`), or a parameter, below a comment line of any kind; no requirement says so (`04-spec-author.md`, `06-spec-author.md`). Damages nothing, no hit in `src/`. Mark before publishing.
+3. RH3102: the fix joins two lines when `/* a */` stands in front of the `;`: `O(); /* a */ ;` with `O();` below becomes `O(); /* a */         O();` (`06-spec-author.md`). Text kept, compiles, no hit in `src/`. Mark before publishing.
 
 Before publishing, re-check the seven deferred-register entries `03-skeptic.md` lists under *Follow-up candidates*.
 
