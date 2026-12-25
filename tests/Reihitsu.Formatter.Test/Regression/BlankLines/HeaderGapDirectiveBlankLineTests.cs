@@ -147,6 +147,52 @@ public class HeaderGapDirectiveBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spec example: a comment directly behind the last using directive gets the blank line above it, although a
+    /// whole conditional group stands below it, and the directive and the group stay with the comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-BLANK-023")]
+    [Requirement("FMT-BLANK-024")]
+    public void CommentDirectlyBehindUsingBlockGetsBlankLineAboveItInFrontOfWholeGroup()
+    {
+        // Arrange
+        const string input = """
+                             using System;
+                             // about Text
+                             #pragma warning disable CS0105
+                             #if NET
+                             using System.Text;
+                             #endif
+                             namespace N;
+                             class C
+                             {
+                                 Action _a;
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                // about Text
+                                #pragma warning disable CS0105
+                                #if NET
+                                using System.Text;
+                                #endif
+
+                                namespace N;
+
+                                class C
+                                {
+                                    Action _a;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
     /// Verifies the spec example: a switching directive in front of the group at the end of the using block stays with
     /// it, and the restoring directive behind the group ends it
     /// </summary>

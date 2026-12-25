@@ -234,7 +234,7 @@ public class MemberGapDirectiveBlankLineTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BLANK-026")]
     [Requirement("FMT-BLANK-021")]
-    public void ConditionalGroupAboveDirectiveRunKeepsItsPlacement()
+    public void ConditionalGroupAboveSwitchingDirectiveKeepsItsPlacement()
     {
         // Arrange
         const string input = """
@@ -765,7 +765,7 @@ public class MemberGapDirectiveBlankLineTests : FormatterTestsBase
     [Requirement("FMT-BLANK-026")]
     [Requirement("FMT-BLANK-023")]
     [Requirement("FMT-BLANK-024")]
-    public void EndIfAboveDirectiveRunBehindUsingBlockGetsTheBlankLine()
+    public void EndIfAboveSwitchingDirectiveBehindUsingBlockGetsTheBlankLine()
     {
         // Arrange
         const string input = """
@@ -1123,7 +1123,7 @@ public class MemberGapDirectiveBlankLineTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BLANK-026")]
     [Requirement("FMT-BLANK-021")]
-    public void DirectiveRunAcrossRegionGetsBlankLineBehindEndIf()
+    public void SwitchingDirectivesAcrossRegionGetBlankLineBehindEndIf()
     {
         // Arrange
         const string input = """
