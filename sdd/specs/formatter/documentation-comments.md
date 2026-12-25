@@ -7,7 +7,7 @@
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
 | Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
 
-This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written, and, for single-line comments only, the separator after each `///` exterior and the line layout of the XML elements inside the comment. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011, FMT-DOC-016, and FMT-DOC-017 is also their output.
+This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written, and, for single-line comments only, the separator after each `///` exterior and the line layout of the XML elements inside the comment. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-019 is also their output.
 
 ## Non-goals
 
@@ -271,7 +271,7 @@ is left unchanged.
 
 ### FMT-DOC-003 — A comment that documents nothing stays as it was written
 
-The formatter MUST NOT move a documentation comment, single-line or delimited, that is written behind other source text on its line and documents nothing (SHARED-COMMENT-001), and MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 do not apply to it. This holds wherever the comment stands: what decides is that the compiler does not read it as the documentation of a declaration, not the token behind it, read on the code as the structural transforms leave it (FMT-DOC-001). The one exception is a comment behind a using directive that sorting would turn into the documentation of a type; FMT-USING-006 states where it goes. As explanation only, such a comment stands behind a statement or a using directive, inside an expression, a list, or a query, in front of an accessor, a clause, or a namespace, behind an attribute list, or in front of a token that closes or continues a construct, such as a `;`, a `)`, a `}`, or the `.` of a member access.
+The formatter MUST NOT move a documentation comment, single-line or delimited, that is written behind other source text on its line and documents nothing (SHARED-COMMENT-001), and MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-019 do not apply to it. This holds wherever the comment stands: what decides is that the compiler does not read it as the documentation of a declaration, not the token behind it, read on the code as the structural transforms leave it (FMT-DOC-001). The one exception is a comment behind a using directive that sorting would turn into the documentation of a type; FMT-USING-006 states where it goes. As explanation only, such a comment stands behind a statement or a using directive, inside an expression, a list, or a query, in front of an accessor, a clause, or a namespace, behind an attribute list, or in front of a token that closes or continues a construct, such as a `;`, a `)`, a `}`, or the `.` of a member access.
 
 A run of `///` lines that starts behind other source text is one comment, so its later lines are text of that comment and keep the columns they were written in, also where the code the comment stands behind moves to another column. What belongs to the run is read on the source: a `///` comment below a blank line is a comment of its own, also when the formatter removes that blank line. Such a comment, like every line below the run, is placed like any other line (FMT-INDENT-002, FMT-INDENT-034). FMT-DOC-014 states how the code around the comment is laid out.
 
@@ -434,7 +434,7 @@ are left unchanged.
 
 ### FMT-DOC-004 — Relocated documentation is normalized in the same run
 
-A single-line documentation comment that FMT-DOC-001 or FMT-DOC-002 moves MUST also receive the element and exterior normalization of FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 in the same run, unless FMT-DOC-013 leaves its text as written. The same holds for a single-line documentation comment that FMT-USING-006 puts on a line of its own above its using directive.
+A single-line documentation comment that FMT-DOC-001 or FMT-DOC-002 moves MUST also receive the element and exterior normalization of FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-019 in the same run, unless FMT-DOC-013 leaves its text as written. The same holds for a single-line documentation comment that FMT-USING-006 puts on a line of its own above its using directive.
 
 Why: A single run must produce the final shape (FMT-PIPE-004); a moved comment that is normalized only on the next run would make the formatter non-idempotent. A comment that starts its own line is normalized whether or not it documents a declaration, so one that sorting puts there is normalized too.
 
@@ -557,9 +557,9 @@ is left unchanged.
 
 ### FMT-DOC-008 — A summary spans at least three lines
 
-The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose start and end tags are less than two lines apart so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line.
+The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line.
 
-This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
+This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written, nor to a `<summary>` inside a `<code>` element (FMT-DOC-018).
 
 Why: The repository style puts summary text on its own lines, so a summary reads the same however short it is and grows by adding lines rather than by rewrapping the tags.
 
@@ -594,13 +594,37 @@ class C
 }
 ```
 
+A start tag that spans lines counts with the line on which it ends:
+
+```csharp
+class C
+{
+    /// <summary
+    /// xml:lang="en"
+    /// >Gets the value.</summary>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary
+    /// xml:lang="en"
+    /// >
+    /// Gets the value.
+    /// </summary>
+    int A;
+}
+```
+
 ### FMT-DOC-009 — Content that starts on the start-tag line and continues is moved off it
 
-When the first content of an XML element that is not an inline element (FMT-DOC-017) starts on the line of its start tag and the element's end tag is on a later line, the formatter MUST rebuild the element: if the content has more than one line, every content line and the end tag each start a `///` line of their own below the start tag; if the content has exactly one line and the element is not a `<summary>`, the element MUST be collapsed onto the start-tag line.
+When the first content of an XML element starts on the line on which its start tag ends and the element's end tag starts on a later line, the formatter MUST rebuild the element: if the content has more than one line, every content line and the end tag each start a `///` line of their own below the start tag; if the content has exactly one line and the element is not a `<summary>`, the element MUST be collapsed: the content and the end tag stand directly behind the start tag. A start tag that spans lines keeps its own line breaks.
 
-Why: Content that begins beside the start tag but ends below it is the half-wrapped shape that appears when a one-line element grows. The formatter picks the nearest canonical form: a single line when everything fits on one, otherwise the expanded block form.
+Why: Content that begins beside the start tag but ends below it is the half-wrapped shape that appears when a one-line element grows. The formatter picks the nearest canonical form: a single line when everything fits on one, otherwise the expanded block form. Whether the start tag wraps says nothing about the content behind it, so an element gets the same shape either way.
 
-This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
+This requirement does not apply to an inline element (FMT-DOC-017), to an element inside a `<code>` element (FMT-DOC-018), or to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
 
 Example — more than one content line:
 
@@ -655,12 +679,56 @@ class C
 }
 ```
 
+The start tag spans lines — in `a` and `b`, the content starts beside the end of the start tag and the end tag is on a later line; in `c`, content and end tag stand on the line on which the start tag ends, so it is not covered:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs.
+    /// </summary>
+    /// <param
+    /// name="a">First line.
+    /// Second line.
+    /// </param>
+    /// <param
+    /// name="b">Only line.
+    /// </param>
+    /// <param
+    /// name="c">Only line.</param>
+    void M(int a, int b, int c)
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs.
+    /// </summary>
+    /// <param
+    /// name="a">
+    /// First line.
+    /// Second line.
+    /// </param>
+    /// <param
+    /// name="b">Only line.</param>
+    /// <param
+    /// name="c">Only line.</param>
+    void M(int a, int b, int c)
+    {
+    }
+}
+```
+
 ### FMT-DOC-010 — Elements already in a canonical shape are left alone
 
 The formatter MUST NOT rebuild an element in one of these shapes, unless it is a `<summary>` that FMT-DOC-008 rewrites:
 
-- the start tag, the content, and the end tag stand on one line;
-- the content starts on a line below the start tag and ends on a line above the end tag, whether it has one line or several;
+- the content and the end tag stand on the line on which the start tag ends;
+- the content starts on a line below the one on which the start tag ends, and ends on a line above the end tag, whether it has one line or several, whatever the indentation of the end tag, and also when the first or last content line is empty;
 - the element has no content other than white space.
 
 Why: Both the one-line and the block form are canonical; rewriting them would only churn the author's choice. An element without content has nothing that could stand beside a tag.
@@ -689,9 +757,9 @@ is left unchanged.
 
 ### FMT-DOC-011 — Rebuilding keeps the content
 
-When the formatter rebuilds an element under FMT-DOC-008, FMT-DOC-009, or FMT-DOC-016, it MUST keep the content's text, its inline XML, and the indentation of every content line relative to the `///` separator; it MUST drop only leading and trailing content lines that are empty, and MUST write an empty interior content line as a bare `///`. Nested elements that need rebuilding MUST be rebuilt in the same run. Text in front of the element's start tag and behind its end tag MUST stay on the line of that tag. A line the rebuild adds MUST start with the spaces and tabs in front of the comment's first `///` and nothing else: code, a delimited comment, or a byte order mark in front of that `///` is not repeated.
+When the formatter rebuilds an element under FMT-DOC-008, FMT-DOC-009, or FMT-DOC-016, it MUST keep the content's text, its inline XML, and the indentation, relative to the `///` separator, of every content line that already starts a `///` line; it MUST drop only leading and trailing content lines that are empty, and MUST write an empty interior content line as a bare `///`. Nested elements that need rebuilding MUST be rebuilt in the same run. Text in front of the element's start tag and behind its end tag MUST stay on the line of that tag. A line the rebuild adds MUST start with the spaces and tabs in front of the comment's first `///` and nothing else: code, a delimited comment, or a byte order mark in front of that `///` is not repeated.
 
-Why: The rebuild changes only where the tags sit. A byte order mark is the encoding signature of the text, not indentation, so it stays once at the start of the text (FMT-CLEAN-009). Significant indentation inside `<code>` or a continued `<param>` description, inline elements such as `<see>` and `<c>`, and paragraph breaks are part of what the author wrote (FMT-PIPE-002). Rebuilding nested elements in one run keeps the formatter idempotent (FMT-PIPE-004). Text beside an element's tags is prose around the element, which the formatter does not reflow.
+Why: The rebuild changes only where the tags sit. A byte order mark is the encoding signature of the text, not indentation, so it stays once at the start of the text (FMT-CLEAN-009). Significant indentation inside `<code>` or a continued `<param>` description, inline elements such as `<see>` and `<c>`, and paragraph breaks are part of what the author wrote (FMT-PIPE-002). Rebuilding nested elements in one run keeps the formatter idempotent (FMT-PIPE-004). Text beside an element's tags is prose around the element, which the formatter does not reflow. The empty line directly behind a start tag separates nothing, so an element that is laid out anyway loses it, whichever of its tags was out of place.
 
 Example — nested elements and code indentation:
 
@@ -752,6 +820,56 @@ class C
 }
 ```
 
+An empty first line — `A` is rebuilt, because its end tag moves (FMT-DOC-016), and loses it; `B` is not rebuilt (FMT-DOC-010) and keeps it:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    ///
+    /// First line.
+    /// Second line.</remarks>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    ///
+    /// First line.
+    /// Second line.
+    /// </remarks>
+    int B;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// First line.
+    /// Second line.
+    /// </remarks>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    ///
+    /// First line.
+    /// Second line.
+    /// </remarks>
+    int B;
+}
+```
+
 Text in front of the start tag and behind the end tag:
 
 ```csharp
@@ -786,7 +904,7 @@ class C
 
 ### FMT-DOC-012 — Delimited documentation comments are not rewritten
 
-The formatter MUST NOT rewrite the text of a delimited documentation comment (`/** … */`): FMT-DOC-004 to FMT-DOC-011, FMT-DOC-016, and FMT-DOC-017 apply to single-line documentation comments only. FMT-DOC-001 to FMT-DOC-003 decide where a delimited comment written behind code starts its line; moving it changes none of its text.
+The formatter MUST NOT rewrite the text of a delimited documentation comment (`/** … */`): FMT-DOC-004 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-019 apply to single-line documentation comments only. FMT-DOC-001 to FMT-DOC-003 decide where a delimited comment written behind code starts its line; moving it changes none of its text.
 
 Why: Rebuilding a delimited comment would require inventing a `*` continuation style the repository has not defined. Only the `///` form has a canonical layout here. Where a delimited comment written behind code starts its line is a question of position, not of text, and this phase decides it for both forms (FMT-DOC-001).
 
@@ -804,7 +922,7 @@ is left unchanged.
 
 ### FMT-DOC-013 — Documentation with an element without an end tag of its own is left as written
 
-When an XML element of a single-line documentation comment has no end tag of its own, as SHARED-DOC-017 defines it — no end tag at all, or one with another name — at the top level or nested inside another element, the formatter MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 do not apply to it, not even to its complete elements. The code that follows the comment MUST stay code. When FMT-DOC-001 moves such a comment from behind code onto a line of its own, or FMT-DOC-002 puts a line break between it and an earlier comment on its line, the formatter MUST move the comment and leave its text as written.
+When an XML element of a single-line documentation comment has no end tag of its own, as SHARED-DOC-017 defines it — no end tag at all, or one with another name — at the top level or nested inside another element, the formatter MUST leave the text of every line of that comment as written: FMT-DOC-005 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-019 do not apply to it, not even to its complete elements. The code that follows the comment MUST stay code. When FMT-DOC-001 moves such a comment from behind code onto a line of its own, or FMT-DOC-002 puts a line break between it and an earlier comment on its line, the formatter MUST move the comment and leave its text as written.
 
 End-tag names are compared as the compiler reads XML: exactly, prefix and local name, so `</returns>` is no end tag of its own for `<Returns>`. The text is what follows the indentation of each line; the column of each line is FMT-INDENT's, as for an ordinary comment.
 
@@ -1235,9 +1353,9 @@ FMT-USING-006 shows the using directives, and FMT-DOC-001 shows the removed semi
 
 ### FMT-DOC-016 — An end tag behind the last content line starts its own line
 
-When the last content of an XML element that is not an inline element (FMT-DOC-017) ends on the line on which the element's end tag starts, and the element's start tag ends on an earlier line, the formatter MUST rebuild the element: every content line and the end tag each start a `///` line of their own below the start tag. The last content is the last character of the element's text that is not white space, or the last other XML node, such as a nested element, an XML comment, or a CDATA section; a node that spans lines counts with the line on which it ends.
+When the last content of an XML element ends on the line on which the element's end tag starts, and the element's start tag ends on an earlier line, the formatter MUST rebuild the element: every content line and the end tag each start a `///` line of their own below the start tag. The last content is the last character of the element's text that is not white space, or the last other XML node, such as a nested element, an XML comment, or a CDATA section; a node that spans lines counts with the line on which it ends.
 
-This holds for every such element, a `<summary>` included, at the top level of the comment or nested, and whatever its length: an element with one content line gets its end tag on a line of its own as well and is not collapsed onto the start-tag line. An element whose content and end tag stand on the line on which its start tag ends is not covered, and neither is a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
+This holds for every element that this requirement does not exclude, a `<summary>` and a `<code>` included, at the top level of the comment or nested, and whatever its length: an element with one content line gets its end tag on a line of its own as well and is not collapsed onto the start-tag line. An element whose content and end tag stand on the line on which its start tag ends is not covered, and neither are an inline element (FMT-DOC-017), an element inside a `<code>` element (FMT-DOC-018), and a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
 
 Why: An end tag behind the last line of a block is the same half-wrapped shape as content beside the start tag (FMT-DOC-009), seen from the other end. The block form has each tag on a line of its own, so a line is added to the text without touching the tag. A single content line on a line of its own shows that the author chose the block form, and only the end tag is out of place.
 
@@ -1406,7 +1524,7 @@ class C
 
 The formatter MUST NOT rebuild an inline element: its tags and its content stay on the lines on which they were written, also when it spans lines, wherever it stands — inside another element or at the top level of the comment, in the middle of a line or at its start.
 
-An element is an inline element when the name in its start tag has no prefix and is one of `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, and `u`, compared case-insensitively as FMT-DOC-008 compares `summary`. The list is complete: every other element, such as `<seealso>` or an element the compiler does not know, is laid out as FMT-DOC-008 to FMT-DOC-010 and FMT-DOC-016 state. The name alone decides, not the element's position.
+An element is an inline element when the name in its start tag has no prefix and is one of `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, and `u`, compared case-insensitively as FMT-DOC-008 compares `summary`. The list is complete: every other element, such as `<seealso>` or an element the compiler does not know, is laid out as FMT-DOC-008 to FMT-DOC-010 and FMT-DOC-016 state, unless it stands inside a `<code>` element (FMT-DOC-018). The name alone decides, not the element's position.
 
 The element around an inline element and an element nested inside one are each judged on their own. When the element around it is rebuilt, the lines of the inline element are content lines of that element and are kept as FMT-DOC-011 states. The `///` separators of its lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
 
@@ -1512,6 +1630,231 @@ class C
     /// The
     /// type
     /// </seealso>
+    int A;
+}
+```
+
+### FMT-DOC-018 — Elements inside `<code>` stay as written
+
+The formatter MUST NOT rebuild an XML element that stands inside a `<code>` element, at any depth and whatever its name, a `<summary>`, an unknown element, and a further `<code>` included: its tags and its content stay on the lines on which they were written. The `<code>` element itself is laid out like every other element, so its own tags move as FMT-DOC-009 and FMT-DOC-016 state, unless it stands inside another `<code>` element.
+
+An element is a `<code>` element when the name in its start tag has no prefix and is `code`, compared case-insensitively as FMT-DOC-008 compares `summary`. The `///` separators of the lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
+
+Why: The lines inside `<code>` are the sample itself, so a line break added or removed there changes what the documentation shows. The tags of `<code>` are not part of the sample.
+
+Example — every element inside `<code>` keeps its line breaks, and the end tag of `<code>` moves:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// <Text>
+    /// Hello
+    /// world</Text>
+    /// <Text>Hello
+    /// world</Text>
+    /// <Grid><Text>Hello
+    /// </Text></Grid>
+    /// <summary>Sample</summary></code>
+    /// </example>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// <Text>
+    /// Hello
+    /// world</Text>
+    /// <Text>Hello
+    /// world</Text>
+    /// <Grid><Text>Hello
+    /// </Text></Grid>
+    /// <summary>Sample</summary>
+    /// </code>
+    /// </example>
+    int A;
+}
+```
+
+The other side — the same element beside a `<code>` element, not inside it, is laid out:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <example>
+    /// <Text>Hello
+    /// world</Text>
+    /// <code>
+    /// <Text>Hello
+    /// world</Text>
+    /// </code>
+    /// </example>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <example>
+    /// <Text>
+    /// Hello
+    /// world
+    /// </Text>
+    /// <code>
+    /// <Text>Hello
+    /// world</Text>
+    /// </code>
+    /// </example>
+    int A;
+}
+```
+
+### FMT-DOC-019 — Moved lines take the indentation of the start tag's line
+
+When the formatter rebuilds an element so that its end tag starts a `///` line of its own (FMT-DOC-008, FMT-DOC-009, FMT-DOC-016), it MUST indent the end tag, and the first content line when that content stood behind the start tag, as the line on which the start tag begins is indented. The indentation of a line is the white space between its `///` separator — the one character of FMT-DOC-005 — and its first other character. Text in front of the start tag on that line does not count as indentation, and neither does the indentation of a later line of a start tag that spans lines.
+
+The end tag of a rebuilt element is indented this way also when it already had a line of its own. The other content lines keep their indentation (FMT-DOC-011), and an element that is not rebuilt keeps that of its end tag (FMT-DOC-010).
+
+Why: The end tag stands under its start tag, and the first line keeps its place next to the second. An author who indents a list item writes its lines that way.
+
+Example — the end tag alone moves, the content and the end tag move, and the content moves while the end tag has a line of its own:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    ///     <item>
+    ///         First line.
+    ///         Second line.</item>
+    ///     <item>First line.
+    ///     Second line.</item>
+    ///     <item>First line.
+    ///     Second line.
+    ///     </item>
+    /// </list>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    ///     <item>
+    ///         First line.
+    ///         Second line.
+    ///     </item>
+    ///     <item>
+    ///     First line.
+    ///     Second line.
+    ///     </item>
+    ///     <item>
+    ///     First line.
+    ///     Second line.
+    ///     </item>
+    /// </list>
+    /// </remarks>
+    int A;
+}
+```
+
+Two start tags on one line, text in front of the start tag, and a start tag that spans lines:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    ///   <item><description>First line.
+    ///   Second line.</description></item>
+    ///   See <note>First line.
+    ///   Second line.</note>
+    ///   <note
+    ///      type="tip">First line.
+    ///   Second line.</note>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    ///   <item>
+    ///   <description>
+    ///   First line.
+    ///   Second line.
+    ///   </description>
+    ///   </item>
+    ///   See <note>
+    ///   First line.
+    ///   Second line.
+    ///   </note>
+    ///   <note
+    ///      type="tip">
+    ///   First line.
+    ///   Second line.
+    ///   </note>
+    /// </remarks>
+    int A;
+}
+```
+
+An indented summary, and, on the other side, an end tag that is indented differently from its start tag in an element that is not rebuilt:
+
+```csharp
+class C
+{
+    ///   <summary>Gets the value.</summary>
+    ///   <remarks>
+    ///   First line.
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    ///   <summary>
+    ///   Gets the value.
+    ///   </summary>
+    ///   <remarks>
+    ///   First line.
+    /// </remarks>
     int A;
 }
 ```
