@@ -102,6 +102,8 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 12 | implementer | `a++; [Obsolete]` / `void L() { } // l`, and `a++; b =` / `1; // c`: the comment goes above `a++;` | Stays offered, RH5104-007 is not widened | 18A was confirmed as the complete list of causes and names only another member; a local function is a statement and is treated like one | 18A and 8C decide it; the PR lists both inputs | |
 | 13 | implementer | Two equal lines in the changed part, only one with a reported comment, and the fix loses one of them | The fix may be withheld; SHARED-FIX-017 states it | A rare class is refused rather than reasoned about (`sdd/policy.md`, *Code-fix coverage*) | A refusal of a rare class needs no question | |
 | 14 | implementer | New type `CommentLineUtilities`, new protected property on the provider base, a Fix All up to about three times as long in a file with a reported comment | Accepted | Decision 1 needs the fix's result; files without such a comment pay only the lookup | No output changes; the PR states the cost | dbc5260 |
+| 15 | spec checker | Follow-up for a gap the RH5104 fix writes a comment into and the formatter refuses (`1 /* one */;` over lines) | None | 14A shows this output and leaves it as it is today, and the spec now states it as intended | The maintainer answered it | |
+| 16 | lead | `/***` comments are ordinary on `main` since #2488 | They count under SHARED-FIX-017 wherever RH5104 reports them; examples and tests of #2488 whose fix changes such a line expect no fix | 4A: exactly the comments RH5104 reports count | 4A and 11A decide it | |
 
 ## Follow-up candidates
 
@@ -109,7 +111,10 @@ None yet.
 
 ## Next step
 
-1. In parallel: spec author (`10-spec-author.md`: decisions 11 and 13) and cleaner (`11-cleaner.md`).
-2. Then spec checker (`12`), merge of `origin/main`, auditor.
+The spec checker's two findings (`12`) and the merge of `origin/main` (738d9ca, four commits, conflicts in `empty-type-declarations.md` and the RH5412 tests), one after the other in one tree:
+
+1. Spec author (`13-spec-author.md`): commits the findings, starts the merge, resolves the specs, leaves the merge in progress.
+2. Test implementer (`14-test-implementer.md`): resolves the tests and commits the merge. Implementer only if production code fails.
+3. Cleaner, spec checker (fresh), then the auditor.
 
 `05-spec-author.md` replaces `04`; `07` and `08` add to `05` and `06`.
