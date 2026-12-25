@@ -198,6 +198,120 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     }
 
     /// <summary>
+    /// Verifies the specification example: no code fix is offered for any comment between two tokens where the comments together keep a
+    /// conditional directive valid that excludes code, although one of them would keep it valid
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-010")]
+    public async Task EmptyCommentsThatTogetherKeepCodeExcludedAreReportedWithoutACodeFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; {|RH3201:/** */|} {|RH3201:/** */|} #if NEVER
+                                        a--;
+                                #endif
+                                        a--;
+
+                                        a++; /** x */ {|RH3201:/** */|} #if NEVER
+                                        a--;
+                                #endif
+                                        a--;
+
+                                        a++; {|RH3201:/** */|} {|RH3201:/** */|} #pragma warning disable CS0618
+                                #if NEVER
+                                        a--;
+                                #endif
+                                        a--;
+
+                                        a++; /** x */ #if NEVER
+                                        a--;
+                                #endif
+                                        {|RH3201://|}
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the fix is withheld for each comment between two tokens where the comments together keep excluded code excluded, and that Fix
+    /// All leaves all of them while it removes an empty comment elsewhere in the file, under LF and CRLF
+    /// </summary>
+    /// <param name="members">Members of the class</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Two documentation comments")]
+    [DataRow("void M(int a)\n{\na++;\na++;{|RH3201:/** */|}{|RH3201:/** */|}#if NEVER\na--;\n#endif\na--;\n}", DisplayName = "No whitespace around the comments")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} {|RH3201:/** */|} #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Three documentation comments")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} #if NEVER\na--;\n#else\na++;\n#endif\na--;\n}", DisplayName = "Active else branch behind the disabled code")]
+    [DataRow("void M(int a)\n{\na++;\n#if !NEVER\na++; {|RH3201:/** */|} {|RH3201:/** */|} #else\na--;\n#endif\na--;\n}", DisplayName = "Else of an active branch")]
+    [DataRow("void M(int a)\n{\na++;\n#if !NEVER\na++; {|RH3201:/** */|} {|RH3201:/** */|} #elif X\na--;\n#endif\na--;\n}", DisplayName = "Elif of an active branch")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} #pragma warning disable CS0618\n#if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Pragma above the conditional group")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/* */|} {|RH3201:/** */|} #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Block comment in front of the documentation comment")]
+    [DataRow("void M(int a)\n{\na++;\na++; /** x */ {|RH3201:/** */|} #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Documentation comment with text in front")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /** x */ #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Documentation comment with text behind")]
+    [DataRow("void M(int a)\n{\na++;\na++; /** x */ #if NEVER\na--;\n#endif\n{|RH3201://|}\na--;\n}", DisplayName = "Comment behind the conditional group")]
+    [Requirement("RH3201-010")]
+    public async Task FixIsWithheldForEveryCommentThatTogetherWithOthersKeepsCodeExcluded(string members)
+    {
+        var fixedCode = $"class C\n{{\n{members}\n\nint _a;\n}}";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(fixedCode);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAll($"class C\n{{\n{members}\n\n{{|RH3201://|}}\nint _a;\n}}", fixedCode, 1, endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the specification example: where the conditional directive excludes no code, the fix is offered for both empty comments, Fix
+    /// All removes the first, and the fix of the remaining one is withheld
+    /// </summary>
+    /// <param name="endOfLine">Line break of every source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH3201-010")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task LastOfTwoEmptyCommentsInFrontOfAGroupWithoutCodeStays(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; {|RH3201:/** */|} {|RH3201:/** */|} #if NEVER
+                                #endif
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         a++; {|RH3201:/** */|} #if NEVER
+                                 #endif
+                                         a--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllLeavesTheLastComment(testCode, fixedCode, 1, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the fix is withheld where the lines end with the Unicode line separator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -336,6 +450,8 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|}\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++;\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Delimited comment above the directive")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:///|}\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++;\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Triple-slash comment above the directive")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /// c\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++; /// c\n#pragma warning disable CS0618\na--;\n}", DisplayName = "Delimited comment in front of a triple-slash comment above the directive")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} /** x */ #if NEVER\n// d\n#endif\na--;\n}", "void M(int a)\n{\na++;\na++; /** x */ #if NEVER\n// d\n#endif\na--;\n}", DisplayName = "Conditional group with only a comment as disabled text")]
+    [DataRow("void M(int a)\n{\na++;\n/** x */ #if NEVER\na--;\n#endif\n{|RH3201://|}\na--;\n}", "void M(int a)\n{\na++;\n/** x */ #if NEVER\na--;\n#endif\na--;\n}", DisplayName = "Comment behind a conditional group whose directive stands on a line without code")]
     [Requirement("RH3201-010")]
     public async Task FixIsOfferedWhereTheDirectiveStaysValid(string members, string fixedMembers)
     {
@@ -413,6 +529,7 @@ public class RH3201DirectiveBehindCommentTests : BatchCodeFixTestsBase<RH3201Com
     [DataRow("\n/* b */ /// c\n{|RH3201:/*\n*/|} {|RH3201://|}\n#pragma warning disable CS0169\nint _a;", "\n/* b */ /// c\n{|RH3201://|}\n#pragma warning disable CS0169\nint _a;", 1, DisplayName = "Block comment on two lines and slash comment")]
     [DataRow("void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201:/** */|} {|RH3201://|}\n#pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\n\n/* b */ /// c\n{|RH3201://|}\n#pragma warning disable CS0618\na--;\n}", 1, DisplayName = "Documentation comment and slash comment on one line")]
     [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} {|RH3201:/** */|} #pragma warning disable CS0618\na--;\n}", "void M(int a)\n{\na++;\na++; {|RH3201:/** */|} #pragma warning disable CS0618\na--;\n}", 2, DisplayName = "Three documentation comments between code and the directive")]
+    [DataRow("void M(int a)\n{\na++;\na++; {|RH3201:/** */|} {|RH3201:/** */|} #if !NEVER\na++;\n#endif\na--;\n}", "void M(int a)\n{\na++;\na++; {|RH3201:/** */|} #if !NEVER\na++;\n#endif\na--;\n}", 1, DisplayName = "Conditional directive of an active group")]
     [Requirement("RH3201-010")]
     [Requirement("SHARED-FIX-002")]
     [Requirement("SHARED-FIX-003")]
