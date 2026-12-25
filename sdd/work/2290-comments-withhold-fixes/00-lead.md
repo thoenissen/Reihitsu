@@ -98,6 +98,10 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 8 | spec author | `catch { } // c`, and a one-line block below `finally`, `checked`, or `unsafe` | The output stays that of `main`, above the comment's line | 16A's reason: the comment stays with the branch it was written in | Follows 16A; the output does not change | 92170d9 |
 | 9 | spec author | Other cases that follow an answer, such as `int _a; int _b =` / `1; // c` (no fix) | As the table in `05-spec-author.md` | The reasons of 8C, 9A, and 14A to 18A give one output for each | Covered as patterns; the PR lists them | 92170d9 |
 | 10 | test implementer | Casing Fix All: `protected int Total; // c` beside `protected int total;`, both to `_total` | Neither is renamed; the group is skipped whether or not a member is withheld. Stated in SHARED-CASING-010 and pinned by a test | SHARED-CASING-010 skips every member of a group of reported names, and a withheld name is still reported | An unchanged requirement decides it, and `main` does the same for a member withheld by a tab (SHARED-FIX-015) | |
+| 11 | implementer | RH5114-003 still says that the fix keeps a comment behind the previous directive | The sentence goes, with its reason | No input reaches it: the fix always splits that line, so SHARED-FIX-017 withholds it | 11A and 2A decide the output | |
+| 12 | implementer | `a++; [Obsolete]` / `void L() { } // l`, and `a++; b =` / `1; // c`: the comment goes above `a++;` | Stays offered, RH5104-007 is not widened | 18A was confirmed as the complete list of causes and names only another member; a local function is a statement and is treated like one | 18A and 8C decide it; the PR lists both inputs | |
+| 13 | implementer | Two equal lines in the changed part, only one with a reported comment, and the fix loses one of them | The fix may be withheld; SHARED-FIX-017 states it | A rare class is refused rather than reasoned about (`sdd/policy.md`, *Code-fix coverage*) | A refusal of a rare class needs no question | |
+| 14 | implementer | New type `CommentLineUtilities`, new protected property on the provider base, a Fix All up to about three times as long in a file with a reported comment | Accepted | Decision 1 needs the fix's result; files without such a comment pay only the lookup | No output changes; the PR states the cost | dbc5260 |
 
 ## Follow-up candidates
 
@@ -105,4 +109,7 @@ None yet.
 
 ## Next step
 
-Implementer (`09-implementer.md`), then cleaner, spec checker, merge of `origin/main`, auditor. `05-spec-author.md` replaces `04`; `07` and `08` add to `05` and `06`.
+1. In parallel: spec author (`10-spec-author.md`: decisions 11 and 13) and cleaner (`11-cleaner.md`).
+2. Then spec checker (`12`), merge of `origin/main`, auditor.
+
+`05-spec-author.md` replaces `04`; `07` and `08` add to `05` and `06`.
