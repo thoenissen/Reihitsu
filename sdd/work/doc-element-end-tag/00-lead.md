@@ -102,8 +102,8 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 Audit of fa99e59: findings (17-auditor.md). Repair round 2, worklist:
 
-- Finding 1, members 3 and 4 (decision 24): tests by the test implementer (19), code by the implementer (20).
-- Finding 1, member 5 (decision 24): one sentence in FMT-DOC-019 by the spec author (18), at the same time as 19.
+- Finding 1, members 3 and 4 (decision 24): tests written (8387e80, 19); code by the implementer (20), running.
+- Finding 1, member 5 (decision 24): excluded in FMT-DOC-019 (56e24eb, 18).
 - Finding 2, code comments: the implementer (20), who edits that file anyway.
 
 Then cleaner (21), spec checker (22), auditor on the repair (23), validator (24). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
