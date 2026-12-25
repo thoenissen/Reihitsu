@@ -50,4 +50,4 @@ _None yet._
 
 ## Status
 
-Last step: spec amended and accepted (04-spec-author.md). Next: test implementer (05-test-implementer.md), implementer, cleaner, spec checker, auditor, validator.
+Last step: tests written (05-test-implementer.md, 756bd3b), 55 intended failures. Next: implementer (06), cleaner, spec checker, auditor, validator.
