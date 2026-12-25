@@ -18,6 +18,12 @@ The maintainer chose the recommended option of all four questions in `01-spec-au
 
 - Question 1: A. Question 2: A. Question 3: A. Question 4: A.
 
+The maintainer also chose the recommended option of all three questions of the second batch:
+
+- Question 5 (columns behind a `;` in the fixes): A, the comment keeps its column and the directive that shared the line takes it.
+- Question 6 (blank line above the comment, worded in `03-skeptic.md` as question 2): B, the author's blank line stays.
+- Question 7 (a comment that starts the directive's own line, worded in `03-skeptic.md` as question 3): A, it starts its own line, and the code fixes are offered for input 1's class.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -35,14 +41,14 @@ The maintainer chose the recommended option of all four questions in `01-spec-au
 
 ## Open output questions
 
-Second batch, asked in the chat as questions 5, 6, and 7 with the handovers' option letters: 5 is question 1 of `02-spec-author.md` with the neighbour paragraph of `03-skeptic.md`; 6 and 7 are questions 2 and 3 as `03-skeptic.md` words them.
+None.
 
 ## Follow-up candidates
 
 - Fixes of RH7201 to RH7207, first directive on a line of its own in column 0, comment and its directive indented: comment in column 0, directive in column 4 (02, 03). No damage, no corpus hit: `register`.
-- Blank line above the comment that takes the first position is lost when the first directive starts its line (03). No damage, no corpus hit: `register`, unless the answer to question 6 covers it.
+- Blank line above the comment that takes the first position is lost when the first directive starts its line (03). No damage, no corpus hit: `register`. The batch showed it as unchanged in both options of question 6.
 - RH5020 on `/* v */ using System;` in formatter output (03): `register`, a sighting in `squad/deferred/glued-comment-in-front-of-statement-rh5020.md`.
 
 ## State
 
-Last step: skeptic (03); second batch asked. Next: record the answers, amend the spec (spec author), then the test implementer.
+Last step: second batch answered. Next: spec author amends the spec and the change doc and sets `Status: Accepted` (04), then the test implementer (05).
