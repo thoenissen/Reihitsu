@@ -88,6 +88,7 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 | 20 | Skeptic | Two block elements nested in an inline one (`<i><para>...</para><para>...</para></i>`) | Separated like any other pair; gets a spec example | 9C says "nested or not"; the inline element's own wrap stays | Covered by 9C; list in the PR | - |
 | 21 | Skeptic | SHARED-DIAG-010 and RH8304-001 state the RH8304 exception by one instance | State it by its cause | Also covers an inline element and an element behind `&#32;` | RH8304 reports as today | - |
 | 22 | Test implementer | Fix All of RH8305 and RH8307 differs from the single fixes in document order (11-test-implementer.md, *Finding*) | In scope, repaired in this run | Introduced by 4A; SHARED-FIX-002 is unchanged and demands equality; the repository has a shared provider for document order (`DocumentOrderFixAllProvider`), so no new mechanism is due | SHARED-FIX-002 and 14A give the one output | - |
+| 23 | Implementer | Optional parameter of `BuildReplacement` kept for four tests; row of the phase in `sdd/formatter-architecture.md` | Leave both as they are | The default means "not indented"; the row is still true | Internal | b19ee6f |
 
 ## Follow-up candidates
 
@@ -97,4 +98,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Tests of the amendment written (a04c955, 11-test-implementer.md): 28 new cases red. Next: implementer (12-implementer.md: 9C to 14A, decisions 14, 16, 17, 20, 22), then cleaner, spec checker, auditor, validator.
+Implementation complete and green (b19ee6f, 12-implementer.md). Next: cleaner (13), merge `origin/main` when behind, spec checker (14), auditor (15), validator (16). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the three `register` entries.
