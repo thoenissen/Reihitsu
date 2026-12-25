@@ -46,7 +46,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
-Status 2026-12-25 (a): triage asked — #2492 (RH3201 fix vs. following directive) → 1.10.0, one run with #2447 (same shape and check: a removed line puts a directive behind code) if #2447 has not started, else after it; #2493 (apply-fix.sh memory) → Backlog, own run, start any time; #2484 (RH2009 without type information, OQ, needs #2481) → vNext. 1A apply / 1B change; recommended 1A.
+Status 2026-12-25 (a): triage asked — #2492 (RH3201 fix vs. following directive) → 1.10.0, own run, start now (#2447, same shape for RH8302, merged as #2489); #2493 (apply-fix.sh memory) → Backlog, own run, start any time; #2484 (RH2009 without type information, OQ, needs #2481) → vNext. 1A apply / 1B change; recommended 1A.
 Status 2026-12-24 (i): moved #1157 #2449 #2145 #2144 back to 1.12.0 (still open); from now on a done issue from another milestone moves to 1.10.0 at the next batch.
 Status 2026-12-24 (h): batch — 6 PRs merged; given ten runs (six R runs, #2447, #1157, #2449, `#2145 #2144`); moved #1157 #2449 #2145 #2144 from 1.12.0.
 Status 2026-12-24 (g): triage answered 1A, applied; given #2483, #2482.
