@@ -48,7 +48,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
-Status 2026-12-25 (e): batch — 7 PRs merged, #1148 closed not planned; given #2363 #959 #2470 (1.10.0), #1444 (1.11.0), #1272 (1.12.0). No closed issue from another milestone left outside 1.10.0 (checked: none since (h)).
+Status 2026-12-25 (e): batch — 7 PRs merged, #1148 closed not planned; given #2363 #959 #2470 (1.10.0), #1444 (1.11.0), #1272 (1.12.0). Moved #1356 (done, from 1.11.0) to 1.10.0; #2047 (vNext, done, Playground) asked.
 Status 2026-12-25 (d): triage answered 1A, applied; given #2494.
 Status 2026-12-25 (c): triage asked — #2494 (RH3102 fix drops the line break behind a comment before `;`) → 1.10.0, own run, start now. 1A apply / 1B change; recommended 1A.
 Status 2026-12-25 (b): triage answered 1A, applied; given #2492 (from 1.10.0) and #2493 (from Backlog).
