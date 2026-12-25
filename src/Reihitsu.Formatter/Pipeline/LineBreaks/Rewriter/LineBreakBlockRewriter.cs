@@ -381,6 +381,8 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
                                                     static section => section.Statements,
                                                     static (section, statements) => section.WithStatements(statements));
 
+        // Call this even if no brace moves: rebuilding the section detaches an enclosing block from the token in front of its
+        // opening brace, so that brace (behind an empty statement, say) is not moved in one run and left in another
         if (node.Statements.Count > 0 && node.Statements[0] is BlockSyntax block)
         {
             node = _bracePlacer.NormalizeContainedBlock(node, block, _gapNormalizer.EnsureTokenStartsLine);
