@@ -32,6 +32,8 @@ Batch 1, the five questions of `01-spec-author.md` with the same labels. The mai
 4. 4A: when disabled text anywhere in the file holds `@"`, `@$"`, or `"""` (complete list), all disabled text of the file stays as written; comments still lose the whitespace.
 5. 5A: a code fix removes the whitespace from comments inside the construct it formats; disabled text, and comments above the construct, stay as written. The fix is still offered.
 
+Batch 2, the two questions of `03-skeptic.md` with the same labels, was asked in the chat together with the effect of 2A on the XML documentation file as information; waiting for the answers.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -40,6 +42,9 @@ Batch 1, the five questions of `01-spec-author.md` with the same labels. The mai
 | 2 | Spec author | Does a comment behind the construct on its last line (`} // three` plus spaces) lose the whitespace under a code fix? | Yes: answered pattern of 5A | The reason of 5A (the fix already cleans the lines it formats, and the line would change on the next format) gives this one output | Covered by answer 5A; listed in the PR | ba1839b |
 | 3 | Spec author | Does a foreign line break inside a `/* */` comment in the construct become the document's line ending under a code fix? | Yes: answered pattern of 5A | Same reason as row 2 | Covered by answer 5A; listed in the PR | ba1839b |
 | 4 | Spec author | Which phase owns the whitespace of `///` lines (the issue proposes the documentation-comment phase) | The cleanup phase, for every comment | Answer 1A covers comments that phase never touches | Internal ownership | ba1839b |
+| 5 | Skeptic | Architecture finding: the end of a comment's line is trimmed in the cleanup phase, the node-level write-back, and the documentation-comment phase | Change the structure in this run: one shared helper owns the text of a comment without whitespace at its line ends; no new type for it | The three places would drift apart (FC-015); it stays within the components the run changes | Internal structure | - |
+| 6 | Skeptic | "Carries no meaning" and "neither says anything to a reader" are wrong for the XML documentation file | The spec author corrects the wording in the change doc, FMT-CLEAN-012, and FMT-DOC-006 | A bare `///` changes the leading space of the comment's other lines in the generated XML file | 2A decides the output; the maintainer is told in batch 2 | - |
+| 7 | Skeptic | The RH8305 fix leaves whitespace behind the end tag | Unchanged; one sentence in the change doc and the PR | FMT-PIPE-032 demands it | An unchanged requirement decides it | - |
 
 ## Follow-up candidates
 
@@ -50,4 +55,5 @@ None yet.
 - Done: spec author, verdict `shape question` (e6a63bb).
 - Batch 1 answered.
 - Spec author: full draft with change doc (ba1839b).
-- Next step: skeptic (`03-skeptic.md`), then amendments, open output questions if any, then the test implementer.
+- Skeptic: verdict `output question` (d5dded8).
+- Next step: record the answers to batch 2; a fresh spec author amends (answers, rows 6 and 7, `04-spec-author.md`) and accepts the change doc; then the test implementer.
