@@ -111,10 +111,6 @@ None yet.
 
 ## Next step
 
-The spec checker's two findings (`12`) and the merge of `origin/main` (738d9ca, four commits, conflicts in `empty-type-declarations.md` and the RH5412 tests), one after the other in one tree:
-
-1. Spec author (`13-spec-author.md`): commits the findings, starts the merge, resolves the specs, leaves the merge in progress.
-2. Test implementer (`14-test-implementer.md`): resolves the tests and commits the merge. Implementer only if production code fails.
-3. Cleaner, spec checker (fresh), then the auditor.
+`origin/main` (738d9ca) is merged (f146ae9). In parallel: cleaner (`15-cleaner.md`) and a fresh spec checker (`16-spec-checker.md`). Then the auditor (`17-auditor.md`), full audit.
 
 `05-spec-author.md` replaces `04`; `07` and `08` add to `05` and `06`.
