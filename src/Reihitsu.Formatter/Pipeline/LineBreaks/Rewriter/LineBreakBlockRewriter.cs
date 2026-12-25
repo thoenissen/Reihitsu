@@ -138,9 +138,9 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Ensures every label of a switch section behind the first starts its own line (FMT-BREAK-034), and the section's first
     /// statement starts its own line behind the labels (FMT-BREAK-035). An empty first statement is left as written, as
-    /// FMT-BREAK-006 leaves it between statements, and a block that forms the section's body is placed by
-    /// <see cref="BracePlacer.NormalizeContainedBlock"/> (FMT-BREAK-008). The section's first label is placed by the switch
-    /// statement (FMT-BREAK-033)
+    /// FMT-BREAK-006 leaves it between statements. Of a block, the opening brace starts the line, below the comments that
+    /// belong to the label's line (FMT-BREAK-008, FMT-BREAK-103); the block's own visit places the rest of it. The section's
+    /// first label is placed by the switch statement (FMT-BREAK-033)
     /// </summary>
     /// <param name="node">The switch section</param>
     /// <returns>The switch section with its labels and its first statement starting their own lines</returns>
@@ -151,13 +151,12 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             node = _gapNormalizer.EnsureTokenStartsLine(node, node.Labels[labelIndex].GetFirstToken());
         }
 
-        if (node.Statements.Count > 0
-            && (node.Statements[0] is EmptyStatementSyntax or BlockSyntax) == false)
-        {
-            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Statements[0].GetFirstToken());
-        }
-
-        return node;
+        return node.Statements.FirstOrDefault() switch
+               {
+                   null or EmptyStatementSyntax => node,
+                   BlockSyntax block => _gapNormalizer.EnsureTokenStartsLine(node, block.OpenBraceToken),
+                   { } statement => _gapNormalizer.EnsureTokenStartsLine(node, statement.GetFirstToken())
+               };
     }
 
     /// <summary>
@@ -185,9 +184,16 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     #region CSharpSyntaxVisitor
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The opening brace of a block that is the first statement of a switch section is left to the section, which decides
+    /// from the whole gap behind its last label where the brace goes (FMT-BREAK-103)
+    /// </remarks>
     public override SyntaxNode VisitBlock(BlockSyntax node)
     {
         _cancellationToken.ThrowIfCancellationRequested();
+
+        // Determined before the rewrite, because the parent is unreachable once the block is rebuilt
+        var isOpenBracePlacedBySection = node.Parent is SwitchSectionSyntax section && section.Statements[0] == node;
 
         node = (BlockSyntax)base.VisitBlock(node);
 
@@ -196,11 +202,12 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             return null;
         }
 
-        node = _bracePlacer.EnsureBraceOnOwnLine(node,
-                                                 owner => owner.OpenBraceToken,
-                                                 (owner, token) => owner.WithOpenBraceToken(token),
-                                                 owner => owner.CloseBraceToken,
-                                                 (owner, token) => owner.WithCloseBraceToken(token));
+        if (isOpenBracePlacedBySection == false)
+        {
+            node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.OpenBraceToken, static (owner, token) => owner.WithOpenBraceToken(token));
+        }
+
+        node = _gapNormalizer.NormalizeGapBeforeOwnedToken(node, node.CloseBraceToken, static (owner, token) => owner.WithCloseBraceToken(token));
         node = _bracePlacer.EnsureFirstContentOnNewLine(node, node.OpenBraceToken);
 
         node = EnsureStatementsStartOnSeparateLines(node,
@@ -366,16 +373,10 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
         }
 
         node = EnsureLabelsAndFirstStatementStartOnSeparateLines(node);
-        node = EnsureStatementsStartOnSeparateLines(node,
+
+        return EnsureStatementsStartOnSeparateLines(node,
                                                     static section => section.Statements,
                                                     static (section, statements) => section.WithStatements(statements));
-
-        if (node.Statements.Count > 0 && node.Statements[0] is BlockSyntax block)
-        {
-            node = _bracePlacer.NormalizeContainedBlock(node, block);
-        }
-
-        return node;
     }
 
     #endregion // CSharpSyntaxVisitor
