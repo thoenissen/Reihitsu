@@ -194,6 +194,50 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that the fix lays out the elements of documentation comments written behind the code of the member in front as the
+    /// formatter does: an end tag behind the last content line moves, and an inline element keeps its line breaks
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-DOC-016")]
+    [Requirement("FMT-DOC-017")]
+    public async Task FixLaysOutTheElementsOfDocumentationCommentsWrittenBehindMembers(string endOfLine)
+    {
+        const string testData = """
+                                class {|RH5404:K|} { int _a; /// <remarks>
+                                    /// First line.
+                                    /// Second line.</remarks>
+                                    int _b; /// <remarks>
+                                    /// Text <b>bold
+                                    /// still bold</b>
+                                    /// </remarks>
+                                    int _c;
+                                }
+                                """;
+        const string fixedData = """
+                                 class K
+                                 {
+                                     int _a;
+                                     /// <remarks>
+                                     /// First line.
+                                     /// Second line.
+                                     /// </remarks>
+                                     int _b;
+                                     /// <remarks>
+                                     /// Text <b>bold
+                                     /// still bold</b>
+                                     /// </remarks>
+                                     int _c;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies the fifth FMT-PIPE-037 example: a comment above a member that would start left of the line the declaration
     /// starts on is laid out, while the member keeps its code, and a comment that starts in exactly the indentation of that
     /// line stays as written

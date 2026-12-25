@@ -145,63 +145,52 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
     }
 
     /// <summary>
-    /// Verifies that a documentation comment does not suppress the diagnostic. The list-pattern phase only
-    /// inserts line breaks, it never joins, so it reshapes the pattern without losing the comment and a
-    /// documented pattern must be reported exactly like an undocumented one.
+    /// Verifies that a <c>/** */</c> comment in front of an inner pattern on its line leaves the list pattern unreported, as a <c>/* */</c>
+    /// comment there does
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyDiagnosticForListPatternWithDocumentationComment()
+    [Requirement("RH5306-001")]
+    public async Task ListPatternWithADelimitedDocumentationCommentInFrontOfAPatternIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 internal class Example
                                 {
                                     private static bool Method(int[] values)
                                     {
-                                        return values is {|#0:[/** doc */ 1,
-                                            2]|};
+                                        return values is [/** doc */ 1,
+                                            2];
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInEveryDocumentationMode(testCode);
     }
 
     /// <summary>
-    /// Verifies that the fix offered for a documented list pattern preserves the documentation comment. The rule
-    /// reports on a documentation comment on purpose, so the formatter-backed fix has to keep it.
+    /// Verifies that a list pattern with a <c>/** */</c> comment behind the token in front of it is reported, whether or not
+    /// documentation comments are parsed, and that the fix keeps the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCodeFixForListPatternWithDocumentationCommentPreservesTheComment()
+    [Requirement("RH5306-002")]
+    public async Task ListPatternBelowADocumentationCommentBehindTheTokenInFrontIsReported()
     {
-        const string source = """
-                              internal class Example
-                              {
-                                  private static bool Method(int[] values)
-                                  {
-                                      return values is {|RH5306:[
-                                          /** doc */
-                                          1,
-                                          2]|};
-                                  }
-                              }
-                              """;
-        const string fixedSource = """
-                                   internal class Example
-                                   {
-                                       private static bool Method(int[] values)
-                                       {
-                                           return values is [
-                                                                /** doc */
-                                                                1,
-                                                                2
-                                                            ];
-                                       }
-                                   }
-                                   """;
+        const string testCode = """
+                                class C
+                                {
+                                    bool M(int[] v)
+                                    {
+                                        return v is /** note */
+                                                {|RH5306:[1,
+                                                 2]|};
+                                    }
+                                }
+                                """;
 
-        await Verify(source, fixedSource);
+        await VerifyInEveryDocumentationMode(testCode);
+
+        Assert.Contains("v is /** note */", await ApplyCodeFixAsync(RemoveMarkup(testCode)));
     }
 
     /// <summary>
@@ -665,6 +654,49 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzerTests : BatchCo
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5306-001: a list pattern with a comment of any kind inside, in front of its opening bracket on a line of its
+    /// own, or behind its closing bracket is not reported, whether or not documentation comments are parsed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5306-001")]
+    public async Task SpecExampleListPatternWithACommentIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    bool M(int[] v)
+                                    {
+                                        var a = v is [
+                                            /// first
+                                            1,
+                                            2
+                                        ];
+                                        var b = v is [
+                                            1, /** one */
+                                            2
+                                        ];
+                                        var c = v is
+                                                /** own line */
+                                                [1,
+                                                 2];
+                                        var d = v is [1,
+                                                 2] /** behind */;
+                                        var e = v is [
+                                            // first
+                                            1,
+                                            2
+                                        ];
+
+                                        return a;
+                                    }
+                                }
+                                """;
+
+        await VerifyInEveryDocumentationMode(testCode);
     }
 
     #endregion // Tests

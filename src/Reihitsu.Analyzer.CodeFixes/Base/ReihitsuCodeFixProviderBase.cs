@@ -175,9 +175,9 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
             return false;
         }
 
-        return CommentLineUtilities.ChangesBlock(await document.GetTextAsync(cancellationToken).ConfigureAwait(false),
-                                                 blocks,
-                                                 await changedDocument.GetTextAsync(cancellationToken).ConfigureAwait(false));
+        return ReportedCommentLineUtilities.ChangesBlock(await document.GetTextAsync(cancellationToken).ConfigureAwait(false),
+                                                         blocks,
+                                                         await changedDocument.GetTextAsync(cancellationToken).ConfigureAwait(false));
     }
 
     /// <summary>
@@ -224,8 +224,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
         return syntaxTree == null
                    ? []
                    : _commentLineBlocks.GetValue(syntaxTree,
-                                                 tree => new StrongBox<ImmutableArray<(int Start, int End)>>(CommentLineUtilities.GetCommentLineBlocks(tree,
-                                                                                                                                                       cancellationToken))).Value;
+                                                 tree => new StrongBox<ImmutableArray<(int Start, int End)>>(ReportedCommentLineUtilities.GetCommentLineBlocks(tree,
+                                                                                                                                                               cancellationToken))).Value;
     }
 
     /// <summary>

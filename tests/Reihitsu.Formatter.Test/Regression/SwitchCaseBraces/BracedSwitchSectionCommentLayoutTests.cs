@@ -1808,13 +1808,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a blank line behind a <c>///</c> comment that leads the first statement is gone before the wrap, so the
-    /// new block holds the comment directly above the statement
+    /// Verifies that a blank line behind a <c>///</c> comment that leads the first statement, which documents nothing, is
+    /// carried into the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-007")]
     [Requirement("FMT-BLANK-010")]
-    public void BlankLineBehindADocumentationCommentLeadingTheFirstStatementIsNotCarried()
+    public void BlankLineBehindADocumentationCommentLeadingTheFirstStatementIsCarried()
     {
         // Arrange
         const string input = """
@@ -1848,6 +1848,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                     /// doc
+
                                                     A();
                                                     B();
                                                 }
@@ -1868,13 +1869,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a blank line behind a <c>///</c> comment that leads the terminal <c>break</c> is gone before the wrap, so
-    /// the comment stays directly above the <c>break</c>
+    /// Verifies that a blank line behind a <c>///</c> comment that leads the terminal <c>break</c>, which documents nothing,
+    /// stays between the comment and the <c>break</c>
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SWITCH-007")]
     [Requirement("FMT-BLANK-010")]
-    public void BlankLineBehindADocumentationCommentLeadingTheTerminalBreakIsNotCarried()
+    public void BlankLineBehindADocumentationCommentLeadingTheTerminalBreakIsKept()
     {
         // Arrange
         const string input = """
@@ -1912,6 +1913,7 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                                 }
 
                                                 /// doc
+
                                                 break;
 
                                             case 2:

@@ -234,10 +234,8 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
         var commentInFront = triviaInFront.LastOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
                                                                           && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false);
 
-        return commentInFront.IsKind(SyntaxKind.SingleLineCommentTrivia)
-               && KeptDocumentationComments.IsDocumentationComment(commentInFront)
-               && leadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-                               .IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia);
+        return KeptDocumentationComments.IsSingleLineDocumentationComment(commentInFront)
+               && KeptDocumentationComments.IsSingleLineDocumentationComment(leadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false));
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -48,8 +49,10 @@ public static class DocumentingCommentUtilities
 
     /// <summary>
     /// Determines whether the trivia is a documentation comment that documents a declaration, as the compiler reads it
-    /// (SHARED-COMMENT-001): it is one of the comments that start at <see cref="GetDocumentingCommentsStart"/>. A caller
-    /// that checks every comment in front of a token gets that position once instead
+    /// (SHARED-COMMENT-001): it is one of the comments that start at <see cref="GetDocumentingCommentsStart"/>, or it is
+    /// written behind other code and would be one of them if documentation comments were parsed: without them, such a comment
+    /// is trivia of the token in front of it instead of the declaration's. A caller that checks every comment in front of a
+    /// token gets that position once instead
     /// </summary>
     /// <param name="trivia">Trivia</param>
     /// <param name="isDocumentationComment">
@@ -58,10 +61,30 @@ public static class DocumentingCommentUtilities
     /// <returns><see langword="true"/> if the trivia documents a declaration</returns>
     public static bool IsDocumentingComment(SyntaxTrivia trivia, Func<SyntaxTrivia, bool> isDocumentationComment)
     {
-        return isDocumentationComment(trivia)
-               && trivia.FullSpan.Start < trivia.Token.SpanStart
-               && GetDocumentingCommentsStart(trivia.Token, isDocumentationComment) is int start
-               && trivia.FullSpan.Start >= start;
+        if (isDocumentationComment(trivia) == false)
+        {
+            return false;
+        }
+
+        if (trivia.FullSpan.Start < trivia.Token.SpanStart)
+        {
+            return GetDocumentingCommentsStart(trivia.Token, isDocumentationComment) is int start
+                   && trivia.FullSpan.Start >= start;
+        }
+
+        return IsDocumentingNextDeclaration(trivia, isDocumentationComment);
+    }
+
+    /// <summary>
+    /// Determines whether the trivia is a documentation comment that documents nothing (SHARED-COMMENT-001), as the compiler
+    /// reads it, whether or not documentation comments are parsed. Such a comment is an ordinary comment
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if the trivia is a documentation comment that documents no declaration</returns>
+    public static bool IsDocumentationOfNothing(SyntaxTrivia trivia)
+    {
+        return IsDocumentationComment(trivia)
+               && IsDocumentingComment(trivia, IsDocumentationComment) == false;
     }
 
     /// <summary>
@@ -155,6 +178,28 @@ public static class DocumentingCommentUtilities
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Determines whether a documentation comment in the trailing trivia of a token, where only a tree without parsed
+    /// documentation comments holds one, documents the declaration behind that token
+    /// </summary>
+    /// <param name="trailingComment">The comment</param>
+    /// <param name="isDocumentationComment">Determines whether a trivia is a documentation comment</param>
+    /// <returns><see langword="true"/> if the comment documents the declaration behind it</returns>
+    private static bool IsDocumentingNextDeclaration(SyntaxTrivia trailingComment, Func<SyntaxTrivia, bool> isDocumentationComment)
+    {
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(trailingComment.Token);
+
+        if (GetDeclarationStartingWith(nextToken) == null)
+        {
+            return false;
+        }
+
+        var triviaFromComment = trailingComment.Token.TrailingTrivia.Where(trivia => trivia.FullSpan.Start >= trailingComment.FullSpan.Start)
+                                                                    .Concat(nextToken.LeadingTrivia);
+
+        return GetFirstDocumentingIndex(SyntaxFactory.TriviaList(triviaFromComment), isDocumentationComment) == 0;
     }
 
     /// <summary>

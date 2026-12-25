@@ -875,14 +875,12 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a documentation comment between a glued comment and the brace does not change what the
-    /// comment is glued to, so the author's blank line above it is removed, while a documentation comment that starts the
-    /// brace's line is not glued and is separated by a blank line
+    /// Verifies the spec example: a <c>/** */</c> comment in front of a brace documents nothing, so it is glued to the brace
+    /// behind another comment and as the first comment of the line, and the author's blank line above it is removed
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BLANK-011")]
     [Requirement("FMT-BLANK-018")]
-    public void RemovesBlankLineAboveCommentGluedThroughDocumentationCommentAndSeparatesDocumentationCommentLeadingBraceLine()
+    public void RemovesBlankLineAboveDocumentationCommentGluedToBraceBehindAnotherCommentAndAsFirstComment()
     {
         const string input = """
                              public class TestClass
@@ -891,6 +889,7 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                              }
 
                              public class TestClass2
+
                              /** Doc */ {
                              }
                              """;
@@ -900,7 +899,6 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                                 }
 
                                 public class TestClass2
-
                                 /** Doc */ {
                                 }
                                 """;

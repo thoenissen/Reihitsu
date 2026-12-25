@@ -1628,6 +1628,81 @@ public class RH7107PropertyAccessorsMustFollowOrderAnalyzerTests : BatchCodeFixT
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the moved accessor withholds the move
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheGetterWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        set { }
+                                        {|RH7107:get|} { return 1; } /// read
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that the move is offered where documentation comments are not parsed, and that a <c>///</c> comment behind the getter moves with it, as
+    /// a <c>//</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentBehindTheGetterMovesWithItWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        set { }
+                                        {|RH7107:get|} { return 1; } /// read
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int P
+                                     {
+                                         get { return 1; } /// read
+                                         set { }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment outside the accessors of an accessor list on one line withholds the swap in every documentation mode, as a
+    /// <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ORDER-009")]
+    public async Task DocumentationCommentInAnAccessorListOnOneLineWithholdsTheSwapInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int P { set { } {|RH7107:get|} { return 1; } /** read */ }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -311,7 +311,7 @@ public class BlankLineThatDirectiveNeedsTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the blank line in front of a directive goes when the ordinary comment is the brace's own trailing trivia, when
-    /// a line break stands between the two comments, when no ordinary comment stands in front of the <c>///</c> comment, and when a
+    /// a line break stands between the two comments in front of the declaration the <c>///</c> comment documents, when no ordinary comment stands in front of the <c>///</c> comment, and when a
     /// delimited comment ends the line
     /// </summary>
     [TestMethod]
@@ -332,17 +332,15 @@ public class BlankLineThatDirectiveNeedsTests : FormatterTestsBase
                              #endif
                                  }
 
-                                 void N(int a)
-                                 {
-                                     a++;
+                                 int _a;
 
-                                     /* b */
-                                     /// c
+                                 /* b */
+                                 /// c
 
                              #if NEVER
-                                     a--;
+                                 int _x;
                              #endif
-                                 }
+                                 int _c;
 
                                  void O(int a)
                                  { /** a */ /// c
@@ -371,16 +369,14 @@ public class BlankLineThatDirectiveNeedsTests : FormatterTestsBase
                                 #endif
                                     }
 
-                                    void N(int a)
-                                    {
-                                        a++;
+                                    int _a;
 
-                                        /* b */
-                                        /// c
+                                    /* b */
+                                    /// c
                                 #if NEVER
-                                        a--;
+                                    int _x;
                                 #endif
-                                    }
+                                    int _c;
 
                                     void O(int a)
                                     { /** a */ /// c
@@ -400,6 +396,36 @@ public class BlankLineThatDirectiveNeedsTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line between a <c>///</c> comment that documents nothing and a directive stays as below a <c>//</c>
+    /// comment, also where a line break stands in front of the comment
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-010")]
+    public void BlankLineBelowCommentThatDocumentsNothingInFrontOfDirectiveStays()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void N(int a)
+                                 {
+                                     a++;
+
+                                     /* b */
+                                     /// c
+
+                             #if NEVER
+                                     a--;
+                             #endif
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
     }
 
     /// <summary>

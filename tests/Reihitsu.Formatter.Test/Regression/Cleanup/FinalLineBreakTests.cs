@@ -168,23 +168,22 @@ public class FinalLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that on a last line that holds nothing but <c>///</c> and whitespace the documentation rule decides the whitespace: it
-    /// is removed, a single space stays, and the line break behind it is removed in both cases
+    /// Verifies that on a last line that holds nothing but <c>///</c> and whitespace the whitespace stays, because a comment at the
+    /// end of a file documents nothing, and that only the line break behind it is removed
     /// </summary>
-    /// <param name="input">The comment that ends the file</param>
-    /// <param name="expected">The comment without the removed whitespace</param>
+    /// <param name="comment">The comment that ends the file</param>
     [TestMethod]
     [Requirement("FMT-CLEAN-006")]
-    [Requirement("FMT-DOC-006")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-PIPE-004")]
-    [DataRow("///   ", "///", DisplayName = "Three spaces")]
-    [DataRow("/// x\n///   ", "/// x\n///", DisplayName = "Three spaces behind a line with content")]
-    [DataRow("/// ", "/// ", DisplayName = "One space")]
-    public void WhitespaceOnADocumentationLineWithoutContentFollowsTheDocumentationRule(string input, string expected)
+    [DataRow("///   ", DisplayName = "Three spaces")]
+    [DataRow("/// x\n///   ", DisplayName = "Three spaces behind a line with content")]
+    [DataRow("/// ", DisplayName = "One space")]
+    public void WhitespaceOnALastDocumentationLineWithoutContentStays(string comment)
     {
         foreach (var tail in _tails)
         {
-            AssertRuleResult($"{ClassInFront}{input}{tail}", $"{ClassInFront}{expected}");
+            AssertRuleResult($"{ClassInFront}{comment}{tail}", $"{ClassInFront}{comment}");
         }
     }
 

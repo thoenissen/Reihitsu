@@ -30,39 +30,40 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// Applying the code fix. A comment that stands alone on its lines, also one that spans several lines, is removed
     /// together with those lines, so no empty line stays behind (SHARED-FIX-007). A comment at the start of a line with
     /// code or another comment behind it is removed together with the spaces and tabs behind it, and the indentation in
-    /// front of it stays (RH3201-008)
+    /// front of it stays (RH3201-008). The line break behind a <c>///</c> comment is no part of the comment, so it stays
+    /// where the comment follows code
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="commentTrivia">Comment trivia</param>
+    /// <param name="commentSpan">Span of the comment, from its first to its last character</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated <see cref="Document"/> with the code fix applied</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxTrivia commentTrivia, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan commentSpan, CancellationToken cancellationToken)
     {
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var line = text.Lines.GetLineFromPosition(commentTrivia.FullSpan.Start);
-        var lastLine = text.Lines.GetLineFromPosition(commentTrivia.FullSpan.End);
-        var whitespaceRunStart = FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart(text, commentTrivia.FullSpan.Start, line.Start);
+        var line = text.Lines.GetLineFromPosition(commentSpan.Start);
+        var lastLine = text.Lines.GetLineFromPosition(commentSpan.End);
+        var whitespaceRunStart = FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart(text, commentSpan.Start, line.Start);
         TextSpan removalSpan;
 
-        if (string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, commentTrivia.FullSpan.Start)))
-            && string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(commentTrivia.FullSpan.End, lastLine.End))))
+        if (string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, commentSpan.Start)))
+            && string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(commentSpan.End, lastLine.End))))
         {
             removalSpan = TextSpan.FromBounds(line.Start, lastLine.EndIncludingLineBreak);
         }
         else if (whitespaceRunStart == line.Start)
         {
             // Only the comment and the spaces and tabs behind it go, so what follows it starts where the comment started
-            removalSpan = TextSpan.FromBounds(commentTrivia.FullSpan.Start, SkipSpacesAndTabs(text, commentTrivia.FullSpan.End, lastLine.End));
+            removalSpan = TextSpan.FromBounds(commentSpan.Start, SkipSpacesAndTabs(text, commentSpan.End, lastLine.End));
         }
         else
         {
             // Where code precedes the comment and the next token follows it directly, the whitespace in front of the
             // comment is what keeps the two tokens apart once the comment is gone, so the comment is removed alone
-            var removalStart = IsFollowedDirectlyByCode(text, commentTrivia.FullSpan.End)
-                                   ? commentTrivia.FullSpan.Start
+            var removalStart = IsFollowedDirectlyByCode(text, commentSpan.End)
+                                   ? commentSpan.Start
                                    : whitespaceRunStart;
 
-            removalSpan = TextSpan.FromBounds(removalStart, commentTrivia.FullSpan.End);
+            removalSpan = TextSpan.FromBounds(removalStart, commentSpan.End);
         }
 
         return document.WithText(text.Replace(removalSpan, string.Empty));
@@ -153,51 +154,51 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// <summary>
     /// Determines whether the comment stands between a documentation comment that documents nothing and the documentation of
     /// the declaration behind the two, and the first would document the declaration as well without the empty comments
-    /// (RH3201-009). Every empty comment in front of the declaration is left out for the check, so the result does not depend
-    /// on the order in which several of them are fixed
+    /// (RH3201-009). Every empty <c>//</c> and <c>/* */</c> comment in front of the declaration is left out for the check, so
+    /// the result does not depend on the order in which several of them are fixed. An empty <c>///</c> or <c>/** */</c> comment
+    /// stays in, because it separates no documentation comments and is one that would document the declaration itself
     /// </summary>
-    /// <param name="commentTrivia">Comment trivia</param>
+    /// <param name="commentTrivia">Trivia that holds the comment</param>
+    /// <param name="commentStart">
+    /// Start of the comment, which lies behind the start of the trivia for a later line of a <c>///</c> comment: the lines above
+    /// it are comments in front of it (SHARED-COMMENT-003)
+    /// </param>
     /// <returns><see langword="true"/> if the empty comments keep an older comment from documenting the declaration</returns>
-    private static bool DetachesDocumentationComment(SyntaxTrivia commentTrivia)
+    private static bool DetachesDocumentationComment(SyntaxTrivia commentTrivia, int commentStart)
     {
         var token = commentTrivia.Token;
 
         if (DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
                                                                     DocumentingCommentUtilities.IsDocumentationComment) is not int documentationStart
-            || commentTrivia.FullSpan.Start >= documentationStart)
+            || commentStart >= documentationStart)
         {
             return false;
         }
 
         // The trivia keep their positions in the tree, those in a new trivia list do not
         var remainingTrivia = token.LeadingTrivia
-                                   .Where(static trivia => CommentBlockLines.IsEmptyComment(trivia) == false)
+                                   .Where(static trivia => DocumentingCommentUtilities.IsDocumentationComment(trivia)
+                                                           || CommentBlockLines.GetEmptyComments(trivia).Any() == false)
                                    .ToList();
         var firstDocumentingIndex = DocumentingCommentUtilities.GetFirstDocumentingIndex(SyntaxFactory.TriviaList(remainingTrivia),
                                                                                          DocumentingCommentUtilities.IsDocumentationComment);
 
-        return remainingTrivia[firstDocumentingIndex].FullSpan.Start < commentTrivia.FullSpan.Start;
+        return remainingTrivia[firstDocumentingIndex].FullSpan.Start < commentStart;
     }
 
     /// <summary>
-    /// Removes the single-line and multi-line comments from a trivia list
+    /// Removes the comments from a trivia list. The line break that a parsed <c>///</c> comment carries inside its own text
+    /// stays, because the fix keeps it
     /// </summary>
     /// <param name="triviaList">Trivia list</param>
     /// <returns>The trivia list without comments</returns>
     private static SyntaxTriviaList RemoveComments(SyntaxTriviaList triviaList)
     {
-        return SyntaxFactory.TriviaList(triviaList.Where(static trivia => IsRemovableComment(trivia) == false));
-    }
-
-    /// <summary>
-    /// Determines whether the trivia is a comment the fix removes
-    /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> for a single-line or a multi-line comment</returns>
-    private static bool IsRemovableComment(SyntaxTrivia trivia)
-    {
-        return trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
-               || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia);
+        return SyntaxFactory.TriviaList(triviaList.Where(static trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia) == false
+                                                                          || SyntaxTriviaUtilities.EndsLine(trivia))
+                                                  .Select(static trivia => trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                                                                               ? SyntaxFactory.LineFeed
+                                                                               : trivia));
     }
 
     #endregion // Methods
@@ -229,14 +230,17 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
         {
             foreach (var diagnostic in context.Diagnostics)
             {
-                var commentTrivia = root.FindTrivia(diagnostic.Location.SourceSpan.Start, findInsideTrivia: true);
+                var commentSpan = diagnostic.Location.SourceSpan;
 
-                if (IsRemovableComment(commentTrivia)
-                    && DetachesDocumentationComment(commentTrivia) == false
+                // A comment behind a directive lies inside the directive; the exterior of a documentation comment is no comment
+                var commentTrivia = root.FindTrivia(commentSpan.Start, static trivia => SyntaxTriviaUtilities.IsCommentTrivia(trivia) == false);
+
+                if (SyntaxTriviaUtilities.IsCommentTrivia(commentTrivia)
+                    && DetachesDocumentationComment(commentTrivia, commentSpan.Start) == false
                     && KeepsTheTokensApart(root, commentTrivia, context.CancellationToken))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3201Title,
-                                                              token => ApplyCodeFixAsync(context.Document, commentTrivia, token),
+                                                              token => ApplyCodeFixAsync(context.Document, commentSpan, token),
                                                               nameof(RH3201CommentsMustContainTextCodeFixProvider)),
                                             diagnostic);
                 }

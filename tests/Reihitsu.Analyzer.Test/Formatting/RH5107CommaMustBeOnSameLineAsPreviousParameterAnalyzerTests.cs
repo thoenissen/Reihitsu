@@ -2299,6 +2299,72 @@ public class RH5107CommaMustBeOnSameLineAsPreviousParameterAnalyzerTests : Batch
         await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5107-004: a <c>/** */</c> comment in front of the opening parenthesis withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5107-004")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N /** note */ (int a
+                                                        {|RH5107:,|} int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the name, in front of an opening parenthesis on the next line, withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5107-004")]
+    public async Task SingleLineDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N /// note
+                                        (int a
+                                         {|RH5107:,|} int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment between the token in front of the opening parenthesis and the parenthesis withholds the fix in every
+    /// documentation mode, as a <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5107-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N /** note */ (int a
+                                                        {|RH5107:,|} int b)
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

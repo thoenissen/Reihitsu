@@ -935,11 +935,11 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a documentation comment between the lists of a parameter blocks the merge, so both lists and the comment
-    /// between them survive. The comment's own layout is not asserted: the documentation-comment phase normalizes its XML and
-    /// the blank-line phase separates it from the first list
+    /// between them survive, the text of the comment as written, because it documents nothing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-029")]
+    [Requirement("FMT-DOC-003")]
     public void DocumentationCommentBetweenTheListsBlocksTheMerge()
     {
         const string input = """
@@ -961,7 +961,7 @@ public class AttributeListStructuralFinalOutputTests : FormatterTestsBase
             var description = $"Under {DescribeLineEnding(endOfLine)} line endings:{Environment.NewLine}{output}";
 
             Assert.DoesNotContain("[A, B]", output, description);
-            AssertInOrder(output, description, "void M([A]", "/// <summary>", "/// x", "/// </summary>", "[B] int p)");
+            AssertInOrder(output, description, "void M([A]", "/// <summary>x</summary>", "[B] int p)");
         }
     }
 

@@ -146,16 +146,6 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether the leading trivia contains documentation comments
-    /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if documentation comment trivia is present</returns>
-    private static bool HasDocumentationCommentInLeadingTrivia(SyntaxToken token)
-    {
-        return token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
-    }
-
-    /// <summary>
     /// Determines whether a token starts with a line break followed by a single-line documentation comment
     /// </summary>
     /// <param name="token">The token to inspect</param>
@@ -489,16 +479,23 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes blank lines that appear after every documentation comment in a token's leading trivia
-    /// (<see cref="RemoveBlankLinesAfterDocumentationComment"/>)
+    /// Removes blank lines that appear after every documentation comment that documents the declaration a token starts
+    /// (<see cref="RemoveBlankLinesAfterDocumentationComment"/>). The blank lines behind one that documents nothing are those
+    /// behind an ordinary comment and stay (FMT-BLANK-010)
     /// </summary>
-    /// <param name="token">The token to update</param>
+    /// <param name="token">The first token of a declaration</param>
     /// <returns>The updated token</returns>
     private static SyntaxToken RemoveBlankLinesAfterLeadingDocumentationComments(SyntaxToken token)
     {
         var trivia = token.LeadingTrivia;
+        var firstDocumentingIndex = DocumentingCommentUtilities.GetFirstDocumentingIndex(trivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-        for (var documentationCommentIndex = trivia.Count - 1; documentationCommentIndex >= 0; documentationCommentIndex--)
+        if (firstDocumentingIndex < 0)
+        {
+            return token;
+        }
+
+        for (var documentationCommentIndex = trivia.Count - 1; documentationCommentIndex >= firstDocumentingIndex; documentationCommentIndex--)
         {
             if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia[documentationCommentIndex]))
             {
@@ -630,6 +627,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         // Read before the base visit: a token it rewrites is detached and no longer knows its position in the text or its parent
         var startsText = token.FullSpan.Start == 0;
         var removesBlankLinesDirectlyBefore = BraceBlankLinePolicy.RemovesBlankLinesDirectlyBefore(token);
+        var startsDeclaration = DocumentingCommentUtilities.GetDeclarationStartingWith(token) != null;
 
         token = base.VisitToken(token);
 
@@ -673,7 +671,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
             token = RemoveBlankLinesAboveGluedComment(token, previousToken, _context);
         }
 
-        if (HasDocumentationCommentInLeadingTrivia(token))
+        if (startsDeclaration)
         {
             token = RemoveBlankLinesAfterLeadingDocumentationComments(token);
         }

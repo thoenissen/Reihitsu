@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
@@ -431,6 +432,12 @@ internal sealed class RawStringLineShifts
         if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
         {
             return SyntaxFactory.DisabledText(movedText);
+        }
+
+        // The parser would read the text of a settled comment as documentation
+        if (KeptDocumentationComments.IsSettled(trivia))
+        {
+            return KeptDocumentationComments.ChangeText(trivia, movedText);
         }
 
         var parsedTrivia = SyntaxFactory.ParseLeadingTrivia(movedText);

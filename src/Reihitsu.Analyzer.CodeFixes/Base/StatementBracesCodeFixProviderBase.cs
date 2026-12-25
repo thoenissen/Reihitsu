@@ -121,20 +121,25 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             return false;
         }
 
-        var trailingTrivia = lastToken.TrailingTrivia;
-        var trailingLineBreakIndex = trailingTrivia.IndexOf(SyntaxKind.EndOfLineTrivia);
-        var bodyLineEnd = trailingTrivia.Take(trailingLineBreakIndex < 0 ? trailingTrivia.Count : trailingLineBreakIndex)
-                                        .Where(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false)
-                                        .Select(trivia => trivia.Span.End)
+        // The end of the file is a token without text, which holds the comments behind the last statement
+        var nextToken = lastToken.GetNextToken(includeZeroWidth: true);
+        var commentsBehindBody = lastToken.TrailingTrivia.Concat(nextToken.LeadingTrivia.Take(CommentLineUtilities.CountLeadingTriviaOnPreviousLine(nextToken)))
+                                                         .Where(SyntaxTriviaUtilities.IsCommentTrivia)
+                                                         .ToList();
+
+        // The later lines of a /// comment belong to the line of the body (SHARED-COMMENT-013); only a delimited comment
+        // carries the body onto a later line
+        var bodyEnd = commentsBehindBody.Where(trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                                                         || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                                        .Select(trivia => trivia.FullSpan.End)
                                         .DefaultIfEmpty(lastToken.Span.End)
-                                        .Max();
-        var bodyLastLine = lines.GetLineFromPosition(bodyLineEnd);
-        var headerLineBreak = gapTrivia.Find(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
-        var isOnHeaderLine = headerLineBreak.IsKind(SyntaxKind.None);
+                                        .Last();
+        var headerLineEnd = CommentLineUtilities.GetPreviousLineEnd(headerEnd, firstToken);
+        var bodyLineEnd = CommentLineUtilities.GetPreviousLineEnd(lastToken, nextToken);
 
         // A body on the line of its header that spans several lines (SHARED-BRACE-003)
-        if (isOnHeaderLine
-            && lines.GetLineFromPosition(firstToken.SpanStart).LineNumber != bodyLastLine.LineNumber)
+        if (headerLineEnd == null
+            && lines.GetLineFromPosition(firstToken.SpanStart).LineNumber != lines.GetLineFromPosition(bodyEnd).LineNumber)
         {
             return false;
         }
@@ -142,16 +147,19 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
         var endOfLine = LineEndingUtilities.DetectEndOfLine(root);
 
         // Another line ending in the code the fix moves, through the line break that ends the body's last line (SHARED-BRACE-003)
-        if (LineEndingUtilities.HoldsOtherLineBreak(text, TextSpan.FromBounds(headerEnd.Span.End, bodyLastLine.EndIncludingLineBreak), endOfLine))
+        if (LineEndingUtilities.HoldsOtherLineBreak(text,
+                                                    TextSpan.FromBounds(headerEnd.Span.End,
+                                                                        bodyLineEnd ?? lines.GetLineFromPosition(bodyEnd).EndIncludingLineBreak),
+                                                    endOfLine))
         {
             return false;
         }
 
-        var openingChange = isOnHeaderLine
-                                ? CreateOpeningChangeOnHeaderLine(text, headerEnd, firstToken, indentation, endOfLine)
-                                : CreateOpeningChangeBelowHeader(text, headerLineBreak, firstToken, indentation, endOfLine);
+        var openingChange = headerLineEnd is int belowHeader
+                                ? CreateOpeningChangeBelowHeader(text, belowHeader, firstToken, indentation, endOfLine)
+                                : CreateOpeningChangeOnHeaderLine(text, headerEnd, firstToken, indentation, endOfLine);
 
-        var closingChange = CreateClosingChange(text, body, lastToken, trailingLineBreakIndex, indentation, endOfLine);
+        var closingChange = CreateClosingChange(text, body, lastToken, nextToken, bodyLineEnd, indentation, endOfLine);
 
         changes = [openingChange, closingChange];
 
@@ -244,20 +252,19 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// removed, and the opening brace takes the line below it; every later line stays as written
     /// </summary>
     /// <param name="text">Source text</param>
-    /// <param name="headerLineBreak">The line break that ends the header's line</param>
+    /// <param name="headerLineEnd">The position behind the line break that ends the header's line</param>
     /// <param name="firstToken">The body's first token</param>
     /// <param name="indentation">The whitespace in front of the braces</param>
     /// <param name="endOfLine">The document's line ending</param>
     /// <returns>The text change</returns>
     private static TextChange CreateOpeningChangeBelowHeader(SourceText text,
-                                                             SyntaxTrivia headerLineBreak,
+                                                             int headerLineEnd,
                                                              SyntaxToken firstToken,
                                                              string indentation,
                                                              string endOfLine)
     {
-        var start = headerLineBreak.Span.End;
-        var end = start;
-        var line = text.Lines.GetLineFromPosition(start);
+        var end = headerLineEnd;
+        var line = text.Lines.GetLineFromPosition(headerLineEnd);
 
         while (line.End < firstToken.SpanStart
                && string.IsNullOrWhiteSpace(text.ToString(line.Span)))
@@ -266,7 +273,7 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
             line = text.Lines[line.LineNumber + 1];
         }
 
-        return new TextChange(TextSpan.FromBounds(start, end), $"{indentation}{{{endOfLine}");
+        return new TextChange(TextSpan.FromBounds(headerLineEnd, end), $"{indentation}{{{endOfLine}");
     }
 
     /// <summary>
@@ -279,31 +286,33 @@ public abstract class StatementBracesCodeFixProviderBase : ReihitsuCodeFixProvid
     /// <param name="text">Source text</param>
     /// <param name="body">The body</param>
     /// <param name="lastToken">The body's last token</param>
-    /// <param name="trailingLineBreakIndex">The index of the line break in the trailing trivia of the last token, or a negative value</param>
+    /// <param name="nextToken">The token behind the body, which is the end of the file behind the last statement</param>
+    /// <param name="bodyLineEnd">The position behind the line break that ends the body's line, or <see langword="null"/> when other code or the end of the file follows on it</param>
     /// <param name="indentation">The whitespace in front of the braces</param>
     /// <param name="endOfLine">The document's line ending</param>
     /// <returns>The text change</returns>
     private static TextChange CreateClosingChange(SourceText text,
                                                   StatementSyntax body,
                                                   SyntaxToken lastToken,
-                                                  int trailingLineBreakIndex,
+                                                  SyntaxToken nextToken,
+                                                  int? bodyLineEnd,
                                                   string indentation,
                                                   string endOfLine)
     {
-        if (trailingLineBreakIndex >= 0)
+        if (bodyLineEnd is int lineEnd)
         {
-            return new TextChange(new TextSpan(lastToken.TrailingTrivia[trailingLineBreakIndex].Span.End, 0), $"{indentation}}}{endOfLine}");
+            return new TextChange(new TextSpan(lineEnd, 0), $"{indentation}}}{endOfLine}");
         }
 
-        var nextToken = lastToken.GetNextToken();
-
-        if (nextToken.IsKind(SyntaxKind.None)
-            || nextToken.IsKind(SyntaxKind.EndOfFileToken))
+        if (nextToken.IsKind(SyntaxKind.EndOfFileToken))
         {
-            return new TextChange(new TextSpan(lastToken.FullSpan.End, 0), $"{endOfLine}{indentation}}}");
+            return new TextChange(new TextSpan(nextToken.SpanStart, 0), $"{endOfLine}{indentation}}}");
         }
 
-        var tail = TextSpan.FromBounds(lastToken.Span.End, nextToken.SpanStart);
+        // The documentation of a declaration behind the body belongs to that declaration
+        var nextCodeStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(nextToken, DocumentingCommentUtilities.IsDocumentationComment)
+                                ?? nextToken.SpanStart;
+        var tail = TextSpan.FromBounds(lastToken.Span.End, nextCodeStart);
         var bodyTail = text.ToString(tail).TrimEnd(' ', '\t');
         var isElseOfSameStatement = body.Parent is IfStatementSyntax { Else: { } elseClause }
                                     && elseClause.ElseKeyword == nextToken;

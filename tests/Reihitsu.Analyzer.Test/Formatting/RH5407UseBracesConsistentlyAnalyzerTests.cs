@@ -808,6 +808,49 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that <c>///</c> and <c>/** */</c> comments behind the <c>else</c> and behind its body stay on their lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentsBehindTheElseAndTheBodyStayOnTheirLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a)
+                                    {
+                                        if (a)
+                                        {
+                                            M(false);
+                                        }
+                                        else /// head
+                                            {|RH5407:M(true);|} /** two */
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a)
+                                     {
+                                         if (a)
+                                         {
+                                             M(false);
+                                         }
+                                         else /// head
+                                         {
+                                             M(true); /** two */
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

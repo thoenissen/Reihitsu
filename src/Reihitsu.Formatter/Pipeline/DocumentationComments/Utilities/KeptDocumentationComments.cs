@@ -11,12 +11,12 @@ using Reihitsu.Formatter.Pipeline.Core.Utilities;
 namespace Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 /// <summary>
-/// Lets a phase lay out a documentation comment that is written behind other source text and documents nothing
-/// (<see cref="DocumentationCommentUtilities.IsKeptBehindSource"/>) as an ordinary comment there (FMT-DOC-014). The parser gives
-/// such a comment to the token behind it, unlike a <c>//</c> or <c>/* */</c> comment, which trails the token in front. While a
-/// phase runs, the comment is the ordinary comment with the same text, at the place the parser gives an ordinary one, so no
-/// phase holds a rule of its own for it. Behind the phase it is a documentation comment again, where the parser gives it, so the
-/// text of the phase's tree parses back to the tree (FMT-PIPE-021). No step changes text
+/// Lets a phase lay out a documentation comment that documents nothing (<see cref="DocumentingCommentUtilities"/>), on a line
+/// of its own or behind other source text, as an ordinary comment in the same place (FMT-DOC-014). The parser gives such a
+/// comment to the token behind it, also where it is written behind the token in front, which a <c>//</c> or <c>/* */</c> comment
+/// there trails. While a phase runs, the comment is the ordinary comment with the same text, at the place the parser gives an
+/// ordinary one, so no phase holds a rule of its own for it. Behind the phase it is a documentation comment again, where the
+/// parser gives it, so the text of the phase's tree parses back to the tree (FMT-PIPE-021). No step changes text
 /// </summary>
 internal static class KeptDocumentationComments
 {
@@ -32,7 +32,7 @@ internal static class KeptDocumentationComments
     #region Methods
 
     /// <summary>
-    /// Runs a rewrite on the root with its kept comments settled (<see cref="Settle"/>) and restores the comments in the result
+    /// Runs a rewrite on the root with the comments that document nothing settled (<see cref="Settle"/>) and restores the comments in the result
     /// </summary>
     /// <param name="root">Root node</param>
     /// <param name="context">The formatting context</param>
@@ -60,8 +60,9 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
-    /// Replaces every kept comment with the ordinary comment that has its text and gives what stands on the line of the token in
-    /// front to that token's trailing trivia. A comment inside a hole of a non-verbatim interpolated string below C# 11 stays as
+    /// Replaces every documentation comment that documents nothing with the ordinary comment that has its text and gives what
+    /// stands on the line of the token in front to that token's trailing trivia
+    /// (<see cref="CommentLineUtilities.CountLeadingTriviaOnPreviousLine"/>). A comment inside a hole of a non-verbatim interpolated string below C# 11 stays as
     /// it is, because the phases must not break a line there (FMT-BREAK-044)
     /// </summary>
     /// <param name="root">Root node</param>
@@ -84,23 +85,23 @@ internal static class KeptDocumentationComments
             if (token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == false
                 || isUndecided(token)
                 || StringInterpolationUtilities.IsInsideSingleLineInterpolation(token.Parent, context.LanguageVersion)
-                || TrySettleLeadingTrivia(token, out var settledTrivia) == false)
+                || HoldsCommentThatDocumentsNothing(token, out var documentingStart) == false)
             {
                 continue;
             }
 
             var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
             var trailingCount = TokenContainmentUtilities.ContainsToken(root, previousToken)
-                                && previousToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine) == false
-                                    ? CountTriviaOnPreviousLine(settledTrivia)
+                                    ? CommentLineUtilities.CountLeadingTriviaOnPreviousLine(token)
                                     : 0;
 
             if (trailingCount > 0)
             {
-                trailingTrivia[previousToken] = previousToken.TrailingTrivia.AddRange(settledTrivia.Take(trailingCount));
+                trailingTrivia[previousToken] = previousToken.TrailingTrivia.AddRange(SettleComments(token.LeadingTrivia.Take(trailingCount),
+                                                                                                     documentingStart));
             }
 
-            leadingTrivia[token] = SyntaxFactory.TriviaList(settledTrivia.Skip(trailingCount));
+            leadingTrivia[token] = SyntaxFactory.TriviaList(SettleComments(token.LeadingTrivia.Skip(trailingCount), documentingStart));
         }
 
         return ReplaceTrivia(root, leadingTrivia, trailingTrivia);
@@ -165,6 +166,17 @@ internal static class KeptDocumentationComments
     {
         return IsSettled(trivia)
                || SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia);
+    }
+
+    /// <summary>
+    /// Determines whether a trivia is a <c>///</c> comment, settled or as parsed
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if the trivia is a <c>///</c> comment</returns>
+    public static bool IsSingleLineDocumentationComment(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+               || (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) && IsSettled(trivia));
     }
 
     /// <summary>
@@ -239,6 +251,45 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
+    /// Aligns the later lines of a <c>///</c> comment that starts its line, settled or as parsed, under its first line
+    /// </summary>
+    /// <param name="comment">The comment</param>
+    /// <param name="column">The column of the first line</param>
+    /// <returns>The comment with its later lines aligned</returns>
+    public static SyntaxTrivia AlignLaterLines(SyntaxTrivia comment, int column)
+    {
+        if (IsSettled(comment) == false)
+        {
+            return DocumentationCommentUtilities.AlignContinuationExteriorMarkers(comment, column);
+        }
+
+        // The lines are told apart by their exterior markers, which only a parsed comment has
+        return CreateOrdinaryComment(DocumentationCommentUtilities.AlignContinuationExteriorMarkers(ParseDocumentation(comment, string.Empty).First(),
+                                                                                                    column)).First();
+    }
+
+    /// <summary>
+    /// Determines whether a trivia is a settled comment
+    /// </summary>
+    /// <param name="trivia">Trivia</param>
+    /// <returns><see langword="true"/> if the trivia is a settled comment</returns>
+    public static bool IsSettled(SyntaxTrivia trivia)
+    {
+        return trivia.HasAnnotation(_settledAnnotation);
+    }
+
+    /// <summary>
+    /// Changes the text of a settled comment
+    /// </summary>
+    /// <param name="settledComment">The settled comment</param>
+    /// <param name="text">The new text, of the same kind of comment</param>
+    /// <returns>The settled comment with the text</returns>
+    public static SyntaxTrivia ChangeText(SyntaxTrivia settledComment, string text)
+    {
+        return settledComment.CopyAnnotationsTo(SyntaxFactory.Comment(text));
+    }
+
+    /// <summary>
     /// Parses the text of a settled comment as documentation
     /// </summary>
     /// <param name="settledComment">The settled comment</param>
@@ -251,51 +302,49 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
-    /// Determines whether a trivia is a settled comment
+    /// Determines whether the leading trivia of a token hold a documentation comment that documents nothing
     /// </summary>
-    /// <param name="trivia">Trivia</param>
-    /// <returns><see langword="true"/> if the trivia is a settled comment</returns>
-    private static bool IsSettled(SyntaxTrivia trivia)
+    /// <param name="token">The token</param>
+    /// <param name="documentingStart">The position from which on the documentation comments document a declaration, or <see langword="null"/> if none does</param>
+    /// <returns><see langword="true"/> if the token holds such a comment; otherwise, <see langword="false"/></returns>
+    private static bool HoldsCommentThatDocumentsNothing(SyntaxToken token, out int? documentingStart)
     {
-        return trivia.HasAnnotation(_settledAnnotation);
+        var start = DocumentingCommentUtilities.GetDocumentingCommentsStart(token, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+
+        documentingStart = start;
+
+        return token.LeadingTrivia.Any(trivia => DocumentsNothing(trivia, start));
     }
 
     /// <summary>
-    /// Settles the kept comments in the leading trivia of a token
+    /// Determines whether a leading trivia is a documentation comment that documents nothing
     /// </summary>
-    /// <param name="token">The token</param>
-    /// <param name="settledTrivia">The leading trivia with the comments settled</param>
-    /// <returns><see langword="true"/> if the token holds a kept comment; otherwise, <see langword="false"/></returns>
-    private static bool TrySettleLeadingTrivia(SyntaxToken token, out List<SyntaxTrivia> settledTrivia)
+    /// <param name="trivia">The trivia</param>
+    /// <param name="documentingStart">The position from which on the documentation comments document a declaration, or <see langword="null"/> if none does</param>
+    /// <returns><see langword="true"/> if the trivia is such a comment; otherwise, <see langword="false"/></returns>
+    private static bool DocumentsNothing(SyntaxTrivia trivia, int? documentingStart)
     {
-        var documentingStart = DocumentingCommentUtilities.GetDocumentingCommentsStart(token, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
-        var holdsKeptComment = false;
+        return SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia)
+               && (trivia.FullSpan.Start >= documentingStart) == false;
+    }
 
-        settledTrivia = [];
-
-        for (var triviaIndex = 0; triviaIndex < token.LeadingTrivia.Count; triviaIndex++)
-        {
-            var trivia = token.LeadingTrivia[triviaIndex];
-
-            if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia) == false
-                || trivia.FullSpan.Start >= documentingStart
-                || TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex))
-            {
-                settledTrivia.Add(trivia);
-            }
-            else
-            {
-                settledTrivia.AddRange(CreateOrdinaryComment(trivia));
-                holdsKeptComment = true;
-            }
-        }
-
-        return holdsKeptComment;
+    /// <summary>
+    /// Replaces the documentation comments that document nothing by the ordinary comments with their text
+    /// </summary>
+    /// <param name="trivia">The trivia</param>
+    /// <param name="documentingStart">The position from which on the documentation comments document a declaration, or <see langword="null"/> if none does</param>
+    /// <returns>The trivia with the comments settled</returns>
+    private static IEnumerable<SyntaxTrivia> SettleComments(IEnumerable<SyntaxTrivia> trivia, int? documentingStart)
+    {
+        return trivia.SelectMany(item => DocumentsNothing(item, documentingStart)
+                                             ? CreateOrdinaryComment(item)
+                                             : [item]);
     }
 
     /// <summary>
     /// Creates the ordinary comment with the text of a documentation comment. A run of <c>///</c> lines stays one comment, so
-    /// its later lines keep their columns (FMT-DOC-003), and the line break that ends it becomes trivia of its own
+    /// its later lines keep their columns behind other source text (FMT-DOC-003) and follow its first line where that starts
+    /// its line (<see cref="AlignLaterLines"/>), and the line break that ends it becomes trivia of its own
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
     /// <returns>The ordinary comment, followed by the line break that ended the documentation comment</returns>
@@ -317,28 +366,6 @@ internal static class KeptDocumentationComments
         {
             yield return SyntaxFactory.EndOfLine(text.Substring(textEnd));
         }
-    }
-
-    /// <summary>
-    /// Counts the trivia at the start of a gap that stands on the line of the token in front of it: up to and including the
-    /// first line break, and in front of a documentation comment, a directive, or disabled text
-    /// </summary>
-    /// <param name="trivia">The trivia behind the token's own trailing trivia</param>
-    /// <returns>The number of trivia on the token's line</returns>
-    private static int CountTriviaOnPreviousLine(List<SyntaxTrivia> trivia)
-    {
-        var lineEndIndex = trivia.FindIndex(static item => item.IsKind(SyntaxKind.EndOfLineTrivia)
-                                                           || SyntaxTriviaUtilities.IsDocumentationCommentTrivia(item)
-                                                           || SyntaxTriviaUtilities.IsDirectiveOrDisabledTextTrivia(item));
-
-        if (lineEndIndex < 0)
-        {
-            return trivia.Count;
-        }
-
-        return trivia[lineEndIndex].IsKind(SyntaxKind.EndOfLineTrivia)
-                   ? lineEndIndex + 1
-                   : lineEndIndex;
     }
 
     /// <summary>

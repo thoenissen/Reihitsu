@@ -14,7 +14,7 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// (SHARED-FIX-017). A comment that spans lines puts all of them into one block, because the fix leaves the comment as it is
 /// exactly when the lines still follow each other
 /// </summary>
-internal static class CommentLineUtilities
+internal static class ReportedCommentLineUtilities
 {
     #region Methods
 

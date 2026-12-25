@@ -130,6 +130,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-DOC-003")]
     public void SpecExampleFirstDocumentationCommentBehindOpeningParenthesisGetsNoBlankLine()
     {
         // Arrange
@@ -149,9 +150,7 @@ public class FirstCommentBehindOpeningTokenTests : FormatterTestsBase
                              """;
         const string expected = """
                                 public record R(
-                                                /// <summary>
-                                                /// first
-                                                /// </summary>
+                                                /// <summary>first</summary>
                                                 int A,
                                                 int B);
 

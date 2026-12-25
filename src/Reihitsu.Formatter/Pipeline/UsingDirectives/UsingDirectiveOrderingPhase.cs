@@ -2,7 +2,6 @@
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
-using Reihitsu.Formatter.Pipeline.DocumentationComments;
 using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.UsingDirectives.Rewriter;
 
@@ -52,7 +51,7 @@ internal sealed class UsingDirectiveOrderingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Organizes the using directives of every scope below a node whose kept comments are settled
+    /// Organizes the using directives of every scope below a node whose comments that document nothing are settled
     /// (<see cref="KeptDocumentationComments.Settle"/>), so a comment that documents nothing trails and travels with its directive
     /// like an ordinary comment (FMT-USING-006)
     /// </summary>
@@ -70,21 +69,13 @@ internal sealed class UsingDirectiveOrderingPhase : IFormattingPhase
     #region IFormattingPhase
 
     /// <inheritdoc/>
-    /// <remarks>
-    /// The text of a comment the phase puts on a line of its own above its directive is normalized by its owner in the same
-    /// run (FMT-DOC-004)
-    /// </remarks>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        var organizedRoot = KeptDocumentationComments.Rewrite(root,
-                                                              context,
-                                                              static _ => false,
-                                                              settledRoot => Organize(settledRoot, context, cancellationToken),
-                                                              cancellationToken);
-
-        return ReferenceEquals(organizedRoot, root)
-                   ? root
-                   : DocumentationCommentFormattingPhase.NormalizeDocumentationText(organizedRoot, context, cancellationToken);
+        return KeptDocumentationComments.Rewrite(root,
+                                                 context,
+                                                 static _ => false,
+                                                 settledRoot => Organize(settledRoot, context, cancellationToken),
+                                                 cancellationToken);
     }
 
     #endregion // IFormattingPhase

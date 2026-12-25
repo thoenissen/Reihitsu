@@ -608,22 +608,23 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the directive is still reported but no fix is offered when a delimited documentation
-    /// comment leads it
+    /// Verifies that a <c>/** */</c> comment between the two directives withholds the fix in every documentation mode, as a <c>/* */</c> comment does,
+    /// because the fix would split the line that the comment shares with code
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task FixIsNotOfferedWhenDocumentationCommentLeadsTheMovedDirective()
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentBehindThePreviousDirectiveWithholdsTheFix()
     {
-        const string testData = """
-                                using System; /** core */ {|#0:using System.Linq;|}
+        const string testCode = """
+                                using System; /** core */ {|RH5114:using System.Linq;|}
 
                                 internal class TestClass
                                 {
                                 }
                                 """;
 
-        await Verify(testData, testData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
     /// <summary>
@@ -714,6 +715,48 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
                                  """;
 
         await Verify(testData, fixedData, Diagnostics(RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5114-003: the fix moves every directive that shares a line with the previous one onto its own line, in the
+    /// compilation unit and in a namespace, and Fix All splits every line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-003")]
+    public async Task SpecExampleEveryDirectiveMovesOntoItsOwnLine()
+    {
+        const string testCode = """
+                                using System; {|RH5114:using System.Linq;|}
+                                using System.Text; {|RH5114:using System.IO;|}
+
+                                namespace N
+                                {
+                                    using System.Buffers; {|RH5114:using System.Threading;|}
+
+                                    class C
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+                                 using System.Linq;
+                                 using System.Text;
+                                 using System.IO;
+
+                                 namespace N
+                                 {
+                                     using System.Buffers;
+                                     using System.Threading;
+
+                                     class C
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
     #endregion // Tests

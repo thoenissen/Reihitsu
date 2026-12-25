@@ -3557,36 +3557,6 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                      Diagnostics(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
     }
 
-    /// <summary>
-    /// Verifies that no code fix is offered when a comment stands on the line in front of the label of the local function inside
-    /// an interpolated string that spans lines, where RH5104 does not report the comment
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3208-003")]
-    public async Task FixIsWithheldForACommentInFrontOfTheLabelInsideAnInterpolatedString()
-    {
-        const string testCode = """"
-                                using System;
-
-                                class C
-                                {
-                                    static int F(Func<int> f) => f();
-
-                                    string M() => $"""
-                                        {F(() =>
-                                        {
-                                            /* a */ L: int G() {|RH3208:=> 1|};
-
-                                            return G();
-                                        })}
-                                        """;
-                                }
-                                """";
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

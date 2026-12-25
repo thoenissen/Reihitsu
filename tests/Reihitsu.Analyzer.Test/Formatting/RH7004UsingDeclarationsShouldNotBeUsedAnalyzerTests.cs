@@ -3227,6 +3227,195 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the example of RH7004-007: a <c>///</c> or <c>/** */</c> comment behind the using declaration, also where it ends its block, or
+    /// behind the last moved statement withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task SpecExampleDocumentationCommentBehindTheMovedCodeWithholdsTheFix()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /// resource
+                                        s.Flush();
+                                    }
+
+                                    void N()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /** resource */
+                                    }
+
+                                    void O()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        s.Flush(); /// done
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> or <c>/** */</c> comment behind the using declaration withholds the fix in every documentation mode, with and without
+    /// a statement below it, as a <c>//</c> or <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task DocumentationCommentBehindTheUsingDeclarationWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /// resource
+                                        s.Flush();
+                                    }
+
+                                    void N()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream(); /** resource */
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered where documentation comments are not parsed, and that a <c>///</c> or <c>/** */</c> comment behind the last
+    /// moved statement stays behind it, as a <c>//</c> or <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentBehindTheLastMovedStatementStaysThereWithoutDocumentationParsing()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        s.Flush(); /** done */
+                                    }
+
+                                    void O()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        s.Flush(); /// done
+                                    }
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         using (var s = new MemoryStream())
+                                         {
+                                             s.Flush(); /** done */
+                                         }
+                                     }
+
+                                     void O()
+                                     {
+                                         using (var s = new MemoryStream())
+                                         {
+                                             s.Flush(); /// done
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment on a line of its own in front of the declaration's semicolon withholds the fix in every documentation
+    /// mode, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentInFrontOfTheSemicolonWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream()
+                                            /** note */
+                                            ;
+                                        s.Flush();
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH7004-007: a <c>///</c> comment on a line of its own moves with the statement below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-007")]
+    [Requirement("RH7004-004")]
+    public async Task SpecExampleDocumentationCommentOnItsOwnLineMovesWithTheStatement()
+    {
+        const string testCode = """
+                                using System.IO;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7004:using|} var s = new MemoryStream();
+                                        /// flush
+                                        s.Flush();
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         using (var s = new MemoryStream())
+                                         {
+                                             /// flush
+                                             s.Flush();
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region Methods

@@ -3000,6 +3000,48 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
         await VerifyTopLevelCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-BRACE-002: <c>///</c> and <c>/** */</c> comments behind the header and behind the body stay on their
+    /// lines, no blank line is inserted, and the <c>else</c> keeps its line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleDocumentationCommentsBehindTheHeaderAndTheBodyStayOnTheirLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(bool a)
+                                    {
+                                        if (a) /// head
+                                            {|RH5405:return 1;|} /// one
+                                        else
+                                            {|RH5405:return 2;|} /** two */
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(bool a)
+                                     {
+                                         if (a) /// head
+                                         {
+                                             return 1; /// one
+                                         }
+                                         else
+                                         {
+                                             return 2; /** two */
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region Methods

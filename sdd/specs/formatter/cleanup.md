@@ -5,7 +5,7 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-006, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, RH5602-001, RH5603-001 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, RH5602-001, RH5603-001 |
 
 This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a directive's line included, and the removal of the line breaks and whitespace at the end of a file, whatever the file ends with.
 
@@ -121,7 +121,7 @@ On the other side of the condition: in `int y = x + 1;` as the last statement of
 
 ### FMT-CLEAN-006 — A trailing comment keeps its own line
 
-When comments follow the last token of a file, the formatter MUST keep the line breaks between that token and the comments and MUST remove only the line breaks after the last comment. This holds for every kind of comment, documentation comments included: the line break that ends the last line of a `///` comment at the end of the file is removed as the one behind a `//` comment is, although the compiler reads it as part of the documentation comment, and the line breaks between the lines of the comment stay. Only line breaks are removed: whitespace behind the content of the last line of a `///` comment stays, whichever part of the comment holds it — its text, or a tag, an attribute, or another piece of XML that is not closed there — as it does at the end of a `//` comment (FMT-CLEAN-004). Whitespace on a last line that holds nothing else behind `///` is FMT-DOC-006's.
+When comments follow the last token of a file, the formatter MUST keep the line breaks between that token and the comments and MUST remove only the line breaks after the last comment. This holds for every kind of comment, documentation comments included: the line break that ends the last line of a `///` comment at the end of the file is removed as the one behind a `//` comment is, although the compiler reads it as part of the documentation comment, and the line breaks between the lines of the comment stay. Only line breaks are removed: whitespace behind the content of the last line of a `///` comment stays, whichever part of the comment holds it — its text, or a tag, an attribute, or another piece of XML that is not closed there — as it does at the end of a `//` comment (FMT-CLEAN-004). Whitespace on a last line that holds nothing else behind `///` stays as well: a comment at the end of a file documents nothing, so its text is kept as written (FMT-DOC-003).
 
 Why: Removing the last token's line break would join the comment onto the code line, which turns a block comment into a trailing comment and, for a single-line comment, changes what the reader sees as belonging to the last line of code. The line break behind the last comment separates it from nothing, whichever kind the comment is; a `///` comment that kept its own would be the one file end that RH5603 reports on formatted code.
 
@@ -169,7 +169,7 @@ class C
 /// y
 ```
 
-Example — not shown as blocks because the difference is the final line break: a file that holds nothing but `/// x` and a line break ends with `/// x`. A file whose last line is `/// x` or `/// <summary`, followed by three spaces and a line break, ends with those three spaces; one whose last line is `///`, followed by three spaces and a line break, ends with `///` (FMT-DOC-006).
+Example — not shown as blocks because the difference is the final line break: a file that holds nothing but `/// x` and a line break ends with `/// x`. A file whose last line is `/// x` or `/// <summary`, followed by three spaces and a line break, ends with those three spaces, and so does one whose last line is `///`, followed by three spaces and a line break.
 
 ### FMT-CLEAN-007 — A directive that ends a file keeps its own line but not its line break
 

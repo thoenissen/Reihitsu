@@ -20,8 +20,8 @@ namespace Reihitsu.Formatter.Pipeline.DocumentationComments;
 /// decisions live in <see cref="DocCommentElementNormalizer"/>; this phase locates the candidate
 /// elements, splices in their normalized text and a new line between adjacent elements of which one spans
 /// lines (FMT-DOC-020) — repeating until no change is left, because only
-/// the outermost candidates can be rebuilt per round — and fixes the <c>///</c> line prefixes. A comment that stays behind code
-/// because it documents nothing, or that holds an element without an end tag of its own, keeps its text as written. <see cref="LayOutElement"/>
+/// the outermost candidates can be rebuilt per round — and fixes the <c>///</c> line prefixes. A comment that documents nothing,
+/// on a line of its own as behind code, or that holds an element without an end tag of its own, keeps its text as written. <see cref="LayOutElement"/>
 /// applies the same element layout to one element alone, for <see cref="ReihitsuFormatter.FormatDocumentationElementInDocumentAsync"/>
 /// </summary>
 internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
@@ -39,56 +39,6 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     #endregion // Constants
 
     #region Methods
-
-    /// <summary>
-    /// Normalizes the text of every single-line documentation comment of a root: its elements and the separators behind its
-    /// <c>///</c> exteriors
-    /// </summary>
-    /// <param name="root">Root node</param>
-    /// <param name="context">The formatting context</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The root with the comments normalized</returns>
-    internal static SyntaxNode NormalizeDocumentationText(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
-    {
-        var sourceText = root.SyntaxTree?.GetText(cancellationToken) ?? SourceText.From(root.ToFullString());
-        var replacements = new Dictionary<SyntaxTrivia, SyntaxTrivia>();
-
-        foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false
-                || trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
-            {
-                continue;
-            }
-
-            // A comment that documents nothing and stays behind code is an ordinary comment to its reader, and one that holds
-            // an element without an end tag of its own is incomplete documentation whose intended element end is unknown:
-            // rebuilding it would guess that end or pull the code that follows into the comment. Both keep their text as
-            // written, every line of it, including their complete elements and their separators
-            if (DocumentationCommentUtilities.IsLeftAsWritten(trivia, sourceText))
-            {
-                continue;
-            }
-
-            var updatedCommentText = NormalizeDocumentationComment(trivia, documentationComment, sourceText, context.EndOfLine, cancellationToken);
-
-            if (updatedCommentText == null)
-            {
-                continue;
-            }
-
-            var leadingTrivia = SyntaxFactory.ParseLeadingTrivia(updatedCommentText);
-
-            if (leadingTrivia.Count > 0)
-            {
-                replacements[trivia] = leadingTrivia[0];
-            }
-        }
-
-        return replacements.Count == 0 ? root : root.ReplaceTrivia(replacements.Keys, (oldTrivia, _) => replacements[oldTrivia]);
-    }
 
     /// <summary>
     /// Lays out one element of a single-line documentation comment where it stands in its syntax tree, as this phase lays
@@ -121,6 +71,56 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         }
 
         return syntaxTree;
+    }
+
+    /// <summary>
+    /// Normalizes the text of every single-line documentation comment of a root that documents a declaration: its elements and
+    /// the separators behind its <c>///</c> exteriors
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The root with the comments normalized</returns>
+    private static SyntaxNode NormalizeDocumentationText(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
+    {
+        var sourceText = root.SyntaxTree?.GetText(cancellationToken) ?? SourceText.From(root.ToFullString());
+        var replacements = new Dictionary<SyntaxTrivia, SyntaxTrivia>();
+
+        foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false
+                || trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
+            {
+                continue;
+            }
+
+            // A comment that documents nothing is an ordinary comment to its reader, wherever it stands, and one that holds
+            // an element without an end tag of its own is incomplete documentation whose intended element end is unknown:
+            // rebuilding it would guess that end or pull the code that follows into the comment. Both keep their text as
+            // written, every line of it, including their complete elements and their separators
+            if (DocumentationCommentUtilities.IsLeftAsWritten(trivia))
+            {
+                continue;
+            }
+
+            var updatedCommentText = NormalizeDocumentationComment(trivia, documentationComment, sourceText, context.EndOfLine, cancellationToken);
+
+            if (updatedCommentText == null)
+            {
+                continue;
+            }
+
+            var leadingTrivia = SyntaxFactory.ParseLeadingTrivia(updatedCommentText);
+
+            if (leadingTrivia.Count > 0)
+            {
+                replacements[trivia] = leadingTrivia[0];
+            }
+        }
+
+        return replacements.Count == 0 ? root : root.ReplaceTrivia(replacements.Keys, (oldTrivia, _) => replacements[oldTrivia]);
     }
 
     /// <summary>

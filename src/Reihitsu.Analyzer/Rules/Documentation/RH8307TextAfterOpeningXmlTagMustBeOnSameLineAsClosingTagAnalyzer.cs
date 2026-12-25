@@ -65,17 +65,16 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer : 
 
     /// <summary>
     /// Determines whether the specified element belongs to a <c>///</c> comment that the formatter leaves as written:
-    /// one stranded behind code, or one that holds an element without an end tag of its own
+    /// one that documents nothing, or one that holds an element without an end tag of its own
     /// </summary>
     /// <param name="element">XML element</param>
-    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the element's comment is left as written</returns>
-    private static bool IsInCommentLeftAsWritten(XmlElementSyntax element, CancellationToken cancellationToken)
+    private static bool IsInCommentLeftAsWritten(XmlElementSyntax element)
     {
         var documentationComment = element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
 
         return documentationComment != null
-               && DocumentationCommentUtilities.IsLeftAsWritten(documentationComment.ParentTrivia, element.SyntaxTree.GetText(cancellationToken));
+               && DocumentationCommentUtilities.IsLeftAsWritten(documentationComment.ParentTrivia);
     }
 
     /// <summary>
@@ -91,7 +90,7 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer : 
             || element.Parent?.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) != true
             || DocumentationCommentUtilities.IsInlineElement(element)
             || ViolatesRule(element, context.CancellationToken) == false
-            || IsInCommentLeftAsWritten(element, context.CancellationToken))
+            || IsInCommentLeftAsWritten(element))
         {
             return;
         }

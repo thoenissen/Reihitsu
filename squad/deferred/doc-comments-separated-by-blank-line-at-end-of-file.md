@@ -16,7 +16,7 @@ enum E
 }
 ```
 
-The same holds in front of the first member of a type or a namespace, for a `;` between the two comments (`class C { } /// <summary>x`, `;`, `/// y</summary>`, `class D { }`), at the end of a file, and for a header above the first using directive whose blank line goes.
+The same holds in front of the first member of a type or a namespace, for a `;` between the two comments (`class C { } /// <summary>x`, `;`, `/// y</summary>`, `class D { }`). At the end of a file and above the first using directive, the two comments document nothing, so the blank line between them stays and the element is not laid out in any run.
 
 ## Output today
 
@@ -37,3 +37,4 @@ A second run writes the element on four lines, `/// <summary>` to `/// </summary
 |---|---|---|
 | 2026-12-23 | directive-final-line-break | #2456 |
 | 2026-12-24 | doc-comments-behind-code | #2452 |
+| 2026-12-25 | undocumenting-comment-own-line: the cases at the end of a file and above the first using directive no longer occur | #2486 |

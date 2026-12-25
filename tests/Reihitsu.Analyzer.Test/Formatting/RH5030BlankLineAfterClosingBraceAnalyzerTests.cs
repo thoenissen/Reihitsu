@@ -1431,6 +1431,139 @@ public class RH5030BlankLineAfterClosingBraceAnalyzerTests : BatchCodeFixTestsBa
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-AFTERBRACE-001: a <c>///</c> or <c>/** */</c> comment behind the brace stays there with the blank line
+    /// below it, and one on a line of its own stays directly above the statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-001")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleDocumentationCommentsBehindAndBelowTheBraceStayOnTheirLines()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0)
+                                        {
+                                            a++;
+                                        {|RH5030:}|} /// note
+                                        a++;
+                                        if (a > 0)
+                                        {
+                                            a++;
+                                        {|RH5030:}|} /** note */
+                                        /// next
+                                        a++;
+                                        if (a > 0)
+                                        {
+                                            a++;
+                                        {|RH5030:}|}
+                                        /** next */
+                                        a++;
+                                        if (a > 0)
+                                        {
+                                        {|RH5030:}|} /// note
+                                #pragma warning disable CS0168
+                                        a++;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         } /// note
+
+                                         a++;
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         } /** note */
+
+                                         /// next
+                                         a++;
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         }
+
+                                         /** next */
+                                         a++;
+                                         if (a > 0)
+                                         {
+                                         } /// note
+                                 #pragma warning disable CS0168
+
+                                         a++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that the later lines of a <c>///</c> comment behind the brace belong to the brace's line, so the blank line goes below them
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-001")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task LaterLinesOfTheDocumentationCommentBehindTheBraceStayWithIt()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        if (a > 0)
+                                        {
+                                            a++;
+                                        {|RH5030:}|} /// one
+                                          /// two
+                                        a++;
+                                        if (a > 0)
+                                        {
+                                            a++;
+                                        {|RH5030:}|} /** three
+                                             four */
+                                        a++;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(int a)
+                                     {
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         } /// one
+                                           /// two
+
+                                         a++;
+                                         if (a > 0)
+                                         {
+                                             a++;
+                                         } /** three
+                                              four */
+
+                                         a++;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

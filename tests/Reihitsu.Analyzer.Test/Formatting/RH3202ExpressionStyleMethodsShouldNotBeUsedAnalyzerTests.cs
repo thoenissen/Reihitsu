@@ -3475,6 +3475,36 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
         await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment in front of an argument on its line is laid out as a <c>/* */</c> comment there: the fix inserts no
+    /// blank line above it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public async Task CommentThatDocumentsNothingInTheMovedExpressionGetsNoBlankLineAbove()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int N(int a, int b) {|RH3202:=> N(1,
+                                        /** x */ 2)|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int N(int a, int b)
+                                     {
+                                         return N(1,
+                                                  /** x */ 2);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region Methods

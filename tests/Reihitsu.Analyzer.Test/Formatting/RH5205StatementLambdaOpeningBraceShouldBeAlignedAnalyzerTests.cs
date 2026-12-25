@@ -945,17 +945,16 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the fix writes a documentation comment inside the lambda as the formatter does: an end tag behind
-    /// the last content line moves, and an inline element keeps its line breaks
+    /// Verifies that the fix writes a comment in front of a local function inside the lambda as the formatter does: the comment
+    /// documents nothing, so its text stays as written, an end tag behind the last content line included
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("FMT-DOC-016")]
-    [Requirement("FMT-DOC-017")]
-    public async Task FixLaysOutTheDocumentationElementsInsideTheLambda(string endOfLine)
+    [Requirement("FMT-DOC-003")]
+    public async Task FixKeepsTheTextOfCommentsInFrontOfLocalFunctionsInsideTheLambda(string endOfLine)
     {
         const string source = """
                               using System;
@@ -998,8 +997,7 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
                                                       {
                                                           /// <remarks>
                                                           /// First line.
-                                                          /// Second line.
-                                                          /// </remarks>
+                                                          /// Second line.</remarks>
                                                           void L()
                                                           {
                                                           }
