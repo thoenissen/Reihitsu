@@ -30,6 +30,7 @@ The maintainer also took the recommended option of the second batch:
 - **5A** (03-skeptic.md, question 1) - Content beside the end of a start tag that spans lines is laid out as for a start tag on one line; RH8307 stays silent on these shapes, as today.
 - **6A** (03-skeptic.md, question 2) - Everything inside `<code>` stays as written, at any depth; only the tags of `<code>` itself are laid out.
 - **7A** (03-skeptic.md, question 3) - The empty first line of an element whose end tag moves is dropped; an element whose end tag already has its own line keeps it.
+- **8A** (04-spec-author.md, question 1) - Empty lines at the edge of a `<code>` sample go when the tags of `<code>` are laid out, as in every other element. A `<code>` whose tags already have their own lines keeps them.
 
 ## Decisions taken
 
@@ -54,4 +55,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-Specs carry 4A to 7A, change doc `Accepted` (b43a707); 04-spec-author.md replaces 02. Open: question 8 (04-spec-author.md, `Output questions`: empty lines at the edge of `<code>`). After the answer: spec author carries it out, then the test implementer.
+All output questions (1 to 8) are answered. Next: spec author carries out 8A (an example, a decision row), then the test implementer.
