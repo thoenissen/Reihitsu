@@ -759,6 +759,29 @@ public class RH5114UsingDirectivesMustBePlacedOnSeparateLinesAnalyzerTests : Bat
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies the example of RH5114-003: comments between the two directives withhold the fix, whatever their delimiters are and however many there
+    /// are, because the fix would split the line that the comments share with code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5114-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleCommentsBetweenTheDirectivesWithholdTheFix()
+    {
+        const string testCode = """
+                                using System.Text; /* text */ {|RH5114:using System.IO;|}
+                                using System.Net; /** net */ {|RH5114:using System.Xml;|}
+                                using System.IO.Pipes; /** a */ /* b */ {|RH5114:using System.Net.Http;|}
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
     #endregion // Tests
 
     #region Methods

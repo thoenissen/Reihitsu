@@ -797,6 +797,45 @@ public class RH3103UseShorthandForNullableTypesTriviaTests : BatchCodeFixTestsBa
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies the example of RH3103-005: inside an interpolated string that spans lines, where RH5104 does not report the comment, a <c>/** */</c>
+    /// comment inside the angle brackets withholds the fix where documentation comments are parsed, and stays in front of the type where they are not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3103-005")]
+    public async Task SpecExampleDocumentationCommentNextToTheTypeInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {F(() => { {|RH3103:Nullable</** a */ int>|} a = 1; return a.Value; })}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     static int F(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {F(() => { /** a */ int? a = 1; return a.Value; })}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

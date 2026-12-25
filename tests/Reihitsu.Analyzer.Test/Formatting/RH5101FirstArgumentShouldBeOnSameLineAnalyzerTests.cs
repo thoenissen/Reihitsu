@@ -2671,6 +2671,45 @@ public class RH5101FirstArgumentShouldBeOnSameLineAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
+    /// Verifies the example of RH5101-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a
+    /// <c>/** */</c> comment in front of the opening parenthesis withholds the fix where documentation comments are parsed, and keeps it where they are
+    /// not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5101-004")]
+    public async Task SpecExampleDocumentationCommentInFrontOfTheOpeningParenthesisInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    static int M(params int[] values) => 0;
+
+                                    string N() => $"""
+                                        {M /** note */ (
+                                            {|RH5101:1|},
+                                            2)}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     static int M(params int[] values) => 0;
+
+                                     string N() => $"""
+                                         {M /** note */ (1,
+                                                         2)}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
     /// Verifies that the fix lays the list out where documentation comments are not parsed: a <c>///</c> comment on the line in front of the opening
     /// parenthesis belongs to the token in front of it there, as a <c>//</c> comment does, and the fix does not change its line
     /// </summary>

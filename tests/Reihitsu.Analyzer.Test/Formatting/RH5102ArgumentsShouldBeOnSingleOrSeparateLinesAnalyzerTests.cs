@@ -3269,6 +3269,45 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
+    /// Verifies the example of RH5102-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a
+    /// <c>/** */</c> comment in front of the opening parenthesis withholds the fix where documentation comments are parsed, and keeps it where they are
+    /// not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task SpecExampleDocumentationCommentInFrontOfTheOpeningParenthesisInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    static int M(params int[] values) => 0;
+
+                                    string N() => $"""
+                                        {M /** note */ {|RH5102:(1, 2,
+                                            3)|}}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     static int M(params int[] values) => 0;
+
+                                     string N() => $"""
+                                         {M /** note */ (1,
+                                                         2,
+                                                         3)}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
     /// Verifies that a <c>/** */</c> comment inside the list, and one on a line of its own in front of the opening parenthesis, withholds the fix in
     /// every documentation mode, as a <c>/* */</c> comment does
     /// </summary>

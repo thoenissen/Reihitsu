@@ -3228,6 +3228,61 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
     }
 
     /// <summary>
+    /// Verifies the example of RH7004-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a comment behind
+    /// the using declaration stays behind the header of the <c>using</c> statement, on the header's line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7004-004")]
+    public async Task SpecExampleACommentBehindTheDeclarationInsideAnInterpolatedStringStaysBehindTheHeader()
+    {
+        const string testCode = """"
+                                using System;
+                                using System.IO;
+
+                                class C
+                                {
+                                    static string Run(Action f) => "";
+
+                                    string M()
+                                    {
+                                        return $"""
+                                        x{Run(() =>
+                                        {
+                                            {|RH7004:using|} var s = new MemoryStream(); // c
+                                        })}z
+                                        """;
+                                    }
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 using System;
+                                 using System.IO;
+
+                                 class C
+                                 {
+                                     static string Run(Action f) => "";
+
+                                     string M()
+                                     {
+                                         return $"""
+                                         x{Run(() =>
+                                         {
+                                             using (var s = new MemoryStream()) // c
+                                             {
+                                             }
+                                         })}z
+                                         """;
+                                     }
+                                 }
+                                 """";
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
     /// Verifies the example of RH7004-007: a <c>///</c> or <c>/** */</c> comment behind the using declaration, also where it ends its block, or
     /// behind the last moved statement withholds the fix
     /// </summary>

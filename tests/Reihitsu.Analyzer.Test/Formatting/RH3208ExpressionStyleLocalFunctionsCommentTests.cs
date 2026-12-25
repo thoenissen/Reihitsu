@@ -95,6 +95,110 @@ public class RH3208ExpressionStyleLocalFunctionsCommentTests : BatchCodeFixTests
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies the example of SHARED-AFTERBRACE-001: inside an interpolated string that spans lines, a <c>///</c> comment behind the converted local
+    /// function stays behind the new closing brace, with the blank line below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-001")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task SpecExampleDocumentationCommentBehindTheLocalFunctionInsideAnInterpolatedStringStaysBehindTheBrace()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {F(() =>
+                                        {
+                                            int L(int x) {|RH3208:=> x|}; /// local
+                                            return L(a);
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     static int F(Func<int> f) => f();
+
+                                     string M(int a) => $"""
+                                         {F(() =>
+                                         {
+                                             int L(int x)
+                                             {
+                                                 return x;
+                                             } /// local
+
+                                             return L(a);
+                                         })}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that inside an interpolated string that spans lines, a <c>/** */</c> comment behind the converted local function stays behind the new
+    /// closing brace, and that a comment line below it stays above the statement
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-001")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DelimitedDocumentationCommentBehindTheLocalFunctionInsideAnInterpolatedStringStaysBehindTheBrace()
+    {
+        const string testCode = """"
+                                using System;
+
+                                class C
+                                {
+                                    static int F(Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {F(() =>
+                                        {
+                                            int L(int x) {|RH3208:=> x|}; /** local */
+                                            /// next
+                                            return L(a);
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 using System;
+
+                                 class C
+                                 {
+                                     static int F(Func<int> f) => f();
+
+                                     string M(int a) => $"""
+                                         {F(() =>
+                                         {
+                                             int L(int x)
+                                             {
+                                                 return x;
+                                             } /** local */
+
+                                             /// next
+                                             return L(a);
+                                         })}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

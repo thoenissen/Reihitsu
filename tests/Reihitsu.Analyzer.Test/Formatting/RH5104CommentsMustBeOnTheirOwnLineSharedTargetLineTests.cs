@@ -1041,6 +1041,30 @@ public class RH5104CommentsMustBeOnTheirOwnLineSharedTargetLineTests : BatchCode
         }
     }
 
+    /// <summary>
+    /// Verifies the example of RH5104-007: no code fix is offered for a comment behind the closing brace of a type when the documentation of a member
+    /// inside the type stands between the first line of the type and the comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5104-007")]
+    public async Task SpecExampleNoFixIsOfferedPastTheDocumentationOfAMemberInsideTheTypeThatEndsInFrontOfTheComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// First
+                                  /// </summary>
+                                  int _a; } {|RH5104:// type|}
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
