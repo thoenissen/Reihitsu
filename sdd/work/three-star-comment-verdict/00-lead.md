@@ -40,5 +40,5 @@ _None._
 
 ## Progress
 
-- Last finished: spec author amendment, change doc Accepted, RH3201-009 new (`04-spec-author.md`, 41e6f9d8). Next: test implementer (`05-test-implementer.md`), then implementer (`06-implementer.md`).
+- Last finished: test implementer (`05-test-implementer.md`, 086d5bbf). Next: implementer (`06-implementer.md`), then cleaner (`07-cleaner.md`), spec checker (`08-spec-checker.md`), auditor.
 - Before publishing: the deferred register entries `three-star-comment-taken-for-documentation.md` and `documentation-comment-text-rule-copies.md` cover this issue; delete or update them. Row 7 also ends `rh3201-fix-joins-detached-doc-comment.md`.
