@@ -27,7 +27,7 @@ A comment MUST count as touching code on a side — in front of it or behind it 
 - **Each side on its own.** A comment can touch code in front of it, behind it, or on both sides. Of two comments with nothing between them, the first can touch code only in front of it and the second only behind it.
 - **A comment on several lines.** What stands in front of the comment on its first line and behind it on its last line decides, as for a comment on one line.
 - **Which comments.** The ordinary comments of SHARED-COMMENT-001 count, every kind alike, so a `///` or `/** */` comment that documents nothing counts, and one that documents a declaration does not. A comment inside a preprocessor directive does not count (SHARED-COMMENT-002).
-- **A comment that starts with `/***`.** Whether a comment is a `/** */` comment is decided as the compiler reads it while it parses documentation comments. It reads a comment that starts with `/***` as a `/* */` comment, so such a comment counts wherever it stands, also in front of a declaration. This holds whether or not documentation comments are parsed, also where the comment's text alone would count as `/** */` under SHARED-COMMENT-001.
+- **A comment that starts with `/***`.** It is a `/* */` comment in every documentation mode (SHARED-COMMENT-001), so it counts wherever it stands, also in front of a declaration.
 
 Why: A comment glued to code is hard to read: the eye has to find where the code ends and the remark starts. Any whitespace separates the two, so how much of it there is, is a different question. A documentation comment belongs to the declaration behind it and is no remark next to code. The compiler never reads a comment that starts with `/***` as documentation, so it documents nothing.
 
