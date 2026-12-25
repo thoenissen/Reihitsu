@@ -56,4 +56,6 @@ None yet.
 
 ## Next step
 
-Spec author (fresh): change doc and full spec draft on the answers. Then the skeptic.
+Skeptic on the draft (01c90bf). Then batch 2 to the maintainer: the four output questions of `02-spec-author.md` (RH8308; RH5020 in mode `None`; RH5020 on a later `///` line of a comment that starts behind code; RH5306) with whatever the skeptic adds. Accept the change doc after the answers and any amendment.
+
+For the implementer: `sdd/formatter-architecture.md`, the paragraph on `KeptDocumentationComments`, describes the code of `main` and changes together with it.
