@@ -114,6 +114,8 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 24 | implementer | `/// <summary>a</summary>` / `int _a; } // type end`: no fix | Stays; RH5104-007 says it (finding 1 of `24`) | RH5104-010 goes to the type's first line, and the inner member's documentation stands in between (18A: in front of another comment; 9A excepts only the member's own documentation) | Follows 18A as a pattern; the PR lists it | |
 | 25 | lead | `main` moved to da0ea35 (#2486: a documentation comment that documents nothing is an ordinary comment everywhere), 15 conflicts | Merge before the audit of the repair, so that one audit covers both | The PR could not be merged otherwise | 4A and 11A decide the cells where both meet: such a comment counts wherever RH5104 reports it | |
 | 26 | implementer | Our `CommentLineUtilities` has the name of a class #2486 added to `Reihitsu.Core` | Ours is `ReportedCommentLineUtilities` | Two classes of one name would confuse every reader | Internal name | 1b239e0 |
+| 27 | auditor (finding 5 of `31`, repeats the class of finding 4) | Six more comment guards no test isolates. Architecture finding (`squad/findings.md`, *A repeated class*) | No structural change: the code is right and no components disagree. The class is closed by its enumeration: one no-fix test per row of finding 5, and the one site the auditor did not mutate, `StatementBracesCodeFixProviderBase`, is mutated and gets a test where none isolates it | A refusal has nothing to refuse, only tests are missing | Tests only | |
+| 28 | lead | What runs after the tests of decision 27 | An audit of those tests alone, at the same time as the validator; no further cleaner or spec check | They add no-fix tests and nothing else; the test implementer formats them and the validator builds | Tests only | |
 
 ## Follow-up candidates
 
@@ -121,8 +123,10 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHA of the full audit: dfaef9c (`19-auditor.md`, 4 findings). Repair round 1 of 3 and the merge of `origin/main` da0ea35 (1b239e0) are done; the spec checker's one finding (`29`) is fixed by script comparison (`30-spec-author.md`), so no further spec check.
+Audited SHAs: dfaef9c (full, `19`), ec92cac (repair round 1 and the merge, `31`: findings 1 to 4 closed, finding 5 open, tests only).
 
-Auditor on the repair and the merge (`31-auditor.md`), then the validator (`32-validator.md`) and publishing.
+1. Test implementer (`32-test-implementer.md`): decision 27.
+2. In parallel: auditor on those tests (`33-auditor.md`) and validator (`34-validator.md`).
+3. Publish (section 8 of `squad/lead.md`). Register entry for the follow-up candidate below; no issue manager.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
