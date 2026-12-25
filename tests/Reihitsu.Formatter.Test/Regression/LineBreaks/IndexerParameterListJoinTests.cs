@@ -1149,13 +1149,12 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a delimited documentation comment in front of a parameter on its line keeps the list one parameter per
-    /// line, in every documentation mode
-    /// (where it is parsed as documentation, the comment itself is placed as the formatter places it today; the list is not
-    /// joined in any mode)
+    /// line, and gets no blank line above it, in every documentation mode
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
     [Requirement("FMT-BREAK-058")]
+    [Requirement("FMT-BLANK-018")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
     [DataRow(DocumentationMode.None, DisplayName = "None")]
@@ -1169,17 +1168,9 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                           /** d */ ushort b] => 1;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int this[ushort a,
-
-                                             /** d */ ushort b] => 1;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, documentationMode == DocumentationMode.None ? null : expected, CreateParseOptions(documentationMode));
+        AssertRuleResult(input, null, CreateParseOptions(documentationMode));
     }
 
     /// <summary>

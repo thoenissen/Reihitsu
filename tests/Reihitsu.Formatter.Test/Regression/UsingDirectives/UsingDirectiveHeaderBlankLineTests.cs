@@ -399,7 +399,7 @@ public class UsingDirectiveHeaderBlankLineTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the empty line below a single-line documentation comment, parsed as documentation, ends the header, and
-    /// that the blank line below the documentation comment is removed
+    /// that the blank line stays below the comment, which documents nothing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-USING-009")]
@@ -420,6 +420,7 @@ public class UsingDirectiveHeaderBlankLineTests : FormatterTestsBase
                              """;
         const string expected = """
                                 /// Doc
+
                                 using System;
 
                                 // About Linq
