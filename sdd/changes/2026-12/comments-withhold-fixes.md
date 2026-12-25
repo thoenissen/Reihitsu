@@ -18,7 +18,7 @@
 - **The other requirements about comments stay.** Where one states that a comment does not withhold a fix, or where a fix keeps a comment, it states its own conditions only, and the new requirement applies in addition. A comment on a line of its own, a directive, and a comment inside an interpolated string that spans lines still reach those fixes, so only the handling of comments that no input reaches any more goes. Their examples now show a comment the new requirement lets through, or show that no fix is offered.
 
 - **The RH5104 fix puts a comment above the code it stands behind.** Behind the end of a statement, a member, a `using` directive, a base list, a switch arm, an accessor, an attribute list, or an element of a comma-separated list that spans lines, the comment goes above that code, not above its last line. Behind the first line or the end of a declaration, or behind one of its attribute lists, it goes above its attributes and documentation comments as well (RH5104-010). This also holds behind code that ends with a string over several lines, where no fix was offered (RH5104-006).
-- **The RH5104 fix is withheld in four cases:** where the new place would stand with another member, in front of another comment, or outside the comment's directive branch, or would make the comment documentation (RH5104-007, RH5104-008). It also stays withheld where that place lies inside a literal or a comment, or where the comment stands directly behind a literal in which its line begins (RH5104-006).
+- **The RH5104 fix is withheld in four cases:** where the new place would stand outside the comment's member, such as with another member, in front of another comment, or outside the comment's directive branch, or would make the comment documentation (RH5104-007, RH5104-008). It also stays withheld where that place lies inside a literal or a comment, or where the comment stands directly behind a literal in which its line begins (RH5104-006).
 
 Not changed: what any rule reports, the formatter, the command-line tool, and the result of any fix but the RH5104 fix that is still offered.
 
@@ -483,6 +483,10 @@ class C
     int _a; /// Number of items.
     int _b; // items
 
+    int _c; int _x =
+        1, // declarator
+        _y = 2;
+
     void N(int a, int b)
     {
         N(a,
@@ -499,11 +503,16 @@ class C
     [Obsolete]
     void M() { } /// tail
 }
+
+class D { void O(int a) { a =
+    1; // header
+    }
+}
 ```
 
-Before: the RH5104 fix is offered for each of `// items`, `// end`, `// other`, and `/// tail` and puts the comment above its line.
+Before: the RH5104 fix is offered for each of `// items`, `// declarator`, `// end`, `// other`, `/// tail`, and `// header` and puts the comment above its line.
 
-After: it is offered for none of them. The list of causes is complete: the new place would stand with another member, in front of another comment, outside the comment's directive branch, or would make the comment documentation. `// items` would stand above `_a`, `// end` would stand in front of `// about b`, `// other` would leave its `#if` branch, and `/// tail` would document `M` above the attribute. For two comments that RH5104 reports in the same statement, such as `N(a, // first` and `b); // second`, the fix is offered for the first one, and for the second once the first has moved; the two comments then stand above the statement in the order they were written.
+After: it is offered for none of them. The list of causes is complete: the new place would stand with another member or otherwise outside the member the comment was written in, in front of another comment, outside the comment's directive branch, or would make the comment documentation. The first cause does not depend on what kind of code the comment stands behind: a declarator, a parameter, a statement, an accessor, a switch arm, an element of a list, or an attribute list counts like a whole member. It does not apply within one member, so behind `a++; b =` / `1; // c` in a method, the fix is still offered and puts the comment above `a++;`. `// items` would stand above `_a`, `// declarator` above `_c`, `// header` above the class `D`, `// end` would stand in front of `// about b`, `// other` would leave its `#if` branch, and `/// tail` would document `M` above the attribute. For two comments that RH5104 reports in the same statement, such as `N(a, // first` and `b); // second`, the fix is offered for the first one, and for the second once the first has moved; the two comments then stand above the statement in the order they were written.
 
 ### 13. A fix that changes only the line break behind the comment — unchanged
 
@@ -826,7 +835,7 @@ Above the statement, the comment does not land inside the string, which was the 
 
 ### The RH5104 fix is withheld where its new place would change what the comment belongs to
 
-The maintainer confirmed entry 12 with its complete list of causes: another member, another comment, a directive, and documentation.
+The maintainer confirmed entry 12 with its complete list of causes: another member, another comment, a directive, and documentation. Code inside a member that starts on a line with another member, or with the header of its own type, follows the same reason: the comment would leave the member it was written in.
 
 ### The general notes say when a moved comment still withholds a fix
 
