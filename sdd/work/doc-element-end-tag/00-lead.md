@@ -93,6 +93,7 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 | 25 | Implementer | `MaximumNormalizationRounds` raised from 16 to 64 (20-implementer.md) | Accepted, with a test that pins the shape needing it | Waiting costs rounds; the loop ends at the first round without a change, so ordinary comments pay nothing | One run now settles what needed two; FMT-PIPE-004 demands it | 76a3231 |
 | 26 | Auditor | Finding 3: the exclusion in FMT-DOC-019 is stated too narrowly; it repeats the class of finding 1 | State it by its cause, text only; no code | Decision 24 already refuses the class | The output is the one decision 24 accepted | - |
 | 27 | Spec checker, auditor | More than 64 elements that wait for each other need a second run | Dropped | Nobody writes it, and only more machinery would cover it | A bound on absurd input; `main` has the same bound at 16 nested levels | - |
+| 28 | Lead | `main` moved by three commits after the audit | Merge, cleaner, then CI; no second audit or validator run | The only common file is the requirement-ID ledger, with independent entries, and the merge had no conflict | No output of this run is touched | the merge commit |
 
 ## Follow-up candidates
 
@@ -103,4 +104,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-Repair audited: pass with text cleanup (24-auditor.md, audited SHA 24a8170978a917ef36e77225d802db3b8aa55952). Text cleanup done and proven (821b3ae, 25-spec-author.md). Running: validator (26). Then publishing: delete `squad/deferred/rh8307-misaligned-element-predicate-copy.md`, write the four `register` entries, the note, and the PR.
+Validator passed on 6c964fb (26-validator.md). `origin/main` a10fb12 merged. Running: cleaner on the merged tree (27). Then publishing: delete `squad/deferred/rh8307-misaligned-element-predicate-copy.md`, write the four `register` entries, the note, and the PR.
