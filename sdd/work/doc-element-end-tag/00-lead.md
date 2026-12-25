@@ -96,4 +96,4 @@ The maintainer took option A of questions 1 to 5 of 09-skeptic.md, asked as 10 t
 
 ## State
 
-All output questions (1 to 14) are answered. Next: spec author (10A to 14A, decisions 20 and 21; 10-spec-author.md), then test implementer (9C to 14A, decisions 14 to 17), implementer, cleaner, spec checker, auditor, validator.
+Spec complete (d0848e2; 04, 05, and 10-spec-author.md; 10 replaces 08). Next: test implementer (11-test-implementer.md: 9C to 14A, decisions 14 to 17 and 20), then implementer (12), cleaner, spec checker, auditor, validator.
