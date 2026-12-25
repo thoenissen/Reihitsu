@@ -118,6 +118,7 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 | 28 | lead | What runs after the tests of decision 27 | An audit of those tests alone, at the same time as the validator; no further cleaner or spec check | They add no-fix tests and nothing else; the test implementer formats them and the validator builds | Tests only | |
 | 29 | auditor (finding 6 of `33`, repeats the class) | RH5402's own `guardSpan` is isolated by no test | One no-fix test, plus the hint of `33`: a `/** */` comment over lines behind a body in `StatementBracesCodeFixProviderBase`. `33` missed one more, RH5203, which `35` found and pinned while mutating every comment check no handover names. A check hidden behind a helper whose name does not show it may remain; that rest is accepted | The code is right, only tests are missing | Tests only | |
 | 30 | lead | The validator was stopped after its build | It starts again on the tree with the test of decision 29 | It has to run on the final tree | No output changes | |
+| 31 | validator (`34`) | Cost test `ApplyingAJointFixAllGrowsLinearlyBesideACommentOnALineItDoesNotChange`: ratio 16.7, bound 16, once; 6 of 6 repeats by the lead passed on an idle machine. The default set passed whole | Repair round 2: find out whether the growth is the production code's or the measurement's, then repair that. The bound is not simply raised | A test at its bound fails CI at random, or hides a cost that is not linear | No output changes | |
 
 ## Follow-up candidates
 
@@ -125,9 +126,10 @@ Batch 3 (numbers 14 to 18): the maintainer took every recommendation, so 14A, 15
 
 ## Next step
 
-Audited SHAs: dfaef9c (full, `19`), ec92cac (repair round 1 and the merge, `31`), 45c6b23 (the tests of decision 27, `33`). The tests of decision 29 are written (`35`).
+Audited SHAs: dfaef9c (full, `19`), ec92cac (`31`), 45c6b23 (`33`), 5fbd7d9 (`36`, pass). The validator (`34`) failed on one cost test only.
 
-1. In parallel: auditor on those tests (`36-auditor.md`, reads only) and validator (`34-validator.md`).
-2. Publish (section 8 of `squad/lead.md`). The register entry `fixed-diagnostic-provider-copies.md` exists: sighting, and `Base/FixedDiagnosticProvider.cs` as the shared class. No issue manager. Fixtures for the PR's before and after examples: `/tmp/prfix`.
+1. Repair round 2 of 3: test implementer (`37-test-implementer.md`), decision 31; implementer only if the production code is the cause.
+2. In parallel: auditor on the repair (reads only) and validator, again on the whole tree.
+3. Publish (section 8 of `squad/lead.md`). The register entry `fixed-diagnostic-provider-copies.md` exists: sighting, and `Base/FixedDiagnosticProvider.cs` as the shared class. No issue manager. Fixtures for the PR's before and after examples: `/tmp/prfix`.
 
 `05-spec-author.md` replaces `04`; the later spec-author and test-implementer handovers add to `05` and `06`.
