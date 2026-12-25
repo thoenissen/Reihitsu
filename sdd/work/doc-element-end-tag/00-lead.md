@@ -48,6 +48,7 @@ The maintainer also took the recommended option of the second batch:
 | 10 | Spec author | Answered pattern 7A: several empty first lines | All go | Reason of 7A | Covered by 7A; list in the PR | b43a707 |
 | 11 | Spec author | Other internal choices of 04-spec-author.md | Accepted | Consistent with decisions 1 and 2 | Prefixed and differently cased names follow the accepted comparison | b43a707 |
 | 12 | Spec author | FMT-DOC-018 refers to FMT-DOC-011 for the empty edge lines of `<code>` | Accepted | Its `Why:` would otherwise contradict 8A | Decided by 8A | see 05-spec-author.md |
+| 13 | Test implementer | An indented empty summary keeps `/// ` as its middle line | Accepted | FMT-DOC-019 indents only what moves | Output as on `main` | ed0318b |
 
 ## Follow-up candidates
 
@@ -56,4 +57,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-Spec complete (04 and 05-spec-author.md). Next: test implementer, then implementer.
+Tests written (ed0318b, 06-test-implementer.md): 58 new cases red. Next: implementer, including decisions 3 and 7; then cleaner.
