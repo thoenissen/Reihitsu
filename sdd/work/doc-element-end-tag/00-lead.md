@@ -59,4 +59,4 @@ The maintainer also took the recommended option of the second batch:
 
 ## State
 
-Implementation green (ae57c08, 07-implementer.md). Open: question 9 (07-implementer.md, item 1: indentation of an element that starts behind an end tag that moves; A = line as laid out, B = line as written). After the answer: spec author (when the spec needs the sentence), test implementer (question 9, decisions 14 and 15), implementer, then cleaner, spec checker, auditor, validator.
+Implementation green (ae57c08, 07-implementer.md). Open: question 9 (07-implementer.md, item 1: indentation of an element that starts behind an end tag that moves; A = line as laid out, B = line as written). The maintainer answered with a rule of their own: the second `<item>` should also go on a line of its own. Being confirmed as 9C (a block element directly behind another one's end tag moves when either spans several lines; elements that each fit on one line stay) or 9D (also when each fits on one line). After the answer: spec author (when the spec needs the sentence), test implementer (question 9, decisions 14 and 15), implementer, then cleaner, spec checker, auditor, validator.
