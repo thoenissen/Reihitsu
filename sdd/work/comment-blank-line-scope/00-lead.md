@@ -37,4 +37,5 @@ _None yet._
 
 ## State
 
-Last: intake check, lane claimed. Next: spec author.
+Last: spec author handed over `shape question` (01-spec-author.md). Batch 1 is asked in the chat, with the handover's option labels: questions 1 to 5 of the handover, and 6 (6A: RH5020 stops for a glued comment inside a construct, recommended; 6B: it keeps reporting), which the handover lists as an internal choice but which changes a diagnostic.
+Next: record the answers above, then continue the spec author with them for the full draft.
