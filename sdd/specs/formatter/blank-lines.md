@@ -3933,25 +3933,27 @@ When FMT-BLANK-021, FMT-BLANK-023, FMT-BLANK-024, or FMT-BLANK-025 asks for a bl
 
 The directive's own words decide its kind, never another directive of the file: `#nullable enable` behind a `#nullable disable` is a switching directive.
 
+Only active directives count. A directive inside code the build does not compile, a nested conditional directive included, is part of the disabled text around it: it is neither a restoring nor a switching directive nor the `#if` or `#endif` of a group, and no blank line is inserted next to it. A conditional group is **whole** in the gap when its `#if` and its `#endif` both stand there, whatever stands between them.
+
 The lines of the gap are read from the code in front of it to the code behind it, blank lines aside:
 
-- A line **ends** what stands above it when it is the last line of the code in front — the first member, the last using directive, the head of the namespace, or the section in front —, an `#endif`, or a restoring directive, unless that directive belongs to a comment above it, as stated below. A switching directive ends what stands above it only when the line directly below it is a comment on its own line or an `#if`.
+- A line **ends** what stands above it when it is the last line of the code in front — the first member, the last using directive, the head of the namespace, or the section in front —, an `#endif`, or a restoring directive that does not stand below a comment, as stated below. A switching directive ends what stands above it only when the line directly below it is a comment on its own line or an `#if`.
 - A line **starts** what stands below it when it is an `#if`, a comment on its own line, a switching directive, or the first line of the code behind, which includes every comment on the line of its first token.
 - A **separation point** lies between a line that ends and the line that starts directly below it.
 
 So the blank line goes in front of a switching directive and behind a restoring one, and none goes between two directives of one kind or between a switching directive and a restoring one directly below it. No separation point lies directly behind an `#if`, `#elif`, or `#else`, directly in front of an `#elif`, `#else`, or `#endif`, or next to disabled text: a conditional directive stays on the line next to the code it guards, whether the build compiles that code or not. None lies between an `#endif` and a restoring directive directly below it either: both end what stands above them. A region directive neither ends nor starts: FMT-BLANK-013 frames it with blank lines of its own.
 
-**Below a comment.** A comment on its own line starts everything between it and the code behind. Where nothing but directives of one kind, or switching directives with restoring ones below them, stands between the comment and the code behind, region directives aside, those directives belong to the comment, and none of them ends what stands above it: the blank line goes above the comment, and no separation point lies between the comment and the code. A directive that has another comment on its own line or an `#if` directly below it does not reach the code behind; it ends what stands above it, below a comment as elsewhere. An `#endif` closes the group a comment above it stands in, so a directive below the `#endif` does not belong to that comment. For a restoring directive below a comment on its own line, with no `#endif` between the two, this requirement specifies the outcome only where the directive belongs to the comment or has another comment on its own line or an `#if` directly below it.
+**Below a comment.** A comment on its own line starts everything below it, and keeps the directives below it together. A restoring directive below a comment on its own line, with no `#endif` between the two, therefore ends what stands above it only when the line directly below it is a comment on its own line or an `#if`, as a switching directive does. The directives between the two, a region directive or an `#if` included, change nothing about that. An `#endif` between the two closes a group, and a restoring directive below it ends what stands above it as elsewhere.
 
 Which separation points get the blank line depends on the gap:
 
-- In the gap between two members (FMT-BLANK-021) and in front of a switch section (FMT-BLANK-025), the formatter MUST insert one blank line at every separation point that holds none. A whole conditional group in the gap — its `#if` to its `#endif`, with only disabled text and directives between — is so separated from the code on both of its sides, as a member is.
-- Behind the using block (FMT-BLANK-023), it MUST insert one at every separation point that holds none and has no `#endif` of the gap below it: a conditional group at the end of the block stays with the block, and so does every directive in front of the group.
-- Behind the head of a file-scoped namespace (FMT-BLANK-024), it MUST insert one at every separation point that holds none and has no comment on its own line and no whole conditional group of the gap above it: the comment or the group stays with the code behind it, and so does every directive below it.
+- In the gap between two members (FMT-BLANK-021) and in front of a switch section (FMT-BLANK-025), the formatter MUST insert one blank line at every separation point that holds none. A whole conditional group is so separated from the code on both of its sides, as a member is.
+- Behind the using block (FMT-BLANK-023), it MUST insert one at every separation point that holds none and has no `#endif` of the gap below it: a conditional group at the end of the block stays with the block in one piece, and so does everything in front of the group, a comment below a directive included.
+- Behind the head of a file-scoped namespace (FMT-BLANK-024), it MUST insert one at every separation point that holds none and has no `#if` of a whole conditional group above it: the group stays with the code behind it in one piece, and so does everything below the group, a comment below a directive included.
 
 A blank line the author wrote at a separation point is kept, not doubled. One the author wrote elsewhere in the gap is kept as well, but does not stand in for the blank line of a separation point; the other requirements, such as FMT-BLANK-009, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-013, and FMT-BLANK-014, decide it. Where none of FMT-BLANK-021 to FMT-BLANK-025 asks for a blank line — between two declarations of one field group (FMT-BLANK-022), between two using directives, or in front of a section behind one that ends in `return` or in a `break` outside a block — this requirement inserts none, in front of a directive or behind it.
 
-Why: The maintainer decided where the blank line goes when a conditional directive stands in front of a member: in front of the `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; the same for switch sections; and a conditional group at the end of the using block stays with the block, with the blank line behind its `#endif`. An `#if` opens the group of the code behind it and an `#endif` closes the group of the code in front of it, so each stays on the side of its code, and the blank line goes between the groups. The formatter does not read disabled text, so a group whose code the build does not compile is separated by its directives alone, as a member of its own. The maintainer decided that the other directives read the same way in all four gaps: one that switches something for the code below stays with that code, as an `#if` does, and one that restores it stays with the code above, as an `#endif` does, so a pair visibly encloses the code it is about. The directive's own words decide, so the layout of a gap never depends on a directive elsewhere in the file; a `#warning` or `#error` is normally written above the code it is about. A comment behind a switching directive introduces the code below it and gets its blank line, as the maintainer had decided before, and the blank line in front of the directive keeps the directive from sticking to the code above. A comment above such a directive introduces the directive and the code together, and a blank line below the directive would cut a documentation comment off from its member. The head of a file-scoped namespace is one line, so the blank line goes directly behind it unless a restoring directive ends it. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
+Why: The maintainer decided where the blank line goes when a conditional directive stands in front of a member: in front of the `#if`, none between the `#if` and the member it guards, and one behind the `#endif`; the same for switch sections; and a conditional group at the end of the using block stays with the block, with the blank line behind its `#endif`. An `#if` opens the group of the code behind it and an `#endif` closes the group of the code in front of it, so each stays on the side of its code, and the blank line goes between the groups. The formatter does not read disabled text, so a group whose code the build does not compile is separated by its directives alone, as a member of its own. The maintainer decided that the other directives read the same way in all four gaps: one that switches something for the code below stays with that code, as an `#if` does, and one that restores it stays with the code above, as an `#endif` does, so a pair visibly encloses the code it is about. The directive's own words decide, so the layout of a gap never depends on a directive elsewhere in the file; a `#warning` or `#error` is normally written above the code it is about. A comment behind a switching directive introduces the code below it and gets its blank line, as the maintainer had decided before, and the blank line in front of the directive keeps the directive from sticking to the code above. A comment above such directives introduces them and the code together, and a blank line below a directive would cut a documentation comment off from its member; the maintainer decided that the comment keeps all of them together, down to the next comment, `#if`, or `#endif`. Next to a whole conditional group at the end of the using block or behind the head of a file-scoped namespace, the maintainer decided that the directives stay with the group, so it stays in one piece with the using block or the code it belongs to. Apart from such a group, the same lines read the same in all four gaps, also with a comment above a directive and another one below it. The statement rules keep their own placement (FMT-BLANK-006, FMT-BLANK-016).
 
 Example — a conditional group at the end of the using block stays with it; the fields of one group get no blank line around the directives; an `#if` in front of a member gets the blank line in front of it, and the member behind an `#endif` gets one behind it:
 
@@ -4474,6 +4476,250 @@ class C
 }
 ```
 
+Example — a comment on its own line keeps every directive below it together, up to the next comment: no blank line between a restoring directive and a switching one there, also below a documentation comment and across a region directive, which keeps its own blank lines:
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+    // about N
+#pragma warning restore CA1822
+#pragma warning disable CA1801
+    void N()
+    {
+    }
+    /// <summary>
+    /// About O
+    /// </summary>
+#pragma warning restore CA1801
+#pragma warning disable CA1822
+    void O()
+    {
+    }
+    // about the directives
+#pragma warning restore CA1822
+#pragma warning disable CA1801
+    // about P
+    void P()
+    {
+    }
+    // about the region
+    #region R
+#pragma warning restore CA1801
+#pragma warning disable CA1822
+    void Q()
+    {
+    }
+    #endregion
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+
+    // about N
+#pragma warning restore CA1822
+#pragma warning disable CA1801
+    void N()
+    {
+    }
+
+    /// <summary>
+    /// About O
+    /// </summary>
+#pragma warning restore CA1801
+#pragma warning disable CA1822
+    void O()
+    {
+    }
+
+    // about the directives
+#pragma warning restore CA1822
+#pragma warning disable CA1801
+
+    // about P
+    void P()
+    {
+    }
+
+    // about the region
+
+    #region R
+
+#pragma warning restore CA1801
+#pragma warning disable CA1822
+    void Q()
+    {
+    }
+
+    #endregion // R
+}
+```
+
+Example — the same across an `#if`: a restoring directive behind it still stands below the comment. An `#if` directly below a directive gets its blank line, and behind an `#endif` a restoring directive is placed as without the comment:
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+    // about N
+#if !NEVER
+#pragma warning restore CA1822
+    void N()
+    {
+    }
+#endif
+    // about the pragma
+#pragma warning disable CA1822
+#if !NEVER
+#pragma warning restore CA1801
+    void O()
+    {
+    }
+#endif
+    // about the group
+#if NEVER
+    void P()
+    {
+    }
+#endif
+#pragma warning restore CA1822
+    void Q()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+
+    // about N
+#if !NEVER
+#pragma warning restore CA1822
+    void N()
+    {
+    }
+#endif
+
+    // about the pragma
+#pragma warning disable CA1822
+
+#if !NEVER
+#pragma warning restore CA1801
+    void O()
+    {
+    }
+#endif
+
+    // about the group
+#if NEVER
+    void P()
+    {
+    }
+#endif
+#pragma warning restore CA1822
+
+    void Q()
+    {
+    }
+}
+```
+
+Example — the same behind the using block and behind the head of a file-scoped namespace:
+
+```csharp
+using System;
+// about N
+#pragma warning restore CS0105
+#pragma warning disable IDE0130
+namespace N;
+// about C
+#pragma warning restore IDE0130
+#pragma warning disable CS0169
+class C
+{
+    Action _a;
+}
+```
+
+```csharp
+using System;
+
+// about N
+#pragma warning restore CS0105
+#pragma warning disable IDE0130
+namespace N;
+
+// about C
+#pragma warning restore IDE0130
+#pragma warning disable CS0169
+class C
+{
+    Action _a;
+}
+```
+
+Example — the same in front of a switch section:
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    break;
+                }
+            // about 2
+#pragma warning restore CS0162
+#pragma warning disable CS0164
+            case 2:
+                {
+                    break;
+                }
+        }
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M(int x)
+    {
+        switch (x)
+        {
+            case 1:
+                {
+                    break;
+                }
+
+            // about 2
+#pragma warning restore CS0162
+#pragma warning disable CS0164
+            case 2:
+                {
+                    break;
+                }
+        }
+    }
+}
+```
+
 Example — behind an `#endif`, a restoring directive stays with the group above it, and a switching one is separated from it; a comment above the `#endif` belongs to the group, not to the directive behind it:
 
 ```csharp
@@ -4862,6 +5108,352 @@ using System.Linq;
 class C
 {
     Action _a;
+}
+```
+
+Example — a switching directive in front of the group at the end of the using block stays with it as well; the restoring directive behind the group ends it:
+
+```csharp
+using System;
+#pragma warning disable CS0105
+#if NET
+using System.Text;
+#endif
+#pragma warning restore CS0105
+namespace N;
+class C
+{
+    Action _a;
+}
+```
+
+```csharp
+using System;
+#pragma warning disable CS0105
+#if NET
+using System.Text;
+#endif
+#pragma warning restore CS0105
+
+namespace N;
+
+class C
+{
+    Action _a;
+}
+```
+
+Example — a comment directly below a directive next to such a group gets no blank line either:
+
+```csharp
+using System;
+#pragma warning disable CS0105
+// about the import
+#if NET
+using System.Text;
+#endif
+namespace N;
+#if NET
+using System.Text;
+#endif
+#pragma warning disable CA1822
+/// <summary>
+/// About C
+/// </summary>
+class C
+{
+    Action _a;
+}
+```
+
+```csharp
+using System;
+#pragma warning disable CS0105
+// about the import
+#if NET
+using System.Text;
+#endif
+
+namespace N;
+
+#if NET
+using System.Text;
+#endif
+#pragma warning disable CA1822
+/// <summary>
+/// About C
+/// </summary>
+class C
+{
+    Action _a;
+}
+```
+
+Example — the other side of the boundary: a switching directive behind the group at the end of the using block, and one directly behind the head in front of a group, are placed as elsewhere:
+
+```csharp
+using System;
+#if NET
+using System.Text;
+#endif
+#pragma warning disable IDE0130
+// about N
+namespace N;
+#pragma warning disable CS0105
+#if NET
+using System.Text;
+#endif
+using System.Linq;
+class C
+{
+    Action _a;
+}
+```
+
+```csharp
+using System;
+#if NET
+using System.Text;
+#endif
+
+#pragma warning disable IDE0130
+
+// about N
+namespace N;
+
+#pragma warning disable CS0105
+
+#if NET
+using System.Text;
+#endif
+using System.Linq;
+
+class C
+{
+    Action _a;
+}
+```
+
+Example — a group is whole whatever stands between its `#if` and its `#endif`, so behind the head no blank line goes inside or below it:
+
+```csharp
+namespace N;
+#if !NEVER
+#pragma warning disable CS0169
+// about the group
+#endif
+#pragma warning restore CS0169
+class C
+{
+    int _a;
+}
+```
+
+```csharp
+namespace N;
+
+#if !NEVER
+#pragma warning disable CS0169
+// about the group
+#endif
+#pragma warning restore CS0169
+class C
+{
+    int _a;
+}
+```
+
+Example — an `#endif` whose `#if` stands in front of the head closes no whole group of the gap, so the restoring directive behind it is placed as elsewhere:
+
+```csharp
+#if NEVER
+namespace A;
+#else
+namespace N;
+#endif
+#pragma warning restore IDE0130
+class C
+{
+    int _a;
+}
+```
+
+```csharp
+#if NEVER
+namespace A;
+#else
+namespace N;
+#endif
+#pragma warning restore IDE0130
+
+class C
+{
+    int _a;
+}
+```
+
+Example — behind the head, a comment below a directive gets its blank line also when a comment stands above the directive, whichever kind the directive is:
+
+```csharp
+namespace N;
+// The entry point of the tool
+#pragma warning disable CA1822
+/// <summary>
+/// About C
+/// </summary>
+class C
+{
+    int _a;
+}
+```
+
+```csharp
+namespace N;
+
+// The entry point of the tool
+#pragma warning disable CA1822
+
+/// <summary>
+/// About C
+/// </summary>
+class C
+{
+    int _a;
+}
+```
+
+```csharp
+namespace N;
+// The entry point of the tool
+#pragma warning restore CA1822
+// about C
+class C
+{
+    int _a;
+}
+```
+
+```csharp
+namespace N;
+
+// The entry point of the tool
+#pragma warning restore CA1822
+
+// about C
+class C
+{
+    int _a;
+}
+```
+
+Example — the same with an `#if` below the directive:
+
+```csharp
+namespace N;
+// The entry point of the tool
+#pragma warning disable CA1822
+#if !NEVER
+class C
+{
+    int _a;
+}
+#endif
+```
+
+```csharp
+namespace N;
+
+// The entry point of the tool
+#pragma warning disable CA1822
+
+#if !NEVER
+class C
+{
+    int _a;
+}
+#endif
+```
+
+Example — the same lines behind the using block; with nothing between the directive and the code, only the blank line above the comment is inserted:
+
+```csharp
+using System;
+// The namespace of the tool
+#pragma warning disable IDE0130
+// about N
+namespace N;
+// The entry point of the tool
+#pragma warning disable CA1822
+class C
+{
+    Action _a;
+}
+```
+
+```csharp
+using System;
+
+// The namespace of the tool
+#pragma warning disable IDE0130
+
+// about N
+namespace N;
+
+// The entry point of the tool
+#pragma warning disable CA1822
+class C
+{
+    Action _a;
+}
+```
+
+Example — directives inside code the build does not compile get no blank line, neither between a restoring and a switching one nor between two nested groups:
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+#if NEVER
+#pragma warning restore CA1822
+#pragma warning disable CA1801
+    void N()
+    {
+    }
+#if X
+#endif
+#if Y
+#endif
+#endif
+    void O()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+    }
+
+#if NEVER
+#pragma warning restore CA1822
+#pragma warning disable CA1801
+    void N()
+    {
+    }
+#if X
+#endif
+#if Y
+#endif
+#endif
+
+    void O()
+    {
+    }
 }
 ```
 
