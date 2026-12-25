@@ -73,12 +73,17 @@ The maintainer also took the recommended option of the second batch:
 | 13 | Test implementer | An indented empty summary keeps `/// ` as its middle line | Accepted | FMT-DOC-019 indents only what moves | Output as on `main` | ed0318b |
 | 14 | Implementer | Comment text lost: `///` right behind a start tag is dropped when the element is rebuilt (07-implementer.md, item 2) | Taken into the run as an adjacent fix, with a test | Drops comment text; one or two lines in the component the run changes; the run newly reaches it through 5A | The unchanged FMT-DOC-011 demands the text is kept | - |
 | 15 | Implementer | Direct unit tests for the two new `Reihitsu.Core` members | Add them | Core tests cover the shared utilities directly | Tests only | - |
+| 16 | Spec author | Answered pattern 4A: a start tag on a line that an end tag moves to, with text between the elements | The line's new indentation counts | Reason of 4A: the end tag stands under its start tag; the outputs of 9C show the same | Covered by 4A and 9C; list in the PR | 01f8293 |
+| 17 | Spec author | Answered pattern 9C: `<summary>Total</summary><remarks>...` | `<remarks>` moves in the same run | The summary spans three lines once laid out; a second run must not change the output | Covered by 9C; list in the PR | 01f8293 |
+| 18 | Spec author | Other internal choices of 08-spec-author.md | Accepted | Follow SHARED-FIX-006 and 9C; the character reference between elements keeps today's output for a rare class | Outputs as today or shown by 9C | 01f8293 |
+| 19 | Lead | A second skeptic pass on the 9C amendment alone, before the batch is asked | Run it | 9C is a mechanism the first pass did not see; its questions belong in one batch | Process only | - |
 
 ## Follow-up candidates
 
 - `register` - RH8307 is silent on an end tag behind the last content line (02-spec-author.md). No corpus hit, no damage.
 - `register` - RH8307 is silent on content beside the end of a start tag that spans lines (03-skeptic.md). No hit in `src/`, no damage.
+- `register` - The RH8304 fix drops the indentation behind `///`, which the formatter keeps (08-spec-author.md). No hit in `src/`, no damage.
 
 ## State
 
-Implementation green without 9C (ae57c08, 07-implementer.md). All output questions (1 to 9) are answered. Next: spec author carries out 9C; then test implementer (9C, decisions 14 and 15), implementer, cleaner, spec checker, auditor, validator.
+9C is specified (01f8293, 08-spec-author.md). Next: skeptic on FMT-DOC-020 (09-skeptic.md); then one batch, numbered from 10, with the four questions of 08 and any of 09; then the spec author, test implementer (9C, decisions 14 to 17), implementer, cleaner, spec checker, auditor, validator.
