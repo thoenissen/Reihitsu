@@ -609,5 +609,50 @@ public class DocumentationMovedLineIndentationTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies that one run settles a chain of elements in which every element begins on the last line of a joined
+    /// element whose start tag spans lines, so that the chain is laid out one element after the other
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-004")]
+    public void LongChainOfJoinedElementsWhoseStartTagsSpanLinesIsSettledInOneRun()
+    {
+        // Arrange
+        const int followingElementCount = 16;
+        const string followingInput = """
+                                       and <note
+                                          ///      type="tip">Only.
+                                          /// </note>
+                                      """;
+        const string followingExpected = """
+                                          and <note
+                                             ///      type="tip">Only.</note>
+                                         """;
+        var input = $$"""
+                      class C
+                      {
+                          /// <remarks>
+                          /// <note
+                          ///      type="tip">Only.
+                          /// </note>{{string.Concat(Enumerable.Repeat(followingInput, followingElementCount))}}
+                          /// </remarks>
+                          int A;
+                      }
+                      """;
+        var expected = $$"""
+                         class C
+                         {
+                             /// <remarks>
+                             /// <note
+                             ///      type="tip">Only.</note>{{string.Concat(Enumerable.Repeat(followingExpected, followingElementCount))}}
+                             /// </remarks>
+                             int A;
+                         }
+                         """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }
