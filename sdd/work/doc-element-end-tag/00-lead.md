@@ -108,4 +108,4 @@ Audit of fa99e59: findings (17-auditor.md). Repair round 2, worklist:
 - Finding 2, code comments: done (76a3231, 20).
 - Decision 25: test written (c5da67f, 21).
 
-Then cleaner (22), spec checker (23), auditor on the repair (24), validator (25). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
+Cleaner done (a8ee20e, 22). Running: spec checker (23) and auditor (24) on the repair since fa99e59; then validator (25). At publishing the lead deletes `squad/deferred/rh8307-misaligned-element-predicate-copy.md` and writes the four `register` entries.
