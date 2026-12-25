@@ -18,7 +18,11 @@ The comments on thoenissen/Reihitsu#961 and thoenissen/Reihitsu#915 carry the ag
 
 ## Maintainer answers
 
-None yet.
+The maintainer took the recommended option of all three output questions in 01-spec-author.md:
+
+- **1A** - An end tag behind the last of several content lines gets a line of its own, in every laid-out element, nested ones included, whatever its length.
+- **2A** - The same shape with one content line, in an element other than `<summary>`: the end tag moves down to its own line; the element is not joined.
+- **3A** - Inline elements stay as written, wherever they stand. Complete list: `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, `u`. Every other element is laid out, `seealso` and unknown ones included. RH8307 no longer reports a wrapped inline element that stands outside every other element; an unknown element there is still reported.
 
 ## Decisions taken
 
@@ -32,4 +36,4 @@ None yet.
 
 ## State
 
-Spec author handed over `shape question` (01-spec-author.md). Waiting for the maintainer on its questions 1 to 3; then continue or respawn the spec author for the full draft. Its internal choices are accepted.
+Maintainer answered questions 1 to 3. Next: spec author, full draft; then the skeptic.
