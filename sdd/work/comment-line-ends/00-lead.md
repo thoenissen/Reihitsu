@@ -76,4 +76,5 @@ Batch 3 confirmed that rule:
 - Implementer: done, row 5 included (8bfc8a5); two tests disputed, rows 10 and 11.
 - Test implementer: rows 10 and 11 carried out (09c48a6). `origin/main` (1ef8528) merged without conflicts.
 - Cleaner: clean (8853910). Spec checker: two findings (6b9d1a2), repair round 1.
-- Next step: spec author repairs (`10-spec-author.md`), spec checker on the repair (`11-spec-checker.md`), then auditor, validator.
+- Spec author: repair round 1 done (537d0dd).
+- Next step: spec checker on the repair (`11-spec-checker.md`), then auditor (`12-auditor.md`, full audit), validator.
