@@ -32,6 +32,9 @@ None in the chat beyond the issue number.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Shape questions | Is declaring the shape unsupported an option the batch has to name? | Yes; asked as question 1 of the batch, the spec author's questions 1 to 3 follow as 2 to 4 and apply only when it is answered no | `sdd/policy.md`, *Special cases do not grow the source*: rare shape (no corpus hit), exceptions in several requirements, repeated in #1864, #2074, and four register entries | It is asked, not decided | – |
+| 2 | Skeptic | Issue goals "code stays on the closing line as a principle" and "one test per construct" | Dropped | Answer 1A replaces them; no construct decides anything for the shape any more | Answer 1A decides the output | – |
+| 3 | Skeptic | Where to state that a phase writes a line break behind such a comment | Once, at FMT-UNSUP-005, by its cause; the transform and using requirements point there | Clauses per requirement missed two members | The outputs are asked in batch 2; the placement is wording | – |
+| 4 | Skeptic (architecture finding) | Two counts of "a line break stands between two tokens" in the formatter | Fixed in this run inside the formatter: the counting form goes where the change doc already removes it, and the four writing sites use the other form | The counting form causes two of the four defects | Outputs are asked in batch 2 | – |
 
 ## Follow-up candidates
 
@@ -39,4 +42,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batch 1 answered (1A). Draft written (02, commit 7597233). Next: skeptic (03); then batch 2 with the two output questions of 02 (get-only conversion and using sort that write the shape themselves) and the skeptic's; then the test implementer.
+Batch 1 answered (1A). Draft (02) and skeptic (03) done. Batch 2 asked in the chat: 1 accessor/get-only conversion, 2 using directive that becomes last, 3 last using directive that moves up without a final line break, 4 unbraced if/else body without a final line break; each A line break (recommended), B leave unconverted. Waiting. Next: a spec author amends the draft (skeptic's four wrong statements, internal choices of 03, answers), then the test implementer.
