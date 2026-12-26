@@ -138,9 +138,9 @@ b";
 
 ### FMT-EOL-005 — Line breaks inside block comments are normalized
 
-The formatter MUST apply FMT-EOL-001 to every line break inside the text of a `/* */` comment, wherever the comment stands. This holds in every run of the preparation phase, also for the code a code fix formats. FMT-PIPE-007 does not count these line breaks when it detects the line ending.
+The formatter MUST apply FMT-EOL-001 to every line break inside the text of a `/* */` comment, wherever the comment stands. This holds in every run of the preparation phase, also for the code a code fix formats. These line breaks count when the line ending is detected (FMT-PIPE-007).
 
-Why: The compiler reads such a comment as one text, so its line breaks are no trivia of their own, but to the reader they end lines of the file like any other, as those of a documentation comment do (FMT-EOL-003). Unlike a line break in a string literal, they carry no meaning, and keeping them would leave a formatted file with mixed line endings.
+Why: The compiler reads such a comment as one text, so its line breaks are no trivia of their own, but to the reader they end lines of the file like any other, as those of a documentation comment do (FMT-EOL-003). Unlike a line break in a string literal, they are part of no value, and keeping them would leave a formatted file with mixed line endings.
 
 Example — a `\n` file whose comments hold a `\r\n` and a lone `\r` (`␍` marks a `\r`):
 
@@ -167,11 +167,11 @@ class C
 }
 ```
 
-The other side — not shown as blocks because the characters are invisible: in a file whose other line breaks are `\r\n`, a `\n` inside a `/* */` comment becomes `\r\n`, also where the comment holds more `\n` than the rest of the file holds `\r\n`.
+The other side — not shown as blocks because the characters are invisible: in a file most of whose line breaks are `\r\n`, a `\n` inside a `/* */` comment becomes `\r\n`. Where the line breaks inside the comment are the majority of the file's, they decide the line ending of the whole file; FMT-PIPE-007 shows it.
 
 ### FMT-EOL-006 — Line breaks inside disabled text are normalized
 
-Where FMT-PIPE-043 lets the line ends of disabled text be normalized, the formatter MUST apply FMT-EOL-001 to every line break of the disabled text, the one that ends its last line included. FMT-PIPE-007 does not count these line breaks when it detects the line ending.
+Where FMT-PIPE-043 lets the line ends of disabled text be normalized, the formatter MUST apply FMT-EOL-001 to every line break of the disabled text, the one that ends its last line included. These line breaks then count when the line ending is detected (FMT-PIPE-007).
 
 Why: Which branch a build compiles does not change what a line break is: a file whose excluded branch keeps another line ending is a file with mixed line endings. The line breaks of disabled text are found without parsing it, and outside a string that spans lines, which FMT-PIPE-043 excludes, they mean nothing in the build that compiles the branch.
 

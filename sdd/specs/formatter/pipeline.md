@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstructs`, `RootConstructsExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout`, `FormattingContextObserverScope` |
-| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-EOL-005, FMT-EOL-006, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-006, FMT-USING-010 |
+| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-EOL-005, FMT-EOL-006, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-006, FMT-USING-010 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -52,7 +52,7 @@ The formatter MUST preserve the text of every comment, preprocessor directive, d
 
 The end of a line inside a comment or disabled text — the whitespace in front of its line break and the line break itself — is not part of that content: FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-003, FMT-EOL-005, and FMT-EOL-006 normalize it. Inside a literal it is content and stays (FMT-CLEAN-004, FMT-EOL-004), and where disabled text can hold such a literal, all of it stays (FMT-PIPE-043).
 
-Why: Formatting is non-destructive. A formatter that drops a comment, a `#if` branch the current build does not compile, or a character inside a string literal loses information the user cannot recover from the formatted file. When a phase cannot rewrite a span without losing such content, it leaves that span as it is. Whitespace at the end of a line, and which characters break the line, are invisible and tell the reader of a comment or of disabled text nothing, so normalizing them loses nothing.
+Why: Formatting is non-destructive. A formatter that drops a comment, a `#if` branch the current build does not compile, or a character inside a string literal loses information the user cannot recover from the formatted file. When a phase cannot rewrite a span without losing such content, it leaves that span as it is. Whitespace at the end of a line, and which characters break the line, are invisible in a comment and in disabled text, so normalizing them takes nothing from what the author wrote there; what a removed space changes in the XML documentation file, FMT-DOC-006 states.
 
 Example:
 
@@ -261,9 +261,11 @@ class C
 
 ### FMT-PIPE-007 — The file's predominant line ending is used
 
-The formatter MUST detect the file's predominant line ending by counting end-of-line trivia and documentation-comment newlines, use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains none of these line breaks. A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens, at the end of directives, and inside comments to it, and those inside disabled text where FMT-PIPE-043 allows it. Line breaks inside literals keep their original line ending (FMT-EOL-004). Line breaks inside literals, inside comments that are not documentation comments, and inside disabled text MUST NOT count in the detection, although FMT-EOL rewrites the latter two (FMT-EOL-005, FMT-EOL-006).
+The formatter MUST detect the file's predominant line ending by counting every line break that formatting the whole file can change, wherever it stands: between tokens, at the end of a directive, inside a comment of any kind — `/* */` comments included —, and inside disabled text. It MUST use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains none of these line breaks. Line breaks that always stay as written MUST NOT count, and the list of them is complete: those inside string literals (FMT-EOL-004), and those inside the disabled text of a file in which some disabled text holds the opening of a string that can span lines (FMT-PIPE-043). The same line breaks count for every entry point: one inside other disabled text counts also where a node-level entry point leaves that text as written.
 
-Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write. The line breaks of the code decide, so a large block of commented-out or excluded code pasted from another file does not change the line ending of the code around it.
+A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens, at the end of directives, and inside comments to it, and those inside disabled text where FMT-PIPE-043 allows it.
+
+Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write. The maintainer decided that every line break formatting can change counts, whether or not it stands in a comment: a comment's line is a line of the file like any other. It also keeps the formatter idempotent (FMT-PIPE-004): after one pass, every line break that counts is the same, so the next pass, on any machine, detects the line ending the first one wrote. Were a line break rewritten without being counted, a file whose only line breaks stand inside a `/* */` comment would change again. A line break that always stays says nothing about the line ending the rest of the file should have.
 
 Example — the input has four `\r\n` line breaks and one `\n` (`␍` marks a `\r`); the missing final line break is FMT-CLEAN's doing:
 
@@ -303,6 +305,116 @@ class C
 ```
 
 Every line break of the result is `\n`. With a second `\r\n` behind the closing brace, the count is a tie and every line break of the result is `\r\n`. In a file whose line breaks are all a lone `\r`, every line break of the result is `\n`.
+
+Example — the line breaks inside a comment count (`␍` marks a `\r`): five `\r\n` inside the `/* */` comment against four `\n` outside it, so every line break of the result is `\r\n`:
+
+```csharp
+class C
+{
+    /* a␍
+       b␍
+       c␍
+       d␍
+       e␍
+       f */
+    int _a;
+}
+```
+
+```csharp
+class C␍
+{␍
+    /* a␍
+       b␍
+       c␍
+       d␍
+       e␍
+       f */␍
+    int _a;␍
+}
+```
+
+With one `\r\n` inside the comment, `\n` stays the line ending, and every line break of the result is `\n`:
+
+```csharp
+class C
+{
+    /* a␍
+       b */
+    int _a;
+}
+```
+
+```csharp
+class C
+{
+    /* a
+       b */
+    int _a;
+}
+```
+
+Example — the line breaks inside disabled text count: six `\r\n` inside it against five `\n` outside it, the line breaks of the two directives included:
+
+```csharp
+class C
+{
+    int _a;
+#if NEVER
+    int _b;␍
+    int _c;␍
+    int _d;␍
+    int _e;␍
+    int _f;␍
+    int _g;␍
+#endif
+}
+```
+
+```csharp
+class C␍
+{␍
+    int _a;␍
+#if NEVER␍
+    int _b;␍
+    int _c;␍
+    int _d;␍
+    int _e;␍
+    int _f;␍
+    int _g;␍
+#endif␍
+}
+```
+
+With `string _g = @"g";` in place of `int _g;`, FMT-PIPE-043 keeps the disabled text, so its line breaks do not count, and the file is left unchanged.
+
+Example — the line breaks inside a literal do not count: four `\r\n` inside it, three `\n` outside it, and the file is left unchanged:
+
+```csharp
+class C
+{
+    string _s = @"a␍
+b␍
+c␍
+d␍
+e";
+}
+```
+
+Example — a file whose only line break stands inside a `/* */` comment; every line break the formatter writes is `\r\n`, on every machine:
+
+```csharp
+/* a␍
+   b */ enum E { A }
+```
+
+```csharp
+/* a␍
+   b */ enum E␍
+{␍
+    A␍
+}
+```
 
 Example — the Unicode terminators count like a lone `\r` (not shown as blocks because the characters are invisible; the input is written as a C# string): the input `"class C\u2028{\u2028void M(){}\u2028int x;\r\n}"` has three U+2028 line breaks and one `\r\n`, so `\n` outnumbers `\r\n`, and the result is the second block of the first example above, with every line break `\n`. The same holds with U+0085 or U+2029 in place of U+2028. With `\r\n` in place of the third U+2028, the count is a tie and every line break of the result is `\r\n`.
 
@@ -3817,7 +3929,7 @@ The formatter MUST normalize the line ends of disabled text — the whitespace a
 
 The conditions are decided once, for the input as a whole: one opening in one branch keeps the disabled text of every branch. They decide nothing about comments and code, whose line ends are normalized either way (FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-001, FMT-EOL-005).
 
-Why: In the build that compiles the branch, the end of a line inside a verbatim or a raw string is part of the string's value, so changing it changes that build (FMT-PIPE-003, FMT-EOL-004). Where such a string ends can only be found by reading the text as a compiler would, and a string opened in one conditional group can end behind a later one, so the refusal takes the whole file and looks for the openings alone. The maintainer chose it over normalizing such text. FMT-PIPE-033 formats the active code of a file that holds such an opening, and this requirement does not change that. A code fix changes the code its diagnostic is about and does not work out what another build compiles (SHARED-FIX-009), and looking for an opening in the whole file would make the fix depend on code far from its diagnostic, so it leaves disabled text alone.
+Why: In the build that compiles the branch, the end of a line inside a verbatim or a raw string is part of the string's value, so changing it changes that build (FMT-PIPE-003, FMT-EOL-004). Where such a string ends can only be found by reading the text as a compiler would, and a string opened in one conditional group can end behind a later one, so the refusal takes the whole file and looks for the openings alone. The maintainer chose it over normalizing such text. FMT-PIPE-033 formats the active code of a file that holds such an opening, and this requirement does not change that. A code fix changes the code its diagnostic is about and does not work out what another build compiles (SHARED-FIX-009), so it leaves disabled text alone; the maintainer decided this. Which of its line breaks count for the file's line ending, FMT-PIPE-007 states.
 
 Example — `···` stands for three spaces at the end of a line. The disabled text of both groups stays as written because of the `@"` in the first, while the comment loses the whitespace:
 

@@ -620,7 +620,7 @@ On a documentation line that carries only whitespace after `///`, the formatter 
 
 This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written; FMT-CLEAN-012 gives its lines the same shape.
 
-Why: A line made of `///` and whitespace has no content to separate, so the separator rule of FMT-DOC-005 has nothing to apply to; the formatter drops what cannot be a separator. One space at the end of a line is as invisible as three, and every empty line looks the same, whether the author or the formatter wrote it (FMT-DOC-008); the maintainer decided this.
+Why: A line made of `///` and whitespace has no content to separate, so the separator rule of FMT-DOC-005 has nothing to apply to; the formatter drops what cannot be a separator. One space at the end of a line is as invisible as three, and every empty line looks the same, whether the author or the formatter wrote it (FMT-DOC-008); the maintainer decided this. The space is not without effect in the XML documentation file the compiler generates: the compiler removes one space behind `///` only when every line of the comment has one, so with a bare `///` in the comment, each of its other lines, also those of a `<code>` sample, starts with that space in the generated file. The maintainer was told of it, and the source keeps the bare `///`.
 
 Example — not shown as blocks because the difference is trailing whitespace: in a comment with the lines `///` followed by three spaces and `///` followed by one space, both become `///`.
 
