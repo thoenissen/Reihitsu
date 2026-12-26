@@ -23,6 +23,7 @@ The maintainer also chose the recommended option of all three questions of the s
 - Question 5 (columns behind a `;` in the fixes): A, the comment keeps its column and the directive that shared the line takes it.
 - Question 6 (blank line above the comment, worded in `03-skeptic.md` as question 2): B, the author's blank line stays.
 - Question 7 (a comment that starts the directive's own line, worded in `03-skeptic.md` as question 3): A, it starts its own line, and the code fixes are offered for input 1's class.
+- Question 8 (several blank lines above the comment behind a `;`, code fixes; question 1 of `04-spec-author.md`): A, exactly one blank line stays.
 
 ## Decisions taken
 
@@ -43,7 +44,7 @@ The maintainer also chose the recommended option of all three questions of the s
 
 ## Open output questions
 
-Question 8, asked in the chat: several blank lines above the comment behind a `;` in the code fixes (`04-spec-author.md`).
+None.
 
 ## Follow-up candidates
 
@@ -53,4 +54,4 @@ Question 8, asked in the chat: several blank lines above the comment behind a `;
 
 ## State
 
-Last step: spec amended and change doc accepted (04). Next: record the answer to question 8, continue the spec author for its sentence, then the test implementer (05).
+Last step: question 8 answered. Next: spec author's one-sentence amendment (05), then the test implementer (06).
