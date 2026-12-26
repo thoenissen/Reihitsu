@@ -41,6 +41,7 @@ The maintainer also chose the recommended option of all three questions of the s
 | 10 | Skeptic | "Done when" of the issue | Cover all four comment kinds and a comment in front of the first directive; drop the statement about a second formatter run | Answered in 1A and 4A; the statement is stale | Covered by the answers | - |
 | 11 | Spec | Blank line above the comment when the block's first directive starts its own line | Left out of the specs; register candidate | `sdd/README.md` keeps behavior that looks wrong out of specs | Output unchanged from `main`, as question 6 showed | 8c0b97e |
 | 12 | Spec | Several comments above the directive in different columns | The directives that shared a line take the first comment's column | Answered pattern of questions 2 (A) and 5 (A): they take the column of the comment that gets the line break | Covered by the answers; the pull request lists it with input and output | 8c0b97e |
+| 13 | Audit | Two formatter outputs behind the `;` of an extern alias directive that change 7 of the change doc denies | Correct and extend the change doc; name both in the pull request | The outputs are right | FMT-BLANK-018 (unchanged) and the answers to questions 6 and 7 give them | text cleanup |
 
 ## Open output questions
 
@@ -51,7 +52,8 @@ None.
 - Fixes of RH7201 to RH7207, first directive on a line of its own in column 0, comment and its directive indented: comment in column 0, directive in column 4 (02, 03). No damage, no corpus hit: `register`.
 - Blank line above the comment that takes the first position is lost when the first directive starts its line (03). No damage, no corpus hit: `register`. The batch showed it as unchanged in both options of question 6.
 - RH5020 on `/* v */ using System;` in formatter output (03): `register`, a sighting in `squad/deferred/glued-comment-in-front-of-statement-rh5020.md`.
+- A blank line between two `///` comments below `{ /// h` goes only in the second formatter run when sorting moved them there (10). Same on `main`, no damage, no corpus hit: `register`, a sighting in `squad/deferred/doc-comments-separated-by-blank-line-at-end-of-file.md`.
 
 ## State
 
-Last step: spec checker consistent (09). Next: full audit (10), then validator (11).
+Last step: audit passed (10), audited SHA e2b27d4a424cb20b03592a9d665adf96c3a6d176. Open worklist: change doc (11, spec author), XML text of `firstLeadingTriviaPrefix` (12, cleaner). Next: text-only proof against the audited SHA, then validator (13).
