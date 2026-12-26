@@ -24,14 +24,19 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH3201CommentsMustContainTextCodeFixProvider))]
 public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProviderBase
 {
+    #region Constants
+
+    /// <summary>
+    /// ID of the compiler error for a directive that is not the first thing on its line
+    /// </summary>
+    private const string MisplacedDirectiveDiagnosticId = "CS1040";
+
+    #endregion // Constants
+
     #region Methods
 
     /// <summary>
-    /// Applying the code fix. A comment that stands alone on its lines, also one that spans several lines, is removed
-    /// together with those lines, so no empty line stays behind (SHARED-FIX-007). A comment at the start of a line with
-    /// code or another comment behind it is removed together with the spaces and tabs behind it, and the indentation in
-    /// front of it stays (RH3201-008). The line break behind a <c>///</c> comment is no part of the comment, so it stays
-    /// where the comment follows code
+    /// Applying the code fix
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="commentSpan">Span of the comment, from its first to its last character</param>
@@ -40,33 +45,45 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan commentSpan, CancellationToken cancellationToken)
     {
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
+
+        return document.WithText(text.Replace(GetRemovalSpan(text, commentSpan), string.Empty));
+    }
+
+    /// <summary>
+    /// Gets the span the code fix removes. A comment that stands alone on its lines, also one that spans several lines, is removed
+    /// together with those lines, so no empty line stays behind (SHARED-FIX-007). A comment at the start of a line with
+    /// code or another comment behind it is removed together with the spaces and tabs behind it, and the indentation in
+    /// front of it stays (RH3201-008). The line break behind a <c>///</c> comment is no part of the comment, so it stays
+    /// where the comment follows code
+    /// </summary>
+    /// <param name="text">Text</param>
+    /// <param name="commentSpan">Span of the comment, from its first to its last character</param>
+    /// <returns>The span to remove</returns>
+    private static TextSpan GetRemovalSpan(SourceText text, TextSpan commentSpan)
+    {
         var line = text.Lines.GetLineFromPosition(commentSpan.Start);
         var lastLine = text.Lines.GetLineFromPosition(commentSpan.End);
         var whitespaceRunStart = FormattingTextAnalysisUtilities.GetLeadingWhitespaceRunStart(text, commentSpan.Start, line.Start);
-        TextSpan removalSpan;
 
         if (string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(line.Start, commentSpan.Start)))
             && string.IsNullOrWhiteSpace(text.ToString(TextSpan.FromBounds(commentSpan.End, lastLine.End))))
         {
-            removalSpan = TextSpan.FromBounds(line.Start, lastLine.EndIncludingLineBreak);
+            return TextSpan.FromBounds(line.Start, lastLine.EndIncludingLineBreak);
         }
-        else if (whitespaceRunStart == line.Start)
+
+        if (whitespaceRunStart == line.Start)
         {
             // Only the comment and the spaces and tabs behind it go, so what follows it starts where the comment started
-            removalSpan = TextSpan.FromBounds(commentSpan.Start, SkipSpacesAndTabs(text, commentSpan.End, lastLine.End));
-        }
-        else
-        {
-            // Where code precedes the comment and the next token follows it directly, the whitespace in front of the
-            // comment is what keeps the two tokens apart once the comment is gone, so the comment is removed alone
-            var removalStart = IsFollowedDirectlyByCode(text, commentSpan.End)
-                                   ? commentSpan.Start
-                                   : whitespaceRunStart;
-
-            removalSpan = TextSpan.FromBounds(removalStart, commentSpan.End);
+            return TextSpan.FromBounds(commentSpan.Start, SkipSpacesAndTabs(text, commentSpan.End, lastLine.End));
         }
 
-        return document.WithText(text.Replace(removalSpan, string.Empty));
+        // Where code precedes the comment and the next token follows it directly, the whitespace in front of the
+        // comment is what keeps the two tokens apart once the comment is gone, so the comment is removed alone
+        var removalStart = IsFollowedDirectlyByCode(text, commentSpan.End)
+                               ? commentSpan.Start
+                               : whitespaceRunStart;
+
+        return TextSpan.FromBounds(removalStart, commentSpan.End);
     }
 
     /// <summary>
@@ -103,7 +120,9 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     /// Determines whether the comment can be removed without joining the token in front of it and the token after it
     /// into other tokens. Every comment between the two tokens is removed for the check, so a comment that stands
     /// next to other comments is withheld as well: removing them one after another, or together with Fix All, would
-    /// join the tokens just the same
+    /// join the tokens just the same. The same check can also withhold the fix where a
+    /// directive of any kind stands between the token in front of the comment and the token after it, or the end of the
+    /// file, although removing this comment alone leaves every directive valid
     /// </summary>
     /// <param name="root">Root</param>
     /// <param name="commentTrivia">Comment trivia</param>
@@ -187,6 +206,58 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
     }
 
     /// <summary>
+    /// Determines whether the compiler accepts the directive behind the comment only because of the comment (RH3201-010). The
+    /// parser decides, on the text the code fix would write. Only the first directive behind the comment in the leading trivia
+    /// of the same token is read: after a directive it accepts, the compiler accepts the next one, so the comment can make a
+    /// later directive invalid only together with the first. The parser accepts directives in leading trivia regardless of the
+    /// trailing trivia in front of it
+    /// </summary>
+    /// <param name="root">Root</param>
+    /// <param name="text">Text of the root</param>
+    /// <param name="commentTrivia">Trivia that holds the comment</param>
+    /// <param name="commentSpan">Span of the comment, from its first to its last character</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the directive is misplaced without the comment, but not with it</returns>
+    private static bool KeepsDirectiveValid(SyntaxNode root,
+                                            SourceText text,
+                                            SyntaxTrivia commentTrivia,
+                                            TextSpan commentSpan,
+                                            CancellationToken cancellationToken)
+    {
+        var directive = commentTrivia.Token
+                                     .LeadingTrivia
+                                     .FirstOrDefault(trivia => trivia.IsDirective
+                                                               && trivia.SpanStart > commentTrivia.SpanStart);
+
+        if (directive.IsDirective == false
+            || IsMisplacedDirective(directive))
+        {
+            return false;
+        }
+
+        var removalSpan = GetRemovalSpan(text, commentSpan);
+
+        // The whole text is parsed, because an incremental parse takes time quadratic in the number of #pragma directives
+        var changedRoot = SyntaxFactory.ParseSyntaxTree(text.Replace(removalSpan, string.Empty),
+                                                        root.SyntaxTree.Options,
+                                                        cancellationToken: cancellationToken)
+                                       .GetRoot(cancellationToken);
+
+        return IsMisplacedDirective(changedRoot.FindTrivia(directive.SpanStart - removalSpan.Length));
+    }
+
+    /// <summary>
+    /// Determines whether the compiler rejects a directive because it is not the first thing on its line
+    /// </summary>
+    /// <param name="trivia">Trivia of the directive</param>
+    /// <returns><see langword="true"/> if the directive is misplaced</returns>
+    private static bool IsMisplacedDirective(SyntaxTrivia trivia)
+    {
+        return trivia.GetDiagnostics()
+                     .Any(static diagnostic => diagnostic.Id == MisplacedDirectiveDiagnosticId);
+    }
+
+    /// <summary>
     /// Removes the comments from a trivia list. The line break that a parsed <c>///</c> comment carries inside its own text
     /// stays, because the fix keeps it
     /// </summary>
@@ -228,6 +299,8 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
 
         if (root != null)
         {
+            var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
             foreach (var diagnostic in context.Diagnostics)
             {
                 var commentSpan = diagnostic.Location.SourceSpan;
@@ -237,6 +310,7 @@ public class RH3201CommentsMustContainTextCodeFixProvider : ReihitsuCodeFixProvi
 
                 if (SyntaxTriviaUtilities.IsCommentTrivia(commentTrivia)
                     && DetachesDocumentationComment(commentTrivia, commentSpan.Start) == false
+                    && KeepsDirectiveValid(root, text, commentTrivia, commentSpan, context.CancellationToken) == false
                     && KeepsTheTokensApart(root, commentTrivia, context.CancellationToken))
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH3201Title,

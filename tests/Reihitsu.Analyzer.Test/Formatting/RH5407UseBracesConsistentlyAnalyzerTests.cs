@@ -1001,6 +1001,104 @@ public class RH5407UseBracesConsistentlyAnalyzerTests : BatchCodeFixTestsBase<RH
         await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the body of the if stays inside the block, and that the blank line, the <c>///</c> comment
+    /// above the <c>else</c>, and the <c>else</c> stay on their lines below the closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentAboveTheElseStaysBelowTheBlockOfTheIfBody()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        if (a)
+                                            {|RH5407:c++;|} /// x
+
+                                        /// lead
+                                        else
+                                        {
+                                            c--;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             c++; /// x
+                                         }
+
+                                         /// lead
+                                         else
+                                         {
+                                             c--;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment behind the body of the <c>else</c> stays inside the block, and that the blank line and the
+    /// <c>///</c> comment above the next statement stay below the closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentAboveTheNextStatementStaysBelowTheBlockOfTheElseBody()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int c)
+                                    {
+                                        if (a)
+                                        {
+                                            c--;
+                                        }
+                                        else
+                                            {|RH5407:c++;|} /** x */
+
+                                        /// lead
+                                        c--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             c--;
+                                         }
+                                         else
+                                         {
+                                             c++; /** x */
+                                         }
+
+                                         /// lead
+                                         c--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

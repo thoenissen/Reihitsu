@@ -51,6 +51,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3004UseLambdaSyntaxCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.DocumentationElementRemovalRulesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8205XmlDocumentationTagsMustBeLowerCaseAnalysisCostTests",

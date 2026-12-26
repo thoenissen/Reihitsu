@@ -842,6 +842,85 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifies that in the body of a lambda the fix lays out, a directive in front of a switch section behind a section that ends with a
+    /// closing brace gets the blank line on the side away from the code it is about
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixWritesTheBlankLinesNextToDirectivesBetweenSwitchSectionsInTheLambdaBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action<int> a = x =>
+                                            {|RH5205:{|}
+                                                switch (x)
+                                                {
+                                                    case 1:
+                                                        {
+                                                            break;
+                                                        }
+                                #pragma warning disable CS0162
+                                                    case 2:
+                                                        {
+                                                            break;
+                                                        }
+                                #pragma warning restore CS0162
+                                                    default:
+                                                        {
+                                                            break;
+                                                        }
+                                                }
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> a = x =>
+                                                         {
+                                                             switch (x)
+                                                             {
+                                                                 case 1:
+                                                                     {
+                                                                         break;
+                                                                     }
+
+                                 #pragma warning disable CS0162
+                                                                 case 2:
+                                                                     {
+                                                                         break;
+                                                                     }
+                                 #pragma warning restore CS0162
+
+                                                                 default:
+                                                                     {
+                                                                         break;
+                                                                     }
+                                                             }
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that the directive lines in the body of a lambda the fix formats lose the whitespace at their end, a comment on such
     /// a line included, while the disabled text between them stays as written
     /// </summary>

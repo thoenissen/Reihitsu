@@ -562,12 +562,15 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attribute list behind a <c>#pragma</c> directive on the line between it and the using directive already
-    /// starts its line and is not changed
+    /// Verifies that an attribute list behind a <c>#pragma</c> directive on the line between it and the using directive
+    /// already starts its line, and that only the blank line behind the using block is inserted, in front of the
+    /// directive
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
-    public void AttributeListBehindPragmaDirectiveIsUnchanged()
+    [Requirement("FMT-BLANK-023")]
+    [Requirement("FMT-BLANK-026")]
+    public void AttributeListBehindPragmaDirectiveStaysOnItsLine()
     {
         const string input = """
                              using System;
@@ -578,8 +581,18 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                  int x;
                              }
                              """;
+        const string expected = """
+                                using System;
 
-        AssertRuleResult(input);
+                                #pragma warning disable CS3021
+                                [assembly: CLSCompliant(true)]
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

@@ -61,7 +61,8 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     }
 
     /// <summary>
-    /// Gets the indentation trivia from a token's current line
+    /// Gets the indentation trivia from the current line of a token that starts its line
+    /// (<see cref="SyntaxTokenPositionUtilities.StartsLine"/>), so the text in front of it is whitespace
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="token">Token</param>
@@ -79,9 +80,11 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
     /// <summary>
     /// Determines whether the <c>break</c> can move behind the block without rearranging a line, separating a directive,
     /// or changing the text of a comment: the <c>break</c> keyword is the first token on its line, so not even the block's
-    /// opening brace precedes it there, the block's closing brace is the first token on its line and ends its line (its
-    /// trailing trivia hold a trivia that ends the line, <see cref="SyntaxTriviaUtilities.EndsLine"/>, so no token follows it
-    /// there, not even behind a comment that spans several lines), no directive and no code that <c>#if</c> excludes lies
+    /// opening brace precedes it there, the block's closing brace starts its line
+    /// (<see cref="SyntaxTokenPositionUtilities.StartsLine"/>, so only whitespace stands in front of it there, neither a
+    /// comment nor the last line of one) and ends its line (its trailing trivia hold a trivia that ends the line,
+    /// <see cref="SyntaxTriviaUtilities.EndsLine"/>, so no token follows it there, not even behind a comment that spans
+    /// several lines), no directive and no code that <c>#if</c> excludes lies
     /// between the token in front of the <c>break</c> and the closing brace, no comment that moves with the <c>break</c>
     /// spans several lines (<see cref="SyntaxNodeUtilities.GetStringsAndCommentsSpanningLines"/> over the trivia that move
     /// and the <c>break</c> statement), and no documentation comment of either form, <c>///</c> or <c>/** */</c>, in every
@@ -101,8 +104,7 @@ public class RH7501BreakStatementsShouldNotBeInsideExplicitSwitchCaseBlocksCodeF
 
         if (sourceText.Lines.GetLineFromPosition(previousToken.Span.End).LineNumber
             == sourceText.Lines.GetLineFromPosition(breakStatement.SpanStart).LineNumber
-            || sourceText.Lines.GetLineFromPosition(lastBreakToken.Span.End).LineNumber
-               == sourceText.Lines.GetLineFromPosition(closeBraceToken.SpanStart).LineNumber
+            || SyntaxTokenPositionUtilities.StartsLine(closeBraceToken) == false
             || closeBraceToken.TrailingTrivia.Any(SyntaxTriviaUtilities.EndsLine) == false)
         {
             return false;
