@@ -49,4 +49,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A). Draft amended, change doc Accepted (04, commit 7566b2f). Next: test implementer (05), then implementer, cleaner, spec checker, auditor (full), validator.
+Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05, 1933fec). Next: implementer (06), then cleaner, spec checker, auditor (full), validator.
