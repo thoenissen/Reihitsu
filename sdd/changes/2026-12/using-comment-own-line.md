@@ -520,6 +520,50 @@ class C
 
 Behind a `{`, and behind a comment on the line of the `{`, no blank line is written. Behind a `;`, the formatter writes the blank line above a comment on a line of its own whether or not the author did, as in change 1.
 
+The formatter behind the `;` of an extern alias directive, above a comment that ends on the directive's line:
+
+```csharp
+extern alias X; using Microsoft.Win32;
+
+/* v */ using System;
+
+class C
+{
+    int x;
+}
+```
+
+Before:
+
+```csharp
+extern alias X;
+/* v */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+After:
+
+```csharp
+extern alias X;
+
+/* v */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+RH5020 reported the comment in the output before, and no longer does. Several blank lines become one here too, and the same holds with `/* h */` behind the `;`, which stays there. For a `/** */` comment, the blank line stays as well, and the comment moves as in change 7.
+
 ### 7. Formatter and code fixes of RH7201 to RH7207: a comment that ends on the directive's line
 
 ```csharp
@@ -576,7 +620,9 @@ class C
 }
 ```
 
-This input stands for `/** */` behind a `{` and both kinds of `;`. With `/* */`, the formatter already gave this output; only the code fixes are new. Behind a comment in front of the first directive, for `/* */` and `/** */`, the formatter's output changes, and no code fix is offered, as before:
+This input stands for `/** */` behind a `{` and both kinds of `;`. With `/* */`, the formatter's output changes only behind the `;` of an extern alias directive, in the last example of change 6 and the last one of this change; elsewhere behind a `{` or a `;`, only the code fixes are new.
+
+Behind a comment in front of the first directive, no code fix is offered, as before. The formatter's output changes for `/** */` wherever that comment stands, and for `/* */` where that comment starts the file:
 
 ```csharp
 /* h */ using Microsoft.Win32;
@@ -615,7 +661,51 @@ class C
 }
 ```
 
-Each holds also for a comment that starts above the directive and ends on its line. Behind the `;` of an extern alias directive, the formatter writes no blank line above such a comment, and RH5020 reports it, as it did for `/* v */` before.
+Each holds also for a comment that starts above the directive and ends on its line. Behind the `;` of an extern alias directive, the formatter writes no blank line above a comment that ends on the directive's line when the author wrote none (FMT-BLANK-018), and RH5020 reports the comment. For a `/* */` comment on one line, that was so before. Above one that spans several lines, the formatter wrote a blank line before, and RH5020 reported nothing:
+
+```csharp
+extern alias X; using Microsoft.Win32;
+/* v1
+v2 */ using System;
+
+class C
+{
+    int x;
+}
+```
+
+Before:
+
+```csharp
+extern alias X;
+
+/* v1
+v2 */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+After:
+
+```csharp
+extern alias X;
+/* v1
+v2 */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+The same holds with `/* h */` behind the `;`. With a blank line above the comment in the source, the output keeps it, as before.
 
 ## Decisions
 
