@@ -177,12 +177,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     /// <returns>The code, or <see langword="null"/> if the comment stands behind none</returns>
     private static SyntaxNode GetCodeInFrontOfComment(SyntaxNode root, int commentLineStart, int commentStart)
     {
-        var token = root.FindToken(commentStart);
-
-        if (token.SpanStart >= commentStart)
-        {
-            token = token.GetPreviousToken();
-        }
+        var token = GetTokenInFrontOfComment(root, commentStart);
 
         if (token.Span.End <= commentLineStart
             || (GetFirstTokenOfLine(root, commentLineStart).IsKind(SyntaxKind.CloseBraceToken)
@@ -344,6 +339,21 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
+    /// Gets the last token that starts in front of the comment
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="commentStart">Start position of the comment</param>
+    /// <returns>The token</returns>
+    private static SyntaxToken GetTokenInFrontOfComment(SyntaxNode root, int commentStart)
+    {
+        var token = root.FindToken(commentStart);
+
+        return token.SpanStart >= commentStart
+                   ? token.GetPreviousToken()
+                   : token;
+    }
+
+    /// <summary>
     /// Gets the first token that ends behind the start of the line
     /// </summary>
     /// <param name="root">Syntax root</param>
@@ -404,13 +414,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     /// <returns><see langword="true"/> if the token in front of the comment ends such a literal</returns>
     private static bool StandsDirectlyBehindLiteral(SyntaxNode root, int lineStart, int commentStart)
     {
-        var token = root.FindToken(commentStart);
-
-        if (token.SpanStart >= commentStart)
-        {
-            token = token.GetPreviousToken();
-        }
-
+        var token = GetTokenInFrontOfComment(root, commentStart);
         var literalStart = token.Parent is InterpolatedStringExpressionSyntax interpolatedString && token == interpolatedString.StringEndToken
                                ? interpolatedString.SpanStart
                                : token.SpanStart;
@@ -469,6 +473,35 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
         // A comment that holds a line break, as every /// comment does, leaves the directive on a later line
         return nextTrivia.IsDirective
                && nextTrivia.FullSpan.Start < commentLineEnd;
+    }
+
+    /// <summary>
+    /// Determines whether the tokens around the comment would touch without it and read as other tokens (RH5104-012). They
+    /// touch when the token in front ends where the comment starts and the token behind follows on the same line, separated
+    /// from the comment by nothing but the spaces that are removed with it
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="commentSpan">Comment span</param>
+    /// <param name="commentLineEnd">End position of the line on which the comment starts</param>
+    /// <returns><see langword="true"/> if the comment keeps two tokens apart that would read differently side by side</returns>
+    private static bool SeparatesTokensThatWouldMerge(SyntaxNode root,
+                                                      SourceText sourceText,
+                                                      TextSpan commentSpan,
+                                                      int commentLineEnd)
+    {
+        // A comment that spans lines leaves its line break between the tokens
+        if (commentSpan.End > commentLineEnd)
+        {
+            return false;
+        }
+
+        var tokenInFront = GetTokenInFrontOfComment(root, commentSpan.Start);
+        var tokenBehind = tokenInFront.GetNextToken();
+
+        return tokenInFront.Span.End == commentSpan.Start
+               && tokenBehind.SpanStart == SkipTrailingHorizontalWhitespace(sourceText, commentSpan.End, commentLineEnd)
+               && TokenSeparationUtilities.WouldMergeIntoOneToken(tokenInFront, tokenBehind);
     }
 
     /// <summary>
@@ -586,6 +619,7 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
                 || StandsDirectlyBehindLiteral(root, commentLine.Start, commentStart)
                 || WouldPassCommentOrDirective(root, targetLineStart, commentLine.Start, commentStart)
                 || SeparatesDirectiveFromCode(root, commentStart, commentLine.End)
+                || SeparatesTokensThatWouldMerge(root, sourceText, commentSpan, commentLine.End)
                 || WouldDocumentDeclaration(root, targetLineStart, commentStart, sourceText.ToString(commentSpan)))
             {
                 continue;
