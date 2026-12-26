@@ -29,4 +29,4 @@ None.
 
 ## State
 
-- Done: spec author (01, 03), skeptic (02, proceed), test implementer (04, reproduced), implementer (05, tests pass). No output question open. Cleaner (06, clean). Next step: spec checker (07), then auditor (08).
+- Done: spec author (01, 03), skeptic (02, proceed), test implementer (04, reproduced), implementer (05, tests pass). No output question open. Cleaner (06, clean). Spec checker (07, consistent). Next step: auditor (08), full audit, then validator (09).
