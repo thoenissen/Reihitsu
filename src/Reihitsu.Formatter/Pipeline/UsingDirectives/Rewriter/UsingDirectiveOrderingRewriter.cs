@@ -171,7 +171,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     /// <param name="canonical">The directives in canonical order</param>
     /// <param name="sourceLayout">The source index of every directive, the directives that started their line, and the ones with a blank line above their comment</param>
     /// <param name="originalBlockTerminalTrivia">The layout trivia behind the last directive of the source</param>
-    /// <param name="firstLeadingTriviaPrefix">The whitespace prefix of the block's first leading trivia</param>
+    /// <param name="firstLeadingTriviaPrefix">The leading trivia that the first position starts with, the header included</param>
     /// <param name="scopeIndentation">The scope's indentation</param>
     /// <param name="endOfLine">Preferred end-of-line sequence</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -372,7 +372,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     /// group gets no blank line here other than the one kept above the comment that leads it (FMT-USING-010)
     /// </summary>
     /// <param name="current">The directive</param>
-    /// <param name="firstLeadingTriviaPrefix">The whitespace prefix of the block's first leading trivia</param>
+    /// <param name="firstLeadingTriviaPrefix">The leading trivia that the first position starts with, the header included</param>
     /// <param name="startsNewGroup">Whether the directive starts a new group</param>
     /// <param name="beginsLine">Whether the directive begins a line, behind a line break or behind its group separator</param>
     /// <param name="scopeIndentation">The scope's indentation, or <see langword="null"/> when the directive started its line in the source</param>
