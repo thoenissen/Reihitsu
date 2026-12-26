@@ -485,8 +485,10 @@ public static class GetOnlyMemberExpressionBodyRewriteUtilities
     /// line structure the author wrote, so the braced form is kept. A single-line comment behind the removed semicolon
     /// always ends its line, so the new semicolon's trivia ends with a line break even when the closing brace shared
     /// its line with the next token; that keeps the comment from swallowing that token, and it makes the decision
-    /// independent of how the accessor list is laid out. A delimited comment that spans several lines ends its line the
-    /// same way, so the code behind the closing brace does not land behind the comment's <c>*/</c> (FMT-UNSUP-005)
+    /// independent of how the accessor list is laid out. Behind a delimited comment that spans several lines, the line break
+    /// is written only when code follows the closing brace on its line, so the code does not land behind the comment's
+    /// <c>*/</c> (FMT-UNSUP-005); a documentation comment that ends the brace's line there belongs to the next token, and its
+    /// line break already separates that token
     /// </remarks>
     private static bool TryBuildSemicolonTrailingTrivia(SyntaxToken semicolonToken,
                                                         SyntaxToken closeBraceToken,
@@ -506,9 +508,11 @@ public static class GetOnlyMemberExpressionBodyRewriteUtilities
         }
 
         var commentTrivia = RemoveLineBreaks(semicolonToken.TrailingTrivia);
-        var requiresLineEnd = (commentTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia))
-                               || SyntaxTriviaUtilities.EndsOnClosingLineOfComment(commentTrivia))
-                              && closeBraceToken.TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia)) == false;
+        var requiresLineEnd = commentTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia))
+                                  ? closeBraceToken.TrailingTrivia.Any(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia)) == false
+                                  : SyntaxTriviaUtilities.EndsOnClosingLineOfComment(commentTrivia)
+                                    && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(closeBraceToken,
+                                                                                     SyntaxTokenNavigationUtilities.GetNextToken(closeBraceToken)) == false;
         var lineEnd = requiresLineEnd
                           ? SyntaxFactory.TriviaList(SyntaxFactory.EndOfLine(endOfLine))
                           : closeBraceToken.TrailingTrivia;
