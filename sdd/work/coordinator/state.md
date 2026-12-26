@@ -53,6 +53,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-26 (d): triage asked — #2504 (RH5104 fix joins the tokens around a removed comment) → 1.10.0, one run with #2502 (same fix, RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider) if #2502 has not started, else after it. 1A apply / 1B change; recommended 1A.
 Status 2026-12-26 (c): batch — #2495 #2498 #2499 #2500 #2501 merged; nothing new to start; #1572 waits for #959 (#2496); #2494 and #2502 given, no PR yet. SDK still 11.0.101.
 Status 2026-12-26 (b): triage answered 1A, applied; given #2502.
 Status 2026-12-26 (a): triage asked — #2502 (RH5104 fix vs. a directive behind the comment) → 1.10.0, own run, start now (sibling of #2447 #2492, both merged; RH5104 fix free). 1A apply / 1B change; recommended 1A.
@@ -79,4 +80,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`, 1.10.0 runs only (after #2363 + #959 → #1572). When only #2340 is left: ask to move it to 1.11.0, then `/coordinator finish`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+Apply the triage answer (Status 2026-12-26 d). Then On merges `/coordinator batch`, 1.10.0 runs only (after #2363 + #959 → #1572). When only #2340 is left: ask to move it to 1.11.0, then `/coordinator finish`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
