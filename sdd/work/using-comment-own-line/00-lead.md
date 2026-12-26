@@ -54,4 +54,4 @@ None.
 
 ## State
 
-Last step: question 8 answered. Next: spec author's one-sentence amendment (05), then the test implementer (06).
+Last step: spec complete (04, 05). Next: test implementer (06), then implementer (07).
