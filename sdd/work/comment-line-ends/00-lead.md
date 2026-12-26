@@ -42,6 +42,8 @@ Batch 3 confirmed that rule:
 - 1A: every line break that formatting can change counts for the file's line ending, wherever it stands: between tokens, at directives, in every kind of comment (`/* */` included), and in disabled text. The more frequent kind wins; a tie gives `\r\n`. Line breaks that always stay as written do not count; the list is complete: those inside string literals, and those of disabled text that 4A keeps. Shown inputs: a `/* */` comment with five `\r\n` in a class with four `\n` outside it gives `\r\n` for the whole file; with one `\r\n` in the comment, the file stays `\n`; a verbatim string with four `\r\n` and three `\n` outside leaves the file unchanged. The input of question 1 in `03-skeptic.md` therefore gets `\r\n` everywhere.
 - 2A: RH5604 counts the same way. In the first shown input it reports the four code lines that end in `\n`, and its fix gives them `\r\n`. It still neither reports nor changes line breaks inside `/* */` comments and disabled text.
 
+Batch 4 was asked in the chat; waiting for the answers. Question 1 puts row 17 to the maintainer, because it reaches positions that 1A of batch 1 does not name (in front of an end tag, between two elements): 1A, recommended: a `U+FEFF` or `U+001A` never affects an element's layout (the output a597c7a specifies); 1B: only at the end of a line it is whitespace, elsewhere it counts as text. Question 2, only under 1A, is the output question of `19-spec-author.md` with its labels (2A, recommended: the character goes; 2B: it stays).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -87,4 +89,5 @@ Batch 3 confirmed that rule:
 - Spec checker on the repair: consistent (0793fd7). Auditor on 0793fd7: one medium finding (db05ed4), repair round 2.
 - Repair round 2: spec (a3fc47f), tests (6824e9d), code with row 15 (5755e41).
 - Cleaner (49364b4) and spec checker (33132f9) on round 2: clean, consistent. Auditor on 33132f9: finding 1 closed, finding 2 of the same class (e9e8299), handled as an architecture finding, row 17.
-- Next step: spec author (`19`), test implementer (`20`), implementer (`21`), cleaner (`22`), spec checker (`23`), auditor on the changes since 33132f9 (`24`), validator (`25`).
+- Spec author: row 17 specified (a597c7a), one member open.
+- Next step: record the answers to batch 4; a spec author completes FMT-DOC-009 and change doc 9 (`20`), then test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the changes since 33132f9 (`25`), validator (`26`).
