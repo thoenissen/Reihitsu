@@ -20,7 +20,12 @@ None in the chat beyond the issue number.
 
 ## Maintainer answers
 
-None yet.
+1. **Question 1 (escalation 10): declare the shape unsupported, in this work (1A).** Questions 2 to 4 of the batch do not apply. What the question showed, and the answer therefore covers:
+   - The shape: code on the closing line of a delimited comment (`/* */` or `/** */`) that spans several lines, behind its `*/`, wherever the comment starts and in every position, `/* license⏎*/ using System;` included.
+   - Not the shape, formatted as today: code on the line below the `*/`; code behind a comment that starts and ends on one line.
+   - The whole file is left unchanged. The CLI reports `error: C.cs(3,13): unsupported syntax: code behind the closing line of a comment that spans several lines. The file was left unchanged.` with exit code 2, for a comment that starts in line 3, column 13. The wording was shown as proposed; the location is the comment's start.
+   - Every code fix that lays out its result with the formatter is no longer offered when the code it formats holds the shape. Diagnostics stay as they are.
+   - Special cases named as deleted, exact list to be confirmed by the change: the separate placement rules for statements, switch sections, labels, a section's opening brace, and chain links behind such a comment.
 
 ## Decisions taken
 
@@ -34,4 +39,4 @@ None yet.
 
 ## State
 
-Spec author handed over `shape question` (01). First batch asked in the chat: 1 declare the shape unsupported (A yes in this work, recommended; B no); if 1B: 2 comment on its own line (A keep, B break), 3 comment behind code (A keep, B break), 4 layout-rule reports (A keep reporting, B stop). Waiting for the maintainer. Next: record the answers, continue or respawn the spec author with them for the full draft. The spec author's context is large (about 200 thousand tokens): fresh agent.
+Batch 1 answered (1A). Next: a fresh spec author writes the full draft (02), because the first one's context is large; then the skeptic.
