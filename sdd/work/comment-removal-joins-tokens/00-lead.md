@@ -34,4 +34,4 @@ _None yet._
 
 ## Follow-up candidates
 
-_None yet._
+- `register` — deciding the RH5104 fix for every comment of one long argument list grows faster than linearly (`04-test-implementer.md`): about 0.47 s for 2000 comments, 0.01 s for 250, on unchanged code. No damage, no corpus hit.
