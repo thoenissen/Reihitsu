@@ -1,5 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
@@ -48,34 +47,10 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
     /// <returns><see langword="true"/> if the source text starts with the expected header</returns>
     private static bool StartsWith(SourceText sourceText, string expectedHeader)
     {
-        var position = 0;
+        var lineCount = Math.Min(LineEndingUtilities.SplitLines(expectedHeader).Count, sourceText.Lines.Count);
+        var firstLines = sourceText.ToString(TextSpan.FromBounds(0, sourceText.Lines[lineCount - 1].End));
 
-        for (var index = 0; index < expectedHeader.Length; index++)
-        {
-            var isInsideLineBreak = index > 0
-                                    && expectedHeader[index - 1] == '\r'
-                                    && expectedHeader[index] == '\n';
-
-            if (isInsideLineBreak == false
-                && LineEndingUtilities.IsLineTerminator(expectedHeader[index]))
-            {
-                while (position < sourceText.Length
-                       && SyntaxFacts.IsWhitespace(sourceText[position]))
-                {
-                    position++;
-                }
-            }
-
-            if (position == sourceText.Length
-                || sourceText[position] != expectedHeader[index])
-            {
-                return false;
-            }
-
-            position++;
-        }
-
-        return true;
+        return LineEndingUtilities.TrimLineEnds(firstLines).StartsWith(expectedHeader, StringComparison.Ordinal);
     }
 
     /// <summary>

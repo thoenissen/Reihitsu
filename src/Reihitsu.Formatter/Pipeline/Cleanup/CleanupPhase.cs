@@ -190,7 +190,7 @@ internal sealed class CleanupPhase : IFormattingPhase
             return default;
         }
 
-        var text = LineEndingUtilities.TrimLineEnds(trivia.ToFullString());
+        var text = TrimEnd(trivia.ToFullString());
 
         return trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia)
                    ? SyntaxFactory.PreprocessingMessage(text)

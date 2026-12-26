@@ -295,7 +295,7 @@ public static class LineEndingUtilities
     /// <summary>
     /// Removes the whitespace at the end of every line of a text, the last one included. This is the one statement of what the
     /// end of a line is where it is no content, such as in a comment (FMT-CLEAN-012) and in disabled text (FMT-CLEAN-013).
-    /// Whitespace is every character the compiler reads as whitespace between two tokens; the line terminators stay as written
+    /// Whitespace is every character that Unicode defines as white space; the line terminators stay as written
     /// </summary>
     /// <param name="text">The text</param>
     /// <returns>The text without whitespace at the end of its lines</returns>
@@ -374,13 +374,14 @@ public static class LineEndingUtilities
     }
 
     /// <summary>
-    /// Removes the whitespace at the end of a text that is being built
+    /// Removes the whitespace at the end of the last line of a text that is being built
     /// </summary>
     /// <param name="builder">The builder that holds the text</param>
     private static void RemoveWhitespaceAtEnd(StringBuilder builder)
     {
         while (builder.Length > 0
-               && SyntaxFacts.IsWhitespace(builder[builder.Length - 1]))
+               && char.IsWhiteSpace(builder[builder.Length - 1])
+               && IsLineTerminator(builder[builder.Length - 1]) == false)
         {
             builder.Length--;
         }
