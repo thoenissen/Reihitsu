@@ -42,7 +42,12 @@ Batch 3 confirmed that rule:
 - 1A: every line break that formatting can change counts for the file's line ending, wherever it stands: between tokens, at directives, in every kind of comment (`/* */` included), and in disabled text. The more frequent kind wins; a tie gives `\r\n`. Line breaks that always stay as written do not count; the list is complete: those inside string literals, and those of disabled text that 4A keeps. Shown inputs: a `/* */` comment with five `\r\n` in a class with four `\n` outside it gives `\r\n` for the whole file; with one `\r\n` in the comment, the file stays `\n`; a verbatim string with four `\r\n` and three `\n` outside leaves the file unchanged. The input of question 1 in `03-skeptic.md` therefore gets `\r\n` everywhere.
 - 2A: RH5604 counts the same way. In the first shown input it reports the four code lines that end in `\n`, and its fix gives them `\r\n`. It still neither reports nor changes line breaks inside `/* */` comments and disabled text.
 
-Batch 4 was asked in the chat; waiting for the answers. Question 1 puts row 17 to the maintainer, because it reaches positions that 1A of batch 1 does not name (in front of an end tag, between two elements): 1A, recommended: a `U+FEFF` or `U+001A` never affects an element's layout (the output a597c7a specifies); 1B: only at the end of a line it is whitespace, elsewhere it counts as text. Question 2, only under 1A, is the output question of `19-spec-author.md` with its labels (2A, recommended: the character goes; 2B: it stays).
+Batch 4 asked how `U+FEFF` and `U+001A` inside documentation comments affect the layout. The maintainer picked no option, stated a rule of their own, and confirmed it after it was shown with inputs and outputs:
+
+- Nothing is coded for these two characters. In comments and in disabled text they are normal characters, like a letter: never removed, not at the end of a line either, and text for the layout of a documentation element, as on `main`. All other whitespace at line ends still goes.
+- Shown outputs: `int _a; // two<FEFF>` keeps the character; `/// <remarks><FEFF>` / `/// Only line.` / `/// </remarks>` puts the character on a `///` line of its own, as `main` does; `/// <remarks>One line.` / `/// <FEFF></remarks>` is expanded with the character on a line of its own, as `main` does.
+- Code lines and directive lines stay as on `main`, where the formatter removes the characters at the end of a line.
+- This overrules rows 14 and 17 of `Decisions taken` and the part of batch 1, 1A and 3A, that the specs extended to these two characters.
 
 ## Decisions taken
 
@@ -65,6 +70,7 @@ Batch 4 was asked in the chat; waiting for the answers. Question 1 puts row 17 t
 | 15 | Auditor | Hint: `TriviaListUtilities.ChangeText` (new) and `KeptDocumentationComments.ChangeText` are near-duplicates | One owner, in the same round; if the two differ on purpose, the implementer states why and leaves them | The copy is new with this change | Internal structure | - |
 | 16 | Auditor | Hint: the rule page of RH5604 says every differing line is reported | Unchanged | Imprecise before the change too; the spec author decided the page stays (`04-spec-author.md`) | No text changes | - |
 | 17 | Auditor | Finding 2 and the architecture finding of `18-auditor.md`: the formatter decides what content of a documentation element is with two definitions of whitespace (the class of finding 1) | One definition in the formatter: for the layout of an element, every character that is whitespace by FMT-CLEAN-012 is no content, wherever it stands, so the element gets the layout it has with a space in the character's place. The character itself is removed only at the end of a line; elsewhere it stays as text (FMT-PIPE-002). FMT-DOC-009 states this in place of its two conditions, and the special handling of the start tag goes. What RH8305 and RH8307 report stays as on `main`, and the RH8307 fix still converges. An architecture finding, so no repair round | Stating the shipped output instead would specify a stray bare `///` line and keep both definitions; a third position would fail next | Answered pattern of 1A, as row 14: the whitespace is invisible, so no layout depends on it. Listed in the PR | - |
+| 18 | Maintainer | Rows 14 and 17 | Overruled by batch 4. What was added for the two characters since 0793fd7 in specs, tests, and code goes; what 0793fd7 already held for them in comments and disabled text goes too. Row 15 (one owner of `ChangeText`) and the comment rewrap of 49364b4 stay. An architecture finding resolved by the maintainer's answer, so no repair round | One definition of whitespace is left for the text of comments and for the content of an element, so finding 2 has no cause any more | Decided by the maintainer | - |
 
 ## Follow-up candidates
 
@@ -90,4 +96,5 @@ Batch 4 was asked in the chat; waiting for the answers. Question 1 puts row 17 t
 - Repair round 2: spec (a3fc47f), tests (6824e9d), code with row 15 (5755e41).
 - Cleaner (49364b4) and spec checker (33132f9) on round 2: clean, consistent. Auditor on 33132f9: finding 1 closed, finding 2 of the same class (e9e8299), handled as an architecture finding, row 17.
 - Spec author: row 17 specified (a597c7a), one member open.
-- Next step: record the answers to batch 4; a spec author completes FMT-DOC-009 and change doc 9 (`20`), then test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the changes since 33132f9 (`25`), validator (`26`).
+- Batch 4 answered.
+- Next step: spec author (`20`), test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the changes since 0793fd7 (`25`), validator (`26`).
