@@ -27,6 +27,13 @@ None in the chat beyond the issue number.
    - Every code fix that lays out its result with the formatter is no longer offered when the code it formats holds the shape. Diagnostics stay as they are.
    - Special cases named as deleted, exact list to be confirmed by the change: the separate placement rules for statements, switch sections, labels, a section's opening brace, and chain links behind such a comment.
 
+2. **Batch 2, all four answered with the recommended option A: a line break is written behind the comment.** Inputs and outputs as in the output questions of 02 (its 1 and 2) and 03 (its 1 and 2):
+   - an accessor block or get-only accessor list that becomes `=>`, with such a comment and code behind the removed brace: that code starts the next line;
+   - a using directive with such a comment that becomes the last one while code shares the old last directive's line: that code starts the next line; the RH7201 to RH7207 fixes do the same (complete list), RH7203's fix is now offered there;
+   - the last using directive with such a comment moves up in a file without a final line break: the next directive starts its own line; the same fixes do the same;
+   - an unbraced `if` or `else` body whose such comment ends a file without a final line break: the created `}` starts its own line.
+   The stated reason: the layout the formatter gives a `//` comment in the same place, or the same file with a final line break.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -42,4 +49,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batch 1 answered (1A). Draft (02) and skeptic (03) done. Batch 2 asked in the chat: 1 accessor/get-only conversion, 2 using directive that becomes last, 3 last using directive that moves up without a final line break, 4 unbraced if/else body without a final line break; each A line break (recommended), B leave unconverted. Waiting. Next: a spec author amends the draft (skeptic's four wrong statements, internal choices of 03, answers), then the test implementer.
+Batches 1 and 2 answered (1A; all A). Draft (02) and skeptic (03) done. Next: a fresh spec author amends the draft and sets the change doc to Accepted (04), then the test implementer (05).
