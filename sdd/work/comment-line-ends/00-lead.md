@@ -62,6 +62,7 @@ Batch 3 confirmed that rule:
 | 14 | Auditor | Finding 1 of `12-auditor.md`: a `U+FEFF` or `U+001A` as the only text behind a start tag. Repair round 2 | The formatter, and the fixes that lay out the element, give the same layout as for the element without the character: whitespace at the end of a comment's line is no content beside the tag. What RH8305 and RH8307 report stays as on `main` | Answer 1A of batch 1: the whitespace is invisible, and no text is laid out by removing it, which gives this one output | Answered pattern of 1A; listed in the PR; no diagnostic changes | - |
 | 15 | Auditor | Hint: `TriviaListUtilities.ChangeText` (new) and `KeptDocumentationComments.ChangeText` are near-duplicates | One owner, in the same round; if the two differ on purpose, the implementer states why and leaves them | The copy is new with this change | Internal structure | - |
 | 16 | Auditor | Hint: the rule page of RH5604 says every differing line is reported | Unchanged | Imprecise before the change too; the spec author decided the page stays (`04-spec-author.md`) | No text changes | - |
+| 17 | Auditor | Finding 2 and the architecture finding of `18-auditor.md`: the formatter decides what content of a documentation element is with two definitions of whitespace (the class of finding 1) | One definition in the formatter: for the layout of an element, every character that is whitespace by FMT-CLEAN-012 is no content, wherever it stands, so the element gets the layout it has with a space in the character's place. The character itself is removed only at the end of a line; elsewhere it stays as text (FMT-PIPE-002). FMT-DOC-009 states this in place of its two conditions, and the special handling of the start tag goes. What RH8305 and RH8307 report stays as on `main`, and the RH8307 fix still converges. An architecture finding, so no repair round | Stating the shipped output instead would specify a stray bare `///` line and keep both definitions; a third position would fail next | Answered pattern of 1A, as row 14: the whitespace is invisible, so no layout depends on it. Listed in the PR | - |
 
 ## Follow-up candidates
 
@@ -85,4 +86,5 @@ Batch 3 confirmed that rule:
 - Spec author: repair round 1 done (537d0dd).
 - Spec checker on the repair: consistent (0793fd7). Auditor on 0793fd7: one medium finding (db05ed4), repair round 2.
 - Repair round 2: spec (a3fc47f), tests (6824e9d), code with row 15 (5755e41).
-- Next step: cleaner (`16`), spec checker (`17`), auditor on the repair since 0793fd7 (`18`), validator (`19`).
+- Cleaner (49364b4) and spec checker (33132f9) on round 2: clean, consistent. Auditor on 33132f9: finding 1 closed, finding 2 of the same class (e9e8299), handled as an architecture finding, row 17.
+- Next step: spec author (`19`), test implementer (`20`), implementer (`21`), cleaner (`22`), spec checker (`23`), auditor on the changes since 33132f9 (`24`), validator (`25`).
