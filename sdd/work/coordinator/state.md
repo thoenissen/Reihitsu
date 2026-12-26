@@ -9,7 +9,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Decisions
 
-- 2026-12-26 · triage 1A: #2504 → 1.10.0, one run with #2502 (`/squad #2502 #2504`). Comments on both.
+- 2026-12-26 · triage 1A: #2504 → 1.10.0; #2502 had already merged (#2503), so #2504 is its own run, start now (the A fallback). Comment on #2504 corrected; the wrong comment on #2502 deleted.
 - 2026-12-26 · triage 1A: #2502 → 1.10.0, own run, start now. Comment posted.
 - 2026-12-25 · #2047 1B: stays in vNext.
 - 2026-12-25 · maintainer: budget smaller again — focus on 1.10.0 only; no new runs from 1.11.0/1.12.0/Backlog are given. Given but not started from other milestones (#1444, #1272, #1157, #2449, `#2145 #2144`, #2493) are withdrawn unless already running.
@@ -24,11 +24,11 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 6 on milestone 18 (2026-12-26): #2504 #2502 #2494 #2340 #1572 #959.
+Open issues: 5 on milestone 18 (2026-12-26): #2504 #2494 #2340 #1572 #959.
 
 Merged since (e): #2495 (#2363), #2498 (#2483), #2499 (#2482), #2500 (#2470), #2501 (#2492); earlier #2487 (#2290), #2489 (#2447).
 
-Runs in progress: #2496 (#959; pipeline.md, cleanup.md, documentation-comments.md, line-endings.md, CleanupPhase). Given, no PR yet: #2494 (RH3102 fix), `#2502 #2504` (RH5104 fix; replaces the single #2502).
+Runs in progress: #2496 (#959; pipeline.md, cleanup.md, documentation-comments.md, line-endings.md, CleanupPhase). Merged: #2503 (#2502). Given, no PR yet: #2494 (RH3102 fix), #2504 (RH5104 fix).
 
 Start-now set: none new (2026-12-26 (c)).
 
@@ -54,7 +54,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
-Status 2026-12-26 (e): triage answered 1A, applied; given `#2502 #2504`.
+Status 2026-12-26 (e): triage answered 1A; #2502 already merged (#2503), so given #2504 alone.
 Status 2026-12-26 (d): triage asked — #2504 (RH5104 fix joins the tokens around a removed comment) → 1.10.0, one run with #2502 (same fix, RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider) if #2502 has not started, else after it. 1A apply / 1B change; recommended 1A.
 Status 2026-12-26 (c): batch — #2495 #2498 #2499 #2500 #2501 merged; nothing new to start; #1572 waits for #959 (#2496); #2494 and #2502 given, no PR yet. SDK still 11.0.101.
 Status 2026-12-26 (b): triage answered 1A, applied; given #2502.
