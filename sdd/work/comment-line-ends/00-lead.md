@@ -58,6 +58,7 @@ Batch 3 confirmed that rule:
 | 10 | Implementer | Disputed test 1 of `06-implementer.md`: the input has no line break, so its CRLF variant is the LF text | The test is wrong; the test implementer corrects the input | FMT-PIPE-007 gives the machine's line ending there | An unchanged part of the requirement decides it | - |
 | 11 | Implementer | Disputed test 2: an existing test expects a `U+2028` inside a `/* */` comment to stay | The expectation changes to the file's line ending | FMT-EOL-005 with the terminators of FMT-EOL-001 | The accepted change decides it (batch 1, 3A; batch 3, 1A) | - |
 | 12 | Implementer | Field split with a multi-line `/* */` comment and another member behind it on its line: the fix keeps the whitespace in the comment, the next format removes it | Left as written | FMT-PIPE-010 keeps a trailing trivia that code follows in the document; the shape is a rare input | Leaving a construct as written for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | 8bfc8a5 |
+| 13 | Spec checker | Repair round 1: two stale spec statements (FMT-USING-006 and FMT-USING-010; SHARED-BLANK-007) | Both `same requirement`; routed to the spec author, who also searches the specs for the same claim elsewhere. The cleaner is skipped for this round | The repair changes Markdown only | Spec wording | - |
 
 ## Follow-up candidates
 
@@ -74,4 +75,5 @@ Batch 3 confirmed that rule:
 - Test implementer: tests written (926fca5).
 - Implementer: done, row 5 included (8bfc8a5); two tests disputed, rows 10 and 11.
 - Test implementer: rows 10 and 11 carried out (09c48a6). `origin/main` (1ef8528) merged without conflicts.
-- Next step: cleaner (`08-cleaner.md`), then spec checker, auditor, validator.
+- Cleaner: clean (8853910). Spec checker: two findings (6b9d1a2), repair round 1.
+- Next step: spec author repairs (`10-spec-author.md`), spec checker on the repair (`11-spec-checker.md`), then auditor, validator.
