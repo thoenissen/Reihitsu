@@ -25,6 +25,9 @@ _None yet._
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Claim | Is a change doc required? | No | The fix brings the code back to SHARED-FIX-003; the spec gains a clarification | SHARED-FIX-003 is unchanged and demands that the fix is withheld | – |
+| 2 | Spec author | Requirement of its own or exception in RH5104-004? | Own requirement RH5104-012 | Matches the other withholding requirements | Spec structure | 95b56ab |
+| 3 | Spec author | Judge the removal of the reported comment alone, or of every comment between the tokens (as RH3201-006)? | The reported comment alone | The wider check would withhold the safe fix for the first of two adjacent comments, which is offered today | Keeps today's safe output | 95b56ab |
+| 4 | Spec author | Withhold the fix or keep a space? | Withhold | The issue and SHARED-FIX-003 ask for it; a space contradicts RH5104-004 | SHARED-FIX-003 demands it | 95b56ab |
 
 ## Follow-up candidates
 
