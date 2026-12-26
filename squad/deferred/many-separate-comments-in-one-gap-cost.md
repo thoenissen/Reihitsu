@@ -19,3 +19,4 @@ The output is right. 2,000 pairs in front of a using directive take 7.1 s, and 4
 |---|---|---|
 | 2026-12-24 | doc-comments-behind-code | #2452 |
 | 2026-12-25 | pragma-blank-line-placement (pairs of a `#pragma warning restore` and a `#pragma warning disable` line between two members: 4,000 pairs take 17.0 s, and 8,000 pairs 79.2 s, before this run; the blank-line phase is linear, other phases are quadratic) | #2495 |
+| 2026-12-26 | comment-line-ends (a member behind `//` lines only: 10,000 lines take 13.0 s, and 20,000 lines 54.8 s, on `main`) | #2496 |
