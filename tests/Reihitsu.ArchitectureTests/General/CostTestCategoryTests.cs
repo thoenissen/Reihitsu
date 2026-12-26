@@ -62,6 +62,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5101FirstArgumentShouldBeOnSameLineCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostTests",
