@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-USING |
 | Status | Active |
-| Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup` |
+| Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup`, `UsingDirectiveCodeFixUtilities` |
 | Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-008, FMT-PIPE-007, FMT-PIPE-030, FMT-USING-004, FMT-USING-006, FMT-USING-009, FMT-USING-011, FMT-USING-012, FMT-USING-013, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017, FMT-DOC-003 |
 
 This spec covers the using-directive policy that the analyzer and the formatter must agree on: which using blocks may be reordered at all, how directives are grouped, the order of the groups, and the order within a group. The analyzer rules RH7201 (System directives first), RH7202 (alias directives last), RH7203 (alphabetical by namespace), RH7204 (aliases alphabetical by alias name), RH7205 (static directives between regular and alias directives), RH7206 (static directives alphabetical), and RH7207 (organized into groups) report against this policy; their code fixes and the formatter's FMT-USING phase produce it.
