@@ -29,4 +29,4 @@ None.
 
 ## State
 
-- Done: spec author (01). skeptic (02, proceed). Next step: spec author corrects the `Why` (03), then test implementer (04).
+- Done: spec author (01, 03), skeptic (02, proceed). No output question open. Next step: test implementer (04).
