@@ -55,8 +55,9 @@ internal static class BlockWrapTriviaUtilities
     /// written up to its first line break and then ends with <paramref name="lineBreak"/>, because the caller's brace starts
     /// the next line; whitespace in front of that line break stays for the cleanup phase, which alone removes it
     /// (FMT-CLEAN-010). Otherwise the trivia is kept as written, its line break included, and gets
-    /// <paramref name="lineBreak"/> only when a single-line comment ends it without one, because the brace behind it would
-    /// otherwise be part of the comment
+    /// <paramref name="lineBreak"/> only when it ends without one behind a single-line comment, because the brace behind it
+    /// would otherwise be part of the comment, or on the closing line of a delimited comment that spans several lines, because
+    /// the brace would otherwise be code the formatter refuses there (FMT-UNSUP-005)
     /// </summary>
     /// <param name="trailingTrivia">The original trailing trivia of the wrapped code</param>
     /// <param name="lineBreak">The line break the separator uses</param>
@@ -73,6 +74,7 @@ internal static class BlockWrapTriviaUtilities
         var lastTrivia = trailingTrivia.LastOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
 
         return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+               || SyntaxTriviaUtilities.EndsOnClosingLineOfComment(trailingTrivia)
                    ? trailingTrivia.Add(lineBreak)
                    : trailingTrivia;
     }

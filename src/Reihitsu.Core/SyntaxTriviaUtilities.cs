@@ -72,6 +72,43 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether a trivia is a delimited comment (<c>/* */</c> or <c>/** */</c>) whose text holds a line terminator, so
+    /// that its closing <c>*/</c> stands on a later line than its opening (SHARED-COMMENT-012). Every C# line terminator counts
+    /// </summary>
+    /// <param name="trivia">The trivia to check</param>
+    /// <returns><see langword="true"/> if the trivia is a delimited comment that spans several lines; otherwise, <see langword="false"/></returns>
+    public static bool IsMultiLineDelimitedComment(SyntaxTrivia trivia)
+    {
+        return (trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+               && LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
+    }
+
+    /// <summary>
+    /// Determines whether what follows a trivia list stands on the closing line of a delimited comment of the list that spans
+    /// several lines (SHARED-COMMENT-012): no trivia behind the comment ends its line. A comment that starts and ends on that
+    /// line may stand behind it
+    /// </summary>
+    /// <param name="triviaList">The trivia list to check</param>
+    /// <returns><see langword="true"/> if the list ends on the closing line of such a comment; otherwise, <see langword="false"/></returns>
+    public static bool EndsOnClosingLineOfComment(SyntaxTriviaList triviaList)
+    {
+        for (var triviaIndex = triviaList.Count - 1; triviaIndex >= 0; triviaIndex--)
+        {
+            if (EndsLine(triviaList[triviaIndex]))
+            {
+                return false;
+            }
+
+            if (IsMultiLineDelimitedComment(triviaList[triviaIndex]))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Determines whether a trivia is an XML documentation comment, in either the single-line (<c>///</c>) or
     /// the multi-line (<c>/** */</c>) form. Analyzers and their code fixes share this predicate so both ends
     /// agree on which comments carry documentation; drifting copies let an analyzer report a shape its fix

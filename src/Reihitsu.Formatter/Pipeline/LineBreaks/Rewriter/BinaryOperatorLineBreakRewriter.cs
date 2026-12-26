@@ -4,9 +4,9 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Data.Enumerations;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -137,8 +137,8 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
     /// <returns><see langword="true"/> if the chain is wrapped; otherwise, <see langword="false"/></returns>
     private static bool IsWrappedChain(List<BinaryPatternSyntax> chain)
     {
-        return chain.Exists(static binary => TokenGapUtilities.HasLineBreakBetween(binary.Left.GetLastToken(), binary.OperatorToken)
-                                             || TokenGapUtilities.HasLineBreakBetween(binary.OperatorToken, binary.Right.GetFirstToken())
+        return chain.Exists(static binary => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(binary.Left.GetLastToken(), binary.OperatorToken)
+                                             || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(binary.OperatorToken, binary.Right.GetFirstToken())
                                              || IsMultiLineDelimitedPattern(RightmostLeaf(binary.Left))
                                              || IsMultiLineDelimitedPattern(LeftmostLeaf(binary.Right)));
     }
@@ -215,7 +215,7 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
             var operatorToken = binary.OperatorToken;
             var rightFirstToken = binary.Right.GetFirstToken();
 
-            if (TokenGapUtilities.HasLineBreakBetween(leftLastToken, operatorToken) == false)
+            if (SyntaxTriviaUtilities.AreSeparatedByEndOfLine(leftLastToken, operatorToken) == false)
             {
                 var currentLeft = GetCurrent(replacements, leftLastToken);
 
@@ -225,7 +225,7 @@ internal sealed class BinaryOperatorLineBreakRewriter : CSharpSyntaxRewriter
             }
 
             if (PatternLineStartUtilities.StartsOwnLine(rightFirstToken, chainConstruct) == false
-                && TokenGapUtilities.HasLineBreakBetween(operatorToken, rightFirstToken))
+                && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(operatorToken, rightFirstToken))
             {
                 var currentOperator = GetCurrent(replacements, operatorToken);
 

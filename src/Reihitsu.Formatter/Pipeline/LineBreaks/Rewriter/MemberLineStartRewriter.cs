@@ -6,7 +6,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -105,7 +104,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// <remarks>
     /// The preceding token is the element's actual token predecessor, which may lie in front of the list. The inserted break
     /// carries no blank line; any comment in the gap stays on the preceding line, and a gap that already contains a line
-    /// break — including one inside a multi-line comment — is left untouched
+    /// break is left untouched
     /// </remarks>
     private TElement[] EnsureElementsStartOnSeparateLines<TElement>(SyntaxList<TElement> elements,
                                                                     Func<TElement[], int, SyntaxToken, bool> isMoved,
@@ -120,7 +119,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
             var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(currentToken);
 
             if (previousToken.IsKind(SyntaxKind.None)
-                || TokenGapUtilities.HasLineBreakBetween(previousToken, currentToken)
+                || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, currentToken)
                 || isMoved(elementArray, elementIndex, previousToken) == false)
             {
                 continue;
@@ -241,10 +240,9 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
     /// <remarks>
     /// A comma that starts a line between two members, or behind the last member, first moves behind the member in front of
     /// it (FMT-BREAK-038). Then each member whose first token — the <c>[</c> of its first attribute list, or its name — does
-    /// not start its line, counted as SHARED-BLANK-008 counts line breaks, gets a line break in front of the first content of
-    /// its line (<see cref="TokenGapNormalizer.StartLineOfToken"/>): the comma and every comment that trails it stay on the
-    /// line of the member in front of it, and a member behind the <c>*/</c> of a multi-line comment starts a new line. The
-    /// inserted line break carries no blank line. The first member follows the opening brace, which the brace placement
+    /// not start its line, counted as SHARED-BLANK-008 counts line breaks, gets a line break in front of it
+    /// (<see cref="TokenGapNormalizer.StartLineOfToken"/>): the comma and every comment that trails it stay on the
+    /// line of the member in front of it. The inserted line break carries no blank line. The first member follows the opening brace, which the brace placement
     /// puts on a line of its own (FMT-BREAK-002). Every member is placed in one rewrite of the enum, so the cost grows in
     /// proportion to the number of members
     /// </remarks>
@@ -259,7 +257,7 @@ internal sealed class MemberLineStartRewriter : CSharpSyntaxRewriter
         for (var memberIndex = 1; memberIndex < node.Members.Count; memberIndex++)
         {
             var firstToken = node.Members[memberIndex].GetFirstToken();
-            var placedToken = _gapNormalizer.StartLineOfToken(firstToken);
+            var placedToken = _gapNormalizer.StartLineOfToken(node.Members.GetSeparator(memberIndex - 1), firstToken);
 
             if (placedToken != firstToken)
             {

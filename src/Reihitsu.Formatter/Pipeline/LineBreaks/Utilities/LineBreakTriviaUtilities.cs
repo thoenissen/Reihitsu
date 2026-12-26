@@ -217,7 +217,7 @@ internal static class LineBreakTriviaUtilities
                                 ? elements[separatorIndex + 1].GetFirstToken()
                                 : SyntaxTokenNavigationUtilities.GetNextToken(separator);
 
-            if (TokenGapUtilities.HasLineBreakBetween(previousToken, separator) == false)
+            if (SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, separator) == false)
             {
                 continue;
             }

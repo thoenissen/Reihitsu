@@ -211,17 +211,19 @@ public static partial class ReihitsuFormatter
 
         // A first field that keeps the target's line keeps its first token's document column, and the indentation phase lays
         // out its other lines from that column (FMT-PIPE-017). A first field that starts the next line, behind another member,
-        // stands where the phases place a member, so its lines are laid out as the phases place them. Which of the two applies
-        // is the phases' result, so a context laid out for the one the result does not confirm is laid out again for the
-        // other; the column is read only by the indentation phase, so the second layout starts the same lines
-        var documentColumn = ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken);
+        // stands where the phases place a member, so its lines are laid out as the phases place them. The line-break phase
+        // starts the line of every member no line break separates from the member in front of it (FMT-BREAK-007), and a context
+        // with a member behind the closing line of a comment is refused (FMT-UNSUP-026), so one layout serves both
+        var firstLineColumn = mayShareLineWithPrecedingMember
+                                  ? (int?)null
+                                  : ReihitsuFormatterHelpers.ComputeDocumentColumn(originalFirstToken);
 
         // The split builds every field from the target, so each field it makes carries the target's annotation, and the
         // first of them the annotated first token, which the target-position fact marks (FMT-PIPE-024)
         var contextResult = FormatContext(document,
                                           targetField,
                                           contextNode,
-                                          mayShareLineWithPrecedingMember ? null : documentColumn,
+                                          firstLineColumn,
                                           annotations,
                                           maximumLineLength,
                                           cancellationToken);
@@ -238,27 +240,6 @@ public static partial class ReihitsuFormatter
 
         var sharesLineWithPrecedingMember = mayShareLineWithPrecedingMember
                                             && TargetWriteBackUtilities.StartsLineInLayout(formattedFields[0].GetFirstToken());
-
-        if (mayShareLineWithPrecedingMember
-            && sharesLineWithPrecedingMember == false)
-        {
-            // The context is the same as in the first layout, which the formatter did not refuse
-            var secondContextResult = FormatContext(document,
-                                                    targetField,
-                                                    contextNode,
-                                                    documentColumn,
-                                                    annotations,
-                                                    maximumLineLength,
-                                                    cancellationToken);
-
-            if (TargetWriteBackUtilities.TryGetSplitFields(secondContextResult.Output,
-                                                           targetField,
-                                                           annotations.Field,
-                                                           out formattedFields) == false)
-            {
-                return new FormattingResult<Document>(document, null);
-            }
-        }
 
         var sharesLineWithFollowingMember = mayShareLineWithFollowingMember
                                             && TargetWriteBackUtilities.StartsLineInLayout(GetTokenBehind(formattedFields));
