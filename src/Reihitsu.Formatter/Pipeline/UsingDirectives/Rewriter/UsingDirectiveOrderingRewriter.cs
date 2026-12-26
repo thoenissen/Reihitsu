@@ -76,7 +76,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         if (tokenInFrontOfBlock.IsKind(SyntaxKind.None) == false
             && UsingTrailingTriviaBuilder.ContainsLineBreak(tokenInFrontOfBlock.TrailingTrivia) == false
-            && firstLeadingTrivia.FirstOrDefault().IsKind(SyntaxKind.EndOfLineTrivia))
+            && firstLeadingTrivia.IndexOf(SyntaxKind.EndOfLineTrivia) == 0)
         {
             var endedTrailingTrivia = UsingTrailingTriviaBuilder.StripTrailingLayoutTrivia(tokenInFrontOfBlock.TrailingTrivia)
                                                                 .Add(firstLeadingTrivia.First());
@@ -154,6 +154,37 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                                                       endOfLine);
 
         var originalBlockTerminalTrivia = UsingTrailingTriviaBuilder.GetTrailingLayoutTrivia(usingDirectives.Last().GetTrailingTrivia());
+        var result = RestitchTrivia(canonical,
+                                    (sourceIndices, directivesStartingTheirLine, directivesWithBlankLineAboveComment),
+                                    originalBlockTerminalTrivia,
+                                    firstLeadingTriviaPrefix,
+                                    scopeIndentation,
+                                    endOfLine,
+                                    cancellationToken);
+
+        return JoinOrSeparateDocumentationComments(result, tokenInFrontOfBlock, tokenBehindBlock, endOfLine);
+    }
+
+    /// <summary>
+    /// Writes the leading and trailing trivia of the directives in canonical order
+    /// </summary>
+    /// <param name="canonical">The directives in canonical order</param>
+    /// <param name="sourceLayout">The source index of every directive, the directives that started their line, and the ones with a blank line above their comment</param>
+    /// <param name="originalBlockTerminalTrivia">The layout trivia behind the last directive of the source</param>
+    /// <param name="firstLeadingTriviaPrefix">The whitespace prefix of the block's first leading trivia</param>
+    /// <param name="scopeIndentation">The scope's indentation</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The directives with their trivia written</returns>
+    private static List<UsingDirectiveSyntax> RestitchTrivia(List<UsingDirectiveSyntax> canonical,
+                                                             (Dictionary<UsingDirectiveSyntax, int> SourceIndices, HashSet<UsingDirectiveSyntax> DirectivesStartingTheirLine, HashSet<UsingDirectiveSyntax> DirectivesWithBlankLineAboveComment) sourceLayout,
+                                                             SyntaxTriviaList originalBlockTerminalTrivia,
+                                                             SyntaxTriviaList firstLeadingTriviaPrefix,
+                                                             SyntaxTriviaList scopeIndentation,
+                                                             string endOfLine,
+                                                             CancellationToken cancellationToken)
+    {
+        var (sourceIndices, directivesStartingTheirLine, directivesWithBlankLineAboveComment) = sourceLayout;
         var result = new List<UsingDirectiveSyntax>();
 
         for (var usingIndex = 0; usingIndex < canonical.Count; usingIndex++)
@@ -190,7 +221,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                               .WithTrailingTrivia(trailingTrivia));
         }
 
-        return JoinOrSeparateDocumentationComments(result, tokenInFrontOfBlock, tokenBehindBlock, endOfLine);
+        return result;
     }
 
     /// <summary>
