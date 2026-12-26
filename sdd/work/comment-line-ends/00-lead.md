@@ -54,6 +54,7 @@ Batch 3 confirmed that rule:
 | 6 | Skeptic | "Carries no meaning" and "neither says anything to a reader" are wrong for the XML documentation file | The spec author corrects the wording in the change doc, FMT-CLEAN-012, and FMT-DOC-006 | A bare `///` changes the leading space of the comment's other lines in the generated XML file | 2A decides the output; the maintainer is told in batch 2 | - |
 | 7 | Skeptic | The RH8305 fix leaves whitespace behind the end tag | Unchanged; one sentence in the change doc and the PR | FMT-PIPE-032 demands it | An unchanged requirement decides it | - |
 | 8 | Skeptic | The defect of `03-skeptic.md`, question 1 (a second pass changes the file) | Repaired in the spec by the rule of batch 3 | Everything counted is uniform after one pass | Decided by the maintainer | - |
+| 9 | Spec author | Which line ending does a code fix write, and when is a fix that moves code as written withheld, in a file with mixed line endings? | By the new count: answered pattern of batch 3, 1A | The answer's reason (everything that can be changed is counted) and the unchanged statement of SHARED-FIX-008 (a fix writes the detected line ending) give one output | Covered by the answer; listed in the PR | 187d94c |
 
 ## Follow-up candidates
 
@@ -66,4 +67,5 @@ None yet.
 - Spec author: full draft with change doc (ba1839b).
 - Skeptic: verdict `output question` (d5dded8).
 - Batches 2 and 3 answered.
-- Next step: a fresh spec author amends (answers, rows 6 and 7, `04-spec-author.md`) and accepts the change doc; then the test implementer.
+- Spec author: amendment, change doc Accepted (187d94c). Rows 6, 7, and 8 are carried out there.
+- Next step: test implementer (`05-test-implementer.md`), then the implementer with row 5.
