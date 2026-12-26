@@ -59,7 +59,41 @@ public class UsingDirectiveCommentClosingLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the same for <c>global using</c> directives and in a file-scoped namespace
+    /// Verifies that the next directive starts the line below the comment of a last directive that moves up also where a documentation
+    /// comment of the type behind the block follows that comment on its line: the documentation stays in front of the type
+    /// </summary>
+    /// <param name="documentation">The documentation comment</param>
+    [TestMethod]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-UNSUP-005")]
+    [DataRow("/** d */", DisplayName = "Delimited documentation comment")]
+    [DataRow("/** d\n   e */", DisplayName = "Documentation over several lines")]
+    [DataRow("/// d", DisplayName = "Single-line documentation comment")]
+    public void DirectiveBehindAMovedUpLastDirectiveStartsItsLineInFrontOfADocumentedType(string documentation)
+    {
+        const string type = "class C\n{\n    int x;\n}";
+
+        AssertRuleResult($"using System.Linq;\nusing System; /* a\n   b */ {documentation}\n{type}",
+                         $"using System; /* a\n   b */\nusing System.Linq;\n\n{documentation}\n{type}");
+    }
+
+    /// <summary>
+    /// Verifies the other side: in front of a namespace the documentation comment documents nothing, so it moves up behind the comment
+    /// of its directive, and the next directive starts the line below both
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-UNSUP-005")]
+    public void DirectiveBehindAMovedUpLastDirectiveStartsTheLineBelowBothCommentsInFrontOfANamespace()
+    {
+        AssertRuleResult("using System.Linq;\nusing System; /* a\n   b */ /** d */\nnamespace N;",
+                         "using System; /* a\n   b */ /** d */\nusing System.Linq;\n\nnamespace N;");
+    }
+
+    /// <summary>
+    /// Verifies the line below the comment for <c>global using</c> directives and in a file-scoped namespace
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The formatted text</param>
@@ -88,6 +122,19 @@ public class UsingDirectiveCommentClosingLineTests : FormatterTestsBase
     {
         AssertRuleResult($"using System.Linq; /* queries\n                      only */\nusing System; {behind}",
                          $"using System;\nusing System.Linq; /* queries\n                      only */\n\n{behind}");
+    }
+
+    /// <summary>
+    /// Verifies the same where a documentation comment of the type stands in front of the type on the line of the original last
+    /// directive: it starts the line below the comment with the type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-USING-007")]
+    [Requirement("FMT-UNSUP-005")]
+    public void DocumentedTypeBehindTheBlockStartsBelowTheCommentOfTheNewLastDirective()
+    {
+        AssertRuleResult("using System.Linq; /* queries\n                      only */\nusing System; /** d */ class C\n{\n    int x;\n}",
+                         "using System;\nusing System.Linq; /* queries\n                      only */\n\n/** d */ class C\n{\n    int x;\n}");
     }
 
     /// <summary>

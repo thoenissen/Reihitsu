@@ -1781,6 +1781,7 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     [Requirement("FMT-USING-007")]
     [DataRow("using System.Linq;\nusing System; /* core\n   types */", "using System; /* core\n   types */\nusing System.Linq;", DisplayName = "Last directive that moves up")]
     [DataRow("using System.Linq; /* queries\n   only */\nusing System; class C;", "using System;\nusing System.Linq; /* queries\n   only */\n class C;", DisplayName = "Directive that becomes the last")]
+    [DataRow("using System.Linq;\nusing System; /* core\n   types */ /** d */\nclass C;", "using System; /* core\n   types */\nusing System.Linq; /** d */\nclass C;", DisplayName = "Last directive that moves up in front of the documentation of a type")]
     public async Task CodePutBehindACommentOverSeveralLinesStartsTheNextLine(string input, string expected)
     {
         await AssertOrganizes(input, expected, root => root);

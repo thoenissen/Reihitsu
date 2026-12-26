@@ -7,7 +7,8 @@ namespace Reihitsu.Formatter.Test.Regression.Structural;
 /// <summary>
 /// Full-pipeline tests for the line break a structural transform writes between a comment that spans several lines and the code it
 /// puts behind the comment (FMT-UNSUP-005): the code behind an accessor block that becomes an expression body, and the closing brace
-/// the brace transform creates at the end of a program with top-level statements. The inputs are formatted under LF and CRLF line
+/// the brace transform creates at the end of a program with top-level statements; and for a further comment behind the closing brace of
+/// such an accessor block. The inputs are formatted under LF and CRLF line
 /// endings, and a second run neither refuses nor changes the output
 /// </summary>
 [TestClass]
@@ -121,6 +122,115 @@ public class CodeBehindCommentClosingLineTests : FormatterTestsBase
     {
         AssertRuleResult($"class C\n{{\n    private int _value;\n\n    int Count {accessors} int Size => 1;\n}}",
                          "class C\n{\n    private int _value;\n\n    int Count => _value; /* a\n        b */\n\n    int Size => 1;\n}");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a documentation comment behind a removed accessor block stays behind the comment that spans
+    /// several lines when the closing brace of the accessor list stands on the line below it, and starts the next line with that brace
+    /// when the two share a line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-012")]
+    [Requirement("FMT-UNSUP-005")]
+    public void SpecExampleDocumentationCommentBehindARemovedAccessorBlock()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _value;
+
+                                 int First
+                                 {
+                                     get { return _value; }
+                                     set { _value = value; /* a
+                                         b */
+                                     } /** d */
+                                 }
+
+                                 int Second
+                                 {
+                                     get { return _value; }
+                                     set { _value = value; /* a
+                                         b */
+                                     } /** e */ }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    private int _value;
+
+                                    int First
+                                    {
+                                        get => _value;
+                                        set => _value = value; /* a
+                                            b */ /** d */
+                                    }
+
+                                    int Second
+                                    {
+                                        get => _value;
+                                        set => _value = value; /* a
+                                            b */
+                                    /** e */ }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that every kind of documentation comment behind a removed accessor block, with and without a comment behind it, stays
+    /// behind the comment that spans several lines when the closing brace of the accessor list stands on the line below
+    /// </summary>
+    /// <param name="comments">The comments behind the closing brace of the block</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-012")]
+    [Requirement("FMT-UNSUP-005")]
+    [DataRow("/** d\n           e */", DisplayName = "Documentation comment over several lines")]
+    [DataRow("/// d", DisplayName = "Single-line documentation comment")]
+    [DataRow("/** d */ // x", DisplayName = "Documentation comment in front of a line comment")]
+    [DataRow("/** d */ /* e */", DisplayName = "Documentation comment in front of a comment")]
+    public void DocumentationCommentBehindARemovedAccessorBlockStaysBehindTheComment(string comments)
+    {
+        var input = $"class C\n{{\n    private int _value;\n\n    int Value\n    {{\n        get {{ return _value; }}\n        set {{ _value = value; /* a\n            b */\n        }} {comments}\n    }}\n}}";
+        var expected = $"class C\n{{\n    private int _value;\n\n    int Value\n    {{\n        get => _value;\n        set => _value = value; /* a\n            b */ {comments}\n    }}\n}}";
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the other side: an ordinary comment behind the closing brace, next to the comment that spans several lines behind the
+    /// statement, keeps the accessor block
+    /// </summary>
+    /// <param name="behind">The text from the comment to the closing brace of the accessor list</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-012")]
+    [DataRow("/* d */\n    }", DisplayName = "Closing brace of the list on the line below")]
+    [DataRow("/* d */ }", DisplayName = "Closing brace of the list on the line of the comment")]
+    public void OrdinaryCommentBehindTheClosingBraceKeepsTheAccessorBlock(string behind)
+    {
+        var input = $"class C\n{{\n    private int _value;\n\n    int Value\n    {{\n        get {{ return _value; }}\n        set {{ _value = value; /* a\n            b */\n        }} {behind}\n}}";
+        const string expected = "class C\n{\n    private int _value;\n\n    int Value\n    {\n        get => _value;\n        set\n        {\n            _value = value; /* a\n            b */\n        } /* d */\n    }\n}";
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the closing brace of a get-only property's accessor list, which documents the member
+    /// behind it, starts a line of its own below the comment that spans several lines, with the member on its line or below it
+    /// </summary>
+    /// <param name="gap">The text between the documentation comment and the member</param>
+    [TestMethod]
+    [Requirement("FMT-STRUCT-015")]
+    [Requirement("FMT-DOC-001")]
+    [Requirement("FMT-UNSUP-005")]
+    [DataRow("\n    ", DisplayName = "Member on the line below")]
+    [DataRow(" ", DisplayName = "Member on the line of the comment")]
+    public void DocumentationOfTheMemberBehindAConvertedPropertyStartsTheLineBelowTheComment(string gap)
+    {
+        AssertRuleResult($"class C\n{{\n    private int _value;\n\n    int Count {{ get {{ return _value; /* a\n        b */\n    }} }} /** d */{gap}int Size => 1;\n}}",
+                         $"class C\n{{\n    private int _value;\n\n    int Count => _value; /* a\n        b */\n\n    /** d */{gap}int Size => 1;\n}}");
     }
 
     /// <summary>

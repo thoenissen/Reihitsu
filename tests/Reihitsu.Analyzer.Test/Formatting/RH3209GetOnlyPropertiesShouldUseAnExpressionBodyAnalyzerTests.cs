@@ -444,6 +444,22 @@ public class RH3209GetOnlyPropertiesShouldUseAnExpressionBodyAnalyzerTests : Bat
     }
 
     /// <summary>
+    /// Verifying that a comment that spans several lines behind the statement's semicolon in a getter block withholds the fix also where
+    /// a documentation comment stands behind a closing brace the fix would remove
+    /// </summary>
+    /// <param name="accessorTail">The text from the closing brace of the getter block to the member behind the property</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("} /** d */\n    }|}\n    int _a;", DisplayName = "Behind the brace of the getter block")]
+    [DataRow("} /** d */ }|}\n    int _a;", DisplayName = "Between the two braces")]
+    [DataRow("} }|} /** d */\n    int _a;", DisplayName = "Behind the brace of the accessor list")]
+    public async Task CommentOverSeveralLinesWithADocumentationCommentBehindABraceWithholdsTheFix(string accessorTail)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"class C\n{{\n    int P\n    {{|RH3209:{{\n        get {{ return 1; /* a\n            b */\n        {accessorTail}\n}}");
+    }
+
+    /// <summary>
     /// Verifying that a delimited comment that trails the getter's expression on its line, in front of the semicolon of the
     /// getter's expression body, is reported, and no fix is offered, as the formatter refuses the shape
     /// </summary>
