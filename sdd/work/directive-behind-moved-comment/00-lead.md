@@ -29,4 +29,4 @@ None.
 
 ## State
 
-- Done: spec author (01, 03), skeptic (02, proceed), test implementer (04, reproduced), implementer (05, tests pass). No output question open. Cleaner (06, clean). Spec checker (07, consistent). Next step: auditor (08), full audit, then validator (09).
+- Done: spec author (01, 03), skeptic (02, proceed), test implementer (04, reproduced), implementer (05, tests pass). No output question open. Cleaner (06, clean). Spec checker (07, consistent). Auditor (08, pass with text cleanup, audited SHA e172f738055ebf6aba38d2bb3b967c9a9dedd230). Open worklist: 08 finding 1 (test class summary), to the cleaner. Next step: cleaner (09) and issue manager (10), then validator (11), then publish.
