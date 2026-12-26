@@ -54,4 +54,4 @@ None.
 
 ## State
 
-Last step: tests written (06), 103 red as expected. Next: implementer (07), then cleaner (08).
+Last step: implementation (07), all handed-over tests green. Next: cleaner (08), spec checker (09), auditor (10).
