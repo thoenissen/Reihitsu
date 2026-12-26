@@ -35,7 +35,12 @@ Batch 1, the five questions of `01-spec-author.md` with the same labels. The mai
 Batch 2, the two questions of `03-skeptic.md` with the same labels, was asked in the chat together with the effect of 2A on the XML documentation file as information (no objection):
 
 - 2A: RH8402 ignores whitespace at the end of the header's lines, in the file and in the configuration, and its fix writes none.
-- 1: no option picked. The maintainer states a rule of their own: line breaks are counted over the whole file, whether they stand in a comment or not. Asked back in the chat with concrete inputs (batch 3): question 1, whether line breaks that always stay as written (string literals, disabled text kept by 4A) count too (1A: no, recommended; 1B: yes); question 2, whether RH5604 counts the same way (2A: yes, recommended; 2B: no). Waiting for the answers.
+- 1: no option picked; the maintainer stated a rule of their own, confirmed in batch 3.
+
+Batch 3 confirmed that rule:
+
+- 1A: every line break that formatting can change counts for the file's line ending, wherever it stands: between tokens, at directives, in every kind of comment (`/* */` included), and in disabled text. The more frequent kind wins; a tie gives `\r\n`. Line breaks that always stay as written do not count; the list is complete: those inside string literals, and those of disabled text that 4A keeps. Shown inputs: a `/* */` comment with five `\r\n` in a class with four `\n` outside it gives `\r\n` for the whole file; with one `\r\n` in the comment, the file stays `\n`; a verbatim string with four `\r\n` and three `\n` outside leaves the file unchanged. The input of question 1 in `03-skeptic.md` therefore gets `\r\n` everywhere.
+- 2A: RH5604 counts the same way. In the first shown input it reports the four code lines that end in `\n`, and its fix gives them `\r\n`. It still neither reports nor changes line breaks inside `/* */` comments and disabled text.
 
 ## Decisions taken
 
@@ -48,6 +53,7 @@ Batch 2, the two questions of `03-skeptic.md` with the same labels, was asked in
 | 5 | Skeptic | Architecture finding: the end of a comment's line is trimmed in the cleanup phase, the node-level write-back, and the documentation-comment phase | Change the structure in this run: one shared helper owns the text of a comment without whitespace at its line ends; no new type for it | The three places would drift apart (FC-015); it stays within the components the run changes | Internal structure | - |
 | 6 | Skeptic | "Carries no meaning" and "neither says anything to a reader" are wrong for the XML documentation file | The spec author corrects the wording in the change doc, FMT-CLEAN-012, and FMT-DOC-006 | A bare `///` changes the leading space of the comment's other lines in the generated XML file | 2A decides the output; the maintainer is told in batch 2 | - |
 | 7 | Skeptic | The RH8305 fix leaves whitespace behind the end tag | Unchanged; one sentence in the change doc and the PR | FMT-PIPE-032 demands it | An unchanged requirement decides it | - |
+| 8 | Skeptic | The defect of `03-skeptic.md`, question 1 (a second pass changes the file) | Repaired in the spec by the rule of batch 3 | Everything counted is uniform after one pass | Decided by the maintainer | - |
 
 ## Follow-up candidates
 
@@ -59,4 +65,5 @@ None yet.
 - Batch 1 answered.
 - Spec author: full draft with change doc (ba1839b).
 - Skeptic: verdict `output question` (d5dded8).
-- Next step: record the answers to batch 3; a fresh spec author amends (answers, rows 6 and 7, `04-spec-author.md`) and accepts the change doc; then the test implementer.
+- Batches 2 and 3 answered.
+- Next step: a fresh spec author amends (answers, rows 6 and 7, `04-spec-author.md`) and accepts the change doc; then the test implementer.
