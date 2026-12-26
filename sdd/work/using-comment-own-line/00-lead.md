@@ -54,4 +54,4 @@ None.
 
 ## State
 
-Last step: spec complete (04, 05). Next: test implementer (06), then implementer (07).
+Last step: tests written (06), 103 red as expected. Next: implementer (07), then cleaner (08).
