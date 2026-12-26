@@ -29,4 +29,4 @@ None.
 
 ## State
 
-- Done: spec author (01, 03), skeptic (02, proceed), test implementer (04, reproduced), implementer (05, tests pass). No output question open. Cleaner (06, clean). Spec checker (07, consistent). Auditor (08, pass with text cleanup, audited SHA e172f738055ebf6aba38d2bb3b967c9a9dedd230). Open worklist: 08 finding 1 (test class summary), to the cleaner. Next step: cleaner (09) and issue manager (10), then validator (11), then publish.
+- Done: spec author (01, 03), skeptic (02, proceed), test implementer (04, reproduced), implementer (05, tests pass). No output question open. Cleaner (06, clean). Spec checker (07, consistent). Auditor (08, pass with text cleanup, audited SHA e172f738055ebf6aba38d2bb3b967c9a9dedd230). Finding 1 fixed by the cleaner (09), text-only proven against the audited SHA, commit 78b1a6761e3e254370232f81b2e61ca4aea64897. Issue manager (10): created thoenissen/Reihitsu#2504. Open worklist: none. Next step: validator (11), then publish.
