@@ -13,8 +13,8 @@ using Reihitsu.Formatter.Utilities;
 namespace Reihitsu.Formatter.Pipeline.Cleanup;
 
 /// <summary>
-/// Final cleanup pass that removes non-semantic trivia noise such as trailing whitespace, that at the end of a directive's line included,
-/// and the line breaks and whitespace that end the file. It moves no token within its line: every column is final after the indentation phase,
+/// Final cleanup pass that removes non-semantic trivia noise such as trailing whitespace, that at the end of a line of a directive, a comment,
+/// or disabled text included, and the line breaks and whitespace that end the file. It moves no token within its line: every column is final after the indentation phase,
 /// and tabs in whitespace were already replaced by the first phase.
 /// Collapsing excessive blank lines is owned solely by <see cref="BlankLines.Rewriter.BlankLineCollapser"/>
 /// </summary>
@@ -23,34 +23,46 @@ internal sealed class CleanupPhase : IFormattingPhase
     #region Methods
 
     /// <summary>
-    /// Executes the cleanup phase on the given syntax tree. Every token is cleaned in one walk of the tree
-    /// (<see cref="TokenRewriter"/>), so the cost grows with the number of tokens
-    /// </summary>
-    /// <param name="root">The root syntax node to clean up</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The cleaned-up syntax node</returns>
-    public static SyntaxNode Execute(SyntaxNode root, CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-
-        return TokenRewriter.RewriteTokens(root, token => CleanToken(token, cancellationToken));
-    }
-
-    /// <summary>
     /// Cleans a single token by processing its leading and trailing trivia
     /// </summary>
     /// <param name="token">The token of the input tree, whose neighbours decide how the end of the text is cleaned</param>
+    /// <param name="cleansDisabledText">Whether disabled text loses the whitespace at the end of its lines (FMT-PIPE-043)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The cleaned token</returns>
-    private static SyntaxToken CleanToken(SyntaxToken token, CancellationToken cancellationToken)
+    private static SyntaxToken CleanToken(SyntaxToken token, bool cleansDisabledText, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var leading = CleanLeadingTrivia(token.LeadingTrivia, token);
-        var trailing = CleanTrailingTrivia(token.TrailingTrivia, token);
+        var leading = CleanLeadingTrivia(CleanTextLineEnds(token.LeadingTrivia, cleansDisabledText), token);
+        var trailing = CleanTrailingTrivia(CleanTextLineEnds(token.TrailingTrivia, cleansDisabledText), token);
 
         return token.WithLeadingTrivia(leading)
                     .WithTrailingTrivia(trailing);
+    }
+
+    /// <summary>
+    /// Removes the whitespace at the end of every line of the comments in a trivia list, whatever kind of comment they are, and
+    /// of its disabled text. A comment on a directive's line is part of the directive (<see cref="CleanDirectiveLineEnds"/>)
+    /// </summary>
+    /// <param name="triviaList">The trivia list to clean</param>
+    /// <param name="cleansDisabledText">Whether disabled text loses the whitespace as well</param>
+    /// <returns>The trivia list without whitespace at the end of these lines</returns>
+    private static SyntaxTriviaList CleanTextLineEnds(SyntaxTriviaList triviaList, bool cleansDisabledText)
+    {
+        if (triviaList.Any(HasLineEndsToClean) == false)
+        {
+            return triviaList;
+        }
+
+        return SyntaxFactory.TriviaList(triviaList.Select(trivia => HasLineEndsToClean(trivia)
+                                                                        ? TriviaListUtilities.ChangeText(trivia, LineEndingUtilities.TrimLineEnds)
+                                                                        : trivia));
+
+        bool HasLineEndsToClean(SyntaxTrivia trivia)
+        {
+            return SyntaxTriviaUtilities.IsCommentTrivia(trivia)
+                   || (cleansDisabledText && trivia.IsKind(SyntaxKind.DisabledTextTrivia));
+        }
     }
 
     /// <summary>
@@ -178,7 +190,7 @@ internal sealed class CleanupPhase : IFormattingPhase
             return default;
         }
 
-        var text = TrimEnd(trivia.ToFullString());
+        var text = LineEndingUtilities.TrimLineEnds(trivia.ToFullString());
 
         return trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia)
                    ? SyntaxFactory.PreprocessingMessage(text)
@@ -400,11 +412,16 @@ internal sealed class CleanupPhase : IFormattingPhase
 
     /// <inheritdoc/>
     /// <remarks>
-    /// The <paramref name="context"/> is part of the uniform phase contract and is not used by this phase
+    /// Every token is cleaned in one walk of the tree (<see cref="TokenRewriter"/>), so the cost grows with the number of tokens
     /// </remarks>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        return Execute(root, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var cleansDisabledText = context.NormalizesDisabledText
+                                 && LineEndingUtilities.KeepsDisabledText(root) == false;
+
+        return TokenRewriter.RewriteTokens(root, token => CleanToken(token, cleansDisabledText, cancellationToken));
     }
 
     #endregion // IFormattingPhase

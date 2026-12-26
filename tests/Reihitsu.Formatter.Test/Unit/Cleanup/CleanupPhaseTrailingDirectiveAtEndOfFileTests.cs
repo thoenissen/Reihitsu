@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -40,7 +41,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -61,7 +64,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -84,7 +89,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -105,7 +112,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -128,7 +137,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -150,7 +161,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -172,7 +185,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -193,7 +208,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -215,7 +232,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -236,7 +255,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -259,7 +280,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -280,7 +303,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -302,7 +327,7 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var node = SyntaxFactory.ParseMemberDeclaration("void M()\r\n{\r\n}\r\n");
 
         // Act
-        var result = CleanupPhase.Execute(node, TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(node, new FormattingContext("\n"), TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -324,7 +349,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert

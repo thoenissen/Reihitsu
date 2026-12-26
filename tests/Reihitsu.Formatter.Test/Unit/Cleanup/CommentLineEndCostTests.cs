@@ -68,7 +68,11 @@ public class CommentLineEndCostTests : FormatterTestsBase
     [DataRow("", "    int _x; // a", "", DisplayName = "Comments behind a member each")]
     public void WhitespaceAtTheEndOfTheLinesIsRemovedAtLinearCost(string front, string line, string behind)
     {
-        AssertLinearCost(front, line, "   \n", behind, root => CleanupPhase.Execute(root, TestContext.CancellationToken));
+        AssertLinearCost(front,
+                         line,
+                         "   \n",
+                         behind,
+                         root => new CleanupPhase().Execute(root, new FormattingContext("\n"), TestContext.CancellationToken));
     }
 
     /// <summary>

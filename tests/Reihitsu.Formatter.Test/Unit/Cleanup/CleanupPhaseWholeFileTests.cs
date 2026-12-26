@@ -4,6 +4,7 @@ using System.Threading;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -149,7 +150,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
             Assert.IsNull(node.Parent);
 
             // Act
-            var actual = CleanupPhase.Execute(node, TestContext.CancellationToken).ToFullString();
+            var actual = new CleanupPhase().Execute(node, new FormattingContext("\n"), TestContext.CancellationToken).ToFullString();
 
             // Assert
             Assert.AreEqual(NormalizeLineEndings("class C\n{\n    int _x;\n\n    int _y;\n}", endOfLine),
@@ -174,7 +175,9 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
             cancellationTokenSource.Cancel();
 
             // Act & Assert
-            Assert.ThrowsExactly<OperationCanceledException>(() => CleanupPhase.Execute(root, cancellationTokenSource.Token));
+            Assert.ThrowsExactly<OperationCanceledException>(() => new CleanupPhase().Execute(root,
+                                                                                              new FormattingContext("\n"),
+                                                                                              cancellationTokenSource.Token));
         }
     }
 
@@ -251,7 +254,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
     {
         var root = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
 
-        return CleanupPhase.Execute(root, TestContext.CancellationToken).ToFullString();
+        return new CleanupPhase().Execute(root, new FormattingContext("\n"), TestContext.CancellationToken).ToFullString();
     }
 
     #endregion // Methods

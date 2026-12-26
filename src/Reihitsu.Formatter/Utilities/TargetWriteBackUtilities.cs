@@ -109,17 +109,35 @@ internal static class TargetWriteBackUtilities
     /// <summary>
     /// Ends the target's last line, when its trailing trivia ends in a line break, as the phases end every other line of the
     /// target: the line break is written in the line ending detected for the document, and the whitespace directly in front of
-    /// it is removed, behind the last token or behind a delimited comment alike (FMT-PIPE-010, SHARED-FIX-008). Whitespace in
-    /// front of a comment and the text of a comment stay; a trailing trivia without a line break, because code follows the
-    /// target on its line, is returned as it stands
+    /// it is removed, behind the last token or behind a delimited comment alike (FMT-PIPE-010, SHARED-FIX-008). Each comment
+    /// there loses the whitespace at the end of its lines, and its line breaks are written in that line ending, also when the
+    /// end of the document ends the target's last line. Whitespace in front of a comment and the rest of its text stay; a
+    /// trailing trivia behind which code follows on the target's line is returned as it stands
     /// </summary>
     /// <param name="trailingTrivia">The trailing trivia written back behind the target</param>
+    /// <param name="originalLastToken">The target's last token in the document</param>
     /// <param name="endOfLine">The line ending detected for the document</param>
     /// <returns>The trailing trivia with the target's last line ended as formatted</returns>
-    internal static SyntaxTriviaList EndTargetLineAsFormatted(SyntaxTriviaList trailingTrivia, string endOfLine)
+    internal static SyntaxTriviaList EndTargetLineAsFormatted(SyntaxTriviaList trailingTrivia, SyntaxToken originalLastToken, string endOfLine)
     {
-        if (trailingTrivia.Count == 0
-            || trailingTrivia[trailingTrivia.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia) == false)
+        if (trailingTrivia.Count == 0)
+        {
+            return trailingTrivia;
+        }
+
+        var endsWithLineBreak = trailingTrivia[trailingTrivia.Count - 1].IsKind(SyntaxKind.EndOfLineTrivia);
+
+        if (endsWithLineBreak == false
+            && originalLastToken.GetNextToken(includeZeroWidth: true).IsKind(SyntaxKind.EndOfFileToken) == false)
+        {
+            return trailingTrivia;
+        }
+
+        trailingTrivia = SyntaxFactory.TriviaList(trailingTrivia.Select(trivia => TriviaListUtilities.IsOrdinaryComment(trivia)
+                                                                                      ? TriviaListUtilities.ChangeText(trivia, NormalizeLineEnds)
+                                                                                      : trivia));
+
+        if (endsWithLineBreak == false)
         {
             return trailingTrivia;
         }
@@ -132,6 +150,11 @@ internal static class TargetWriteBackUtilities
         }
 
         return TriviaListUtilities.RemoveTrailingWhitespace(trailingTrivia.RemoveAt(trailingTrivia.Count - 1)).Add(lineBreak);
+
+        string NormalizeLineEnds(string text)
+        {
+            return LineEndingUtilities.WriteLineBreaks(LineEndingUtilities.TrimLineEnds(text), endOfLine);
+        }
     }
 
     /// <summary>
@@ -179,7 +202,7 @@ internal static class TargetWriteBackUtilities
             {
                 var trailingTrivia = sharesLine.WithFollowingMember
                                          ? TriviaListUtilities.RemoveTrailingWhitespace(originalLastToken.TrailingTrivia).Add(lineBreak)
-                                         : EndTargetLineAsFormatted(originalLastToken.TrailingTrivia, lineBreak.ToFullString());
+                                         : EndTargetLineAsFormatted(originalLastToken.TrailingTrivia, originalLastToken, lineBreak.ToFullString());
                 var lastToken = field.GetLastToken();
 
                 field = field.ReplaceToken(lastToken, lastToken.WithTrailingTrivia(trailingTrivia));

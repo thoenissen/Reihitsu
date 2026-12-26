@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -48,7 +49,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -89,7 +92,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -122,7 +127,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -156,7 +163,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -188,7 +197,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -212,7 +223,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -241,7 +254,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -260,7 +275,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -286,7 +303,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -322,7 +341,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -368,7 +389,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -392,7 +415,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -420,7 +445,7 @@ public class CleanupPhaseTests
         Assert.AreEqual("class Foo\n{\n    int x;   \n}", rewritten.ToFullString());
 
         // Act
-        var result = CleanupPhase.Execute(rewritten, TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(rewritten, new FormattingContext("\n"), TestContext.CancellationToken);
 
         // Assert
         Assert.AreEqual("class Foo\n{\n    int x;\n}",
@@ -441,7 +466,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -462,7 +489,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -483,7 +512,9 @@ public class CleanupPhaseTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert

@@ -157,6 +157,7 @@ public static partial class ReihitsuFormatter
                           PreserveRootDocumentationBoundary = node is not CompilationUnitSyntax,
                           DisabledStructuralTransforms = CodeFixDisabledStructuralTransforms,
                           FormatsRegionDirectives = false,
+                          NormalizesDisabledText = false,
                           MaximumLineLength = maximumLineLength
                       };
 
@@ -349,7 +350,9 @@ public static partial class ReihitsuFormatter
         formattedTarget = formattedTarget.ReplaceToken(formattedFirstToken, updatedFirstToken);
 
         var formattedLastToken = formattedTarget.GetLastToken();
-        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(targetNode.GetLastToken().TrailingTrivia,
+        var originalLastToken = targetNode.GetLastToken();
+        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(originalLastToken.TrailingTrivia,
+                                                                               originalLastToken,
                                                                                ReihitsuFormatterHelpers.DetectEndOfLine(root));
 
         formattedTarget = formattedTarget.ReplaceToken(formattedLastToken, formattedLastToken.WithTrailingTrivia(trailingTrivia));
@@ -602,6 +605,7 @@ public static partial class ReihitsuFormatter
                           RootChainBoundary = FluentChainBoundary.From(targetNode),
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
                           FormatsRegionDirectives = false,
+                          NormalizesDisabledText = false,
                           RootLineStartColumn = rootLineStartColumn,
                           RootDepthAnchorColumn = ReihitsuFormatterHelpers.ComputeDepthAnchorColumn(targetNode),
                           IsRootFollowedByDisabledText = ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode),
@@ -760,7 +764,7 @@ public static partial class ReihitsuFormatter
             trailingTrivia = RemoveLeadingComments(trailingTrivia, keptCommentCount);
         }
 
-        trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(trailingTrivia, endOfLine);
+        trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(trailingTrivia, originalLastToken, endOfLine);
 
         return formattedTarget.ReplaceTokens(markedTokens.Append(formattedLastToken).Distinct(),
                                              (original, rewritten) =>
@@ -858,6 +862,7 @@ public static partial class ReihitsuFormatter
                           RootFirstTokenColumn = rootFirstTokenColumn,
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(contextNode),
                           FormatsRegionDirectives = false,
+                          NormalizesDisabledText = false,
                           TargetAnnotation = annotations.Token,
                           TargetFirstTokenColumn = targetFirstTokenColumn,
                           RootLineStartColumn = rootLineStartColumn,

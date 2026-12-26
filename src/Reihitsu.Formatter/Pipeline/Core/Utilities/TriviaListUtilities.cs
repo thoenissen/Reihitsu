@@ -74,6 +74,33 @@ internal static class TriviaListUtilities
     }
 
     /// <summary>
+    /// Changes the text of a comment, documentation comments included, or of disabled text. The cleanup phase, the line-ending
+    /// phase, and the write-back of a node-level target change the line ends inside such a text here
+    /// </summary>
+    /// <param name="trivia">The comment or the disabled text</param>
+    /// <param name="change">The change, which leaves the kind of the comment as it is</param>
+    /// <returns>The trivia with the changed text and its annotations, or the trivia itself when its text does not change</returns>
+    public static SyntaxTrivia ChangeText(SyntaxTrivia trivia, Func<string, string> change)
+    {
+        var text = trivia.ToFullString();
+        var changedText = change(text);
+
+        if (changedText == text)
+        {
+            return trivia;
+        }
+
+        if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+        {
+            return trivia.CopyAnnotationsTo(SyntaxFactory.DisabledText(changedText));
+        }
+
+        return trivia.CopyAnnotationsTo(trivia.HasStructure
+                                            ? SyntaxFactory.ParseLeadingTrivia(changedText)[0]
+                                            : SyntaxFactory.Comment(changedText));
+    }
+
+    /// <summary>
     /// Removes whitespace trivia from the end of a trivia list, leaving interior whitespace (such as the space that separates
     /// a kept comment from preceding trivia) untouched
     /// </summary>

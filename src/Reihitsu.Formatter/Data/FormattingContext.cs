@@ -120,6 +120,14 @@ internal record FormattingContext
     public bool FormatsRegionDirectives { get; init; } = true;
 
     /// <summary>
+    /// Whether the line ends of disabled text are normalized, unless the text can hold a string that spans lines
+    /// (<see cref="LineEndingUtilities.KeepsDisabledText"/>). It defaults to <see langword="true"/>, as
+    /// <see cref="FormatsRegionDirectives"/> does, and the three node-level entry points set it to <see langword="false"/>: a
+    /// code fix leaves the code of another build as written (FMT-PIPE-043)
+    /// </summary>
+    public bool NormalizesDisabledText { get; init; } = true;
+
+    /// <summary>
     /// The annotation that marks the first token of the target inside the formatting root, part of the target-position fact
     /// (FMT-PIPE-024). Only <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> supplies it, for the target
     /// it formats within its context; every other entry point leaves it at <see langword="null"/>
