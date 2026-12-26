@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-005, FMT-EOL-006, FMT-PIPE-043, RH5604-006 (added), FMT-CLEAN-001 (reference added), FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-010 (reference added), FMT-CLEAN-011, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-INDENT-007, FMT-INDENT-011, FMT-BREAK-026 (wording), FMT-BREAK-065 (wording), FMT-RAW-009, FMT-RAW-010 (wording), FMT-REGION-006, FMT-USING-006, FMT-USING-010 (wording), FMT-TAB-003, FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-015, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, SHARED-AFTERBRACE-001, SHARED-BLANK-007 (wording), SHARED-DIAG-003 (wording), SHARED-DIAG-010 (wording), SHARED-DOC-017 (wording), SHARED-FIX-003, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-017, RH3004-003, RH3004-011, RH5204-003 (wording), RH5404-003, RH5601-002 (wording), RH5604-001, RH5604-002, RH5604-005, RH8301-001 (wording), RH8301-002 (wording), RH8304-002 (wording), RH8305-002 (wording), RH8305-004, RH8307-002 (wording), RH8307-006 (wording), RH8402-002, RH8402-003, RH8402-005, RH8402-006 (wording) |
+| Affected requirements | FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-005, FMT-EOL-006, FMT-PIPE-043, RH5604-006, SHARED-USING-012 (added), FMT-CLEAN-001 (reference added), FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-010 (reference added), FMT-CLEAN-011, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-INDENT-007, FMT-INDENT-011, FMT-BREAK-026 (wording), FMT-BREAK-065 (wording), FMT-RAW-009, FMT-RAW-010 (wording), FMT-REGION-006, FMT-USING-006, FMT-USING-010 (wording), FMT-TAB-003, FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-015, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, SHARED-AFTERBRACE-001, SHARED-BLANK-007 (wording), SHARED-DIAG-003 (wording), SHARED-DIAG-010 (wording), SHARED-DOC-017 (wording), SHARED-FIX-003, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-017, RH7201-004, RH7202-004, RH7203-004, RH7204-004, RH7205-004, RH7206-004, RH7207-004, RH3004-003, RH3004-011, RH5204-003 (wording), RH5404-003, RH5601-002 (wording), RH5604-001, RH5604-002, RH5604-005, RH8301-001 (wording), RH8301-002 (wording), RH8304-002 (wording), RH8305-002 (wording), RH8305-004, RH8307-002 (wording), RH8307-006 (wording), RH8402-002, RH8402-003, RH8402-005, RH8402-006 (wording) |
 | Depends on | [Directive lines end without whitespace](directive-line-end-whitespace.md) |
 
 ## What
@@ -474,6 +474,51 @@ class C␍
 
 A fix that moves code without laying it out — the member and accessor moves, the brace fixes, and the fixes of RH3004 with a block body, RH7004, and RH7309 — is withheld when that code holds another line ending than the file's (SHARED-FIX-008). In such a file with more `\r\n` in comments than `\n` elsewhere, it is now withheld for code that ends in `\n`; where that code holds only the line ending the comments give the file, it is now offered.
 
+The fixes of RH7201 to RH7207, which order the using block, are now withheld in the same way, when the block holds another line ending than the file's (SHARED-USING-012). Until now they were offered for every such block and could leave it with two line endings: they write the line breaks they create in the file's line ending and keep the others. The diagnostics stay. The RH7203 fix on a file with eight `\r\n` inside the comment and seven `\n` outside it:
+
+```csharp
+using System.Linq;
+using Microsoft.Win32;
+using System;
+
+/* a␍
+   b␍
+   c␍
+   d␍
+   e␍
+   f␍
+   g␍
+   h␍
+   i */
+class C
+{
+}
+```
+
+Before, the fix writes `\n` into the whole block:
+
+```csharp
+using System;
+using System.Linq;
+
+using Microsoft.Win32;
+
+/* a␍
+   b␍
+   c␍
+   d␍
+   e␍
+   f␍
+   g␍
+   h␍
+   i */
+class C
+{
+}
+```
+
+After, the file's line ending is `\r\n`, the block holds `\n`, and no code fix is offered. With one `\r\n` inside the comment, the file's line ending is `\n`, and the fix is offered with the same result as before.
+
 ### 7. RH5604 · Code must not contain mixed line endings
 
 The rule counts the same way and still reports no line inside a `/* */` comment or disabled text.
@@ -563,6 +608,7 @@ Two cases follow decision 5 by its reason:
 - **The line-ending count reads the whole document in the same way for every caller**, also for a code fix, which leaves disabled text as written. Two counts would give one file two line endings.
 - **RH8402 removes the whitespace after the placeholders are filled in**, because a setting's value can end a line with it.
 - **The using-directive fixes (RH7201 to RH7207) leave the comments of the using block as written.** They order the block and run no other phase (FMT-PIPE-030); whitespace at the end of a comment there is rare.
+- **The using-directive fixes are withheld for a block that holds another line ending than the file's** (SHARED-USING-012). The block is moved text, like the code of the fixes that SHARED-FIX-008 already withholds, and a file with mixed line endings is rare. The check covers the header above the first directive, because leaving it out would need the formatter's split of the header, and nothing below the block.
 - **RH8301 keeps accepting a single space behind `///`.** Its requirement pointed to the formatter's shape for such a line, which now has no space, so it states the space itself.
 
 ## Alternatives considered
