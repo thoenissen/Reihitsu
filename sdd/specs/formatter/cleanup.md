@@ -529,7 +529,9 @@ class C
 
 ### FMT-CLEAN-012 — No whitespace at the end of a comment's line
 
-The formatter MUST remove the whitespace at the end of every line of a comment: the whitespace between the last character of the line that is not whitespace and the end of the line, whether a line break inside the comment, the line break behind it, or the end of the file ends the line. A line inside a `/* */` or `/** */` comment that holds only whitespace becomes an empty line, and a `///` line that holds only whitespace behind the marker becomes a bare `///`; no line is removed. Whitespace is every character the compiler reads as whitespace between two tokens, as in FMT-CLEAN-011, `U+FEFF` included, whatever the compiler makes of the character inside the comment.
+The formatter MUST remove the whitespace at the end of every line of a comment: the whitespace between the last character of the line that is not whitespace and the end of the line, whether a line break inside the comment, the line break behind it, or the end of the file ends the line. A line inside a `/* */` or `/** */` comment that holds only whitespace becomes an empty line, and a `///` line that holds only whitespace behind the marker becomes a bare `///`; no line is removed.
+
+Whitespace in the text of a comment is every character that Unicode defines as white space, such as a space, a tab, or a no-break space. Every other character is text like a letter and MUST stay, also at the end of a line, where it keeps the whitespace in front of it as well, and also where the compiler reads the same character as whitespace between two tokens: `U+FEFF` and `U+001A` are such characters. The text of a comment decides, not its line: whitespace behind a closing `*/` is no part of the comment, and FMT-CLEAN-001 removes it as behind a token. The blank lines FMT-CLEAN-009 describes are lines of code, not lines inside a comment.
 
 What decides is that the line ends inside or directly behind a comment, not which comment it is. So the requirement holds for `//`, `/* */`, `///`, and `/** */` comments wherever they stand, for a documentation comment that documents nothing (FMT-DOC-003), one with an element without an end tag (FMT-DOC-013), and a delimited one (FMT-DOC-012), whose text no phase lays out, and for the lines of a `<code>` sample, an attribute value, or a CDATA section inside a documentation comment. The conditions are:
 
@@ -540,7 +542,7 @@ This holds in every run of the pipeline, also through the node-level entry point
 
 `CleanupPhase` MUST remove this whitespace in the pipeline. The documentation-comment phase writes the lines it lays out without it as well (FMT-DOC-006, FMT-DOC-011), because the entry point that lays out one documentation element runs no cleanup phase (FMT-PIPE-032).
 
-Why: The end of a line is no content. The whitespace there is invisible in every comment and shows up as noise in every diff that touches the line, as it does behind code (FMT-CLEAN-001), so no kind of comment has a reason to keep it; the maintainer decided this for every kind. Removing it lays out no text: every visible character stays in its line and column. In the XML documentation file the compiler generates, the text of a line ends without the whitespace as well, and a bare `///` changes the other lines of its comment as FMT-DOC-006 states. A code fix removes it because it already removes the whitespace at the end of the other lines it formats, and a comment line that kept it would change again when the file is formatted.
+Why: The end of a line is no content. The whitespace there is invisible in every comment and shows up as noise in every diff that touches the line, as it does behind code (FMT-CLEAN-001), so no kind of comment has a reason to keep it; the maintainer decided this for every kind. Removing it lays out no text: every visible character stays in its line and column. A character that is not white space is part of what the author wrote, whether or not an editor shows it, and the maintainer decided that none gets a treatment of its own. In the XML documentation file the compiler generates, the text of a line ends without the whitespace as well, and a bare `///` changes the other lines of its comment as FMT-DOC-006 states. A code fix removes it because it already removes the whitespace at the end of the other lines it formats, and a comment line that kept it would change again when the file is formatted.
 
 Example — in every example of this requirement, `···` stands for three spaces and `·` for one space at the end of a line. Every kind of comment, the `<summary>` without an end tag and the comment that documents nothing included:
 
@@ -616,7 +618,9 @@ class C
 }
 ```
 
-Example — not shown as blocks because the difference is trailing whitespace: a file that ends with `// end` followed by three spaces, with or without a line break behind them, ends with `// end`, and `// end` followed by a tab, a no-break space, or `U+FEFF` ends with `// end` as well.
+Example — not shown as blocks because the difference is trailing whitespace: a file that ends with `// end` followed by three spaces, with or without a line break behind them, ends with `// end`, and `// end` followed by a tab or a no-break space ends with `// end` as well.
+
+Example — the other side, not shown as blocks because the characters are invisible: `int _a; // two` followed directly by `U+FEFF` or `U+001A` stays as written, with three spaces behind that character it loses only the spaces, and with three spaces in front of it and nothing behind it, it stays as written. A line inside a `/* */` comment that holds nothing but `U+FEFF` stays as written too. In `int _b; /* c */` followed directly by `U+FEFF`, the character stands behind the comment and is removed (FMT-CLEAN-001).
 
 Example — a code fix: the RH5404 fix formats `C` with its members as parts. The comments inside `C` and the one behind its closing brace lose the whitespace, and the comment above `C` keeps it:
 
@@ -642,7 +646,7 @@ class C
 
 ### FMT-CLEAN-013 — No whitespace at the end of a line of disabled text
 
-Where FMT-PIPE-043 lets the line ends of disabled text be normalized, the formatter MUST remove the whitespace at the end of every line of disabled text, with whitespace as FMT-CLEAN-012 defines it. A line of disabled text that holds only whitespace becomes an empty line and stays. Everything else in the disabled text MUST stay as written: the indentation of its lines, the whitespace inside them, and its blank lines. The whitespace in front of a directive starts that directive's line and ends no line of disabled text, so it stays too.
+Where FMT-PIPE-043 lets the line ends of disabled text be normalized, the formatter MUST remove the whitespace at the end of every line of disabled text, with whitespace as FMT-CLEAN-012 defines it. A line of disabled text that holds only whitespace becomes an empty line and stays. Everything else in the disabled text MUST stay as written: the indentation of its lines, the whitespace inside them, and its blank lines. The whitespace in front of a directive starts that directive's line and ends no line of disabled text, so it stays too. A character that is not whitespace by that definition stays at the end of a line as well: `int _b;` followed directly by `U+FEFF` or `U+001A` stays as written in disabled text, although the formatter removes the character behind the same code outside it (FMT-CLEAN-001).
 
 `CleanupPhase` MUST be the one phase that removes this whitespace.
 
