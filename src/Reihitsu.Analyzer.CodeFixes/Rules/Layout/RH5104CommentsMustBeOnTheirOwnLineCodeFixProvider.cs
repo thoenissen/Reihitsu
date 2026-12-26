@@ -450,6 +450,28 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
     }
 
     /// <summary>
+    /// Determines whether only whitespace stands between the comment and a directive on the line on which the comment starts.
+    /// A reported comment on such a line stands behind a token, so without the comment the directive would stand behind that
+    /// token, where the compiler rejects it (RH5104-011)
+    /// </summary>
+    /// <param name="root">Syntax root whose documentation comments are parsed</param>
+    /// <param name="commentStart">Start position of the comment</param>
+    /// <param name="commentLineEnd">End position of the line on which the comment starts</param>
+    /// <returns><see langword="true"/> if the comment separates a directive from the code on its line</returns>
+    private static bool SeparatesDirectiveFromCode(SyntaxNode root, int commentStart, int commentLineEnd)
+    {
+        var comment = root.FindTrivia(commentStart);
+        var nextTrivia = comment.Token
+                                .LeadingTrivia
+                                .FirstOrDefault(trivia => trivia.FullSpan.Start >= comment.FullSpan.End
+                                                          && trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
+
+        // A comment that holds a line break, as every /// comment does, leaves the directive on a later line
+        return nextTrivia.IsDirective
+               && nextTrivia.FullSpan.Start < commentLineEnd;
+    }
+
+    /// <summary>
     /// Determines whether the comment would document a declaration above the target line: it is a <c>///</c> or
     /// <c>/** */</c> comment behind a token, and the first token of the target line, or the first token below the
     /// documentation comments that start there, starts a declaration that takes documentation. The compiler's reading of the
@@ -557,12 +579,13 @@ public class RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider : ReihitsuCodeFix
         {
             var commentSpan = diagnostic.Location.SourceSpan;
             var commentStart = commentSpan.Start;
-            var commentLineStart = sourceText.Lines.GetLineFromPosition(commentStart).Start;
+            var commentLine = sourceText.Lines.GetLineFromPosition(commentStart);
 
             if (TryFindTargetLine(root, sourceText.Lines, commentStart, out var targetLineStart) == false
                 || StartsInsideLiteralOrComment(root, targetLineStart)
-                || StandsDirectlyBehindLiteral(root, commentLineStart, commentStart)
-                || WouldPassCommentOrDirective(root, targetLineStart, commentLineStart, commentStart)
+                || StandsDirectlyBehindLiteral(root, commentLine.Start, commentStart)
+                || WouldPassCommentOrDirective(root, targetLineStart, commentLine.Start, commentStart)
+                || SeparatesDirectiveFromCode(root, commentStart, commentLine.End)
                 || WouldDocumentDeclaration(root, targetLineStart, commentStart, sourceText.ToString(commentSpan)))
             {
                 continue;

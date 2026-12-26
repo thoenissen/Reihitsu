@@ -39,3 +39,4 @@ A second run adds a blank line between `/** a */` and `#region a`. Produced with
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-24 | doc-comments-behind-code | #2452 |
+| 2026-12-26 | directive-behind-moved-comment, with `} /** x */ #endregion` behind a method and behind a type at the end of the file | #2503 |
