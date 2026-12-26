@@ -2864,8 +2864,7 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that only whitespace behind the semicolon at the end of the file, behind a line comment of the gap on a line of its own, keeps
-    /// the fix where the declaration's line does not begin with a member — behind a using directive, or behind the tail of
-    /// a multi-line documentation comment —, and that the whitespace goes with the semicolon's text, so no line of whitespace is left
+    /// the fix where the declaration's line does not begin with a member, behind a using directive, and that the whitespace goes with the semicolon's text, so no line of whitespace is left
     /// behind the comment's line break, under LF and CRLF
     /// </summary>
     /// <param name="prefix">What stands in front of the declaration on the lines up to and including its own</param>
@@ -2876,8 +2875,6 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
     [Requirement("SHARED-EMPTY-011")]
     [DataRow("using System; ", "\n", DisplayName = "Using directive LF")]
     [DataRow("using System; ", "\r\n", DisplayName = "Using directive CRLF")]
-    [DataRow("/** x\n */ ", "\n", DisplayName = "Comment tail LF")]
-    [DataRow("/** x\n */ ", "\r\n", DisplayName = "Comment tail CRLF")]
     public async Task VerifyWhitespaceBehindTheSemicolonAtTheEndOfTheFileGoesWithItWhereTheLineDoesNotBeginWithAMember(string prefix,
                                                                                                                        string endOfLine)
     {
@@ -2885,6 +2882,28 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         var fixedData = prefix + "class A;\n// note\n";
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an empty class behind the closing line of a documentation comment that spans several lines is reported, and the
+    /// formatter refuses the code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task EmptyClassBehindTheLastLineOfAMultiLineDocumentationCommentIsReportedWithoutFix(string endOfLine)
+    {
+        const string source = """
+                              /** x
+                               */ class {|RH5412:A|}
+                              {
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

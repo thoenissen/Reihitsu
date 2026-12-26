@@ -65,12 +65,11 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-006: a statement behind a delimited comment starts its own line, except behind the
-    /// last line of a comment that spans lines
+    /// Verifies the example of FMT-BREAK-006: a statement behind a delimited comment starts its own line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-006")]
-    public void StatementBehindACommentStartsItsOwnLineUnlessTheCommentSpansLines()
+    public void StatementBehindACommentStartsItsOwnLine()
     {
         // Arrange
         const string input = """
@@ -78,18 +77,24 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                              {
                                  int M(int a)
                                  {
-                                     A(); /** x */ B();
-                                     A(); /** y
-                                     */ B();
-                                     a++; /** z
-                                     */ return a;
+                                     a++;
+                                     ; return a;
                                  }
 
-                                 void A() { /** p
-                                     */ B(); }
-
-                                 void B()
+                                 void N(bool a)
                                  {
+                                     if (a) { } ;
+                                 }
+
+                                 int O(int x)
+                                 {
+                                     switch (x)
+                                     {
+                                         case 1:
+                                             ; return 1;
+                                         default:
+                                             return 0;
+                                     }
                                  }
                              }
                              """;
@@ -98,24 +103,37 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                 {
                                     int M(int a)
                                     {
-                                        A(); /** x */
-                                        B();
-                                        A(); /** y
-                                        */ B();
-                                        a++; /** z
-                                        */
+                                        a++;
+                                        ;
 
                                         return a;
                                     }
 
-                                    void A()
-                                    { /** p
-                                        */
-                                        B();
+                                    void N(bool a)
+                                    {
+                                        if (a)
+                                        {
+                                        }
+
+                                        ;
                                     }
 
-                                    void B()
+                                    int O(int x)
                                     {
+                                        switch (x)
+                                        {
+                                            case 1:
+                                                {
+                                                    ;
+
+                                                    return 1;
+                                                }
+
+                                            default:
+                                                {
+                                                    return 0;
+                                                }
+                                        }
                                     }
                                 }
                                 """;
@@ -142,8 +160,7 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                      { /** a */ case 1:
                                              return 1; /** b */ case 2:
                                              return 2; /* c */ /** d */ case 3:
-                                             return 3; /** e
-                                             */ case 4:
+                                             return 3; /** e */ case 4:
                                              return 4; /// f
                                          default:
                                              break; /** g */ case 5:
@@ -166,8 +183,7 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                             case 2:
                                                 return 2; /* c */ /** d */
                                             case 3:
-                                                return 3; /** e
-                                                */
+                                                return 3; /** e */
                                             case 4:
                                                 return 4; /// f
                                             default:
@@ -242,8 +258,7 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                              A();
                                              break;
 
-                                         case 5: /** a
-                                             b */ case 6: /// c
+                                         case 5: /** a */ case 6: /// c
                                          case 7:
                                              A();
                                              break;
@@ -272,8 +287,7 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                                 A();
                                                 break;
 
-                                            case 5: /** a
-                                                b */
+                                            case 5: /** a */
                                             case 6: /// c
                                             case 7:
                                                 A();
@@ -313,11 +327,7 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                          case 2: /** d */ /* c */ A();
                                              break;
 
-                                         case 3: /** a
-                                             b */ A();
-                                             break;
-
-                                         case 4: /// e
+                                         case 3: /// e
                                              break;
                                      }
                                  }
@@ -342,12 +352,7 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                                 A();
                                                 break;
 
-                                            case 3: /** a
-                                                b */
-                                                A();
-                                                break;
-
-                                            case 4: /// e
+                                            case 3: /// e
                                                 break;
                                         }
                                     }
@@ -547,6 +552,56 @@ public class DocumentationCommentThatDocumentsNothingLineBreakTests : FormatterT
                                 """;
 
         // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a statement behind a documentation comment on one line starts its
+    /// own line, and the comment stays behind the code in front of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-006")]
+    public void SpecExampleStatementBehindADocumentationCommentOnOneLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int M(int a)
+                                 {
+                                     A(); /** x */ B();
+                                     a++; /** z */ return a;
+                                 }
+
+                                 void A() { /** p */ B(); }
+
+                                 void B()
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        A(); /** x */
+                                        B();
+                                        a++; /** z */
+
+                                        return a;
+                                    }
+
+                                    void A()
+                                    { /** p */
+                                        B();
+                                    }
+
+                                    void B()
+                                    {
+                                    }
+                                }
+                                """;
+
         AssertRuleResult(input, expected);
     }
 

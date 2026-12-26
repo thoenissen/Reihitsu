@@ -13,285 +13,6 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {M(/* one
-                             aaaa */ delegate { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {M(/* one
-                             aaaa */ delegate { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-046")]
-    public void AnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {q/** one
-                             aa */.N(delegate { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q /** one
-                                aa */.N(delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-046")]
-    public void AnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {q/** one
-                             aa */.N(delegate { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q /** one
-                                aa */.N(delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-046")]
-    public void AnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {q/** one
-                             aa */.N(delegate { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q /** one
-                                aa */.N(delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that the block of an anonymous method whose anchor stands on the continuation line of a <c>$@</c> string nested in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
@@ -556,285 +277,6 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                         {
                                             return 1;
                                         })} end"}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncAnonymousMethodBehindCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {M(/* one
-                             aaaa */ async delegate { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ async delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncAnonymousMethodBehindCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {M(/* one
-                             aaaa */ async delegate { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ async delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncAnonymousMethodBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {M(/* one
-                             aaaa */ async delegate { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ async delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> anonymous method whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-046")]
-    public void AsyncAnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {q/** one
-                             aa */.N(async delegate { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q /** one
-                                aa */.N(async delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> anonymous method whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-046")]
-    public void AsyncAnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {q/** one
-                             aa */.N(async delegate { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q /** one
-                                aa */.N(async delegate
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> anonymous method whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-031")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    [Requirement("FMT-SPACE-046")]
-    public void AsyncAnonymousMethodBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {q/** one
-                             aa */.N(async delegate { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q /** one
-                                aa */.N(async delegate
-                                        {
-                                            return 1;
-                                        })}
                                                  """;
 
                                         return 0;
@@ -1123,13 +565,13 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under <c>delegate</c> when the literal moves 13 columns to the right
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under <c>delegate</c> when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineOneColumnLeftOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
+    public void AnonymousMethodBehindVerbatimStringEndLineOneColumnLeftOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1138,8 +580,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                 K {M(/* one
-                             aaa */ delegate { return 1; })}
+                                 K {@"one
+                             aaa".N(delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -1152,8 +594,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaa */ delegate
+                                                 K {@"one
+                                aaa".N(delegate
                                        {
                                            return 1;
                                        })}
@@ -1169,13 +611,13 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under <c>delegate</c> in an already aligned literal
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under <c>delegate</c> in an already aligned literal
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineOneColumnLeftOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
+    public void AnonymousMethodBehindVerbatimStringEndLineOneColumnLeftOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1184,8 +626,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaa */ delegate { return 1; })}
+                                              K {@"one
+                             aaa".N(delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -1198,8 +640,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaa */ delegate
+                                                 K {@"one
+                                aaa".N(delegate
                                        {
                                            return 1;
                                        })}
@@ -1215,13 +657,13 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under <c>delegate</c> when the literal moves 13 columns to the right
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under <c>delegate</c> when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineOneColumnRightOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
+    public void AnonymousMethodBehindVerbatimStringEndLineOneColumnRightOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1230,8 +672,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                 K {M(/* one
-                             aaaaa */ delegate { return 1; })}
+                                 K {@"one
+                             aaaaa".N(delegate { return 1; })}
                                  """;
 
                                      return 0;
@@ -1244,8 +686,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaaa */ delegate
+                                                 K {@"one
+                                aaaaa".N(delegate
                                          {
                                              return 1;
                                          })}
@@ -1261,13 +703,13 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under <c>delegate</c> in an already aligned literal
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under <c>delegate</c> in an already aligned literal
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineOneColumnRightOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
+    public void AnonymousMethodBehindVerbatimStringEndLineOneColumnRightOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1276,8 +718,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaaaa */ delegate { return 1; })}
+                                              K {@"one
+                             aaaaa".N(delegate { return 1; })}
                                               """;
 
                                      return 0;
@@ -1290,8 +732,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaaa */ delegate
+                                                 K {@"one
+                                aaaaa".N(delegate
                                          {
                                              return 1;
                                          })}
@@ -1307,13 +749,13 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under <c>delegate</c> when the literal moves 13 columns to the right
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under <c>delegate</c> when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineInColumnOfStatementOneBlockDeeperInLiteralMovedRightIsAlignedUnderItsAnchor()
+    public void AnonymousMethodBehindVerbatimStringEndLineInColumnOfStatementOneBlockDeeperInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1324,8 +766,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                      if (f != null)
                                      {
                                          var a = $"""
-                                     K {M(/* one
-                             aaaaaaaa */ delegate { return 1; })}
+                                     K {@"one
+                             aaaaaaaa".N(delegate { return 1; })}
                                      """;
                                      }
 
@@ -1341,8 +783,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                         if (f != null)
                                         {
                                             var a = $"""
-                                                     K {M(/* one
-                                aaaaaaaa */ delegate
+                                                     K {@"one
+                                aaaaaaaa".N(delegate
                                             {
                                                 return 1;
                                             })}
@@ -1359,13 +801,13 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under <c>delegate</c> in an already aligned literal
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under <c>delegate</c> in an already aligned literal
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodBehindCommentEndLineInColumnOfStatementOneBlockDeeperInAlignedLiteralIsAlignedUnderItsAnchor()
+    public void AnonymousMethodBehindVerbatimStringEndLineInColumnOfStatementOneBlockDeeperInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1376,8 +818,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                      if (f != null)
                                      {
                                          var a = $"""
-                                                  K {M(/* one
-                             aaaaaaaa */ delegate { return 1; })}
+                                                  K {@"one
+                             aaaaaaaa".N(delegate { return 1; })}
                                                   """;
                                      }
 
@@ -1393,8 +835,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                         if (f != null)
                                         {
                                             var a = $"""
-                                                     K {M(/* one
-                                aaaaaaaa */ delegate
+                                                     K {@"one
+                                aaaaaaaa".N(delegate
                                             {
                                                 return 1;
                                             })}
@@ -1411,14 +853,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a wrapped member-access chain inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a wrapped member-access chain inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-INDENT-029")]
-    public void AnonymousMethodWithInnerChainBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void AnonymousMethodWithInnerChainBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -1427,8 +869,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return q.A()
+                                                      K {@"one
+                             aaaa".N(delegate { return q.A()
                              .B()
                              .C(); })}
                                                       """;
@@ -1443,8 +885,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {@"one
+                                aaaa".N(delegate
                                         {
                                             return q.A()
                                                     .B()
@@ -1462,14 +904,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a wrapped argument list inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a wrapped argument list inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-INDENT-012")]
-    public void AnonymousMethodWithInnerWrappedArgumentsBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void AnonymousMethodWithInnerWrappedArgumentsBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -1478,8 +920,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return N(1,
+                                                      K {@"one
+                             aaaa".N(delegate { return N(1,
                              2); })}
                                                       """;
 
@@ -1493,8 +935,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {@"one
+                                aaaa".N(delegate
                                         {
                                             return N(1,
                                                      2);
@@ -1511,14 +953,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a nested multi-line raw string literal inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a nested multi-line raw string literal inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-RAW-001")]
-    public void AnonymousMethodWithInnerNestedRawLiteralBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void AnonymousMethodWithInnerNestedRawLiteralBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -1527,8 +969,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return """
+                                                      K {@"one
+                             aaaa".N(delegate { return """
                              x
                              """.Length; })}
                                                       """;
@@ -1543,8 +985,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {@"one
+                                aaaa".N(delegate
                                         {
                                             return """
                                                    x
@@ -1562,14 +1004,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a nested block lambda inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under <c>delegate</c> when the literal moves 8 columns to the left, and that a nested block lambda inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-INDENT-028")]
-    public void AnonymousMethodWithInnerNestedBlockLambdaBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void AnonymousMethodWithInnerNestedBlockLambdaBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -1578,8 +1020,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return N(() => { return 1; }); })}
+                                                      K {@"one
+                             aaaa".N(delegate { return N(() => { return 1; }); })}
                                                       """;
 
                                      return 0;
@@ -1592,8 +1034,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {@"one
+                                aaaa".N(delegate
                                         {
                                             return N(() =>
                                                      {
@@ -1612,14 +1054,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 6, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 6, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodClosingLineInInputColumn6WithOuterChainBehindCommentEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
+    public void AnonymousMethodClosingLineInInputColumn6WithOuterChainBehindVerbatimStringEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -1628,8 +1070,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaaa */ delegate { return 1;
+                                              K {M[@"one
+                             aaaaa"](delegate { return 1;
                                    }).A()
                              .B()}
                                               """;
@@ -1644,8 +1086,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {M[@"one
+                                aaaaa"](delegate
                                         {
                                             return 1;
                                         }).A()
@@ -1662,14 +1104,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 8, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 8, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodClosingLineInInputColumn8WithOuterChainBehindCommentEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
+    public void AnonymousMethodClosingLineInInputColumn8WithOuterChainBehindVerbatimStringEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -1678,8 +1120,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaaa */ delegate { return 1;
+                                              K {M[@"one
+                             aaaaa"](delegate { return 1;
                                      }).A()
                              .B()}
                                               """;
@@ -1694,8 +1136,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {M[@"one
+                                aaaaa"](delegate
                                         {
                                             return 1;
                                         }).A()
@@ -1712,14 +1154,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 14, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 14, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodClosingLineInInputColumn14WithOuterChainBehindCommentEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
+    public void AnonymousMethodClosingLineInInputColumn14WithOuterChainBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -1728,8 +1170,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return 1;
+                                                      K {M[@"one
+                             aaaaa"](delegate { return 1;
                                            }).A()
                              .B()}
                                                       """;
@@ -1744,8 +1186,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {M[@"one
+                                aaaaa"](delegate
                                         {
                                             return 1;
                                         }).A()
@@ -1762,14 +1204,14 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 16, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of an anonymous method whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>delegate</c> with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 16, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-031")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void AnonymousMethodClosingLineInInputColumn16WithOuterChainBehindCommentEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
+    public void AnonymousMethodClosingLineInInputColumn16WithOuterChainBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -1778,8 +1220,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ delegate { return 1;
+                                                      K {M[@"one
+                             aaaaa"](delegate { return 1;
                                              }).A()
                              .B()}
                                                       """;
@@ -1794,8 +1236,8 @@ public class HoleAnchorInStatementColumnAlignmentTests : FormatterTestsBase
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ delegate
+                                                 K {M[@"one
+                                aaaaa"](delegate
                                         {
                                             return 1;
                                         }).A()

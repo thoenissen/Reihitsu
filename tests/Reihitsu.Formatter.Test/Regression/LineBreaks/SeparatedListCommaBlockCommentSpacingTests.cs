@@ -398,7 +398,8 @@ public class SeparatedListCommaBlockCommentSpacingTests : FormatterTestsBase
                              internal class Example
                              {
                                  internal void A(int a, /* c
-                                                    d */ int b,
+                                                    d */
+                                                 int b,
                                                  int c)
                                  {
                                  }

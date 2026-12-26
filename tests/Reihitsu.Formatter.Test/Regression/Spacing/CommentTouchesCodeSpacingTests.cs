@@ -404,42 +404,6 @@ public class CommentTouchesCodeSpacingTests : FormatterTestsBase
                          maximumLineLength: 39);
     }
 
-    /// <summary>
-    /// Verifies that a comment on two lines behind a label gets one space in front of the empty statement
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-046")]
-    [Requirement("SHARED-TOUCH-002")]
-    public void MultiLineCommentInFrontOfTheEmptyStatementOfALabelGetsItsSpace()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     goto K;
-                                     K: /* a
-                                           b */;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        goto K;
-                                        K: /* a
-                                              b */ ;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
     #endregion // Tests
 
     #region Methods

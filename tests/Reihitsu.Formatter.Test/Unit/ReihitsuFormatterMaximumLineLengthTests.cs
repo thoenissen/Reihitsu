@@ -87,8 +87,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
 
     /// <summary>
     /// The path of <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> for a field declaration the structural
-    /// phase splits, behind another member on its line and behind a comment that spans lines, so the first layout leaves the
-    /// first field on that line and the context is laid out a second time
+    /// phase splits, behind another member and a comment on its line
     /// </summary>
     private const string SplitFieldBehindAMember = "SplitFieldBehindAMember";
 
@@ -207,7 +206,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-PIPE-040")]
     [DataRow(SplitFieldOnItsOwnLine, 1)]
-    [DataRow(SplitFieldBehindAMember, 2)]
+    [DataRow(SplitFieldBehindAMember, 1)]
     [DataRow(TargetIsTheContext, 1)]
     public async Task EveryPathOfTheContextEntryPointPassesTheCallersMaximumLineLength(string scenario, int expectedRuns)
     {
@@ -231,7 +230,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
     [Requirement("FMT-PIPE-040")]
     [Requirement("SHARED-LIMIT-003")]
     [DataRow(SplitFieldOnItsOwnLine, 1)]
-    [DataRow(SplitFieldBehindAMember, 2)]
+    [DataRow(SplitFieldBehindAMember, 1)]
     [DataRow(TargetIsTheContext, 1)]
     public async Task EveryPathOfTheContextEntryPointWithoutMaximumLineLengthPassesTheDefault(string scenario, int expectedRuns)
     {
@@ -528,8 +527,7 @@ public class ReihitsuFormatterMaximumLineLengthTests : FormatterTestsBase
                         SplitFieldBehindAMember => """
                                                    class C
                                                    {
-                                                       private int _p; /* a
-                                                          b */ private int _x, _y;
+                                                       private int _p; /* a */ private int _x, _y;
                                                    }
                                                    """,
                         _ => ExampleInput

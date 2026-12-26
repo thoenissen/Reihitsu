@@ -70,75 +70,17 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the space behind a multi-line comment in front of a type argument stays one space, as it is behind a
-    /// single-line comment
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    [Requirement("FMT-SPACE-045")]
-    public void SpaceBehindMultiLineCommentInFrontOfTypeArgumentStaysAsBehindSingleLineComment()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-
-                             class D<T> : IComparable</* a
-                                 b */ T>
-                             {
-                                 public int CompareTo(T other)
-                                 {
-                                     return 0;
-                                 }
-                             }
-
-                             class E<T> : IComparable</* a b */ T>
-                             {
-                                 public int CompareTo(T other)
-                                 {
-                                     return 0;
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System;
-
-                                class D<T> : IComparable</* a
-                                    b */ T>
-                                {
-                                    public int CompareTo(T other)
-                                    {
-                                        return 0;
-                                    }
-                                }
-
-                                class E<T> : IComparable</* a b */ T>
-                                {
-                                    public int CompareTo(T other)
-                                    {
-                                        return 0;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the space behind a multi-line comment in front of a binary operator becomes one space, and that the run of
-    /// spaces in front of the comment collapses, as behind and in front of a single-line comment
+    /// Verifies that the runs of spaces in front of and behind a delimited comment in front of a binary operator become one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-001")]
     [Requirement("FMT-SPACE-013")]
-    public void SpaceBehindMultiLineCommentInFrontOfBinaryOperatorBecomesOneSpaceAsBehindSingleLineComment()
+    public void SpacesAroundACommentInFrontOfABinaryOperatorBecomeOneSpace()
     {
         // Arrange
         const string input = """
                              class C
                              {
-                                 int y = 1  /* a
-                                     b */  + 2;
 
                                  int z = 1  /* a b */  + 2;
                              }
@@ -146,41 +88,6 @@ public class MultiLineCommentGapSpacingTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int y = 1 /* a
-                                        b */ + 2;
-                                    int z = 1 /* a b */ + 2;
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the space a binary operator demands in front of it is inserted behind a multi-line comment, and that a
-    /// comment that touches the code in front of it gets one space there, as at a single-line comment
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-001")]
-    [Requirement("FMT-SPACE-013")]
-    [Requirement("FMT-SPACE-046")]
-    public void SpaceDemandedBehindMultiLineCommentIsInsertedAsBehindSingleLineComment()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int y = 1/* a
-                                     b */+ 2;
-
-                                 int z = 1/* a b */+ 2;
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    int y = 1 /* a
-                                        b */ + 2;
                                     int z = 1 /* a b */ + 2;
                                 }
                                 """;

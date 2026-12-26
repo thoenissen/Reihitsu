@@ -124,8 +124,7 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the specification example: a line comment behind <c>where</c> keeps the type parameter on its own line at the
-    /// continuation indent without wrapping the clause, and a type parameter behind the closing line of a multi-line comment
-    /// stays there
+    /// continuation indent without wrapping the clause
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-037")]
@@ -137,12 +136,6 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
                                  void M<T>()
                                      where // c
                                          T : class, new()
-                                 {
-                                 }
-
-                                 void N<T>()
-                                     where /* a
-                                         b */ T : class, new()
                                  {
                                  }
                              }
@@ -432,40 +425,6 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a type parameter behind the closing line of a multi-line comment behind <c>where</c> stays there in a clause
-    /// wrapped between its constraints, whose later constraint aligns under the first
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-037")]
-    public void TypeParameterBehindAMultiLineCommentInAClauseWrappedBetweenItsConstraints()
-    {
-        const string input = """
-                             class C
-                             {
-                                 void M<V>()
-                                     where /* a
-                                         b */ V : class,
-                                     new()
-                                 {
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M<V>()
-                                        where /* a
-                                            b */ V : class,
-                                                     new()
-                                    {
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that a line comment on its own line between <c>where</c> and the type parameter blocks the join; the comment and
     /// the type parameter keep their lines at the continuation indent, and the comment gets its blank line above
     /// </summary>
@@ -688,6 +647,53 @@ public class ConstraintClauseWhereJoinTests : FormatterTestsBase
                             lines,
                             $"The type parameter must join the where line under {DescribeLineEnding(endOfLine)} line endings.");
         }
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a constraint behind a comment on one line stays behind it in a
+    /// list on one line, and starts its line below the comment in a wrapped list
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-037")]
+    public void SpecExampleConstraintBehindACommentOnOneLine()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 void P<T>()
+                                     where T : class, /* a */ IDisposable, new()
+                                 {
+                                 }
+
+                                 void S<T>()
+                                     where T : class, /* a */ IDisposable,
+                                         new()
+                                 {
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    void P<T>()
+                                        where T : class, /* a */ IDisposable, new()
+                                    {
+                                    }
+
+                                    void S<T>()
+                                        where T : class, /* a */
+                                                  IDisposable,
+                                                  new()
+                                    {
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

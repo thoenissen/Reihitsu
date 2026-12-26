@@ -59,8 +59,6 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
                                      M(/* c */   a);
                                      M( /* c */ a);
                                      M(/* one *//* two */a);
-                                     M(/* open
-                                          close */ a);
                                      N(b[/* c */ a]);
                                      N((/* c */ a + 1) * 2);
                                      O</* c */ int>(1, b, /* c */ static (int x) => x);
@@ -110,8 +108,6 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
                                         M(/* c */ a);
                                         M( /* c */ a);
                                         M(/* one *//* two */ a);
-                                        M(/* open
-                                             close */ a);
                                         N(b[/* c */ a]);
                                         N((/* c */ a + 1) * 2);
                                         O</* c */ int>(1, b, /* c */ static (int x) => x);
@@ -421,7 +417,6 @@ public class OpeningBracketCommentSpacingTests : FormatterTestsBase
     [DataRow("M(/* c *//* d */a);", "M(/* c *//* d */ a);", DisplayName = "Two comments without a space")]
     [DataRow("M(/* c */  /* d */  a);", "M(/* c */ /* d */ a);", DisplayName = "Two comments with several spaces")]
     [DataRow("M(  /* c */a);", "M( /* c */ a);", DisplayName = "Spaces in front of the comment")]
-    [DataRow("M(/* c\n        d */a);", "M(/* c\n        d */ a);", DisplayName = "Comment over two lines")]
     public void OneSpaceStandsBehindTheLastCommentOfTheGap(string written, string formatted)
     {
         AssertRuleResult(WrapInMethod(written), WrapInMethod(formatted));

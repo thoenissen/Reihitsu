@@ -316,6 +316,12 @@ public abstract class FormatterTestsBase
     /// </summary>
     protected const string AccessorListGapCommentReason = "a comment or directive in front of the { of an accessor list";
 
+    /// <summary>
+    /// The reason the formatter gives for code on the line on which a comment that spans several lines ends, behind the comment
+    /// (FMT-UNSUP-026)
+    /// </summary>
+    protected const string CommentClosingLineCodeReason = "code behind the closing line of a comment that spans several lines";
+
     #endregion // Constants
 
     #region Fields

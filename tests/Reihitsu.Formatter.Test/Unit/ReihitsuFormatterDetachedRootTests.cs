@@ -378,16 +378,15 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an <c>if</c> target that is the unbraced body of another <c>if</c> and starts behind the last line of a
-    /// multi-line comment places its braces and body at the indentation phase's depth, one level deeper than its owner
+    /// Verifies that an <c>if</c> target that is the unbraced body of another <c>if</c> and stands below a multi-line comment places its braces and body at the indentation phase's depth, one level deeper than its owner
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-024")]
-    public async Task EmbeddedIfTargetBehindMultiLineCommentTakesTheIndentationPhaseDepth()
+    public async Task EmbeddedIfTargetBelowMultiLineCommentTakesTheIndentationPhaseDepth()
     {
-        const string input = "class C\n{\n    void M(bool a, bool b)\n    {\n        if (a)\n            /* note\n            */ if (b)\n        {\n        X(⇥);\n        }\n    }\n}";
-        const string expectedEnd = "            */ if (b)\n            {\n                X();\n            }\n    }\n}";
+        const string input = "class C\n{\n    void M(bool a, bool b)\n    {\n        if (a)\n            /* note\n            */\n            if (b)\n        {\n        X(⇥);\n        }\n    }\n}";
+        const string expectedEnd = "            */\n            if (b)\n            {\n                X();\n            }\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -405,16 +404,16 @@ public class ReihitsuFormatterDetachedRootTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an initializer target inside a collection initializer that starts behind the last line of a multi-line comment
+    /// Verifies that an initializer target inside a collection initializer that stands below a multi-line comment
     /// keeps the comment, which is the target's leading trivia, in its column, and formats only the initializer behind it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-018")]
-    public async Task InitializerTargetBehindMultiLineCommentKeepsTheCommentInItsColumn()
+    public async Task InitializerTargetBelowMultiLineCommentKeepsTheCommentInItsColumn()
     {
-        const string input = "using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        var d = new Dictionary<int, int>\n        {\n            /* a\n             b */ { 1,⇥2 }\n        };\n    }\n}";
-        const string expected = "using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        var d = new Dictionary<int, int>\n        {\n            /* a\n             b */ { 1, 2 }\n        };\n    }\n}";
+        const string input = "using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        var d = new Dictionary<int, int>\n        {\n            /* a\n             b */\n            { 1,⇥2 }\n        };\n    }\n}";
+        const string expected = "using System.Collections.Generic;\n\nclass C\n{\n    void M()\n    {\n        var d = new Dictionary<int, int>\n        {\n            /* a\n             b */\n            { 1, 2 }\n        };\n    }\n}";
 
         await AssertFormatsTarget(input, expected, SelectInnerInitializer);
     }

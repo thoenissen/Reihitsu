@@ -208,38 +208,6 @@ public class ConstructorInitializerColonJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification's statement on multi-line comments: a line break inside the text of a block comment behind
-    /// the colon is no line break, so the colon starts its own line and the comment and the keyword behind its closing line stay
-    /// as written
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-055")]
-    public void KeywordBehindTheClosingLineOfAMultiLineCommentStaysThere()
-    {
-        const string input = BaseClass + """
-                                         class C : B
-                                         {
-                                             C(int a) : /* x
-                                                 y */ base(a)
-                                             {
-                                             }
-                                         }
-                                         """;
-        const string expected = BaseClass + """
-                                            class C : B
-                                            {
-                                                C(int a)
-                                                    : /* x
-                                                    y */ base(a)
-                                                {
-                                                }
-                                            }
-                                            """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that two blank lines behind a colon on its own line go with the join
     /// </summary>
     [TestMethod]

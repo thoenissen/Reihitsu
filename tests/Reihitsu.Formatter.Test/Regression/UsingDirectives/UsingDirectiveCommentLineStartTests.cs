@@ -187,7 +187,6 @@ public class UsingDirectiveCommentLineStartTests : FormatterTestsBase
     [DataRow("/* h */", "/** v */")]
     [DataRow("/** h */", "// v")]
     [DataRow("/** h */", "/// v")]
-    [DataRow("/* h1\n   h2 */", "// v")]
     [DataRow("// Header\n/* h */", "// v")]
     public void CommentStartsItsLineBehindAHeaderOnTheLineOfTheFirstDirective(string header, string comment)
     {
@@ -465,8 +464,6 @@ public class UsingDirectiveCommentLineStartTests : FormatterTestsBase
     [Requirement("FMT-USING-013")]
     [DataRow("/* v */")]
     [DataRow("/** v */")]
-    [DataRow("/* v1\n       v2 */")]
-    [DataRow("/** v1\n        v2 */")]
     public void CommentThatEndsOnTheDirectivesLineStartsItBehindAnOpeningBrace(string comment)
     {
         var input = $$"""
@@ -507,14 +504,10 @@ public class UsingDirectiveCommentLineStartTests : FormatterTestsBase
     [Requirement("FMT-USING-013")]
     [DataRow("namespace N;", "\n", "/* v */")]
     [DataRow("namespace N;", "\n", "/** v */")]
-    [DataRow("namespace N;", "\n", "/** v1\n    v2 */")]
     [DataRow("extern alias X;", "", "/* v */")]
     [DataRow("extern alias X;", "", "/** v */")]
-    [DataRow("extern alias X;", "", "/** v1\n    v2 */")]
     [DataRow("/* h */", "", "/* v */")]
     [DataRow("/* h */", "", "/** v */")]
-    [DataRow("/* h */", "", "/* v1\n   v2 */")]
-    [DataRow("/* h */", "", "/** v1\n    v2 */")]
     public void CommentThatEndsOnTheDirectivesLineStartsItBehindASemicolonOrAHeader(string front, string separator, string comment)
     {
         var input = $$"""

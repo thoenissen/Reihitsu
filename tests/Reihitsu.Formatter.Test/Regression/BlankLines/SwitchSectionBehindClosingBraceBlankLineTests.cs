@@ -394,7 +394,7 @@ public class SwitchSectionBehindClosingBraceBlankLineTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a delimited comment that starts behind the closing brace and spans lines stays there, and the blank
-    /// line goes behind it, directly above the case label that the line-break phase moves onto its own line
+    /// line goes behind it, directly above the case label below the comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BLANK-025")]
@@ -412,7 +412,8 @@ public class SwitchSectionBehindClosingBraceBlankLineTests : FormatterTestsBase
                                              {
                                                  return;
                                              } /* a
-                                             b */ case 2:
+                                             b */
+                                             case 2:
                                              {
                                                  return;
                                              }

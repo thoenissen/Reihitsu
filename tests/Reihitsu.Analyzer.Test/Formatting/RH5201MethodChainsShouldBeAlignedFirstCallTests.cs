@@ -276,20 +276,19 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
     /// <summary>
     /// Verifies the shapes of RH5201-002 for a comment that starts its own line: the links behind its closing <c>*/</c> in the
     /// anchor column are reported — a later call, a link of a chain without a call, and a prefix link together with the first
-    /// call behind it — while a link behind the <c>*/</c> of a comment that starts behind code is the anchor; the fix starts
-    /// every reported link on its own line, in an interpolated string that spans lines, where RH5104 does not report the
-    /// comment
+    /// call behind it — while a link behind the <c>*/</c> of a comment that starts behind code is the anchor; no code fix is
+    /// offered, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
     [Requirement("RH5201-006")]
-    [Requirement("RH5201-005")]
     [Requirement("SHARED-COMMENT-012")]
-    public async Task VerifyLinksBehindOwnLineCommentTailInAnchorColumnAreReportedAndFixed(string endOfLine)
+    public async Task VerifyLinksBehindOwnLineCommentTailInAnchorColumnAreReportedWithoutFix(string endOfLine)
     {
         const string source = """"
                               class C
@@ -319,40 +318,8 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
                                       """;
                               }
                               """";
-        const string fixedSource = """"
-                                   class C
-                                   {
-                                       C Next { get; set; }
 
-                                       C Self() => this;
-
-                                       string M(C c) => $"""
-                                           {c.Self()
-                                             .Self()
-
-                                             /* x
-                                             */
-                                             .Self()}
-                                           {c.Next
-                                             .Next
-
-                                             /* x
-                                             */
-                                             .Next}
-                                           {c.Next
-
-                                             /* x
-                                             */
-                                             .Next
-                                             .Self()}
-                                           {c.Next /* x
-                                        */.Next
-                                          .Self()}
-                                           """;
-                                   }
-                                   """";
-
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -409,17 +376,17 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies the example of RH5201-002 for a second comment between the closing <c>*/</c> of a comment that starts its own
-    /// line and the link: the link is reported although the <c>*/</c> stands in the anchor column, and the fix starts it on its
-    /// own line behind both comments, in an interpolated string that spans lines, where RH5104 does not report the comment
+    /// line and the link: the link is reported although the <c>*/</c> stands in the anchor column, and no code fix is offered,
+    /// in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
-    [Requirement("RH5201-005")]
-    public async Task VerifyLinkBehindSecondCommentBehindOwnLineCommentTailInAnchorColumnIsReportedAndFixed(string endOfLine)
+    public async Task VerifyLinkBehindSecondCommentBehindOwnLineCommentTailInAnchorColumnIsReportedWithoutFix(string endOfLine)
     {
         const string source = """"
                               class C
@@ -437,40 +404,23 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
                                       """;
                               }
                               """";
-        const string fixedSource = """"
-                                   class C
-                                   {
-                                       C Next { get; set; }
 
-                                       C Self() => this;
-
-                                       string M(C c) => $"""
-                                           {c.Self()
-                                             .Self()
-
-                                             /* x
-                                             */ /* y */
-                                             .Self()}
-                                           """;
-                                   }
-                                   """";
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
     /// Verifies the example of RH5201-002 for a comment that starts behind another comment on its own line: the link behind its
-    /// closing <c>*/</c> is reported although the <c>*/</c> stands in the anchor column, and the fix starts it on its own line,
-    /// in an interpolated string that spans lines, where RH5104 does not report the comment
+    /// closing <c>*/</c> is reported although the <c>*/</c> stands in the anchor column, and no code fix is offered, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
-    [Requirement("RH5201-005")]
-    public async Task VerifyLinkBehindTailOfCommentStartingBehindOwnLineCommentInAnchorColumnIsReportedAndFixed(string endOfLine)
+    public async Task VerifyLinkBehindTailOfCommentStartingBehindOwnLineCommentInAnchorColumnIsReportedWithoutFix(string endOfLine)
     {
         const string source = """"
                               class C
@@ -488,25 +438,8 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
                                       """;
                               }
                               """";
-        const string fixedSource = """"
-                                   class C
-                                   {
-                                       C Next { get; set; }
 
-                                       C Self() => this;
-
-                                       string M(C c) => $"""
-                                           {c.Self()
-                                             .Self()
-
-                                             /* w */ /* x
-                                             */
-                                             .Self()}
-                                           """;
-                                   }
-                                   """";
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -583,16 +516,16 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
     /// <summary>
     /// Verifies that the chain's first link behind the closing <c>*/</c> of a comment that starts its own line below the root,
     /// with the <c>*/</c> in the root's column, is not reported, because the rule leaves the first link to the rules that
-    /// govern it; only the first call behind it is reported, and the fix starts that call on its own line and keeps the first
-    /// link behind the <c>*/</c>, in an interpolated string that spans lines, where RH5104 does not report the comment
+    /// govern it; only the first call behind it is reported, and no code fix is offered, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-006")]
-    [Requirement("RH5201-005")]
     [Requirement("RH5201-002")]
     [Requirement("SHARED-CHAIN-004")]
     [Requirement("SHARED-CHAIN-005")]
@@ -612,23 +545,8 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
                                       """;
                               }
                               """";
-        const string fixedSource = """"
-                                   class C
-                                   {
-                                       C Next { get; set; }
 
-                                       C Self() => this;
-
-                                       string M(C c) => $"""
-                                           {c
-                                            /* x
-                                            */ .Next
-                                            .Self()}
-                                           """;
-                                   }
-                                   """";
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

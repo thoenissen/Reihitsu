@@ -670,33 +670,6 @@ public class PositionalPatternClosingParenthesisBlankLineTests : FormatterTestsB
     }
 
     /// <summary>
-    /// Verifies that the author's blank line above a multi-line comment glued to the closing parenthesis of a positional
-    /// pattern clause is removed. Only the blank lines are asserted: no requirement decides the column of a multi-line
-    /// comment's continuation line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BLANK-018")]
-    public void RemovesBlankLineAboveMultiLineCommentGluedToClosingParenthesisOfPositionalPatternClause()
-    {
-        const string input = DeconstructableType + """
-                                                   class C
-                                                   {
-                                                       bool M(object o)
-                                                       {
-                                                           return o is P(
-                                                               1,
-                                                               2
-
-                                                               /* z
-                                                                */ );
-                                                       }
-                                                   }
-                                                   """;
-
-        AssertBlankLinesAbove(input, ("/* z", false));
-    }
-
-    /// <summary>
     /// Verifies the change example: in front of the closing parenthesis of a positional pattern clause the blank line below
     /// an <c>#endif</c> is removed, and the one above the <c>#if</c> is kept
     /// </summary>

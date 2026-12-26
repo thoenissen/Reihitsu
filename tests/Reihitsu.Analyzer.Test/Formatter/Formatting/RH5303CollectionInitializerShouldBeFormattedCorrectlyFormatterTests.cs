@@ -284,63 +284,6 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyFormatterTests
     }
 
     /// <summary>
-    /// Verifies that the formatter aligns a complex element whose brace stands behind the last line of a multi-line comment to
-    /// that brace and clears the diagnostic
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-INIT-002")]
-    [Requirement("FMT-INDENT-023")]
-    [Requirement("FMT-INDENT-030")]
-    public async Task VerifyFormatterAlignsComplexElementToItsBraceBehindTheLastLineOfAMultiLineComment()
-    {
-        const string input = """
-                             using System.Collections.Generic;
-
-                             internal class Data;
-
-                             internal class Example
-                             {
-                                 private static void Method(Data existingKey, Data existingValue)
-                                 {
-                                     var values = new Dictionary<Data, Data>()
-                                                  {
-                                                      /* Keep
-                                                         element. */ {|#0:{
-                                                          existingKey,
-                                                          existingValue
-                                                      }|}
-                                                  };
-                                 }
-                             }
-                             """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
-
-                                 internal class Data;
-
-                                 internal class Example
-                                 {
-                                     private static void Method(Data existingKey, Data existingValue)
-                                     {
-                                         var values = new Dictionary<Data, Data>()
-                                                      {
-                                                          /* Keep
-                                                             element. */ {
-                                                                             existingKey,
-                                                                             existingValue
-                                                                         }
-                                                      };
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
     /// Verifies that the formatter aligns the braces of a collection creation whose <c>new</c> stands behind a comment that leads
     /// its line to <c>new</c>, where the analyzer measures it, and clears the diagnostic. The line follows the opening parenthesis of a
     /// parenthesized expression, because a comment behind an assignment operator makes the input unsupported
@@ -491,13 +434,14 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyFormatterTests
     }
 
     /// <summary>
-    /// Verifies that a element behind a further comment that starts on an earlier line behind a comment outside the expected column and ends on the element's line is reported, and that the formatter moves the line's first comment into the expected column, so its output is clean and stable under LF and CRLF
+    /// Verifies that an element behind a further comment that starts on an earlier line behind a comment outside the expected
+    /// column and ends on its line is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-INIT-001")]
     [Requirement("RH5303-002")]
-    public async Task VerifyElementBehindFurtherCommentWhoseLineStartsOutsideExpectedColumnIsFixed()
+    public async Task VerifyElementBehindFurtherCommentWhoseLineStartsOutsideExpectedColumnIsReported()
     {
         const string input = """
                              using System.Collections.Generic;
@@ -515,26 +459,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyFormatterTests
                                  }
                              }
                              """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
 
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         var values = new List<int>
-                                                      {
-                                                          1,
-                                                          /* a */ /* b
-                                              */ 2
-                                                      };
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(input, Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

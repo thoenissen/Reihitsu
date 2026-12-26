@@ -889,13 +889,15 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a documentation comment that spans lines, and that no blank line is written above it
+    /// Verifies that a combined field that shares a line with a member behind the closing line of a comment that spans several lines
+    /// is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("RH7101-004")]
-    public async Task FixStartsTheMemberBehindADocumentationCommentThatSpansLinesInTheGapBehindOnTheNextLine()
+    public async Task FieldInFrontOfAMemberBehindADocumentationCommentThatSpansLinesIsReportedWithoutFix()
     {
         const string source = """
                               class C
@@ -905,30 +907,8 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _x;
-                                       private int _y;
-                                       /** c
-                                          d */ private int _q;
-                                   }
-                                   """;
-
-        const string formattedSource = """
-                                       class C
-                                       {
-                                           private int _x;
-                                           private int _y;
-
-                                           /** c
-                                              d */ private int _q;
-                                       }
-                                       """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     /// <summary>
@@ -996,7 +976,19 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                    }
                                    """;
 
+        const string formattedSource = """
+                                       class C
+                                       {
+                                           private int _x;
+                                           private int _y;
+
+                                           /** f */ private int _q;
+                                       }
+                                       """;
+
         await Verify(source, fixedSource);
+        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
+        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
     }
 
     /// <summary>

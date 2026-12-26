@@ -274,13 +274,13 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited comment spanning two lines and ending in front of the first statement keeps the statement on
-    /// its closing line inside the new block
+    /// Verifies that a delimited comment spanning two lines above the first statement keeps its lines and stays above the
+    /// statement inside the new block
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-013")]
     [Requirement("FMT-SWITCH-007")]
-    public void MultiLineCommentEndingInFrontOfTheFirstStatementStaysOnTheStatementsLine()
+    public void MultiLineCommentAboveTheFirstStatementStaysAboveIt()
     {
         // Arrange
         const string input = """
@@ -292,7 +292,8 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                      {
                                          case 1:
                                              /* multi
-                                                line */ A();
+                                                line */
+                                             A();
                                              B();
                                              break;
                                      }
@@ -309,7 +310,8 @@ public class BracedSwitchSectionCommentLayoutTests : FormatterTestsBase
                                             case 1:
                                                 {
                                                     /* multi
-                                                   line */ A();
+                                                   line */
+                                                    A();
                                                     B();
                                                 }
                                                 break;

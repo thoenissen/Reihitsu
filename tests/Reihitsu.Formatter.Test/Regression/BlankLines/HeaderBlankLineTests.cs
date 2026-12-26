@@ -212,25 +212,6 @@ public class HeaderBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a type behind a delimited comment that spans lines and ends on the type's line continues that line, so
-    /// no blank line is inserted behind the using block
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BLANK-023")]
-    [Requirement("FMT-BLANK-021")]
-    public void TypeBehindMultiLineCommentOfUsingBlockKeepsItsLine()
-    {
-        // Arrange
-        const string input = """
-                             using System; /* c
-                             d */ class C;
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies that the using block the using phase reorders is followed by a blank line in one pass
     /// </summary>
     [TestMethod]

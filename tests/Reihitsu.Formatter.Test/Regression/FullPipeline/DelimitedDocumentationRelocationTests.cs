@@ -167,7 +167,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                              class C
                              {
                                  int A; /* a
-                                    b */ /** doc */ int B;
+                                    b */ /** doc */
+                                 int B;
                              }
                              """;
         const string expected = """
@@ -176,7 +177,8 @@ public class DelimitedDocumentationRelocationTests : FormatterTestsBase
                                     int A; /* a
                                        b */
 
-                                    /** doc */ int B;
+                                    /** doc */
+                                    int B;
                                 }
                                 """;
 

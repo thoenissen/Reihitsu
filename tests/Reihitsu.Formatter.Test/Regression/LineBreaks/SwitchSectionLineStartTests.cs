@@ -150,13 +150,12 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second example of FMT-BREAK-033: a section behind the last line of a multi-line comment is moved onto
+    /// Verifies the second example of FMT-BREAK-033: a section behind a delimited comment is moved onto
     /// its own line, and a section behind a single-line comment already starts its line and is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
-    [Requirement("SHARED-COMMENT-012")]
-    public void SectionBehindMultiLineCommentTailMovesAndSectionBehindLineCommentStays()
+    public void SectionBehindDelimitedCommentMovesAndSectionBehindLineCommentStays()
     {
         // Arrange
         const string input = """
@@ -167,10 +166,9 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                      switch (x)
                                      {
                                          case 1:
-                                             return 1; /* a
-                                             b */ case 2:
+                                             return 1; /* a */ case 2:
                                              return 2; // c
-                                         case 3:
+                                         default:
                                              return 3;
                                      }
                                  }
@@ -184,11 +182,10 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                         switch (x)
                                         {
                                             case 1:
-                                                return 1; /* a
-                                                b */
+                                                return 1; /* a */
                                             case 2:
                                                 return 2; // c
-                                            case 3:
+                                            default:
                                                 return 3;
                                         }
                                     }
@@ -325,58 +322,6 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                             case 1:
                                                 A();
                                                 break; /* c */
-
-                                            case 2:
-                                                B();
-                                                break;
-                                        }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a section behind the last line of a multi-line comment that trails a <c>break</c> gets its blank line
-    /// in the first run
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-033")]
-    [Requirement("FMT-BLANK-004")]
-    [Requirement("SHARED-COMMENT-012")]
-    public void SectionBehindBreakAndMultiLineCommentTailGetsBlankLineInOneRun()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x)
-                                 {
-                                     switch (x)
-                                     {
-                                         case 1:
-                                             A();
-                                             break; /* a
-                                             b */ case 2:
-                                             B();
-                                             break;
-                                     }
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(int x)
-                                    {
-                                        switch (x)
-                                        {
-                                            case 1:
-                                                A();
-                                                break; /* a
-                                                b */
 
                                             case 2:
                                                 B();
@@ -649,52 +594,6 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                         {
                                             default:
                                             case 1:
-                                                A();
-                                                break;
-                                        }
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a label behind the last line of a multi-line comment that trails the label before it is moved onto
-    /// its own line, and the comment stays on the line of the label it trails
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-034")]
-    [Requirement("SHARED-COMMENT-012")]
-    public void LabelBehindMultiLineCommentTailIsMoved()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x)
-                                 {
-                                     switch (x)
-                                     {
-                                         case 3: /* a
-                                         b */ case 4:
-                                             A();
-                                             break;
-                                     }
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(int x)
-                                    {
-                                        switch (x)
-                                        {
-                                            case 3: /* a
-                                            b */
-                                            case 4:
                                                 A();
                                                 break;
                                         }
@@ -1582,7 +1481,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that every comment behind a label stays on the label's line in front of a first statement, whatever the kinds
-    /// and the order of the comments, a delimited documentation comment that spans lines included
+    /// and the order of the comments
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
@@ -1601,10 +1500,6 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                              break;
 
                                          case 2: /** d */ /* c */ A();
-                                             break;
-
-                                         case 3: /** a
-                                             b */ A();
                                              break;
                                      }
                                  }
@@ -1626,11 +1521,6 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                                 break;
 
                                             case 2: /** d */ /* c */
-                                                A();
-                                                break;
-
-                                            case 3: /** a
-                                                b */
                                                 A();
                                                 break;
                                         }
@@ -1757,7 +1647,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a multi-line comment behind the <c>break</c> of a section the switch-brace phase braces stays behind
-    /// the <c>break</c>, and that the section behind the comment's last line starts its own line behind exactly one blank
+    /// the <c>break</c>, and that the section below the comment starts its own line behind exactly one blank
     /// line in the first run
     /// </summary>
     [TestMethod]
@@ -1774,7 +1664,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                      switch (x)
                                      {
                                          case 1: A(); B(); break; /* a
-                                         b */ case 2: C(); break;
+                                         b */
+                                         case 2: C(); break;
                                      }
                                  }
                              }
@@ -1861,7 +1752,7 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a multi-line comment behind the <c>return</c> of a section the switch-brace phase braces stays behind
-    /// the <c>return</c>, and that the section behind the comment's last line starts its own line without a blank line
+    /// the <c>return</c>, and that the section below the comment starts its own line without a blank line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-033")]
@@ -1877,7 +1768,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                      switch (x)
                                      {
                                          case 1: A(); B(); return 1; /* a
-                                         b */ case 2: return 2;
+                                         b */
+                                         case 2: return 2;
                                      }
 
                                      return 0;
@@ -1980,7 +1872,8 @@ public class SwitchSectionLineStartTests : FormatterTestsBase
                                      {
                                          case 1: C(); break;
                                          case 2: A(); B(); break; /* a
-                                         b */ }
+                                         b */
+                                         }
                                  }
                              }
                              """;

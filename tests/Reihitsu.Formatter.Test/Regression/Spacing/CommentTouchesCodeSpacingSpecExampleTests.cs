@@ -14,8 +14,8 @@ public class CommentTouchesCodeSpacingSpecExampleTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies the specification example of the comments that touch code: each side on its own, a comment on several lines,
-    /// two comments in one gap, and the end of the file
+    /// Verifies the comments of the specification example that touch code: each side on its own, a comment on
+    /// several lines with the code behind it on the line below, two comments in one gap, and the end of the file
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-046")]
@@ -35,7 +35,8 @@ public class CommentTouchesCodeSpacingSpecExampleTests : FormatterTestsBase
                                      a = a /* c */ + b;    // wide
                                      /* c */M(a, b);
                                      M(a, b);/* open
-                                     close */M(b, a);// c
+                                     close */
+                                     M(b, a);// c
 
                                      return a;
                                  }
@@ -53,7 +54,8 @@ public class CommentTouchesCodeSpacingSpecExampleTests : FormatterTestsBase
                                         a = a /* c */ + b;    // wide
                                         /* c */ M(a, b);
                                         M(a, b); /* open
-                                        close */ M(b, a); // c
+                                        close */
+                                        M(b, a); // c
 
                                         return a;
                                     }
@@ -393,8 +395,6 @@ public class CommentTouchesCodeSpacingSpecExampleTests : FormatterTestsBase
                                      goto L;
                                      L:
                                      /* c */;
-                                     K: /* open
-                                           close */;
                                      J:
                                      /* c */M(a);
                                  }
@@ -408,8 +408,6 @@ public class CommentTouchesCodeSpacingSpecExampleTests : FormatterTestsBase
                                         goto L;
                                         L:
                                         /* c */ ;
-                                        K: /* open
-                                              close */ ;
                                         J:
                                         /* c */ M(a);
                                     }

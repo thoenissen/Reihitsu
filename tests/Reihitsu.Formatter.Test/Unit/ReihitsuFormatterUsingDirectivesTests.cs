@@ -1690,6 +1690,103 @@ public class ReihitsuFormatterUsingDirectivesTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a directive behind the closing <c>*/</c> of a comment that spans several lines and trails the directive in
+    /// front stays there: the line break inside the comment separates the two, in a block that a preprocessor directive keeps from
+    /// being reordered as well
+    /// </summary>
+    /// <param name="block">The using block</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-005")]
+    [DataRow("using System; /* first\n   second */ using System.Linq;", DisplayName = "Comment")]
+    [DataRow("using System; /** first\n   second */ using System.Linq;", DisplayName = "Documentation comment")]
+    [DataRow("using System; /** first\n   second */ using System.Linq;\n#pragma warning disable CS8019\nusing System.IO;\n#pragma warning restore CS8019", DisplayName = "Block with a directive")]
+    public async Task DirectiveBehindACommentOverSeveralLinesStaysBehindIt(string block)
+    {
+        var input = $"{block}\n\nclass C\n{{\n    int x;\n}}";
+
+        await AssertOrganizes(input, input, root => root);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: behind the opening brace of a namespace, a comment that spans several lines and ends on the
+    /// line of the directive that moves to the top starts its line, with the directive behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-013")]
+    public async Task CommentOverSeveralLinesInFrontOfTheNewFirstDirectiveStartsItsLineBehindAnOpeningBrace()
+    {
+        const string input = """
+                             namespace N
+                             { using Microsoft.Win32;
+                                 /* v1
+                                    v2 */ using System;
+
+                                 class C
+                                 {
+                                     int x;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                namespace N
+                                {
+                                    /* v1
+                                       v2 */ using System;
+
+                                    using Microsoft.Win32;
+
+                                    class C
+                                    {
+                                        int x;
+                                    }
+                                }
+                                """;
+
+        await AssertOrganizes(input, expected, root => root.DescendantNodes().OfType<NamespaceDeclarationSyntax>().Single());
+    }
+
+    /// <summary>
+    /// Verifies that a comment above or in front of the directive that moves to the top starts its line behind a <c>;</c> and
+    /// behind a header where the comment or the header spans several lines and code stands behind its closing <c>*/</c>
+    /// </summary>
+    /// <param name="front">Text in front of the original first directive</param>
+    /// <param name="lead">Comment in front of the directive that moves to the top, with the whitespace behind it</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-USING-013")]
+    [Requirement("FMT-USING-009")]
+    [DataRow("extern alias X;", "/** v1\n    v2 */ ", DisplayName = "Documentation comment behind a semicolon")]
+    [DataRow("/* h */", "/* v1\n   v2 */ ", DisplayName = "Comment behind a header")]
+    [DataRow("/* h */", "/** v1\n    v2 */ ", DisplayName = "Documentation comment behind a header")]
+    [DataRow("/* h1\n   h2 */", "// v\n", DisplayName = "Line comment behind a header over several lines")]
+    public async Task CommentInFrontOfTheNewFirstDirectiveStartsItsLineBehindASemicolonOrAHeader(string front, string lead)
+    {
+        await AssertOrganizes($"{front} using Microsoft.Win32;\n{lead}using System;\n\nclass C\n{{\n    int x;\n}}",
+                              $"{front}\n{lead}using System;\n\nusing Microsoft.Win32;\n\nclass C\n{{\n    int x;\n}}",
+                              root => root);
+    }
+
+    /// <summary>
+    /// Verifies that the entry point the RH7201–RH7207 code fixes call writes a line break behind a comment that spans several lines
+    /// where it puts a directive or the code behind the block behind the comment, and no blank line there
+    /// </summary>
+    /// <param name="input">The source text</param>
+    /// <param name="expected">The organized text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-UNSUP-005")]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-USING-007")]
+    [DataRow("using System.Linq;\nusing System; /* core\n   types */", "using System; /* core\n   types */\nusing System.Linq;", DisplayName = "Last directive that moves up")]
+    [DataRow("using System.Linq; /* queries\n   only */\nusing System; class C;", "using System;\nusing System.Linq; /* queries\n   only */\n class C;", DisplayName = "Directive that becomes the last")]
+    public async Task CodePutBehindACommentOverSeveralLinesStartsTheNextLine(string input, string expected)
+    {
+        await AssertOrganizes(input, expected, root => root);
+    }
+
+    /// <summary>
     /// Selects the only namespace with a body in the document's root
     /// </summary>
     /// <param name="root">The document's root</param>

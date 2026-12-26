@@ -575,52 +575,6 @@ public class PrefixChainAnchorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a link behind the closing <c>*/</c> of a comment that starts its own line starts a line, so the link in
-    /// front of the comment stays the anchor
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-CHAIN-007")]
-    public void LinkBehindCommentThatStartsItsOwnLineStartsALineForTheAnchor()
-    {
-        // Arrange
-        const string input = """
-                             public class Sample
-                             {
-                                 public object M(dynamic x)
-                                 {
-                                     var a = x.Next
-
-                                              /* c
-                                     */ .Next
-                                         .Self();
-
-                                     return a;
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                public class Sample
-                                {
-                                    public object M(dynamic x)
-                                    {
-                                        var a = x.Next
-
-                                                 /* c
-                                        */
-                                                 .Next
-                                                 .Self();
-
-                                        return a;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that a chain behind a prefix of property reads aligns under the last of them inside a lambda body and inside
     /// an argument
     /// </summary>

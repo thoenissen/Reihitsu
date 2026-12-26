@@ -13,46 +13,6 @@ public class LineBreakInFrontOfTokenTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that a later call standing behind the closing line of a multi-line comment starts its own line
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-019")]
-    [Requirement("SHARED-COMMENT-012")]
-    public void LaterCallBehindMultiLineCommentTailStartsItsOwnLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(dynamic a)
-                                 {
-                                     var x = a.B()
-                                 /* one
-                                    two */ .C()
-                                 .D();
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(dynamic a)
-                                    {
-                                        var x = a.B()
-
-                                                 /* one
-                                       two */
-                                                 .C()
-                                                 .D();
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies the line break inserted behind a comma that ends in whitespace in a wrapped argument list
     /// </summary>
     [TestMethod]
@@ -276,6 +236,34 @@ public class LineBreakInFrontOfTokenTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a link behind a single-line comment on a line of its own already starts its line and
+    /// is left unchanged
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BREAK-019")]
+    public void LinkBehindSingleLineCommentOnItsOwnLineIsUnchanged()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 object M(dynamic a)
+                                 {
+                                     var r = a.B()
+                                              .C()
+
+                                              /* x */ .D();
+
+                                     return r;
+                                 }
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
     }
 
     #endregion // Methods

@@ -254,13 +254,35 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineTextAroundTheSemi
     [DataRow(" /* c */ /* d */;", " /* c */ /* d */;", "\r\n")]
     [DataRow(" /** d */;", " /** d */;", "\n")]
     [DataRow(" /** d */;", " /** d */;", "\r\n")]
-    [DataRow(" /* c\n   d */;", " /* c\n   d */;", "\n")]
-    [DataRow(" /* c\n   d */;", " /* c\n   d */;", "\r\n")]
     [Requirement("RH5110-003")]
     [Requirement("FMT-STRUCT-031")]
     public async Task CommentOnTheClosingBracesLineStaysWhenTheBodyIsLaidOut(string gap, string fixedGap, string endOfLine)
     {
         await VerifyTextBehindTheClosingBraceWhenTheBodyIsLaidOut(gap, fixedGap, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a type whose semicolon stands behind the closing line of a comment that spans several lines is reported, and the
+    /// formatter refuses the code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5110-003")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task SemicolonBehindTheLastLineOfAMultiLineCommentIsReportedWithoutFix(string endOfLine)
+    {
+        const string source = """
+                              class K<T> {|RH5110:where|} T : class
+                              {
+                                  int _a;
+                              } /* c
+                                 d */;
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

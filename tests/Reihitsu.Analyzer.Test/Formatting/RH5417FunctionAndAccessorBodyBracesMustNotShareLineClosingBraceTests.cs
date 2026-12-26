@@ -562,16 +562,17 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     }
 
     /// <summary>
-    /// Verifies that where the fixed member's chain starts on a line that begins with the tail of a multi-line documentation
-    /// comment, the closing brace stays behind the member, as the members on its lines do, under LF and CRLF
+    /// Verifies that a member behind the closing line of a comment that spans several lines is reported where the closing brace of its type shares
+    /// its line, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTheClosingBraceWhereTheChainStartsOnTheTailOfAComment(string endOfLine)
+    public async Task MemberBehindTheTailOfACommentInFrontOfTheClosingBraceOfItsTypeIsReportedWithoutFix(string endOfLine)
     {
         const string testCode = """
                                 class C
@@ -579,16 +580,8 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
                                     /** a
                                     b */ void M() {|RH5417:{|} } }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     /** a
-                                     b */ void M()
-                                     {
-                                     } }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>

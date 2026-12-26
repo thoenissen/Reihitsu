@@ -149,14 +149,15 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void ListBehindADelimitedCommentSpanningLinesStaysOnTheCommentsLastLine()
+    public void ListBehindParametersWithACommentSpanningLinesStaysOnTheDeclarationsLastLine()
     {
         // Arrange
         const string input = """
                              interface I
                              {
-                                 int this[int a /* x
-                                                y */] { get; }
+                                 int this[int a, /* x
+                                                y */
+                                          int b] { get; }
                              }
                              """;
 

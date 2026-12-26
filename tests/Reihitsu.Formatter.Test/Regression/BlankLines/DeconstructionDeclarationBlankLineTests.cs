@@ -523,10 +523,7 @@ public class DeconstructionDeclarationBlankLineTests : FormatterTestsBase
                                  {
                                      a++;
                                      ; var (b, c) = t;
-                                     a++; /* x
-                                     */ var (d, e) = t;
-                                     var (f, g) = t; /* y
-                                     */ M(a + b + c + d + e + f + g, t);
+                                     var (d, e) = t; M(a + b + c + d + e, t);
                                  }
                              }
                              """;
@@ -539,15 +536,9 @@ public class DeconstructionDeclarationBlankLineTests : FormatterTestsBase
                                         ;
 
                                         var (b, c) = t;
-
-                                        a++; /* x
-                                        */
-
                                         var (d, e) = t;
-                                        var (f, g) = t; /* y
-                                        */
 
-                                        M(a + b + c + d + e + f + g, t);
+                                        M(a + b + c + d + e, t);
                                     }
                                 }
                                 """;

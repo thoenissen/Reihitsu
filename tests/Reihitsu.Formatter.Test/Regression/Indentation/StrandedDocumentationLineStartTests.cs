@@ -93,26 +93,6 @@ public class StrandedDocumentationLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a closing brace behind the last line of a multi-line comment does not start
-    /// its line, so it is not placed
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-BLANK-008")]
-    public void ClosingBraceBehindLastLineOfMultiLineCommentIsNotPlaced()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int A; /* a
-                                 b */ }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies the specification example: a documentation comment written behind code in front of a chain link stays
     /// behind code, and the links behind it are aligned
     /// </summary>
