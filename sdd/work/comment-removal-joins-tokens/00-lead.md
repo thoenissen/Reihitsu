@@ -1,0 +1,31 @@
+# Lead state
+
+| | |
+|---|---|
+| Issue | thoenissen/Reihitsu#2504 (`agent-filed`: goals are proposals) |
+| Slug | comment-removal-joins-tokens |
+| Branch | claude/bold-hawking-d27gyh |
+| Pull request | #2505 (draft claim) |
+| Lane | bug-fix |
+
+**Lane reason.** Reported observed-versus-expected difference against the unchanged SHARED-FIX-003; no change doc. RH5104-004 as written demands the wrong result, so the spec author writes a clarification.
+
+**Roles.** Spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; none skipped.
+
+**Intake check.** `scripts/apply-fix.sh RH5104` on 12 fixtures (LF and CRLF) on `main`: the goal does not hold. `return/* c */ a;` → `returna;`, `int/* c */ x` → `intx`, `goto/* c */ x` → `gotox`, `a -/* c */ -b` → `a --b` (invalid results); `a +/* c */ ++b` → `a +++b`, `a -/* c */--b` → `a ---b` (`fixed`, changed meaning). The forms the issue lists as fixable are fixed correctly today.
+
+**Maintainer clarifications.** None. The two issue comments carry the agent footer; the later one says #2502 is merged (#2503) and this issue runs alone.
+
+## Maintainer answers
+
+_None yet._
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Claim | Is a change doc required? | No | The fix brings the code back to SHARED-FIX-003; the spec gains a clarification | SHARED-FIX-003 is unchanged and demands that the fix is withheld | – |
+
+## Follow-up candidates
+
+_None yet._
