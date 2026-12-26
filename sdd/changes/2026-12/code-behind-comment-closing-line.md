@@ -19,10 +19,10 @@ The formatter wrote the shape itself from inputs that do not hold it, wherever a
 
 - an accessor block or a get-only accessor list becomes an expression body, and code stands behind the removed brace;
 - a using directive with such a comment becomes the last one, and code stands on the line of the original last directive;
-- the last using directive moves up, and its comment ends the file without a final line break;
+- the last using directive moves up, and no line break moves with its comment: the comment ends the file without a final line break, or a documentation comment of the type below stands behind it on its line;
 - an `if` or `else` body gets braces, and the comment behind it ends the file without a final line break.
 
-A formatted file has no final line break (FMT-CLEAN-005), so the last two inputs are not odd ones.
+A formatted file has no final line break (FMT-CLEAN-005), so an input whose comment ends the file is not an odd one.
 
 Not refused, and formatted as today: code on the line below the `*/`, code behind a comment that starts and ends on one line, and a comment that spans several lines with nothing but comments or the end of the file behind it.
 
@@ -423,7 +423,54 @@ class C
 }
 ```
 
-Where nothing stands behind the removed brace on its line, which is how such code is usually written, the output is the same before and after. RH3209 and RH3210 are not affected: their fixes are withheld for a comment on the line of the code they change (SHARED-FIX-017).
+A documentation comment in front of that code, on the brace's line, starts the next line together with the code, as it does behind a `//` comment there. Input:
+
+```csharp
+class C
+{
+    private int _value;
+
+    int Value
+    {
+        get { return _value; }
+        set { _value = value; /* stored
+            as given */
+        } /** d */ }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    private int _value;
+
+    int Value
+    {
+        get => _value;
+        set => _value = value; /* stored
+            as given */ /** d */ }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    private int _value;
+
+    int Value
+    {
+        get => _value;
+        set => _value = value; /* stored
+            as given */
+    /** d */ }
+}
+```
+
+Where no code stands behind the removed brace on its line, which is how such code is usually written, the output is the same before and after, also when a documentation comment stands there. RH3209 and RH3210 are not affected: their fixes are withheld for a comment on the line of the code they change (SHARED-FIX-017).
 
 ### 8. A using directive that becomes the last one keeps code off its comment's last line
 
@@ -464,7 +511,7 @@ class C
 }
 ```
 
-Where the code behind the block starts a line of its own, the output is the same before and after.
+Where the code behind the block starts a line of its own, the output is the same before and after. It is also the same where a documentation comment of the type stands in front of the code on the line of the original last directive (`using System; /** d */ class C`): the comment gets a line of its own today already (FMT-DOC-001).
 
 The RH7201–RH7207 fixes write the same without the blank line. RH7203 (`Using directives must be ordered alphabetically by namespace`) is withheld for this input today, because it would change the comment's last line (SHARED-FIX-017); after, it no longer changes that line, so the fix is offered and gives
 
@@ -478,13 +525,16 @@ using System.Linq; /* queries
 }
 ```
 
-with the space the author wrote in front of `class C`, as behind a `//` comment today.
+with the space the author wrote in front of `class C`, as behind a `//` comment today. With `/** d */` in front of `class C` on that line, RH7203 is withheld today as well; after, the fix is offered, and `/** d */ class C` starts the next line.
 
 ### 9. A last using directive that moves up keeps the next directive off its comment's last line
 
-Where the last directive has a trailing comment over several lines that ends the file without a final line break, and the sort moves the directive up, the formatter writes the shape itself today.
+Where the last directive has a trailing comment over several lines, the sort moves the directive up, and no line break moves with it, the formatter writes the shape itself today. No line break moves with the directive in two cases:
 
-Input, with nothing behind the `*/`:
+- its comment ends the file without a final line break;
+- a documentation comment stands behind its comment on the comment's last line and documents the type below the block. It stays in front of the type, and the line break behind it stays with it (FMT-USING-006).
+
+Input of the first case, with nothing behind the `*/`:
 
 ```csharp
 using System.Linq;
@@ -507,9 +557,50 @@ using System; /* core
 using System.Linq;
 ```
 
-The same holds for `global using` directives, and in a file-scoped namespace. With a final line break behind the `*/`, the output is the same before and after.
+Input of the second case:
 
-RH7203 (`Using directives must be ordered alphabetically by namespace`) is withheld for this input today, as in section 8; after, the fix is offered and gives the same output as formatting. The fixes of RH7201, RH7202, and RH7204 to RH7207 sort the block in the same way, so what holds for RH7203 in sections 8 and 9 holds for them; the list is complete.
+```csharp
+using System.Linq;
+using System; /* core
+                 types */ /** d */
+class C
+{
+    int x;
+}
+```
+
+Before:
+
+```csharp
+using System; /* core
+                 types */ using System.Linq;
+
+/** d */
+class C
+{
+    int x;
+}
+```
+
+After:
+
+```csharp
+using System; /* core
+                 types */
+using System.Linq;
+
+/** d */
+class C
+{
+    int x;
+}
+```
+
+A `///` comment in place of `/** d */` gives the same.
+
+Both cases hold for `global using` directives and in a file-scoped namespace as well, the second also in a block namespace. With a line break directly behind the `*/`, the output is the same before and after. It is also the same where the documentation comment does not document a type, such as in front of a namespace, an attribute list of the file, or a statement: the comment then moves up with its directive, and its line break with it.
+
+RH7203 (`Using directives must be ordered alphabetically by namespace`) is withheld for the first input today, as in section 8; after, the fix is offered and gives the same output as formatting. The fixes of RH7201, RH7202, and RH7204 to RH7207 sort the block in the same way, so what holds for RH7203 in sections 8 and 9 holds for them; the list is complete. For an input of the second case, all seven fixes are withheld before and after.
 
 ### 10. The braces around an `if` or `else` body at the end of the file
 
@@ -542,7 +633,7 @@ if (args.Length > 0)
 }
 ```
 
-With a final line break behind the `*/`, or with a comment on one line, the output is the same before and after. The RH5405 (`Braces must not be omitted`) fix does not change: it writes this result today.
+The same holds where another comment stands behind the `*/` on its line and ends the file, such as `/* c */` or `/** d */`: it stays behind the `*/`, and the `}` starts the next line. With a line break behind the last comment, or with a comment on one line, the output is the same before and after, also when that last comment is a documentation comment, which the parser gives to the code below. The RH5405 (`Braces must not be omitted`) fix does not change: it writes this result today.
 
 ## Special cases
 
@@ -585,6 +676,8 @@ Asked whether the formatter keeps the code behind the `*/`, breaks the line in f
 ### A line break is written behind the comment (maintainer, this change, second batch, answer 2)
 
 The answer above does not cover an input that does not hold the shape, and the formatter must not write a shape it refuses (FMT-UNSUP-005), so the outputs of sections 7 to 10 had to change. Asked for each of the four whether the line break is written or the construct stays as written, the maintainer chose the line break in all four, with the results of the RH7201–RH7207 fixes that sections 8 and 9 show. The reason: it is the layout the formatter gives a `//` comment in the same place, or the same file with a final line break.
+
+The second case of section 9, a documentation comment of the type behind the comment, and the documentation comment of section 7 were found after that batch. They follow the same answer: the directive moves up, or the brace goes, in the same way, and the reason, the layout behind a `//` comment in the same place, gives exactly the outputs shown.
 
 ### The line break is stated once, by its cause
 

@@ -257,6 +257,32 @@ using System; /* core
 using System.Linq;
 ```
 
+Example — `/** d */` documents the type, so it stays in front of the type when `using System;` moves up (FMT-USING-006), and the line break behind it stays with it; the output is that of the formatter:
+
+```csharp
+using System.Linq;
+using System; /* core
+                 types */ /** d */
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System; /* core
+                 types */
+using System.Linq;
+
+/** d */
+class C
+{
+    int x;
+}
+```
+
+The other side: in front of `namespace N;`, `/** d */` documents nothing, so it moves up with `using System;`, and its line break already separates the two directives.
+
 ### FMT-USING-006 — Trailing comments travel with their directive
 
 A comment that trails a directive on its line MUST stay on that directive's line when the directive moves. When the moved directive is no longer the last of the block, a single-line comment it carries MUST be followed by a line break, and when it shares a line with a following directive, a block comment it carries MUST stay on its line and the line break MUST come after the comment. A documentation comment that trails a directive documents nothing in front of another directive, an attribute list, or a namespace, so it is such a comment: a `///` comment, the later lines of its run included (FMT-DOC-003), travels like a `//` comment and a `/** */` comment like a `/* */` comment (FMT-DOC-014). This holds behind the block's last directive as well, although the parser gives the comment there to the token behind the block: `using System; /// s` in front of a namespace moves up as a whole. A comment behind the last directive in front of a type is no such comment: it documents the type, so this phase leaves it in front of the type, and FMT-DOC-001 gives it a line of its own.
@@ -630,7 +656,7 @@ class C
 
 ### FMT-USING-007 — The block keeps its ending
 
-The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none. A comment that spans several lines, carried by the new last directive, MUST be closed the same way when code stands behind the block, as FMT-UNSUP-005 states; when nothing but the end of the file stands there, or when the comment starts and ends on one line, it needs none.
+The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none. A comment that spans several lines, carried by the new last directive, MUST be closed the same way when code stands behind the block on the line of the original last directive, as FMT-UNSUP-005 states, also when a documentation comment of the type stands in front of that code, which then starts the next line with it. When the code starts a line of its own, when nothing but the end of the file stands behind the block, or when the comment starts and ends on one line, it needs none.
 
 The one exception is the blank line of FMT-USING-010 (*Two `///` comments directly below each other*): where the last comment behind the directive that becomes the last one is a `///` comment, and the first comment that leads the token behind the block is a `///` comment on the next line, the formatter MUST write one blank line between the two, behind the ending. The other side: where the first comment behind the block is a `//` or `/** */` comment, where the block's last directive stays the last one, or where the ending already holds a blank line, the ending stays as it is.
 
