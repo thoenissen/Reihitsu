@@ -73,6 +73,7 @@ Batch 4 asked how `U+FEFF` and `U+001A` inside documentation comments affect the
 | 18 | Maintainer | Rows 14 and 17 | Overruled by batch 4. What was added for the two characters since 0793fd7 in specs, tests, and code goes; what 0793fd7 already held for them in comments and disabled text goes too. Row 15 (one owner of `ChangeText`) and the comment rewrap of 49364b4 stay. An architecture finding resolved by the maintainer's answer, so no repair round | One definition of whitespace is left for the text of comments and for the content of an element, so finding 2 has no cause any more | Decided by the maintainer | - |
 | 19 | Auditor | Finding 3 of `26-auditor.md`: the fixes of RH7201 to RH7207 write two line endings into a using block that holds another line ending than the document's. Repair round 3 | The seven fixes are withheld when the using block they rewrite holds a line break other than the detected line ending, with the cheap check the other moving fixes use; the diagnostics stay. SHARED-FIX-008 and change doc section 6 name them | They move lines as written, like the fixes SHARED-FIX-008 already withholds | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*): a file with mixed line endings, which RH5604 reports; named in the PR | - |
 | 20 | Implementer | Disputed test of `29-implementer.md`: a using block with a line that ends in `U+2029` expects the RH7207 fix | The test expects no fix; what it pinned about the comment's place moves to the formatter surface unless a test pins it there already | SHARED-USING-012: `U+2029` is a line break other than the detected one | Follows row 19 (withholding for a rare input class) | - |
+| 21 | Spec checker | Finding of `32-spec-checker.md`: SHARED-USING does not name `UsingDirectiveCodeFixUtilities` as a code owner | The spec author adds it in both places, still in round 3; the auditor of the round checks the two lines, so no further spec check runs | Two header lines | Spec bookkeeping | - |
 
 ## Follow-up candidates
 
@@ -103,4 +104,5 @@ Batch 4 asked how `U+FEFF` and `U+001A` inside documentation comments affect the
 - `origin/main` (de3226e) merged, spec conflicts resolved by the spec author (3604a7e, 27fe89c).
 - Cleaner (9410baf), spec checker (13b92c8): clean, consistent. Auditor on 13b92c8: findings 1 and 2 superseded, finding 3 (499c51a), repair round 3, the last.
 - Repair round 3: spec (f56554c), tests (82be36d), code (462ce48); one test disputed, row 20.
-- Next step: test implementer (`30`), cleaner (`31`), spec checker (`32`), auditor on the repair since 13b92c8 (`33`), validator (`34`). A further block is narrowed (`squad/repairs.md`).
+- Row 20 carried out (3e6772c); `origin/main` (e054353) merged; cleaner clean (6027f6c); spec checker one finding, row 21 (9414603).
+- Next step: spec author (`33`), auditor on the changes since 13b92c8 (`34`), validator (`35`). A further block is narrowed (`squad/repairs.md`).
