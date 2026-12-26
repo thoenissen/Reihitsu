@@ -359,7 +359,8 @@ public static partial class ReihitsuFormatter
 
     /// <summary>
     /// Rewrites the using block of one scope of a document as the using-directive phase rewrites it, and nothing else of the
-    /// document (FMT-PIPE-030). The phase reads the scope where it stands in the document and is the only phase that runs, so
+    /// document (FMT-PIPE-030), apart from the whitespace behind the token in front of the block where a line break replaces
+    /// it (FMT-USING-013). The phase reads the scope where it stands in the document and is the only phase that runs, so
     /// its output, the scope's indentation in front of a directive it moves onto a line of its own included, is the block's
     /// final layout
     /// </summary>

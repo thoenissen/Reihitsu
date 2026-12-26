@@ -68,3 +68,4 @@ Why A: the comment starts its line and reads as a comment of its own, as the mai
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-20 | blank-lines-members-types | #2309 |
+| 2026-12-26 | using-comment-own-line: `/* v */ using System;` below `extern alias X;`, or below a directive of its group, in the formatter's output | #2498 |

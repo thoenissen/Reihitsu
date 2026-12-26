@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | FMT-SPACE-046, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-015 |
+| Uses | FMT-SPACE-046, SHARED-FIX-017, FMT-BREAK-002, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-015 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -88,7 +88,7 @@ class C
 
 The formatter MUST place every using directive that follows another using directive of its block on a line of its own. A directive that shares a line with the directive in front of it MUST get a line break before it — replacing the whitespace that separated the two — and MUST be placed at the scope's indentation (SHARED-USING-010). When the two directives belong to different groups, the blank line of FMT-USING-002 is added as well.
 
-This requirement decides only the gap between two using directives. The line start of the block's first directive behind an extern alias directive or a file-scoped namespace's head, and of a file attribute list behind the block, is FMT-BREAK-064's, which the line-break phase applies. The output of FMT-PIPE-030 keeps both gaps as written, for two different reasons. The gap in front of the block is made of the trailing trivia of the token in front of the block and the first directive's leading trivia: that entry point changes nothing outside the block (FMT-PIPE-030), and the first directive's leading trivia stays at the top of the block (FMT-USING-009, FMT-USING-012). The gap behind the block is the block's ending, which the block keeps (FMT-USING-007).
+This requirement decides only the gap between two using directives. The line start of the block's first directive behind an extern alias directive or a file-scoped namespace's head, and of a file attribute list behind the block, is FMT-BREAK-064's, which the line-break phase applies. The output of FMT-PIPE-030 keeps both gaps as written, for two different reasons, apart from the line break that FMT-USING-013 writes in front of a comment that leads the directive taking the first position, with the blank line it keeps above that comment. The gap in front of the block is made of the trailing trivia of the token in front of the block and the first directive's leading trivia: that entry point changes nothing outside the block (FMT-PIPE-030), and the first directive's leading trivia stays at the top of the block (FMT-USING-009, FMT-USING-012). The gap behind the block is the block's ending, which the block keeps (FMT-USING-007).
 
 Why: One directive per line is what RH5114 requires, and it is the only layout in which the group structure and the per-directive comments of this phase are well defined. RH5114 checks only a using directive behind another one, and the gaps at the block's edges are not part of the block this phase rebuilds.
 
@@ -695,7 +695,7 @@ class C
 
 ### FMT-USING-008 — Leading comments travel with their directive
 
-A comment on the lines directly above a directive that is not the block's first MUST move with that directive and stay directly above it. When the directive starts a new group, the group's blank line MUST be placed above the comment.
+A comment on the lines directly above a directive that is not the block's first MUST move with that directive and stay directly above it. When the directive starts a new group, the group's blank line MUST be placed above the comment. When the directive takes the block's first position, FMT-USING-013 keeps the comment at the start of a line.
 
 Why: A comment above a directive is written for that directive, like a trailing one. Placing the separator above the comment keeps the comment attached to its directive and the group boundary visible (SHARED-USING-008).
 
@@ -753,7 +753,7 @@ class C
 
 ### FMT-USING-009 — The header above the first directive stays at the top
 
-When the reorder moves the block's original first directive away from the top, the comments in its leading trivia up to and including the last blank line among them MUST stay at the top of the block, and only the comments after that blank line MUST move with the directive. When no blank line separates the comments from the directive, all of them MUST stay at the top. What counts as a blank line is SHARED-BLANK-001. When that leading trivia holds a preprocessor directive, FMT-USING-012 applies instead.
+When the reorder moves the block's original first directive away from the top, the comments in its leading trivia up to and including the last blank line among them MUST stay at the top of the block, and only the comments after that blank line MUST move with the directive. When no blank line separates the comments from the directive, all of them MUST stay at the top. What counts as a blank line is SHARED-BLANK-001. Where the comments that stay at the top do not end their line, FMT-USING-013 decides whether a line break follows them. When that leading trivia holds a preprocessor directive, FMT-USING-012 applies instead.
 
 Why: The comments above the first using of a file are most often a file header — a copyright banner or a description of the file — and do not belong to whichever using happens to be first. A blank line is the only signal that separates a header from a comment written for the directive; without it, keeping the comment in place is the conservative choice.
 
@@ -1204,7 +1204,9 @@ In a block it reorders, the directive that takes the block's first position MUST
 
 A directive that shared its line with its predecessor is placed as SHARED-USING-010 states.
 
-Why: The comments above the first directive are a header or belong to one directive (FMT-USING-009); they say nothing about where the block is indented. The same block without them is organized with every directive at the original first directive's whitespace, and the comments must not change that. The RH7201–RH7207 code fixes take this phase's output as their final layout (FMT-PIPE-030), so a directive the phase leaves in column 0 stays there in the fix's result; in a namespace with a body that is not the column the formatter gives it (SHARED-FIX-007). The whitespace is kept as written, as the fix keeps it in front of the same block without the comments (SHARED-FIX-007, *Whitespace in front of the changed code*).
+**Where a line break starts the block.** Where FMT-USING-013 writes its line break, the block does not start at the whitespace of the line on which the original first directive stands. The first comment that leads the directive taking the first position MUST keep the whitespace at the start of its own line, and every directive that shared a line with the text in front of it in the source and starts a line in the result MUST start at the comment's whitespace, the original first directive included. A directive that started its line in the source keeps its own whitespace. Where FMT-USING-013 writes no line break, the whitespace of the original first directive's line decides, as stated above.
+
+Why: The comments above the first directive are a header or belong to one directive (FMT-USING-009); they say nothing about where the block is indented. The same block without them is organized with every directive at the original first directive's whitespace, and the comments must not change that. The RH7201–RH7207 code fixes take this phase's output as their final layout (FMT-PIPE-030), so a directive the phase leaves in column 0 stays there in the fix's result; in a namespace with a body that is not the column the formatter gives it (SHARED-FIX-007). The whitespace is kept as written, as the fix keeps it in front of the same block without the comments (SHARED-FIX-007, *Whitespace in front of the changed code*). The whitespace of a line that starts with the text in front of the block, such as a `{` or the head of a file-scoped namespace, shows where that text is indented, not the block. Once a comment starts the block on a line of its own, that comment shows it, and the directives that had no column of their own stand below it. Where the comment stands in the formatter's column, these directives then stand in the formatter's column too. Without such a comment, the first directive stays on the line of that text, and nothing starts the block on a line of its own.
 
 Example — the output of `OrganizeUsingDirectivesInDocumentAsync` with the namespace as scope, as the RH7203 fix passes it; the header stays at the top, and both directives stand in column 4:
 
@@ -1333,6 +1335,180 @@ class C
 ```
 
 Formatting the whole document then moves the comment and both directives to column 0 (FMT-INDENT); the code fixes do not.
+
+Example — FMT-USING-013 writes its line break behind an opening brace, in the output of the RH7201–RH7207 code fixes; `using Microsoft.Win32;`, which shared the line of the `{`, takes the column of `// v`:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+    // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+and so does `using System.IO;`, which shared the line of `using System;`:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+    // v
+    using System; using System.IO;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    // v
+    using System;
+    using System.IO;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+and behind a `;`, also when the line of the `;` is not indented:
+
+```csharp
+namespace N; using Microsoft.Win32;
+    // v
+    using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and behind the `;` of an extern alias directive:
+
+```csharp
+namespace N
+{ extern alias X; using Microsoft.Win32;
+    // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{ extern alias X;
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+The comment's column decides, also when a directive that started its line in the source stands in another one:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+  // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+  // v
+    using System;
+
+  using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+The other side — no comment leads `using System;`, so it stays behind the `{`, and `using Microsoft.Win32;` takes the whitespace of the brace's line. Formatting the whole document moves both:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{ using System;
+
+using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
 
 ### FMT-USING-012 — The leading trivia of a block with a directive in front stays at the top
 
@@ -1479,3 +1655,495 @@ class C
 The output of FMT-PIPE-030, which the RH7201–RH7207 code fixes use, keeps the region as written: `#region Usings` directly above `using System;`, and `#endregion` directly below `using System.Linq;`.
 
 A leading trivia without a preprocessor directive keeps FMT-USING-009's split: a comment behind the header's blank line moves with its directive, as FMT-USING-009's examples show.
+
+### FMT-USING-013 — A comment that starts its line keeps starting it at the top of the block
+
+When the reorder moves a directive to the block's first position, the first comment that leads it starts its line in the source, and the text that stays in front of that position does not end its line, the formatter MUST write a line break between that text and the comment, so the comment still starts its line. The comment's kind does not matter: `//`, `/* */`, `///`, or `/** */`. Where the comment ends does not matter either: when it ends on the directive's line, the directive stays behind it as written. A comment behind the directive in front does not start its line; it trails that directive and does not lead this one (SHARED-USING-008). The conditions and the details:
+
+- **The text that stays in front** is what the first position joins: the header kept at the top (FMT-USING-009, FMT-USING-012), or, without a header, the token in front of the block with the comments that trail it. It does not end its line where the block's original first directive shared a line with it. As explanation only, that token is the `{` of a namespace or the `;` of an extern alias directive or a file-scoped namespace's head, and such a header ends in a delimited comment in front of the original first directive on its line. Where that text ends its line, no line break is missing and none is written.
+- **A directive that no comment leads** stays behind that text, as the original first directive stood: the phase writes no line break there. In whole-document formatting, the line-break phase then starts the directive's line where FMT-BREAK-002 or FMT-BREAK-064 asks for it.
+- **The whitespace** at the end of that text goes, so its line does not end in whitespace; a comment in that text stays on its line.
+- **The blank line above the comment.** When one or more blank lines (SHARED-BLANK-001) stand directly above the comment in the source, the phase MUST write exactly one blank line above it, behind the line break, except below an opening brace. When none stands there, the phase MUST NOT write one; in whole-document formatting, the blank-line phase adds the one FMT-BLANK-011 asks for.
+- **Below an opening brace.** When the comment comes to stand directly below the line of an opening brace, or below a comment that trails the brace, the phase MUST NOT write a blank line above it, whether or not the source has one there (FMT-BLANK-007).
+
+Why: The author wrote the comment at the start of a line, for the directive below or behind it. On the line of the `{`, the `;`, or a header's comment, it reads as a remark on the namespace, the extern alias, or the header instead (FMT-USING-008). The condition is the line that is not ended, not a list of tokens, because every such text pulls the comment up in the same way. The code fixes run this phase alone (FMT-PIPE-030), so the phase has to write the line break itself and leave no whitespace in front of it. The blank line above a comment is the author's, as inside a group (FMT-USING-010): the phase keeps it, because RH5020 could otherwise report a comment that it does not report in the source, and adds none, because the blank-line phase owns that decision. Several blank lines become one, as inside a group. Where the source has none behind a `;`, RH5020 reports the comment in the output of the code fixes, as it does in the source, and formatting adds the blank line that FMT-BLANK-011 asks for. Below an opening brace, RH5022 would report the blank line.
+
+Example — the formatter's output behind the `{` of a namespace:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+    // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+and behind the `;` of a file-scoped namespace, where the blank line is FMT-BLANK-011's:
+
+```csharp
+namespace N; using Microsoft.Win32;
+/// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+
+/// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and behind the `;` of an extern alias directive:
+
+```csharp
+extern alias X; using Microsoft.Win32;
+/// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+extern alias X;
+
+/// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+Example — the output of the RH7201–RH7207 code fixes behind a `;`, without a blank line above the comment; FMT-USING-011 shows their output behind a `{`:
+
+```csharp
+namespace N; using Microsoft.Win32;
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and with one, which stays:
+
+```csharp
+namespace N; using Microsoft.Win32;
+
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and with several, of which one stays:
+
+```csharp
+namespace N; using Microsoft.Win32;
+
+
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+while a blank line above the comment does not stay below a `{`:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+
+    // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+Example — a comment that ends on the directive's line, in the formatter's output:
+
+```csharp
+namespace N; using Microsoft.Win32;
+/** v */ using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+
+/** v */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+The code fixes write the same without the blank line, since the source has none. They change no line that holds the comment, so SHARED-FIX-017 does not withhold them:
+
+```csharp
+namespace N;
+/** v */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+The comment may also start above the directive's line; behind the `{` of a namespace, the formatter and the code fixes write the same:
+
+```csharp
+namespace N
+{ using Microsoft.Win32;
+    /* v1
+       v2 */ using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{
+    /* v1
+       v2 */ using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+The other side — the comment does not start its line, so it trails `using Microsoft.Win32;` and moves with it (FMT-USING-006); the line break in front of `using System;` and the blank line are the line-break and blank-line phases':
+
+```csharp
+namespace N; using Microsoft.Win32; /* v */ using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+
+using System;
+
+using Microsoft.Win32; /* v */
+
+class C
+{
+    int x;
+}
+```
+
+Example — a header's comment in front of the original first directive on its line; no code fix is offered for the inputs of this example (SHARED-FIX-017), so the output is the formatter's:
+
+```csharp
+/* h */ using Microsoft.Win32;
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/* h */
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and with a blank line above the comment, which stays:
+
+```csharp
+/* h */ using Microsoft.Win32;
+
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/* h */
+
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and with a comment on the directive's line:
+
+```csharp
+/* h */ using Microsoft.Win32;
+/* v */ using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/* h */
+/* v */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and the same behind a `;`, where `/* h */` trails the `;` and stays on its line, and the blank line is FMT-BLANK-011's:
+
+```csharp
+namespace N; /* h */ using Microsoft.Win32;
+/// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N; /* h */
+
+/// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and behind a `{`, where the comment behind the brace stays on the brace's line:
+
+```csharp
+namespace N
+{ /* h */ using Microsoft.Win32;
+    // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{ /* h */
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+The other side — no comment leads `using System;`, so it stays behind the header's comment:
+
+```csharp
+/* h */ using Microsoft.Win32;
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+/* h */ using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and the text in front ends its line, so the comment behind the brace stays where it is and `// v` starts its line already:
+
+```csharp
+namespace N
+{ // h
+    using Microsoft.Win32;
+    // v
+    using System;
+
+    class C
+    {
+        int x;
+    }
+}
+```
+
+```csharp
+namespace N
+{ // h
+    // v
+    using System;
+
+    using Microsoft.Win32;
+
+    class C
+    {
+        int x;
+    }
+}
+```

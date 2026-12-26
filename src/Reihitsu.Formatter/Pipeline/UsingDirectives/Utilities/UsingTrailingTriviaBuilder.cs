@@ -110,6 +110,17 @@ internal static class UsingTrailingTriviaBuilder
     }
 
     /// <summary>
+    /// Removes the trailing run of whitespace and end-of-line trivia from a trivia list, keeping any
+    /// content — such as a comment — that precedes it
+    /// </summary>
+    /// <param name="trivia">Trivia list to strip</param>
+    /// <returns>The trivia list without its trailing layout trivia</returns>
+    public static SyntaxTriviaList StripTrailingLayoutTrivia(SyntaxTriviaList trivia)
+    {
+        return SyntaxFactory.TriviaList(trivia.Take(FindTrailingLayoutSplitIndex(trivia)));
+    }
+
+    /// <summary>
     /// Determines whether a directive must gain a line break before its successor in the rebuilt block.
     /// That is the case when its trailing trivia ends in an unterminated single-line comment, which would
     /// otherwise swallow whatever follows it, and when its trailing trivia contains no end-of-line trivia
@@ -204,17 +215,6 @@ internal static class UsingTrailingTriviaBuilder
     private static bool SpansLine(SyntaxTriviaList trivia)
     {
         return LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
-    }
-
-    /// <summary>
-    /// Removes the trailing run of whitespace and end-of-line trivia from a trivia list, keeping any
-    /// content — such as a comment — that precedes it
-    /// </summary>
-    /// <param name="trivia">Trivia list to strip</param>
-    /// <returns>The trivia list without its trailing layout trivia</returns>
-    private static SyntaxTriviaList StripTrailingLayoutTrivia(SyntaxTriviaList trivia)
-    {
-        return SyntaxFactory.TriviaList(trivia.Take(FindTrailingLayoutSplitIndex(trivia)));
     }
 
     /// <summary>
