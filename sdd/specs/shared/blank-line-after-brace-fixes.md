@@ -5,7 +5,7 @@
 | ID prefix | SHARED-AFTERBRACE |
 | Status | Active |
 | Code owners | — |
-| Uses | RH5104-002, SHARED-BLANK-003, FMT-BLANK-005, FMT-PIPE-010, SHARED-FIX-008, SHARED-FIX-017, SHARED-STMT-004, SHARED-STMT-007, RH5030-003, SHARED-COMMENT-013 |
+| Uses | RH5104-002, SHARED-BLANK-003, FMT-BLANK-005, FMT-PIPE-010, FMT-UNSUP-026, SHARED-FIX-008, SHARED-FIX-017, SHARED-STMT-004, SHARED-STMT-007, RH5030-003, SHARED-COMMENT-013 |
 
 This spec covers where a code fix puts the blank line that SHARED-BLANK-003 requires between a statement ending with `}` and the next statement of the same block or switch section — the RH5030 fix, which inserts it for the diagnostic it corrects, and the RH3208 fix, which inserts it after the block it creates. Whether the blank line is needed is SHARED-BLANK-003; each rule's spec states when its fix inserts one.
 
@@ -252,7 +252,7 @@ class C
 
 When at least one line break stands between the closing brace and the next statement and every such line break lies inside a comment, so that the statement starts behind the comment on the comment's last line, the RH3208 code fix MUST move the statement onto a new line below the comment's last line, with exactly one blank line in front of it, with the indentation SHARED-STMT-007 states. The comment keeps its text and its place behind the brace, and no whitespace stays at the end of its last line. Inserted line breaks MUST use the line ending SHARED-FIX-008 specifies. The RH5030 code fix withholds itself there instead (RH5030-003).
 
-Why: Inserting only a line break in front of the statement would land behind the comment, leave whitespace at the end of its line, and start the statement at the first column. Moving the statement out from behind the comment gives the output that the statement blank-line fixes give for a statement behind a comment that starts behind the statement before it (SHARED-STMT-004), and that the formatter gives for the same input. The moved statement is indented as the statements the statement blank-line fixes move do (SHARED-STMT-007).
+Why: Inserting only a line break in front of the statement would land behind the comment, leave whitespace at the end of its line, and start the statement at the first column. Moving the statement out from behind the comment gives the output that the statement blank-line fixes give for a statement behind a comment that starts behind the statement before it (SHARED-STMT-004). The formatter gives no layout to follow here: it refuses a document with code behind the closing line of a comment that spans several lines (FMT-UNSUP-026). The moved statement is indented as the statements the statement blank-line fixes move do (SHARED-STMT-007).
 
 Example — RH3208, in an interpolated string that spans lines, where RH5104 does not report the comment (RH5104-002):
 
