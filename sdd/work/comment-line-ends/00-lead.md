@@ -55,6 +55,9 @@ Batch 3 confirmed that rule:
 | 7 | Skeptic | The RH8305 fix leaves whitespace behind the end tag | Unchanged; one sentence in the change doc and the PR | FMT-PIPE-032 demands it | An unchanged requirement decides it | - |
 | 8 | Skeptic | The defect of `03-skeptic.md`, question 1 (a second pass changes the file) | Repaired in the spec by the rule of batch 3 | Everything counted is uniform after one pass | Decided by the maintainer | - |
 | 9 | Spec author | Which line ending does a code fix write, and when is a fix that moves code as written withheld, in a file with mixed line endings? | By the new count: answered pattern of batch 3, 1A | The answer's reason (everything that can be changed is counted) and the unchanged statement of SHARED-FIX-008 (a fix writes the detected line ending) give one output | Covered by the answer; listed in the PR | 187d94c |
+| 10 | Implementer | Disputed test 1 of `06-implementer.md`: the input has no line break, so its CRLF variant is the LF text | The test is wrong; the test implementer corrects the input | FMT-PIPE-007 gives the machine's line ending there | An unchanged part of the requirement decides it | - |
+| 11 | Implementer | Disputed test 2: an existing test expects a `U+2028` inside a `/* */` comment to stay | The expectation changes to the file's line ending | FMT-EOL-005 with the terminators of FMT-EOL-001 | The accepted change decides it (batch 1, 3A; batch 3, 1A) | - |
+| 12 | Implementer | Field split with a multi-line `/* */` comment and another member behind it on its line: the fix keeps the whitespace in the comment, the next format removes it | Left as written | FMT-PIPE-010 keeps a trailing trivia that code follows in the document; the shape is a rare input | Leaving a construct as written for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | 8bfc8a5 |
 
 ## Follow-up candidates
 
@@ -69,4 +72,5 @@ Batch 3 confirmed that rule:
 - Batches 2 and 3 answered.
 - Spec author: amendment, change doc Accepted (187d94c). Rows 6, 7, and 8 are carried out there.
 - Test implementer: tests written (926fca5).
-- Next step: implementer (`06-implementer.md`) with row 5, then cleaner, spec checker, auditor, validator.
+- Implementer: done, row 5 included (8bfc8a5); two tests disputed, rows 10 and 11.
+- Next step: test implementer corrects them (`07-test-implementer.md`), then cleaner, spec checker, auditor, validator.
