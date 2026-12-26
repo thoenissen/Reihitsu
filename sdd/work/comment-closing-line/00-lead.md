@@ -63,4 +63,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Regressions of e1d71dc repaired (08, 09). Documentation-comment cases specified (10) and tested (11, 4bb12b9). Now: spec author (13) and test implementer (14) in parallel for decision 12. Next: cleaner (15), spec checker (16), merge `main` if behind, Release build, auditor (full), validator, publish.
+Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. All spec, test, and production work done (01-14). Now: cleaner (15). Next: spec checker (16), merge `main` if behind, Release build, auditor (full), validator, publish.
