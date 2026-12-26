@@ -28,7 +28,7 @@ _None yet._
 | 2 | Spec author | Requirement of its own or exception in RH5104-004? | Own requirement RH5104-012 | Matches the other withholding requirements | Spec structure | 95b56ab |
 | 3 | Spec author | Judge the removal of the reported comment alone, or of every comment between the tokens (as RH3201-006)? | The reported comment alone | The wider check would withhold the safe fix for the first of two adjacent comments, which is offered today | Keeps today's safe output | 95b56ab |
 | 4 | Spec author | Withhold the fix or keep a space? | Withhold | The issue and SHARED-FIX-003 ask for it; a space contradicts RH5104-004 | SHARED-FIX-003 demands it | 95b56ab |
-| 5 | Skeptic | RH5104-012: third bullet and `Why:` | Correct both as skeptic findings 1 and 2 say | The bullet contradicts the second bullet and safe pairs; RH6025 supplies the space except behind a prefix operator | Today's correct outputs stay | – |
+| 5 | Skeptic | RH5104-012: third bullet and `Why:` | Correct both as skeptic findings 1 and 2 say | The bullet contradicts the second bullet and safe pairs; RH6025 supplies the space except behind a prefix operator | Today's correct outputs stay | 3e5d1f9 |
 | 6 | Skeptic | Which owner decides whether two tokens join? | The existing shared owner in `Reihitsu.Core`, `TokenSeparationUtilities`; no copy of RH3201's private check, and RH3201 is not changed | Agreed with a full reparse on every compiling gap, needs no second copy and no reparse per diagnostic | Component choice | – |
 | 7 | Skeptic | Issue goals | The exception is recorded in RH5104-012, referenced from RH5104-004; the whole class is covered, not only the listed inputs | Same purpose, stated by its cause | SHARED-FIX-003 demands it | – |
 
