@@ -1041,19 +1041,19 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that reordering a block keeps a delimited documentation comment on the line of the directive
-    /// it trails when a paragraph separator already ends that line
+    /// Verifies that no code fix is offered for a block in which a paragraph separator ends the line of a directive
+    /// in a document whose other line breaks are line feeds
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ReorderKeepsDelimitedDocumentationCommentBeforeParagraphSeparatorOnItsLine()
+    [Requirement("RH7207-004")]
+    [Requirement("SHARED-USING-012")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task BlockWithParagraphSeparatorBehindDirectiveIsReportedWithoutCodeFix()
     {
-        const string testCode = "using System.Text;\nusing System; /** first */\u2029using System.Linq;\n";
-        const string expected = "using System; /** first */\u2029using System.Linq;\nusing System.Text;\n";
+        const string testCode = "using {|RH7207:System.Text|};\nusing System; /** first */\u2029using System.Linq;\n";
 
-        var actual = await ApplyCodeFixAsync(testCode);
-
-        Assert.AreEqual(expected, actual);
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     /// <summary>
