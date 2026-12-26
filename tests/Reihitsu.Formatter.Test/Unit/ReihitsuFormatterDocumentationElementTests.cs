@@ -519,6 +519,131 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that an element with only an invisible character behind its start tag loses the character and keeps its lines, and
+    /// that the whitespace behind its end tag and the element below stay as written
+    /// </summary>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    [Requirement("FMT-PIPE-032")]
+    public async Task ElementLosesAnInvisibleCharacterBehindItsStartTag(string character)
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>¤
+                                 /// Only line.¤
+                                 /// </remarks>¤
+                                 /// <example>¤
+                                 /// Other.
+                                 /// </example>
+                                 void M(){int a=1;}
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// Only line.
+                                    /// </remarks>¤
+                                    /// <example>¤
+                                    /// Other.
+                                    /// </example>
+                                    void M(){int a=1;}
+                                }
+                                """;
+
+        await AssertLaysOut(ShowCharacter(input, character), ShowCharacter(expected, character), root => GetElement(root, "remarks"));
+    }
+
+    /// <summary>
+    /// Verifies that an element without content loses an invisible character behind its start tag and keeps its two lines
+    /// </summary>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    [Requirement("FMT-PIPE-032")]
+    public async Task ElementWithoutContentLosesAnInvisibleCharacterBehindItsStartTag(string character)
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>¤
+                                 /// </remarks>
+                                 int _a;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// </remarks>
+                                    int _a;
+                                }
+                                """;
+
+        await AssertLaysOut(ShowCharacter(input, character), ShowCharacter(expected, character), root => GetElement(root, "remarks"));
+    }
+
+    /// <summary>
+    /// Verifies that an element in a canonical shape loses the whitespace at the end of its lines, those of a nested element
+    /// included, although it is not rebuilt
+    /// </summary>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    [DataRow("   ", DisplayName = "Three spaces")]
+    [Requirement("FMT-PIPE-032")]
+    public async Task CanonicalElementLosesTheWhitespaceAtTheEndOfItsLines(string character)
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>¤
+                                 /// First line.¤
+                                 /// ¤
+                                 /// <para>¤
+                                 /// Second line.¤
+                                 /// </para>¤
+                                 /// </remarks>¤
+                                 int _a;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// First line.
+                                    ///
+                                    /// <para>
+                                    /// Second line.
+                                    /// </para>
+                                    /// </remarks>¤
+                                    int _a;
+                                }
+                                """;
+
+        await AssertLaysOut(ShowCharacter(input, character), ShowCharacter(expected, character), root => GetElement(root, "remarks"));
+    }
+
+    /// <summary>
+    /// Writes a character for every <c>¤</c>, so an invisible character stays visible in the source of a test
+    /// </summary>
+    /// <param name="text">Text with markers</param>
+    /// <param name="character">The character to write</param>
+    /// <returns>The text with the character</returns>
+    private static string ShowCharacter(string text, string character)
+    {
+        return text.Replace("¤", character, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Returns the first XML element with the given name in the documentation comments of the root
     /// </summary>
     /// <param name="root">The root of the document</param>

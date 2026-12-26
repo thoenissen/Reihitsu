@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1383,6 +1384,115 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                    """;
 
         await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a summary on two lines with an invisible character behind its start tag is reported, and that the fix removes
+    /// the character and moves the end tag
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\uFEFF")]
+    [DataRow("\r\n", "\uFEFF")]
+    [DataRow("\n", "\u001A")]
+    [DataRow("\r\n", "\u001A")]
+    [Requirement("RH8305-001")]
+    [Requirement("RH8305-004")]
+    public async Task VerifyTwoLineSummaryWithAnInvisibleCharacterIsReportedAndFixed(string endOfLine, string character)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary>¤
+                                  /// Runs.</summary>|}
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Runs.
+                                       /// </summary>
+                                       int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a summary on two lines whose only text is an invisible character is reported and gets the bare line of an
+    /// empty summary
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\uFEFF")]
+    [DataRow("\r\n", "\uFEFF")]
+    [DataRow("\n", "\u001A")]
+    [DataRow("\r\n", "\u001A")]
+    [Requirement("RH8305-001")]
+    [Requirement("RH8305-004")]
+    public async Task VerifyTwoLineSummaryWithoutOtherTextIsReportedAndFixed(string endOfLine, string character)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary>¤
+                                  /// </summary>|}
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       ///
+                                       /// </summary>
+                                       int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a summary on three lines with an invisible character behind its start tag is not reported
+    /// </summary>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    [Requirement("RH8305-002")]
+    public async Task VerifyThreeLineSummaryWithAnInvisibleCharacterDoesNotProduceDiagnostics(string character)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>¤
+                                  /// Runs.
+                                  /// </summary>
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(ShowCharacter(source, character));
+    }
+
+    /// <summary>
+    /// Writes a character for every <c>¤</c>, so an invisible character stays visible in the source of a test
+    /// </summary>
+    /// <param name="text">Text with markers</param>
+    /// <param name="character">The character to write</param>
+    /// <returns>The text with the character</returns>
+    private static string ShowCharacter(string text, string character)
+    {
+        return text.Replace("¤", character, StringComparison.Ordinal);
     }
 
     #endregion // Tests
