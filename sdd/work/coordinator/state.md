@@ -24,7 +24,7 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 5 on milestone 18 (2026-12-26): #2504 #2494 #2340 #1572 #959.
+Open issues: 4 on milestone 18 (2026-12-26): #2504 #2494 #1572 #959. #2340 moved to vNext by the maintainer (2026-12-26 12:13).
 
 Merged since (e): #2495 (#2363), #2498 (#2483), #2499 (#2482), #2500 (#2470), #2501 (#2492); earlier #2487 (#2290), #2489 (#2447).
 
@@ -32,7 +32,7 @@ Runs in progress: #2496 (#959; pipeline.md, cleanup.md, documentation-comments.m
 
 Start-now set: none new (2026-12-26 (c)).
 
-After-merge list: #959 → #1572 (last run; pipeline.md, comment-placement.md, blank-lines.md, line-breaks-statements.md). #2340 blocked (SDK 11.0.101): ask to move it to 1.11.0 when it is the only issue left, then `/coordinator finish`.
+After-merge list: #959 → #1572 (last run; pipeline.md, comment-placement.md, blank-lines.md, line-breaks-statements.md). When #1572, #2494, #2504 are done: `/coordinator finish`.
 
 Out of focus (maintainer 2026-12-25): runs from 1.11.0/1.12.0/Backlog are not given; plan-parallel.md keeps their order.
 
@@ -54,6 +54,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-26 (f): batch — no merge since (e) besides #2503; nothing new to start; #2340 now in vNext (maintainer). Left: #959 (in #2496) → #1572; #2494, #2504 given, no PR yet.
 Status 2026-12-26 (e): triage answered 1A; #2502 already merged (#2503), so given #2504 alone.
 Status 2026-12-26 (d): triage asked — #2504 (RH5104 fix joins the tokens around a removed comment) → 1.10.0, one run with #2502 (same fix, RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider) if #2502 has not started, else after it. 1A apply / 1B change; recommended 1A.
 Status 2026-12-26 (c): batch — #2495 #2498 #2499 #2500 #2501 merged; nothing new to start; #1572 waits for #959 (#2496); #2494 and #2502 given, no PR yet. SDK still 11.0.101.
@@ -82,4 +83,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`, 1.10.0 runs only (after #2363 + #959 → #1572). When only #2340 is left: ask to move it to 1.11.0, then `/coordinator finish`. Check at each batch whether a stable .NET SDK ships Roslyn 5.13 (#2340).
+On merges `/coordinator batch`, 1.10.0 runs only (#959 → #1572). When the milestone has no open issue and no run in progress: `/coordinator finish`.
