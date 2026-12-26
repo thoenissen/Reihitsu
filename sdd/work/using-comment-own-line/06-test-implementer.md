@@ -59,7 +59,7 @@ Code fix: `tests/Reihitsu.Analyzer.Test/Formatting/RH7207UsingDirectivesShouldBe
 Checked:
 
 - Every red case fails on its missing line break, blank line, column, or missing fix, read from the failure messages, with one group that fails elsewhere. For `//` and `/* */` directly behind a `{` or a `;`, the formatter tests fail in the FMT-PIPE-021 round-trip check: the output of `UsingDirectiveOrderingPhase` puts the comment on the token's line, where the reparsed text gives it to that token. The formatter's end result for these kinds behind a `;` already matches, as `04` says, so these cases are red for the phase, not for the final text.
-- Every expected formatter output is unchanged by the formatter on this head, and passes the same phase checks (all 60 cases, run on a temporary copy). RH7207 reports none of the expected fix outputs (same way, 53 cases; the Fix All scenario was not part of that check). Expected values come from the specs, not from changed code.
+- Every expected formatter output is unchanged by the formatter on this head, and passes the same phase checks (all 60 cases, run on a temporary copy). RH7207 reports none of the expected fix outputs (same way, 48 cases; the Fix All scenario was not part of that check). Expected values come from the specs, not from changed code.
 - Existing outputs: a search of all test projects for a first directive that shares its line with the text in front and a comment-led directive below it found no test that asserts a changed output. None was changed. All other RH7207 tests and all other tests with `UsingDirective` in their name pass.
 - `scripts/test.sh --project architecture`: 368 passed, so FMT-USING-013 is covered.
 
