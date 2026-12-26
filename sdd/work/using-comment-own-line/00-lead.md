@@ -54,4 +54,4 @@ None.
 
 ## State
 
-Last step: cleaner (08), `main` merged at 1ef8528, Release build green. Next: spec checker (09), auditor (10), validator (11).
+Last step: spec checker consistent (09). Next: full audit (10), then validator (11).
