@@ -23,15 +23,17 @@ Plan source: roadmap.md 1.10.0 and inventory/plan-1.10.0.md (in the history of `
 
 ## Plan
 
-Open issues: 9 on milestone 18 (2026-12-25): #2494 #2492 #2483 #2482 #2470 #2363 #2340 #1572 #959.
+Open issues: 5 on milestone 18 (2026-12-26): #2502 #2494 #2340 #1572 #959.
 
-Merged since (h): #2452 (R1), #2486 (R18 #1077), #2487 (R17 #2290), #2488 (R16 #1661), #2489 (#2447), #2490 (R13 #961), #2491 (R15 #1563); #2481 (vNext #2047). #1148 (R12) closed not planned. CI of main 0aabc44b still running.
+Merged since (e): #2495 (#2363), #2498 (#2483), #2499 (#2482), #2500 (#2470), #2501 (#2492); earlier #2487 (#2290), #2489 (#2447).
 
-Runs in progress: no open PR. Given, not started (no PR): #2494, #2492, #2483, #2482 (1.10.0); #1157, #2449, `#2145 #2144` (1.12.0); #2493 (Backlog).
+Runs in progress: #2496 (#959; pipeline.md, cleanup.md, documentation-comments.md, line-endings.md, CleanupPhase). Given, no PR yet: #2494 (RH3102 fix), #2502 (RH5104 fix).
 
-Start-now set (given 2026-12-25 (e)): #2363 (blank-lines.md, BlankLineEditor) · #959 (cleanup.md, pipeline.md, documentation-comments.md, line-endings.md, CleanupPhase, DocCommentElementNormalizer, RH8305 test) · #2470 (RH7501 fix) — 1.10.0; #1444 (RH5601, RH6004, RH6005, RH6021, RH7302) — 1.11.0; #1272 (RH5305, RH5306) — 1.12.0.
+Start-now set: none new (2026-12-26 (c)).
 
-After-merge list: #2363 + #959 → R21 #1572 (last 1.10.0 run); #959 → #1091 (RH8305 test; then #1449 → #1092 → #1341), #1355; #1444 + #959 → #1083; #1572 → #1585, `#1154 #1844`, `#1864 #2074`; new-rule chain after `#2145 #2144`: `#1827 #1739` → #2001 → `#1271 #2052` → #1930 → #1988 → #2233 → `#2252 #2251` → #1560 → #2359 → #1712 → #1159 → #2064 → `#1637 #1638`; #2254 alone, last; #2340 blocked (SDK 11.0.101), to 1.11.0 at finish if still blocked.
+After-merge list: #959 → #1572 (last run; pipeline.md, comment-placement.md, blank-lines.md, line-breaks-statements.md). #2340 blocked (SDK 11.0.101): ask to move it to 1.11.0 when it is the only issue left, then `/coordinator finish`.
+
+Out of focus (maintainer 2026-12-25): runs from 1.11.0/1.12.0/Backlog are not given; plan-parallel.md keeps their order.
 
 Source milestone of moved issues (for answers): 1.11.0 — 1349 1710 1294 1293 1711 1352 1292 1354 1265; 1.12.0 — 1158 1843 1155 1649 1273 2120 2124 2135 1650 1445 1033 1157 2449 2145 2144; Backlog — 2439; 1.11.0 also 1709 1448.
 
@@ -51,6 +53,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-26 (c): batch — #2495 #2498 #2499 #2500 #2501 merged; nothing new to start; #1572 waits for #959 (#2496); #2494 and #2502 given, no PR yet. SDK still 11.0.101.
 Status 2026-12-26 (b): triage answered 1A, applied; given #2502.
 Status 2026-12-26 (a): triage asked — #2502 (RH5104 fix vs. a directive behind the comment) → 1.10.0, own run, start now (sibling of #2447 #2492, both merged; RH5104 fix free). 1A apply / 1B change; recommended 1A.
 Status 2026-12-25 (f): focus on 1.10.0; remaining 1.10.0 runs: #2363 #959 #2470 #2494 #2492 #2483 #2482, then #1572; #2340 blocked. #2047: 1B, stays in vNext.
