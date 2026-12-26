@@ -32,7 +32,10 @@ Batch 1, the five questions of `01-spec-author.md` with the same labels. The mai
 4. 4A: when disabled text anywhere in the file holds `@"`, `@$"`, or `"""` (complete list), all disabled text of the file stays as written; comments still lose the whitespace.
 5. 5A: a code fix removes the whitespace from comments inside the construct it formats; disabled text, and comments above the construct, stay as written. The fix is still offered.
 
-Batch 2, the two questions of `03-skeptic.md` with the same labels, was asked in the chat together with the effect of 2A on the XML documentation file as information; waiting for the answers.
+Batch 2, the two questions of `03-skeptic.md` with the same labels, was asked in the chat together with the effect of 2A on the XML documentation file as information (no objection):
+
+- 2A: RH8402 ignores whitespace at the end of the header's lines, in the file and in the configuration, and its fix writes none.
+- 1: no option picked. The maintainer states a rule of their own: line breaks are counted over the whole file, whether they stand in a comment or not. Asked back in the chat with concrete inputs (batch 3): question 1, whether line breaks that always stay as written (string literals, disabled text kept by 4A) count too (1A: no, recommended; 1B: yes); question 2, whether RH5604 counts the same way (2A: yes, recommended; 2B: no). Waiting for the answers.
 
 ## Decisions taken
 
@@ -56,4 +59,4 @@ None yet.
 - Batch 1 answered.
 - Spec author: full draft with change doc (ba1839b).
 - Skeptic: verdict `output question` (d5dded8).
-- Next step: record the answers to batch 2; a fresh spec author amends (answers, rows 6 and 7, `04-spec-author.md`) and accepts the change doc; then the test implementer.
+- Next step: record the answers to batch 3; a fresh spec author amends (answers, rows 6 and 7, `04-spec-author.md`) and accepts the change doc; then the test implementer.
