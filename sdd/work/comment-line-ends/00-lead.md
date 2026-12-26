@@ -97,4 +97,5 @@ Batch 4 asked how `U+FEFF` and `U+001A` inside documentation comments affect the
 - Cleaner (49364b4) and spec checker (33132f9) on round 2: clean, consistent. Auditor on 33132f9: finding 1 closed, finding 2 of the same class (e9e8299), handled as an architecture finding, row 17.
 - Spec author: row 17 specified (a597c7a), one member open.
 - Batch 4 answered.
-- Next step: spec author (`20`), test implementer (`21`), implementer (`22`), cleaner (`23`), spec checker (`24`), auditor on the changes since 0793fd7 (`25`), validator (`26`).
+- Row 18 carried out: spec (dfc8c0d), tests (07a1ea9), code (877cca4).
+- Next step: cleaner (`23`), spec checker (`24`), auditor on the changes since 0793fd7 (`25`), validator (`26`).
