@@ -15,6 +15,8 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec author | Extend RH5104-007 or a requirement of its own? | RH5104-011 on its own, stated by its cause | The reason differs from RH5104-007 | Same outputs either way | 9301278 |
+| 2 | spec author | Withhold the fix, or also move the directive to its own line? | Withhold | Rare shape, no corpus hit; `sdd/policy.md`, *Code-fix coverage* | Withholding for a rare class is no output question | 9301278 |
 
 ## Follow-up candidates
 
@@ -22,4 +24,4 @@ None.
 
 ## State
 
-- Next step: spec author.
+- Done: spec author (01). Next step: skeptic (02).
