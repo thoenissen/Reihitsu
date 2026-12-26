@@ -53,6 +53,7 @@ None in the chat beyond the issue number.
 | 8 | Spec author (07) | e1d71dc moved a continuation line of the RH7101 fix two columns left for the input of 07 | Repaired before the audit: spec example, regression test, then the behavior of `main` restored (not an audit repair round) | FMT-PIPE-017 demands `main`'s output | An unchanged requirement decides it | – |
 | 9 | Implementer (09) | e1d71dc moved a documentation comment behind a removed accessor `}` to its own line | Repaired in 749cf58 before the audit; a fresh test implementer adds the missing test (11) | FMT-UNSUP-005 asks for no line break there; `main`'s output | An unchanged output, `main`'s | 749cf58 |
 | 10 | Implementer (09) | Change doc section 9 names only a comment that ends the file; `using System; /* a⏎b */ /** d */⏎class C { }` changes in the same way | Listed in section 9 by a spec author (10) and tested (11); shown in the pull request | Answer 2 as a pattern: a last using directive with such a comment moves up, and the next directive starts its own line; its reason, the layout behind a `//` comment, holds here | Decided by answer 2 | – |
+| 11 | Spec author (10) | Same gap in sections 7 and 8: a documentation comment and code on the removed brace's line start the next line together; `using System; /** d */ class C` keeps its formatter output, and the RH7203 fix goes from withheld to offered | Accepted, listed in the change doc, tested (11); shown in the pull request | Answer 2 as a pattern, on standing answer 3 | Decided by answer 2 | b97d1b9 |
 
 ## Follow-up candidates
 
