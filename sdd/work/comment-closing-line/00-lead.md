@@ -34,6 +34,11 @@ None in the chat beyond the issue number.
    - an unbraced `if` or `else` body whose such comment ends a file without a final line break: the created `}` starts its own line.
    The stated reason: the layout the formatter gives a `//` comment in the same place, or the same file with a final line break.
 
+3. **Standing answer for the rest of the run (chat, 2026-12-26, translated from German):** "I am not fully reachable during the time needed, so you should make any decisions that come up yourself." Asked for the time until the pull request is ready.
+   - An output question or escalation that comes up is decided by the lead instead of stopping the run, within answers 1 and 2: the outcome closest to them, else `main`'s output.
+   - Each such decision is recorded below as taken on this answer, and the pull request shows its input, old output, and new output, so the maintainer can overturn it.
+   - It covers decisions of this run only. Merging, and anything outside the run's branch, issues, and pull request, is not covered.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
