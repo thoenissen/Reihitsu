@@ -17,11 +17,16 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | spec author | Extend RH5104-007 or a requirement of its own? | RH5104-011 on its own, stated by its cause | The reason differs from RH5104-007 | Same outputs either way | 9301278 |
 | 2 | spec author | Withhold the fix, or also move the directive to its own line? | Withhold | Rare shape, no corpus hit; `sdd/policy.md`, *Code-fix coverage* | Withholding for a rare class is no output question | 9301278 |
+| 3 | skeptic | Cheap trivia check or re-parse of the result? | Cheap check on the trivia of the comment's line | `sdd/policy.md`: a guard is a cheap syntactic check | Same outputs | implementer's commit |
+| 4 | skeptic | Widen RH5104-011 to a permission like RH3201-010? | No, keep it as drafted | The wider one withdraws fixes offered today whose results compile | Nothing changes beyond SHARED-FIX-003 | 9301278 |
+| 5 | skeptic | `Why` of RH5104-011: the compiler ignores the comment only where documentation comments are parsed | Correct the sentence | As written it is false for documentation mode `None` | Wording of a `Why` only | spec author's second commit |
+| 6 | skeptic | The fix joins tokens when the comment touches the token in front of it: in this run? | No, follow-up issue | Another mechanism, pre-existing, and no output this run changes | Unchanged by this run | - |
 
 ## Follow-up candidates
 
-None.
+- `issue` (damages user code): RH5104's fix joins tokens when the comment touches the token in front of it; `return/* c */ a;` becomes `returna;`, `a = a +/* c */ ++b;` becomes `a = a +++b;`. From 02-skeptic.md.
+- `register` (sighting in `region-directive-behind-doc-comment-second-pass.md`): `} /** x */ #endregion` gets its blank line only in the second formatting pass. From 02-skeptic.md.
 
 ## State
 
-- Done: spec author (01). Next step: skeptic (02).
+- Done: spec author (01). skeptic (02, proceed). Next step: spec author corrects the `Why` (03), then test implementer (04).
