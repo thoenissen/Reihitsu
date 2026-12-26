@@ -73,4 +73,5 @@ Batch 3 confirmed that rule:
 - Spec author: amendment, change doc Accepted (187d94c). Rows 6, 7, and 8 are carried out there.
 - Test implementer: tests written (926fca5).
 - Implementer: done, row 5 included (8bfc8a5); two tests disputed, rows 10 and 11.
-- Next step: test implementer corrects them (`07-test-implementer.md`), then cleaner, spec checker, auditor, validator.
+- Test implementer: rows 10 and 11 carried out (09c48a6). `origin/main` (1ef8528) merged without conflicts.
+- Next step: cleaner (`08-cleaner.md`), then spec checker, auditor, validator.
