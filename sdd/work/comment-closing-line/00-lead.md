@@ -39,4 +39,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batch 1 answered (1A). Next: a fresh spec author writes the full draft (02), because the first one's context is large; then the skeptic.
+Batch 1 answered (1A). Draft written (02, commit 7597233). Next: skeptic (03); then batch 2 with the two output questions of 02 (get-only conversion and using sort that write the shape themselves) and the skeptic's; then the test implementer.
