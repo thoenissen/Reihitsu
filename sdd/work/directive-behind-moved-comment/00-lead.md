@@ -21,6 +21,7 @@ None.
 | 4 | skeptic | Widen RH5104-011 to a permission like RH3201-010? | No, keep it as drafted | The wider one withdraws fixes offered today whose results compile | Nothing changes beyond SHARED-FIX-003 | 9301278 |
 | 5 | skeptic | `Why` of RH5104-011: the compiler ignores the comment only where documentation comments are parsed | Correct the sentence | As written it is false for documentation mode `None` | Wording of a `Why` only | c1e4499 |
 | 6 | skeptic | The fix joins tokens when the comment touches the token in front of it: in this run? | No, follow-up issue | Another mechanism, pre-existing, and no output this run changes | Unchanged by this run | - |
+| 7 | validator | One default run, or its projects side by side? | Every project of the default run, side by side with `--no-build` behind one Release build | The session's instruction to split slow commands; same projects and tests, and an earlier run did the same | Test procedure only | - |
 
 ## Follow-up candidates
 
