@@ -400,12 +400,13 @@ public static partial class ReihitsuFormatter
     /// Lays out one element of a single-line documentation comment as the documentation-comment phase lays it out, and
     /// nothing else of the document (FMT-PIPE-032). The element is laid out where it stands in the document: every line it
     /// gains starts with the indentation in front of the <c>///</c> on the line of its start tag and ends with the
-    /// document's line ending, so the phase's output is the element's final text
+    /// document's line ending, so the phase's output is the element's final text. No line of
+    /// the element keeps whitespace at its end, also when the element is not rebuilt
     /// </summary>
     /// <param name="document">The Roslyn Document containing the element</param>
     /// <param name="element">The element, closed by an end tag of its own, in a <c>///</c> comment that starts its own line. Must belong to the document's syntax tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>A new Document with the element laid out, or the unchanged document when the element is already in a canonical shape</returns>
+    /// <returns>A new Document with the element laid out, or the unchanged document when the element is already in a canonical shape and none of its lines ends in whitespace</returns>
     /// <remarks>
     /// Neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006) are checked, and no input is
     /// refused as unsupported (FMT-UNSUP-002)

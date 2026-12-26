@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
+using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
@@ -427,20 +428,14 @@ internal sealed class RawStringLineShifts
                                                      int offset,
                                                      (int LineStart, int OldLength, int NewLength, int SpacesWidth) edit)
     {
-        var movedText = ReplaceIndentation(trivia.ToFullString(), offset, edit);
-
-        if (trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+        // The parser would read disabled text as code and the text of a settled comment as documentation
+        if (trivia.IsKind(SyntaxKind.DisabledTextTrivia)
+            || KeptDocumentationComments.IsSettled(trivia))
         {
-            return SyntaxFactory.DisabledText(movedText);
+            return TriviaListUtilities.ChangeText(trivia, text => ReplaceIndentation(text, offset, edit));
         }
 
-        // The parser would read the text of a settled comment as documentation
-        if (KeptDocumentationComments.IsSettled(trivia))
-        {
-            return KeptDocumentationComments.ChangeText(trivia, movedText);
-        }
-
-        var parsedTrivia = SyntaxFactory.ParseLeadingTrivia(movedText);
+        var parsedTrivia = SyntaxFactory.ParseLeadingTrivia(ReplaceIndentation(trivia.ToFullString(), offset, edit));
 
         return parsedTrivia.Count == 1
                && parsedTrivia[0].IsKind(trivia.Kind())

@@ -75,7 +75,8 @@ internal static class TriviaListUtilities
 
     /// <summary>
     /// Changes the text of a comment, documentation comments included, or of disabled text. The cleanup phase, the line-ending
-    /// phase, and the write-back of a node-level target change the line ends inside such a text here
+    /// phase, and the write-back of a node-level target change the line ends inside such a text here, and the indentation phase the
+    /// indentation of the lines of disabled text and of settled comments (<c>KeptDocumentationComments</c>) in raw strings
     /// </summary>
     /// <param name="trivia">The comment or the disabled text</param>
     /// <param name="change">The change, which leaves the kind of the comment as it is</param>

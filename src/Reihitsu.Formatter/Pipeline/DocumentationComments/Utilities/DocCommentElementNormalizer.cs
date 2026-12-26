@@ -72,7 +72,7 @@ internal static class DocCommentElementNormalizer
                                                                                       sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
         var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
         var startsBesideStartTag = DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
-                                   && GetLineNumber(sourceText, contentSpan.Start) == GetLineNumber(sourceText, element.StartTag.Span.End);
+                                   && StartsBesideStartTag(element, contentSpan, sourceText);
 
         if (startsBesideStartTag
             && contentLines.Count == 1
@@ -232,8 +232,26 @@ internal static class DocCommentElementNormalizer
 
         return startTagLine != endTagLine
                && DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
-               && (GetLineNumber(sourceText, contentSpan.Start) == startTagLine
+               && (StartsBesideStartTag(element, contentSpan, sourceText)
                    || GetLineNumber(sourceText, contentSpan.End) == endTagLine);
+    }
+
+    /// <summary>
+    /// Determines whether the content of the specified element starts on the line on which its start tag ends. The content span
+    /// also holds the characters that Unicode does not classify as white space but the formatter removes at the end of a line,
+    /// such as <c>U+FEFF</c>; when only such characters stand behind the start tag on its line, they are no content (FMT-DOC-009)
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <param name="contentSpan">Span of the element's content (see <see cref="DocumentationCommentUtilities.GetContentSpan"/>)</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if the content starts beside the start tag</returns>
+    private static bool StartsBesideStartTag(XmlElementSyntax element, TextSpan contentSpan, SourceText sourceText)
+    {
+        var startTagEnd = element.StartTag.Span.End;
+        var startTagLine = sourceText.Lines.GetLineFromPosition(startTagEnd);
+
+        return contentSpan.Start <= startTagLine.End
+               && LineEndingUtilities.TrimLineEnds(sourceText.ToString(TextSpan.FromBounds(startTagEnd, startTagLine.End))).Length > 0;
     }
 
     /// <summary>
