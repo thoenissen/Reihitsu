@@ -398,7 +398,7 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
     public async Task EmptyIndentedSummaryGetsAnEmptyLineWithoutIndentation()
     {
         const string input = "///   <summary></summary>\npublic class C\n{\n}";
-        const string expected = "///   <summary>\n/// \n///   </summary>\npublic class C\n{\n}";
+        const string expected = "///   <summary>\n///\n///   </summary>\npublic class C\n{\n}";
 
         await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
     }

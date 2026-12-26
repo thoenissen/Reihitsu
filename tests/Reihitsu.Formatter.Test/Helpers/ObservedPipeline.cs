@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 using Microsoft.CodeAnalysis;
@@ -34,6 +35,20 @@ public static class ObservedPipeline
     public const string LineEndingsPhaseName = "PreparationPhase/LineEndings";
 
     #endregion // Constants
+
+    #region Fields
+
+    /// <summary>
+    /// The openings of a string that can span lines; one of them in the disabled text of a file keeps all of its disabled text
+    /// </summary>
+    private static readonly string[] _spanningStringOpenings = ["@\"", "@$\"", "\"\"\""];
+
+    /// <summary>
+    /// Matches one line break inside the text of a comment or of disabled text
+    /// </summary>
+    private static readonly Regex _lineBreakInText = new("\\r\\n|[\\r\\n\\u0085\\u2028\\u2029]", RegexOptions.None, Regex.InfiniteMatchTimeout);
+
+    #endregion // Fields
 
     #region Methods
 
@@ -142,9 +157,9 @@ public static class ObservedPipeline
 
     /// <summary>
     /// Describes every line break that the line-ending rules cover and that differs from the given line ending: end-of-line
-    /// trivia between tokens, the line break that ends a directive, and the newlines of a documentation comment. Line breaks
-    /// inside literals, inside comments that are not documentation comments, and inside disabled text are not reported,
-    /// because they are part of the text of a token or a trivia and not line breaks of their own
+    /// trivia between tokens, the line break that ends a directive, the newlines of a documentation comment, the line breaks
+    /// inside a block comment, and the line breaks inside disabled text, unless the disabled text of the file holds the opening
+    /// of a string that can span lines and is therefore kept as written. Line breaks inside literals are not reported
     /// </summary>
     /// <param name="root">The syntax root to scan</param>
     /// <param name="endOfLine">The line ending every reported line break should have</param>
@@ -172,6 +187,8 @@ public static class ObservedPipeline
                 findings.Add(DescribeLineBreak(token.Text, token.GetLocation(), "documentation newline"));
             }
         }
+
+        AddForeignLineBreaksInText(root, endOfLine, findings);
 
         return findings;
     }
@@ -227,6 +244,30 @@ public static class ObservedPipeline
                     findings.Add(Describe(directiveTrivia, "directive whitespace"));
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Describes every line break inside a block comment that differs from the given line ending, and every such line break inside
+    /// disabled text, unless some disabled text of the file holds the opening of a string that can span lines
+    /// </summary>
+    /// <param name="root">The syntax root to scan</param>
+    /// <param name="endOfLine">The line ending every reported line break should have</param>
+    /// <param name="findings">The descriptions found so far, which the new ones are appended to</param>
+    private static void AddForeignLineBreaksInText(SyntaxNode root, string endOfLine, List<string> findings)
+    {
+        var disabledTexts = root.DescendantTrivia()
+                                .Where(trivia => trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+                                .ToList();
+        var keepsDisabledText = disabledTexts.Exists(trivia => Array.Exists(_spanningStringOpenings, trivia.ToFullString().Contains));
+        var comments = root.DescendantTrivia(descendIntoTrivia: true)
+                           .Where(trivia => trivia.IsKind(SyntaxKind.MultiLineCommentTrivia));
+
+        foreach (var trivia in keepsDisabledText ? comments : comments.Concat(disabledTexts))
+        {
+            findings.AddRange(_lineBreakInText.Matches(trivia.ToFullString())
+                                              .Where(match => match.Value != endOfLine)
+                                              .Select(match => DescribeLineBreak(match.Value, trivia.GetLocation(), "comment or disabled text")));
         }
     }
 

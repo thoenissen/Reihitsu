@@ -157,10 +157,6 @@ public class FinalLineBreakTests : FormatterTestsBase
     [DataRow("/// <![CDATA[ x", DisplayName = "Unclosed CDATA section")]
     [DataRow("/// <!-- x", DisplayName = "Unclosed XML comment")]
     [DataRow("/// <?pi x", DisplayName = "Unclosed processing instruction")]
-    [DataRow("/// x   ", DisplayName = "Whitespace at the end of text")]
-    [DataRow("/// <summary   ", DisplayName = "Whitespace at the end of tag")]
-    [DataRow("/// <a b=\"x   ", DisplayName = "Whitespace at the end of attribute value")]
-    [DataRow("/// <!-- x   ", DisplayName = "Whitespace at the end of XML comment")]
     public void FileThatEndsInADocumentationCommentEndsWithTheComment(string comment)
     {
         AssertEndsWith(ClassInFront, comment);
@@ -168,22 +164,43 @@ public class FinalLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that on a last line that holds nothing but <c>///</c> and whitespace the whitespace stays, because a comment at the
-    /// end of a file documents nothing, and that only the line break behind it is removed
+    /// Verifies that the whitespace at the end of a documentation comment that ends the file is removed together with what follows
+    /// it, inside text, a tag, an attribute value, and an XML comment alike
+    /// </summary>
+    /// <param name="comment">The comment that ends the file, without whitespace at its end</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-006")]
+    [Requirement("FMT-CLEAN-012")]
+    [DataRow("/// x", DisplayName = "Text")]
+    [DataRow("/// <summary", DisplayName = "Tag")]
+    [DataRow("/// <a b=\"x", DisplayName = "Attribute value")]
+    [DataRow("/// <!-- x", DisplayName = "XML comment")]
+    public void WhitespaceAtTheEndOfADocumentationCommentThatEndsTheFileIsRemoved(string comment)
+    {
+        foreach (var tail in _tails)
+        {
+            AssertRuleResult($"{ClassInFront}{comment}   {tail}", $"{ClassInFront}{comment}");
+            AssertRuleResult($"{comment}   {tail}", comment);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a last line that holds nothing but <c>///</c> and whitespace loses the whitespace and the line break behind it,
+    /// also for a single space, although a comment at the end of a file documents nothing
     /// </summary>
     /// <param name="comment">The comment that ends the file</param>
     [TestMethod]
     [Requirement("FMT-CLEAN-006")]
-    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-CLEAN-012")]
     [Requirement("FMT-PIPE-004")]
     [DataRow("///   ", DisplayName = "Three spaces")]
     [DataRow("/// x\n///   ", DisplayName = "Three spaces behind a line with content")]
     [DataRow("/// ", DisplayName = "One space")]
-    public void WhitespaceOnALastDocumentationLineWithoutContentStays(string comment)
+    public void WhitespaceOnALastDocumentationLineWithoutContentIsRemoved(string comment)
     {
         foreach (var tail in _tails)
         {
-            AssertRuleResult($"{ClassInFront}{comment}{tail}", $"{ClassInFront}{comment}");
+            AssertRuleResult($"{ClassInFront}{comment}{tail}", $"{ClassInFront}{comment.TrimEnd()}");
         }
     }
 

@@ -7,8 +7,9 @@ namespace Reihitsu.Formatter.Test.Unit.Pipeline;
 
 /// <summary>
 /// Tests that observe every phase of the production pipeline: after the preparation phase, no phase receives or returns an
-/// end-of-line trivia, a line break that ends a directive, or a newline of a documentation comment other than the detected
-/// line ending, while the line breaks inside literals, comments, and disabled text keep their characters
+/// end-of-line trivia, a line break that ends a directive, or a line break inside a comment other than the detected line
+/// ending, and none inside disabled text that is not kept as written, while the line breaks inside literals and inside disabled
+/// text that is kept as written keep their characters
 /// </summary>
 [TestClass]
 public class PhaseLineEndingOwnershipTests : FormatterTestsBase
@@ -21,7 +22,7 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
     private const string ForeignLineBreakPlaceholder = "¶";
 
     /// <summary>
-    /// Placeholder for a line break inside a literal, a comment, or disabled text, which keeps its characters
+    /// Placeholder for a line break inside a literal, or inside disabled text that is kept as written, which keeps its characters
     /// </summary>
     private const string KeptLineBreakPlaceholder = "¤";
 
@@ -165,11 +166,14 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a foreign line break between tokens, at the end of a directive, and inside a documentation comment of an
-    /// LF or CRLF file is rewritten by the preparation phase, so no later phase receives or returns it
+    /// Verifies that a foreign line break between tokens, at the end of a directive, inside a documentation comment, inside a
+    /// block comment, and inside disabled text of an LF or CRLF file is rewritten by the preparation phase, so no later phase
+    /// receives or returns it
     /// </summary>
     /// <param name="terminator">The foreign terminator, or <c>other</c> for the other of LF and CRLF</param>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
+    [Requirement("FMT-EOL-006")]
     [Requirement("FMT-PIPE-019")]
     [DataRow("\r")]
     [DataRow("\u0085")]
@@ -178,26 +182,27 @@ public class PhaseLineEndingOwnershipTests : FormatterTestsBase
     [DataRow(OtherLineEnding)]
     public void ForeignLineBreaksOfTheInputAreRewrittenBeforeEveryLaterPhase(string terminator)
     {
-        const string input = "class C\n{\n    #region Fields¶¶    private int _a;¶    private int _b;\n\n    #endregion // Fields\n\n    /// <summary>¶    /// Doc¶    /// </summary>\n    private void M()\n    {\n    }\n}";
-        const string expected = "class C\n{\n    #region Fields\n\n    private int _a;\n    private int _b;\n\n    #endregion // Fields\n\n    /// <summary>\n    /// Doc\n    /// </summary>\n    private void M()\n    {\n    }\n}";
+        const string input = "class C\n{\n    #region Fields¶¶    private int _a;¶    private int _b; /* a¶b */\n\n#if false\n    a¶b¶#endif\n\n    #endregion // Fields\n\n    /// <summary>¶    /// Doc¶    /// </summary>\n    private void M()\n    {\n    }\n}";
+        const string expected = "class C\n{\n    #region Fields\n\n    private int _a;\n    private int _b; /* a\nb */\n\n#if false\n    a\nb\n#endif\n\n    #endregion // Fields\n\n    /// <summary>\n    /// Doc\n    /// </summary>\n    private void M()\n    {\n    }\n}";
 
         AssertEveryPhaseUsesTheDetectedLineEnding(input, expected, terminator);
     }
 
     /// <summary>
-    /// Verifies that a lone <c>\r</c> or a U+2028 inside a verbatim string, inside a multi-line raw string, inside a block
-    /// comment, and inside disabled text of an LF or CRLF file keeps its characters through every phase, while every line
-    /// break the line-ending rules cover is the detected line ending in the output of every phase
+    /// Verifies that a lone <c>\r</c> or a U+2028 inside a verbatim string, inside a multi-line raw string, and inside disabled
+    /// text that holds the opening of a verbatim string keeps its characters through every phase of an LF or CRLF file, while
+    /// every line break the line-ending rules cover is the detected line ending in the output of every phase
     /// </summary>
-    /// <param name="terminator">The terminator inside the literals, the comment, and the disabled text</param>
+    /// <param name="terminator">The terminator inside the literals and the disabled text</param>
     [TestMethod]
     [Requirement("FMT-PIPE-019")]
     [Requirement("FMT-EOL-004")]
+    [Requirement("FMT-PIPE-043")]
     [DataRow("\r")]
     [DataRow("\u2028")]
-    public void LineBreaksInsideLiteralsCommentsAndDisabledTextKeepTheirCharacters(string terminator)
+    public void LineBreaksInsideLiteralsAndKeptDisabledTextKeepTheirCharacters(string terminator)
     {
-        const string input = "class C\n{\n    private string _s = @\"a¤b\";\n    private string _r = \"\"\"\n                        a¤                        b\n                        \"\"\";\n    private int _x; /* a¤b */\n#if false\n    a¤b\n#endif\n}";
+        const string input = "class C\n{\n    private string _s = @\"a¤b\";\n    private string _r = \"\"\"\n                        a¤                        b\n                        \"\"\";\n    private int _x;\n#if false\n    s = @\"a¤b\";\n#endif\n}";
 
         AssertEveryPhaseUsesTheDetectedLineEnding(input, input, keptTerminator: terminator);
     }

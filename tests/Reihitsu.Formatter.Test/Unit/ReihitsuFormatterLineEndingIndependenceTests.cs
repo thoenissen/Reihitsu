@@ -25,7 +25,7 @@ public class ReihitsuFormatterLineEndingIndependenceTests
     private const char RewrittenLineBreakPlaceholder = '¶';
 
     /// <summary>
-    /// Placeholder for a line break inside a literal, a comment, or disabled text, which keeps its characters
+    /// Placeholder for a line break inside a literal, or inside disabled text that is kept as written, which keeps its characters
     /// </summary>
     private const string KeptLineBreakPlaceholder = "¤";
 
@@ -133,25 +133,22 @@ public class ReihitsuFormatterLineEndingIndependenceTests
 
     /// <summary>
     /// Verifies that a file saved with a lone <c>\r</c> after every line, with a lone <c>\r</c> or a U+2028 kept inside a
-    /// verbatim string, a multi-line raw string, a block comment behind code, a block comment that starts its line, or
-    /// disabled text, gets the result of its copy saved with <c>\n</c> in which that kept line break is unchanged
+    /// verbatim string, a multi-line raw string, or disabled text that holds the opening of a string that can span lines, gets the
+    /// result of its copy saved with <c>\n</c> in which that kept line break is unchanged
     /// </summary>
     /// <param name="template">The file, where <c>¶</c> marks a rewritten line break, <c>¤</c> a kept one, and <c>§</c> a kept one that the file writes as a lone <c>\r</c></param>
     /// <param name="keptTerminator">The terminator of the kept line break</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-020")]
+    [Requirement("FMT-PIPE-043")]
     [DataRow("class C¶{¶    private string _s = @\"a¤b\";¶}¶", "\r")]
     [DataRow("class C¶{¶    private string _s = @\"a¤b\";¶}¶", "\u2028")]
     [DataRow("class C¶{¶    private string _r = \"\"\"§                        a¤                        b§                        \"\"\";¶}¶", "\r")]
     [DataRow("class C¶{¶    private string _r = \"\"\"§                        a¤                        b§                        \"\"\";¶}¶", "\u2028")]
-    [DataRow("class C¶{¶    private int _x; /* a¤b */¶}¶", "\r")]
-    [DataRow("class C¶{¶    private int _x; /* a¤b */¶}¶", "\u2028")]
-    [DataRow("class C¶{¶    void M()¶    {¶        /* a¤b */¶        Foo();¶    }¶}¶", "\r")]
-    [DataRow("class C¶{¶    void M()¶    {¶        /* a¤b */¶        Foo();¶    }¶}¶", "\u2028")]
-    [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        a¤b§#endif¶        Foo();¶    }¶}¶", "\r")]
-    [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        a¤b§#endif¶        Foo();¶    }¶}¶", "\u2028")]
-    public async Task KeptLineBreaksInsideLiteralsCommentsAndDisabledTextAreTheSameInTheCopy(string template, string keptTerminator)
+    [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        s = @\"a¤b\";§#endif¶        Foo();¶    }¶}¶", "\r")]
+    [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        s = @\"a¤b\";§#endif¶        Foo();¶    }¶}¶", "\u2028")]
+    public async Task KeptLineBreaksInsideLiteralsAndKeptDisabledTextAreTheSameInTheCopy(string template, string keptTerminator)
     {
         var kept = template.Replace(KeptLineBreakPlaceholder, keptTerminator)
                            .Replace(KeptFileLineBreakPlaceholder, "\r");
@@ -164,6 +161,29 @@ public class ReihitsuFormatterLineEndingIndependenceTests
         {
             Assert.Contains($"a{keptTerminator}", output, "The kept line break should keep its characters.");
         }
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks inside a block comment, behind code and on lines of its own, and inside disabled text without
+    /// the opening of a string that can span lines are among the rewritten ones: a file whose every line break is a lone <c>\r</c>,
+    /// U+0085, U+2028, or U+2029 gets the result of its copy saved with <c>\n</c>
+    /// </summary>
+    /// <param name="terminator">The terminator after every line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-EOL-005")]
+    [Requirement("FMT-EOL-006")]
+    [Requirement("FMT-PIPE-020")]
+    [DataRow("\r")]
+    [DataRow("\u0085")]
+    [DataRow("\u2028")]
+    [DataRow("\u2029")]
+    public async Task LineBreaksInsideCommentsAndDisabledTextGiveTheLayoutOfTheLineFeedCopy(string terminator)
+    {
+        const string template = "class C¶{¶    private int _x; /* a¶b */¶¶    void M()¶    {¶            /* c¶d */¶#if false¶        e¶    f¶#endif¶        Foo();¶    }¶}¶";
+        const string expected = "class C\n{\n    private int _x; /* a\nb */\n\n    void M()\n    {\n        /* c\nd */\n#if false\n        e\n    f\n#endif\n        Foo();\n    }\n}";
+
+        await AssertSameOutputAsCopy(Fill(template, terminator), Fill(template, "\n"), expected);
     }
 
     /// <summary>

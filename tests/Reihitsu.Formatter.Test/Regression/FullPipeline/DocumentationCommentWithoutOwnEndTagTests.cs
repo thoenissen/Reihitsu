@@ -250,17 +250,20 @@ public class DocumentationCommentWithoutOwnEndTagTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a one-line remarks element without an end tag whose line ends in white space is left as written
+    /// Verifies that a one-line remarks element without an end tag whose line ends in white space keeps its text and loses the
+    /// white space
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
     [Requirement("FMT-DOC-013")]
-    public void OneLineRemarksWithoutEndTagEndingInWhiteSpaceIsLeftAsWritten()
+    public void OneLineRemarksWithoutEndTagLosesOnlyTheWhiteSpaceAtItsEnd()
     {
         // Arrange
         const string input = "class C\n{\n    /// <summary>\n    /// S\n    /// </summary>\n    /// <remarks>a   \n    int A;\n}";
+        const string expected = "class C\n{\n    /// <summary>\n    /// S\n    /// </summary>\n    /// <remarks>a\n    int A;\n}";
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

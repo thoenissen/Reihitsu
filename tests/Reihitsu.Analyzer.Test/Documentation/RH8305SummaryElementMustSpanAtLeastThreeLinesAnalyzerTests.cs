@@ -168,18 +168,24 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that an empty single-line summary is detected and fixed to the three-line form
+    /// Verifies the specification example: a summary without text on one line, without and with a space between its tags, is
+    /// detected and fixed to the three-line form, whose middle line holds nothing behind the <c>///</c>
     /// </summary>
+    /// <param name="summary">The summary</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("FMT-PIPE-032")]
     [Requirement("RH8305-001")]
     [Requirement("RH8305-003")]
-    public async Task VerifyEmptySingleLineSummaryIsDetectedAndFixed()
+    [Requirement("RH8305-004")]
+    [DataRow("<summary></summary>", DisplayName = "No content")]
+    [DataRow("<summary> </summary>", DisplayName = "One space")]
+    public async Task VerifyEmptySingleLineSummaryIsDetectedAndFixed(string summary)
     {
         const string testData = """
                                 internal class TestClass
                                 {
-                                    /// {|#0:<summary></summary>|}
+                                    /// {|#0:SUMMARY|}
                                     void Method()
                                     {
                                     }
@@ -189,7 +195,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                  internal class TestClass
                                  {
                                      /// <summary>
-                                     /// 
+                                     ///
                                      /// </summary>
                                      void Method()
                                      {
@@ -197,7 +203,28 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData.Replace("SUMMARY", summary, System.StringComparison.Ordinal),
+                     fixedData,
+                     Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the whitespace behind the end tag of the summary, which is outside the element it lays out, and removes
+    /// the whitespace at the end of the lines of the element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    [Requirement("RH8305-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixKeepsTheWhitespaceBehindTheEndTag(string endOfLine)
+    {
+        const string testData = "class C\n{\n    /// {|RH8305:<summary>One   \n    /// two</summary>|}   \n    int _a;\n}";
+        const string fixedData = "class C\n{\n    /// <summary>\n    /// One\n    /// two\n    /// </summary>   \n    int _a;\n}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>

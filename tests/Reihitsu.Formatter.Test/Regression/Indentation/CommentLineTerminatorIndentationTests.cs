@@ -26,10 +26,11 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a block comment that starts its line takes the column of the code that follows it, whatever line
-    /// terminator its text holds, and keeps that terminator
+    /// terminator its text holds, and that terminator is written as the file's line ending
     /// </summary>
     /// <param name="terminator">The line terminator inside the comment</param>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
     [Requirement("FMT-INDENT-006")]
     [DataRow("\n")]
     [DataRow("\r")]
@@ -41,7 +42,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
         // Arrange
         var input = "class C\n{\n    void M()\n    {\n            /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
                                                                                                                     terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder, terminator);
+        const string expected = "class C\n{\n    void M()\n    {\n        /* a\n b */\n        var x = 1;\n    }\n}";
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -53,6 +54,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     /// </summary>
     /// <param name="terminator">The line terminator inside the block comment</param>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
     [Requirement("FMT-INDENT-006")]
     [DataRow("\n")]
     [DataRow("\r")]
@@ -64,8 +66,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
         // Arrange
         var input = "class C\n{\n    void M()\n    {\n            // first\n            /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
                                                                                                                                           terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        // first\n        /* a¤ b */\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
-                                                                                                                                     terminator);
+        const string expected = "class C\n{\n    void M()\n    {\n        // first\n        /* a\n b */\n        var x = 1;\n    }\n}";
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -73,10 +74,11 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that an own-line comment in front of disabled text that holds a line terminator takes the column of the
-    /// code that follows, and the disabled text is kept as written
+    /// code that follows, and that the terminator is written as the file's line ending
     /// </summary>
     /// <param name="terminator">The line terminator inside the disabled text</param>
     [TestMethod]
+    [Requirement("FMT-EOL-006")]
     [Requirement("FMT-INDENT-006")]
     [DataRow("\n")]
     [DataRow("\r")]
@@ -88,8 +90,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
         // Arrange
         var input = "class C\n{\n    void M()\n    {\n            // first\n#if NEVER\n        a¤ b\n#endif\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
                                                                                                                                                    terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        // first\n#if NEVER\n        a¤ b\n#endif\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
-                                                                                                                                                  terminator);
+        const string expected = "class C\n{\n    void M()\n    {\n        // first\n#if NEVER\n        a\n b\n#endif\n        var x = 1;\n    }\n}";
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -101,6 +102,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     /// </summary>
     /// <param name="terminator">The line terminator inside the disabled text</param>
     [TestMethod]
+    [Requirement("FMT-EOL-006")]
     [Requirement("FMT-INDENT-006")]
     [DataRow("\n")]
     [DataRow("\r")]
@@ -112,8 +114,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
         // Arrange
         var input = "class C\n{\n    void M()\n    {\n#if NEVER\n        a¤ b\n#endif\n            // after\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
                                                                                                                                                    terminator);
-        var expected = "class C\n{\n    void M()\n    {\n#if NEVER\n        a¤ b\n#endif\n        // after\n        var x = 1;\n    }\n}".Replace(TerminatorPlaceholder,
-                                                                                                                                                  terminator);
+        const string expected = "class C\n{\n    void M()\n    {\n#if NEVER\n        a\n b\n#endif\n        // after\n        var x = 1;\n    }\n}";
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -125,6 +126,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     /// </summary>
     /// <param name="terminator">The line terminator inside the block comment</param>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
     [Requirement("FMT-INDENT-006")]
     [DataRow("\n")]
     [DataRow("\r")]
@@ -136,8 +138,7 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
         // Arrange
         var input = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n            // first\n    /* a¤ b */\n    }\n}".Replace(TerminatorPlaceholder,
                                                                                                                                     terminator);
-        var expected = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n        // first\n        /* a¤ b */\n    }\n}".Replace(TerminatorPlaceholder,
-                                                                                                                                       terminator);
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = 1;\n\n        // first\n        /* a\n b */\n    }\n}";
 
         // Act & Assert
         AssertFormats(input, expected);
@@ -149,12 +150,13 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
     /// <c>\n</c>, and formatting the result again changes nothing
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
     [Requirement("FMT-INDENT-006")]
     public void BlockCommentInLoneCarriageReturnFileTakesColumnOfFollowingCode()
     {
         // Arrange
         const string input = "class C\r{\r    void M()\r    {\r            /* a\r b */\r        var x = 1;\r    }\r}\r";
-        const string expected = "class C\n{\n    void M()\n    {\n        /* a\r b */\n        var x = 1;\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        /* a\n b */\n        var x = 1;\n    }\n}";
 
         // Act
         var firstPass = Format(input);
@@ -181,8 +183,8 @@ public class CommentLineTerminatorIndentationTests : FormatterTestsBase
 
     /// <summary>
     /// Formats the input under LF and CRLF line endings, through <see cref="ReihitsuFormatter.FormatSyntaxTree"/>, and
-    /// asserts the expected output and that formatting it again changes nothing. The line terminator inside a comment or
-    /// disabled text is kept as it stands, so the output is compared as text rather than checked for one line ending
+    /// asserts the expected output and that formatting it again changes nothing. The output is compared as text,
+    /// so a line terminator that is left inside a comment or disabled text shows
     /// </summary>
     /// <param name="input">The input, with <c>\n</c> for every line break the file's line ending replaces</param>
     /// <param name="expected">The expected output, with <c>\n</c> for every line break of the file's line ending</param>

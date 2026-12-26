@@ -86,12 +86,13 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that disabled text and the contents of a literal keep their whitespace, and that documentation comments and
+    /// Verifies that disabled text that holds the opening of a string that can span lines and the contents of a literal keep their whitespace, and that documentation comments and
     /// directive lines without whitespace at their end stay as written, while the code lines around them lose the whitespace in front of their line breaks
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-001")]
     [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-PIPE-043")]
     public void KeepsDisabledTextAndLiteralsWhileCleaningTheCodeAroundThem()
     {
         const string input = "class C   \n"
@@ -103,7 +104,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
                              + "#pragma warning disable CS0169\n"
                              + "    int _y;   \n"
                              + "#if NEVER\n"
-                             + "    int _z;   \n"
+                             + "    string _z = @\"\";   \n"
                              + "#endif\n"
                              + "    #region Members\n"
                              + "    string _s = @\"a   \n"
@@ -119,7 +120,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
                                 + "#pragma warning disable CS0169\n"
                                 + "    int _y;\n"
                                 + "#if NEVER\n"
-                                + "    int _z;   \n"
+                                + "    string _z = @\"\";   \n"
                                 + "#endif\n"
                                 + "    #region Members\n"
                                 + "    string _s = @\"a   \n"
