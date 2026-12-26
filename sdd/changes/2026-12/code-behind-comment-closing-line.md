@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-UNSUP-026 (new); SHARED-COMMENT-012, SHARED-CHAIN-005, SHARED-CHAIN-007, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-019, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-055, FMT-BREAK-065, FMT-BREAK-073, FMT-BREAK-074, FMT-BREAK-075, FMT-BREAK-103, FMT-BLANK-018, FMT-BLANK-020, FMT-BLANK-021, FMT-SPACE-001, FMT-SPACE-042, FMT-SPACE-045, FMT-INDENT-030, FMT-PIPE-007, FMT-PIPE-025, FMT-PIPE-029, FMT-USING-005, FMT-USING-013 (changed: what they said about code behind such a comment is replaced by the refusal); FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-USING-007 (changed: the line break behind such a comment stays or is written); RH3202-002, RH5417-003 (changed: an example's fix is withheld) |
+| Affected requirements | FMT-UNSUP-026 (new); SHARED-COMMENT-012, SHARED-CHAIN-005, SHARED-CHAIN-007, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-019, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-055, FMT-BREAK-065, FMT-BREAK-073, FMT-BREAK-074, FMT-BREAK-075, FMT-BREAK-103, FMT-BLANK-018, FMT-BLANK-020, FMT-BLANK-021, FMT-SPACE-001, FMT-SPACE-042, FMT-SPACE-045, FMT-INDENT-030, FMT-PIPE-007, FMT-PIPE-025, FMT-PIPE-029, FMT-USING-013 (changed: what they said about code behind such a comment is replaced by the refusal); FMT-UNSUP-005, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-USING-005, FMT-USING-007 (changed: a phase that puts code behind such a comment writes a line break between the two); RH3202-002, RH5417-003 (changed: an example's fix is withheld) |
 | Depends on | [Line breaks are decided before switch braces and blank lines](../2026-11/phase-order-line-breaks.md), [The opening brace of a switch section's block behind a comment](section-block-brace-behind-comment.md) |
 
 ## What
@@ -15,7 +15,14 @@ Every formatting entry point refuses an input that holds the shape, returns it u
 
 SHARED-COMMENT-012 keeps saying that such a comment belongs to the line it starts on and that the token behind its `*/` starts no line: the analyzer rules read it so, and they report what they report today. Its rule for the formatter, and what each requirement of the formatter said about code behind such a `*/`, go.
 
-The formatter wrote the shape itself in two rare cases, from an input that does not hold it: where it turns an accessor block or a get-only accessor list into an expression body, and where it sorts using directives. In both, a line break now ends the comment's last line (sections 7 and 8).
+The formatter wrote the shape itself from inputs that do not hold it, wherever a phase puts code behind such a comment without a line break between the two: a phase took the line break in the comment's text for the end of the line, or did not look. A phase that puts code there now writes the line break (FMT-UNSUP-005). Four cases are known, sections 7 to 10:
+
+- an accessor block or a get-only accessor list becomes an expression body, and code stands behind the removed brace;
+- a using directive with such a comment becomes the last one, and code stands on the line of the original last directive;
+- the last using directive moves up, and its comment ends the file without a final line break;
+- an `if` or `else` body gets braces, and the comment behind it ends the file without a final line break.
+
+A formatted file has no final line break (FMT-CLEAN-005), so the last two inputs are not odd ones.
 
 Not refused, and formatted as today: code on the line below the `*/`, code behind a comment that starts and ends on one line, and a comment that spans several lines with nothing but comments or the end of the file behind it.
 
@@ -351,9 +358,9 @@ No rule page changes: the rules lose their fix only for the refused shape, which
 
 ### 6. Code fixes that stay
 
-A fix that does not format, or whose formatted node holds only the comment or only the code behind it, stays offered or withheld as today. The RH7201–RH7207 fixes and the RH5114 fix refuse no input (FMT-UNSUP-002), so they still move a directive with such a comment in front of it (FMT-USING-005, FMT-USING-013).
+A fix that does not format, or whose formatted node holds only the comment or only the code behind it, stays offered or withheld as today. The RH7201–RH7207 fixes and the RH5114 fix refuse no input (FMT-UNSUP-002), so they still move a directive with such a comment in front of it, and a directive that stood behind such a comment of its neighbor in the source stays there when the two stay neighbors (FMT-USING-005, FMT-USING-013).
 
-### 7. An accessor block that becomes an expression body keeps the line break behind the comment
+### 7. Code behind an accessor block that becomes an expression body starts the line below the comment
 
 The formatter removes the closing brace of the block. Where a comment over several lines trails the statement or that brace, and more code stands behind the removed brace on its line, the formatter writes the shape itself today.
 
@@ -473,18 +480,82 @@ using System.Linq; /* queries
 
 with the space the author wrote in front of `class C`, as behind a `//` comment today.
 
+### 9. A last using directive that moves up keeps the next directive off its comment's last line
+
+Where the last directive has a trailing comment over several lines that ends the file without a final line break, and the sort moves the directive up, the formatter writes the shape itself today.
+
+Input, with nothing behind the `*/`:
+
+```csharp
+using System.Linq;
+using System; /* core
+                 types */
+```
+
+Before:
+
+```csharp
+using System; /* core
+                 types */ using System.Linq;
+```
+
+After: the next directive starts its line, as it does behind a `//` comment there and in the same file with a final line break.
+
+```csharp
+using System; /* core
+                 types */
+using System.Linq;
+```
+
+The same holds for `global using` directives, and in a file-scoped namespace. With a final line break behind the `*/`, the output is the same before and after.
+
+RH7203 (`Using directives must be ordered alphabetically by namespace`) is withheld for this input today, as in section 8; after, the fix is offered and gives the same output as formatting. The fixes of RH7201, RH7202, and RH7204 to RH7207 sort the block in the same way, so what holds for RH7203 in sections 8 and 9 holds for them; the list is complete.
+
+### 10. The braces around an `if` or `else` body at the end of the file
+
+Where the comment over several lines behind an unbraced body ends the file without a final line break, which only a program with top-level statements can hold, the formatter writes the shape itself today.
+
+Input, with nothing behind the `*/`:
+
+```csharp
+if (args.Length > 0)
+    System.Console.Write(2); /* a
+               b */
+```
+
+Before:
+
+```csharp
+if (args.Length > 0)
+{
+    System.Console.Write(2); /* a
+               b */ }
+```
+
+After: the created `}` starts its line, as it does with a final line break behind the `*/`.
+
+```csharp
+if (args.Length > 0)
+{
+    System.Console.Write(2); /* a
+               b */
+}
+```
+
+With a final line break behind the `*/`, or with a comment on one line, the output is the same before and after. The RH5405 (`Braces must not be omitted`) fix does not change: it writes this result today.
+
 ## Special cases
 
 ### Deleted
 
-Every formatting entry point refuses the shape, on exactly the node the phases receive (FMT-UNSUP-002), so no phase meets a gap that holds both such a comment and the code behind it, and no phase writes one (sections 7 and 8).
+Every formatting entry point refuses the shape, on exactly the node the phases receive (FMT-UNSUP-002), so no phase meets a gap that holds such a comment and the code behind it in an input. A gap in which a phase puts code there itself gets a line break from that phase (FMT-UNSUP-005, sections 7 to 10), so no later phase meets one either.
 
 - **The second placement of a statement** — `LineBreakBlockRewriter.EnsureStatementsStartOnSeparateLines` breaks the line behind such a comment where a blank-line requirement separates the two statements, in a branch of its own beside the break for a gap without a line break. In every other gap that reaches the branch, the statement starts its line already (FMT-BREAK-006).
 - **The separate placement of a switch section, a label, a section's first statement, and the opening brace of a section's block** — what FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-002, and FMT-BREAK-103 said about where the comment starts, and the part of `TokenGapNormalizer.EnsureTokenStartsLine` that tells a line break in a comment's text from any other.
 - **The line break in front of a chain link behind such a comment** — the branch of `ChainLineBreakRewriter.EnsureLineBreak` that asks `SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail` (FMT-BREAK-019, SHARED-CHAIN-005).
 - **The enum member's and the constraint's placement by the comment's start** — the clauses of FMT-BREAK-065 and FMT-BREAK-037 that told a comment behind the comma from one on a line of its own, and FMT-BREAK-055's clause for a `this` or `base` behind such a comment.
 - **The embedded statement and the `while` of a `do` that stay behind such a comment** — the clauses of FMT-BREAK-073 and FMT-BREAK-074.
-- **The two kinds of line breaks in a gap** — the formatter no longer has to choose, gap by gap, between `TokenGapUtilities.HasLineBreakBetween`, which counts a line break in a comment's text, and `SyntaxTriviaUtilities.AreSeparatedByEndOfLine`, which does not: between two tokens of one input, both give the same answer.
+- **The two kinds of line breaks in a gap** — the formatter no longer has to choose, gap by gap, between `TokenGapUtilities.HasLineBreakBetween`, which counts a line break in a comment's text, and `SyntaxTriviaUtilities.AreSeparatedByEndOfLine`, which does not. Between two tokens with text of an input that is formatted, both give the same answer. In front of a token that a phase creates or moves, they do not: the counting form is why the `}` of section 10 and the directive of section 9 stood behind the `*/`. Those places decide by line-break trivia now (FMT-UNSUP-005), so inside the formatter the counting form is not needed; the using phase keeps its own count for two neighbors of the source (below).
 - **The comment that starts on an earlier line and is glued to a token** — FMT-BLANK-018's rule for such a comment and for the comments in front of it on its first line, the sentence of FMT-BLANK-021 on a member behind one, and the sentence of FMT-BLANK-018 on a chain link that the line-break phase moves off one.
 - **The gap of the field split that such a comment fills** — FMT-PIPE-029's placement of a member behind one, with five examples.
 - **The formatter's rule in SHARED-COMMENT-012**, with its list of exceptions.
@@ -494,7 +565,7 @@ Every formatting entry point refuses the shape, on exactly the node the phases r
 - **`SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail`** — RH5201 reads it to report a link behind such a `*/` (RH5201-002). Only the formatter's use goes.
 - **SHARED-COMMENT-012's rule for the analyzer rules, SHARED-CHAIN-005's exception, and SHARED-CHAIN-007's count** — RH5110, RH5201, and RH5203 report by them, and no diagnostic changes.
 - **`TokenGapUtilities.HasLineBreakBetween`** — the member fixes read it outside the formatter, through `BlankLineCodeFixUtilities`, to tell whether a member shares its line with a sibling (SHARED-FIX-007, SHARED-GETONLY-008), on documents that no precheck has seen.
-- **The using phase's rules for a directive behind such a comment** (FMT-USING-005, FMT-USING-013, and the check of `UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak`) — the RH7201–RH7207 and RH5114 fixes run that phase alone, and that entry point refuses no input (FMT-UNSUP-002).
+- **The using phase's rules for a directive behind such a comment** (FMT-USING-013, and FMT-USING-005 with the check of `UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak` for two directives that were neighbors in the source; for two that the sort brings together, the line break inside a comment no longer counts) — the RH7201–RH7207 and RH5114 fixes run that phase alone, and that entry point refuses no input (FMT-UNSUP-002).
 - **The column of a node-level target behind such a comment** (FMT-PIPE-017, FMT-PIPE-036, FMT-PIPE-041, FMT-INDENT-030, FMT-INDENT-034) — the token in front of the target owns the comment, so the input does not hold it (FMT-UNSUP-003). The RH5303 and RH5304 fixes format such a target.
 - **The lines inside a comment's text** — that they keep their columns (FMT-INDENT-007) and count for the file's line ending (FMT-PIPE-007) has nothing to do with code behind the comment.
 - **FMT-UNSUP-009's count of the line breaks in a comment's text** — the comma behind such a comment keeps its reason.
@@ -510,9 +581,13 @@ Asked whether the formatter keeps the code behind the `*/`, breaks the line in f
 
 [Line breaks are decided before switch braces and blank lines](../2026-11/phase-order-line-breaks.md) (answers 2 and 3) and [The opening brace of a switch section's block behind a comment](section-block-brace-behind-comment.md) recorded where a statement, a section, a label, and the brace of a section's block go behind such a comment. Those inputs are now refused. What the two docs decide for a comment that starts and ends on one line stays.
 
-### The line break behind the comment in sections 7 and 8 (open)
+### A line break is written behind the comment (maintainer, this change, second batch, answer 2)
 
-The answer above does not cover an input that does not hold the shape. The formatter must not write a shape it refuses (FMT-UNSUP-005), so both outputs have to change. This draft states the recommended outputs of sections 7 and 8, which are what the formatter does behind a `//` comment in the same place. The maintainer's answer replaces this section.
+The answer above does not cover an input that does not hold the shape, and the formatter must not write a shape it refuses (FMT-UNSUP-005), so the outputs of sections 7 to 10 had to change. Asked for each of the four whether the line break is written or the construct stays as written, the maintainer chose the line break in all four, with the results of the RH7201–RH7207 fixes that sections 8 and 9 show. The reason: it is the layout the formatter gives a `//` comment in the same place, or the same file with a final line break.
+
+### The line break is stated once, by its cause
+
+FMT-UNSUP-005 states it for every phase that puts code behind such a comment, and the requirements of the transforms and of the using phase point there. A clause for each construct is how sections 9 and 10 were missed at first.
 
 ### Another requirement's reason wins at the same comment
 
@@ -527,6 +602,7 @@ In `/* a⏎b */ /* c⏎d */ Foo();` the code stands on the closing line of the s
 - **Keep the code behind the `*/` in every construct, or in every construct whose comment starts its own line** — not chosen by the maintainer. It needs the placement stated for each construct.
 - **Break the line in front of the code in every construct**, as thoenissen/Reihitsu#1864 and thoenissen/Reihitsu#2074 propose — not chosen by the maintainer. It needs a break in every rewriter that has none today.
 - **Refuse only the constructs whose output has a special case** — rejected: the answer covers every position, and a list of constructs would put the special cases into the precheck.
-- **Refuse the inputs of sections 7 and 8 as well** — rejected: they do not hold the shape, and the comment stands where an author would write it.
-- **Keep the accessor block, or leave the using directives unsorted, in sections 7 and 8** — not recommended: RH3209, RH3210, and RH7203 would keep reporting the formatter's output, and behind a `//` comment the formatter converts and sorts.
+- **Refuse the inputs of sections 7 to 10 as well** — rejected: they do not hold the shape, and the comment stands where an author would write it.
+- **Keep the accessor block, leave the using directives unsorted, or leave the body without braces, in sections 7 to 10** — not chosen by the maintainer. RH3209, RH3210, RH7203, and RH5405 would keep reporting the formatter's output, and behind a `//` comment, or with a final line break, the formatter converts, sorts, and braces.
+- **Leave the line break to the line-break phase** — rejected: the phase that puts the code there would hand on a tree that holds the shape, and the using phase, which the RH7201–RH7207 fixes run alone, has no later phase.
 - **Report the location of the code instead of the comment's** — rejected: every other shape is located at its comment, and the comment is what the author moves.

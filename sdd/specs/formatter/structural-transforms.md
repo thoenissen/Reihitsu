@@ -5,7 +5,7 @@
 | ID prefix | FMT-STRUCT |
 | Status | Active |
 | Code owners | `StructuralTransformPhase`, `ConfigurableStructuralTransforms`, `ControlFlowBraceTransform`, `ExpressionBodiedMethodTransform`, `ExpressionBodiedConstructorTransform`, `ExpressionBodiedOperatorTransform`, `ExpressionBodiedConversionTransform`, `ExpressionBodiedFinalizerTransform`, `ExpressionBodiedLocalFunctionTransform`, `ExpressionBodiedTransformUtilities`, `ExpressionBodyToBlockConverter`, `AccessorExpressionBodyTransform`, `GetOnlyMemberExpressionBodyTransform`, `DeclarationClosingBraceSemicolonRemovalTransform`, `EmptyTypeDeclarationSemicolonTransform`, `EnumTrailingCommaRemovalTransform`, `InitializerTrailingCommaRemovalTransform`, `TrailingCommaRemovalUtilities`, `FieldDeclarationSplitTransform`, `AttributeListSplitTransform`, `AttributeListMergeTransform`, `AttributeListShapeUtilities` |
-| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-SPACE-046, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, FMT-UNSUP-026, RH5110-003, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
+| Uses | FMT-BLANK-011, FMT-BLANK-021, FMT-BLANK-026, FMT-BREAK-014, FMT-BREAK-027, FMT-BREAK-032, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-056, FMT-BREAK-058, FMT-BREAK-062, FMT-BREAK-068, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-007, FMT-CLEAN-010, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-040, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-010, FMT-PIPE-011, FMT-PIPE-012, FMT-PIPE-013, FMT-PIPE-021, FMT-PIPE-024, FMT-PIPE-029, FMT-PIPE-034, FMT-SPACE-003, FMT-SPACE-004, FMT-SPACE-008, FMT-SPACE-012, FMT-SPACE-017, FMT-SPACE-046, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-009, FMT-UNSUP-010, FMT-UNSUP-012, FMT-UNSUP-013, FMT-UNSUP-017, FMT-UNSUP-023, RH5110-003, RH5404-004, SHARED-ATTR-013, SHARED-ATTR-027, SHARED-BODY-001, SHARED-DIAG-010, SHARED-DOC-004, SHARED-EMPTY-004, SHARED-EMPTY-005, SHARED-EMPTY-006, SHARED-EMPTY-007, SHARED-EMPTY-008, SHARED-EMPTY-009, SHARED-EMPTY-010, SHARED-EMPTY-011, SHARED-EMPTY-012, SHARED-GETONLY-003, SHARED-GETONLY-007, SHARED-TRAIL-004 |
 
 This spec covers the phase that rewrites syntax shape before any layout is decided, right after the tabs in whitespace are replaced (FMT-PIPE-001): braces for `if`/`else` bodies, block bodies for expression-bodied functions, expression bodies for simple accessors and get-only members, semicolon declarations for empty types, removal of the semicolon behind a declaration's closing brace (FMT-STRUCT-031), removal of trailing commas, one field per declaration, one attribute per list on declarations (FMT-STRUCT-028), and the merge of attribute lists that name one target (FMT-STRUCT-029). Every rewrite produces equivalent code (FMT-PIPE-003) and is refused for a construct whose comments, directives, or disabled text it could not carry over (FMT-PIPE-002). The RH7101 code fix splits a field by formatting it with its type as context (FMT-PIPE-029), so the field split, laid out by the phases after this one, is also that fix's output.
 
@@ -634,7 +634,7 @@ class C
 
 ### FMT-STRUCT-012 — Comments decide whether an accessor block can go
 
-The formatter MUST keep an accessor's block when a comment, directive, or disabled text lies in trivia the conversion would delete or join onto the accessor's line: after the accessor keyword, on either side of the opening brace, before the statement, after `return`, before the returned expression, before the statement's semicolon, or before the closing brace. A comment that trailed the statement's semicolon or the closing brace MUST follow the new semicolon instead, and when it spans several lines, the line break that ends its last line MUST stay behind it, so that no code behind the removed closing brace comes to stand on the comment's closing line (FMT-UNSUP-005, FMT-UNSUP-026); when both carry a comment, the block MUST be kept. A single-line comment that trails the returned expression before the semicolon MUST also keep the block. A comment, a directive, or disabled text after `return` or before the returned expression — both in the gap behind `return` — and a comment before the statement's semicolon, the single-line comment that trails the returned expression included, are shapes the formatter refuses as a whole before it converts anything (FMT-UNSUP-017): behind `return` the phase meets none of them, and before the statement's semicolon only a directive or disabled text. The clauses for what the phase never meets in these places stay, because the get-only member rules decide by the same predicate which getter blocks this requirement keeps (SHARED-GETONLY-003, SHARED-GETONLY-007).
+The formatter MUST keep an accessor's block when a comment, directive, or disabled text lies in trivia the conversion would delete or join onto the accessor's line: after the accessor keyword, on either side of the opening brace, before the statement, after `return`, before the returned expression, before the statement's semicolon, or before the closing brace. A comment that trailed the statement's semicolon or the closing brace MUST follow the new semicolon instead, with the line break FMT-UNSUP-005 asks for between a comment that spans several lines and code behind the removed closing brace; when both carry a comment, the block MUST be kept. A single-line comment that trails the returned expression before the semicolon MUST also keep the block. A comment, a directive, or disabled text after `return` or before the returned expression — both in the gap behind `return` — and a comment before the statement's semicolon, the single-line comment that trails the returned expression included, are shapes the formatter refuses as a whole before it converts anything (FMT-UNSUP-017): behind `return` the phase meets none of them, and before the statement's semicolon only a directive or disabled text. The clauses for what the phase never meets in these places stay, because the get-only member rules decide by the same predicate which getter blocks this requirement keeps (SHARED-GETONLY-003, SHARED-GETONLY-007).
 
 Why: The deleted tokens leave no place for a comment between them; moving it would change what it describes, and a single-line comment in front of the new semicolon would comment the semicolon out. A trailing comment describes the whole accessor and can follow it, but two of them cannot share one line end without reordering the author's lines.
 
@@ -714,7 +714,7 @@ class C
 }
 ```
 
-When a comment that spans several lines trails the statement or the closing brace and code stands behind the removed brace, the line break behind the comment stays, and the code starts the next line; the get-only property is converted by the same rule (FMT-STRUCT-015):
+When a comment that spans several lines trails the statement or the closing brace and code stands behind the removed brace, a line break stands between the comment and that code (FMT-UNSUP-005), so the code starts the next line; the get-only property is converted by the same rule (FMT-STRUCT-015):
 
 ```csharp
 class C
@@ -864,7 +864,7 @@ Under C# 6, `Value` and the indexer are converted the same way and `Fail` keeps 
 
 ### FMT-STRUCT-015 — Get-only members that keep their accessor list
 
-The formatter MUST keep the accessor list of a property or indexer when the getter is an auto-accessor, carries an attribute or a modifier, cannot be converted under FMT-STRUCT-009 to FMT-STRUCT-013, or when the property has an initializer. It MUST also keep it when a comment, directive, or disabled text lies in trivia the conversion would delete or join onto the signature's line — after the signature, around the braces, or in front of `get` — when a directive or disabled text stands before the getter's semicolon, or when a directive in the accessor list would be split as in FMT-STRUCT-013. A comment, directive, or disabled text between `get` and the arrow of an expression-bodied getter, or behind the arrow, in front of its expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), and so is a comment before the getter's semicolon — the `;` of an accessor's expression body or of the `return` or `throw` statement of a getter block — on the expression's line or on a line of its own (FMT-UNSUP-017). A comment trailing the getter's semicolon or the closing brace MUST follow the member's new semicolon, with the line break behind its last line when it spans several lines, as FMT-STRUCT-012 states; when both carry a comment, the accessor list MUST be kept.
+The formatter MUST keep the accessor list of a property or indexer when the getter is an auto-accessor, carries an attribute or a modifier, cannot be converted under FMT-STRUCT-009 to FMT-STRUCT-013, or when the property has an initializer. It MUST also keep it when a comment, directive, or disabled text lies in trivia the conversion would delete or join onto the signature's line — after the signature, around the braces, or in front of `get` — when a directive or disabled text stands before the getter's semicolon, or when a directive in the accessor list would be split as in FMT-STRUCT-013. A comment, directive, or disabled text between `get` and the arrow of an expression-bodied getter, or behind the arrow, in front of its expression, is a shape the formatter refuses as a whole (FMT-UNSUP-013, FMT-UNSUP-012), and so is a comment before the getter's semicolon — the `;` of an accessor's expression body or of the `return` or `throw` statement of a getter block — on the expression's line or on a line of its own (FMT-UNSUP-017). A comment trailing the getter's semicolon or the closing brace MUST follow the member's new semicolon, with the line break of FMT-UNSUP-005 as in FMT-STRUCT-012; when both carry a comment, the accessor list MUST be kept.
 
 Why: An attribute on the getter would change its target on the member, and a modifier such as `readonly` would be lost. An auto-accessor has no expression to lift. The comment rules are those of FMT-STRUCT-012, applied to the accessor list.
 
@@ -1672,10 +1672,11 @@ class C
 
 ### FMT-STRUCT-026 — The phase writes only the separators its text needs
 
-A structural transform MUST NOT write whitespace, a line break, or indentation next to a token it creates, nor into the trivia it carries over, except a separator without which its output would not parse back to its tree (FMT-PIPE-021). These separators are decided:
+A structural transform MUST NOT write whitespace, a line break, or indentation next to a token it creates, nor into the trivia it carries over, except a separator without which its output would not parse back to its tree (FMT-PIPE-021) or would hold a shape the formatter refuses (FMT-UNSUP-005). These separators are decided:
 
 - one space between a token the transform creates and the token after it when the two would otherwise read as one token, such as `return` before `42`, before `a`, or before an identifier that starts with a Unicode escape (`\u0061`); no space where they read as two tokens without it, such as `{` before `return`, `)` before `{`, `return` before `(`, before a string, before a verbatim identifier or string (`@a`, `@"s"`), or before a comment;
 - a line break between a single-line comment and a token the transform creates behind it, such as `// trailing` before an inserted `}`;
+- the line break of FMT-UNSUP-005 between a delimited comment that spans several lines and the token the transform puts behind it, such as an inserted `}`, or the code behind a removed one (FMT-STRUCT-012, FMT-STRUCT-015): the output parses back without it, but it would be code the formatter refuses;
 - a line break between a token the transform creates and a comment behind it that leads the next token, such as an inserted `{` before the comment `// leading` above the braced statement, or an inserted `}` before a comment `// about Bar` that leads the next statement — a comment written on the line of the code in front of the brace is not behind the brace, as stated below;
 - a line break between a token the transform creates and a preprocessor directive behind it, such as an inserted `}` before `#if`.
 
@@ -1688,9 +1689,8 @@ A token a structural transform creates MUST carry no elastic trivia — the zero
 The trivia a transform carries over keeps what the author wrote:
 
 - The whitespace in front of and between the comments the transform carries over — the comments that lead or trail a braced statement, and the comments behind a `;` or `}` it removes that it puts behind a token it creates, such as those behind a converted expression body's `;`, which FMT-STRUCT-006 puts behind the created `}`, or those behind the `;` or `}` of an accessor's block body, which stand behind the created `;` — stays as the author wrote it; the transform writes none there and drops none.
-- The trailing trivia of a braced statement stays on the statement, its line break included, so a line break ends the statement's line in front of the inserted `}` exactly when the author wrote one.
+- The trailing trivia of a braced statement stays on the statement, its line break included, so a line break ends the statement's line in front of the inserted `}` exactly when the author wrote one or a separator above stands there.
 - A documentation comment written behind the code in front of an inserted brace, on that code's line, stays behind that code, together with every comment behind it on the line, and the brace goes behind them: `if (a) M(a); /** x */ M(a);` keeps `/** x */` behind `M(a);` in front of the inserted `}`, and `if (a) /** y */ M(a);` keeps `/** y */` behind the `)` in front of the inserted `{`. The parser puts the comment into the leading trivia of the token behind it, but it documents nothing there and is placed like a `/* */` comment (FMT-DOC-003, FMT-DOC-014). A line break stands behind a `///` comment in either place. FMT-BREAK-044 states the interpolations in which such a body is not braced at all.
-- The line break that ends the last line of a comment over several lines behind the `;` or `}` of an accessor's block body, or behind the `;` or `}` of a get-only member's getter, stays behind that comment, behind the created `;` (FMT-STRUCT-012, FMT-STRUCT-015).
 - The trailing trivia of the `;` that a converted expression body ends with moves to the created `}`, its line break included.
 
 The transform MAY drop the line breaks in front of the first comment that leads a braced statement, and the whitespace and line breaks of a token it removes when no carried comment stands next to them, such as the line break behind a removed `=>` or the whitespace in front of an expression that has no comment in front of it.
@@ -1870,6 +1870,46 @@ class C
 The transform's output has no line break between the inner inserted `}` and the outer inserted `}` behind it, and a line break between the outer inserted `}` and `// about Bar`. The same holds when `#if DEBUG` follows instead of the comment, and when the inner `if` has an unbraced `else` body.
 
 Example — a created `return` and the expression behind it: `int A() => a;` gives `return a;` in the transform's output, `int B() => \u0061;` gives `return \u0061;`, `int C() => @a;` gives `return@a;`, `int D() => @"s";` gives `return@"s";`, and `int E() => (a);` gives `return(a);`. The final output of each has one space behind `return` (FMT-SPACE-012).
+
+Example — an unbraced `else` body, and an `if` nested in another, whose comment over several lines ends the file without a final line break, in a program with top-level statements. The transform's output has a line break between the comment and the inserted `}` behind it, and none between the inner inserted `}` and the outer one:
+
+```csharp
+if (args.Length > 0)
+    System.Console.Write(2);
+else
+    System.Console.Write(3); /* a
+               b */ /* c */
+```
+
+```csharp
+if (args.Length > 0)
+{
+    System.Console.Write(2);
+}
+else
+{
+    System.Console.Write(3); /* a
+               b */ /* c */
+}
+```
+
+```csharp
+if (args.Length > 0)
+    if (args.Length > 1)
+        System.Console.Write(2); /* a
+               b */
+```
+
+```csharp
+if (args.Length > 0)
+{
+    if (args.Length > 1)
+    {
+        System.Console.Write(2); /* a
+               b */
+    }
+}
+```
 
 Example — documentation comments behind a braced statement and behind the `)` in front of it, in the final output:
 

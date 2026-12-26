@@ -213,11 +213,11 @@ class C
 }
 ```
 
-### FMT-USING-005 — A line break inside a comment already separates
+### FMT-USING-005 — A line break inside a comment separates two neighbors of the source
 
-The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, only a comment that spans lines counts, either a block or documentation comment trailing the first directive (FMT-USING-006) or a documentation comment leading the second, because the rest of the gap was written for other neighbors. A directive behind such a comment's closing `*/` reaches this phase only from the code fixes, through `OrganizeUsingDirectivesInDocumentAsync`, which refuses no input (FMT-UNSUP-002); the formatting entry points refuse an input that holds one (FMT-UNSUP-026).
+The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, no line break inside a comment counts: unless line-break trivia already stands between them, the formatter MUST write a line break behind the first directive and the comments that trail it, as FMT-UNSUP-005 states for a comment that spans several lines. Two neighbors of the source of which the second stands behind the closing `*/` of a comment that spans several lines reach this phase only from the code fixes, through `OrganizeUsingDirectivesInDocumentAsync`, which refuses no input (FMT-UNSUP-002); the formatting entry points refuse an input that holds one (FMT-UNSUP-026).
 
-Why: The second directive already starts on a later line than the first, so the layout is one directive per line in the sense RH5114 checks. Breaking the line again would split the comment's closing line from the directive the user wrote it in front of.
+Why: Between two neighbors of the source, the second directive already starts on a later line than the first, so the layout is one directive per line in the sense RH5114 checks. Breaking the line again would split the comment's closing line from the directive the user wrote it in front of. Between two directives the reorder brings together, nobody wrote the second one behind that comment, and leaving it there would write a shape the formatter refuses.
 
 Example:
 
@@ -241,6 +241,20 @@ class C
 {
     int x;
 }
+```
+
+Example — `using System;` was the last directive, its comment ends the file without a final line break, and the reorder puts `using System.Linq;` behind it, so a line break stands between them; the output is that of the formatter and of the RH7201–RH7207 code fixes:
+
+```csharp
+using System.Linq;
+using System; /* core
+                 types */
+```
+
+```csharp
+using System; /* core
+                 types */
+using System.Linq;
 ```
 
 ### FMT-USING-006 — Trailing comments travel with their directive
@@ -616,7 +630,7 @@ class C
 
 ### FMT-USING-007 — The block keeps its ending
 
-The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none. A comment that spans several lines, carried by the new last directive, MUST be closed the same way when code stands behind the block, so that this code does not stand on the comment's closing line: the formatter writes no shape it refuses (FMT-UNSUP-005, FMT-UNSUP-026). A delimited comment that starts and ends on one line needs none.
+The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none. A comment that spans several lines, carried by the new last directive, MUST be closed the same way when code stands behind the block, as FMT-UNSUP-005 states; when nothing but the end of the file stands there, or when the comment starts and ends on one line, it needs none.
 
 The one exception is the blank line of FMT-USING-010 (*Two `///` comments directly below each other*): where the last comment behind the directive that becomes the last one is a `///` comment, and the first comment that leads the token behind the block is a `///` comment on the next line, the formatter MUST write one blank line between the two, behind the ending. The other side: where the first comment behind the block is a `//` or `/** */` comment, where the block's last directive stays the last one, or where the ending already holds a blank line, the ending stays as it is.
 

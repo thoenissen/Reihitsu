@@ -5,7 +5,7 @@
 | ID prefix | FMT-UNSUP |
 | Status | Active |
 | Code owners | `PrecheckPhase`, `FormattingResult<T>`, `UnsupportedSyntax`, `SyntaxNotSupportedException` |
-| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-031, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
+| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-CLEAN-005, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-031, FMT-USING-005, FMT-USING-007, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
 
 This spec covers the formatter's *Unsupported* outcome: the input shapes the formatter refuses as a whole, the precheck phase that finds them before any other phase runs (FMT-PIPE-001), a phase's refusal of a shape the precheck does not find, what every entry point returns for a refused input, and the query that tells a code fix whether the formatter refuses a node. Each unsupported shape is a requirement of this spec; a shape is declared here so that no phase has to handle it.
 
@@ -2911,9 +2911,9 @@ class C
 
 An input MUST be refused when a token with text of the input stands on the line on which a delimited comment (`/* */` or `/** */`) of the input that spans several lines ends, behind the comment's `*/`: nothing but whitespace and comments stands between the `*/` and the token, and no line break does. The conditions, each with both sides:
 
-- **The comment spans several lines.** Its text holds a line break, so its `*/` stands on a later line than its opening. Code behind a comment that starts and ends on one line does not refuse the input: `/* a */ Foo();` and `Foo(/* a */ 1)` are formatted.
+- **The comment spans several lines.** Its text holds a line terminator, so its `*/` stands on a later line than its opening. Each of the five that C# knows counts: carriage return, line feed, next line (U+0085), line separator (U+2028), and paragraph separator (U+2029). Code behind a comment that starts and ends on one line does not refuse the input: `/* a */ Foo();` and `Foo(/* a */ 1)` are formatted.
 - **On the line of the `*/`, behind it.** Code on the line below the `*/` does not refuse the input, and neither does code in front of the comment, on the line the comment starts on: `Foo(); /* a⏎b */⏎Bar();` is formatted. Whitespace between the `*/` and the token does not matter: `/* a⏎b */Foo();` is refused like `/* a⏎b */ Foo();`.
-- **A token with text.** Whatever the token is — a keyword, a name, a literal, an opening or a closing brace, a comma, a semicolon, a dot, an operator —, and whatever construct it belongs to. The end of the file is no such token, and neither is the size a rank specifier omits, which has no text: where one stands behind the `*/`, the next token with text decides. A comment is no token: in `/* a⏎b */ // c` and in `/* a⏎b */ /* c */`, with nothing behind the last comment on its line, no code stands behind the `*/`.
+- **A token with text.** Whatever the token is — a keyword, a name, a literal, an opening or a closing brace, a comma, a semicolon, a dot, an operator —, and whatever construct it belongs to. A token without text is no such token; where one stands behind the `*/`, the next token with text decides, and where none follows, the input is not refused. The end of the file, the size a rank specifier omits, and an omitted type argument are examples. A comment is no token: in `/* a⏎b */ // c` and in `/* a⏎b */ /* c */`, with nothing behind the last comment on its line, no code stands behind the `*/`.
 - **Another comment between the two.** A comment that starts and ends on the line of the `*/` changes nothing: `/* a⏎b */ /* c */ Foo();` is refused, and its location is `/* a⏎b */`. Where a second comment that spans several lines stands between the `*/` and the token, the token stands on the closing line of the second comment only, so in `/* a⏎b */ /* c⏎d */ Foo();` the shape is that of `/* c⏎d */`.
 - **Wherever the comment starts.** Behind code, on a line of its own, or at the start of the file: `/* license⏎*/ using System;` is refused. It does not matter which of the two tokens around the comment owns it, nor whether it documents a declaration.
 - **Both in the input.** The comment and the token have to be in the input (FMT-UNSUP-003). A node-level input that starts behind the `*/` of a comment that the token in front of it owns does not hold the comment, and one whose last token owns the comment does not hold the token behind it; neither is refused. A comment in the leading trivia of the input's first token is in the input, and so is that token.
@@ -2999,7 +2999,15 @@ Example — `FormatNodeInDocumentAsync` with the statement `M(2);` of the first 
 
 The formatter MUST NOT produce a shape that a requirement of this spec declares unsupported: the output of an input it formats MUST NOT be refused when it is formatted again.
 
-Why: A phase that wrote an unsupported shape would hand the later phases the shape they no longer guard against, and a second run would refuse what the first one wrote, which breaks idempotency (FMT-PIPE-004).
+For the shape of FMT-UNSUP-026, this means: a phase that puts a token with text behind a delimited comment that spans several lines MUST write a line break between the comment and the token, unless line-break trivia already stands between them. The phases this reaches are named by the requirements that point here: FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-USING-005, and FMT-USING-007. The conditions, each with both sides:
+
+- **The phase puts the token there.** It creates the token, moves the token or the code that carries the comment, or removes what stood between the two. An input that holds a token there already is refused before any phase runs; from a caller that refuses no input (FMT-UNSUP-002), a phase leaves such a token behind its comment as written when it changes nothing between the two (FMT-USING-005).
+- **Line-break trivia.** A line break inside the text of a comment is none, so the line breaks in the comment itself never count, also in the phases that run later. Where line-break trivia stands behind the comment, as in most files, the phase writes nothing.
+- **Several lines.** The comment spans several lines as FMT-UNSUP-026 states it. Behind a delimited comment that starts and ends on one line, this requirement asks for no line break.
+- **A token with text.** In front of the end of the file, no line break is written.
+- **Where the line break stands.** Behind the comments that follow on the comment's closing line and stay with it: in `/* a⏎b */ /* c */`, it stands behind `/* c */`.
+
+Why: A phase that wrote an unsupported shape would hand the later phases the shape they no longer guard against, and a second run would refuse what the first one wrote, which breaks idempotency (FMT-PIPE-004). An input whose comment has no line break behind it need not hold the shape: a token the phase removes or moves can stand there, or the end of the file, since the formatter removes the final line break itself (FMT-CLEAN-005). The maintainer decided on the line break for every place where a phase puts code there; it is the layout behind a `//` comment in the same place, and that of the same file with a final line break. It is stated here once, by its cause, because a clause for each place misses the next one.
 
 Example — the field split (FMT-STRUCT-021) keeps a comment inside an initializer value inside that value, where no requirement of this spec refuses it:
 
@@ -3017,6 +3025,24 @@ class C
     private int _b;
 }
 ```
+
+Example — the brace transform (FMT-STRUCT-001) creates a `}` behind a comment that spans several lines and ends the file without a final line break, so it writes a line break between the two; the code is a program with top-level statements:
+
+```csharp
+if (args.Length > 0)
+    System.Console.Write(2); /* a
+               b */
+```
+
+```csharp
+if (args.Length > 0)
+{
+    System.Console.Write(2); /* a
+               b */
+}
+```
+
+The other side: with a final line break behind the `*/`, the output is the same, and with `/* a */` in place of the comment, the `}` stands on a line of its own as well, which the line-break phase decides.
 
 ### FMT-UNSUP-006 — A phase's refusal gives the same outcome
 
