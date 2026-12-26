@@ -98,4 +98,5 @@ Batch 4 asked how `U+FEFF` and `U+001A` inside documentation comments affect the
 - Spec author: row 17 specified (a597c7a), one member open.
 - Batch 4 answered.
 - Row 18 carried out: spec (dfc8c0d), tests (07a1ea9), code (877cca4).
-- Next step: cleaner (`23`), spec checker (`24`), auditor on the changes since 0793fd7 (`25`), validator (`26`).
+- `origin/main` (de3226e) merged, spec conflicts resolved by the spec author (3604a7e, 27fe89c).
+- Next step: cleaner (`24`), spec checker (`25`), auditor on the changes since 0793fd7 (`26`), validator (`27`).
