@@ -44,6 +44,8 @@ None in the chat beyond the issue number.
 | 4 | Skeptic (architecture finding) | Two counts of "a line break stands between two tokens" in the formatter | Fixed in this run inside the formatter: the counting form goes where the change doc already removes it, and the four writing sites use the other form | The counting form causes two of the four defects | Outputs are asked in batch 2 | – |
 | 5 | Implementer | `TargetWriteBackUtilities.StartsLineInLayout` and `GetTokenBehind` seem always `true` now, but FMT-PIPE-029 describes the read | Settle in this run: a spec author proves or refutes it; if proven, the clause and the code go | `sdd/policy.md`: the change that declares a shape deletes every special case it makes unnecessary | Outputs stay the same by the proof; a counterexample keeps the code | – |
 | 6 | Implementer | Two new public methods in `SyntaxTriviaUtilities` (Core) | Accepted | One owner for a rule three components read; no assembly is a public API | Internal structure | e1d71dc |
+| 7 | Spec author (07) | Result of decision 5 | The read and its code stay; the counterexample of 07 becomes an example of FMT-PIPE-029 | An input still depends on it | Output as on `main` | d8d34f0 |
+| 8 | Spec author (07) | e1d71dc moved a continuation line of the RH7101 fix two columns left for the input of 07 | Repaired before the audit: spec example, regression test, then the behavior of `main` restored (not an audit repair round) | FMT-PIPE-017 demands `main`'s output | An unchanged requirement decides it | – |
 
 ## Follow-up candidates
 
@@ -51,4 +53,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05). Implemented (06, e1d71dc). Next: decision 5 (spec author 07, then a fresh implementer 08 if proven), then cleaner, spec checker, auditor (full), validator.
+Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05). Implemented (06, e1d71dc). Decision 5 refuted (07). Next: spec example (07 amended), regression test (08, fresh test implementer), repair (09, fresh implementer); then cleaner, spec checker, auditor (full), validator.
