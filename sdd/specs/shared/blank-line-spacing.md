@@ -421,7 +421,7 @@ Why: The blank line below a directive separates the section header or footer fro
 
 Analyzer and formatter MUST apply SHARED-BLANK-005 and SHARED-BLANK-006 only to region directives the compiler keeps. A region directive inside a branch of `#if` that is not taken MUST NOT be reported or padded.
 
-Why: Inside a skipped branch the directive and the lines around it are disabled text, which the formatter must not rewrite (FMT-PIPE-002). A line break inserted next to such a directive merges into that text where no blank-line query finds it again, so every later run would insert another one.
+Why: Inside a skipped branch the directive and the lines around it are disabled text, of which the formatter may change nothing but the end of its lines (FMT-PIPE-002). A line break inserted next to such a directive merges into that text where no blank-line query finds it again, so every later run would insert another one.
 
 Example:
 

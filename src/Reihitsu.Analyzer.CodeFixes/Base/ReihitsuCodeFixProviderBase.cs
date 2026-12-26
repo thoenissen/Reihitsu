@@ -175,9 +175,13 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
             return false;
         }
 
-        return ReportedCommentLineUtilities.ChangesBlock(await document.GetTextAsync(cancellationToken).ConfigureAwait(false),
+        // A document that holds such a comment has a syntax tree, and the fix does not change its language
+        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+        var changedSyntaxTree = await changedDocument.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+
+        return ReportedCommentLineUtilities.ChangesBlock(ReportedCommentLineUtilities.GetComparedText(syntaxTree, cancellationToken),
                                                          blocks,
-                                                         await changedDocument.GetTextAsync(cancellationToken).ConfigureAwait(false));
+                                                         ReportedCommentLineUtilities.GetComparedText(changedSyntaxTree, cancellationToken));
     }
 
     /// <summary>

@@ -58,7 +58,8 @@ internal static class DocCommentElementNormalizer
 
     /// <summary>
     /// Builds the normalized text for the specified element: on one line when its only content line starts beside the start
-    /// tag and the element is no summary, otherwise with the content and the end tag on lines of their own
+    /// tag and the element is no summary, otherwise with the content and the end tag on lines of their own. No line of the
+    /// text ends in whitespace, a line of the start tag or of a nested element included (FMT-DOC-011)
     /// </summary>
     /// <param name="element">XML element</param>
     /// <param name="sourceText">Source text</param>
@@ -71,13 +72,13 @@ internal static class DocCommentElementNormalizer
                                                                                       sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start));
         var contentLines = GetElementContentLines(element, sourceText, documentationPrefix);
         var startsBesideStartTag = DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
-                                   && GetLineNumber(sourceText, contentSpan.Start) == GetLineNumber(sourceText, element.StartTag.Span.End);
+                                   && StartsBesideStartTag(element, contentSpan, sourceText);
 
         if (startsBesideStartTag
             && contentLines.Count == 1
             && IsSummaryElement(element) == false)
         {
-            return $"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}";
+            return LineEndingUtilities.TrimLineEnds($"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}");
         }
 
         if (startsBesideStartTag)
@@ -85,7 +86,7 @@ internal static class DocCommentElementNormalizer
             contentLines[0] = $"{indentation}{contentLines[0]}";
         }
 
-        return BuildExpandedElement(element, sourceText, endOfLine, contentLines, documentationPrefix, indentation);
+        return LineEndingUtilities.TrimLineEnds(BuildExpandedElement(element, sourceText, endOfLine, contentLines, documentationPrefix, indentation));
     }
 
     /// <summary>
@@ -123,7 +124,7 @@ internal static class DocCommentElementNormalizer
     /// <param name="contentLines">Content lines, each with its indentation</param>
     /// <param name="documentationPrefix">Documentation prefix for continuation lines</param>
     /// <param name="endTagIndentation">Indentation of the end tag behind the documentation prefix</param>
-    /// <returns>The normalized multi-line element text</returns>
+    /// <returns>The multi-line element text, in which a line may still end in whitespace</returns>
     private static string BuildExpandedElement(XmlElementSyntax element,
                                                SourceText sourceText,
                                                string lineBreak,
@@ -131,9 +132,7 @@ internal static class DocCommentElementNormalizer
                                                string documentationPrefix,
                                                string endTagIndentation)
     {
-        var formattedContentLines = contentLines.Select(obj => string.IsNullOrWhiteSpace(obj) && contentLines.Count > 1
-                                                                   ? documentationPrefix.TrimEnd()
-                                                                   : $"{documentationPrefix}{obj}");
+        var formattedContentLines = contentLines.Select(obj => $"{documentationPrefix}{obj}");
 
         return $"{sourceText.ToString(element.StartTag.Span)}{lineBreak}{string.Join(lineBreak, formattedContentLines)}{lineBreak}{documentationPrefix}{endTagIndentation}{sourceText.ToString(element.EndTag.Span)}";
     }
@@ -150,10 +149,10 @@ internal static class DocCommentElementNormalizer
     private static List<string> GetElementContentLines(XmlElementSyntax element, SourceText sourceText, string documentationPrefix)
     {
         var contentSpan = TextSpan.FromBounds(element.StartTag.Span.End, element.EndTag.Span.Start);
-        var rawContent = sourceText.ToString(contentSpan);
+        var rawContent = LineEndingUtilities.TrimLineEnds(sourceText.ToString(contentSpan));
         var rawLines = LineEndingUtilities.SplitLines(rawContent);
         var contentLines = rawLines.Select((rawLine, index) => index == 0
-                                                                   ? rawLine.Trim()
+                                                                   ? rawLine.TrimStart()
                                                                    : StripDocumentationPrefix(rawLine, documentationPrefix))
                                    .ToList();
 
@@ -173,14 +172,14 @@ internal static class DocCommentElementNormalizer
     /// Removes the documentation exterior from a raw content line while preserving any indentation that
     /// follows it, so significant whitespace inside elements such as <c>&lt;code&gt;</c> survives
     /// </summary>
-    /// <param name="rawLine">Raw content line</param>
+    /// <param name="rawLine">Raw content line, without whitespace at its end</param>
     /// <param name="documentationPrefix">Documentation prefix for continuation lines</param>
-    /// <returns>The content of the line with the exterior removed and trailing whitespace trimmed</returns>
+    /// <returns>The content of the line with the exterior removed</returns>
     private static string StripDocumentationPrefix(string rawLine, string documentationPrefix)
     {
         if (rawLine.StartsWith(documentationPrefix, StringComparison.Ordinal))
         {
-            return rawLine.Substring(documentationPrefix.Length).TrimEnd();
+            return rawLine.Substring(documentationPrefix.Length);
         }
 
         var trimmedStart = rawLine.TrimStart(' ', '\t');
@@ -190,10 +189,10 @@ internal static class DocCommentElementNormalizer
             var afterExterior = trimmedStart.Substring(DocumentationCommentUtilities.DocumentationExterior.Length);
             var normalizedSuffix = DocumentationCommentUtilities.NormalizeExteriorSuffix(afterExterior);
 
-            return (normalizedSuffix.StartsWith(" ", StringComparison.Ordinal) ? normalizedSuffix.Substring(1) : normalizedSuffix).TrimEnd();
+            return normalizedSuffix.StartsWith(" ", StringComparison.Ordinal) ? normalizedSuffix.Substring(1) : normalizedSuffix;
         }
 
-        return rawLine.Trim();
+        return rawLine.TrimStart();
     }
 
     /// <summary>
@@ -233,8 +232,26 @@ internal static class DocCommentElementNormalizer
 
         return startTagLine != endTagLine
                && DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
-               && (GetLineNumber(sourceText, contentSpan.Start) == startTagLine
+               && (StartsBesideStartTag(element, contentSpan, sourceText)
                    || GetLineNumber(sourceText, contentSpan.End) == endTagLine);
+    }
+
+    /// <summary>
+    /// Determines whether the content of the specified element starts on the line on which its start tag ends. The content span
+    /// also holds the characters that Unicode does not classify as white space but the formatter removes at the end of a line,
+    /// such as <c>U+FEFF</c>; when only such characters stand behind the start tag on its line, they are no content (FMT-DOC-009)
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <param name="contentSpan">Span of the element's content (see <see cref="DocumentationCommentUtilities.GetContentSpan"/>)</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if the content starts beside the start tag</returns>
+    private static bool StartsBesideStartTag(XmlElementSyntax element, TextSpan contentSpan, SourceText sourceText)
+    {
+        var startTagEnd = element.StartTag.Span.End;
+        var startTagLine = sourceText.Lines.GetLineFromPosition(startTagEnd);
+
+        return contentSpan.Start <= startTagLine.End
+               && LineEndingUtilities.TrimLineEnds(sourceText.ToString(TextSpan.FromBounds(startTagEnd, startTagLine.End))).Length > 0;
     }
 
     /// <summary>

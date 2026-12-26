@@ -279,17 +279,6 @@ internal static class KeptDocumentationComments
     }
 
     /// <summary>
-    /// Changes the text of a settled comment
-    /// </summary>
-    /// <param name="settledComment">The settled comment</param>
-    /// <param name="text">The new text, of the same kind of comment</param>
-    /// <returns>The settled comment with the text</returns>
-    public static SyntaxTrivia ChangeText(SyntaxTrivia settledComment, string text)
-    {
-        return settledComment.CopyAnnotationsTo(SyntaxFactory.Comment(text));
-    }
-
-    /// <summary>
     /// Parses the text of a settled comment as documentation
     /// </summary>
     /// <param name="settledComment">The settled comment</param>

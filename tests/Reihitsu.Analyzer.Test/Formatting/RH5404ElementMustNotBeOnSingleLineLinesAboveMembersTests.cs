@@ -1048,16 +1048,17 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
 
     /// <summary>
     /// Verifies that the whitespace behind a block comment at the end of a line above a member is removed, as behind the member's
-    /// own lines, while the whitespace at the end of a single-line comment above the member is part of its text and stays
+    /// own lines, and so is the whitespace at the end of a single-line comment above the member
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-012")]
     [Requirement("FMT-PIPE-037")]
     [Requirement("RH5404-003")]
-    public async Task FixRemovesTheWhitespaceBehindABlockCommentAboveAMemberAndKeepsTheWhitespaceAtTheEndOfACommentLine(string endOfLine)
+    public async Task FixRemovesTheWhitespaceBehindABlockCommentAndAtTheEndOfACommentLineAboveAMember(string endOfLine)
     {
         const string testData = """
                                 class {|RH5404:K|} { int _a;
@@ -1070,7 +1071,7 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                  {
                                      int _a;
                                        /* c */
-                                       // d···
+                                       // d
                                      int _b;
                                  }
                                  """;

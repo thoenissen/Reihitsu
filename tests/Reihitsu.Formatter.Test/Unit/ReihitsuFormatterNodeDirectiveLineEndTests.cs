@@ -124,15 +124,17 @@ public class ReihitsuFormatterNodeDirectiveLineEndTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that whole-document formatting, the path of the command-line tool, removes the whitespace behind every directive of
-    /// the document, the region directives and an <c>#error</c> in a branch the build does not compile included
+    /// the document, the region directives and an <c>#error</c> in a branch the build does not compile included, and the whitespace at
+    /// the end of a line of disabled text, which the node-level entry points keep
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-CLEAN-013")]
     public async Task FormatDocumentAsyncCleansEveryDirectiveLine()
     {
         await AssertDocument(TargetInput + "\n\n#pragma warning restore CS0169···\n#nullable enable // below···",
-                             TargetExpected.Replace("Fields···", "Fields", StringComparison.Ordinal)
+                             TargetExpected.Replace("···", string.Empty, StringComparison.Ordinal)
                              + "\n\n#pragma warning restore CS0169\n#nullable enable // below",
                              document => ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken));
     }

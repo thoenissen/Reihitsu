@@ -4,6 +4,7 @@ using System.Threading;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -86,12 +87,14 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that disabled text and the contents of a literal keep their whitespace, and that documentation comments and
-    /// directive lines without whitespace at their end stay as written, while the code lines around them lose the whitespace in front of their line breaks
+    /// Verifies that disabled text that holds the opening of a string that can span lines and the contents of a literal keep
+    /// their whitespace, and that documentation comments and directive lines without whitespace at their end stay as written,
+    /// while the code lines around them lose the whitespace in front of their line breaks
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-001")]
     [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-PIPE-043")]
     public void KeepsDisabledTextAndLiteralsWhileCleaningTheCodeAroundThem()
     {
         const string input = "class C   \n"
@@ -103,7 +106,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
                              + "#pragma warning disable CS0169\n"
                              + "    int _y;   \n"
                              + "#if NEVER\n"
-                             + "    int _z;   \n"
+                             + "    string _z = @\"\";   \n"
                              + "#endif\n"
                              + "    #region Members\n"
                              + "    string _s = @\"a   \n"
@@ -119,7 +122,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
                                 + "#pragma warning disable CS0169\n"
                                 + "    int _y;\n"
                                 + "#if NEVER\n"
-                                + "    int _z;   \n"
+                                + "    string _z = @\"\";   \n"
                                 + "#endif\n"
                                 + "    #region Members\n"
                                 + "    string _s = @\"a   \n"
@@ -148,7 +151,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
             Assert.IsNull(node.Parent);
 
             // Act
-            var actual = CleanupPhase.Execute(node, TestContext.CancellationToken).ToFullString();
+            var actual = new CleanupPhase().Execute(node, new FormattingContext("\n"), TestContext.CancellationToken).ToFullString();
 
             // Assert
             Assert.AreEqual(NormalizeLineEndings("class C\n{\n    int _x;\n\n    int _y;\n}", endOfLine),
@@ -173,7 +176,9 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
             cancellationTokenSource.Cancel();
 
             // Act & Assert
-            Assert.ThrowsExactly<OperationCanceledException>(() => CleanupPhase.Execute(root, cancellationTokenSource.Token));
+            Assert.ThrowsExactly<OperationCanceledException>(() => new CleanupPhase().Execute(root,
+                                                                                              new FormattingContext("\n"),
+                                                                                              cancellationTokenSource.Token));
         }
     }
 
@@ -250,7 +255,7 @@ public class CleanupPhaseWholeFileTests : FormatterTestsBase
     {
         var root = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
 
-        return CleanupPhase.Execute(root, TestContext.CancellationToken).ToFullString();
+        return new CleanupPhase().Execute(root, new FormattingContext("\n"), TestContext.CancellationToken).ToFullString();
     }
 
     #endregion // Methods

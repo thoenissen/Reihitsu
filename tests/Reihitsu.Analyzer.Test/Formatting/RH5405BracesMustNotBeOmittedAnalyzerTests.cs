@@ -865,9 +865,8 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
     }
 
     /// <summary>
-    /// Verifies that the LF line breaks inside a block comment stay LF when the fix is applied in a document whose
-    /// other line breaks are CRLF, and that they do not decide the line ending of the line breaks the fix creates,
-    /// although they outnumber the document's other line breaks
+    /// Verifies that the LF line breaks inside a block comment outside the code the fix changes stay LF when the fix is applied in a
+    /// document whose other line breaks are CRLF and outnumber them, and that the line breaks the fix creates are CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -897,11 +896,36 @@ public class RH5405BracesMustNotBeOmittedAnalyzerTests : BatchCodeFixTestsBase<R
                                      }
                                  }
                                  """;
-        const string comment = "/* 1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14 */";
+        const string comment = "/* 1\n2\n3 */";
 
         var actual = await ApplyCodeFixAsync(NormalizeToCarriageReturnLineFeed(testCode).Replace("COMMENT", comment, StringComparison.Ordinal));
 
         Assert.AreEqual(NormalizeToCarriageReturnLineFeed(fixedCode).Replace("COMMENT", comment, StringComparison.Ordinal), actual);
+    }
+
+    /// <summary>
+    /// Verifies that the LF line breaks inside a block comment decide the line ending of the document where they outnumber its CRLF
+    /// line breaks: the fix, which would keep the CRLF behind the body it moves, is not offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-007")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task NoFixIsOfferedWhereTheLineFeedsInsideACommentOutnumberTheCarriageReturnLineFeeds()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    COMMENT
+                                    void M(bool a, bool b)
+                                    {
+                                        if (a) {|RH5405:M(a, b);|}
+                                    }
+                                }
+                                """;
+        const string comment = "/* 1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14 */";
+
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode).Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     /// <summary>

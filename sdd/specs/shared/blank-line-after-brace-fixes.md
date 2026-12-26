@@ -5,7 +5,7 @@
 | ID prefix | SHARED-AFTERBRACE |
 | Status | Active |
 | Code owners | — |
-| Uses | RH5104-002, SHARED-BLANK-003, FMT-BLANK-005, SHARED-FIX-008, SHARED-FIX-017, SHARED-STMT-004, SHARED-STMT-007, RH5030-003, SHARED-COMMENT-013 |
+| Uses | RH5104-002, SHARED-BLANK-003, FMT-BLANK-005, FMT-PIPE-010, SHARED-FIX-008, SHARED-FIX-017, SHARED-STMT-004, SHARED-STMT-007, RH5030-003, SHARED-COMMENT-013 |
 
 This spec covers where a code fix puts the blank line that SHARED-BLANK-003 requires between a statement ending with `}` and the next statement of the same block or switch section — the RH5030 fix, which inserts it for the diagnostic it corrects, and the RH3208 fix, which inserts it after the block it creates. Whether the blank line is needed is SHARED-BLANK-003; each rule's spec states when its fix inserts one.
 
@@ -18,7 +18,7 @@ This spec covers where a code fix puts the blank line that SHARED-BLANK-003 requ
 
 ### SHARED-AFTERBRACE-001 — The blank line goes directly before the next statement
 
-When a line break outside any comment stands between the closing brace and the next statement, the code fix MUST insert one line break, in the line ending SHARED-FIX-008 specifies, directly behind the first of those line breaks, or directly after the last preprocessor directive between the two when there is one. A comment that starts behind the brace belongs to the brace's line, whatever its delimiters are (SHARED-COMMENT-013): it stays behind the brace as written, with the later lines of a `///` comment, and the blank line goes below it. A comment on a line of its own between the brace and the statement stays directly above the statement, below the new blank line, and a directive stays directly below the brace's line.
+When a line break outside any comment stands between the closing brace and the next statement, the code fix MUST insert one line break, in the line ending SHARED-FIX-008 specifies, directly behind the first of those line breaks, or directly after the last preprocessor directive between the two when there is one. A comment that starts behind the brace belongs to the brace's line, whatever its delimiters are (SHARED-COMMENT-013): it stays behind the brace as written, with the later lines of a `///` comment, and the blank line goes below it. Only the RH3208 fix, which formats the code it writes, changes the end of the comment's lines, as FMT-PIPE-010 states. A comment on a line of its own between the brace and the statement stays directly above the statement, below the new blank line, and a directive stays directly below the brace's line.
 
 Why: A comment on a line of its own describes the statement that follows it, so it stays with that statement; a comment behind the brace is a remark on the block that ends there. A blank line in front of a directive would land inside the region the directive opens or closes; behind the directive it separates the statement without moving the directive (FMT-BLANK-005 makes the same choice).
 

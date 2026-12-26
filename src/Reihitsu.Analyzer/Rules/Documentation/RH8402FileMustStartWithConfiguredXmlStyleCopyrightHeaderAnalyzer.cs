@@ -1,10 +1,12 @@
 ﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Data;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Documentation;
 
@@ -38,24 +40,39 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Determines whether the source text starts with the expected header without materializing the whole file
+    /// Determines whether the source text starts with the expected header without materializing the whole file. The whitespace
+    /// at the end of a line of the source text is left out of the comparison (RH8402-003)
     /// </summary>
     /// <param name="sourceText">Source text</param>
-    /// <param name="expectedHeader">Expected header</param>
+    /// <param name="expectedHeader">Expected header, without whitespace at the end of its lines</param>
     /// <returns><see langword="true"/> if the source text starts with the expected header</returns>
     private static bool StartsWith(SourceText sourceText, string expectedHeader)
     {
-        if (sourceText.Length < expectedHeader.Length)
-        {
-            return false;
-        }
+        var position = 0;
 
         for (var index = 0; index < expectedHeader.Length; index++)
         {
-            if (sourceText[index] != expectedHeader[index])
+            var isInsideLineBreak = index > 0
+                                    && expectedHeader[index - 1] == '\r'
+                                    && expectedHeader[index] == '\n';
+
+            if (isInsideLineBreak == false
+                && LineEndingUtilities.IsLineTerminator(expectedHeader[index]))
+            {
+                while (position < sourceText.Length
+                       && SyntaxFacts.IsWhitespace(sourceText[position]))
+                {
+                    position++;
+                }
+            }
+
+            if (position == sourceText.Length
+                || sourceText[position] != expectedHeader[index])
             {
                 return false;
             }
+
+            position++;
         }
 
         return true;

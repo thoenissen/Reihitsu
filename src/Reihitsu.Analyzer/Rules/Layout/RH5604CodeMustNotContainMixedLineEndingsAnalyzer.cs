@@ -41,9 +41,11 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzer : DiagnosticAnalyz
 
     /// <summary>
     /// Analyzes the syntax tree for mixed line endings: the line breaks the tree carries
-    /// (<see cref="LineEndingUtilities.GetLineBreakTrivia"/>, <see cref="LineEndingUtilities.GetLineBreakTokens"/>) are mixed
-    /// when they have more than one distinct text, and then every line break that differs from the predominant line ending
-    /// (<see cref="LineEndingUtilities.DetectEndOfLine"/>) is reported on its line
+    /// (<see cref="LineEndingUtilities.GetLineBreakTrivia"/>, <see cref="LineEndingUtilities.GetLineBreakTokens"/>) and those
+    /// inside block comments and disabled text (<see cref="LineEndingUtilities.GetLineBreaksInText"/>) are mixed when they have
+    /// more than one distinct text, and then every line break the tree carries that differs from the predominant line ending
+    /// (<see cref="LineEndingUtilities.DetectEndOfLine"/>) is reported on its line. One inside a block comment or disabled text
+    /// is not reported (RH5604-006)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
@@ -52,27 +54,21 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzer : DiagnosticAnalyz
         var sourceText = context.Tree.GetText(context.CancellationToken);
         var endOfLineTrivia = new List<SyntaxTrivia>();
         var documentationEndOfLineTokens = new List<SyntaxToken>();
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        var lineEndings = new HashSet<string>(LineEndingUtilities.GetLineBreaksInText(root), StringComparer.Ordinal);
 
         foreach (var trivia in LineEndingUtilities.GetLineBreakTrivia(root))
         {
-            var lineEnding = trivia.ToString();
-
             endOfLineTrivia.Add(trivia);
-            counts[lineEnding] = counts.TryGetValue(lineEnding, out var count)
-                                     ? count + 1
-                                     : 1;
+            lineEndings.Add(trivia.ToString());
         }
 
         foreach (var token in LineEndingUtilities.GetLineBreakTokens(root))
         {
             documentationEndOfLineTokens.Add(token);
-            counts[token.Text] = counts.TryGetValue(token.Text, out var count)
-                                     ? count + 1
-                                     : 1;
+            lineEndings.Add(token.Text);
         }
 
-        if (counts.Count <= 1)
+        if (lineEndings.Count <= 1)
         {
             return;
         }

@@ -324,6 +324,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingsInsideMultiLineCommentsDoNotProduceDiagnostics()
     {
         const string testData = "internal class TestClass\r\n"
@@ -340,6 +341,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingsInsideDisabledTextDoNotProduceDiagnostics()
     {
         const string testData = "#if false\r\n"
@@ -348,7 +350,10 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
                                 + "/// </summary>\n"
                                 + "internal class DisabledClass { }\n"
                                 + "#endif\r\n"
-                                + "internal class TestClass { }";
+                                + "internal class TestClass\r\n"
+                                + "{\r\n"
+                                + "    int _value;\r\n"
+                                + "}";
 
         await Verify(testData);
     }
@@ -381,11 +386,11 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
 
     /// <summary>
     /// Verifies that a line ending inside a multi-line comment stays exempt even when the very same ending is
-    /// reported elsewhere in the same, genuinely mixed file — the interior is never counted or reported,
-    /// regardless of whether it happens to match the file's minority or majority style
+    /// reported elsewhere in the same, genuinely mixed file — the interior counts, but it is never reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingInsideMultiLineCommentStaysExemptWhenTheSameEndingIsReportedElsewhere()
     {
         const string testData = "internal class TestClass\n"
@@ -407,6 +412,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5604-006")]
     public async Task VerifyLineEndingInsideDisabledTextStaysExemptWhenTheSameEndingIsReportedElsewhere()
     {
         const string testData = "internal class TestClass\r\n"
@@ -417,7 +423,100 @@ public class RH5604CodeMustNotContainMixedLineEndingsAnalyzerTests : BatchCodeFi
                                 + "#endif\r\n"
                                 + "}";
 
-        await Verify(testData, Diagnostics(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId, MessageFormat));
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(testData,
+                     static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck,
+                     Diagnostics(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: five CRLF line breaks inside a block comment outnumber four LF outside it, so the four lines
+    /// outside the comment are reported and get CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-002")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-006")]
+    public async Task LineBreaksInsideABlockCommentDecideThePredominantLineEnding()
+    {
+        const string testData = "{|RH5604:class C\n|}{|RH5604:{\n|}    /* a\r\n       b\r\n       c\r\n       d\r\n       e\r\n{|RH5604:       f */\n|}{|RH5604:    int _a;\n|}}";
+        const string fixedData = "class C\r\n{\r\n    /* a\r\n       b\r\n       c\r\n       d\r\n       e\r\n       f */\r\n    int _a;\r\n}";
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(testData,
+                     fixedData,
+                     static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        var actual = await ApplyCodeFixAsync("class C\n{\n    /* a\r\n       b\r\n       c\r\n       d\r\n       e\r\n       f */\n    int _a;\n}");
+
+        Assert.AreEqual(fixedData, actual);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: one CRLF inside a block comment against four LF outside it is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-006")]
+    public async Task SingleForeignLineBreakInsideABlockCommentIsNotReported()
+    {
+        const string testData = "class C\n{\n    /* a\r\n       b */\n    int _a;\n}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: six CRLF line breaks inside disabled text outnumber five LF outside it, so the five lines outside
+    /// the disabled text are reported and get CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-002")]
+    [Requirement("RH5604-005")]
+    [Requirement("RH5604-006")]
+    public async Task LineBreaksInsideDisabledTextDecideThePredominantLineEnding()
+    {
+        const string testData = "{|RH5604:class C\n|}{|RH5604:{\n|}{|RH5604:    int _a;\n|}{|RH5604:#if NEVER\n|}    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    int _g;\r\n{|RH5604:#endif\n|}}";
+        const string fixedData = "class C\r\n{\r\n    int _a;\r\n#if NEVER\r\n    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    int _g;\r\n#endif\r\n}";
+
+        // Suppression verification injects directives whose line endings change this document-wide policy fixture.
+        await Verify(testData,
+                     fixedData,
+                     static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck);
+
+        var actual = await ApplyCodeFixAsync("class C\n{\n    int _a;\n#if NEVER\n    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    int _g;\r\n#endif\n}");
+
+        Assert.AreEqual(fixedData, actual);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the line breaks inside disabled text that holds a verbatim string do not count, so nothing is
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-043")]
+    [Requirement("RH5604-006")]
+    public async Task LineBreaksInsideDisabledTextWithAVerbatimStringDoNotCount()
+    {
+        const string testData = "class C\n{\n    int _a;\n#if NEVER\n    int _b;\r\n    int _c;\r\n    int _d;\r\n    int _e;\r\n    int _f;\r\n    string _g = @\"g\";\r\n#endif\n}";
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of a line outside a block comment and disabled text leaves a line break inside either of them as it is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-006")]
+    public async Task FixKeepsTheLineBreaksInsideABlockCommentAndDisabledText()
+    {
+        const string testData = "class C\n{\r\n    /* a\r\n       b */\n    int _a;\n#if NEVER\n    int _b;\r\n#endif\n    int _c;\n}";
+        const string fixedData = "class C\n{\n    /* a\r\n       b */\n    int _a;\n#if NEVER\n    int _b;\r\n#endif\n    int _c;\n}";
+
+        Assert.AreEqual(fixedData, await ApplyCodeFixAsync(testData));
     }
 
     /// <summary>

@@ -224,7 +224,7 @@ public class DocumentationMovedLineIndentationTests : FormatterTestsBase
                                 class C
                                 {
                                     ///   <summary>
-                                    /// 
+                                    ///
                                     ///   </summary>
                                     int A;
                                 }

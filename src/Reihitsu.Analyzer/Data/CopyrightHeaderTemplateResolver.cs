@@ -4,6 +4,8 @@ using System.Text.RegularExpressions;
 
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.Data;
 
 /// <summary>
@@ -46,7 +48,8 @@ internal static class CopyrightHeaderTemplateResolver
     }
 
     /// <summary>
-    /// Resolves the configured template for a given file
+    /// Resolves the configured template for a given file. The whitespace at the end of the header's lines is removed behind the
+    /// placeholders, because a setting's value can end a line with it (RH8402-002)
     /// </summary>
     /// <param name="configuration">Copyright configuration</param>
     /// <param name="filePath">File path</param>
@@ -68,7 +71,7 @@ internal static class CopyrightHeaderTemplateResolver
 
         var fileName = Path.GetFileName(filePath) ?? string.Empty;
 
-        return resolvedHeader.Replace($"{{{ConfigurationCategoryCopyright.FileNamePlaceholderName}}}", fileName);
+        return LineEndingUtilities.TrimLineEnds(resolvedHeader.Replace($"{{{ConfigurationCategoryCopyright.FileNamePlaceholderName}}}", fileName));
     }
 
     /// <summary>

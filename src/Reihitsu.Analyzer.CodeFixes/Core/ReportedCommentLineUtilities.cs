@@ -6,6 +6,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Rules.Layout;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Core;
 
@@ -50,14 +51,34 @@ internal static class ReportedCommentLineUtilities
     }
 
     /// <summary>
+    /// Gets the text of a syntax tree as <see cref="ChangesBlock"/> compares it: without the whitespace at the end of the lines
+    /// of its comments, which a fix may remove (SHARED-FIX-017). Every line keeps its number
+    /// </summary>
+    /// <param name="syntaxTree">Syntax tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The text</returns>
+    public static SourceText GetComparedText(SyntaxTree syntaxTree, CancellationToken cancellationToken)
+    {
+        var changes = syntaxTree.GetRoot(cancellationToken)
+                                .DescendantTrivia()
+                                .Where(SyntaxTriviaUtilities.IsCommentTrivia)
+                                .Select(static comment => (comment.FullSpan, Text: comment.ToFullString()))
+                                .Select(static comment => (comment.FullSpan, comment.Text, TrimmedText: LineEndingUtilities.TrimLineEnds(comment.Text)))
+                                .Where(static comment => comment.TrimmedText != comment.Text)
+                                .Select(static comment => new TextChange(comment.FullSpan, comment.TrimmedText));
+
+        return syntaxTree.GetText(cancellationToken).WithChanges(changes);
+    }
+
+    /// <summary>
     /// Determines whether the changed text no longer holds one of the blocks of lines. The whitespace at the start of a line
     /// and the line break behind it do not count, and a block may stand elsewhere. Only the lines between the first and the
     /// last difference of the texts are compared, and there a block is lost when the changed text holds it less often: which
     /// of two equal blocks is gone cannot be told from the text, so a lost one counts even if it is not a comment's
     /// </summary>
-    /// <param name="originalText">Text the fix changes</param>
+    /// <param name="originalText">Text the fix changes (<see cref="GetComparedText"/>)</param>
     /// <param name="blocks">Blocks of lines of the original text (<see cref="GetCommentLineBlocks"/>)</param>
-    /// <param name="changedText">Text the fix gives</param>
+    /// <param name="changedText">Text the fix gives (<see cref="GetComparedText"/>)</param>
     /// <returns><see langword="true"/> if the fix changed one of the blocks</returns>
     public static bool ChangesBlock(SourceText originalText, ImmutableArray<(int Start, int End)> blocks, SourceText changedText)
     {

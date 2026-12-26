@@ -27,16 +27,20 @@ public class WhitespaceCleanupTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: tabs and trailing spaces inside comments, literals, and disabled text are kept
+    /// Verifies the spec example: tabs inside comments, literals, and disabled text are kept, the whitespace at the end of a line
+    /// inside a literal is kept, and the whitespace at the end of a line of disabled text is removed. The literal that spans lines
+    /// stands in active code, so it does not keep the disabled text
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-004")]
+    [Requirement("FMT-CLEAN-013")]
     [Requirement("FMT-TAB-003")]
-    public void TabsAndSpacesInsideCommentsLiteralsAndDisabledTextAreKept()
+    public void TabsInsideCommentsLiteralsAndDisabledTextAreKept()
     {
         const string input = "class C\n{\n    // a\tb\n    /* c\td */\n    string s = \"e\tf\";\n    string t = @\"g\th  \nline\";\n#if NEVER\n    disabled\ttext  \n#endif\n}";
+        const string expected = "class C\n{\n    // a\tb\n    /* c\td */\n    string s = \"e\tf\";\n    string t = @\"g\th  \nline\";\n#if NEVER\n    disabled\ttext\n#endif\n}";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>

@@ -157,6 +157,7 @@ public static partial class ReihitsuFormatter
                           PreserveRootDocumentationBoundary = node is not CompilationUnitSyntax,
                           DisabledStructuralTransforms = CodeFixDisabledStructuralTransforms,
                           FormatsRegionDirectives = false,
+                          NormalizesDisabledText = false,
                           MaximumLineLength = maximumLineLength
                       };
 
@@ -349,7 +350,9 @@ public static partial class ReihitsuFormatter
         formattedTarget = formattedTarget.ReplaceToken(formattedFirstToken, updatedFirstToken);
 
         var formattedLastToken = formattedTarget.GetLastToken();
-        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(targetNode.GetLastToken().TrailingTrivia,
+        var originalLastToken = targetNode.GetLastToken();
+        var trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(originalLastToken.TrailingTrivia,
+                                                                               originalLastToken,
                                                                                ReihitsuFormatterHelpers.DetectEndOfLine(root));
 
         formattedTarget = formattedTarget.ReplaceToken(formattedLastToken, formattedLastToken.WithTrailingTrivia(trailingTrivia));
@@ -397,12 +400,13 @@ public static partial class ReihitsuFormatter
     /// Lays out one element of a single-line documentation comment as the documentation-comment phase lays it out, and
     /// nothing else of the document (FMT-PIPE-032). The element is laid out where it stands in the document: every line it
     /// gains starts with the indentation in front of the <c>///</c> on the line of its start tag and ends with the
-    /// document's line ending, so the phase's output is the element's final text
+    /// document's line ending, so the phase's output is the element's final text. No line of
+    /// the element keeps whitespace at its end, also when the element is not rebuilt
     /// </summary>
     /// <param name="document">The Roslyn Document containing the element</param>
     /// <param name="element">The element, closed by an end tag of its own, in a <c>///</c> comment that starts its own line. Must belong to the document's syntax tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>A new Document with the element laid out, or the unchanged document when the element is already in a canonical shape</returns>
+    /// <returns>A new Document with the element laid out, or the unchanged document when the element is already in a canonical shape and none of its lines ends in whitespace</returns>
     /// <remarks>
     /// Neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006) are checked, and no input is
     /// refused as unsupported (FMT-UNSUP-002)
@@ -602,6 +606,7 @@ public static partial class ReihitsuFormatter
                           RootChainBoundary = FluentChainBoundary.From(targetNode),
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(targetNode),
                           FormatsRegionDirectives = false,
+                          NormalizesDisabledText = false,
                           RootLineStartColumn = rootLineStartColumn,
                           RootDepthAnchorColumn = ReihitsuFormatterHelpers.ComputeDepthAnchorColumn(targetNode),
                           IsRootFollowedByDisabledText = ReihitsuFormatterHelpers.ComputeFollowedByDisabledText(targetNode),
@@ -760,7 +765,7 @@ public static partial class ReihitsuFormatter
             trailingTrivia = RemoveLeadingComments(trailingTrivia, keptCommentCount);
         }
 
-        trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(trailingTrivia, endOfLine);
+        trailingTrivia = TargetWriteBackUtilities.EndTargetLineAsFormatted(trailingTrivia, originalLastToken, endOfLine);
 
         return formattedTarget.ReplaceTokens(markedTokens.Append(formattedLastToken).Distinct(),
                                              (original, rewritten) =>
@@ -858,6 +863,7 @@ public static partial class ReihitsuFormatter
                           RootFirstTokenColumn = rootFirstTokenColumn,
                           RootConstruct = ReihitsuFormatterHelpers.CaptureRootConstruct(contextNode),
                           FormatsRegionDirectives = false,
+                          NormalizesDisabledText = false,
                           TargetAnnotation = annotations.Token,
                           TargetFirstTokenColumn = targetFirstTokenColumn,
                           RootLineStartColumn = rootLineStartColumn,

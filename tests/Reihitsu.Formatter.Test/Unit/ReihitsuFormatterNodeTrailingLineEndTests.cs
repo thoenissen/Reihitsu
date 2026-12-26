@@ -79,18 +79,183 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break inside the text of a delimited comment behind the target keeps its characters, while the line
-    /// break that ends the trailing trivia is written in the detected line ending
+    /// Verifies the spec example's prose: a line break inside the text of a delimited comment behind the target is written in the
+    /// detected line ending, like the line break that ends the trailing trivia
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-EOL-005")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task LineBreakInsideACommentBehindTheTargetIsWrittenInTheDetectedLineEnding()
+    {
+        const string input = "class C\r\n{\r\n    int P { get { return 1; } } /* a\n       b */\n    int Q { get { return 2; } }\r\n}\r\n";
+        const string expected = "class C\r\n{\r\n    int P\r\n    {\r\n        get\r\n        {\r\n            return 1;\r\n        }\r\n    } /* a\r\n       b */\r\n    int Q { get { return 2; } }\r\n}\r\n";
+
+        await AssertFormatsExactly(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment behind the target loses the whitespace at the end of each of its lines and keeps the whitespace
+    /// in front of its closing <c>*/</c>, and that the whitespace behind it goes as well
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task WhitespaceAtTheEndOfTheLinesOfADelimitedCommentBehindTheTargetIsRemoved()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int P { get { return 1; } } /* c···
+                             ···
+                                    d··· */···
+                                 int Q { get { return 2; } }
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get
+                                        {
+                                            return 1;
+                                        }
+                                    } /* c
+
+                                       d··· */
+                                    int Q { get { return 2; } }
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind a target that ends the document loses the whitespace at the end of its line, and that no line break
+    /// is added
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task WhitespaceAtTheEndOfACommentBehindATargetThatEndsTheDocumentIsRemoved()
+    {
+        const string input = """
+                             using System;
+
+                             class C { int _a; } // c···
+                             """;
+
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    int _a;
+                                } // c
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "C", null, expected);
+        await AssertFormatsUnderEveryLineEnding(input.Replace("// c···", "/* c···\n   d */", StringComparison.Ordinal),
+                                                "C",
+                                                null,
+                                                expected.Replace("// c", "/* c\n   d */", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment behind the target with code behind it on its line keeps the whitespace at the end of its lines
+    /// and its line break, which is not the document's line ending
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-010")]
-    public async Task LineBreakInsideACommentBehindTheTargetKeepsItsCharacters()
+    public async Task DelimitedCommentBehindTheTargetWithCodeBehindItIsKeptAsItStands()
     {
-        const string input = "class C\r\n{\r\n    int P { get { return 1; } } /* a\n       b */\n    int Q { get { return 2; } }\r\n}\r\n";
-        const string expected = "class C\r\n{\r\n    int P\r\n    {\r\n        get\r\n        {\r\n            return 1;\r\n        }\r\n    } /* a\n       b */\r\n    int Q { get { return 2; } }\r\n}\r\n";
+        const string input = "class C\r\n{\r\n    int P { get { return 1; } } /* c   \n       d */ int Q { get { return 2; } }\r\n}\r\n";
+        const string expected = "class C\r\n{\r\n    int P\r\n    {\r\n        get\r\n        {\r\n            return 1;\r\n        }\r\n    } /* c   \n       d */ int Q { get { return 2; } }\r\n}\r\n";
 
         await AssertFormatsExactly(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind a target loses the whitespace at its end when the line below it holds a directive, whose own
+    /// whitespace is outside the target and stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task CommentBehindTheTargetInFrontOfADirectiveLineIsCleanedAndTheDirectiveIsKept()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int P { get { return 1; } } // c···
+                             #pragma warning disable CS0169···
+                                 // d···
+                                 int _q;
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get
+                                        {
+                                            return 1;
+                                        }
+                                    } // c
+                                #pragma warning disable CS0169···
+                                    // d···
+                                    int _q;
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind a field that the split makes several fields of loses the whitespace at the end of its lines, and
+    /// that its line break is written in the detected line ending
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-029")]
+    public async Task CommentBehindASplitFieldLosesTheWhitespaceAtTheEndOfItsLines()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _x, _y; /* c···
+                                    d */···
+                                 private int _z; // e···
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    private int _x;
+                                    private int _y; /* c
+                                       d */
+                                    private int _z; // e···
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "_y", "C", expected);
     }
 
     /// <summary>
@@ -266,13 +431,13 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example's prose: whitespace behind a single-line comment behind the target is the comment's text and
-    /// stays
+    /// Verifies the spec example's prose: whitespace at the end of a single-line comment behind the target is removed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
     [Requirement("FMT-PIPE-010")]
-    public async Task WhitespaceInsideASingleLineCommentBehindTheTargetStays()
+    public async Task WhitespaceAtTheEndOfASingleLineCommentBehindTheTargetIsRemoved()
     {
         const string input = """
                              class C
@@ -292,7 +457,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
                                         {
                                             return 1;
                                         }
-                                    } // c···
+                                    } // c
                                     int Q { get { return 2; } }
                                 }
 

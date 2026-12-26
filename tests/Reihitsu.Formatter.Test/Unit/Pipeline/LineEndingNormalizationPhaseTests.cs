@@ -31,12 +31,13 @@ public class LineEndingNormalizationPhaseTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the phase returns its input node itself when every line break between tokens, at the end of a
-    /// directive, and inside a documentation comment is the detected line ending, also when a literal, a comment, or
-    /// disabled text holds another line break
+    /// directive, inside a comment, and inside disabled text is the detected line ending, also when a literal, or disabled text
+    /// that is kept as written because it holds the opening of a string that can span lines, holds another line break
     /// </summary>
     /// <param name="endOfLine">The detected line ending, which every line break of the input uses</param>
-    /// <param name="otherLineEnding">The line break inside the literal, the comment, and the disabled text</param>
+    /// <param name="otherLineEnding">The line break inside the literal and the kept disabled text</param>
     [TestMethod]
+    [Requirement("FMT-PIPE-043")]
     [DataRow("\n", "\r\n")]
     [DataRow("\r\n", "\n")]
     [DataRow("\n", "\u2028")]
@@ -50,9 +51,9 @@ public class LineEndingNormalizationPhaseTests : FormatterTestsBase
                     + "    /// Doc\n"
                     + "    /// </summary>\n"
                     + "    private string _s = @\"a¤b\";\n"
-                    + "    private int _x; /* a¤b */\n"
+                    + "    private int _x; /* a\nb */\n"
                     + "#if false\n"
-                    + "    a¤b\n"
+                    + "    s = @\"a¤b\";\n"
                     + "#endif\n"
                     + "}";
 
