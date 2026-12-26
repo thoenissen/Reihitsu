@@ -536,6 +536,269 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spec example: the phases remove the semicolon behind the class, and a comment starts the line in their layout,
+    /// so the first field keeps its place, and the second line of its attribute list stays aligned with the first argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    public async Task SplitFieldBehindACommentAndARemovedSemicolonKeepsItsPlace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ [System.Obsolete("a",
+                                                            false)]
+                                 private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ [System.Obsolete("a",
+                                                               false)]
+                                    private int _x;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the phases remove the semicolon behind the class, and no comment stands behind it, so the first
+    /// field starts its line in their layout and the next line in the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    public async Task SplitFieldBehindARemovedSemicolonStartsTheNextLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; [System.Obsolete("a",
+                                                    false)]
+                                 private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _x;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that the second argument in the value of a first field that keeps its place stays aligned with the first argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    public async Task ValueOfASplitFieldThatKeepsItsPlaceStaysAligned()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ private int _x = System.Math.Max(1,
+                                                                            2), _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ private int _x = System.Math.Max(1,
+                                                                               2);
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a member behind the target on its last line starts the next line, also when the first field keeps its place
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    public async Task MemberBehindASplitFieldThatKeepsItsPlaceStartsTheNextLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ [System.Obsolete("a",
+                                                            false)]
+                                 private int _x, _y; private int _q;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ [System.Obsolete("a",
+                                                               false)]
+                                    private int _x;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _y;
+                                    private int _q;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a target on one line keeps its place behind a removed semicolon and a comment, when a line break stands in
+    /// front of the semicolon in the layout of the phases
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    public async Task SplitFieldOnOneLineBehindACommentAndARemovedSemicolonKeepsItsPlace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ private int _x;
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that the first field starts the next line when the line break in front of the semicolon is removed with it, because
+    /// no comment or directive stands between the closing brace and the semicolon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    public async Task SplitFieldBehindASemicolonRemovedWithItsLineBreakStartsTheNextLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 }
+                                 ; /* d */ private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    }
+                                    ; /* d */
+                                    private int _x;
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a first field keeps its place, with the second line of its attribute list aligned with the first argument, in
+    /// every form of the gap that holds a line break only once the semicolon in front of the field is removed
+    /// </summary>
+    /// <param name="front">The type in front of the target, up to the target's first token</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n    /* c */ ; ", DisplayName = "Comment in front of the semicolon on its line")]
+    [DataRow("    class D\n    {\n        int a;\n    } /* c */\n    ; /* d */ ", DisplayName = "Delimited comment behind the brace")]
+    [DataRow("    class D\n    {\n        int a;\n    } /* c\n       e */\n    ; /* d */ ", DisplayName = "Comment over several lines behind the brace")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n    // c\n    ; /* d */ ", DisplayName = "Comment on a line of its own")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n#pragma warning disable CS0169\n    ; /* d */ ", DisplayName = "Directive in front of the semicolon")]
+    [DataRow("    class D\n    {\n    } // c\n    ; /* d */ ", DisplayName = "Empty class")]
+    [DataRow("    struct D\n    {\n        int a;\n    } // c\n    ; /* d */ ", DisplayName = "Struct")]
+    [DataRow("    enum D\n    {\n        A\n    } // c\n    ; /* d */ ", DisplayName = "Enum")]
+    public async Task SplitFieldKeepsItsPlaceInEveryGapWithALineBreakInFrontOfTheRemovedSemicolon(string front)
+    {
+        const string attributeStart = "[System.Obsolete(";
+
+        var firstLine = front.Split('\n')[^1];
+        var alignment = new string(' ', firstLine.Length + attributeStart.Length);
+        var input = $"class C\n{{\n{front}{attributeStart}\"a\",\n{alignment}false)]\n    private int _x, _y;\n}}";
+        var expected = $"class C\n{{\n{front}{attributeStart}\"a\",\n{alignment}false)]\n    private int _x;\n    {attributeStart}\"a\",\n                     false)]\n    private int _y;\n}}";
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
     /// Verifies the spec example: the comment behind the <c>+</c> in <c>M</c> is a shape the formatter refuses, but <c>M</c> stands
     /// on lines of its own and is left out, so the input is not refused and the fields are written back
     /// </summary>
