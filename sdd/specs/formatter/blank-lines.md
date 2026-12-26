@@ -5,7 +5,7 @@
 | ID prefix | FMT-BLANK |
 | Status | Active |
 | Code owners | `BlankLinePhase`, `BlankLineTokenCleanupRewriter`, `BlankLineTriviaBoundaryRewriter`, `BlankLineRegionDirectiveRewriter`, `BlankLineMemberSpacingRewriter`, `BlankLineStatementSpacingRewriter`, `BlankLineBreakSpacingRewriter`, `BlankLineCollapser`, `BlankLineEditor`, `BraceBlankLinePolicy` |
-| Uses | FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-019, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-BREAK-064, FMT-BREAK-099, FMT-BREAK-100, FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-025, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-025, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030, FMT-UNSUP-020, FMT-UNSUP-023, RH5011-002, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-012, SHARED-USING-011 |
+| Uses | FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-022, FMT-BREAK-030, FMT-BREAK-033, FMT-BREAK-059, FMT-BREAK-064, FMT-BREAK-099, FMT-BREAK-100, FMT-DOC-001, FMT-DOC-002, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-025, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-025, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-030, FMT-UNSUP-020, FMT-UNSUP-023, FMT-UNSUP-026, RH5011-002, SHARED-BLANK-001, SHARED-BLANK-002, SHARED-BLANK-003, SHARED-BLANK-004, SHARED-BLANK-005, SHARED-BLANK-006, SHARED-BLANK-007, SHARED-BLANK-009, SHARED-BLANK-010, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-USING-011 |
 
 This spec covers `BlankLinePhase`: where the formatter inserts a blank line (before statements and comments, after closing braces and `break`, around region directives, between members, behind the using block and the head of a file-scoped namespace), where it removes one (next to braces, closing brackets, chained keywords, and comments that document a declaration, between a comment and the brace or bracket behind it, and between two fields of one group), and how it collapses runs of blank lines. The phase runs after the line-break and switch-brace phases (FMT-PIPE-001), so it decides every blank line on the lines the output keeps. An ordinary comment in this spec is one as SHARED-COMMENT-001 defines it, so a `///` or `/** */` comment that documents nothing is one, wherever it stands (FMT-DOC-014). What counts as a blank line, the closing-brace and terminal-`break` rules, and the region-directive rules are shared with the analyzer and specified in SHARED-BLANK.
 
@@ -2249,10 +2249,10 @@ class C
 
 A documentation comment that FMT-DOC-003 keeps behind the code of the previous token's line trails that code, and so does every comment behind it on that line, although the parser puts them into the leading trivia of the token behind them; they are outside the gap this requirement classifies (FMT-DOC-014). Every other comment in the leading trivia of a token stands in exactly one of two positions relative to that token:
 
-- **On the token's line** when no line break stands between the comment and the token other than one inside the text of a comment. A delimited comment that spans several lines belongs to the line it starts on, and the token behind its closing `*/` continues that line (SHARED-BLANK-002, SHARED-COMMENT-012), so a comment that starts on an earlier line and ends on the token's line is on the token's line, and so is every comment in front of it on the line it starts on: in `/* a */ /* x⏎ */ }` both comments are on the line of `}`. Any part of such a comment shares the token's line, counted this way.
-- **On its own line** when a line break outside the text of a comment stands between the comment and the token. Such a comment shares its line with no token: the leading trivia starts behind the line break that ends the previous token's line, and a comment that trails the previous token is in that token's trailing trivia, not in this gap.
+- **On the token's line** when no line break stands between the comment and the token. In front of a token with text, every such comment starts and ends on the token's line: the formatter refuses an input in which code stands behind the closing `*/` of a comment that spans several lines, on that comment's last line (FMT-UNSUP-026).
+- **On its own line** when a line break stands between the comment and the token. Such a comment shares its line with no token: the leading trivia starts behind the line break that ends the previous token's line, and a comment that trails the previous token is in that token's trailing trivia, not in this gap.
 
-One case puts a comment on its own line although no such line break stands behind it: the end-of-file token has no text and starts no line, so every comment in front of it is on its own line. Where the formatter breaks the line in front of the token behind the closing `*/` of a comment that spans several lines (SHARED-COMMENT-012), as FMT-BREAK-019 does for a link of a wrapped chain, that line break is the line-break phase's and stands when this phase runs (FMT-PIPE-001), so the comments of that line are on their own line by the rule above; this phase MUST NOT predict that line break (FMT-PIPE-025).
+One case puts a comment on its own line although no such line break stands behind it: the end-of-file token has no text and starts no line, so every comment in front of it is on its own line.
 
 The comments on the token's line are glued to it when the first of them is an ordinary comment, a `/** */` comment that documents nothing included (SHARED-COMMENT-001). When the first of them documents a declaration, none of them is glued, and FMT-BLANK-011 applies above it as above a comment on its own line. The formatter MUST NOT insert the blank line of FMT-BLANK-011 above a comment glued to a token, and MUST decide the blank lines above the first glued comment as it decides the blank lines directly before that token:
 
@@ -2265,7 +2265,7 @@ Which token the comment is glued to decides, and only its kind and the construct
 
 FMT-BLANK-011 and FMT-BLANK-020 read the same two positions: FMT-BLANK-011 applies above the first comment of a gap unless that comment is glued, and FMT-BLANK-020 applies behind an ordinary comment on its own line, never behind a comment on the token's line. No comment is in both positions, and none is in neither, so no comment shape falls to a requirement that was not written for it.
 
-Why: A comment that shares its line with code is not a comment that introduces the code below it; it belongs to the line of the token it is glued to, so the blank lines above it are the blank lines above that token. A delimited comment that spans lines shares its last line with the token as much as its first: the token behind `*/` does not start a line (SHARED-COMMENT-012), and a classification with a third position would leave a comment to a fallback that no rule chose for it. Such a comment is not wanted: the author is expected to move it by hand — RH5020 keeps reporting it — and the formatter gives it no layout of its own, so the rule names no construct and reads no layout another phase changes. A `/** */` comment in front of the declaration it documents introduces that declaration whether or not the two share a line, so it is separated like documentation on a line of its own; one that documents nothing introduces nothing and is glued like a `/* */` comment. A directive in the gap closes conditional code or a region in front of the glued line; the blank line below a region directive is the region's (SHARED-BLANK-006), and the others are the author's, as they have been in the formatter's output.
+Why: A comment that shares its line with code is not a comment that introduces the code below it; it belongs to the line of the token it is glued to, so the blank lines above it are the blank lines above that token. Such a comment is not wanted: the author is expected to move it by hand — RH5020 keeps reporting it — and the formatter gives it no layout of its own, so the rule names no construct and reads no layout another phase changes. A `/** */` comment in front of the declaration it documents introduces that declaration whether or not the two share a line, so it is separated like documentation on a line of its own; one that documents nothing introduces nothing and is glued like a `/* */` comment. A directive in the gap closes conditional code or a region in front of the glued line; the blank line below a region directive is the region's (SHARED-BLANK-006), and the others are the author's, as they have been in the formatter's output.
 
 Example — no blank line is inserted above a comment glued to the brace of an initializer, a block statement, or a closing brace, and the author's blank line above a comment glued to an initializer's brace is removed:
 
@@ -2649,31 +2649,24 @@ class C
 }
 ```
 
-A delimited comment that starts on an earlier line and ends on the token's line is glued like one that starts and ends there, before a statement as before a brace, and so is a comment in front of it on its first line. A comment in front of a chain link that the formatter moves onto a line of its own, and a comment in front of the end-of-file token, are on their own line; FMT-BLANK-011 inserts the blank line above both:
+Several comments in front of a token on its line are glued together, before a statement as before a brace. A comment in front of the end-of-file token is on its own line; FMT-BLANK-011 inserts the blank line above it:
 
 ```csharp
 class C
 {
-    void M(dynamic a)
+    void M()
     {
-        A();
-        /* a */ B();
-        /* b
-         */ B();
-        var r = a.B()
-                 .C()
-                 /* c
-                  */ .D();
+        M();
+        /* a */ M();
+        /* b */ /* c */ M();
     }
 
     void N(int a)
 
-    /* d
-     */ {
+    /* d */ {
         a++;
 
-        /* e */ /* f
-         */ }
+        /* e */ /* f */ }
 }
 // trailing
 ```
@@ -2681,27 +2674,17 @@ class C
 ```csharp
 class C
 {
-    void M(dynamic a)
+    void M()
     {
-        A();
-        /* a */ B();
-        /* b
-         */ B();
-
-        var r = a.B()
-                 .C()
-
-                 /* c
-                  */
-                 .D();
+        M();
+        /* a */ M();
+        /* b */ /* c */ M();
     }
 
     void N(int a)
-    /* d
-     */ {
+    /* d */ {
         a++;
-        /* e */ /* f
-         */ }
+    /* e */ /* f */ }
 }
 
 // trailing
@@ -2907,7 +2890,7 @@ When the last content in the gap before one of the following tokens is an ordina
 
 These are the tokens FMT-BLANK-007, FMT-BLANK-008, and FMT-BLANK-019 remove a blank line directly in front of.
 
-What stands in front of the comment on its line does not matter: a line that holds `/* a */ /* b */`, `/** d */ // c`, or the end of a multi-line comment followed by `// c` ends with an ordinary comment like a line that holds `// c` alone. The kind of the token decides, and for an opening brace whether it opens a block statement that follows another statement, never the layout of the construct: the opening brace of a complex element initializer is named whether the element stays on one line or spans several, and the closing brace of a collection initializer assigned to a member is named like that of any other collection initializer; a comment on its own line above the opening brace of one stands behind the `=` of the assignment, which the formatter refuses (FMT-UNSUP-020). The blank lines above that comment are decided by the other requirements, such as FMT-BLANK-011 for the first comment of the gap. A comment that trails the previous token on its line is not in the gap's own lines; the blank lines behind it are directly before the token (FMT-BLANK-007, FMT-BLANK-008). A comment on the token's line is FMT-BLANK-018's, also a delimited comment that starts on an earlier line and ends on the token's line (`// c⏎⏎/* x⏎ */ }`: FMT-BLANK-018 removes the blank line above `/* x`). A `///` or `/** */` comment in front of one of these tokens documents nothing, so it is an ordinary comment here (SHARED-COMMENT-001).
+What stands in front of the comment on its line does not matter: a line that holds `/* a */ /* b */`, `/** d */ // c`, or the end of a multi-line comment followed by `// c` ends with an ordinary comment like a line that holds `// c` alone. The kind of the token decides, and for an opening brace whether it opens a block statement that follows another statement, never the layout of the construct: the opening brace of a complex element initializer is named whether the element stays on one line or spans several, and the closing brace of a collection initializer assigned to a member is named like that of any other collection initializer; a comment on its own line above the opening brace of one stands behind the `=` of the assignment, which the formatter refuses (FMT-UNSUP-020). The blank lines above that comment are decided by the other requirements, such as FMT-BLANK-011 for the first comment of the gap. A comment that trails the previous token on its line is not in the gap's own lines; the blank lines behind it are directly before the token (FMT-BLANK-007, FMT-BLANK-008). A comment on the token's line is FMT-BLANK-018's (`// c⏎⏎/* x */ }`: FMT-BLANK-018 removes the blank line above `/* x */`). A `///` or `/** */` comment in front of one of these tokens documents nothing, so it is an ordinary comment here (SHARED-COMMENT-001).
 
 Why: The comment describes the token below it, or the end of the construct the token closes; a blank line between the two detaches it, as a blank line directly before the token would (FMT-BLANK-007, FMT-BLANK-008, FMT-BLANK-019). The formatter mirrors RH5024, RH5025, RH5026, and RH5027, which report such a blank line before a closing brace, an opening brace, `else`, `catch`, or `finally`, and a do-statement's `while`, whatever construct the brace belongs to; one set of tokens for the blank line directly in front of them and behind a comment keeps the formatter's output free of their reports. The set is decided by syntax alone, because a layout that the line-break phase changes later cannot decide a blank line the blank-line phase writes.
 
@@ -3311,7 +3294,7 @@ is left unchanged.
 
 The formatter MUST insert one blank line between two members that follow each other in one of the member lists FMT-BREAK-007 names — of the compilation unit, a namespace or a file-scoped namespace, a type body, or the body of an extension block — when the gap between them holds no blank line. An existing blank line MUST be kept, not doubled. A member is every declaration such a list holds: a field, an event, a property, an indexer, a method, a constructor, a finalizer, an operator, a conversion operator, a type declaration of any kind, a delegate, an extension block, and a namespace. Two pairs are excepted: between two declarations of one field group, FMT-BLANK-022 decides, and between two top-level statements, the statement requirements decide; the declaration behind the last top-level statement — a type, a delegate, or a namespace — gets the blank line. The members of an enum are not members of such a list, and this requirement inserts no blank line between them.
 
-The blank line goes directly above the second member's first line: above the first comment of the gap that stands on its own line, where FMT-BLANK-011 puts one as well; above an ordinary comment glued to the member's first token (FMT-BLANK-018); otherwise directly above the member's first token, its attribute lists included. A comment that trails the first member stays on that member's line, and the blank line goes behind it. In a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where it goes, and in which gaps more than one goes. Every member starts its own line before this phase runs (FMT-BREAK-007), so the phase adds only the blank line. A member behind a delimited comment that spans lines and ends on the member's line continues that line (SHARED-COMMENT-012): no line break outside a comment stands in the gap, so this phase, which writes no line break (FMT-PIPE-025), inserts no blank line there, and the gap stays as written.
+The blank line goes directly above the second member's first line: above the first comment of the gap that stands on its own line, where FMT-BLANK-011 puts one as well; above an ordinary comment glued to the member's first token (FMT-BLANK-018); otherwise directly above the member's first token, its attribute lists included. A comment that trails the first member stays on that member's line, and the blank line goes behind it. In a gap that holds a preprocessor directive or disabled text, FMT-BLANK-026 decides where it goes, and in which gaps more than one goes. Every member starts its own line before this phase runs (FMT-BREAK-007), so the phase adds only the blank line.
 
 This requirement decides only the gap between two members of one list. The gap in front of a list's first member is FMT-BLANK-007's behind an opening brace, FMT-BLANK-023's behind a using block, and FMT-BLANK-024's behind the head of a file-scoped namespace; this spec decides no blank line in front of the first member behind an extern alias directive or a file attribute list.
 

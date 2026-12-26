@@ -5,7 +5,7 @@
 | ID prefix | FMT-UNSUP |
 | Status | Active |
 | Code owners | `PrecheckPhase`, `FormattingResult<T>`, `UnsupportedSyntax`, `SyntaxNotSupportedException` |
-| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-031, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
+| Uses | FMT-BREAK-001, FMT-BREAK-009, FMT-BREAK-011, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-019, FMT-BREAK-020, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-025, FMT-BREAK-026, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-045, FMT-BREAK-048, FMT-BREAK-049, FMT-BREAK-050, FMT-BREAK-051, FMT-BREAK-052, FMT-BREAK-053, FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-067, FMT-BREAK-070, FMT-BREAK-071, FMT-BREAK-072, FMT-BREAK-076, FMT-BREAK-087, FMT-BREAK-100, FMT-INDENT-006, FMT-INDENT-010, FMT-INDENT-015, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-004, FMT-PIPE-005, FMT-PIPE-006, FMT-PIPE-009, FMT-PIPE-017, FMT-PIPE-030, FMT-PIPE-031, FMT-PIPE-032, FMT-PIPE-033, FMT-PIPE-039, FMT-REGION-005, FMT-SPACE-028, FMT-STRUCT-004, FMT-STRUCT-005, FMT-STRUCT-007, FMT-STRUCT-008, FMT-STRUCT-009, FMT-STRUCT-012, FMT-STRUCT-014, FMT-STRUCT-015, FMT-STRUCT-019, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-031, RH5040-001, RH5040-002, RH5111-005, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-004, SHARED-CHAIN-006, SHARED-COMMENT-007, SHARED-COMMENT-012, SHARED-FIX-010, SHARED-TYPEREGION-005, SHARED-TYPEREGION-007 |
 
 This spec covers the formatter's *Unsupported* outcome: the input shapes the formatter refuses as a whole, the precheck phase that finds them before any other phase runs (FMT-PIPE-001), a phase's refusal of a shape the precheck does not find, what every entry point returns for a refused input, and the query that tells a code fix whether the formatter refuses a node. Each unsupported shape is a requirement of this spec; a shape is declared here so that no phase has to handle it.
 
@@ -2906,6 +2906,94 @@ class C
     }
 }
 ```
+
+### FMT-UNSUP-026 — Code behind the closing line of a comment that spans several lines is unsupported
+
+An input MUST be refused when a token with text of the input stands on the line on which a delimited comment (`/* */` or `/** */`) of the input that spans several lines ends, behind the comment's `*/`: nothing but whitespace and comments stands between the `*/` and the token, and no line break does. The conditions, each with both sides:
+
+- **The comment spans several lines.** Its text holds a line break, so its `*/` stands on a later line than its opening. Code behind a comment that starts and ends on one line does not refuse the input: `/* a */ Foo();` and `Foo(/* a */ 1)` are formatted.
+- **On the line of the `*/`, behind it.** Code on the line below the `*/` does not refuse the input, and neither does code in front of the comment, on the line the comment starts on: `Foo(); /* a⏎b */⏎Bar();` is formatted. Whitespace between the `*/` and the token does not matter: `/* a⏎b */Foo();` is refused like `/* a⏎b */ Foo();`.
+- **A token with text.** Whatever the token is — a keyword, a name, a literal, an opening or a closing brace, a comma, a semicolon, a dot, an operator —, and whatever construct it belongs to. The end of the file is no such token, and neither is the size a rank specifier omits, which has no text: where one stands behind the `*/`, the next token with text decides. A comment is no token: in `/* a⏎b */ // c` and in `/* a⏎b */ /* c */`, with nothing behind the last comment on its line, no code stands behind the `*/`.
+- **Another comment between the two.** A comment that starts and ends on the line of the `*/` changes nothing: `/* a⏎b */ /* c */ Foo();` is refused, and its location is `/* a⏎b */`. Where a second comment that spans several lines stands between the `*/` and the token, the token stands on the closing line of the second comment only, so in `/* a⏎b */ /* c⏎d */ Foo();` the shape is that of `/* c⏎d */`.
+- **Wherever the comment starts.** Behind code, on a line of its own, or at the start of the file: `/* license⏎*/ using System;` is refused. It does not matter which of the two tokens around the comment owns it, nor whether it documents a declaration.
+- **Both in the input.** The comment and the token have to be in the input (FMT-UNSUP-003). A node-level input that starts behind the `*/` of a comment that the token in front of it owns does not hold the comment, and one whose last token owns the comment does not hold the token behind it; neither is refused. A comment in the leading trivia of the input's first token is in the input, and so is that token.
+
+Text that only looks like a comment, inside a literal or disabled text, is no comment.
+
+Another requirement of this spec can refuse the same comment, such as FMT-UNSUP-009 the comment in `Foo(1 /* a⏎b */, 2)` or FMT-UNSUP-020 the one in `a = /* a⏎b */ 1;`. Both shapes then start at the same comment, and the reason and the location are the other requirement's: this one is listed after every other shape that a comment forms.
+
+The reason the formatter gives for this shape is `code behind the closing line of a comment that spans several lines`, and its location is the span of the comment.
+
+Why: The maintainer declared this shape unsupported instead of deciding its layout. A comment that spans several lines belongs to the line it starts on (SHARED-COMMENT-012), so the code behind its `*/` neither starts a line nor stands on the line in front of the comment. Every requirement that puts something on a line of its own had to say what happens to it there, and they said different things: a parameter, an enum member, and a link of a wrapped chain got a line of their own, a member and an accessor stayed, and a statement, a switch section, and a label moved or stayed by where the comment started and by which blank lines were asked for. The shape is rare, and nobody writes it on purpose: the comment belongs on lines of its own above the code, or behind the code it is about, with the next code on the line below. Refusing the input wherever the shape stands, instead of position by position, makes the check one look at a comment and the token behind it, and leaves no position in which a phase has to know it.
+
+Example — a statement, an argument, and a closing brace behind such a comment; each is refused, and the input that holds it is returned unchanged:
+
+```csharp
+class C
+{
+    void M(int a)
+    {
+        M(1); /* a
+                 b */ M(2);
+        M( /* c
+              d */ 3);
+        { M(4); /* e
+                   f */ }
+    }
+}
+```
+
+The location is the span of `/* a` … `b */`, which starts in line 5, column 15.
+
+Example — a comment at the start of the file, with the first directive behind its `*/`, is refused; the location is line 1, column 1:
+
+```csharp
+/* license
+ */ using System;
+
+class C;
+```
+
+Example — a comment that documents a member, and one with another comment behind its `*/`, are refused as well; the location is line 5, column 5:
+
+```csharp
+class C
+{
+    private int _a;
+
+    /** <summary>b
+        </summary> */ private int _b;
+
+    /* c
+       d */ /* e */ private int _c;
+}
+```
+
+Example — the other side: code on the line below the `*/`, code behind a comment on one line, and a comment that spans several lines with only a comment or the end of the file behind it, do not refuse the input, and the input is formatted:
+
+```csharp
+/* license
+ */
+using System;
+
+class C
+{
+    void M(int a)
+    {
+        M(1); /* a
+                 b */
+        M(2);
+        M( /* c */ 3); /* d
+                          e */ // f
+        /* g */ M(4);
+    }
+} /* h
+     i */
+```
+
+is left unchanged.
+
+Example — `FormatNodeInDocumentAsync` with the statement `M(2);` of the first example as target formats the statement: the comment in front of it is in the trailing trivia of the `;` of `M(1);`, outside the input. With the block of `M` as target, the input holds both, and it is returned unchanged and reported as unsupported.
 
 ### FMT-UNSUP-005 — Formatted output is never unsupported
 

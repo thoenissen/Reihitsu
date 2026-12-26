@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakInitializerRewriter`, `LineBreakAssignmentRewriter`, `ListElementInteriorJoinRewriter`, `ListElementInteriorUtilities`, `PatternLineStartUtilities`, `LineBreakListRewriter`, `BinaryOperatorLineBreakRewriter`, `ChainLineBreakRewriter`, `TernaryLineBreakRewriter`, `ArrayInitializerBraceLineBreakRewriter` |
-| Uses | FMT-BLANK-001, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, RH5302-001, RH5302-002, RH5302-006, RH5308-001, RH5308-008, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-JOIN-004 |
+| Uses | FMT-BLANK-001, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-019, FMT-INDENT-020, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-026, FMT-INDENT-028, FMT-INDENT-034, FMT-INDENT-035, FMT-INDENT-041, FMT-PIPE-004, FMT-PIPE-014, FMT-PIPE-024, FMT-PIPE-035, FMT-SPACE-026, FMT-STRUCT-019, FMT-STRUCT-029, FMT-UNSUP-008, FMT-UNSUP-009, FMT-UNSUP-011, FMT-UNSUP-015, FMT-UNSUP-016, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-022, FMT-UNSUP-026, RH5302-001, RH5302-002, RH5302-006, RH5308-001, RH5308-008, RH5419-003, RH5419-004, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-002, SHARED-CHAIN-003, SHARED-CHAIN-004, SHARED-CHAIN-005, SHARED-CHAIN-006, SHARED-COMMENT-006, SHARED-JOIN-004 |
 
 This spec covers the line breaks of lists and expressions: argument, parameter, attribute, and type-argument lists, list elements, the orderings of an `orderby` clause, assignments, operators, conditionals, chains, initializers, collection expressions, patterns, the arms of switch expressions, base lists, and lambda return types. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -199,7 +199,7 @@ An argument list, a parameter list — the bracketed parameter list of an indexe
 
 - A list is **multi-line** when two of its elements start on different lines — a line break in front of a comma separates the elements on either side of it — or when an element spans several lines (FMT-BREAK-013). Whether an element spans several lines is judged once every join of this phase inside it is made: a line break such a join removes does not count (FMT-BREAK-063). A multi-line list MUST become one element per line, with the first element on the line of the opening parenthesis or bracket, unless a comment, a directive, or disabled text holds it off that line (third bullet).
 - A list whose elements all start on one line, none of them spanning lines, is **single-line**, also when a line break stands behind its opening parenthesis or bracket. Its elements MUST stay on that line, unless the line is longer than the maximum line length and the wrap by width breaks the list (FMT-BREAK-077), and its first element MUST join the line of the opening parenthesis or bracket. The closing parenthesis of an argument list and of an attribute argument list is FMT-BREAK-059's; the closing parenthesis or bracket of a parameter list is FMT-BREAK-011's.
-- A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a⏎ b */ 1, 2)` the line break is inside the text of the comment, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
+- A first element that a comment, a preprocessor directive, or disabled text keeps off the line of the opening parenthesis or bracket — one of them stands between the opening delimiter and the element's first token, and a line break separates the two — cannot join that line (FMT-BREAK-001). It MUST stay at the start of its own line, and the list is then **multi-line**, also when all its elements start on that one line: every element MUST start its own line, and the first element stays where it is. Whether a line break separates them is decided as SHARED-BLANK-008 counts line breaks: in `Foo( /* a */ 1, 2)` no line break separates them, the first element is on the opening line, and the list stays single-line; in `Foo( // c⏎1, 2)` and `Foo(⏎/* c */⏎1, 2)` the first element is held, and the list becomes one element per line. A line break behind the opening delimiter with no comment, directive, or disabled text in the gap (`Foo(⏎1, 2)`) holds nothing, and the list is joined.
 
 In a multi-line argument list and a multi-line attribute argument list, every comma MUST end the line of the element in front of it, as in a parameter list (FMT-BREAK-011): a comma that starts a line moves behind the element in front of it, and the element behind it starts its own line. A comment behind such a comma, on the comma's line, MUST move with the comma and stay behind it, as in a parameter list: `Foo(1⏎, /* c */ 2, 3)` becomes `Foo(1, /* c */⏎2,⏎3)`, and a `//` comment behind the comma keeps ending the line. This covers a comment of every kind: a documentation comment (`/** */`, `///`) behind the comma documents nothing, so it stays behind the comma as well (FMT-DOC-003, FMT-DOC-014): `Foo(1⏎, /** c */ 2)` becomes `Foo(1, /** c */⏎2)`, and in `Foo(1, /** c */ 2)` on one line it wraps nothing.
 
@@ -1652,46 +1652,11 @@ The columns of a conditional in parentheses are FMT-INDENT-020's.
 
 The formatter MUST lay out member-access chains as the shared chain policy specifies: it starts a wrap only in a chain on a line longer than the maximum line length (SHARED-CHAIN-002, FMT-BREAK-082), joins the first link to the root's line (SHARED-CHAIN-003) unless a comment, directive, or disabled text is in the way (SHARED-CHAIN-004), starts every later call of a wrapped chain on its own line, and the first call when the line the root ends on does not reach it (SHARED-CHAIN-005), and moves a line break out of a link operator (SHARED-CHAIN-006).
 
-A link whose operator stands behind the closing `*/` of a comment that spans several lines does not start its line (SHARED-COMMENT-012). In a wrapped chain, the formatter MUST break the line in front of its operator as SHARED-CHAIN-005 asks, whatever column the comment's last line starts in — for a later link, and, by the exception SHARED-CHAIN-005 states, for a prefix link and for the first invoked link too.
+No link stands behind the closing `*/` of a comment that spans several lines, on that comment's last line: the formatter refuses such an input (FMT-UNSUP-026).
 
 The line break the formatter moves out of a link operator (SHARED-CHAIN-006) never has a comment, a directive, or disabled text beside it: the formatter refuses an input that holds one between the tokens of a link operator (FMT-UNSUP-015), so FMT-BREAK-001 never has to refuse that join, and every token of a link operator stands on the line of the operator's first token.
 
-Why: The analyzer rules RH5112, RH5201, and RH5048 report against the same policy; a formatter that laid out chains differently would produce code those rules report. The other examples are in the shared spec.
-
-Example — `.D` stands behind the comment's last line, so the line breaks in front of it and `.D` aligns with the other calls:
-
-```csharp
-class C
-{
-    object M(dynamic a)
-    {
-        var r = a.B()
-                 .C()
-
-                 /* x
-        */ .D();
-
-        return r;
-    }
-}
-```
-
-```csharp
-class C
-{
-    object M(dynamic a)
-    {
-        var r = a.B()
-                 .C()
-
-                 /* x
-        */
-                 .D();
-
-        return r;
-    }
-}
-```
+Why: The analyzer rules RH5112, RH5201, and RH5048 report against the same policy; a formatter that laid out chains differently would produce code those rules report. The examples are in the shared spec.
 
 ### FMT-BREAK-020 — Split member names are rejoined, and split attached parts are no wrap
 
@@ -4375,8 +4340,8 @@ In both cases the line breaks in front of a comma MUST be removed, so that the c
 
 The conditions, each with both sides:
 
-- **An ordering spans several lines.** An ordering, its `ascending` or `descending` included, spans several lines when its last token ends on a later line of the text than the one its first token starts on, judged as this phase leaves the ordering, as for an element of an argument list (FMT-BREAK-013). A line break that a join of this phase removes inside it does not count (FMT-BREAK-063): `orderby -⏎y,⏎y + 2` becomes `orderby -y, y + 2`. One the phase keeps counts (`y⏎+ 1`), and so does one the phase writes, also in a clause written on one line, such as the block of a lambda or the branches of a nested conditional expression. In a part that the layout-only mode keeps, the phase writes none, so such an ordering stays on one line and does not wrap the clause, apart from the exception FMT-PIPE-035 (*Joins inside a part*) states. A line break inside a multi-line literal or a multi-line comment between two tokens of the ordering counts as well.
-- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, `orderby y⏎, /* c */ -y` becomes that line, and in `orderby y, /* a⏎ b */ -y` the line break is part of the comment's text. A documentation comment there documents nothing and is a comment like any other (FMT-DOC-014), so `orderby y, /** c */ -y` stays on one line as well. A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
+- **An ordering spans several lines.** An ordering, its `ascending` or `descending` included, spans several lines when its last token ends on a later line of the text than the one its first token starts on, judged as this phase leaves the ordering, as for an element of an argument list (FMT-BREAK-013). A line break that a join of this phase removes inside it does not count (FMT-BREAK-063): `orderby -⏎y,⏎y + 2` becomes `orderby -y, y + 2`. One the phase keeps counts (`y⏎+ 1`), and so does one the phase writes, also in a clause written on one line, such as the block of a lambda or the branches of a nested conditional expression. In a part that the layout-only mode keeps, the phase writes none, so such an ordering stays on one line and does not wrap the clause, apart from the exception FMT-PIPE-035 (*Joins inside a part*) states. A line break inside a multi-line literal counts as well.
+- **A comment, a directive, or disabled text keeps a line break behind a comma.** Both have to stand in the same gap. A comment behind a comma on the line of the ordering behind it keeps nothing: `orderby y, /* c */ -y` stays on one line, and `orderby y⏎, /* c */ -y` becomes that line. A documentation comment there documents nothing and is a comment like any other (FMT-DOC-014), so `orderby y, /** c */ -y` stays on one line as well. A line break with none of them in its gap is removed. In front of a comma on a later line, none of them can stand: the formatter refuses the input (FMT-UNSUP-009).
 - **The clause's own orderings.** In a query nested inside an ordering, an `orderby` clause is decided on its own; whether it is wrapped reaches the outer clause only through the lines the ordering that holds it spans.
 
 The first ordering stands on the line of the `orderby` (FMT-BREAK-048), and the later orderings of a wrapped clause align under it (FMT-INDENT-041). A join writes the minimal separator (FMT-BREAK-031), and FMT-SPACE spaces the comma.

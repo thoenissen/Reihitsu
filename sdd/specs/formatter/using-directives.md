@@ -5,7 +5,7 @@
 | ID prefix | FMT-USING |
 | Status | Active |
 | Code owners | `UsingDirectiveOrderingPhase`, `UsingDirectiveOrderingRewriter`, `UsingGrouping`, `UsingLeadingTriviaBuilder`, `UsingTrailingTriviaBuilder` |
-| Uses | FMT-SPACE-046, SHARED-FIX-017, FMT-BREAK-002, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-003, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-015 |
+| Uses | FMT-SPACE-046, FMT-UNSUP-002, FMT-UNSUP-005, FMT-UNSUP-026, SHARED-FIX-017, FMT-BREAK-002, SHARED-USING-001, SHARED-USING-004, SHARED-USING-007, SHARED-USING-008, SHARED-USING-009, SHARED-USING-010, SHARED-USING-011, SHARED-BLANK-001, FMT-PIPE-003, FMT-PIPE-030, FMT-BREAK-064, FMT-BLANK-007, FMT-BLANK-011, FMT-BLANK-013, FMT-BLANK-023, FMT-CLEAN-001, FMT-CLEAN-012, FMT-EOL-003, SHARED-FIX-006, SHARED-FIX-007, FMT-DOC-001, FMT-DOC-003, FMT-DOC-014, FMT-PIPE-004, FMT-PIPE-021, SHARED-COMMENT-001, FMT-DOC-015 |
 
 This spec covers what the `UsingDirectiveOrderingPhase` decides on its own: how a using block is rebuilt once its canonical order is known — blank lines between groups, one directive per line, and where header, leading, and trailing comments end up. The order itself and the safety guard are the shared policy in SHARED-USING. The code fixes of RH7201–RH7207 organize the one block they fix through `ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync`, which runs this phase alone on the block's scope (FMT-PIPE-030), so its output is also their output.
 
@@ -215,7 +215,7 @@ class C
 
 ### FMT-USING-005 — A line break inside a comment already separates
 
-The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, only a comment that spans lines counts, either a block or documentation comment trailing the first directive (FMT-USING-006) or a documentation comment leading the second, because the rest of the gap was written for other neighbors.
+The formatter MUST NOT insert a line break between two directives of the same group that were neighbors in the source when the gap between them already contains a line break, also one inside a multi-line block or documentation comment. When the reorder makes two directives neighbors that were not, only a comment that spans lines counts, either a block or documentation comment trailing the first directive (FMT-USING-006) or a documentation comment leading the second, because the rest of the gap was written for other neighbors. A directive behind such a comment's closing `*/` reaches this phase only from the code fixes, through `OrganizeUsingDirectivesInDocumentAsync`, which refuses no input (FMT-UNSUP-002); the formatting entry points refuse an input that holds one (FMT-UNSUP-026).
 
 Why: The second directive already starts on a later line than the first, so the layout is one directive per line in the sense RH5114 checks. Breaking the line again would split the comment's closing line from the directive the user wrote it in front of.
 
@@ -231,7 +231,7 @@ class C
 }
 ```
 
-is left unchanged, and so is
+is left unchanged by the phase, and so is
 
 ```csharp
 using System; /** first
@@ -616,11 +616,11 @@ class C
 
 ### FMT-USING-007 — The block keeps its ending
 
-The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none.
+The trivia that ended the original last directive — its line break or the whitespace before the next token — MUST end the rebuilt block, whichever directive is last after the reorder. A single-line comment carried by the new last directive MUST be closed by a line break before that ending when the ending contains none. A comment that spans several lines, carried by the new last directive, MUST be closed the same way when code stands behind the block, so that this code does not stand on the comment's closing line: the formatter writes no shape it refuses (FMT-UNSUP-005, FMT-UNSUP-026). A delimited comment that starts and ends on one line needs none.
 
 The one exception is the blank line of FMT-USING-010 (*Two `///` comments directly below each other*): where the last comment behind the directive that becomes the last one is a `///` comment, and the first comment that leads the token behind the block is a `///` comment on the next line, the formatter MUST write one blank line between the two, behind the ending. The other side: where the first comment behind the block is a `//` or `/** */` comment, where the block's last directive stays the last one, or where the ending already holds a blank line, the ending stays as it is.
 
-Why: What follows the block (a blank line, a namespace, the end of the file, a closing brace) was laid out for the end of the block, not for one particular directive. Moving the ending with the directive would leave the rest of the file with a layout it never had. The blank line of the exception keeps the comment behind the block a comment of its own, for the reason FMT-USING-010 gives.
+Why: What follows the block (a blank line, a namespace, the end of the file, a closing brace) was laid out for the end of the block, not for one particular directive. Moving the ending with the directive would leave the rest of the file with a layout it never had. Code that stood on the line of the original last directive stands behind the new last one; behind a comment that spans several lines it would read as the comment's last line continued, and the next run would refuse the file. The blank line of the exception keeps the comment behind the block a comment of its own, for the reason FMT-USING-010 gives.
 
 Example — `using System;` moves up with its `// core` comment, which gets a line break of its own, while the block's ending stays after `using System.Text;`:
 
@@ -692,6 +692,30 @@ class C
     int x;
 }
 ```
+
+Example — `using System.Linq;` becomes the last directive with a comment that spans several lines, and `class C` stands on the line of the original last directive, so a line break closes the comment; the output is that of the formatter:
+
+```csharp
+using System.Linq; /* queries
+                      only */
+using System; class C
+{
+    int x;
+}
+```
+
+```csharp
+using System;
+using System.Linq; /* queries
+                      only */
+
+class C
+{
+    int x;
+}
+```
+
+The RH7201–RH7207 code fixes write the same without the blank line and keep the space in front of `class C`, as behind a `//` comment.
 
 ### FMT-USING-008 — Leading comments travel with their directive
 
@@ -1905,7 +1929,7 @@ class C
 }
 ```
 
-The comment may also start above the directive's line; behind the `{` of a namespace, the formatter and the code fixes write the same:
+The comment may also start above the directive's line. The formatting entry points refuse such an input (FMT-UNSUP-026); the RH7201–RH7207 code fixes, which refuse none, write behind the `{` of a namespace:
 
 ```csharp
 namespace N
