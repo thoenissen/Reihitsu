@@ -13,8 +13,8 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <summary>
 /// Tests for <see cref="RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider"/> where a preprocessor directive stands behind the
 /// comment: the fix is withheld where the directive would end up behind code on its line, and offered where it would not.
-/// Such code compiles only where documentation comments are parsed, so no test uses the documentation mode
-/// <see cref="DocumentationMode.None"/>
+/// Code with a directive on the line on which the comment ends compiles only where documentation comments are parsed.
+/// No test uses the documentation mode <see cref="DocumentationMode.None"/>
 /// </summary>
 [TestClass]
 public class RH5104CommentsMustBeOnTheirOwnLineDirectiveTests : BatchCodeFixTestsBase<RH5104CommentsMustBeOnTheirOwnLineAnalyzer, RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider>
