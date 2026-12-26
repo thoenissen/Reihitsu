@@ -646,7 +646,7 @@ is left unchanged.
 
 ### FMT-DOC-008 — A summary spans at least three lines
 
-The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line. A summary without content, such as `<summary></summary>`, gets one content line, a bare `///`.
+The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line. A summary without content (FMT-DOC-009), such as `<summary></summary>`, gets one content line, a bare `///`.
 
 This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written, nor to a `<summary>` inside a `<code>` element (FMT-DOC-018).
 
@@ -739,12 +739,16 @@ class C
 
 When the first content of an XML element starts on the line on which its start tag ends and the element's end tag starts on a later line, the formatter MUST rebuild the element: if the content has more than one line, every content line and the end tag each start a `///` line of their own below the start tag; if the content has exactly one line and the element is not a `<summary>`, the element MUST be collapsed: the content and the end tag stand directly behind the start tag. A start tag that spans lines keeps its own line breaks.
 
-The content of an element is every character of its text that is not white space, and every other XML node, such as a nested element, an XML comment, or a CDATA section. Whitespace at the end of a comment's line, as FMT-CLEAN-012 defines it, is no content, whichever character it is: the formatter MUST lay out the element as if the character were not there. `U+FEFF` and `U+001A` are such characters. Two conditions decide it:
+The content of an element is every character of its text that is not white space, and every other XML node, such as a nested element, an XML comment, or a CDATA section. White space is here every character that FMT-CLEAN-012 calls whitespace, `U+FEFF` and `U+001A` included, wherever it stands in the element. The formatter MUST give the element the layout it has with a space in the place of such a character. A character reference, such as `&#xFEFF;`, is visible text and is content.
 
-- **The end of the line.** With other text, another XML node, or the end tag behind it on its line, such a character does not stand at the end of the line and is content.
-- **The character itself.** A character reference, such as `&#xFEFF;`, is visible text and is content.
+The definition decides where lines start and end, not whether a character is kept. A character that Unicode does not classify as white space, such as the two named, is text the author wrote (FMT-PIPE-002):
 
-Why: Content that begins beside the start tag but ends below it is the half-wrapped shape that appears when a one-line element grows. The formatter picks the nearest canonical form: a single line when everything fits on one, otherwise the expanded block form. Whether the start tag wraps says nothing about the content behind it, so an element gets the same shape either way. Whitespace at the end of a line is invisible, and the formatter removes it (FMT-CLEAN-012); if it counted as content, removing it would lay out text, and an element would take another shape because of a character nobody sees.
+- **At the end of a line**, it goes (FMT-CLEAN-012), whether the element is rebuilt or not.
+- **In an element that is not rebuilt**, it stays everywhere else, also alone on its line in front of the end tag.
+- **In front of text or another XML node on its line**, it stays in front of it, also when that content moves. Between two elements that FMT-DOC-020 separates, it ends the line of the first and goes.
+- **In front of an end tag that moves to a line of its own**, it ends its line and goes. When it was alone there, the line that remains is empty, and FMT-DOC-011 drops it.
+
+Why: Content that begins beside the start tag but ends below it is the half-wrapped shape that appears when a one-line element grows. The formatter picks the nearest canonical form: a single line when everything fits on one, otherwise the expanded block form. Whether the start tag wraps says nothing about the content behind it, so an element gets the same shape either way. White space is invisible, whichever character it is; if one of its characters counted as content, an element would take another shape because of a character nobody sees, and at the end of a line, where the formatter removes it, the removal would lay out text.
 
 This requirement does not apply to an inline element (FMT-DOC-017), to an element inside a `<code>` element (FMT-DOC-018), or to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
 
@@ -845,7 +849,7 @@ class C
 }
 ```
 
-An invisible character at the end of the start tag's line, where `‹FEFF›` stands for one `U+FEFF`. The `<remarks>`, `<example>`, and `<param name="a">` elements have a canonical shape without it (FMT-DOC-010), and only the character goes; the end tag of `<returns>` stands behind the last content line (FMT-DOC-016). On the other side, the character in `<param name="b">` has text behind it on its line, so it is content and the element is collapsed:
+An invisible character at the end of the start tag's line, where `‹FEFF›` stands for one `U+FEFF`. The `<remarks>`, `<example>`, and `<param name="a">` elements have a canonical shape without it (FMT-DOC-010), and only the character goes; the end tag of `<returns>` stands behind the last content line (FMT-DOC-016). In `<param name="b">`, the text behind the character is the content that starts beside the start tag, so the element is collapsed, and the character stays in front of the text:
 
 ```csharp
 class C
@@ -903,6 +907,61 @@ class C
 
 With `U+001A` in place of `U+FEFF`, the result is the same.
 
+The character in front of an end tag on a later line. The content of the `<summary>` (FMT-DOC-008) and of `<remarks>` starts beside the start tag, so both elements are rebuilt, and the line of the character goes. `<example>` and `<param name="a">` have no content, and the content of `<param name="b">` stands between its tags, so none of the three is rebuilt (FMT-DOC-010): the character in front of the end tag stays, and only the one at the end of a line goes. The end tag of `<returns>` stands behind content and moves (FMT-DOC-016), so the character in front of it ends its line and goes:
+
+```csharp
+class C
+{
+    /// <summary>Runs.
+    /// ‹FEFF›</summary>
+    /// <remarks>First line.
+    /// Second line.
+    /// ‹FEFF›</remarks>
+    /// <example>
+    /// ‹FEFF›</example>
+    /// <param name="a">‹FEFF›
+    ///
+    /// ‹FEFF›</param>
+    /// <param name="b">
+    /// The value.
+    /// ‹FEFF›</param>
+    /// <returns>
+    /// The result.‹FEFF›</returns>
+    int M(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs.
+    /// </summary>
+    /// <remarks>
+    /// First line.
+    /// Second line.
+    /// </remarks>
+    /// <example>
+    /// ‹FEFF›</example>
+    /// <param name="a">
+    ///
+    /// ‹FEFF›</param>
+    /// <param name="b">
+    /// The value.
+    /// ‹FEFF›</param>
+    /// <returns>
+    /// The result.
+    /// </returns>
+    int M(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
 ### FMT-DOC-010 — Elements already in a canonical shape are left alone
 
 The formatter MUST NOT rebuild an element in one of these shapes, unless it is a `<summary>` that FMT-DOC-008 rewrites:
@@ -911,7 +970,7 @@ The formatter MUST NOT rebuild an element in one of these shapes, unless it is a
 - the content starts on a line below the one on which the start tag ends, and ends on a line above the end tag, whether it has one line or several, whatever the indentation of the end tag, and also when the first or last content line is empty;
 - the element has no content other than white space.
 
-What content is, FMT-DOC-009 states: whitespace at the end of a line is none, and FMT-CLEAN-012 still removes it from an element that is left alone.
+What content and white space are, FMT-DOC-009 states: an element whose end tag has only a `U+FEFF` or a `U+001A` in front of it on its line can be in one of these shapes, and the character stays there. FMT-CLEAN-012 still removes the whitespace at the end of the lines of an element that is left alone.
 
 Why: Both the one-line and the block form are canonical; rewriting them would only churn the author's choice. An element without content has nothing that could stand beside a tag.
 
@@ -1659,7 +1718,7 @@ FMT-USING-006 shows the using directives, and FMT-DOC-001 shows the removed semi
 
 ### FMT-DOC-016 — An end tag behind the last content line starts its own line
 
-When the last content of an XML element ends on the line on which the element's end tag starts, and the element's start tag ends on an earlier line, the formatter MUST rebuild the element: every content line and the end tag each start a `///` line of their own below the start tag. The last content is the last character of the element's text that is not white space, or the last other XML node, such as a nested element, an XML comment, or a CDATA section; a node that spans lines counts with the line on which it ends. Whitespace at the end of a line is no content, as FMT-DOC-009 states.
+When the last content of an XML element ends on the line on which the element's end tag starts, and the element's start tag ends on an earlier line, the formatter MUST rebuild the element: every content line and the end tag each start a `///` line of their own below the start tag. The last content is the last character of the element's text that is not white space, or the last other XML node, such as a nested element, an XML comment, or a CDATA section; a node that spans lines counts with the line on which it ends. White space is what FMT-DOC-009 calls so: an end tag with only a `U+FEFF` or a `U+001A` in front of it on its line does not stand behind the last content.
 
 This holds for every element that this requirement does not exclude, a `<summary>` and a `<code>` included, at the top level of the comment or nested, and whatever its length: an element with one content line gets its end tag on a line of its own as well and is not collapsed onto the start-tag line. An element whose content and end tag stand on the line on which its start tag ends is not covered, and neither are an inline element (FMT-DOC-017), an element inside a `<code>` element (FMT-DOC-018), and a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written.
 
@@ -2035,7 +2094,7 @@ class C
 
 ### FMT-DOC-019 — Moved lines take the indentation of the start tag's line
 
-When the formatter rebuilds an element so that its end tag starts a `///` line of its own (FMT-DOC-008, FMT-DOC-009, FMT-DOC-016), it MUST indent the end tag, and the first content line when that content stood behind the start tag, as the line on which the start tag begins is indented. The indentation of a line is the white space between its `///` separator — the one character of FMT-DOC-005 — and its first other character. Text in front of the start tag on that line does not count as indentation, and neither does the indentation of a later line of a start tag that spans lines. The line is read as it is laid out: where another element's end tag moves to the start of that line, or the element itself moves to a line of its own (FMT-DOC-020), the new indentation counts, not that of the line as written. The entry point that lays out one element alone moves nothing in front of that element, so it reads the line of that element's start tag as written (FMT-PIPE-032).
+When the formatter rebuilds an element so that its end tag starts a `///` line of its own (FMT-DOC-008, FMT-DOC-009, FMT-DOC-016), it MUST indent the end tag, and the first content line when that content stood behind the start tag, as the line on which the start tag begins is indented. The indentation of a line is the white space between its `///` separator — the one character of FMT-DOC-005 — and its first other character. Text in front of the start tag on that line does not count as indentation, a `U+FEFF` or a `U+001A` included: it stays on its line and is not repeated on a moved one, and it decides no content (FMT-DOC-009). Neither does the indentation of a later line of a start tag that spans lines. The line is read as it is laid out: where another element's end tag moves to the start of that line, or the element itself moves to a line of its own (FMT-DOC-020), the new indentation counts, not that of the line as written. The entry point that lays out one element alone moves nothing in front of that element, so it reads the line of that element's start tag as written (FMT-PIPE-032).
 
 The end tag of a rebuilt element is indented this way also when it already had a line of its own. The other content lines keep their indentation (FMT-DOC-011), and an element that is not rebuilt keeps that of its end tag (FMT-DOC-010).
 
@@ -2207,6 +2266,8 @@ class C
 ### FMT-DOC-020 — An element directly behind another one starts its own line when one of the two spans lines
 
 When an XML element starts on the line on which the element directly before it ends, with nothing but white space between the two, and at least one of the two stands on several lines once it is laid out, the formatter MUST start a new `///` line in front of the element and MUST remove the white space between the two. An element stands on several lines when it ends on a later line than the one on which its start tag begins, so an element whose start tag alone spans lines counts as well. When each of the two stands on one line once it is laid out, both MUST stay on their line, also when one of them was written on several lines and is collapsed onto one (FMT-DOC-009).
+
+White space between two elements is what FMT-DOC-009 calls so, `U+FEFF` and `U+001A` included. When both elements stay on their line, such a character stays between them (FMT-PIPE-002).
 
 This holds at the top level of the comment and for elements nested in another element, an inline element included. Each element is judged against the one directly before it. An element that consists of one tag, such as `<br/>`, `<hr/>`, or `<include/>`, counts like every other element, in front and behind; its tag is its start tag.
 
@@ -2589,3 +2650,40 @@ class C
 ```
 
 is left unchanged.
+
+An invisible character between two elements, where `‹FEFF›` stands for one `U+FEFF` — the first two `<para>` elements are separated, because one of them spans lines, and the last two stay on their line with the character:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>‹FEFF›<para>Third line.</para>
+    /// <para>One line.</para>‹FEFF›<para>Another line.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <para>Third line.</para>
+    /// <para>One line.</para>‹FEFF›<para>Another line.</para>
+    /// </remarks>
+    int A;
+}
+```

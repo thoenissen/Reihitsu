@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-005, FMT-EOL-006, FMT-PIPE-043, RH5604-006 (added), FMT-CLEAN-001 (reference added), FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-010 (reference added), FMT-CLEAN-011, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-016, FMT-INDENT-007, FMT-INDENT-011, FMT-BREAK-026 (wording), FMT-BREAK-065 (wording), FMT-RAW-009, FMT-RAW-010 (wording), FMT-REGION-006, FMT-USING-006, FMT-USING-010 (wording), FMT-TAB-003, FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-015, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, SHARED-AFTERBRACE-001, SHARED-BLANK-007 (wording), SHARED-DIAG-003 (wording), SHARED-DIAG-010 (wording), SHARED-DOC-017 (wording), SHARED-FIX-003, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-017, RH3004-003, RH3004-011, RH5204-003 (wording), RH5404-003, RH5601-002 (wording), RH5604-001, RH5604-002, RH5604-005, RH8301-001 (wording), RH8301-002 (wording), RH8304-002 (wording), RH8305-002 (wording), RH8305-004, RH8307-001 (wording), RH8307-002 (wording), RH8307-004, RH8307-006 (wording), RH8402-002, RH8402-003, RH8402-005, RH8402-006 (wording) |
+| Affected requirements | FMT-CLEAN-012, FMT-CLEAN-013, FMT-EOL-005, FMT-EOL-006, FMT-PIPE-043, RH5604-006 (added), FMT-CLEAN-001 (reference added), FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-010 (reference added), FMT-CLEAN-011, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-016, FMT-DOC-019 (wording), FMT-DOC-020, FMT-INDENT-007, FMT-INDENT-011, FMT-BREAK-026 (wording), FMT-BREAK-065 (wording), FMT-RAW-009, FMT-RAW-010 (wording), FMT-REGION-006, FMT-USING-006, FMT-USING-010 (wording), FMT-TAB-003, FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-010, FMT-PIPE-015, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, SHARED-AFTERBRACE-001, SHARED-BLANK-007 (wording), SHARED-DIAG-003 (wording), SHARED-DIAG-010 (wording), SHARED-DOC-017 (wording), SHARED-FIX-003, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-017, RH3004-003, RH3004-011, RH5204-003 (wording), RH5404-003, RH5601-002 (wording), RH5604-001, RH5604-002, RH5604-005, RH8301-001 (wording), RH8301-002 (wording), RH8304-002 (wording), RH8305-002 (wording), RH8305-004, RH8307-001 (wording), RH8307-002 (wording), RH8307-004, RH8307-006 (wording), RH8402-002, RH8402-003, RH8402-005, RH8402-006 (wording) |
 | Depends on | [Directive lines end without whitespace](directive-line-end-whitespace.md) |
 
 ## What
@@ -535,7 +535,7 @@ namespace N;
 
 The rows are complete for that line, and the first and the third line of the header follow them. With a bare `//` in the configuration, `//·` in the file was reported until now and is not any more. The rule page says that white space at the end of a line of the configured header does not matter.
 
-### 9. An invisible character behind a documentation tag
+### 9. An invisible character beside a documentation tag
 
 `‹FEFF›` stands for one `U+FEFF`. The formatter and the RH8307 fix on
 
@@ -574,7 +574,193 @@ class C
 }
 ```
 
-The same holds for `U+001A`, and for every element the formatter lays out: it gets the layout it has without the character. With no text between the tags, the two tags stay on their two lines; before, the element became `<param name="x">‹FEFF›</param>` on one line. A character with text behind it on its line still counts as text. RH8307 reports the same elements as before.
+The same holds for `U+001A`, and for every element the formatter lays out. With no text between the tags, the two tags stay on their two lines; before, the element became `<param name="x">‹FEFF›</param>` on one line.
+
+Neither character counts as content of an element, wherever it stands: the element gets the layout it has with a space in the character's place. The character goes at the end of a line, and stays in front of text and in front of an end tag that does not move. In front of an end tag on a later line:
+
+```csharp
+class C
+{
+    /// <summary>Runs.
+    /// ‹FEFF›</summary>
+    /// <remarks>First line.
+    /// Second line.
+    /// ‹FEFF›</remarks>
+    /// <example>
+    /// ‹FEFF›</example>
+    /// <param name="a">‹FEFF›
+    ///
+    /// ‹FEFF›</param>
+    /// <param name="b">
+    /// The value.
+    /// ‹FEFF›</param>
+    /// <returns>
+    /// The result.‹FEFF›</returns>
+    int M(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs.
+    /// ‹FEFF›
+    /// </summary>
+    /// <remarks>
+    /// First line.
+    /// Second line.
+    /// ‹FEFF›
+    /// </remarks>
+    /// <example>
+    /// ‹FEFF›
+    /// </example>
+    /// <param name="a">
+    /// ‹FEFF›
+    ///
+    /// ‹FEFF›
+    /// </param>
+    /// <param name="b">
+    /// The value.
+    /// ‹FEFF›
+    /// </param>
+    /// <returns>
+    /// The result.‹FEFF›
+    /// </returns>
+    int M(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Runs.
+    /// </summary>
+    /// <remarks>
+    /// First line.
+    /// Second line.
+    /// </remarks>
+    /// <example>
+    /// ‹FEFF›</example>
+    /// <param name="a">
+    ///
+    /// ‹FEFF›</param>
+    /// <param name="b">
+    /// The value.
+    /// ‹FEFF›</param>
+    /// <returns>
+    /// The result.
+    /// </returns>
+    int M(int a, int b)
+    {
+        return a + b;
+    }
+}
+```
+
+Between two elements, of which one spans lines:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>‹FEFF›<para>Third line.</para>
+    /// <para>One line.</para>‹FEFF›<para>Another line.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+Before, the input is unchanged. After:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <para>Third line.</para>
+    /// <para>One line.</para>‹FEFF›<para>Another line.</para>
+    /// </remarks>
+    int A;
+}
+```
+
+The RH8307 fix gives the same layout. On
+
+```csharp
+class C
+{
+    /// <remarks>‹FEFF›
+    /// ‹FEFF›</remarks>
+    int _a;
+
+    /// <remarks>‹FEFF›
+    /// Only line.
+    /// ‹FEFF›</remarks>
+    int _b;
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+    /// <remarks>
+    /// ‹FEFF›
+    /// ‹FEFF›
+    /// </remarks>
+    int _a;
+
+    /// <remarks>
+    /// ‹FEFF›
+    /// Only line.
+    /// ‹FEFF›
+    /// </remarks>
+    int _b;
+}
+```
+
+After:
+
+```csharp
+class C
+{
+    /// <remarks>
+    /// ‹FEFF›</remarks>
+    int _a;
+
+    /// <remarks>
+    /// Only line.
+    /// ‹FEFF›</remarks>
+    int _b;
+}
+```
+
+The RH8305 fix, which lays out a summary on fewer than three lines, writes the `<summary>` above in the same way. RH8305 and RH8307 report the same elements as before.
 
 ## Decisions
 
@@ -589,7 +775,7 @@ The same holds for `U+001A`, and for every element the formatter lays out: it ge
 7. RH5604 counts the same way. It still neither reports nor changes the line breaks inside `/* */` comments and disabled text.
 8. RH8402 ignores whitespace at the end of the header's lines, in the file and in the configuration, and its fix writes none. Otherwise the formatter and the fix would undo each other.
 
-One case follows decision 1 by its reason: **an invisible character that is the only thing behind a documentation element's tag on its line**, a `U+FEFF` or a `U+001A`, is whitespace at the end of a comment's line and no content of the element, so the element is laid out as without it. Because the whitespace is invisible, removing it lays out no text. What RH8305 and RH8307 report does not change.
+One case follows decision 1 by its reason: **an invisible character in a documentation element**, a `U+FEFF` or a `U+001A`, is whitespace and no content of the element, wherever it stands, so the element is laid out as with a space in its place. Because the whitespace is invisible, no layout depends on it. The character itself goes at the end of a line, also where the layout puts it there, and stays in front of text and in front of an end tag that does not move. What RH8305 and RH8307 report does not change.
 
 One case follows decision 6 by its reason: **a code fix** takes the line ending of the same count, because the file has one line ending, and SHARED-FIX-008, which does not change in this, lets a fix write the one the formatter detects. That also decides where a fix that moves code as written is withheld.
 
@@ -605,6 +791,7 @@ Two cases follow decision 5 by its reason:
 - **The line-ending count reads the whole document in the same way for every caller**, also for a code fix, which leaves disabled text as written. Two counts would give one file two line endings.
 - **RH8402 removes the whitespace after the placeholders are filled in**, because a setting's value can end a line with it.
 - **The using-directive fixes (RH7201 to RH7207) leave the comments of the using block as written.** They order the block and run no other phase (FMT-PIPE-030); whitespace at the end of a comment there is rare.
+- **The formatter has one definition of an element's content** (FMT-DOC-009), with the whitespace of FMT-CLEAN-012. A second one, which counted `U+FEFF` and `U+001A` as text except behind a start tag, gave the element another layout for each further position of the character.
 - **RH8301 keeps accepting a single space behind `///`.** Its requirement pointed to the formatter's shape for such a line, which now has no space, so it states the space itself.
 
 ## Alternatives considered
