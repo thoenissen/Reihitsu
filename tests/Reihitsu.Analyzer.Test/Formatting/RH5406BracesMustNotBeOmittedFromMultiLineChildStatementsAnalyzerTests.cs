@@ -1652,6 +1652,52 @@ public class RH5406BracesMustNotBeOmittedFromMultiLineChildStatementsAnalyzerTes
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind a body on several lines stays inside the block, and that the blank line and the
+    /// <c>///</c> comment above the next statement stay below the closing brace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-BRACE-002")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentAboveTheNextStatementStaysBelowTheBlockBehindAMultiLineBody()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a, int b, int c)
+                                    {
+                                        if (a)
+                                            {|RH5406:M(a,
+                                              b,
+                                              c);|} /// x
+
+                                        /// lead
+                                        c--;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a, int b, int c)
+                                     {
+                                         if (a)
+                                         {
+                                             M(a,
+                                               b,
+                                               c); /// x
+                                         }
+
+                                         /// lead
+                                         c--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

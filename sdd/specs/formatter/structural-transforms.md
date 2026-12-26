@@ -2609,7 +2609,7 @@ namespace N
 }
 ```
 
-Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's, and the one behind `#pragma` is FMT-BLANK-026's:
+Example — code or a comment behind a semicolon on its line follows a comment or a directive that ends its line on the next line. The blank line above `// c`, `// d`, and `/* g */` is FMT-BLANK-011's, and the ones in front of and behind `#pragma` are FMT-BLANK-026's:
 
 ```csharp
 class A
@@ -2657,6 +2657,7 @@ class B
 {
     int _x;
 }
+
 #pragma warning disable CS0169
 
 // f
