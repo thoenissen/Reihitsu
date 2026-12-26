@@ -8,8 +8,7 @@ namespace Reihitsu.Formatter.Test.Regression.Structural;
 /// Full-pipeline tests for the line break a structural transform writes between a comment that spans several lines and the code it
 /// puts behind the comment (FMT-UNSUP-005): the code behind an accessor block that becomes an expression body, and the closing brace
 /// the brace transform creates at the end of a program with top-level statements; and for a further comment behind the closing brace of
-/// such an accessor block. The inputs are formatted under LF and CRLF line
-/// endings, and a second run neither refuses nor changes the output
+/// an accessor block. The inputs are formatted under LF and CRLF line endings, and a second run neither refuses nor changes the output
 /// </summary>
 [TestClass]
 public class CodeBehindCommentClosingLineTests : FormatterTestsBase
@@ -125,14 +124,14 @@ public class CodeBehindCommentClosingLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a documentation comment behind a removed accessor block stays behind the comment that spans
-    /// several lines when the closing brace of the accessor list stands on the line below it, and starts the next line with that brace
-    /// when the two share a line
+    /// Verifies the line break behind a comment that spans several lines where a documentation comment follows the removed closing brace
+    /// of the last accessor: with the closing brace of the accessor list on the line of the documentation comment, a line break is
+    /// written, and with that brace on the line below, none is. Whether a block with these two comments should be converted at all is
+    /// open; the conversion is only the current behavior the line break is observed in
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-STRUCT-012")]
     [Requirement("FMT-UNSUP-005")]
-    public void SpecExampleDocumentationCommentBehindARemovedAccessorBlock()
+    public void LineBreakInFrontOfADocumentationCommentIsWrittenOnlyWhenCodeSharesItsLine()
     {
         const string input = """
                              class C
@@ -180,18 +179,19 @@ public class CodeBehindCommentClosingLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every kind of documentation comment behind a removed accessor block, with and without a comment behind it, stays
-    /// behind the comment that spans several lines when the closing brace of the accessor list stands on the line below
+    /// Verifies that no line break is written between a comment that spans several lines and any kind of documentation comment behind the
+    /// removed closing brace of the last accessor, with and without a further comment, when the closing brace of the accessor list stands
+    /// on the line below. Whether a block with these comments should be converted at all is open; the conversion is only the current
+    /// behavior the missing line break is observed in
     /// </summary>
     /// <param name="comments">The comments behind the closing brace of the block</param>
     [TestMethod]
-    [Requirement("FMT-STRUCT-012")]
     [Requirement("FMT-UNSUP-005")]
     [DataRow("/** d\n           e */", DisplayName = "Documentation comment over several lines")]
     [DataRow("/// d", DisplayName = "Single-line documentation comment")]
     [DataRow("/** d */ // x", DisplayName = "Documentation comment in front of a line comment")]
     [DataRow("/** d */ /* e */", DisplayName = "Documentation comment in front of a comment")]
-    public void DocumentationCommentBehindARemovedAccessorBlockStaysBehindTheComment(string comments)
+    public void NoLineBreakIsWrittenInFrontOfADocumentationCommentWithoutCodeOnItsLine(string comments)
     {
         var input = $"class C\n{{\n    private int _value;\n\n    int Value\n    {{\n        get {{ return _value; }}\n        set {{ _value = value; /* a\n            b */\n        }} {comments}\n    }}\n}}";
         var expected = $"class C\n{{\n    private int _value;\n\n    int Value\n    {{\n        get => _value;\n        set => _value = value; /* a\n            b */ {comments}\n    }}\n}}";
@@ -200,8 +200,8 @@ public class CodeBehindCommentClosingLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the other side: an ordinary comment behind the closing brace, next to the comment that spans several lines behind the
-    /// statement, keeps the accessor block
+    /// Verifies that an ordinary comment behind the closing brace, next to the comment that spans several lines behind the statement,
+    /// keeps the accessor block
     /// </summary>
     /// <param name="behind">The text from the comment to the closing brace of the accessor list</param>
     [TestMethod]
