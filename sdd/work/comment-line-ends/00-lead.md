@@ -59,10 +59,16 @@ Batch 3 confirmed that rule:
 | 11 | Implementer | Disputed test 2: an existing test expects a `U+2028` inside a `/* */` comment to stay | The expectation changes to the file's line ending | FMT-EOL-005 with the terminators of FMT-EOL-001 | The accepted change decides it (batch 1, 3A; batch 3, 1A) | - |
 | 12 | Implementer | Field split with a multi-line `/* */` comment and another member behind it on its line: the fix keeps the whitespace in the comment, the next format removes it | Left as written | FMT-PIPE-010 keeps a trailing trivia that code follows in the document; the shape is a rare input | Leaving a construct as written for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | 8bfc8a5 |
 | 13 | Spec checker | Repair round 1: two stale spec statements (FMT-USING-006 and FMT-USING-010; SHARED-BLANK-007) | Both `same requirement`; routed to the spec author, who also searches the specs for the same claim elsewhere. The cleaner is skipped for this round | The repair changes Markdown only | Spec wording | - |
+| 14 | Auditor | Finding 1 of `12-auditor.md`: a `U+FEFF` or `U+001A` as the only text behind a start tag. Repair round 2 | The formatter, and the fixes that lay out the element, give the same layout as for the element without the character: whitespace at the end of a comment's line is no content beside the tag. What RH8305 and RH8307 report stays as on `main` | Answer 1A of batch 1: the whitespace is invisible, and no text is laid out by removing it, which gives this one output | Answered pattern of 1A; listed in the PR; no diagnostic changes | - |
+| 15 | Auditor | Hint: `TriviaListUtilities.ChangeText` (new) and `KeptDocumentationComments.ChangeText` are near-duplicates | One owner, in the same round; if the two differ on purpose, the implementer states why and leaves them | The copy is new with this change | Internal structure | - |
+| 16 | Auditor | Hint: the rule page of RH5604 says every differing line is reported | Unchanged | Imprecise before the change too; the spec author decided the page stays (`04-spec-author.md`) | No text changes | - |
 
 ## Follow-up candidates
 
 - Formatting a very long documentation comment, or very many comment lines in front of one token, costs the square of their number (about 20,000 lines; pre-existing). From `05-test-implementer.md`. `register`: it damages no user code and names no corpus file.
+- The closing brace of a namespace behind `using ...; // keep` gets a space in the first pass and loses it in the second (pre-existing). From `12-auditor.md`. `register`: no code damaged, no corpus file.
+- The blank line above `#endregion` behind a `/** */` comment is inserted only in the second pass (pre-existing). From `12-auditor.md`. `register`, same reason.
+- `RawStringLineShifts.ReplaceIndentation` throws `ArgumentOutOfRangeException` for `///` lines in a lambda in a hole of an interpolated string nested in a raw string; the CLI reports an error and leaves the file unchanged (pre-existing). From `12-auditor.md`. `register`, same reason.
 
 ## State
 
@@ -77,4 +83,5 @@ Batch 3 confirmed that rule:
 - Test implementer: rows 10 and 11 carried out (09c48a6). `origin/main` (1ef8528) merged without conflicts.
 - Cleaner: clean (8853910). Spec checker: two findings (6b9d1a2), repair round 1.
 - Spec author: repair round 1 done (537d0dd).
-- Next step: spec checker on the repair (`11-spec-checker.md`), then auditor (`12-auditor.md`, full audit), validator.
+- Spec checker on the repair: consistent (0793fd7). Auditor on 0793fd7: one medium finding (db05ed4), repair round 2.
+- Next step: spec author (`13`), test implementer (`14`), implementer (`15`), cleaner (`16`), spec checker (`17`), auditor on the repair (`18`), validator (`19`).
