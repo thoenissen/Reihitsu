@@ -51,6 +51,8 @@ None in the chat beyond the issue number.
 | 6 | Implementer | Two new public methods in `SyntaxTriviaUtilities` (Core) | Accepted | One owner for a rule three components read; no assembly is a public API | Internal structure | e1d71dc |
 | 7 | Spec author (07) | Result of decision 5 | The read and its code stay; the counterexample of 07 becomes an example of FMT-PIPE-029 | An input still depends on it | Output as on `main` | d8d34f0 |
 | 8 | Spec author (07) | e1d71dc moved a continuation line of the RH7101 fix two columns left for the input of 07 | Repaired before the audit: spec example, regression test, then the behavior of `main` restored (not an audit repair round) | FMT-PIPE-017 demands `main`'s output | An unchanged requirement decides it | – |
+| 9 | Implementer (09) | e1d71dc moved a documentation comment behind a removed accessor `}` to its own line | Repaired in 749cf58 before the audit; a fresh test implementer adds the missing test (11) | FMT-UNSUP-005 asks for no line break there; `main`'s output | An unchanged output, `main`'s | 749cf58 |
+| 10 | Implementer (09) | Change doc section 9 names only a comment that ends the file; `using System; /* a⏎b */ /** d */⏎class C { }` changes in the same way | Listed in section 9 by a spec author (10) and tested (11); shown in the pull request | Answer 2 as a pattern: a last using directive with such a comment moves up, and the next directive starts its own line; its reason, the layout behind a `//` comment, holds here | Decided by answer 2 | – |
 
 ## Follow-up candidates
 
@@ -58,4 +60,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05). Implemented (06, e1d71dc). Decision 5 refuted (07). Next: spec example (07 amended), regression test (08, fresh test implementer), repair (09, fresh implementer); then cleaner, spec checker, auditor (full), validator.
+Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05). Implemented (06, e1d71dc). Regressions of e1d71dc repaired (08, 09, 749cf58); comparison with `main` shows only listed changes besides decision 10. Now: spec author (10) and test implementer (11) in parallel. Next: cleaner (12), spec checker (13), merge `main` if behind, Release build, auditor (full), validator, publish.
