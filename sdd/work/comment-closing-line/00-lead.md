@@ -65,4 +65,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. All spec, test, and production work done (01-14), cleaner clean (15), spec checker findings (16). Repair round 1 of 3 (spec wording only): spec author (17), spec checker on the repair (18), last two wording corrections (19). Next: merge `main` if behind, Release build, auditor (full), validator, publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation.
+Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. All spec, test, and production work done (01-14), cleaner clean (15), spec checker findings (16). Repair round 1 of 3 (spec wording only): spec author (17), spec checker on the repair (18), last two wording corrections (19). Now: auditor, full (20). Next: validator (21), publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation.
