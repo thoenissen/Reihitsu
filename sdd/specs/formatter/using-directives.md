@@ -1663,10 +1663,10 @@ When the reorder moves a directive to the block's first position, the first comm
 - **The text that stays in front** is what the first position joins: the header kept at the top (FMT-USING-009, FMT-USING-012), or, without a header, the token in front of the block with the comments that trail it. It does not end its line where the block's original first directive shared a line with it. As explanation only, that token is the `{` of a namespace or the `;` of an extern alias directive or a file-scoped namespace's head, and such a header ends in a delimited comment in front of the original first directive on its line. Where that text ends its line, no line break is missing and none is written.
 - **A directive that no comment leads** stays behind that text, as the original first directive stood: the phase writes no line break there. In whole-document formatting, the line-break phase then starts the directive's line where FMT-BREAK-002 or FMT-BREAK-064 asks for it.
 - **The whitespace** at the end of that text goes, so its line does not end in whitespace; a comment in that text stays on its line.
-- **The blank line above the comment.** When exactly one blank line (SHARED-BLANK-001) stands directly above the comment in the source, the phase MUST write one blank line above it, behind the line break, except below an opening brace. When none stands there, the phase MUST NOT write one; in whole-document formatting, the blank-line phase adds the one FMT-BLANK-011 asks for.
+- **The blank line above the comment.** When one or more blank lines (SHARED-BLANK-001) stand directly above the comment in the source, the phase MUST write exactly one blank line above it, behind the line break, except below an opening brace. When none stands there, the phase MUST NOT write one; in whole-document formatting, the blank-line phase adds the one FMT-BLANK-011 asks for.
 - **Below an opening brace.** When the comment comes to stand directly below the line of an opening brace, or below a comment that trails the brace, the phase MUST NOT write a blank line above it, whether or not the source has one there (FMT-BLANK-007).
 
-Why: The author wrote the comment at the start of a line, for the directive below or behind it. On the line of the `{`, the `;`, or a header's comment, it reads as a remark on the namespace, the extern alias, or the header instead (FMT-USING-008). The condition is the line that is not ended, not a list of tokens, because every such text pulls the comment up in the same way. The code fixes run this phase alone (FMT-PIPE-030), so the phase has to write the line break itself and leave no whitespace in front of it. The blank line above a comment is the author's, as inside a group (FMT-USING-010): the phase keeps it, because RH5020 could otherwise report a comment that it does not report in the source, and adds none, because the blank-line phase owns that decision. Where the source has none behind a `;`, RH5020 reports the comment in the output of the code fixes, as it does in the source, and formatting adds the blank line that FMT-BLANK-011 asks for. Below an opening brace, RH5022 would report the blank line.
+Why: The author wrote the comment at the start of a line, for the directive below or behind it. On the line of the `{`, the `;`, or a header's comment, it reads as a remark on the namespace, the extern alias, or the header instead (FMT-USING-008). The condition is the line that is not ended, not a list of tokens, because every such text pulls the comment up in the same way. The code fixes run this phase alone (FMT-PIPE-030), so the phase has to write the line break itself and leave no whitespace in front of it. The blank line above a comment is the author's, as inside a group (FMT-USING-010): the phase keeps it, because RH5020 could otherwise report a comment that it does not report in the source, and adds none, because the blank-line phase owns that decision. Several blank lines become one, as inside a group. Where the source has none behind a `;`, RH5020 reports the comment in the output of the code fixes, as it does in the source, and formatting adds the blank line that FMT-BLANK-011 asks for. Below an opening brace, RH5022 would report the blank line.
 
 Example — the formatter's output behind the `{` of a namespace:
 
@@ -1782,6 +1782,35 @@ and with one, which stays:
 
 ```csharp
 namespace N; using Microsoft.Win32;
+
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+namespace N;
+
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+and with several, of which one stays:
+
+```csharp
+namespace N; using Microsoft.Win32;
+
 
 // v
 using System;

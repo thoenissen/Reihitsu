@@ -13,7 +13,7 @@ When sorting moves a using directive to the top of its block, a comment that sta
 
 - **The line break** is written by the using phase, so the code fixes of RH7201 to RH7207 write it as well as the formatter. It replaces the whitespace behind the token in front of the block, which is the one thing outside the block that these fixes change (FMT-PIPE-030, FMT-CLEAN-010).
 - **The columns** in the output of the code fixes, wherever that line break is written: the comment keeps its column, and the directives that shared a line take the comment's column instead of the one of the line that holds the `{` or the `;` (FMT-USING-011, SHARED-USING-010).
-- **The blank line** the author wrote above the comment stays, except below a `{` (FMT-BLANK-007). The code fixes write none where the author wrote none; the formatter adds the one that FMT-BLANK-011 asks for, as before.
+- **The blank line** the author wrote above the comment stays, except below a `{` (FMT-BLANK-007); several become one. The code fixes write none where the author wrote none; the formatter adds the one that FMT-BLANK-011 asks for, as before.
 - **The code fixes are offered** where the comment ends on the directive's line. They were withheld only because they joined the comment's line to the `{` or the `;` (SHARED-FIX-017).
 
 The earlier change *Every extern alias, using directive, and file attribute list starts its own line* stated that these fixes keep the gap in front of the block as written. That still holds for a directive that no comment leads.
@@ -429,6 +429,51 @@ class C
 }
 ```
 
+Several blank lines above the comment become one:
+
+```csharp
+namespace N; using Microsoft.Win32;
+
+
+// v
+using System;
+
+class C
+{
+    int x;
+}
+```
+
+Before:
+
+```csharp
+namespace N; // v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
+After:
+
+```csharp
+namespace N;
+
+// v
+using System;
+
+using Microsoft.Win32;
+
+class C
+{
+    int x;
+}
+```
+
 The formatter behind a comment in front of the first directive; no code fix is offered:
 
 ```csharp
@@ -594,6 +639,10 @@ The maintainer decided this, so that the comment and its directives stay aligned
 
 The maintainer decided this for the formatter behind a comment in front of the first directive and for the code fixes behind a `;`, because the blank line is the author's and the fixes must not cause an RH5020 diagnostic that was not there before. A block whose first directive starts its own line is not part of this change.
 
+### Several blank lines above the comment become one
+
+The maintainer decided that exactly one blank line stays, because the fixes already turn several blank lines above a comment further down in the block into one.
+
 ### A comment that ends on the directive's line keeps starting its line
 
 The maintainer decided that such a comment gets the line break as well, because it started its line in front of its directive, and that the code fixes are then offered.
@@ -616,6 +665,7 @@ The whitespace belongs to the token in front of the block, which the fixes other
 - **Leave the moved directive in the column of the line that holds the `{` or the `;`** (the fixes) — rejected by the maintainer: behind a `{`, the fixes would leave a directive at the column of the brace, which the formatter moves, and behind a `;`, the comment and its directive would no longer be aligned.
 - **Write a blank line above every comment behind a `;`** (the fixes) — rejected by the maintainer: the blank line above a comment is the author's.
 - **Drop the author's blank line above the comment** — rejected by the maintainer: the fixes would cause an RH5020 diagnostic.
+- **Keep every one of several blank lines above the comment** (the fixes) — rejected by the maintainer: further down in the block, the fixes keep one.
 - **Keep a comment that ends on the directive's line behind the text in front, and offer no fix** — rejected by the maintainer.
 - **Offer no fix for these inputs** — rejected by the maintainer.
 - **Let the line-break phase start the comment's line** — rejected: the fixes run the using phase alone, so their output would not change, and the line-break phase would see a comment behind the `{` that it cannot tell from one the author wrote there.
