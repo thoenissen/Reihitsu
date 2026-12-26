@@ -49,4 +49,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A). Draft (02) and skeptic (03) done. Next: a fresh spec author amends the draft and sets the change doc to Accepted (04), then the test implementer (05).
+Batches 1 and 2 answered (1A; all A). Draft amended, change doc Accepted (04, commit 7566b2f). Next: test implementer (05), then implementer, cleaner, spec checker, auditor (full), validator.
