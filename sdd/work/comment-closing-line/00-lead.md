@@ -26,11 +26,12 @@ None yet.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Shape questions | Is declaring the shape unsupported an option the batch has to name? | Yes; asked as question 1 of the batch, the spec author's questions 1 to 3 follow as 2 to 4 and apply only when it is answered no | `sdd/policy.md`, *Special cases do not grow the source*: rare shape (no corpus hit), exceptions in several requirements, repeated in #1864, #2074, and four register entries | It is asked, not decided | – |
 
 ## Follow-up candidates
 
-None yet.
+- `register` (sighting, 01-spec-author.md): RH5110, RH5206, RH5301, RH5303, RH5305 offer a fix without effect behind such a `*/`; entry `rh5302-rh5308-operator-behind-multiline-comment-tail.md`. Settled instead when the shape is declared unsupported.
 
 ## State
 
-Next: spec author.
+Spec author handed over `shape question` (01). First batch asked in the chat: 1 declare the shape unsupported (A yes in this work, recommended; B no); if 1B: 2 comment on its own line (A keep, B break), 3 comment behind code (A keep, B break), 4 layout-rule reports (A keep reporting, B stop). Waiting for the maintainer. Next: record the answers, continue or respawn the spec author with them for the full draft. The spec author's context is large (about 200 thousand tokens): fresh agent.
