@@ -41,7 +41,8 @@ The maintainer also chose the recommended option of all three questions of the s
 | 10 | Skeptic | "Done when" of the issue | Cover all four comment kinds and a comment in front of the first directive; drop the statement about a second formatter run | Answered in 1A and 4A; the statement is stale | Covered by the answers | - |
 | 11 | Spec | Blank line above the comment when the block's first directive starts its own line | Left out of the specs; register candidate | `sdd/README.md` keeps behavior that looks wrong out of specs | Output unchanged from `main`, as question 6 showed | 8c0b97e |
 | 12 | Spec | Several comments above the directive in different columns | The directives that shared a line take the first comment's column | Answered pattern of questions 2 (A) and 5 (A): they take the column of the comment that gets the line break | Covered by the answers; the pull request lists it with input and output | 8c0b97e |
-| 13 | Audit | Two formatter outputs behind the `;` of an extern alias directive that change 7 of the change doc denies | Correct and extend the change doc; name both in the pull request | The outputs are right | FMT-BLANK-018 (unchanged) and the answers to questions 6 and 7 give them | text cleanup |
+| 13 | Audit | Two formatter outputs behind the `;` of an extern alias directive that change 7 of the change doc denies | Correct and extend the change doc; name both in the pull request | The outputs are right | FMT-BLANK-018 (unchanged) and the answers to questions 6 and 7 give them | 8e163f3 |
+| 14 | Validation | The default run is one long sequential command | Run its projects through `scripts/test.sh --project`, in two groups at the same time, covering the same set | The session's harness asks for slow test suites to run in independent parts; a failure is re-run alone before it counts | Same tests, same build | this one |
 
 ## Open output questions
 
