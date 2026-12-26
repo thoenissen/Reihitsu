@@ -146,10 +146,14 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     public async Task WhitespaceAtTheEndOfACommentBehindATargetThatEndsTheDocumentIsRemoved()
     {
         const string input = """
+                             using System;
+
                              class C { int _a; } // c···
                              """;
 
         const string expected = """
+                                using System;
+
                                 class C
                                 {
                                     int _a;

@@ -105,9 +105,11 @@ public class CommentBelowMultiLineTrailingBlockCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line separator inside the trailing block comment does not count as the blank line either
+    /// Verifies that a line separator inside the trailing block comment does not count as the blank line either, and that it becomes
+    /// the line ending of the file
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-EOL-005")]
     public void InsertsBlankLineWhenTrailingBlockCommentBreaksWithLineSeparator()
     {
         const string input = """
@@ -128,7 +130,7 @@ public class CommentBelowMultiLineTrailingBlockCommentTests : FormatterTestsBase
                                 }
                                 """;
 
-        AssertRuleResult(input.Replace("<LS>", "\u2028"), expected.Replace("<LS>", "\u2028"));
+        AssertRuleResult(input.Replace("<LS>", "\u2028"), expected.Replace("<LS>", "\n"));
     }
 
     /// <summary>
