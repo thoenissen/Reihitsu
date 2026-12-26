@@ -1,12 +1,12 @@
 Role: spec author
 Commit: 71dbeaa2a958cb1cc49b1d9412d5656993e5a456
-Verdict: nothing changed — the last bullet of FMT-PIPE-029 still decides an output, and e1d71dc changed that output
+Verdict: spec written — the last bullet of FMT-PIPE-029 still decides an output and now has an example of it; e1d71dc changed that output
 
 My session carried background lines ("declare the shape unsupported in this work", "as recommended"). I did not use them.
 
 ## Answer
 
-An input exists that the RH7101 fix passes, for which the question arises and the first field keeps its place. FMT-PIPE-029 and the change doc stay as they are, and `TargetWriteBackUtilities.StartsLineInLayout` is needed for the first field.
+An input exists that the RH7101 fix passes, for which the question arises and the first field keeps its place. The rule of FMT-PIPE-029 stays as it is, and `TargetWriteBackUtilities.StartsLineInLayout` is needed for the first field.
 
 Input (compiles, `scripts/compile-fixture.sh`):
 
@@ -72,7 +72,7 @@ For the implementer, as facts:
 
 - The removed block, and the comment above `firstLineColumn` ("so one layout serves both"), rest on the wrong claim.
 - No existing test covers the case: 06 reports the field-split tests as passing without the block. A regression test is needed first; the input above is its seed, and the variant `/* c */ ; [System.Obsolete("a",⏎false)]` a second one.
-- The change doc's `Deleted` list names only the placement of a member behind such a comment, not the second layout, so it needs no correction.
+- The change doc's `Deleted` list names only the placement of a member behind such a comment, not the second layout. `Checked and kept` now names the read and the second layout.
 
 ## The member behind the target
 
@@ -86,15 +86,16 @@ I found no input for which that member keeps its place. By reading the code: the
 
 ## Changed requirements
 
-_None._
+- FMT-PIPE-029 — The context entry point writes back every field the split makes of its target — clarified: when the first field keeps its place, by its cause, with an example on each side. No output changes; the example shows the output of `main`, which HEAD does not give yet. `Uses` of the pipeline spec gains FMT-STRUCT-031.
 
 ## Examples for the tests
 
-The input and the e1d71dc~1 output above, for FMT-PIPE-029 and FMT-PIPE-017.
+The two new examples of FMT-PIPE-029: a first field that keeps its place, and the other side without `/* d */`. The first also covers FMT-PIPE-017.
 
 ## Examples checked
 
-- FMT-PIPE-029, the input above: compiles; the fix is offered; the output matches the requirement at e1d71dc~1 and not at HEAD.
+- FMT-PIPE-029, both new examples: `scripts/compile-fixture.sh` compiles inputs and outputs (4 of 4). `scripts/apply-fix.sh RH7101` with the code at e1d71dc~1 gives both outputs. At HEAD, the second gives its output, and the first differs in the one line the repair has to bring back.
+- `scripts/test.sh --project architecture`: 368 passed, 0 failed.
 
 ## Output questions
 
@@ -102,7 +103,7 @@ _None._ The old output is demanded by unchanged statements (FMT-PIPE-017, and th
 
 ## Internal choices
 
-- I did not add the counterexample to FMT-PIPE-029, because the task says to change nothing when one exists. Recommendation: add it as an example with the repair, since the requirement has no example of a first field that keeps its place, and that is how the case was missed.
+- The change doc never said that the read or the second layout goes, so nothing in it was wrong. I added both to `Checked and kept`, because 06 deleted the second layout under an entry of `Deleted`. Alternative: leave the change doc alone.
 
 ## Follow-up candidates
 
