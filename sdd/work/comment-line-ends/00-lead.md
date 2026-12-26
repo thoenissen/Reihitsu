@@ -58,7 +58,7 @@ Batch 3 confirmed that rule:
 
 ## Follow-up candidates
 
-None yet.
+- Formatting a very long documentation comment, or very many comment lines in front of one token, costs the square of their number (about 20,000 lines; pre-existing). From `05-test-implementer.md`. `register`: it damages no user code and names no corpus file.
 
 ## State
 
@@ -68,4 +68,5 @@ None yet.
 - Skeptic: verdict `output question` (d5dded8).
 - Batches 2 and 3 answered.
 - Spec author: amendment, change doc Accepted (187d94c). Rows 6, 7, and 8 are carried out there.
-- Next step: test implementer (`05-test-implementer.md`), then the implementer with row 5.
+- Test implementer: tests written (926fca5).
+- Next step: implementer (`06-implementer.md`) with row 5, then cleaner, spec checker, auditor, validator.
