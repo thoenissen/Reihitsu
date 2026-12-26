@@ -753,51 +753,6 @@ class C
 }
 ```
 
-A documentation comment behind the removed brace changes nothing about that: what decides is whether line-break trivia stands between the comment and the code. In `First`, the code stands on the line below `/** d */`, so no line break is written and `/** d */` stays behind the `*/`; in `Second`, the code stands on the comment's line, so the line break stands in front of `/** e */`, which starts the next line with the code:
-
-```csharp
-class C
-{
-    private int _value;
-
-    int First
-    {
-        get { return _value; }
-        set { _value = value; /* a
-            b */
-        } /** d */
-    }
-
-    int Second
-    {
-        get { return _value; }
-        set { _value = value; /* a
-            b */
-        } /** e */ }
-}
-```
-
-```csharp
-class C
-{
-    private int _value;
-
-    int First
-    {
-        get => _value;
-        set => _value = value; /* a
-            b */ /** d */
-    }
-
-    int Second
-    {
-        get => _value;
-        set => _value = value; /* a
-            b */
-    /** e */ }
-}
-```
-
 ### FMT-STRUCT-013 — Directives that cannot survive keep the accessor block
 
 The formatter MUST keep an accessor's block when a conditional directive inside the block has its partner outside it, or when a `#region` or `#endregion` lies anywhere in the block. A balanced conditional group wholly inside the expression MUST NOT block the conversion. A region directive in an accessor's block stands inside the property or indexer, behind its first token, so the formatter refuses the input as a whole before it converts anything (FMT-UNSUP-023): the formatter never meets the region clause, which stays because the get-only member rules decide by the same predicate which getter blocks this requirement keeps (SHARED-GETONLY-007).

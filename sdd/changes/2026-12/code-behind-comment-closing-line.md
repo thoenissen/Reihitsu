@@ -470,6 +470,8 @@ class C
 }
 ```
 
+For this input, the change decides only the line break. Whether a block with a comment behind the statement and a documentation comment behind the brace should become an expression body at all remains an open question: FMT-STRUCT-012 keeps the block when both carry a comment, and FMT-DOC-014 treats a documentation comment that documents nothing as one that trails the text in front of it, but the formatter converts the block. It does so before and after this change, also where both comments stand on one line (`/* a */` and `/** d */`).
+
 Where no code stands behind the removed brace on its line, which is how such code is usually written, the output is the same before and after, also when a documentation comment stands there. RH3209 and RH3210 are not affected: their fixes are withheld for a comment on the line of the code they change (SHARED-FIX-017).
 
 ### 8. A using directive that becomes the last one keeps code off its comment's last line
@@ -677,7 +679,7 @@ Asked whether the formatter keeps the code behind the `*/`, breaks the line in f
 
 The answer above does not cover an input that does not hold the shape, and the formatter must not write a shape it refuses (FMT-UNSUP-005), so the outputs of sections 7 to 10 had to change. Asked for each of the four whether the line break is written or the construct stays as written, the maintainer chose the line break in all four, with the results of the RH7201–RH7207 fixes that sections 8 and 9 show. The reason: it is the layout the formatter gives a `//` comment in the same place, or the same file with a final line break.
 
-The second case of section 9, a documentation comment of the type behind the comment, and the documentation comment of section 7 were found after that batch. They follow the same answer: the directive moves up, or the brace goes, in the same way, and the reason, the layout behind a `//` comment in the same place, gives exactly the outputs shown.
+The second case of section 9, a documentation comment of the type behind the comment, and the documentation comment of section 7 were found after that batch. They follow the same answer: the reason, the layout behind a `//` comment in the same place, gives exactly the line breaks shown. For the documentation comment of section 7, the answer covers only that line break: the formatter converts such a block already, and whether it should is left open, so no requirement states the conversion as intended.
 
 ### The line break is stated once, by its cause
 
