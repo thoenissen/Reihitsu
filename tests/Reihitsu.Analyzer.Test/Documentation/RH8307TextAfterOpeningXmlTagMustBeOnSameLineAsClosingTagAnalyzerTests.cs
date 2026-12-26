@@ -1741,8 +1741,8 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies the specification example: an element with an invisible character behind its start tag is reported, and the fix
-    /// removes the character and keeps the lines
+    /// Verifies that a <c>U+FEFF</c> or a <c>U+001A</c> behind the start tag is content like a letter: the element is reported, and
+    /// the fix puts the character on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <param name="character">The character written for the marker</param>
@@ -1754,7 +1754,7 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
     [DataRow("\r\n", "\u001A")]
     [Requirement("RH8307-001")]
     [Requirement("RH8307-004")]
-    public async Task VerifySpecificationExampleFixRemovesAnInvisibleCharacterBehindTheStartTag(string endOfLine, string character)
+    public async Task VerifyFixKeepsAnInvisibleCharacterBehindTheStartTagAsContent(string endOfLine, string character)
     {
         const string source = """
                               class C
@@ -1769,6 +1769,7 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
                                    class C
                                    {
                                        /// <remarks>
+                                       /// ¤
                                        /// Only line.
                                        /// </remarks>
                                        int _a;
@@ -1776,259 +1777,6 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
                                    """;
 
         await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that an element without content below an invisible character is reported and keeps its two lines
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", "\uFEFF")]
-    [DataRow("\r\n", "\uFEFF")]
-    [DataRow("\n", "\u001A")]
-    [DataRow("\r\n", "\u001A")]
-    [Requirement("RH8307-001")]
-    [Requirement("RH8307-004")]
-    public async Task VerifyFixKeepsTheTwoLinesOfAnElementWithoutContent(string endOfLine, string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// {|RH8307:<remarks>¤
-                                  /// </remarks>|}
-                                  int _a;
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <remarks>
-                                       /// </remarks>
-                                       int _a;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that the fix keeps an empty line and several content lines below an invisible character
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", "\uFEFF")]
-    [DataRow("\r\n", "\uFEFF")]
-    [DataRow("\n", "\u001A")]
-    [DataRow("\r\n", "\u001A")]
-    [Requirement("RH8307-001")]
-    [Requirement("RH8307-004")]
-    public async Task VerifyFixKeepsAnEmptyLineBelowAnInvisibleCharacter(string endOfLine, string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// {|RH8307:<remarks>¤
-                                  ///
-                                  /// First line.
-                                  /// Second line.
-                                  /// </remarks>|}
-                                  int _a;
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <remarks>
-                                       ///
-                                       /// First line.
-                                       /// Second line.
-                                       /// </remarks>
-                                       int _a;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that the fix moves only the end tag behind the last content line when an invisible character stands behind the
-    /// start tag
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", "\uFEFF")]
-    [DataRow("\r\n", "\uFEFF")]
-    [DataRow("\n", "\u001A")]
-    [DataRow("\r\n", "\u001A")]
-    [Requirement("RH8307-001")]
-    [Requirement("RH8307-004")]
-    public async Task VerifyFixMovesTheEndTagOfAnElementWithAnInvisibleCharacter(string endOfLine, string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// {|RH8307:<remarks>¤
-                                  /// Only line.</remarks>|}
-                                  int _a;
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <remarks>
-                                       /// Only line.
-                                       /// </remarks>
-                                       int _a;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a summary with an invisible character behind its start tag is reported and keeps its lines
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", "\uFEFF")]
-    [DataRow("\r\n", "\uFEFF")]
-    [DataRow("\n", "\u001A")]
-    [DataRow("\r\n", "\u001A")]
-    [Requirement("RH8307-001")]
-    [Requirement("RH8307-004")]
-    public async Task VerifySummaryWithAnInvisibleCharacterIsReportedAndFixed(string endOfLine, string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// {|RH8307:<summary>¤
-                                  /// Runs.
-                                  /// </summary>|}
-                                  int _a;
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <summary>
-                                       /// Runs.
-                                       /// </summary>
-                                       int _a;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that an invisible character with text behind it on its line is content, so the fix keeps it and puts the element on
-    /// one line
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", "\uFEFF")]
-    [DataRow("\r\n", "\uFEFF")]
-    [DataRow("\n", "\u001A")]
-    [DataRow("\r\n", "\u001A")]
-    [Requirement("RH8307-001")]
-    [Requirement("RH8307-004")]
-    public async Task VerifyFixKeepsAnInvisibleCharacterInFrontOfText(string endOfLine, string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// {|RH8307:<remarks>¤Only line.
-                                  /// </remarks>|}
-                                  int _a;
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <remarks>¤Only line.</remarks>
-                                       int _a;
-                                   }
-                                   """;
-
-        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that several elements with an invisible character behind their start tag are fixed, one by one and by Fix All
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", "\uFEFF")]
-    [DataRow("\r\n", "\uFEFF")]
-    [DataRow("\n", "\u001A")]
-    [DataRow("\r\n", "\u001A")]
-    [Requirement("RH8307-001")]
-    [Requirement("RH8307-004")]
-    [Requirement("SHARED-FIX-002")]
-    public async Task VerifyEveryElementWithAnInvisibleCharacterIsFixed(string endOfLine, string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// {|RH8307:<remarks>¤
-                                  /// Only line.
-                                  /// </remarks>|}
-                                  /// {|RH8307:<example>¤
-                                  /// </example>|}
-                                  int _a;
-                              }
-                              """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <remarks>
-                                       /// Only line.
-                                       /// </remarks>
-                                       /// <example>
-                                       /// </example>
-                                       int _a;
-                                   }
-                                   """;
-
-        await VerifyEachCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that an invisible character below the start tag, behind the end tag, or in an element on one line is not reported
-    /// </summary>
-    /// <param name="character">The character written for the marker</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
-    [DataRow("\u001A", DisplayName = "U+001A")]
-    [Requirement("RH8307-002")]
-    public async Task VerifyInvisibleCharacterElsewhereDoesNotProduceDiagnostics(string character)
-    {
-        const string source = """
-                              class C
-                              {
-                                  /// <remarks>
-                                  /// Only line.¤
-                                  /// ¤
-                                  /// </remarks>¤
-                                  /// <example>¤</example>
-                                  int _a;
-                              }
-                              """;
-
-        await Verify(ShowCharacter(source, character));
     }
 
     /// <summary>

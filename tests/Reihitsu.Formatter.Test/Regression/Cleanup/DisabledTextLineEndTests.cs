@@ -110,8 +110,8 @@ public class DisabledTextLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every character the compiler reads as whitespace between two tokens is removed at the end of a line of disabled
-    /// text, directly behind a word and behind a space
+    /// Verifies that every character Unicode defines as white space is removed at the end of a line of disabled text,
+    /// directly behind a word and behind a space
     /// </summary>
     /// <param name="whitespace">The code point of the whitespace character</param>
     [TestMethod]
@@ -119,10 +119,8 @@ public class DisabledTextLineEndTests : FormatterTestsBase
     [DataRow(0x0009, DisplayName = "Tab")]
     [DataRow(0x000B, DisplayName = "Vertical tab")]
     [DataRow(0x000C, DisplayName = "Form feed")]
-    [DataRow(0x001A, DisplayName = "Substitute character")]
     [DataRow(0x00A0, DisplayName = "No-break space")]
     [DataRow(0x3000, DisplayName = "Ideographic space")]
-    [DataRow(0xFEFF, DisplayName = "Byte order mark")]
     public void EveryWhitespaceCharacterAtTheEndOfALineOfDisabledTextIsRemoved(int whitespace)
     {
         const string front = "class C\n{\n#if NEVER\n    int _a;\n    disabled";
@@ -130,6 +128,24 @@ public class DisabledTextLineEndTests : FormatterTestsBase
 
         AssertRuleResult($"{front}{(char)whitespace}{behind}", $"{front}{behind}");
         AssertRuleResult($"{front} {(char)whitespace}{behind}", $"{front}{behind}");
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> or a <c>U+001A</c> stays at the end of a line of disabled text, also alone on its line, while the
+    /// whitespace behind it goes and the same character behind the same code outside the disabled text is removed
+    /// </summary>
+    /// <param name="character">The character written for the marker</param>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-001")]
+    [Requirement("FMT-CLEAN-013")]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    public void InvisibleCharacterAtTheEndOfALineOfDisabledTextStays(string character)
+    {
+        const string input = "class C\n{\n#if NEVER\n    int _a;¤\n¤\n    int _b;¤   \n#endif\n    int _c;¤\n}";
+        const string expected = "class C\n{\n#if NEVER\n    int _a;¤\n¤\n    int _b;¤\n#endif\n    int _c;\n}";
+
+        AssertRuleResult(input.Replace("¤", character, StringComparison.Ordinal), expected.Replace("¤", character, StringComparison.Ordinal));
     }
 
     /// <summary>

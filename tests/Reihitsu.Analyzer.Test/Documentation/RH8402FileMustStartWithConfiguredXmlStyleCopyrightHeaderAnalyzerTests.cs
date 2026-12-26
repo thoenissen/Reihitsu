@@ -568,7 +568,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     [DataRow("// Copyright (c) Example.\n// \n// Licensed under MIT.", DisplayName = "One space on the second line")]
     [DataRow("// Copyright (c) Example.   \n//\n// Licensed under MIT.", DisplayName = "Three spaces on the first line")]
     [DataRow("// Copyright (c) Example.\n//\n// Licensed under MIT.   ", DisplayName = "Three spaces on the third line")]
-    [DataRow("// Copyright (c) Example.\t\n//\u00A0\n// Licensed under MIT.\uFEFF", DisplayName = "Tab, no-break space, and byte order mark")]
+    [DataRow("// Copyright (c) Example.\t\n//\u00A0\n// Licensed under MIT.", DisplayName = "Tab and no-break space")]
     public async Task WhitespaceAtTheEndOfAHeaderLineIsNotReported(string header)
     {
         foreach (var configuredLine in new[] { "//", "// " })
@@ -579,6 +579,23 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
             await VerifySpecificationFile($"{header}\nnamespace N;".Replace("\n", "\r\n", StringComparison.Ordinal), configuration);
             await VerifySpecificationFile(header, configuration);
         }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> or a <c>U+001A</c> at the end of a line of the header is text like a letter, so it is compared and
+    /// the file is reported
+    /// </summary>
+    /// <param name="character">The character at the end of the first line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    public async Task InvisibleCharacterAtTheEndOfAHeaderLineIsReported(string character)
+    {
+        await VerifySpecificationFile($"// Copyright (c) Example.{character}\n// Licensed under MIT.\nnamespace N;",
+                                      CreateCopyrightConfiguration("// Copyright (c) Example.\n// Licensed under MIT."),
+                                      CreateSpecificationFileDiagnostic());
     }
 
     /// <summary>
