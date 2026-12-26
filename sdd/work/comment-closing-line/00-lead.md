@@ -42,6 +42,8 @@ None in the chat beyond the issue number.
 | 2 | Skeptic | Issue goals "code stays on the closing line as a principle" and "one test per construct" | Dropped | Answer 1A replaces them; no construct decides anything for the shape any more | Answer 1A decides the output | – |
 | 3 | Skeptic | Where to state that a phase writes a line break behind such a comment | Once, at FMT-UNSUP-005, by its cause; the transform and using requirements point there | Clauses per requirement missed two members | The outputs are asked in batch 2; the placement is wording | – |
 | 4 | Skeptic (architecture finding) | Two counts of "a line break stands between two tokens" in the formatter | Fixed in this run inside the formatter: the counting form goes where the change doc already removes it, and the four writing sites use the other form | The counting form causes two of the four defects | Outputs are asked in batch 2 | – |
+| 5 | Implementer | `TargetWriteBackUtilities.StartsLineInLayout` and `GetTokenBehind` seem always `true` now, but FMT-PIPE-029 describes the read | Settle in this run: a spec author proves or refutes it; if proven, the clause and the code go | `sdd/policy.md`: the change that declares a shape deletes every special case it makes unnecessary | Outputs stay the same by the proof; a counterexample keeps the code | – |
+| 6 | Implementer | Two new public methods in `SyntaxTriviaUtilities` (Core) | Accepted | One owner for a rule three components read; no assembly is a public API | Internal structure | e1d71dc |
 
 ## Follow-up candidates
 
@@ -49,4 +51,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05, 1933fec). Next: implementer (06), then cleaner, spec checker, auditor (full), validator.
+Batches 1 and 2 answered (1A; all A). Change doc Accepted (04). Tests written (05). Implemented (06, e1d71dc). Next: decision 5 (spec author 07, then a fresh implementer 08 if proven), then cleaner, spec checker, auditor (full), validator.
