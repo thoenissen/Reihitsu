@@ -23,7 +23,9 @@ internal static class UsingLeadingTriviaBuilder
     /// <param name="current">Current using directive</param>
     /// <param name="firstLeadingTriviaPrefix">
     /// Trivia that starts the block: the whitespace prefix of the original first using directive, followed by the header
-    /// kept at the top and, when that header ends its line, by the whitespace of the original first directive's line
+    /// kept at the top and, when that header ends its line, by the whitespace of the original first directive's line. Where a
+    /// comment has to start its line behind text that does not end its own, it ends in the line break and the comment's
+    /// whitespace instead (FMT-USING-013)
     /// </param>
     /// <param name="startsNewGroup"><see langword="true"/> if the using starts a new group</param>
     /// <param name="isFirst"><see langword="true"/> if the using is the first directive in the block</param>
@@ -201,6 +203,16 @@ internal static class UsingLeadingTriviaBuilder
         }
 
         return SyntaxFactory.TriviaList(triviaList.Take(firstSignificantTriviaIndex));
+    }
+
+    /// <summary>
+    /// Gets the whitespace at the start of the line on which the first significant trivia of a leading trivia list starts
+    /// </summary>
+    /// <param name="leadingTrivia">Leading trivia that holds significant trivia, which starts its line</param>
+    /// <returns>Trivia list containing only the whitespace</returns>
+    public static SyntaxTriviaList GetFirstLineIndentation(SyntaxTriviaList leadingTrivia)
+    {
+        return GetIndentationTriviaBefore(leadingTrivia, SyntaxTriviaUtilities.FindFirstSignificantTriviaIndex(leadingTrivia));
     }
 
     /// <summary>

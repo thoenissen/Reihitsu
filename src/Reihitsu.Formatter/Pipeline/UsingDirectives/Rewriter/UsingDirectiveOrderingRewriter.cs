@@ -50,10 +50,50 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     #region Methods
 
     /// <summary>
+    /// Organizes the using directives of one scope, see <see cref="OrganizeUsingDirectives"/>, and leaves the directives of
+    /// nested scopes as they are. A line break that the organized block starts with is given to the token in front of the
+    /// block, where the parser gives it, and replaces the whitespace behind that token (FMT-USING-013)
+    /// </summary>
+    /// <typeparam name="TScope">Type of the scope</typeparam>
+    /// <param name="scope">Compilation unit or namespace declaration</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The scope with its directives organized, or the scope itself when it holds fewer than two</returns>
+    internal static TScope OrganizeScope<TScope>(TScope scope, string endOfLine, CancellationToken cancellationToken)
+        where TScope : SyntaxNode
+    {
+        var usingDirectives = UsingDirectiveOrderingUtilities.GetUsings(scope);
+
+        if (usingDirectives.Count < 2)
+        {
+            return scope;
+        }
+
+        var tokenInFrontOfBlock = usingDirectives.First().GetFirstToken().GetPreviousToken();
+        var organizedDirectives = OrganizeUsingDirectives(usingDirectives, endOfLine, cancellationToken);
+        var organizedFirst = organizedDirectives.First();
+        var firstLeadingTrivia = organizedFirst.GetLeadingTrivia();
+
+        if (tokenInFrontOfBlock.IsKind(SyntaxKind.None) == false
+            && UsingTrailingTriviaBuilder.ContainsLineBreak(tokenInFrontOfBlock.TrailingTrivia) == false
+            && firstLeadingTrivia.FirstOrDefault().IsKind(SyntaxKind.EndOfLineTrivia))
+        {
+            var endedTrailingTrivia = UsingTrailingTriviaBuilder.StripTrailingLayoutTrivia(tokenInFrontOfBlock.TrailingTrivia)
+                                                                .Add(firstLeadingTrivia.First());
+
+            organizedDirectives = organizedDirectives.Replace(organizedFirst, organizedFirst.WithLeadingTrivia(firstLeadingTrivia.RemoveAt(0)));
+            scope = scope.ReplaceToken(tokenInFrontOfBlock, tokenInFrontOfBlock.WithTrailingTrivia(endedTrailingTrivia));
+        }
+
+        return (TScope)UsingDirectiveOrderingUtilities.WithUsings(scope, organizedDirectives);
+    }
+
+    /// <summary>
     /// Organizes the provided using directives into grouped canonical order, with one blank line between two
     /// groups and none within a group other than one kept above a comment that leads a directive, where one
     /// stood in the source (FMT-USING-010), and one that keeps two <c>///</c> comments apart, see
-    /// <see cref="JoinOrSeparateDocumentationComments"/>. A block that cannot be
+    /// <see cref="JoinOrSeparateDocumentationComments"/>. A comment that leads the new first directive starts its line, see
+    /// <see cref="StartLineOfFirstComment"/>. A block that cannot be
     /// reordered safely keeps its order and blank lines, and only has directives that share a line
     /// separated, see <see cref="SeparateDirectivesSharingALine"/>
     /// </summary>
@@ -71,6 +111,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
         }
 
         var originalFirst = usingDirectives.First();
+        var tokenInFrontOfBlock = originalFirst.GetFirstToken().GetPreviousToken();
         var firstLeadingTriviaPrefix = UsingLeadingTriviaBuilder.GetWhitespacePrefix(originalFirst.GetLeadingTrivia());
         var scopeIndentation = GetScopeIndentation(originalFirst);
 
@@ -91,6 +132,16 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                                     directivesStartingTheirLine,
                                     sourceIndices,
                                     directivesWithBlankLineAboveComment);
+
+        if (sourceIndices[canonical[0]] > 0)
+        {
+            StartLineOfFirstComment(canonical[0],
+                                    tokenInFrontOfBlock,
+                                    directivesWithBlankLineAboveComment.Contains(canonical[0]),
+                                    endOfLine,
+                                    ref firstLeadingTriviaPrefix,
+                                    ref scopeIndentation);
+        }
 
         var tokenBehindBlock = usingDirectives.Last().GetLastToken().GetNextToken(includeZeroWidth: true);
 
@@ -139,7 +190,7 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
                               .WithTrailingTrivia(trailingTrivia));
         }
 
-        return JoinOrSeparateDocumentationComments(result, originalFirst.GetFirstToken().GetPreviousToken(), tokenBehindBlock, endOfLine);
+        return JoinOrSeparateDocumentationComments(result, tokenInFrontOfBlock, tokenBehindBlock, endOfLine);
     }
 
     /// <summary>
@@ -470,6 +521,56 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
+    /// Writes a line break between the text that stays in front of the block's first position and the comment that leads the
+    /// directive taking that position, where that text does not end its line (FMT-USING-013). The text is the header, or,
+    /// without one, the token in front of the block with the comments that trail it. The line break replaces the whitespace
+    /// at the end of the header; <see cref="OrganizeScope"/> does the same behind the token. A blank line above the comment
+    /// stays as exactly one, except below an opening brace. The comment then starts the block, so its whitespace becomes the
+    /// scope's indentation (FMT-USING-011)
+    /// </summary>
+    /// <param name="newFirst">The directive that takes the first position from another one</param>
+    /// <param name="tokenInFrontOfBlock">The token in front of the block</param>
+    /// <param name="hasBlankLineAboveComment">Whether a blank line stood directly above the comment that leads the directive in the source</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    /// <param name="firstLeadingTriviaPrefix">The leading trivia that the first position starts with, the header included</param>
+    /// <param name="scopeIndentation">The indentation of the scope that holds the directives</param>
+    private static void StartLineOfFirstComment(UsingDirectiveSyntax newFirst,
+                                                SyntaxToken tokenInFrontOfBlock,
+                                                bool hasBlankLineAboveComment,
+                                                string endOfLine,
+                                                ref SyntaxTriviaList firstLeadingTriviaPrefix,
+                                                ref SyntaxTriviaList scopeIndentation)
+    {
+        var lastTriviaInFront = tokenInFrontOfBlock.TrailingTrivia
+                                                   .Concat(firstLeadingTriviaPrefix)
+                                                   .LastOrDefault(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false);
+        var hasTextInFront = tokenInFrontOfBlock.IsKind(SyntaxKind.None) == false
+                             || lastTriviaInFront.IsKind(SyntaxKind.None) == false;
+
+        if (hasTextInFront == false
+            || SyntaxTriviaUtilities.EndsLine(lastTriviaInFront)
+            || UsingDirectiveOrderingUtilities.IsLedByComment(newFirst) == false)
+        {
+            return;
+        }
+
+        var header = UsingTrailingTriviaBuilder.StripTrailingLayoutTrivia(firstLeadingTriviaPrefix);
+        var isBelowOpeningBrace = header.Count == 0
+                                  && tokenInFrontOfBlock.IsKind(SyntaxKind.OpenBraceToken);
+
+        scopeIndentation = UsingLeadingTriviaBuilder.GetFirstLineIndentation(newFirst.GetLeadingTrivia());
+        firstLeadingTriviaPrefix = header.Add(SyntaxFactory.EndOfLine(endOfLine));
+
+        if (hasBlankLineAboveComment
+            && isBelowOpeningBrace == false)
+        {
+            firstLeadingTriviaPrefix = firstLeadingTriviaPrefix.Add(SyntaxFactory.EndOfLine(endOfLine));
+        }
+
+        firstLeadingTriviaPrefix = firstLeadingTriviaPrefix.AddRange(scopeIndentation);
+    }
+
+    /// <summary>
     /// Places each documentation comment behind a directive that sorting makes the last one on a line of its own above that
     /// directive when the comment would document the type behind the block there (FMT-USING-006, FMT-DOC-015). Every other
     /// comment stays behind the directive. The first comment that leads the directive gets a blank line above it; behind
@@ -564,15 +665,9 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         node = (CompilationUnitSyntax)base.VisitCompilationUnit(node);
 
-        if (node == null || node.Usings.Count < 2)
-        {
-            return node;
-        }
-
-        return (CompilationUnitSyntax)UsingDirectiveOrderingUtilities.WithUsings(node,
-                                                                                 OrganizeUsingDirectives(node.Usings,
-                                                                                                         _endOfLine,
-                                                                                                         _cancellationToken));
+        return node == null
+                   ? null
+                   : OrganizeScope(node, _endOfLine, _cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -582,15 +677,9 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         node = (FileScopedNamespaceDeclarationSyntax)base.VisitFileScopedNamespaceDeclaration(node);
 
-        if (node == null || node.Usings.Count < 2)
-        {
-            return node;
-        }
-
-        return (FileScopedNamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(node,
-                                                                                                OrganizeUsingDirectives(node.Usings,
-                                                                                                                        _endOfLine,
-                                                                                                                        _cancellationToken));
+        return node == null
+                   ? null
+                   : OrganizeScope(node, _endOfLine, _cancellationToken);
     }
 
     /// <inheritdoc/>
@@ -600,15 +689,9 @@ internal sealed class UsingDirectiveOrderingRewriter : CSharpSyntaxRewriter
 
         node = (NamespaceDeclarationSyntax)base.VisitNamespaceDeclaration(node);
 
-        if (node == null || node.Usings.Count < 2)
-        {
-            return node;
-        }
-
-        return (NamespaceDeclarationSyntax)UsingDirectiveOrderingUtilities.WithUsings(node,
-                                                                                      OrganizeUsingDirectives(node.Usings,
-                                                                                                              _endOfLine,
-                                                                                                              _cancellationToken));
+        return node == null
+                   ? null
+                   : OrganizeScope(node, _endOfLine, _cancellationToken);
     }
 
     #endregion // CSharpSyntaxVisitor
