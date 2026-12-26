@@ -38,3 +38,4 @@ A second run writes the element on four lines, `/// <summary>` to `/// </summary
 | 2026-12-23 | directive-final-line-break | #2456 |
 | 2026-12-24 | doc-comments-behind-code | #2452 |
 | 2026-12-25 | undocumenting-comment-own-line: the cases at the end of a file and above the first using directive no longer occur | #2486 |
+| 2026-12-26 | using-comment-own-line: two `///` comments with a blank line between them, moved by the using reorder below `{ /// h`; the blank line goes only in the second run | #2498 |

@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `GenericConstraintLineBreakRewriter`, `DeclarationBraceLineBreakRewriter`, `MemberLineStartRewriter`, `PrimaryConstructorBaseListRewriter` |
-| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-USING-003, SHARED-BLANK-008 |
+| Uses | FMT-BLANK-012, FMT-DOC-001, FMT-INDENT-012, FMT-INDENT-016, FMT-INDENT-017, FMT-INDENT-032, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-030, FMT-UNSUP-009, FMT-UNSUP-017, FMT-USING-003, FMT-USING-013, SHARED-BLANK-008 |
 
 This spec covers the line breaks of declarations: one member per line, one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, constructor initializers, the base list behind a primary constructor, and generic constraints. It is an area spec of `LineBreakPhase`: the requirements every area relies on and the non-goals of the phase are in [line-breaks.md](line-breaks.md).
 
@@ -868,7 +868,7 @@ An extern alias directive, a using directive, or an attribute list of the compil
 
 These are all the elements of a header: a compilation unit holds its extern alias directives, its using directives, its attribute lists, and then its members; a namespace and a file-scoped namespace hold the same without attribute lists. The members start their lines under FMT-BREAK-007.
 
-This requirement belongs to this phase, not to the using phase. The RH7201–RH7207 code fixes run the using phase alone (FMT-PIPE-030), so their output keeps the gap in front of the block and the gap behind it as written, for the reasons FMT-USING-003 states.
+This requirement belongs to this phase, not to the using phase. The RH7201–RH7207 code fixes run the using phase alone (FMT-PIPE-030), so their output keeps the gap in front of the block and the gap behind it as written, for the reasons FMT-USING-003 states. The one line break they write in front of the block is FMT-USING-013's, in front of a comment that leads the directive taking the first position, with the blank line that requirement keeps above the comment.
 
 Why: Every other element of a header already starts its own line — a member, a using directive behind another, and the attribute list behind an attribute list — so the header reads as a list with one element per line. The code fixes that organize a using block change only the block they fix, so the decision is made where the whole document's line breaks are made.
 

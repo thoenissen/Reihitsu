@@ -18,7 +18,8 @@ internal sealed class UsingDirectiveOrderingPhase : IFormattingPhase
 
     /// <summary>
     /// Organizes the using block of one scope where it stands in its document and changes nothing else of the document
-    /// (FMT-PIPE-030). The text of every comment stays as written. Run by
+    /// (FMT-PIPE-030), apart from the whitespace behind the token in front of the block, which the line break of FMT-USING-013
+    /// replaces. The text of every comment stays as written. Run by
     /// <see cref="ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync"/>
     /// </summary>
     /// <param name="root">The root of the document</param>
@@ -38,16 +39,11 @@ internal sealed class UsingDirectiveOrderingPhase : IFormattingPhase
                                                                     || token.FullSpan.Start > blockSpan.End,
                                                            cancellationToken);
         var settledScope = settledRoot.GetAnnotatedNodes(scopeAnnotation).Single();
-        var organizedUsings = UsingDirectiveOrderingUtilities.GetUsings(Organize(settledScope, context, cancellationToken));
+        var organizedScope = UsingDirectiveOrderingRewriter.OrganizeScope(settledScope, context.EndOfLine, cancellationToken);
 
-        if (organizedUsings.SequenceEqual(UsingDirectiveOrderingUtilities.GetUsings(settledScope)))
-        {
-            return root;
-        }
-
-        var organizedScope = UsingDirectiveOrderingUtilities.WithUsings(settledScope, organizedUsings).WithoutAnnotations(scopeAnnotation);
-
-        return KeptDocumentationComments.Restore(settledRoot.ReplaceNode(settledScope, organizedScope));
+        return ReferenceEquals(organizedScope, settledScope)
+                   ? root
+                   : KeptDocumentationComments.Restore(settledRoot.ReplaceNode(settledScope, organizedScope.WithoutAnnotations(scopeAnnotation)));
     }
 
     /// <summary>
