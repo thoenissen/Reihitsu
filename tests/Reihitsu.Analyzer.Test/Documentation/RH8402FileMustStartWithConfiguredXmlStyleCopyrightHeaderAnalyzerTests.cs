@@ -556,6 +556,108 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies the specification example: whitespace at the end of a line of the header is not compared, neither in the file nor in the
+    /// configured text
+    /// </summary>
+    /// <param name="header">The header of the file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-003")]
+    [DataRow("// Copyright (c) Example.\n//\n// Licensed under MIT.", DisplayName = "No whitespace")]
+    [DataRow("// Copyright (c) Example.\n// \n// Licensed under MIT.", DisplayName = "One space on the second line")]
+    [DataRow("// Copyright (c) Example.   \n//\n// Licensed under MIT.", DisplayName = "Three spaces on the first line")]
+    [DataRow("// Copyright (c) Example.\n//\n// Licensed under MIT.   ", DisplayName = "Three spaces on the third line")]
+    [DataRow("// Copyright (c) Example.\t\n//\u00A0\n// Licensed under MIT.", DisplayName = "Tab and no-break space")]
+    public async Task WhitespaceAtTheEndOfAHeaderLineIsNotReported(string header)
+    {
+        foreach (var configuredLine in new[] { "//", "// " })
+        {
+            var configuration = CreateCopyrightConfiguration($"// Copyright (c) Example.\n{configuredLine}\n// Licensed under MIT.");
+
+            await VerifySpecificationFile($"{header}\nnamespace N;", configuration);
+            await VerifySpecificationFile($"{header}\nnamespace N;".Replace("\n", "\r\n", StringComparison.Ordinal), configuration);
+            await VerifySpecificationFile(header, configuration);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> or a <c>U+001A</c> at the end of a line of the header is text like a letter, so it is compared and
+    /// the file is reported
+    /// </summary>
+    /// <param name="character">The character at the end of the first line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    public async Task InvisibleCharacterAtTheEndOfAHeaderLineIsReported(string character)
+    {
+        await VerifySpecificationFile($"// Copyright (c) Example.{character}\n// Licensed under MIT.\nnamespace N;",
+                                      CreateCopyrightConfiguration("// Copyright (c) Example.\n// Licensed under MIT."),
+                                      CreateSpecificationFileDiagnostic());
+    }
+
+    /// <summary>
+    /// Verifies the specification example: other text on a line of the header is reported, and the fix writes the configured line without
+    /// whitespace at its end
+    /// </summary>
+    /// <param name="configuredLine">The second line of the configured header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-005")]
+    [DataRow("//", DisplayName = "Bare slashes")]
+    [DataRow("// ", DisplayName = "One space")]
+    public async Task OtherTextOnAHeaderLineIsReportedAndReplacedByALineWithoutWhitespace(string configuredLine)
+    {
+        await VerifySpecificationFileFix("// Copyright (c) Example.\n// x\n// Licensed under MIT.\nnamespace N;",
+                                         "// Copyright (c) Example.\n//\n// Licensed under MIT.\nnamespace N;",
+                                         $"// Copyright (c) Example.\n{configuredLine}\n// Licensed under MIT.");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix writes a header whose configured second line ends in a space without that space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-005")]
+    public async Task FixWritesAConfiguredHeaderWithoutWhitespaceAtTheEndOfItsLines()
+    {
+        await VerifySpecificationFileFix("namespace N;\n",
+                                         "// Copyright (c) Example.\n//\n// Licensed under MIT.\nnamespace N;\n",
+                                         "// Copyright (c) Example.   \n// \n// Licensed under MIT. ");
+    }
+
+    /// <summary>
+    /// Verifies that whitespace the value of a placeholder puts at the end of a line of the header is not compared
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    public async Task WhitespaceOfAPlaceholderValueAtTheEndOfAHeaderLineIsNotCompared()
+    {
+        var configuration = CreateCopyrightConfiguration("// Copyright (c) {owner}\n// Licensed under MIT.", ("owner", "Example  "));
+
+        await VerifySpecificationFile("// Copyright (c) Example\n// Licensed under MIT.\nnamespace N;", configuration);
+        await VerifySpecificationFile("// Copyright (c) Example \n// Licensed under MIT.\nnamespace N;", configuration);
+    }
+
+    /// <summary>
+    /// Verifies that whitespace inside a line of the header is still compared
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    public async Task WhitespaceInsideAHeaderLineIsReported()
+    {
+        await VerifySpecificationFile("// Copyright  (c) Example.\n//\nnamespace N;",
+                                      CreateCopyrightConfiguration("// Copyright (c) Example.\n//"),
+                                      CreateSpecificationFileDiagnostic());
+    }
+
+    /// <summary>
     /// Verifies the specification example: the fix writes the header and a line break in front of the code of a one-line file,
     /// in the line ending of the machine the fix runs on
     /// </summary>

@@ -45,16 +45,27 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// out that element when it formats the comment, and changes nothing outside the element (FMT-PIPE-032). The element's
     /// nested candidates are rebuilt in further rounds, as the phase rebuilds them, while the element and the one behind it
     /// stay on their lines and the element's own line is read as it is written; every line the element gains starts
-    /// with the indentation in front of the <c>///</c> on the line of the element's start tag
+    /// with the indentation in front of the <c>///</c> on the line of the element's start tag. The element's lines lose the
+    /// whitespace at their end first, because the cleanup phase, which removes it from an element that is not rebuilt, does not
+    /// run here
     /// </summary>
     /// <param name="syntaxTree">Syntax tree holding the element</param>
     /// <param name="element">The element, closed by an end tag of its own</param>
     /// <param name="endOfLine">The document's line ending, written in front of every line the element gains</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The syntax tree with the element laid out, or the unchanged tree when the element is already canonical</returns>
+    /// <returns>The syntax tree with the element laid out, or the unchanged tree when the element is already canonical and none of its lines ends in whitespace</returns>
     internal static SyntaxTree LayOutElement(SyntaxTree syntaxTree, XmlElementSyntax element, string endOfLine, CancellationToken cancellationToken)
     {
         var elementStart = element.SpanStart;
+        var writtenText = syntaxTree.GetText(cancellationToken);
+        var writtenElement = writtenText.ToString(element.Span);
+        var trimmedElement = LineEndingUtilities.TrimLineEnds(writtenElement);
+
+        if (trimmedElement != writtenElement)
+        {
+            syntaxTree = syntaxTree.WithChangedText(writtenText.Replace(element.Span, trimmedElement));
+            element = GetElementStartingAt(syntaxTree.GetRoot(cancellationToken), elementStart);
+        }
 
         for (var round = 0; round < MaximumNormalizationRounds && element != null; round++)
         {

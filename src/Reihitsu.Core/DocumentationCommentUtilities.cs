@@ -96,7 +96,8 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
-    /// Normalizes the separator after every <c>///</c> exterior in documentation comment text
+    /// Normalizes the separator after every <c>///</c> exterior in documentation comment text and removes the whitespace of a
+    /// line that holds nothing else behind the exterior
     /// </summary>
     /// <param name="commentText">Full text of a single-line documentation comment trivia</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -104,7 +105,7 @@ public static class DocumentationCommentUtilities
     /// <exception cref="ArgumentNullException"><paramref name="commentText"/> is <see langword="null"/></exception>
     /// <remarks>
     /// The separator policy itself belongs to <see cref="NormalizeExteriorSuffix"/>; this method only decides
-    /// which span of each line is the suffix
+    /// which span of each line is the suffix, and that a line without content has no separator at all
     /// </remarks>
     public static string NormalizeDocumentationLinePrefixes(string commentText, CancellationToken cancellationToken = default)
     {
@@ -112,7 +113,12 @@ public static class DocumentationCommentUtilities
                                          (builder, exterior, suffix) =>
                                          {
                                              builder.Append(exterior);
-                                             builder.Append(NormalizeExteriorSuffix(suffix));
+
+                                             // A line without content has nothing to separate, so it is a bare exterior (FMT-DOC-006)
+                                             if (string.IsNullOrWhiteSpace(suffix) == false)
+                                             {
+                                                 builder.Append(NormalizeExteriorSuffix(suffix));
+                                             }
                                          },
                                          cancellationToken);
     }

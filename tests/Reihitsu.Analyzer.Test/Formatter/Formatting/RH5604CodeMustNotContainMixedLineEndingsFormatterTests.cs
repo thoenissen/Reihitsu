@@ -11,7 +11,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
 using Reihitsu.Formatter;
-using Reihitsu.Formatter.Test.Helpers;
+
+using PhaseStabilityCheck = Reihitsu.Formatter.Test.Helpers.PhaseStabilityCheck;
 
 namespace Reihitsu.Analyzer.Test.Formatter.Formatting;
 
@@ -93,13 +94,17 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
     }
 
     /// <summary>
-    /// Verifies that a comment interior, a verbatim-string interior, and a disabled-text interior all keep
-    /// their own, non-predominant line ending when the formatter normalizes a real violation elsewhere in
-    /// the same, genuinely mixed file, under both an LF-predominant and a CRLF-predominant file
+    /// Verifies that a verbatim-string interior keeps its own, non-predominant line ending when the formatter
+    /// normalizes a real violation elsewhere in the same, genuinely mixed file, and that the formatter writes the
+    /// predominant line ending into a comment interior and a disabled-text interior, which the rule does not report,
+    /// under both an LF-predominant and a CRLF-predominant file
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyExemptInteriorsSurviveNormalizationInAGenuinelyMixedFile()
+    [Requirement("FMT-EOL-004")]
+    [Requirement("FMT-EOL-005")]
+    [Requirement("FMT-EOL-006")]
+    public async Task VerifyOnlyTheLiteralInteriorSurvivesNormalizationInAGenuinelyMixedFile()
     {
         const string lfPredominantInput = "internal class Example\n"
                                           + "{\n"
@@ -113,12 +118,12 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
                                           + "}";
         const string lfPredominantExpected = "internal class Example\n"
                                              + "{\n"
-                                             + "    /* comment\r\n"
+                                             + "    /* comment\n"
                                              + "       line2 */\n"
                                              + "    internal int Value = 1;\n"
                                              + "    internal string Raw = @\"line1\r\nline2\";\n"
                                              + "#if false\n"
-                                             + "    internal int Disabled = 1;\r\n"
+                                             + "    internal int Disabled = 1;\n"
                                              + "#endif\n"
                                              + "}";
         const string crlfPredominantInput = "internal class Example\r\n"
@@ -133,12 +138,12 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
                                             + "}";
         const string crlfPredominantExpected = "internal class Example\r\n"
                                                + "{\r\n"
-                                               + "    /* comment\n"
+                                               + "    /* comment\r\n"
                                                + "       line2 */\r\n"
                                                + "    internal int Value = 1;\r\n"
                                                + "    internal string Raw = @\"line1\nline2\";\r\n"
                                                + "#if false\r\n"
-                                               + "    internal int Disabled = 1;\n"
+                                               + "    internal int Disabled = 1;\r\n"
                                                + "#endif\r\n"
                                                + "}";
 
@@ -146,12 +151,12 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
         await Verify(lfPredominantInput,
                      static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck,
                      ExpectedDiagnostic(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId, 5, 1, 6, 1, MessageFormat));
-        await AssertExemptInteriorsSurviveNormalization(lfPredominantInput, lfPredominantExpected);
+        await AssertLiteralInteriorSurvivesNormalization(lfPredominantInput, lfPredominantExpected);
 
         await Verify(crlfPredominantInput,
                      static config => config.TestBehaviors |= TestBehaviors.SkipSuppressionCheck,
                      ExpectedDiagnostic(RH5604CodeMustNotContainMixedLineEndingsAnalyzer.DiagnosticId, 5, 1, 6, 1, MessageFormat));
-        await AssertExemptInteriorsSurviveNormalization(crlfPredominantInput, crlfPredominantExpected);
+        await AssertLiteralInteriorSurvivesNormalization(crlfPredominantInput, crlfPredominantExpected);
     }
 
     /// <summary>
@@ -161,7 +166,7 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
     /// <param name="input">Mixed-line-ending input</param>
     /// <param name="expected">Expected normalized output</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task AssertExemptInteriorsSurviveNormalization(string input, string expected)
+    private static async Task AssertLiteralInteriorSurvivesNormalization(string input, string expected)
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(input, cancellationToken: CancellationToken.None);
         var firstTree = ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: CancellationToken.None).Output;

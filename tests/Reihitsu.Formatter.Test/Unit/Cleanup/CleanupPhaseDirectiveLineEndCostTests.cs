@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -110,7 +111,7 @@ public class CleanupPhaseDirectiveLineEndCostTests : FormatterTestsBase
         smallStopwatch.Stop();
 
         var largeStopwatch = Stopwatch.StartNew();
-        var cleaned = CleanupPhase.Execute(largeRoot, TestContext.CancellationToken);
+        var cleaned = new CleanupPhase().Execute(largeRoot, new FormattingContext("\n"), TestContext.CancellationToken);
 
         largeStopwatch.Stop();
 
@@ -139,7 +140,7 @@ public class CleanupPhaseDirectiveLineEndCostTests : FormatterTestsBase
     {
         foreach (var root in roots)
         {
-            CleanupPhase.Execute(root, TestContext.CancellationToken);
+            new CleanupPhase().Execute(root, new FormattingContext("\n"), TestContext.CancellationToken);
         }
     }
 

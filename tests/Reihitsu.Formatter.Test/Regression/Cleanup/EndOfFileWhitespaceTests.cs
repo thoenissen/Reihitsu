@@ -258,16 +258,19 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example's other side of the condition: the spaces at the end of a single-line comment that ends the file
-    /// are part of the comment and stay
+    /// Verifies that the spaces at the end of a single-line comment that ends the file are removed, and that the spaces inside the
+    /// comment stay
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-005")]
-    public void SpacesInsideASingleLineCommentThatEndsTheFileAreKept()
+    [Requirement("FMT-CLEAN-012")]
+    public void SpacesAtTheEndOfASingleLineCommentThatEndsTheFileAreRemoved()
     {
-        const string input = "class C\n{\n    int x;\n}\n\n// end   ";
+        const string input = "class C\n{\n    int x;\n}\n\n// the   end   ";
+        const string expected = "class C\n{\n    int x;\n}\n\n// the   end";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -286,16 +289,16 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the whitespace behind an <c>#endif</c> that ends a file without a final line break is removed, while the
-    /// disabled text in front of it keeps its whitespace
+    /// Verifies that the whitespace behind an <c>#endif</c> that ends a file without a final line break is removed, and so is the
+    /// whitespace at the end of the disabled text in front of it
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-CLEAN-013")]
     public void WhitespaceBehindAnEndIfThatEndsTheFileIsRemoved()
     {
         const string input = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;   \n#endif   ";
-        const string expected = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;   \n#endif";
+        const string expected = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;\n#endif";
 
         AssertRuleResult(input, expected);
     }

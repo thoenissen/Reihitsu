@@ -398,7 +398,7 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
     public async Task EmptyIndentedSummaryGetsAnEmptyLineWithoutIndentation()
     {
         const string input = "///   <summary></summary>\npublic class C\n{\n}";
-        const string expected = "///   <summary>\n/// \n///   </summary>\npublic class C\n{\n}";
+        const string expected = "///   <summary>\n///\n///   </summary>\npublic class C\n{\n}";
 
         await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
     }
@@ -516,6 +516,45 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
                                 """;
 
         await AssertLaysOut(input, expected, root => GetElement(root, "example"));
+    }
+
+    /// <summary>
+    /// Verifies that an element in a canonical shape loses the whitespace at the end of its lines, those of a nested element
+    /// included, although it is not rebuilt
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task CanonicalElementLosesTheWhitespaceAtTheEndOfItsLines()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>···
+                                 /// First line.···
+                                 /// ···
+                                 /// <para>···
+                                 /// Second line.···
+                                 /// </para>···
+                                 /// </remarks>···
+                                 int _a;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// First line.
+                                    ///
+                                    /// <para>
+                                    /// Second line.
+                                    /// </para>
+                                    /// </remarks>···
+                                    int _a;
+                                }
+                                """;
+
+        await AssertLaysOut(input.Replace('·', ' '), expected.Replace('·', ' '), root => GetElement(root, "remarks"));
     }
 
     /// <summary>

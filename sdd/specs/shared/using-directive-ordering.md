@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | SHARED-USING |
 | Status | Active |
-| Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup` |
-| Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, FMT-USING-004, FMT-USING-011, FMT-USING-012, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017, FMT-DOC-003 |
+| Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup`, `UsingDirectiveCodeFixUtilities` |
+| Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-008, FMT-PIPE-007, FMT-PIPE-030, FMT-USING-004, FMT-USING-006, FMT-USING-009, FMT-USING-011, FMT-USING-012, FMT-USING-013, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017, FMT-DOC-003 |
 
 This spec covers the using-directive policy that the analyzer and the formatter must agree on: which using blocks may be reordered at all, how directives are grouped, the order of the groups, and the order within a group. The analyzer rules RH7201 (System directives first), RH7202 (alias directives last), RH7203 (alphabetical by namespace), RH7204 (aliases alphabetical by alias name), RH7205 (static directives between regular and alias directives), RH7206 (static directives alphabetical), and RH7207 (organized into groups) report against this policy; their code fixes and the formatter's FMT-USING phase produce it.
 
@@ -875,5 +875,116 @@ using System.Linq;
 class C
 {
     int x;
+}
+```
+
+### SHARED-USING-012 — The code fixes are withheld for a block with another line ending
+
+The code fixes of RH7201–RH7207 MUST NOT be offered for a diagnostic in a using block whose text holds a line break other than the line ending FMT-PIPE-007 detects for the document (SHARED-FIX-008), also one inside a comment. The diagnostic is still reported, and the formatter still reorders such a block (SHARED-USING-009). The text of the block is this span:
+
+- **From** the start of the leading trivia of the block's first directive, a header that stays at the top (FMT-USING-009) included.
+- **To** the end of the trailing trivia of the block's last directive, so the line break that ends its line is included.
+- **Further, where that trailing trivia does not end the line:** a documentation comment or code then follows the directive on its line, and the span runs on to the end of the leading trivia of the token behind the block, which holds such a comment.
+
+A line break outside this span does not withhold the fix, such as one inside a comment that starts on a line below the block. It still counts for the detection, so it can decide which line ending the block has to have. In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so the fix is withheld wherever the span holds a line break; a block without one, on a line that other code ends, keeps the fix.
+
+Why: The fixes run only the formatter's using-directive phase (FMT-PIPE-030). It writes the line breaks it creates in the detected line ending, such as the blank line between two groups and the line break of FMT-USING-013, and keeps those of the directives and comments it moves. In a block with another line ending, the result would hold two. Such a block is rare — it stands in a file with mixed line endings or with lone `\r` line breaks — so the fix is withheld with a cheap check of the block's text, as for a fix that moves code as written (SHARED-FIX-008), and formatting the file gives it one line ending. The header counts although it does not move, because telling it from the comments that do would repeat the split of FMT-USING-009. The parser gives a documentation comment behind the last directive to the token behind the block, although it can move with the directive (FMT-USING-006), so the span reaches into that token's leading trivia there, and only there: below a line that the block ends, that trivia is the next declaration's.
+
+Example — a foreign line ending in the code behind the block decides the document's (`␍` marks a `\r`: every line without it ends in LF). The seven `\r\n` inside the comment outnumber the six `\n`, so the detected line ending is `\r\n`, and the block's own line breaks are the other one:
+
+```csharp
+using {|RH7207:System.Linq|};
+using {|RH7203:System|};
+
+/* a␍
+   b␍
+   c␍
+   d␍
+   e␍
+   f␍
+   g␍
+   h */
+class C
+{
+}
+```
+
+is reported, and no code fix is offered. With one `\r\n` inside the comment, `\n` is the detected line ending, and the one `\r\n` lies outside the span, so the fix is offered:
+
+```csharp
+using System.Linq;
+using System;
+
+/* a␍
+   b */
+class C
+{
+}
+```
+
+```csharp
+using System;
+using System.Linq;
+
+/* a␍
+   b */
+class C
+{
+}
+```
+
+Every line break of the block is `\n`, and the comment stays as written.
+
+Example — the only `\r\n` stands in the header of the block, so it lies in the span:
+
+```csharp
+/* a␍
+   b */
+using {|RH7207:System.Linq|};
+using {|RH7203:System|};
+
+class C
+{
+}
+```
+
+is reported, and no code fix is offered. With every line break `\n`, the fix is offered, and the header stays at the top.
+
+Example — the only `\r\n` ends a documentation comment behind the block's last directive, on that directive's line:
+
+```csharp
+using {|RH7207:System.Linq|};
+using {|RH7203:System|}; /// s␍
+
+namespace N;
+
+class C
+{
+}
+```
+
+is reported, and no code fix is offered. On a line of its own below the block, the comment lies outside the span, and the fix is offered:
+
+```csharp
+using System.Linq;
+using System;
+/// s␍
+
+namespace N;
+
+class C
+{
+}
+```
+
+```csharp
+using System;
+using System.Linq;
+/// s␍
+
+namespace N;
+
+class C
+{
 }
 ```

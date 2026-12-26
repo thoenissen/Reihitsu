@@ -272,7 +272,7 @@ class C
 
 ### FMT-REGION-006 — Regions in disabled code are named too
 
-The formatter MUST apply FMT-REGION-002 to region directives inside a conditional-compilation branch the current build does not compile, and MUST NOT change the disabled text around them.
+The formatter MUST apply FMT-REGION-002 to region directives inside a conditional-compilation branch the current build does not compile, and this phase MUST NOT change the disabled text around them.
 
 Why: RH7301 reports an `#endregion` that does not repeat its region's description in inactive branches as well. If the formatter skipped them, it would leave a diagnostic behind that it could fix with the same text-only rewrite it applies to active code.
 

@@ -5,6 +5,7 @@ using Microsoft.CodeAnalysis.Text;
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Data;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Documentation;
 
@@ -38,27 +39,18 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Determines whether the source text starts with the expected header without materializing the whole file
+    /// Determines whether the source text starts with the expected header without materializing the whole file. The whitespace
+    /// at the end of a line of the source text is left out of the comparison (RH8402-003)
     /// </summary>
     /// <param name="sourceText">Source text</param>
-    /// <param name="expectedHeader">Expected header</param>
+    /// <param name="expectedHeader">Expected header, without whitespace at the end of its lines</param>
     /// <returns><see langword="true"/> if the source text starts with the expected header</returns>
     private static bool StartsWith(SourceText sourceText, string expectedHeader)
     {
-        if (sourceText.Length < expectedHeader.Length)
-        {
-            return false;
-        }
+        var lineCount = Math.Min(LineEndingUtilities.SplitLines(expectedHeader).Count, sourceText.Lines.Count);
+        var firstLines = sourceText.ToString(TextSpan.FromBounds(0, sourceText.Lines[lineCount - 1].End));
 
-        for (var index = 0; index < expectedHeader.Length; index++)
-        {
-            if (sourceText[index] != expectedHeader[index])
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return LineEndingUtilities.TrimLineEnds(firstLines).StartsWith(expectedHeader, StringComparison.Ordinal);
     }
 
     /// <summary>

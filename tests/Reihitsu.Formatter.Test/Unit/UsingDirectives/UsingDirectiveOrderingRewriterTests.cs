@@ -505,6 +505,22 @@ public class UsingDirectiveOrderingRewriterTests : FormatterPhaseTestsBase
     }
 
     /// <summary>
+    /// Verifies that a reorder keeps a delimited documentation comment on the line of the directive it trails
+    /// when a paragraph separator already ends that line
+    /// </summary>
+    [TestMethod]
+    [Requirement("SHARED-USING-012")]
+    public void ReorderKeepsDelimitedDocumentationCommentBeforeParagraphSeparatorOnItsLine()
+    {
+        // Arrange
+        const string input = "using System.Text;\nusing System; /** first */\u2029using System.Linq;\n";
+        const string expected = "using System; /** first */\u2029using System.Linq;\nusing System.Text;\n";
+
+        // Assert
+        Assert.AreEqual(expected, ApplyPhase(input));
+    }
+
+    /// <summary>
     /// Verifies that a line separator already places a same-group directive on a later line behind a
     /// delimited documentation comment, so no additional line break is inserted
     /// </summary>

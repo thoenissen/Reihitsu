@@ -69,7 +69,7 @@ public class DocumentationElementTagLayoutTests : FormatterTestsBase
                                 {
                                     /// <summary
                                     /// xml:lang="en">
-                                    /// 
+                                    ///
                                     /// </summary>
                                     int A;
                                 }

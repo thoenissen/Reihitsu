@@ -76,13 +76,13 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second spec example: a <c>//</c> comment on a directive's line loses the whitespace at its end, and a comment
-    /// behind code keeps it
+    /// Verifies the second spec example: a <c>//</c> comment on a directive's line loses the whitespace at its end, as a comment
+    /// behind code does
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-011")]
-    public void WhitespaceAtTheEndOfACommentIsRemovedOnADirectiveLineOnly()
+    [Requirement("FMT-CLEAN-012")]
+    public void WhitespaceAtTheEndOfACommentIsRemovedOnADirectiveLineAndBehindCode()
     {
         const string input = """
                              class C
@@ -99,7 +99,7 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                                 #if DEBUG // why
                                     int _x;
                                 #endif // DEBUG
-                                    int _y; // note···
+                                    int _y; // note
                                 }
                                 """;
 
@@ -108,12 +108,12 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the third spec example: whitespace behind text the compiler skips and behind the directives of a branch the build
-    /// does not compile is removed, and the disabled text between them keeps its whitespace
+    /// does not compile is removed, and so is the whitespace at the end of the disabled text between them
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-011")]
-    public void WhitespaceBehindSkippedTextAndInactiveDirectivesIsRemovedAndDisabledTextKeepsIt()
+    [Requirement("FMT-CLEAN-013")]
+    public void WhitespaceBehindSkippedTextInactiveDirectivesAndDisabledTextIsRemoved()
     {
         const string input = """
                              class C
@@ -133,7 +133,7 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                                 #pragma foo bar
                                 #if NEVER
                                 #error Not   supported
-                                    int _x;···
+                                    int _x;
                                 #else
                                     int _y;
                                 #endif
@@ -252,11 +252,12 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the whitespace at the end of a directive's line is removed in a branch the build does not compile, for the
-    /// directives the compiler only reads there as well
+    /// directives the compiler only reads there as well, together with the whitespace at the end of the disabled text behind it
     /// </summary>
     /// <param name="directive">The directive line, without whitespace at its end</param>
     [TestMethod]
     [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-CLEAN-013")]
     [DataRow("#define Q", DisplayName = "Define")]
     [DataRow("#undef Q", DisplayName = "Undef")]
     [DataRow("#error no", DisplayName = "Error with a message")]
@@ -277,20 +278,21 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     {
         const string front = "class C\n{\n#if NEVER\n";
         const string behind = "\n    disabled   \n#endif\n    int x;\n}";
+        const string cleanedBehind = "\n    disabled\n#endif\n    int x;\n}";
 
         foreach (var whitespace in _lineEndWhitespace)
         {
-            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{behind}");
+            AssertRuleResult($"{front}{directive}{ShowWhitespace(whitespace)}{behind}", $"{front}{directive}{cleanedBehind}");
         }
     }
 
     /// <summary>
     /// Verifies that every directive of a conditional group loses the whitespace at the end of its line, also in a group nested in a
-    /// branch the build does not compile, and that the disabled text of every branch keeps its whitespace
+    /// branch the build does not compile, and so does the disabled text of every branch
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-CLEAN-013")]
     public void WhitespaceBehindEveryDirectiveOfNestedConditionalGroupsIsRemoved()
     {
         const string input = """
@@ -316,14 +318,14 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                                 {
                                 #if NEVER
                                 #if A
-                                    int a;···
+                                    int a;
                                 #elif B // b
-                                    int b;→
+                                    int b;
                                 #else
-                                    int c;·
+                                    int c;
                                 #endif
                                 #elif ALSO_NEVER
-                                    int d;··
+                                    int d;
                                 #else
                                     int e;
                                 #endif // NEVER
@@ -435,7 +437,7 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     public void ByteOrderMarkDirectlyBehindAnIdentifierStaysInConditionsAndInactiveDirectives(string directive)
     {
         const string front = $"class C\n{{\n#if NEVER{ByteOrderMark}";
-        const string middle = $"\n    disabled   \n#elif ALSO_NEVER{ByteOrderMark}";
+        const string middle = $"\n    disabled\n#elif ALSO_NEVER{ByteOrderMark}";
         const string behind = "\n#endif\n    int x;\n}";
         var expected = $"{front}\n{directive}{ByteOrderMark}{middle}{behind}";
 
@@ -532,13 +534,14 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that lines that only look like directives, inside a raw string literal, a verbatim string literal, and a block
-    /// comment, keep the whitespace at their end
+    /// Verifies that lines that only look like directives keep the whitespace at their end inside a raw string literal and a
+    /// verbatim string literal, and lose it inside a block comment, like every other line of the comment
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-011")]
-    public void LinesThatOnlyLookLikeDirectivesKeepTheirWhitespace()
+    [Requirement("FMT-CLEAN-012")]
+    public void LinesThatOnlyLookLikeDirectivesFollowTheLiteralOrCommentThatHoldsThem()
     {
         const string input = "class C\n"
                              + "{\n"
@@ -554,7 +557,8 @@ public class DirectiveLineEndWhitespaceTests : FormatterTestsBase
                              + "\";\n"
                              + "}";
 
-        AssertRuleResult(ShowWhitespace(input));
+        AssertRuleResult(ShowWhitespace(input),
+                         ShowWhitespace(input.Replace("CS0169···", "CS0169", StringComparison.Ordinal)));
     }
 
     /// <summary>
