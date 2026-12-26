@@ -621,6 +621,46 @@ public class RH5404ElementMustNotBeOnSingleLineNestedTypeSemicolonTests : BatchC
     }
 
     /// <summary>
+    /// Verifies that behind a laid-out nested type whose semicolon the fix removes, a switching directive in front of the next member gets
+    /// the blank line in front of it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-STRUCT-031")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixWritesTheBlankLineInFrontOfADirectiveBehindANestedTypeThatLosesItsSemicolon(string endOfLine)
+    {
+        const string testCode = """
+                                class {|RH5404:H|} { class I
+                                    {
+                                        int _x;
+                                    }
+                                    ;
+                                #pragma warning disable CS0169
+                                    int  _y;
+                                }
+                                """;
+        const string fixedCode = """
+                                 class H
+                                 {
+                                     class I
+                                     {
+                                         int _x;
+                                     }
+
+                                 #pragma warning disable CS0169
+                                     int  _y;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a conditional group of one branch that holds only the semicolon of a laid-out nested type does not withhold
     /// the fix, stays empty, and the semicolon is removed, parsed without a symbol <c>X</c>
     /// </summary>

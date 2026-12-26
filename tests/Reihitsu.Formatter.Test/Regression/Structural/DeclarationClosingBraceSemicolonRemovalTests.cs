@@ -874,11 +874,13 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>#pragma</c> directive between the closing brace and the semicolon keeps its line and the semicolon
-    /// goes
+    /// Verifies that a <c>#pragma</c> directive between the closing brace and the semicolon keeps its line, with the
+    /// blank line between the two types in front of it, and the semicolon goes
     /// </summary>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-BLANK-026")]
     public void PragmaBetweenClosingBraceAndSemicolonStaysAndTheSemicolonGoes()
     {
         const string input = """
@@ -898,6 +900,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #pragma warning disable CS0169
                                 class D
                                 {
@@ -1189,6 +1192,7 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
                                 {
                                     int _x;
                                 }
+
                                 #pragma warning disable CS0169
 
                                 // f
@@ -1258,6 +1262,8 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     /// <param name="expected">The two classes without it</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
+    [Requirement("FMT-BLANK-021")]
+    [Requirement("FMT-BLANK-026")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n\n;\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n// c\nclass D\n{\n    int _y;\n}",
              DisplayName = "blank line in front of the semicolon behind a comment")]
@@ -1274,10 +1280,10 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
              "class C\n{\n    int _x;\n}\n\n#if X\n#endif\n\nclass D\n{\n    int _y;\n}",
              DisplayName = "whitespace behind the semicolon behind a directive")]
     [DataRow("class C\n{\n    int _x;\n}\n#warning w\n; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#warning w\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n#warning w\nclass D\n{\n    int _y;\n}",
              DisplayName = "class behind a warning directive")]
     [DataRow("class C\n{\n    int _x;\n}\n#pragma warning disable CS0169\n; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n#pragma warning disable CS0169\nclass D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n#pragma warning disable CS0169\nclass D\n{\n    int _y;\n}",
              DisplayName = "class behind a pragma directive")]
     [DataRow("class C\n{\n    int _x;\n}\n// c\n; // d\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n// c\n// d\nclass D\n{\n    int _y;\n}",
