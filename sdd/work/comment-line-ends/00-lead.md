@@ -84,4 +84,5 @@ Batch 3 confirmed that rule:
 - Cleaner: clean (8853910). Spec checker: two findings (6b9d1a2), repair round 1.
 - Spec author: repair round 1 done (537d0dd).
 - Spec checker on the repair: consistent (0793fd7). Auditor on 0793fd7: one medium finding (db05ed4), repair round 2.
-- Next step: spec author (`13`), test implementer (`14`), implementer (`15`), cleaner (`16`), spec checker (`17`), auditor on the repair (`18`), validator (`19`).
+- Repair round 2: spec (a3fc47f), tests (6824e9d), code with row 15 (5755e41).
+- Next step: cleaner (`16`), spec checker (`17`), auditor on the repair since 0793fd7 (`18`), validator (`19`).
