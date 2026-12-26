@@ -56,4 +56,4 @@ None.
 
 ## State
 
-Last step: audit passed (10), audited SHA e2b27d4a424cb20b03592a9d665adf96c3a6d176. Open worklist: change doc (11, spec author), XML text of `firstLeadingTriviaPrefix` (12, cleaner). Next: text-only proof against the audited SHA, then validator (13).
+Last step: text cleanup (11, 12) proven text-only against audited SHA e2b27d4a424cb20b03592a9d665adf96c3a6d176. Next: validator (13), then publish (register entries, note, delete work folder, trigger commit, PR body).
