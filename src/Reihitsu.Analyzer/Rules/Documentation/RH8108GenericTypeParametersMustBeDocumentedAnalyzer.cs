@@ -1,6 +1,4 @@
-﻿using System.Collections.Immutable;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -53,25 +51,28 @@ public class RH8108GenericTypeParametersMustBeDocumentedAnalyzer : DiagnosticAna
         }
 
         var typeParameters = DocumentationAnalysisUtilities.GetTypeParameters(declaration);
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
         if (typeParameters.IsDefaultOrEmpty
-            || documentationComment == null)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
+        {
+            return;
+        }
+
+        // The type parameters of a partial type are reported on one of its parts only (SHARED-DOC-026)
+        if (PartialTypeDocumentation.Get(declaration, context.SemanticModel, context.CancellationToken) is { } partialType
+            && PartialMemberUtilities.IsSameDeclaration(partialType.PartWithoutTypeParameters, declaration) == false)
         {
             return;
         }
 
         var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
 
-        if (XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation))
+        if (XmlDocumentationExpander.HasInheritdoc(expandedDocumentation))
         {
             return;
         }
 
-        var documentedTypeParameterNames = XmlDocumentationExpander.GetExpandedElements(expandedDocumentation, "typeparam")
-                                                                   .Select(obj => obj.Attribute("name")?.Value)
-                                                                   .Where(obj => string.IsNullOrWhiteSpace(obj) == false)
-                                                                   .ToImmutableHashSet(StringComparer.Ordinal);
+        var documentedTypeParameterNames = XmlDocumentationExpander.GetDescribedNames(expandedDocumentation, "typeparam");
 
         foreach (var typeParameter in typeParameters.Where(typeParameter => documentedTypeParameterNames.Contains(typeParameter.Identifier.ValueText) == false))
         {

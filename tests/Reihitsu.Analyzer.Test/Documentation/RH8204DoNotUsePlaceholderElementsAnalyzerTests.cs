@@ -775,6 +775,130 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
         await Verify(testData, Diagnostics(RH8204DoNotUsePlaceholderElementsAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: the element is reported in another letter case, with a prefix, and in an XML
+    /// namespace
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8204-001")]
+    public async Task VerifySpecificationExampleEveryFormOfTheTagNameIsReported(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>C</summary>
+                              public class C
+                              {
+                                  /// <summary>Saves the {|RH8204:<PlaceHolder>customer</PlaceHolder>|}</summary>
+                                  public void Save()
+                                  {
+                                  }
+
+                                  /// <summary>Loads the {|RH8204:<x:placeholder xmlns:x="urn:x">customer</x:placeholder>|}</summary>
+                                  public void Load()
+                                  {
+                                  }
+
+                                  /// <summary>Opens the {|RH8204:<placeholder xmlns="urn:x">customer</placeholder>|}</summary>
+                                  /// <remarks xmlns="urn:x">{|RH8204:<placeholder>Text</placeholder>|}</remarks>
+                                  public void Open()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an element in front of an ordinary comment that a later documentation comment
+    /// follows, and one in a method body, are not reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8204-001")]
+    public async Task VerifySpecificationExampleElementsOfCommentsThatDocumentNothingAreNotReported(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>C</summary>
+                              public class C
+                              {
+                                  /// <summary>Runs <placeholder>now</placeholder></summary>
+                                  // Ordinary comment
+                                  /// <remarks>Slow</remarks>
+                                  public void Run()
+                                  {
+                                      /// Later: <placeholder>text</placeholder>
+                                      var a = 0;
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an element is not reported in a comment in front of a namespace, an accessor, a local function, or a
+    /// parameter, behind an attribute list, among the modifiers, and behind the last member
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8204-001")]
+    public async Task VerifyElementsOfMisplacedCommentsAreNotReported(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              /// <placeholder>Namespace</placeholder>
+                              namespace N
+                              {
+                                  /// <summary>{|RH8204:<placeholder>C</placeholder>|}</summary>
+                                  public class C
+                                  {
+                                      /// <summary>Size</summary>
+                                      public int Size
+                                      {
+                                          /// <placeholder>Accessor</placeholder>
+                                          get
+                                          {
+                                              /// <placeholder>Local function</placeholder>
+                                              int Local() => 0;
+
+                                              /** <placeholder>Statement</placeholder> */
+                                              return Local();
+                                          }
+                                      }
+
+                                      [Obsolete]
+                                      /// <placeholder>Attribute list</placeholder>
+                                      public void Run(
+                                          /// <placeholder>Parameter</placeholder>
+                                          int a)
+                                      {
+                                      }
+
+                                      public
+                                      /// <placeholder>Modifier</placeholder>
+                                      static void Stop()
+                                      {
+                                      }
+
+                                      /// <placeholder>End</placeholder>
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

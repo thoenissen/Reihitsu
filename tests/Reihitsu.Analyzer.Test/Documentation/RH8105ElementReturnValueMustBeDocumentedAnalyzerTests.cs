@@ -236,6 +236,28 @@ public class RH8105ElementReturnValueMustBeDocumentedAnalyzerTests : AnalyzerTes
                                   /// <returns>Size</returns>
                                   public int Size() => 0;
 
+                                  /// <summary>
+                                  /// Weighs
+                                  /// </summary>
+                                  /// <returns>Weight</returns>
+                                  // Ordinary comment
+                                  /// <remarks>
+                                  /// Remarks
+                                  /// </remarks>
+                                  public {|#5:int|} Weigh() => 0;
+
+                                  /// <summary>
+                                  /// Reads a & b
+                                  /// </summary>
+                                  /// <returns>Value</returns>
+                                  public {|#6:int|} Read() => 0;
+
+                                  /// <summary>
+                                  /// Writes
+                                  /// </summary>
+                                  /// <Returns>Value</Returns>
+                                  public {|#7:int|} Write() => 0;
+
                                   /// <inheritdoc/>
                                   public int Get() => 0;
 
@@ -258,17 +280,17 @@ public class RH8105ElementReturnValueMustBeDocumentedAnalyzerTests : AnalyzerTes
                                   /// </summary>
                                   /// <param name="left">Left</param>
                                   /// <param name="right">Right</param>
-                                  public static {|#5:C|} operator +(C left, C right) => left;
+                                  public static {|#8:C|} operator +(C left, C right) => left;
 
                                   /// <summary>
                                   /// Converts
                                   /// </summary>
                                   /// <param name="value">Value</param>
-                                  public static implicit operator {|#6:int|}(C value) => 0;
+                                  public static implicit operator {|#9:int|}(C value) => 0;
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH8105ElementReturnValueMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 7));
+        await Verify(source, Diagnostics(RH8105ElementReturnValueMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat, 10));
     }
 
     /// <summary>

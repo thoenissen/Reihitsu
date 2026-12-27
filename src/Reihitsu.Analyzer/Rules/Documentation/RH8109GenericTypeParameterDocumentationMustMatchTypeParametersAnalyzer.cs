@@ -50,8 +50,7 @@ public class RH8109GenericTypeParameterDocumentationMustMatchTypeParametersAnaly
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-        var typeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "typeparam");
+        var typeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "typeparam");
 
         if (typeParameterNodes.IsEmpty)
         {

@@ -11,7 +11,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Core;
 
@@ -60,32 +59,30 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     }
 
     /// <summary>
-    /// Gets the reported documentation comment, when it is the first documentation comment of the declaration it
-    /// documents. The fix sorts that comment only: sorting a later comment would have to decide what becomes of the
-    /// blank lines, comments, and directives that separate it from the comments before it
+    /// Gets the reported documentation comment, when no other documentation comment, one that documents nothing included,
+    /// stands in front of it in the leading trivia of the declaration it documents (RH8309-007). Sorting a later comment
+    /// would have to decide what becomes of the blank lines, comments, and directives that separate it from the comments
+    /// before it
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
-    /// <returns>The documentation comment, or <see langword="null"/> when the reported comment is not the first documentation comment of a declaration</returns>
+    /// <returns>The documentation comment, or <see langword="null"/> when another documentation comment stands in front of it</returns>
     private static DocumentationCommentTriviaSyntax GetDocumentationComment(SyntaxNode root, TextSpan diagnosticSpan)
     {
-        var diagnosticNode = root.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
-        var reportedComment = diagnosticNode.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
-        var declaration = diagnosticNode.AncestorsAndSelf()
-                                        .FirstOrDefault(static node => node is MemberDeclarationSyntax or EnumMemberDeclarationSyntax);
+        var reportedComment = root.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true)
+                                  .FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>();
 
-        if (reportedComment == null
-            || declaration == null)
+        if (reportedComment == null)
         {
             return null;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var firstComment = reportedComment.ParentTrivia
+                                          .Token
+                                          .LeadingTrivia
+                                          .FirstOrDefault(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-        return documentationComment != null
-               && documentationComment.ParentTrivia == reportedComment.ParentTrivia
-                   ? documentationComment
-                   : null;
+        return firstComment == reportedComment.ParentTrivia ? reportedComment : null;
     }
 
     /// <summary>
@@ -107,7 +104,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
                 continue;
             }
 
-            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node));
+            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(node);
 
             if (rank != XmlDocumentationElementOrderingUtilities.UnknownElementRank)
             {

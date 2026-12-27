@@ -2240,5 +2240,67 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
         await Verify(source, Diagnostics(RH8203InheritdocMustBeUsedWithInheritingClassAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: an element in another letter case, one with a prefix, and one in front of an
+    /// ordinary comment are not reported, and one behind an ordinary comment and one in a malformed comment are
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8203-001")]
+    [Requirement("RH8203-002")]
+    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifySpecificationExampleOnlyTheInheritdocThatCountsIsReported(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <INHERITDOC/>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <x:inheritdoc xmlns:x="urn:x"/>
+                                  public void Stop()
+                                  {
+                                  }
+
+                                  /// <inheritdoc/>
+                                  // Ordinary comment
+                                  /// <summary>
+                                  /// Pauses
+                                  /// </summary>
+                                  public void Pause()
+                                  {
+                                  }
+
+                                  /// <remarks>
+                                  /// Dropped
+                                  /// </remarks>
+                                  // Ordinary comment
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  public void Resume()
+                                  {
+                                  }
+
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <remarks>
+                                  /// a & b
+                                  /// </remarks>
+                                  public void Close()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
     #endregion // Tests
 }

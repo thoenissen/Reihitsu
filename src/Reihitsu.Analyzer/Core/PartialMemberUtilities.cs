@@ -224,6 +224,42 @@ internal static class PartialMemberUtilities
     }
 
     /// <summary>
+    /// Determines whether a syntax tree is generated code in the sense the compiler gives it (SHARED-DIAG-001): marked
+    /// so by the compilation's options, such as <c>generated_code</c> in an analyzer configuration file, or, when the
+    /// options do not decide, by its file name or its header (SHARED-GEN-001, SHARED-GEN-002, SHARED-GEN-003)
+    /// </summary>
+    /// <param name="syntaxTree">Syntax tree</param>
+    /// <param name="compilation">Compilation containing the tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> when the tree is generated code</returns>
+    /// <remarks>
+    /// The analyzer driver skips generated code and suppresses every diagnostic in it, but it tells an action only
+    /// whether the tree the action analyzes is generated. Choosing the part of a partial member or type needs the answer for the
+    /// other part's tree too, so the compiler's rule is read here: the options first, then the file name and the header
+    /// </remarks>
+    internal static bool IsGeneratedCode(SyntaxTree syntaxTree, Compilation compilation, CancellationToken cancellationToken)
+    {
+        switch (compilation?.Options.SyntaxTreeOptionsProvider?.IsGenerated(syntaxTree, cancellationToken) ?? GeneratedKind.Unknown)
+        {
+            case GeneratedKind.NotGenerated:
+                {
+                    return false;
+                }
+
+            case GeneratedKind.MarkedGenerated:
+                {
+                    return true;
+                }
+
+            default:
+                {
+                    return GeneratedFileUtilities.IsGeneratedFileName(syntaxTree.FilePath)
+                           || GeneratedFileUtilities.HasGeneratedMarker(syntaxTree.GetRoot(cancellationToken));
+                }
+        }
+    }
+
+    /// <summary>
     /// Gets the symbols of the defining and the implementing part of a member
     /// </summary>
     /// <param name="symbol">Symbol of either part</param>
@@ -253,42 +289,6 @@ internal static class PartialMemberUtilities
         return symbol?.DeclaringSyntaxReferences.Length == 1
                    ? symbol.DeclaringSyntaxReferences[0].GetSyntax(cancellationToken).FirstAncestorOrSelf<MemberDeclarationSyntax>()
                    : null;
-    }
-
-    /// <summary>
-    /// Determines whether a syntax tree is generated code in the sense the compiler gives it (SHARED-DIAG-001): marked
-    /// so by the compilation's options, such as <c>generated_code</c> in an analyzer configuration file, or, when the
-    /// options do not decide, by its file name or its header (SHARED-GEN-001, SHARED-GEN-002, SHARED-GEN-003)
-    /// </summary>
-    /// <param name="syntaxTree">Syntax tree</param>
-    /// <param name="compilation">Compilation containing the tree</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> when the tree is generated code</returns>
-    /// <remarks>
-    /// The analyzer driver skips generated code and suppresses every diagnostic in it, but it tells an action only
-    /// whether the tree the action analyzes is generated. Choosing the part of a partial member needs the answer for the
-    /// other part's tree too, so the compiler's rule is read here: the options first, then the file name and the header
-    /// </remarks>
-    private static bool IsGeneratedCode(SyntaxTree syntaxTree, Compilation compilation, CancellationToken cancellationToken)
-    {
-        switch (compilation?.Options.SyntaxTreeOptionsProvider?.IsGenerated(syntaxTree, cancellationToken) ?? GeneratedKind.Unknown)
-        {
-            case GeneratedKind.NotGenerated:
-                {
-                    return false;
-                }
-
-            case GeneratedKind.MarkedGenerated:
-                {
-                    return true;
-                }
-
-            default:
-                {
-                    return GeneratedFileUtilities.IsGeneratedFileName(syntaxTree.FilePath)
-                           || GeneratedFileUtilities.HasGeneratedMarker(syntaxTree.GetRoot(cancellationToken));
-                }
-        }
     }
 
     #endregion // Methods

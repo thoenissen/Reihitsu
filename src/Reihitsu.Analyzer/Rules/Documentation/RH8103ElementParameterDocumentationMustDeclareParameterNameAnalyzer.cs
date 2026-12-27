@@ -48,8 +48,7 @@ public class RH8103ElementParameterDocumentationMustDeclareParameterNameAnalyzer
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-        var paramNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "param");
+        var paramNodes = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "param");
 
         foreach (var paramNode in DocumentationAnalysisUtilities.GetUnnamedElements(paramNodes))
         {

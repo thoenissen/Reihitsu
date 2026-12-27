@@ -1811,6 +1811,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifyPartsOfPartialTypeShareTheirDocumentation(string diagnosticId)
     {
         const string source = """
@@ -1835,6 +1836,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("RH8020")]
     [DataRow("RH8101")]
     [Requirement("SHARED-DOC-022")]
     public async Task VerifySpecificationExampleOrdinaryCommentBetweenDocumentationCommentsIsJudgedAsInOnePart(string diagnosticId)
@@ -1853,7 +1855,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// <remarks>
                                   /// Remarks
                                   /// </remarks>
-                                  public void Run(int {|RH8101:value|})
+                                  public void {|RH8020:Run|}(int {|RH8101:value|})
                                   {
                                   }
 
@@ -1865,7 +1867,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// <remarks>
                                   /// Remarks
                                   /// </remarks>
-                                  public partial void Start(int {|RH8101:value|});
+                                  public partial void {|RH8020:Start|}(int {|RH8101:value|});
 
                                   /// <summary>
                                   /// Starts
@@ -1875,7 +1877,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// <remarks>
                                   /// Remarks
                                   /// </remarks>
-                                  public partial void Start(int {|RH8101:value|})
+                                  public partial void {|RH8020:Start|}(int {|RH8101:value|})
                                   {
                                   }
 
@@ -1884,7 +1886,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// </summary>
                                   // Note
                                   /// <param name="value">Value</param>
-                                  public void Close(int value)
+                                  public void {|RH8020:Close|}(int value)
                                   {
                                   }
 
@@ -1893,14 +1895,14 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// </summary>
                                   // Note
                                   /// <param name="value">Value</param>
-                                  public partial void Stop(int value);
+                                  public partial void {|RH8020:Stop|}(int value);
 
                                   /// <summary>
                                   /// Stops
                                   /// </summary>
                                   // Note
                                   /// <param name="value">Value</param>
-                                  public partial void Stop(int value)
+                                  public partial void {|RH8020:Stop|}(int value)
                                   {
                                   }
                               }
@@ -2009,14 +2011,14 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// <param name="value">Value</param>
                                   // Note
                                   /// <remarks>Remarks</remarks>
-                                  public {|RH8105:int|} Direct<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+                                  public {|RH8105:int|} {|RH8020:Direct|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
 
                                   /// <summary>Runs</summary>
                                   /// <typeparam name="T">Element</typeparam>
                                   /// <param name="value">Value</param>
                                   // Note
                                   /// <remarks>Remarks</remarks>
-                                  public partial {|RH8105:int|} DirectAndComplete<{|RH8108:T|}>(int {|RH8101:value|});
+                                  public partial {|RH8105:int|} {|RH8020:DirectAndComplete|}<{|RH8108:T|}>(int {|RH8101:value|});
 
                                   /// <summary>Runs</summary>
                                   /// <typeparam name="T">Element</typeparam>
@@ -2035,7 +2037,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// <param name="value">Value</param>
                                   // Note
                                   /// <remarks>Remarks</remarks>
-                                  public partial {|RH8105:int|} CompleteAndDirect<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+                                  public partial {|RH8105:int|} {|RH8020:CompleteAndDirect|}<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
 
                                   /// <remarks>Remarks</remarks>
                                   // Note

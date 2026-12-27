@@ -1171,45 +1171,49 @@ public class RH8001NonPrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTest
     #region Malformed XML cases
 
     /// <summary>
-    /// Verifies that a class with an unescaped ampersand in its XML documentation does not crash the analyzer.
-    /// Malformed XML must be handled gracefully and degrade to a no-expanded-documentation result
+    /// Verifies that a class with an unescaped ampersand in its XML documentation is reported,
+    /// because the compiler discards documentation whose XML is not well-formed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForClassWithMalformedAmpersandInDocumentation()
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyDiagnosticForClassWithMalformedAmpersandInDocumentation()
     {
         const string source = """
                               namespace TestNamespace;
 
                               /// <summary>A & B</summary>
-                              internal class TestClass
+                              internal class {|#0:TestClass|}
                               {
                               }
                               """;
 
         await Verify(source,
-                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8001NonPrivateClassesMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifies that a class with an unclosed XML tag in its documentation does not crash the analyzer.
-    /// Malformed XML must be handled gracefully and degrade to a no-expanded-documentation result
+    /// Verifies that a class with an unclosed XML tag in its documentation is reported,
+    /// because the compiler discards documentation whose XML is not well-formed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyNoDiagnosticForClassWithUnclosedTagInDocumentation()
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyDiagnosticForClassWithUnclosedTagInDocumentation()
     {
         const string source = """
                               namespace TestNamespace;
 
                               /// <summary>Text <em
-                              internal class TestClass
+                              internal class {|#0:TestClass|}
                               {
                               }
                               """;
 
         await Verify(source,
-                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+                     test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject),
+                     Diagnostics(RH8001NonPrivateClassesMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>

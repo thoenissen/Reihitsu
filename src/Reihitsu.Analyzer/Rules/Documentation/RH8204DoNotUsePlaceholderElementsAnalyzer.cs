@@ -1,5 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -39,20 +38,33 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Analyze an XML element node
+    /// Determines whether the node is a placeholder element. No documentation tool looks for the name, so it marks text that
+    /// is still to be written in any letter case and in any XML namespace (RH8204-001)
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> if the node is a placeholder element</returns>
+    private static bool IsPlaceholder(XmlNodeSyntax node)
+    {
+        return string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(node), "placeholder", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Analyzes the documentation comments that document a declaration. The tree is analyzed as a whole, so that the
+    /// comments that document a declaration are looked up once for all comments in front of it
     /// </summary>
     /// <param name="context">Context</param>
-    private void OnXmlElement(SyntaxNodeAnalysisContext context)
+    private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
-        if (context.Node is not XmlNodeSyntax xmlNode
-            || string.Equals(XmlDocumentationElementOrderingUtilities.GetTagName(xmlNode),
-                             "placeholder",
-                             StringComparison.OrdinalIgnoreCase) == false)
-        {
-            return;
-        }
+        var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
 
-        context.ReportDiagnostic(CreateDiagnostic(xmlNode.GetLocation()));
+        foreach (var placeholder in DocumentingCommentUtilities.GetDocumentingCommentsOfDeclarations(syntaxRoot, context.CancellationToken)
+                                                               .SelectMany(static comments => comments)
+                                                               .SelectMany(static comment => comment.DescendantNodes())
+                                                               .OfType<XmlNodeSyntax>()
+                                                               .Where(IsPlaceholder))
+        {
+            context.ReportDiagnostic(CreateDiagnostic(placeholder.GetLocation()));
+        }
     }
 
     #endregion // Methods
@@ -64,7 +76,7 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzer : DiagnosticAnalyzerBase
     {
         base.Initialize(context);
 
-        context.RegisterStructuredTriviaActionWithDocumentationModeCheck(OnXmlElement, SyntaxKind.XmlElement, SyntaxKind.XmlEmptyElement);
+        context.RegisterSyntaxTreeActionWithDocumentationModeCheck(OnSyntaxTree);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -105,7 +105,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
                                   /// </summary>
                                   /// <typeparam name="T">Element</typeparam>
                                   /// <param name="value">Value</param>
-                                  public void Run<{|RH8108:T|}>(int {|RH8101:value|})
+                                  public void {|RH8020:Run|}<{|RH8108:T|}>(int {|RH8101:value|})
                                   {
                                   }
 
@@ -114,7 +114,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
                                   /// </summary>
                                   /// <typeparam name="T">Element</typeparam>
                                   /// <param name="value">Value</param>
-                                  public partial void Start<{|RH8108:T|}>(int {|RH8101:value|});
+                                  public partial void {|RH8020:Start|}<{|RH8108:T|}>(int {|RH8101:value|});
 
                                   /// <summary>
                                   /// Starts
@@ -137,7 +137,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
                                   /// </summary>
                                   /// <typeparam name="T">Element</typeparam>
                                   /// <param name="value">Value</param>
-                                  public partial void Stop<{|RH8108:T|}>(int {|RH8101:value|})
+                                  public partial void {|RH8020:Stop|}<{|RH8108:T|}>(int {|RH8101:value|})
                                   {
                                   }
 
@@ -266,8 +266,8 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     }
 
     /// <summary>
-    /// Verifies a summary, returns, or inheritdoc element at the top level of the first documentation comment counts for its own
-    /// part although the XML is malformed, as on a declaration in one part
+    /// Verifies a summary, returns, or inheritdoc element at the top level of the first documentation comment does not count for
+    /// either part when the XML of a comment is malformed, as on a declaration in one part
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
@@ -279,10 +279,13 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8020", "/// <summary>Runs</summary>\n/// <returns>Result</returns>\n\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8105", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8020", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
+    [DataRow("RH8101", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
+    [DataRow("RH8108", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
     [Requirement("SHARED-DOC-022")]
-    public async Task VerifyElementsOfFirstCommentNextToMalformedXmlCountForTheirOwnPart(string diagnosticId, string comments)
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyElementsOfFirstCommentNextToMalformedXmlDoNotCountForEitherPart(string diagnosticId, string comments)
     {
-        await VerifyRule(diagnosticId, NotReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
+        await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -323,29 +326,44 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     }
 
     /// <summary>
-    /// Verifies an element whose tag name has another letter case, a namespace prefix, or an XML namespace counts for its own part,
-    /// as on a declaration in one part
+    /// Verifies a param or typeparam element whose tag name has another letter case, a namespace prefix, or an XML
+    /// namespace counts for its own part, as on a declaration in one part
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101", "/// <Summary>Runs</Summary>\n/// <TypeParam name=\"T\">Element</TypeParam>\n/// <Param name=\"value\">Value</Param>\n/// <Returns>Result</Returns>")]
-    [DataRow("RH8105", "/// <Summary>Runs</Summary>\n/// <TypeParam name=\"T\">Element</TypeParam>\n/// <Param name=\"value\">Value</Param>\n/// <Returns>Result</Returns>")]
     [DataRow("RH8108", "/// <Summary>Runs</Summary>\n/// <TypeParam name=\"T\">Element</TypeParam>\n/// <Param name=\"value\">Value</Param>\n/// <Returns>Result</Returns>")]
-    [DataRow("RH8020", "/// <Summary>Runs</Summary>\n/// <TypeParam name=\"T\">Element</TypeParam>\n/// <Param name=\"value\">Value</Param>\n/// <Returns>Result</Returns>")]
     [DataRow("RH8101", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
-    [DataRow("RH8105", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
     [DataRow("RH8108", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
-    [DataRow("RH8020", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
     [DataRow("RH8101", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
-    [DataRow("RH8105", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [DataRow("RH8108", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
-    [DataRow("RH8020", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [Requirement("SHARED-DOC-022")]
-    public async Task VerifyTagNameInOtherFormCountsForItsOwnPart(string diagnosticId, string comments)
+    public async Task VerifyParameterTagNameInOtherFormCountsForItsOwnPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, NotReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies a summary or returns element whose tag name has another letter case, a namespace prefix, or an XML namespace does
+    /// not count for either part, as on a declaration in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8105", "/// <Summary>Runs</Summary>\n/// <TypeParam name=\"T\">Element</TypeParam>\n/// <Param name=\"value\">Value</Param>\n/// <Returns>Result</Returns>")]
+    [DataRow("RH8020", "/// <Summary>Runs</Summary>\n/// <TypeParam name=\"T\">Element</TypeParam>\n/// <Param name=\"value\">Value</Param>\n/// <Returns>Result</Returns>")]
+    [DataRow("RH8105", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
+    [DataRow("RH8020", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
+    [DataRow("RH8105", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
+    [DataRow("RH8020", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
+    [Requirement("SHARED-DOC-022")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifySummaryAndReturnsTagNameInOtherFormDoesNotCountForEitherPart(string diagnosticId, string comments)
+    {
+        await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
     }
 
     /// <summary>

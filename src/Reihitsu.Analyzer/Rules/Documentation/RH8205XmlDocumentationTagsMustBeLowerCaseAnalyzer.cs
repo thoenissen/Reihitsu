@@ -207,37 +207,18 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
 
     /// <summary>
     /// Analyzes the documentation comments that document a declaration. The tree is analyzed as a whole, so that the
-    /// position the documentation of a declaration starts at is looked up once for all comments in front of it
+    /// comments that document a declaration are looked up once for all comments in front of it
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
 
-        foreach (var token in syntaxRoot.DescendantTokens())
+        foreach (var name in DocumentingCommentUtilities.GetDocumentingCommentsOfDeclarations(syntaxRoot, context.CancellationToken)
+                                                        .SelectMany(static comments => comments)
+                                                        .SelectMany(GetNamesToReport))
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
-
-            if (token.HasLeadingTrivia == false
-                || DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
-                                                                           SyntaxTriviaUtilities.IsDocumentationCommentTrivia) is not int documentingCommentsStart)
-            {
-                continue;
-            }
-
-            foreach (var trivia in token.LeadingTrivia)
-            {
-                if (trivia.FullSpan.Start < documentingCommentsStart
-                    || trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
-                {
-                    continue;
-                }
-
-                foreach (var name in GetNamesToReport(documentationComment))
-                {
-                    context.ReportDiagnostic(CreateDiagnostic(name.GetLocation()));
-                }
-            }
+            context.ReportDiagnostic(CreateDiagnostic(name.GetLocation()));
         }
     }
 

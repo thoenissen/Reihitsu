@@ -56,7 +56,7 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzer : DiagnosticA
     /// </summary>
     /// <param name="context">Analysis context</param>
     /// <param name="declaration">Declaration node</param>
-    private void AnalyzeDeclaration(SyntaxNodeAnalysisContext context, SyntaxNode declaration)
+    private void AnalyzeDeclaration(SyntaxNodeAnalysisContext context, MemberDeclarationSyntax declaration)
     {
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
@@ -72,7 +72,8 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzer : DiagnosticA
             return;
         }
 
-        if (DocumentationAnalysisUtilities.IsEmpty(summaryNode) == false)
+        if (DocumentationAnalysisUtilities.IsEmpty(summaryNode) == false
+            || DocumentationAnalysisUtilities.IsDocumentationDiscarded(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

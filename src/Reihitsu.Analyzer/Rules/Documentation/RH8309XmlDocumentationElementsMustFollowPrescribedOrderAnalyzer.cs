@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -38,25 +40,20 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer : D
     #region Methods
 
     /// <summary>
-    /// Gets the first top-level element of a documentation comment that stands after an element coming later in the
-    /// prescribed order
+    /// Gets the first top-level element in the documentation comments of a declaration that stands after an element coming
+    /// later in the prescribed order, in the same comment or in an earlier one (RH8309-003)
     /// </summary>
-    /// <param name="documentationComment">Documentation comment</param>
+    /// <param name="documentationComments">Documentation comments of the declaration in source order</param>
     /// <returns>The element, or <see langword="null"/> if the elements follow the order</returns>
-    private static XmlNodeSyntax GetFirstElementOutOfOrder(DocumentationCommentTriviaSyntax documentationComment)
+    private static XmlNodeSyntax GetFirstElementOutOfOrder(ImmutableArray<DocumentationCommentTriviaSyntax> documentationComments)
     {
         var highestRank = -1;
 
-        foreach (var node in documentationComment.Content)
+        foreach (var node in documentationComments.SelectMany(static comment => comment.Content))
         {
-            if (node is not (XmlElementSyntax or XmlEmptyElementSyntax))
-            {
-                continue;
-            }
+            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(node);
 
-            var rank = XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank(XmlDocumentationElementOrderingUtilities.GetTagName(node));
-
-            // Unknown or custom elements are tolerated and do not constrain the order
+            // Text and unknown or custom elements are tolerated and do not constrain the order
             if (rank == XmlDocumentationElementOrderingUtilities.UnknownElementRank)
             {
                 continue;
@@ -75,32 +72,18 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer : D
 
     /// <summary>
     /// Analyzes the documentation comments that document a declaration. The tree is analyzed as a whole, so that the
-    /// position the documentation of a declaration starts at is looked up once for all comments in front of it
+    /// comments that document a declaration are looked up once for all comments in front of it
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
 
-        foreach (var token in syntaxRoot.DescendantTokens())
+        foreach (var documentationComments in DocumentingCommentUtilities.GetDocumentingCommentsOfDeclarations(syntaxRoot, context.CancellationToken))
         {
-            context.CancellationToken.ThrowIfCancellationRequested();
-
-            if (token.HasLeadingTrivia == false
-                || DocumentingCommentUtilities.GetDocumentingCommentsStart(token,
-                                                                           SyntaxTriviaUtilities.IsDocumentationCommentTrivia) is not int documentingCommentsStart)
+            if (GetFirstElementOutOfOrder(documentationComments) is { } element)
             {
-                continue;
-            }
-
-            foreach (var trivia in token.LeadingTrivia)
-            {
-                if (trivia.FullSpan.Start >= documentingCommentsStart
-                    && trivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
-                    && GetFirstElementOutOfOrder(documentationComment) is { } element)
-                {
-                    context.ReportDiagnostic(CreateDiagnostic(element.GetLocation()));
-                }
+                context.ReportDiagnostic(CreateDiagnostic(element.GetLocation()));
             }
         }
     }

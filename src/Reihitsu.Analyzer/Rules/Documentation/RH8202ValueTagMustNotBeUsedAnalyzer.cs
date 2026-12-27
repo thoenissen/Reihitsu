@@ -48,9 +48,9 @@ public class RH8202ValueTagMustNotBeUsedAnalyzer : DiagnosticAnalyzerBase
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        foreach (var valueNode in DirectDocumentationSyntaxChecker.GetDocumentingTags(documentationComment, "value"))
+        foreach (var valueNode in DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
+                                                                  .SelectMany(static comment => DirectDocumentationSyntaxChecker.GetDocumentingTags(comment,
+                                                                                                                                                    "value")))
         {
             context.ReportDiagnostic(CreateDiagnostic(valueNode.GetLocation()));
         }

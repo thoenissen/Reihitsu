@@ -951,6 +951,130 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
     }
 
     /// <summary>
+    /// Verifies that a comment with XML in front of a declaration still documents it when its XML is malformed, so it is not
+    /// reported, also next to a well-formed comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("RH8401-002")]
+    [Requirement("RH8401-006")]
+    public async Task VerifyMalformedCommentsWithXmlInFrontOfADeclarationAreNotReported()
+    {
+        const string source = """
+                              /// <summary>a & b</summary>
+                              class C
+                              {
+                                  /// <summary>a & b</summary>
+                                  void M()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Without an end tag
+                                  void N()
+                                  {
+                                  }
+
+                                  /// <summary>Well-formed</summary>
+
+                                  /// <remarks>a & b</remarks>
+                                  int A;
+                              }
+                              """;
+
+        await VerifyNoDiagnosticInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment without XML nodes in front of a declaration is reported and converted when its text is
+    /// malformed XML, like a well-formed one
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("RH8401-001")]
+    [Requirement("RH8401-006")]
+    public async Task VerifyMalformedCommentWithoutXmlInFrontOfADeclarationIsReportedAndFixed()
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH8401:///|} a & b
+                                  void M()
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       // a & b
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that a comment with malformed XML in a method body documents nothing, so it is reported and converted on
+    /// its own line, behind code, and in front of a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    public async Task VerifyMalformedCommentsWithXmlInAMethodBodyAreReportedAndFixed()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>a & b</summary>
+                                  void M()
+                                  {
+                                      {|RH8401:///|} <summary>a & b</summary>
+                                      M();
+                                      int b = 0; {|RH8401:///|} <c>Without an end tag
+
+                                      {|RH8401:///|} <summary>a & b</summary>
+                                      void L()
+                                      {
+                                      }
+
+                                      L();
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>a & b</summary>
+                                       void M()
+                                       {
+                                           // <summary>a & b</summary>
+                                           M();
+                                           int b = 0; // <c>Without an end tag
+
+                                           // <summary>a & b</summary>
+                                           void L()
+                                           {
+                                           }
+
+                                           L();
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
     /// Verifies the specification example: a comment with XML is reported and converted behind an attribute list,
     /// detached from the documentation by a remark, in front of an accessor and of a parameter, and behind the last
     /// member, and the comments that document <c>N</c> and <c>_b</c> stay

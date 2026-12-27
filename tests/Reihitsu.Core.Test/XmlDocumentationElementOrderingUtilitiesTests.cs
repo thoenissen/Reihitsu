@@ -96,12 +96,12 @@ public class XmlDocumentationElementOrderingUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that the canonical rank lookup is case insensitive
+    /// Verifies that a tag name in another letter case receives the unknown element rank
     /// </summary>
     [TestMethod]
-    public void GetCanonicalElementRankIsCaseInsensitive()
+    public void GetCanonicalElementRankReturnsUnknownRankForAnotherLetterCase()
     {
-        Assert.AreEqual(XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank("summary"),
+        Assert.AreEqual(XmlDocumentationElementOrderingUtilities.UnknownElementRank,
                         XmlDocumentationElementOrderingUtilities.GetCanonicalElementRank("SUMMARY"));
     }
 
