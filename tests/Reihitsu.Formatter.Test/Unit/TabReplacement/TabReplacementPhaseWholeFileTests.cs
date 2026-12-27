@@ -76,9 +76,9 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that in a large file every tab between the tokens of a directive becomes four spaces, also where the token
-    /// that carries the directive in its leading trivia has a tab in front of it and behind it, while the tabs inside a region
-    /// description, an <c>#endregion</c> comment, and disabled text are kept
+    /// Verifies that in a large file every tab between the tokens of a directive, inside a region description, and in the text
+    /// of an <c>#endregion</c> becomes four spaces, also where the token that carries the directive in its leading trivia has a
+    /// tab in front of it and behind it, while the tabs inside disabled text are kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-001")]
@@ -90,8 +90,8 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the tabs between the tokens of directives are replaced in a large file whose code holds no tab in its
-    /// whitespace at all
+    /// Verifies that the tabs between the tokens of directives and in the text of region directives are replaced in a large file
+    /// whose code holds no tab in its whitespace at all
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
@@ -241,12 +241,12 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
 
     /// <summary>
     /// Generates a file with one class whose members each stand in a region and behind a <c>#pragma</c> directive with the given
-    /// whitespace around and inside the directives, and whose members alternate with disabled text that holds a tab
+    /// whitespace around and inside the directives, the text of the region directives included, and whose members alternate with disabled text that holds a tab
     /// </summary>
     /// <param name="indentation">The whitespace in front of every line of the code and every directive line</param>
     /// <param name="whitespace">
-    /// The whitespace between the tokens of every directive and at the end of every <c>#pragma</c>
-    /// line
+    /// The whitespace between the tokens of every directive, at the end of every <c>#pragma</c>
+    /// line, and between the words of the text of every <c>#region</c> and <c>#endregion</c>
     /// </param>
     /// <returns>The source text with LF line endings, ending with a line break</returns>
     private static string GenerateFileWithDirectives(string indentation, string whitespace)
@@ -260,7 +260,8 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
                    .Append(whitespace)
                    .Append("Part")
                    .Append(memberIndex)
-                   .Append("\tof the file\n")
+                   .Append(whitespace)
+                   .Append("of the file\n")
                    .Append(indentation)
                    .Append("#pragma")
                    .Append(whitespace)
@@ -283,7 +284,8 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
                    .Append(indentation)
                    .Append("#endregion // Part")
                    .Append(memberIndex)
-                   .Append("\tof the file\n");
+                   .Append(whitespace)
+                   .Append("of the file\n");
         }
 
         builder.Append("}\n");

@@ -1,6 +1,7 @@
 ﻿using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -269,14 +270,20 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
                                 """;
 
         await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine),
-                     test => test.SolutionTransforms.Add((solution,
-                                                          projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
-                                                                            ? solution.WithProjectParseOptions(projectId,
-                                                                                                               parseOptions.WithFeatures([
-                                                                                                                                             new("FileBasedProgram",
-                                                                                                                                                 "true")
-                                                                                                                                         ]))
-                                                                            : solution));
+                     test =>
+                     {
+                         test.SolutionTransforms.Add((solution,
+                                                      projectId) => solution.GetProject(projectId)?.ParseOptions is CSharpParseOptions parseOptions
+                                                                        ? solution.WithProjectParseOptions(projectId,
+                                                                                                           parseOptions.WithFeatures([
+                                                                                                                                         new("FileBasedProgram",
+                                                                                                                                             "true")
+                                                                                                                                     ]))
+                                                                        : solution);
+
+                         // The check writes a #pragma in front of the source, but #! has to be the first text of a file
+                         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+                     });
     }
 
     #endregion // Tests
