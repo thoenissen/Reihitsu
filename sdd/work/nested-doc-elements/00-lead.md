@@ -28,6 +28,7 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 | 3 | Skeptic | Cost: quadratic in the reported elements of one comment when built as RH8307 | RH8310 is linear in the size of the comment, with cost tests for many siblings and for deep nesting | FC-046 | Reports are the same | d6641f9 |
 | 4 | Skeptic | Spec wording: `as the parser reads them` in RH8310-001; RH8310 in the non-goals of RH8301 and RH8309 | Accepted; leave SHARED-FIX-015 out of RH8310-005 | Wording only | No output changes | e8fa188 |
 | 5 | Test implementer | `<para>&#32;` with the end tag on the next line: RH8310 names no reading of a character reference to white space | Reported, as RH8307 reports it and the formatter lays it out (`03-skeptic.md`, cell 4); no test, a rare shape | Covered by answer 2A (what the formatter lays out) | The answered pattern gives exactly one output; list it in the PR | |
+| 6 | Cleaner | A second cleaner run after merging `origin/main` (#2525)? | Skipped | No path is changed on both sides, the merge had no conflict, the cleaner had just run on the branch's files, and `scripts/build.sh` on the merged tree gives 0 warnings | No file of the run changed | |
 
 ## Follow-up candidates
 
@@ -42,5 +43,6 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 - Tests written (`05-test-implementer.md`, 573d737).
 - Implemented (`06-implementer.md`, d6641f9).
 - Test follow-up done (`07-test-implementer.md`, 697ab61); the timing log also holds runs of its copy that fail on purpose.
-- Next: cleaner (`08`), spec checker (`09`), auditor (`10`), validator (`11`). Done before: test implementer, one worklist (`07-test-implementer.md`): the nesting cost test's input, and direct coverage of the new Core member.
+- Cleaner: `clean` (`08-cleaner.md`); `origin/main` efa8bef merged, Release build green.
+- Next: spec checker (`09`), auditor (`10`), validator (`11`). Done before: test implementer, one worklist (`07-test-implementer.md`): the nesting cost test's input, and direct coverage of the new Core member.
 - For the commit that writes the note: `squad/deferred/documentation-element-stack-walk-copies.md` names the formatter file for `GetLaidOutElements`, now in `DocumentationCommentUtilities`; correct it with a sighting.
