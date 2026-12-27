@@ -26,6 +26,8 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-27 (f): triage asked (question 1, placements): #2520 → 1.11.0, own run, no predecessors; #2522 → 1.11.0, own run, no predecessors; #2521 (OQ) → 1.11.0, own run after #2522 (both edit the region formatting phase and `formatter/region-formatting.md`). Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (e) — #2511 (#1091), #2517 (#1083), #2518 (#2514), #2519 (#2515); `batch` applies them.
+
 Status 2026-12-27 (e): batch — no merges since (d); #1091 in progress (PR #2511); #1712 held behind #1091 (spec index); start-now set given: #1083, #2514, #2515.
 
 Status 2026-12-27 (d): triage answered 1A; milestones set and comments posted on #2514, #2515, #2516.
@@ -38,4 +40,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-The maintainer starts `/squad #1083`, `/squad #2514`, `/squad #2515`; after merges, `/coordinator batch`.
+Apply the maintainer's answer to triage question 1 of (f) (milestones, comments, `Decisions`, `Plan`); then `/coordinator batch`.
