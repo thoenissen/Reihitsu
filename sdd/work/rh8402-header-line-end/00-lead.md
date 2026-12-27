@@ -43,4 +43,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-Audited: 6e6390a (`10-auditor.md`, one medium finding). Repair round 2 written: `11` to `15`. Next: cleaner, spec checker, auditor on the repair, validator. At publishing, the lead updates `squad/deferred/line-start-and-line-terminator-copies.md`: the RH8402 code fix, `CopyrightHeaderTemplateResolver`, and `ConfigurationManager` copies are gone. PR: a rejected header also stops `reihitsu-format`.
+Audited: 6e6390a (`10-auditor.md`, one medium finding, repaired in round 2: `11` to `16`). Repair round 3 (the last one) open: both findings of `17-spec-checker.md`, to the spec author; Markdown only, so no cleaner (decision 4). Next: spec checker, auditor on the repair, validator. At publishing, the lead updates `squad/deferred/line-start-and-line-terminator-copies.md`: the RH8402 code fix, `CopyrightHeaderTemplateResolver`, and `ConfigurationManager` copies are gone. PR: a rejected header also stops `reihitsu-format`.
