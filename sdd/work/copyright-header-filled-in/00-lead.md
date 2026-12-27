@@ -29,7 +29,15 @@ Batch 1 (the shape questions of `01-spec-author.md`), answered as recommended:
 
 Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header with a directive or code between its comments is an error too, also where it compiles and works today. The header holds only comments, white space, and line breaks. The maintainer was shown `#nullable enable`, `#pragma warning disable`, a complete `#region`, and `using System;` between two comments as configurations that work today and are lost.
 
-Batch 3 (`08-spec-checker.md`, finding 1): asked, waiting. A placeholder inside another placeholder's value is filled in today only when its own setting stands behind the one that holds it; `{fileName}` in a value always is. No requirement states this, RH8402-002 reads otherwise, and RH0001 now depends on it. Run on d45be237's tree: `"// {a}"` with `a` = `{b}`, `b` = `X` gives `// X`; with `b` first it gives `// {b}`; `a` = `{fileName}` gives `// C.cs`; `a` = `{c}` without a setting gives `// {c}`. A (recommended): always filled in, whatever the order; a placeholder inside its own value stays as written. B: values are taken literally. C: as today, written down.
+Batch 3 (`08-spec-checker.md`, finding 1), answered as recommended (A): a placeholder that has a setting is always filled in, also inside a value and whatever the order of the settings. A placeholder inside its own value stays as written, so `"a": "{a}"` gives `// {a}`. The maintainer was shown, for `"// {a}"`:
+
+| Settings | Before | After |
+|---|---|---|
+| `a` = `{b}`, `b` = `X` | `// X` | `// X` |
+| the same, `b` listed first | `// {b}` | `// X` |
+| `b` = `X\nY` listed first, `a` = `{b}` | `// {b}` | error (RH0001) |
+| `a` = `{fileName}`, in `C.cs` | `// C.cs` | `// C.cs` |
+| `a` = `{c}`, no setting `c` | `// {c}` | `// {c}` |
 
 ## Decisions taken
 
@@ -50,4 +58,4 @@ Batch 3 (`08-spec-checker.md`, finding 1): asked, waiting. A placeholder inside 
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Next step: record the answer to batch 3, then one repair round (round 1) for both findings, then the auditor (full audit).
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Next step: repair round 1 for both findings: spec author, test implementer, implementer, cleaner, spec checker; then the auditor (full audit).
