@@ -21,4 +21,5 @@ _None yet._
 
 ## State
 
-- Next: spec author (shape question expected before the full draft: which nested elements, new rule or extension).
+- Done: spec author, `shape question` (`01-spec-author.md`).
+- Waiting: maintainer answers to output questions 1 to 4 of `01-spec-author.md`, asked in the chat with the same labels. Next: record them, then the spec author writes the full draft.
