@@ -63,6 +63,9 @@ Batch 4: the maintainer chose the recommended option.
 | 8 | Implementation | `scripts/trace.sh` on a file with a generated name below a faulty `reihitsu.json` now exits with 2 | Accepted; it gets a test | It matches `reihitsu-format` (CLI-027) | Repository tooling | fd9e868 |
 | 9 | Implementation | No direct test of `isNotGenerated` | The test implementer adds it, before the cleaner | FMT-PIPE-006 states the statement and its signature now exists | A test only | |
 | 10 | Spec check | Repeat cleaner and spec checker after the repair of its one finding (round 1)? | No | The repair adds one ID to the change doc's header; no C# or build file changed, the lead read the diff, the architecture tests passed, and the full audit follows | A record only | 576d3af |
+| 11 | Repair round 2 | A file with a header that cannot be evaluated and `root = true`, below an unreadable file: is the upper one reported? | No, only the nearer one. List it in the PR | Follows answer 2-2A: `root = true` says that the files above do not apply, and here the CLI can read it | An answered pattern covers it | b26dbd8 |
+| 12 | Repair round 2 | A file with `is_global` that holds such a header | Passed over, does not stop the run. List it in the PR | Follows answer 1A and row 3 | An answered pattern covers it | b26dbd8 |
+| 13 | Repair round 2 | Several such headers in one file | One line per file, with the message of the first | 4-1A gives one line per file | An answered pattern covers it | b26dbd8 |
 
 ## Follow-up candidates
 
@@ -75,4 +78,4 @@ Audited d5e08a84 (`12-auditor.md`): findings. Open worklist, repair round 2 of 3
 1. High, same requirement (CLI-028, CLI-007): the cache of `EditorConfigLookup` ignores casing on Windows. Test implementer, then implementer.
 2. Medium: an `.editorconfig` section header that the matcher cannot turn into a pattern (`[[z-a].txt]`). Answered: 4-1A. Then spec author, test implementer, implementer.
 
-Next: spec author (`13`), test implementer (`14`), implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
+Spec amended (b26dbd8, `13`). Next: test implementer (`14`), implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
