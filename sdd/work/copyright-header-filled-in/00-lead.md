@@ -27,7 +27,7 @@ Batch 1 (the shape questions of `01-spec-author.md`), answered as recommended:
 - 2A: only the filled-in header counts, so a text that becomes a comment only once filled in is accepted.
 - 3A: today's two forms stay and apply to the filled-in header: every line starts with `//`, or the header starts with `/*` and ends with `*/`. The configuration `"// {company}\n// c"` with `"A\n"` becomes an error; the maintainer was shown that it works today.
 
-Batch 2 (`03-skeptic.md`, item 1): asked, waiting. Does 1A also reject a `/* */` header with a directive or whole code between its comments, which works today? Batch 1 showed the maintainer only 1A rows that do not compile and called 1A, 2B, 3C free of breaks, so the question is asked again, not decided as a pattern. A (recommended): error. B: complete directives between comments are accepted, code is an error.
+Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header with a directive or code between its comments is an error too, also where it compiles and works today. The header holds only comments, white space, and line breaks. The maintainer was shown `#nullable enable`, `#pragma warning disable`, a complete `#region`, and `using System;` between two comments as configurations that work today and are lost.
 
 ## Decisions taken
 
@@ -45,4 +45,4 @@ Batch 2 (`03-skeptic.md`, item 1): asked, waiting. Does 1A also reject a `/* */`
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Next step: record the answer to batch 2, then the spec author amends the draft (items 1 to 4 of `03-skeptic.md`), then the test implementer.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Next step: the spec author amends the draft (items 1 to 4 of `03-skeptic.md`) and accepts the change doc, then the test implementer.
