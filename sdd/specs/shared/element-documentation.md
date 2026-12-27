@@ -7,7 +7,7 @@
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
 | Uses | FMT-DOC-013, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
-This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
+This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. For the rules and the formatter requirements that recognize an element by its tag and refer to it, it defines when an element is in an XML namespace and therefore no documentation element. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
 ## Non-goals
 
@@ -2769,5 +2769,38 @@ public partial class C
     public partial void Stop(int {|RH8101:value|})
     {
     }
+}
+```
+
+### SHARED-DOC-023 — An element in an XML namespace is not a documentation element
+
+A requirement that recognizes an XML element of a documentation comment by its tag, such as `<summary>`, `<code>`, or `<b>`, and refers to this requirement MUST NOT take an element that is in an XML namespace for that element. An element is in an XML namespace exactly when one of these holds:
+
+- the name in its start tag, or in its empty-element tag, has a prefix, whether or not a declaration for the prefix is found;
+- the innermost `xmlns` attribute, on the element itself or on an element around it, whatever the name of that element, has a value that is not empty.
+
+A declaration of a prefix, such as `xmlns:x="urn:x"`, is not an `xmlns` attribute in this sense, so it changes nothing for an element whose name does not use the prefix. In which casing a tag is recognized is stated by the requirement that refers to this one.
+
+Why: The documentation tags have no namespace. An element with a prefix or in a default namespace has another name, although its tag may be spelled like a documentation tag, and what it means is unknown.
+
+Example — RH8205 reports a known tag in another casing, and reports none of the elements that are in an XML namespace:
+
+```csharp
+class C
+{
+    /// <x:Summary xmlns:x="urn:x">Text</x:Summary>
+    int A;
+
+    /// <custom xmlns="urn:x"><Para>Text</Para></custom>
+    int B;
+
+    /// <x:custom xmlns:x="urn:x" xmlns="urn:y"><Para>Text</Para></x:custom>
+    int D;
+
+    /// <custom xmlns="urn:x"><{|RH8205:Para|} xmlns="">Text</Para></custom>
+    int E;
+
+    /// <{|RH8205:Summary|} xmlns:x="urn:x">Text</Summary>
+    int F;
 }
 ```
