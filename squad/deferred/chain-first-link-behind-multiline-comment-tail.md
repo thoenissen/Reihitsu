@@ -30,21 +30,13 @@ class C
 
 ## Output today
 
-RH5201 reports `.Next` (14,24) and `.Self` (14,29). The fix, like whole-document formatting, gives
+RH5201 reports `.Next` (14,24) and `.Self` (14,29), and offers no fix (`no-fix-offered`, LF and CRLF). Whole-document formatting leaves the file unchanged and reports `unsupported syntax: code behind the closing line of a comment that spans several lines` (FMT-UNSUP-026). What remains is the report: the analyzer exempts a link behind a comment's closing line only from the second link on (`linkIndex > 0` beside `SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail`), so the first link is judged by the column of the `*/` line. Issue #1914 lists further members with the same report.
 
-```csharp
-        var a = c
-                /* x
-                    */ .Next
-                .Self();
-```
-
-and `.Next` stays reported: `no-progress (2 iteration(s))`, LF and CRLF. The analyzer exempts a link behind a comment's closing line only from the second link on (`linkIndex > 0` beside `SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail`), so the first link is judged by the column of the `*/` line, which the formatter never moves. Issue #1914 lists further members with the same result: a chain without a call (`*/ .Next;`), a first link that is itself the first call, and a misaligned `/* x` line. RH5048 reports the comment on the same input (13,17)-(14,23).
-
-Observed on `main` at `e2e198d0` with `scripts/apply-fix.sh --diagnostics-only RH5201|RH5048 <fixture-dir>`, `scripts/apply-fix.sh RH5201 <fixture-dir>`, and `scripts/format.sh --dry-run Input.cs`.
+Observed with `scripts/apply-fix.sh --diagnostics-only RH5201 <fixture-dir>`, `scripts/apply-fix.sh RH5201 <fixture-dir>`, and `scripts/format.sh --dry-run`.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-11-21 | issue #1914 | #1907 |
+| 2026-12-27 | comment-closing-line: the fix without progress is gone, the report stays | #2506 |
