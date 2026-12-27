@@ -28,6 +28,8 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | SHARED-FIX-003 names its own exceptions; RH8402-006 overrides it from outside | Add one clause to SHARED-FIX-003 naming the exception | One statement of what a fix may remove | Output of the mixed run is today's; confirmed by output question 1 | 0844e11 |
 | 2 | Skeptic | U+FEFF and U+001A behind the header on its last line make an accepted file reported | Keep; one sentence in the change doc, and the test covers the last line too | FMT-CLEAN-012 does not count them as white space | FMT-CLEAN-012 with RH8402-003 decides it like on every other header line | 0844e11 |
+| 3 | Spec checker | No requirement states the line break the fix writes between the header and a documentation comment on the replaced run's line | Repair round 1, to the spec author: state it as a clarification | A test asserts it under RH8402-006 | Old headers get this output on `main`, and RH8402-003 forces the line break | pending |
+| 4 | Repair round 1 | Does the cleaner run again after a Markdown-only repair | Skipped when the repair changes no C# or build file | Nothing to format or build | Internal | - |
 
 ## Follow-up candidates
 
@@ -35,4 +37,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-Spec author (amended, change doc accepted), skeptic, output questions, test implementer, implementer, and cleaner done. Next: spec checker, auditor, validator.
+All roles through the spec checker done; repair round 1 open (worklist: the finding and the note in `07-spec-checker.md`, to the spec author). Next: fresh spec checker, auditor, validator.
