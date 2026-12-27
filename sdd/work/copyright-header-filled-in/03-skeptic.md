@@ -114,6 +114,6 @@ None exists today. The change creates one shared decision, "is this filled-in te
   namespace N;
   ```
 
-  The same was observed for `"\n// a"`, `"/* a */\n  // b\n/* c */"`, and `"/* a */\n\n\n/* c */"`: format the file, then `apply-fix.sh RH8402`, LF and CRLF. Pre-existing, and kept by answer 3A. It drops or alters no user text; each round adds a header. Corpus: no corpus hit, so it is one for the deferred register.
+  The same was observed for `"\n// a"`, `"/* a */\n  // b\n/* c */"`, and `"/* a */\n\n\n/* c */"`: format the file, then `apply-fix.sh RH8402`, LF and CRLF. Pre-existing, and kept by answer 3A. It drops or alters no user text; each round adds a header. Corpus: no corpus hit (`src/` searched for a `reihitsu.json` with a `copyrightText`; for `thoenissen/Scruffy` this rests on the issue text, which was not checked), so it is one for the deferred register.
 
 No prompt text carried an intended fix, a suspected cause, or a hoped-for verdict.
