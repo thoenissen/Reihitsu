@@ -52,4 +52,4 @@ None yet.
 
 ## State
 
-Batch 2 answered; the change doc is accepted once the amendment is written. Next: spec author (`04-spec-author.md`: batch 2 answers, decisions row 6, `Status: Accepted`), then the test implementer (`05`).
+Spec amended and accepted (3b235f0). Batch 3 is asked in the chat, one question: two unreadable `.editorconfig` files above one another (`04-spec-author.md`; A: a line for each, B: only the nearer). Next: record the answer, have the spec author write it, then the test implementer (`05`).
