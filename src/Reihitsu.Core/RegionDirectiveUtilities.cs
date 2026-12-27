@@ -134,17 +134,23 @@ public static class RegionDirectiveUtilities
     }
 
     /// <summary>
-    /// Gets the description of a region directive
+    /// Gets the description of a region directive: the text written behind the <c>region</c> keyword, trimmed, with a
+    /// leading <c>//</c> kept as part of it
     /// </summary>
     /// <param name="directive">Directive</param>
-    /// <returns>Description text</returns>
+    /// <returns>Description text, or an empty string when only whitespace follows the keyword</returns>
     public static string GetRegionDescription(RegionDirectiveTriviaSyntax directive)
     {
-        var messageTrivia = directive.EndOfDirectiveToken.LeadingTrivia.FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia));
+        // Text that starts with // is parsed as a comment behind the keyword, any other text as a message in front of the end of the directive
+        var descriptionTrivia = directive.RegionKeyword
+                                         .TrailingTrivia
+                                         .Concat(directive.EndOfDirectiveToken.LeadingTrivia)
+                                         .FirstOrDefault(static trivia => trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                                                                          || trivia.IsKind(SyntaxKind.PreprocessingMessageTrivia));
 
-        return messageTrivia == default
+        return descriptionTrivia == default
                    ? string.Empty
-                   : messageTrivia.ToString().Trim();
+                   : descriptionTrivia.ToString().Trim();
     }
 
     /// <summary>

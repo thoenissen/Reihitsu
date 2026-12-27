@@ -29,7 +29,7 @@ Status: Retired — the maintainer decided that the formatter no longer changes 
 
 The formatter MUST write every `#endregion` whose `#region` has a description as `#endregion // <description>`, using the description of the matching `#region` as FMT-REGION-008 keeps it; whitespace between `#` and the `endregion` keyword is removed, as FMT-REGION-007 states for the `#region` line. Whatever followed the `#endregion` keyword before — nothing, a different name, a different casing, `//` without a space, a block comment, or a bare word — MUST be replaced. This replacement is the normalization FMT-PIPE-002 allows for region names.
 
-Why: A closing directive that names its region lets a reader see which block ends without scrolling up. The text after `#endregion` is a preprocessing message, not a comment the compiler keeps; it carries no information beyond the region name, so the formatter derives it from the `#region` instead of trusting a stale copy.
+Why: A closing directive that names its region lets a reader see which block ends without scrolling up. The text after `#endregion` has no meaning to the compiler, whether it starts with `//` or not; it carries no information beyond the region name, so the formatter derives it from the `#region` instead of trusting a stale copy.
 
 Example:
 

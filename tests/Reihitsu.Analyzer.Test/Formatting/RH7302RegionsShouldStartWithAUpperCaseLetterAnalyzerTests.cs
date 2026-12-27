@@ -1157,6 +1157,29 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzerTests : BatchCo
         await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a description that starts with <c>//</c> starts with a character that has no upper-case form, so the
+    /// lower-case letter behind the slashes is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-002")]
+    public async Task LowerCaseLetterBehindSlashesOfTheDescriptionIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // fields
+
+                                    int _a;
+
+                                    #endregion // // fields
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

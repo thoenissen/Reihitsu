@@ -620,5 +620,27 @@ public class RH7307RegionDescriptionsShouldNotBeMemberOrMembersAnalyzerTests : A
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that a description that holds <c>//</c> in front of the forbidden word is a longer description and not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7307-002")]
+    public async Task ForbiddenWordBehindSlashesOfTheDescriptionIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Members
+
+                                    int _a;
+
+                                    #endregion // // Members
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 }

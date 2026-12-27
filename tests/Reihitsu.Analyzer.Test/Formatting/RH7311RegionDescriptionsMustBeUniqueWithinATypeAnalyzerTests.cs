@@ -1775,6 +1775,41 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
                      static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
+    /// <summary>
+    /// Verifies that a description that starts with <c>//</c> is compared like any other, so the second region with it is reported,
+    /// while a region with the same words and no slashes has another description
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7311-001")]
+    public async Task RepeatedDescriptionStartingWithSlashesIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Fields
+
+                                    int _a;
+
+                                    #endregion // // Fields
+
+                                    #region Fields
+
+                                    int _b;
+
+                                    #endregion // Fields
+
+                                    {|RH7311:#region // Fields|}
+
+                                    int _c;
+
+                                    #endregion // // Fields
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods
