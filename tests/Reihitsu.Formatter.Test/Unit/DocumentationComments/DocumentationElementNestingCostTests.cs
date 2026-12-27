@@ -1,7 +1,6 @@
 using System.Diagnostics;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Formatter.Data;
@@ -23,8 +22,8 @@ public class DocumentationElementNestingCostTests : FormatterTestsBase
     #region Constants
 
     /// <summary>
-    /// The nesting depth of the deep comment, and the number of nested elements in all shallow comments together. The parser reads
-    /// the deep comment without exhausting the stack
+    /// The nesting depth of the deep comment, and the number of nested elements in all shallow comments together. The parser needs
+    /// more stack for the deep comment than a test thread has on every platform, so <see cref="DeepSourceParser"/> parses it
     /// </summary>
     private const int ElementCount = 4000;
 
@@ -144,7 +143,7 @@ public class DocumentationElementNestingCostTests : FormatterTestsBase
     /// <returns>The root of the parsed tree</returns>
     private SyntaxNode Parse(string source)
     {
-        return CSharpSyntaxTree.ParseText(source, cancellationToken: TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
+        return DeepSourceParser.Parse(source, null, TestContext.CancellationToken).GetRoot(TestContext.CancellationToken);
     }
 
     #endregion // Methods
