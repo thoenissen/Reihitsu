@@ -77,7 +77,7 @@ Fixtures lay outside the repository, one file per block. The change is not built
 - Change doc, *before* blocks: section 2 is `format.sh`'s output today, section 4 has six diagnostics and the fix replaces all six.
 - `apply-fix.sh RH5601` stops as `not-converged` on three files because they hold 12 or 13 tabs and the script applies at most 10 fixes one by one.
 
-`scripts/test.sh --project architecture`: 368 passed, 0 failed (before a last rewording of one sentence in FMT-TAB-002 that changes no requirement-ID reference).
+`scripts/test.sh --project architecture`: 368 passed, 0 failed, on the committed specs.
 
 ## Output questions
 
