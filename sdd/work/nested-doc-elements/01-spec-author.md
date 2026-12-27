@@ -1,5 +1,5 @@
 Role: spec author
-Commit: 63b8d568
+Commit: 63b8d567
 Verdict: shape question
 
 No spec, change doc, or rule page is written yet; the four questions below decide which file the requirements go into and what they cover.
