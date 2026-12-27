@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -2031,6 +2032,747 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
         foreach (var endOfLine in new[] { "\n", "\r\n" })
         {
             await VerifyEachFixAllApplicationWithEndOfLine([source, firstResult], endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the specification example: comments with XML in a document with conditional directives, in front of a
+    /// branch with more documentation, with the declaration, or behind the last member, behind a branch with an
+    /// attribute list, and behind code, get no code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForCommentsWithXmlThatCouldDocumentADeclarationInAnotherBuild()
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  {|RH8401:///|} <summary>Documents A when X is defined</summary>
+                              #if !X
+                                  /// <remarks>Documents A when X is not defined</remarks>
+                              #endif
+                                  int A;
+
+                                  {|RH8401:///|} <summary>Documents B when X is defined</summary>
+                              #if X
+                                  int B;
+                              #endif
+
+                                  /// <summary>Documents D</summary>
+                                  int D;
+
+                              #if !X
+                                  [Obsolete]
+                              #endif
+                                  {|RH8401:///|} <summary>Documents M when X is defined</summary>
+                                  void M()
+                                  {
+                                      M();
+                                      M(); {|RH8401:///|} Calls <c>M</c>
+                                      M();
+                                  }
+
+                                  {|RH8401:///|} <summary>Documents F when X is defined</summary>
+                              #if X
+                                  int F;
+                              #endif
+                              }
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment with XML in front of a local gets no code fix where the branches
+    /// hold the braces around the statements
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForACommentWithXmlBetweenBracesThatBranchesHold()
+    {
+        const string source = """
+                              class C
+                              {
+                              #if !X
+                                  void M()
+                                  {
+                              #endif
+                                      int a;
+
+                                      {|RH8401:///|} <summary>Documents b when X is defined</summary>
+                                      int b;
+                              #if !X
+                                  }
+                              #endif
+                              }
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment with XML gets no code fix in a build that defines the symbol, where the active branch
+    /// holds the later documentation comment and the comment documents the declaration without the symbol
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForACommentWithXmlInFrontOfAnActiveBranchWithMoreDocumentation()
+    {
+        const string source = """
+                              public class Shared
+                              {
+                                  {|RH8401:///|} <summary>Shared</summary>
+                              #if X
+                                  /// <remarks>Only in X</remarks>
+                              #endif
+                                  public int A;
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.Diagnose, DocumentationMode.None })
+            {
+                await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode, "X");
+            }
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a comment with XML gets no code fix where the only conditional directives stand behind the last
+    /// code of the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForACommentWithXmlInFrontOfTheOnlyConditionalDirective()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      {|RH8401:///|} Call it <c>twice</c>
+                                      M();
+                                  }
+                              }
+                              #if X
+                              #endif
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment with XML gets no code fix where the only conditional directives stand in front of the
+    /// first code of the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForACommentWithXmlBehindTheOnlyConditionalDirective()
+    {
+        const string source = """
+                              #if X
+                              #endif
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      M(); {|RH8401:///|} Call it <c>twice</c>
+                                      M();
+                                  }
+                              }
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: remarks next to a conditional directive get no code fix, where another build
+    /// could read an earlier documentation comment differently and in a method body
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForRemarksNextToAConditionalDirective()
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                              #if X
+                                  /** <summary>Old</summary> */
+                              #endif
+                                  {|RH8401:///|} Remark
+                                  int A;
+
+                                  /// <summary>Old</summary>
+                              #if !X
+                                  [Obsolete]
+                              #endif
+                                  {|RH8401:///|} Remark
+                                  int B;
+
+                                  /** <summary>Old</summary> */
+                                  // Reworded
+                                  {|RH8401:///|} Remark
+                              #if !X
+                                  /// <summary>New</summary>
+                              #endif
+                                  int D;
+
+                                  void M()
+                                  {
+                              #if X
+                                      M();
+                              #endif
+                                      {|RH8401:///|} Call it again
+                                      M(); {|RH8401:///|} Behind code
+                              #if X
+                                      M();
+                              #endif
+                                  }
+                              }
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies that a remark gets no code fix next to an <c>#if</c>, an <c>#endif</c>, an <c>#elif</c>, and an
+    /// <c>#else</c>, inside and outside the branch, on every line of the remark, and behind the last code of the
+    /// document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForRemarksNextToEveryKindOfConditionalDirective()
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH8401:///|} Next to the if
+                              #if !X
+                                  int A;
+                              #endif
+                                  {|RH8401:///|} Next to the endif
+                                  {|RH8401:///|} on two lines
+                                  int B;
+
+                              #if !X
+                                  int D;
+                                  {|RH8401:///|} In front of the elif
+                              #elif Y
+                                  int E;
+                              #endif
+                                  int F;
+
+                              #if !X
+                                  int G; {|RH8401:///|} In front of the else
+                              #else
+                                  int H;
+                              #endif
+                                  int I;
+
+                              #if X
+                                  int J;
+                              #else
+                                  {|RH8401:///|} Behind the else
+                                  int L;
+                              #endif
+                              }
+
+                              {|RH8401:///|} Behind the last code
+                              #if X
+                              #endif
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: remarks that document nothing get no code fix behind a <c>/** */</c>
+    /// comment, where the conditional directives of the document stand elsewhere
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForRemarksThatDocumentNothingBehindADelimitedComment()
+    {
+        const string source = """
+                              class C
+                              {
+                              #if X
+                                  int _x;
+                              #endif
+                                  int _y;
+
+                                  /** <summary>Old</summary> */
+                                  {|RH8401:///|} Remark
+                                  // Reworded
+                                  /// <summary>New</summary>
+                                  int A;
+
+                                  void M()
+                                  {
+                                      /** Note */
+                                      {|RH8401:///|} Call it again
+                                      M();
+                                  }
+                              }
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies that remarks that document nothing get no code fix behind a <c>///</c> comment with XML, detached or in
+    /// a method body, where the conditional directives of the document stand elsewhere
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyNoCodeFixForRemarksThatDocumentNothingBehindACommentWithXml()
+    {
+        const string source = """
+                              class C
+                              {
+                              #if X
+                                  int _x;
+                              #endif
+                                  int _y;
+
+                                  {|RH8401:///|} <summary>Old</summary>
+                                  // Reworded
+                                  {|RH8401:///|} Remark
+                                  // Reworded again
+                                  /// <summary>New</summary>
+                                  int A;
+
+                                  void M()
+                                  {
+                                      {|RH8401:///|} Call it <c>twice</c>
+
+                                      {|RH8401:///|} Call it again
+                                      M();
+                                  }
+                              }
+                              """;
+
+        await VerifyDiagnosticsWithoutCodeFixInEveryDocumentationMode(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for remarks that code separates from every conditional
+    /// directive and that stand behind no documentation comment with XML and no <c>/** */</c> comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyFixIsOfferedForRemarksThatCodeSeparatesFromConditionalDirectives()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                              #if X
+                                      M();
+                              #endif
+                                      M();
+
+                                      {|RH8401:///|} Call it again
+                                      M(); {|RH8401:///|} Behind code
+                                  }
+
+                                  {|RH8401:///|} Remark
+                                  int A;
+
+                                  // Note
+                                  {|RH8401:///|} One
+
+                                  {|RH8401:///|} Two
+                                  // Reworded
+                                  /// <summary>Documents B</summary>
+                                  int B;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                   #if X
+                                           M();
+                                   #endif
+                                           M();
+
+                                           // Call it again
+                                           M(); // Behind code
+                                       }
+
+                                       // Remark
+                                       int A;
+
+                                       // Note
+                                       // One
+
+                                       // Two
+                                       // Reworded
+                                       /// <summary>Documents B</summary>
+                                       int B;
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered for a remark behind the code that follows a conditional directive and for one
+    /// between two statements inside a branch, where one statement stands between the remark and each directive
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyFixIsOfferedWhereASingleStatementSeparatesTheRemarkFromTheDirective()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                              #if X
+                                      M();
+                              #endif
+                                      M(); {|RH8401:///|} Behind code
+                                      M();
+                              #if !X
+                                      M();
+                                      {|RH8401:///|} Inside the branch
+                                      M();
+                              #endif
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                   #if X
+                                           M();
+                                   #endif
+                                           M(); // Behind code
+                                           M();
+                                   #if !X
+                                           M();
+                                           // Inside the branch
+                                           M();
+                                   #endif
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that comments that hold no documentation, and documentation in front of earlier code, do not withhold
+    /// the fix in a document whose conditional directives stand elsewhere
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyFixIsOfferedBehindCommentsWithoutDocumentationInADocumentWithAConditionalDirective()
+    {
+        const string source = """
+                              class C
+                              {
+                              #if X
+                                  int _x;
+                              #endif
+                                  int _y;
+
+                                  /* <summary>Note</summary> */
+                                  {|RH8401:///|} Remark
+                                  int A;
+
+                                  /*** <summary>Banner</summary> ***/
+                                  {|RH8401:///|} Remark
+                                  int B;
+
+                                  //// <summary>Commented out</summary>
+                                  {|RH8401:///|} Remark
+                                  int D;
+
+                                  /** <summary>E</summary> */
+                                  int E; {|RH8401:///|} Remark
+                                  int F;
+
+                                  {|RH8401:///|} Remark
+
+                                  /** <summary>G</summary> */
+                                  int G;
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if X
+                                       int _x;
+                                   #endif
+                                       int _y;
+
+                                       /* <summary>Note</summary> */
+                                       // Remark
+                                       int A;
+
+                                       /*** <summary>Banner</summary> ***/
+                                       // Remark
+                                       int B;
+
+                                       //// <summary>Commented out</summary>
+                                       // Remark
+                                       int D;
+
+                                       /** <summary>E</summary> */
+                                       int E; // Remark
+                                       int F;
+
+                                       // Remark
+
+                                       /** <summary>G</summary> */
+                                       int G;
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for a comment with XML in a document that holds only
+    /// <c>#region</c> and <c>#pragma</c> directives
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyFixIsOfferedForACommentWithXmlInADocumentWithOtherDirectives()
+    {
+        const string source = """
+                              class C
+                              {
+                                  #region Fields
+
+                                  {|RH8401:///|} <summary>Old</summary>
+                              #pragma warning disable CS0169
+                                  /// <summary>New</summary>
+                                  int A;
+
+                                  #endregion
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region Fields
+
+                                       // <summary>Old</summary>
+                                   #pragma warning disable CS0169
+                                       /// <summary>New</summary>
+                                       int A;
+
+                                       #endregion
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that the text of a conditional directive inside a comment and inside a string, which is no directive,
+    /// does not withhold the fix of a comment with XML or of a remark next to it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyFixIsOfferedWhereTextOnlyLooksLikeAConditionalDirective()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /*
+                              #if X
+                              #endif
+                                  */
+                                  {|RH8401:///|} Remark
+                                  int A;
+
+                                  string B = @"
+                              #if X
+                              #endif
+                              ";
+
+                                  void M()
+                                  {
+                                      {|RH8401:///|} Call it <c>twice</c>
+                                      M();
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /*
+                                   #if X
+                                   #endif
+                                       */
+                                       // Remark
+                                       int A;
+
+                                       string B = @"
+                                   #if X
+                                   #endif
+                                   ";
+
+                                       void M()
+                                       {
+                                           // Call it <c>twice</c>
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixInEveryDocumentationMode(source, fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that single fixes and one Fix All application convert the remarks whose fix is offered and leave the
+    /// comments withheld in the same document with conditional directives as they are and reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8401-006")]
+    [Requirement("RH8401-007")]
+    [Requirement("RH8401-009")]
+    public async Task VerifyFixAllLeavesCommentsWithheldForAConditionalDirectiveAsTheyAre()
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH8401:///|} <summary>Withheld for its XML</summary>
+                              #if X
+                                  int _x;
+                              #endif
+                                  /// <remarks>Documents the next field</remarks>
+                                  int _y;
+
+                                  {|RH8401:///|} Offered
+                                  int A;
+
+                                  /** <summary>Old</summary> */
+                                  {|RH8401:///|} Withheld for the comment in front of it
+                                  // Reworded
+                                  /// <summary>New</summary>
+                                  int B;
+
+                                  {|RH8401:///|} Withheld for the directive
+                              #if X
+                                  int _z;
+                              #endif
+                                  int D;
+
+                                  void M()
+                                  {
+                                      {|RH8401:///|} Offered too
+                                      M();
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       {|RH8401:///|} <summary>Withheld for its XML</summary>
+                                   #if X
+                                       int _x;
+                                   #endif
+                                       /// <remarks>Documents the next field</remarks>
+                                       int _y;
+
+                                       // Offered
+                                       int A;
+
+                                       /** <summary>Old</summary> */
+                                       {|RH8401:///|} Withheld for the comment in front of it
+                                       // Reworded
+                                       /// <summary>New</summary>
+                                       int B;
+
+                                       {|RH8401:///|} Withheld for the directive
+                                   #if X
+                                       int _z;
+                                   #endif
+                                       int D;
+
+                                       void M()
+                                       {
+                                           // Offered too
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            foreach (var documentationMode in new[] { DocumentationMode.Parse, DocumentationMode.None })
+            {
+                await Verify(ConvertEndOfLine(source, endOfLine),
+                             ConvertEndOfLine(fixedSource, endOfLine),
+                             test =>
+                             {
+                                 test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                 test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                 test.NumberOfIncrementalIterations = 2;
+                                 test.NumberOfFixAllIterations = 1;
+                                 test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
+                                                                                                                          projectId,
+                                                                                                                          documentationMode));
+                             });
+            }
         }
     }
 
