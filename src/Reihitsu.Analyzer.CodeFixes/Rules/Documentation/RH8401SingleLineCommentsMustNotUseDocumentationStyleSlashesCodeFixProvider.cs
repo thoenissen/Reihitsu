@@ -80,6 +80,25 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
                || text.IndexOf('\u001A') >= 0;
     }
 
+    /// <summary>
+    /// Determines whether the conversion could change which comments document a declaration: the comment documents one, and
+    /// a <c>/** */</c> comment, or a <c>///</c> comment that holds XML, stands in front of it. An ordinary comment in its
+    /// place can detach that earlier comment from the declaration, or let it document the declaration again
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns><see langword="true"/> if the conversion could change the documentation of a declaration</returns>
+    private static bool CouldChangeDocumentation(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        var commentTrivia = documentationComment.ParentTrivia;
+
+        // With parsed documentation comments, one behind code is leading trivia of the next token as well
+        return commentTrivia.Token.LeadingTrivia.TakeWhile(trivia => trivia != commentTrivia)
+                                                .Any(static trivia => trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
+                                                                      || (trivia.GetStructure() is DocumentationCommentTriviaSyntax earlierComment
+                                                                          && DocumentationAnalysisUtilities.HoldsXml(earlierComment)))
+               && DocumentingCommentUtilities.IsDocumentingComment(commentTrivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+    }
+
     #endregion // Methods
 
     #region CodeFixProvider
@@ -120,7 +139,8 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
             var documentationComment = trivia.Token.Parent?.AncestorsAndSelf().OfType<DocumentationCommentTriviaSyntax>().FirstOrDefault();
 
             if (documentationComment == null
-                || HasStrayCharacterInFrontOfExterior(documentationComment, sourceText))
+                || HasStrayCharacterInFrontOfExterior(documentationComment, sourceText)
+                || CouldChangeDocumentation(documentationComment))
             {
                 continue;
             }

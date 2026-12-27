@@ -150,6 +150,17 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
+    /// Determines whether a documentation comment holds XML: any XML node other than text, such as an element, an empty
+    /// element, an XML comment, a CDATA section, or a processing instruction. Character references are text
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns><see langword="true"/> if the comment holds XML</returns>
+    internal static bool HoldsXml(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        return documentationComment.Content.Any(static node => node.IsKind(SyntaxKind.XmlText) == false);
+    }
+
+    /// <summary>
     /// Gets the <c>///</c> documentation comments that start behind code on their line and document a declaration
     /// (SHARED-DOC-004). A comment behind code that documents nothing stays there (FMT-DOC-003) and is not returned
     /// </summary>
