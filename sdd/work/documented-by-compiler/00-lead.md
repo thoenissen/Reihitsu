@@ -48,6 +48,11 @@ Batch 1 (questions 1 to 3 of 01-spec-author.md), answered "as recommended":
 | 3 | Shape questions | `<Param>`/`<Typeparam>` as the description of a parameter; `<Code>`/`<Example>` protecting their content | As the spec author proposes in 01: the first stays with thoenissen/Reihitsu#1449, the second is unchanged | #1449 owns the binding of parameters; RH8107-003 decides the second | No output changes | none |
 | 4 | Draft | A well-formed comment next to a malformed one of the same declaration also documents nothing | Yes, answered pattern of 1A; goes under the PR's Review notes with input and output | 1A's reason: the compiler writes no documentation for such a declaration; one malformed comment discards the whole entry | Decided by the pattern of answer 1A | 6648753 |
 | 5 | Draft | RH8108 on a partial type with several type parameters | Answer 3A per type parameter; goes under the PR's Review notes | Each type parameter is its own finding; 3A's reason is one finding per missing description | Decided by the pattern of answer 3A | 6648753 |
+| 6 | After skeptic | Question 1 of 02: documentation that stands only above an ordinary comment | It documents nothing (option A); goes under the PR's Review notes with input and output | Reason of answer 2A: such a comment never reaches the generated documentation; 1A: what the compiler does not write documents nothing | Decided by the pattern of answers 1A and 2A | amendment |
+| 7 | After skeptic | Question 7 of 02: RH8107/RH8202 fix whose removal would bring an ignored comment back into use | Withhold the fix; the condition states the cause (03, Internal choices 2); Review notes name the class | `sdd/policy.md`, Code-fix coverage: rare input class | Withholding for a rare class is not in question | amendment |
+| 8 | After skeptic | Internal choices 1 to 8 of 03 | Adopt all as recommended; 4 and 7 follow the answers to batch 2. RH8101 on a partial type keeps its output | They remove contradictions with accepted requirements and add missing rows | No output beyond the listed answers; the nested rows (5) are decided by documentation-tag-casing.md | amendment |
+| 9 | After skeptic | Architecture findings of 03: several owners of "which comments count" and of the exact tag-name comparison | Change the structure in this run: one owner each, `DocumentingCommentUtilities` for the first; the case-insensitive comparison stays for SHARED-DOC-019 and sample tags | The run changes every copy anyway, and a narrow fix would add more | Structure only; analysis code, so outside escalation 9 | implementation |
+| 10 | After skeptic | RH8309 across joined comments fixed in one application (issue goal) | Dropped | RH8309-007 withholds the fix for a later comment; formatting joins the comments first | Unchanged requirement decides it | none |
 
 ## Follow-up candidates
 
@@ -61,4 +66,17 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Next: skeptic (03), amendment, then batch 2 to the maintainer.
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Next: answers, then amendment by the spec author.
+
+## Batch 2 labels
+
+| Chat | Option A | Option B | Option C |
+|---|---|---|---|
+| 1 | elements in a later comment are checked | as today | - |
+| 2 | RH8309 at most once per declaration (B of 02/03) | once per comment (A of 02/03) | as today |
+| 3 | A of 02 | as today | as A, but of two undocumented merged blocks only the first is reported |
+| 4 | only the malformed block (A of 02) | every block (B of 02) | - |
+| 5 | `<PlaceHolder>` stays reported (B of 02) | not reported (A of 02) | - |
+| 6 | report on the malformed part (A of 03 N1) | on the first part (B of N1) | - |
+| 7 | generated documentation does not count (B of 03 N2) | it counts (A of N2) | - |
+| 8 | new section in general-notes.md (A of 03 N3) | no change | - |
