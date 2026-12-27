@@ -21,12 +21,13 @@
 
 ## Maintainer answers
 
-_None yet._
+Batch 1 (shape questions 1 to 3 of `01-spec-author.md`): asked, waiting for the answer.
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | A file name that breaks the header (U+2028 in the name) | Withhold the RH8402 fix for that file, keep the diagnostic, state it in RH8402-005 by its cause | The result would not compile | SHARED-FIX-003 already demands it; rare input class | - |
 
 ## Follow-up candidates
 
@@ -34,4 +35,4 @@ _None yet._
 
 ## State
 
-Audited SHA: none. Next step: spec author.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Next step: record the maintainer's answers, then continue the spec author for the full draft.
