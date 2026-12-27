@@ -42,6 +42,15 @@ internal interface IFileSystem
     Task<string> ReadSourceHeaderAsync(string path, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Reads the text of a file whose invalid bytes do not keep it from being read: the encoding is taken from the byte order
+    /// mark, or is UTF-8 without one, and each sequence that is not valid in it is read as U+FFFD (CLI-028)
+    /// </summary>
+    /// <param name="path">The path of the file to read</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
+    /// <returns>A task that represents the asynchronous read operation, containing the text</returns>
+    Task<string> ReadTextWithReplacementAsync(string path, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Writes content to a file, creating or overwriting it; a write takes no cancellation token, because a write that has
     /// started and is then interrupted leaves a truncated file (CLI-022)
     /// </summary>

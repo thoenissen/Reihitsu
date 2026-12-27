@@ -176,6 +176,12 @@ internal sealed class SharedFileFileSystem : IFileSystem
     }
 
     /// <inheritdoc/>
+    public Task<string> ReadTextWithReplacementAsync(string path, CancellationToken cancellationToken)
+    {
+        return ReadSourceHeaderAsync(path, cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public async Task WriteAllTextAsync(string path, string content, Encoding encoding)
     {
         lock (_gate)
