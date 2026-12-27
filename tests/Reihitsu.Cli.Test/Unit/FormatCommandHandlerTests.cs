@@ -697,6 +697,8 @@ public sealed class FormatCommandHandlerTests
     [DataRow("file.G.cs")]
     [DataRow("file.G.I.cs")]
     [DataRow("file.g.I.cs")]
+    [DataRow("file.GENERATED.cs")]
+    [DataRow("TEMPORARYGENERATEDFILE_file.cs")]
     [Requirement("CLI-007")]
     public async Task ExecuteAsyncSkipsGeneratedFileNamesInOtherCasing(string fileName)
     {
@@ -725,8 +727,7 @@ public sealed class FormatCommandHandlerTests
 
     /// <summary>
     /// Verifies that <see cref="FormatCommandHandler.ExecuteAsync"/> formats files whose names end like a generated-file name
-    /// without its leading dot, because only the endings <c>.Designer.cs</c>, <c>.g.cs</c>, and <c>.g.i.cs</c> mark a file
-    /// as generated
+    /// without its leading dot, or hold the start of one behind other text, because neither marks a file as generated
     /// </summary>
     /// <param name="fileName">The ordinary file name</param>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -735,6 +736,8 @@ public sealed class FormatCommandHandlerTests
     [DataRow("FormDesigner.cs")]
     [DataRow("Log.cs")]
     [DataRow("Big.i.cs")]
+    [DataRow("Regenerated.cs")]
+    [DataRow("MyTemporaryGeneratedFile_file.cs")]
     [Requirement("CLI-007")]
     public async Task ExecuteAsyncFormatsFileNamesThatOnlyResembleGeneratedNames(string fileName)
     {

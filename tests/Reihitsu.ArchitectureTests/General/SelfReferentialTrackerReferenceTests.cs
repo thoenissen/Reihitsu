@@ -39,10 +39,8 @@ public sealed class SelfReferentialTrackerReferenceTests
     private const string RepositoryName = "Reihitsu";
 
     /// <summary>
-    /// File-name suffixes that mark generated source excluded from the scan, matching
-    /// <c>Reihitsu.Cli.FileSelection.IsGeneratedFile</c>. That helper is <see langword="internal"/> to
-    /// <c>Reihitsu.Cli</c> with no <c>InternalsVisibleTo</c> to this project — hence no resolvable <c>cref</c>
-    /// above — so this repeats the list rather than referencing it
+    /// File-name suffixes that mark generated source excluded from the scan of this repository's own files. This is the scan's own
+    /// list, not the one of <c>reihitsu-format</c>, which SHARED-GEN-001 states
     /// </summary>
     private static readonly string[] _generatedFileSuffixes = [".Designer.cs", ".g.cs", ".g.i.cs"];
 
