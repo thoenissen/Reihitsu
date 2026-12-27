@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8402-008 (new), RH8402-002, RH8402-003, RH8402-005, RH8402-006 |
 
@@ -134,6 +134,23 @@ Fix after:
 System.Console.WriteLine();
 ```
 
+### 6. An old header on the line of the code behind `#!`
+
+```csharp
+#!/usr/bin/env dotnet
+/* Copyright (c) Old Corp. */ System.Console.WriteLine();
+```
+
+Reported before and after. Fix before, which does not compile:
+
+```csharp
+// Copyright (c) Example.
+#!/usr/bin/env dotnet
+/* Copyright (c) Old Corp. */ System.Console.WriteLine();
+```
+
+After: no fix offered. Replacing the old header would change a line on which a comment and code stand together (SHARED-FIX-017). The same line at the start of a file without `#!` has no fix today either.
+
 ### Unchanged: another directive starts the file
 
 A file that starts with `#:property X=1` still gets the header in front of that line, which compiles.
@@ -142,7 +159,11 @@ A file that starts with `#:property X=1` still gets the header in front of that 
 
 ### The header stands behind the `#!` line (maintainer, answer 1A)
 
-The maintainer chose this for the five cases above and the unchanged one: it is the only reading under which such a file carries the header, is checked for it, and compiles. The line behind `#!` is treated as the first line of any other file is, and `#!` is the only line the header moves behind.
+The maintainer chose this for changes 1 to 5 and the unchanged case: it is the only reading under which such a file carries the header, is checked for it, and compiles. The line behind `#!` is treated as the first line of any other file is, and `#!` is the only line the header moves behind.
+
+### An old header on the line of the code gets no fix (covered by the maintainer's answer 1A)
+
+Change 6 was not shown in the question. The answer's reason decides it: the line behind `#!` is treated as the first line of any other file is, and there SHARED-FIX-017 withholds the fix that would replace an old header on a line of code.
 
 ### The comparison uses the first line break behind the `#!` line
 
