@@ -1,2 +1,0 @@
-/// <summary>
-public class Open { }
