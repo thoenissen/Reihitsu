@@ -49,6 +49,9 @@ Batch 3: the maintainer chose the recommended option.
 | 4 | Spec draft | Does `scripts/trace.sh` follow the setting? | Yes; the trivia-free measurement does not | The trace promises the checks of `reihitsu-format` | Repository tooling | 27e2c9d |
 | 5 | Skeptic | `--max-line-length` and CLI-029; an `.editorconfig` that links to a missing file | The option does not switch CLI-029 off; the broken link stops the run | Answer 4A names no exception, and such a file cannot be read | An answered pattern covers both; list them in the PR | |
 | 6 | Skeptic | Findings 1, 2, 6 to 12 of `03-skeptic.md` | All taken; the spec author amends the texts, the tests named there are updated by the test implementer | Each is established against the compiler or the draft's own text | They follow from answers 1A to 4A | |
+| 7 | Implementation | Five new types, 544 production lines, an optional `isNotGenerated` parameter | Accepted | They implement the issue's own answers, so escalation 9 does not apply; no assembly is a public API | Structure only | fd9e868 |
+| 8 | Implementation | `scripts/trace.sh` on a file with a generated name below a faulty `reihitsu.json` now exits with 2 | Accepted; it gets a test | It matches `reihitsu-format` (CLI-027) | Repository tooling | fd9e868 |
+| 9 | Implementation | No direct test of `isNotGenerated` | The test implementer adds it, before the cleaner | FMT-PIPE-006 states the statement and its signature now exists | A test only | |
 
 ## Follow-up candidates
 
@@ -56,4 +59,4 @@ None yet.
 
 ## State
 
-Tests written (9dd9bd9, `06`; 132 red). Implementer running (`07-implementer.md`). Then cleaner (`08`), spec checker, pre-auditor steps, auditor.
+Implemented (fd9e868, `07`). Test implementer adds the two tests of rows 8 and 9 (`08`). Then cleaner (`09`), spec checker (`10`), pre-auditor steps, auditor (`11`).
