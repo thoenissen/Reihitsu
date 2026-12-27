@@ -8,7 +8,12 @@
 
 ## Maintainer answers
 
-_None yet._
+Batch 1, the four output questions of `01-spec-author.md`; the maintainer accepted every recommendation:
+
+- **1A** — a new rule RH8310 (warning, on by default, code fix with Fix All), titled as in question 1; RH8307 is unchanged. This also answers escalation 5 (a new rule).
+- **2A** — every nested element the formatter lays out is checked: all except the inline elements (the existing complete list) and everything inside `<code>`.
+- **3A** — each element is judged on its own; a reported element inside another reported one is reported too.
+- **4A** — an end tag behind the last content line, and content beside the end of a start tag that spans lines, are not reported.
 
 ## Decisions taken
 
@@ -22,4 +27,4 @@ _None yet._
 ## State
 
 - Done: spec author, `shape question` (`01-spec-author.md`).
-- Waiting: maintainer answers to output questions 1 to 4 of `01-spec-author.md`, asked in the chat with the same labels. Next: record them, then the spec author writes the full draft.
+- Batch 1 answered. Next: spec author, full draft on 1A, 2A, 3A, 4A; then the skeptic.
