@@ -52,7 +52,8 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer : DiagnosticA
         // Every top-level summary is judged on its own, whatever its position among the others
         var summaryElements = documentationComment.Content
                                                   .OfType<XmlElementSyntax>()
-                                                  .Where(element => element.StartTag.Name.LocalName.ValueText == "summary")
+                                                  .Where(element => XmlDocumentationElementOrderingUtilities.GetDocumentationTagName(element, false)
+                                                                    == "summary")
                                                   .ToList();
 
         if (summaryElements.Count == 0)

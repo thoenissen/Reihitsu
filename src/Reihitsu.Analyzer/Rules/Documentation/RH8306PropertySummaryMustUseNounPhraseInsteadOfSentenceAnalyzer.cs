@@ -169,8 +169,8 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     }
 
     /// <summary>
-    /// Analyze a property or indexer declaration. Each summary that reads as a sentence is reported, whatever its
-    /// position among the others. A part of a partial property or indexer is judged on its own, whatever the other part
+    /// Analyze a property or indexer declaration. Each summary that reads as a sentence is reported, whichever
+    /// documentation comment holds it and whatever its position among the others. A part of a partial property or indexer is judged on its own, whatever the other part
     /// carries
     /// </summary>
     /// <param name="context">Context</param>
@@ -183,9 +183,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
 
         var symbol = context.SemanticModel.GetDeclaredSymbol(declaration, context.CancellationToken) as IPropertySymbol;
         var isBoolean = IsBooleanType(symbol?.Type);
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        var summaryElements = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "summary")
+        var summaryElements = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "summary")
                                                               .OfType<XmlElementSyntax>()
                                                               .Where(summaryElement => IsSentence(GetTextContent(summaryElement), isBoolean));
 

@@ -8,7 +8,6 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
-using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Documentation;
 
@@ -63,36 +62,20 @@ public class RH8201InheritdocShouldBeUsedAnalyzer : DiagnosticAnalyzerBase
 
     /// <summary>
     /// Analyzes documentation comments on members that override a base member or implement an interface member and
-    /// reports when no &lt;inheritdoc&gt; tag is present
+    /// reports the first one when none of them holds an &lt;inheritdoc&gt; tag, at the top level or nested
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDocumentationCommentTrivia(SyntaxNodeAnalysisContext context)
     {
         if (context.Node is MemberDeclarationSyntax node)
         {
-            var documentation = node.GetLeadingTrivia()
-                                    .FirstOrDefault(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+            var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(node);
 
-            if (documentation != default
-                && documentation.HasStructure)
+            if (documentationComment != null
+                && DirectDocumentationSyntaxChecker.HasNestedTag(node, "inheritdoc") == false
+                && InheritsDocumentation(node, context.SemanticModel, context.CancellationToken))
             {
-                static bool ContainsInheritDoc(SyntaxNode checkNode)
-                {
-                    return checkNode switch
-                           {
-                               XmlElementStartTagSyntax element => element.Name.LocalName.ValueText.Equals("inheritdoc",
-                                                                                                           StringComparison.InvariantCultureIgnoreCase),
-                               XmlEmptyElementSyntax element => element.Name.LocalName.ValueText.Equals("inheritdoc",
-                                                                                                        StringComparison.InvariantCultureIgnoreCase),
-                               _ => checkNode.ChildNodes().Any(ContainsInheritDoc)
-                           };
-                }
-
-                if (ContainsInheritDoc(documentation.GetStructure()) == false
-                    && InheritsDocumentation(node, context.SemanticModel, context.CancellationToken))
-                {
-                    context.ReportDiagnostic(CreateDiagnostic(documentation.GetLocation()));
-                }
+                context.ReportDiagnostic(CreateDiagnostic(documentationComment.ParentTrivia.GetLocation()));
             }
         }
     }

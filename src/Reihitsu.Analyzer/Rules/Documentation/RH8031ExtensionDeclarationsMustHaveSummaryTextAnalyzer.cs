@@ -49,21 +49,19 @@ public class RH8031ExtensionDeclarationsMustHaveSummaryTextAnalyzer : Diagnostic
             return;
         }
 
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var documentation = ExtensionDocumentation.Get(declaration, context.SemanticModel, context.CancellationToken);
+        var summaryNode = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "summary").FirstOrDefault();
 
-        if (documentationComment == null)
+        // Malformed documentation is reported on the keyword only, whatever its summary holds
+        if (summaryNode != null
+            && documentation.Documentation != null
+            && DocumentationAnalysisUtilities.IsEmpty(summaryNode))
+        {
+            context.ReportDiagnostic(CreateDiagnostic(summaryNode.GetLocation()));
+        }
+        else if (documentation.IsDocumented == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(declaration.Keyword.GetLocation()));
-
-            return;
-        }
-
-        var summaryNode = DirectDocumentationSyntaxChecker.GetFirstDirectTag(documentationComment, "summary");
-
-        if (summaryNode == null
-            || DocumentationAnalysisUtilities.IsEmpty(summaryNode))
-        {
-            context.ReportDiagnostic(CreateDiagnostic(summaryNode?.GetLocation() ?? declaration.Keyword.GetLocation()));
         }
     }
 

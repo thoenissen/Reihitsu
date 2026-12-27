@@ -1,6 +1,4 @@
-﻿using System.Collections.Immutable;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
@@ -52,25 +50,21 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer : Diag
         }
 
         var parameters = declaration.ParameterList.Parameters;
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
         if (parameters.Count == 0
-            || documentationComment == null)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
         {
             return;
         }
 
         var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentation(declaration, context.SemanticModel, context.CancellationToken);
 
-        if (XmlDocumentationExpander.HasInheritdoc(documentationComment, expandedDocumentation))
+        if (XmlDocumentationExpander.HasInheritdoc(expandedDocumentation))
         {
             return;
         }
 
-        var documentedParameterNames = XmlDocumentationExpander.GetExpandedElements(expandedDocumentation, "param")
-                                                               .Select(obj => obj.Attribute("name")?.Value)
-                                                               .Where(obj => string.IsNullOrWhiteSpace(obj) == false)
-                                                               .ToImmutableHashSet(StringComparer.Ordinal);
+        var documentedParameterNames = XmlDocumentationExpander.GetDescribedNames(expandedDocumentation, "param");
 
         // A receiver parameter without a name, such as the one of extension(long), has nothing a param element could name
         foreach (var parameter in parameters.Where(parameter => parameter.Identifier.Span.IsEmpty == false

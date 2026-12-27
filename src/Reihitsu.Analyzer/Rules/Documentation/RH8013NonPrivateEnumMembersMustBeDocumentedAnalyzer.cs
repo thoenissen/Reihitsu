@@ -45,7 +45,10 @@ public class RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzer : DiagnosticAna
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
         if (context.Node is not EnumMemberDeclarationSyntax declaration
-            || DocumentationAnalysisUtilities.MatchesAccessibilityGroup(declaration, DocumentationAccessibilityGroup.NonPrivate) == false
+            || DocumentationAnalysisUtilities.MatchesAccessibilityGroup(declaration,
+                                                                        DocumentationAccessibilityGroup.NonPrivate,
+                                                                        context.SemanticModel,
+                                                                        context.CancellationToken) == false
             || DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;

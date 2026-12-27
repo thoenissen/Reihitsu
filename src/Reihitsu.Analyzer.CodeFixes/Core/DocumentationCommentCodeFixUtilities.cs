@@ -1,10 +1,14 @@
-﻿using System.Threading;
+﻿using System.Collections.Generic;
+using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Core;
 using Reihitsu.Formatter;
 using Reihitsu.Formatter.Utilities;
@@ -123,6 +127,68 @@ internal static class DocumentationCommentCodeFixUtilities
     }
 
     /// <summary>
+    /// Determines whether the fix that removes the reported documentation element is offered. Besides the elements that
+    /// <see cref="CanRewriteElement"/> refuses, it is withheld when removing every element the rule reports in the
+    /// declaration's documentation would change which of the other documentation comments document the declaration
+    /// (SHARED-DOC-027)
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="elementSpan">Span of the reported element</param>
+    /// <param name="tagName">Tag name of the elements the rule reports</param>
+    /// <returns><see langword="true"/> if the element can be removed</returns>
+    internal static bool CanRemoveElement(SyntaxNode root, SourceText sourceText, TextSpan elementSpan, string tagName)
+    {
+        if (CanRewriteElement(root, elementSpan) == false
+            || root.FindNode(elementSpan, findInsideTrivia: true, getInnermostNodeForTie: true)
+                   .FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>() is not { } documentationComment)
+        {
+            return false;
+        }
+
+        var token = documentationComment.ParentTrivia.Token;
+
+        // Without another documentation comment in front of the declaration, there is none the removal could affect
+        if (token.LeadingTrivia.Count(SyntaxTriviaUtilities.IsDocumentationCommentTrivia) == 1)
+        {
+            return true;
+        }
+
+        var documentingCommentsStart = DocumentingCommentUtilities.GetDocumentingComments(token)[0].FullSpan.Start;
+        var remainingTrivia = new List<SyntaxTrivia>();
+        var remainingDocumentingComments = 0;
+
+        foreach (var trivia in token.LeadingTrivia)
+        {
+            if (trivia.FullSpan.Start < documentingCommentsStart
+                || trivia.GetStructure() is not DocumentationCommentTriviaSyntax comment)
+            {
+                remainingTrivia.Add(trivia);
+            }
+            else if (GetTextWithoutElements(comment, sourceText, tagName) is not { } remainingText)
+            {
+                // Nothing was removed from the comment, or something else is left in it
+                remainingTrivia.Add(trivia);
+                remainingDocumentingComments++;
+            }
+            else if (remainingText.Length > 0)
+            {
+                remainingTrivia.Add(SyntaxFactory.Comment(remainingText));
+            }
+        }
+
+        // The comments that document a declaration are always the last ones in front of it, so the same number of them means
+        // the same comments
+        var firstDocumentingIndex = DocumentingCommentUtilities.GetFirstDocumentingIndex(SyntaxFactory.TriviaList(remainingTrivia),
+                                                                                         SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+
+        return (firstDocumentingIndex < 0
+                    ? 0
+                    : remainingTrivia.Skip(firstDocumentingIndex).Count(SyntaxTriviaUtilities.IsDocumentationCommentTrivia))
+               == remainingDocumentingComments;
+    }
+
+    /// <summary>
     /// Gets the span which has to be removed to delete a documentation element without touching co-located content
     /// </summary>
     /// <param name="sourceText">Source text</param>
@@ -183,6 +249,64 @@ internal static class DocumentationCommentCodeFixUtilities
     internal static bool IsHorizontalWhitespace(char value)
     {
         return value is ' ' or '\t';
+    }
+
+    /// <summary>
+    /// Gets what is left of a documentation comment that is no documentation comment any more after the elements with the
+    /// given tag name are removed as <see cref="GetElementRemovalSpan"/> states
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="tagName">Tag name</param>
+    /// <returns>
+    /// An empty string when every line is removed, the ordinary comment <c>/***/</c> when that is left, or
+    /// <see langword="null"/> when a documentation comment is left
+    /// </returns>
+    private static string GetTextWithoutElements(DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText, string tagName)
+    {
+        const char removedElement = '\0';
+        const string emptyComment = "/***/";
+
+        var commentSpan = documentationComment.FullSpan;
+        var remainingText = new StringBuilder();
+        var position = commentSpan.Start;
+
+        foreach (var element in DirectDocumentationSyntaxChecker.GetDocumentingTags(documentationComment, tagName))
+        {
+            // An element inside a removed one goes with it
+            if (element.SpanStart < position)
+            {
+                continue;
+            }
+
+            remainingText.Append(sourceText.ToString(TextSpan.FromBounds(position, element.SpanStart)))
+                         .Append(removedElement);
+            position = Math.Min(element.Span.End, commentSpan.End);
+        }
+
+        var textBehindElements = sourceText.ToString(TextSpan.FromBounds(position, commentSpan.End));
+
+        if (documentationComment.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+        {
+            // The white space in front of an element is removed with it, the white space behind the last one is not
+            return position > commentSpan.Start
+                   && textBehindElements == "*/"
+                   && remainingText.Replace(removedElement, ' ').ToString().TrimEnd(' ', '\t') == "/**"
+                       ? emptyComment
+                       : null;
+        }
+
+        var lines = remainingText.Append(textBehindElements)
+                                 .ToString()
+                                 .TrimEnd('\r', '\n')
+                                 .Split('\n');
+
+        return DocumentationCommentUtilities.IsWrittenBehindSource(documentationComment.ParentTrivia, sourceText) == false
+               && Array.TrueForAll(lines,
+                                   static line => line.IndexOf(removedElement) >= 0
+                                                  && DocumentationCommentUtilities.IsExteriorOnly(line.Replace(removedElement, ' ')))
+                   ? string.Empty
+                   : null;
     }
 
     /// <summary>
