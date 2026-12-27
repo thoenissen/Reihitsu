@@ -66,6 +66,8 @@ Batch 4: the maintainer chose the recommended option.
 | 11 | Repair round 2 | A file with a header that cannot be evaluated and `root = true`, below an unreadable file: is the upper one reported? | No, only the nearer one. List it in the PR | Follows answer 2-2A: `root = true` says that the files above do not apply, and here the CLI can read it | An answered pattern covers it | b26dbd8 |
 | 12 | Repair round 2 | A file with `is_global` that holds such a header | Passed over, does not stop the run. List it in the PR | Follows answer 1A and row 3 | An answered pattern covers it | b26dbd8 |
 | 13 | Repair round 2 | Several such headers in one file | One line per file, with the message of the first | 4-1A gives one line per file | An answered pattern covers it | b26dbd8 |
+| 14 | Repair round 2 | Which spelling names an unreadable `.editorconfig` that a Windows run reaches through two spellings? | Either; the line appears once | CLI-006 treats the spellings as one path | Both spellings name the same file; the number of lines and the exit code are decided | 097716c |
+| 15 | Repair round 2 | Finding 1 cannot be shown on Linux, where CI runs | Accepted; the Windows-only tests stay, and the PR says under `Review notes` that the fix was checked by a simulation, not on Windows | The comparer is fixed by the operating system; a seam only for the test is not worth it | A test question | 097716c |
 
 ## Follow-up candidates
 
@@ -78,4 +80,4 @@ Audited d5e08a84 (`12-auditor.md`): findings. Open worklist, repair round 2 of 3
 1. High, same requirement (CLI-028, CLI-007): the cache of `EditorConfigLookup` ignores casing on Windows. Test implementer, then implementer.
 2. Medium: an `.editorconfig` section header that the matcher cannot turn into a pattern (`[[z-a].txt]`). Answered: 4-1A. Then spec author, test implementer, implementer.
 
-Spec amended (b26dbd8, `13`). Next: test implementer (`14`), implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
+Spec amended (b26dbd8, `13`). Tests written (097716c, `14`; 32 red). Next: implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
