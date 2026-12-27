@@ -54,4 +54,9 @@ None yet.
 
 ## State
 
-Audited SHA: none. Next step: full draft by the spec author (`02-spec-author.md`), then the skeptic.
+Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Next step: skeptic (`03-skeptic.md`), then batch 2 before the test implementer.
+
+Open for batch 2:
+
+- RH8031: an empty summary that an `<include>` element brings in (`02-spec-author.md`).
+- RH8030: `<summary><a href="..."/></summary>`, class `S` in entry 2 of the change doc: becomes reported by the wording of answer 3, although the editor shows the address.
