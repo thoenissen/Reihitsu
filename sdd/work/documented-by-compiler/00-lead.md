@@ -67,6 +67,7 @@ Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of 
 | 11 | Amendment | A part marked `[GeneratedCode]` counts as generated for answer 7 of batch 2 | Yes; goes under the PR's Review notes with input and output | SHARED-DIAG-001 counts it as generated code, and the answer's reason (nobody documented the class) is the same | Decided by the pattern of answer 7 | e6991b4 |
 | 12 | Amendment | The rule pages RH8001 to RH8010, RH8035, RH8036 say the summary can be on any part | Say that it is a hand-written part | Answer 7 of batch 2 | Decided by answer 7 | next commit |
 | 13 | Amendment | `squad/deferred/documentation-element-in-second-comment-unreported.md` | The lead deletes it with the run's note | Answered by answer 1 of batch 2 | Internal | publishing |
+| 14 | Amendment | Continue the third spec author twice for one-sentence corrections although its context growth (227 thousand) is above the warm limit | Yes, a departure from the continue-or-fresh table | Its cache was warm and each correction is one paragraph; a fresh agent would read the whole draft again | Process only | none |
 
 ## Follow-up candidates
 
