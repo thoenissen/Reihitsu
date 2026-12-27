@@ -123,7 +123,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
             return new TextSpan(headerStart, 0);
         }
 
-        var (endPosition, commentRunEnd, commentRunLineEnd, hasComment, hasCopyrightComment) = ScanLeadingTrivia(firstToken.LeadingTrivia, headerStart);
+        var (endPosition, commentRunEnd, commentRunLineEnd, hasComment, hasCopyrightComment) = ScanLeadingTrivia(firstToken.LeadingTrivia,
+                                                                                                                 headerStart);
 
         // Only replace the leading comment block when it is an existing copyright header. A leading
         // comment that is not a copyright header (for example a file note) must be preserved, so the
@@ -157,7 +158,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
     /// line, its line break included; whether the run holds a comment; and whether one of its comments holds the word
     /// copyright
     /// </returns>
-    private static (int EndPosition, int CommentRunEnd, int CommentRunLineEnd, bool HasComment, bool HasCopyrightComment) ScanLeadingTrivia(SyntaxTriviaList leadingTrivia, int headerStart)
+    private static (int EndPosition, int CommentRunEnd, int CommentRunLineEnd, bool HasComment, bool HasCopyrightComment) ScanLeadingTrivia(SyntaxTriviaList leadingTrivia,
+                                                                                                                                            int headerStart)
     {
         var endPosition = headerStart;
         var commentRunEnd = headerStart;
