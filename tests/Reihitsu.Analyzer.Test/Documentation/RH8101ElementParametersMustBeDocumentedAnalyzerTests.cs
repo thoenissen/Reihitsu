@@ -720,5 +720,79 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzerTests : AnalyzerTest
         await Verify(source, Diagnostics(RH8101ElementParametersMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: the argument list parameter is not reported, and the parameter in front of it is
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8101-001")]
+    public async Task VerifySpecificationExampleArgumentListParameterIsNotReported(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public static class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name="a">A</param>
+                                  public static void Run(int a, __arglist)
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  public static void Stop(int {|RH8101:a|}, __arglist)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the argument list parameter is not reported on a method without other parameters, a constructor, and a primary
+    /// constructor, while a parameter whose verbatim name is the same word is
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8101-001")]
+    public async Task VerifyArgumentListParameterIsNotReportedOnConstructors(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public class Service
+                              {
+                                  /// <summary>Service</summary>
+                                  public Service(int {|RH8101:a|}, __arglist) { }
+
+                                  /// <summary>Runs</summary>
+                                  public void Run(__arglist) { }
+
+                                  /// <summary>Runs</summary>
+                                  public static void Verbatim(int {|RH8101:@__arglist|}) { }
+
+                                  /// <summary>Runs</summary>
+                                  /// <param name="__arglist">Number</param>
+                                  public static void Documented(int @__arglist) { }
+                              }
+
+                              /// <summary>Primary</summary>
+                              public class Primary(int {|RH8101:a|}, __arglist) { }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
     #endregion // Tests
 }

@@ -8,8 +8,8 @@ using Reihitsu.Analyzer.Test.Base;
 namespace Reihitsu.Analyzer.Test.Documentation;
 
 /// <summary>
-/// Tests for the parts of a partial member whose documentation the rules that require an element leave open: malformed XML, and a
-/// tag name or a <c>name</c> attribute in another form. A part gets the verdict of a declaration in one part with the same comments
+/// Tests for the parts of a partial member whose documentation has malformed XML, or a tag name or a <c>name</c> attribute in
+/// another form. A part gets the verdict of a declaration in one part with the same comments
 /// </summary>
 [TestClass]
 public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTestsBase
@@ -159,8 +159,8 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     }
 
     /// <summary>
-    /// Verifies the specification example with a <c>name</c> attribute and a tag name in a form that the rules leave open: a part is
-    /// judged as a declaration in one part with the same comment
+    /// Verifies the specification example with a <c>name</c> attribute and a tag name that do not count: a part is judged
+    /// as a declaration in one part with the same comment
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -201,7 +201,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
                                   /// Closes
                                   /// </summary>
                                   /// <Param name="value">Value</Param>
-                                  public void Close(int value)
+                                  public void Close(int {|RH8101:value|})
                                   {
                                   }
 
@@ -209,7 +209,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
                                   /// Stops
                                   /// </summary>
                                   /// <Param name="value">Value</Param>
-                                  public partial void Stop(int value);
+                                  public partial void Stop(int {|RH8101:value|});
 
                                   /// <summary>
                                   /// Stops
@@ -327,7 +327,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
 
     /// <summary>
     /// Verifies a param or typeparam element whose tag name has another letter case, a namespace prefix, or an XML
-    /// namespace counts for its own part, as on a declaration in one part
+    /// namespace does not count for either part, as on a declaration in one part
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
@@ -339,10 +339,11 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8108", "/// <x:summary xmlns:x=\"u\">Runs</x:summary>\n/// <x:typeparam xmlns:x=\"u\" name=\"T\">Element</x:typeparam>\n/// <x:param xmlns:x=\"u\" name=\"value\">Value</x:param>\n/// <x:returns xmlns:x=\"u\">Result</x:returns>")]
     [DataRow("RH8101", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [DataRow("RH8108", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
+    [Requirement("SHARED-DOC-012")]
     [Requirement("SHARED-DOC-022")]
-    public async Task VerifyParameterTagNameInOtherFormCountsForItsOwnPart(string diagnosticId, string comments)
+    public async Task VerifyParameterTagNameInOtherFormDoesNotCountForEitherPart(string diagnosticId, string comments)
     {
-        await VerifyRule(diagnosticId, NotReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
+        await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
     }
 
     /// <summary>
