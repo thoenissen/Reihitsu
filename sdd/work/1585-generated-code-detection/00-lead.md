@@ -56,4 +56,4 @@ None yet.
 
 ## State
 
-Batch 3 answered. Next: spec author writes 3-1A (`05-spec-author.md`), then the test implementer (`06`).
+Tests written (9dd9bd9, `06`; 132 red). Implementer running (`07-implementer.md`). Then cleaner (`08`), spec checker, pre-auditor steps, auditor.
