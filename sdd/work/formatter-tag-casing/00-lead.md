@@ -23,7 +23,16 @@ FMT-DOC-008, FMT-DOC-017, and FMT-DOC-018 each state a case-insensitive comparis
 
 ## Maintainer answers
 
-None in this run yet. The issue records an earlier decision: the formatter treats documentation tag names case-sensitively, as the compiler does.
+The issue records an earlier decision: the formatter treats documentation tag names case-sensitively, as the compiler does.
+
+The maintainer answered the first batch (the questions as `01-spec-author.md` states them) with "as recommended":
+
+| Question | Answer |
+|---|---|
+| 1 — inline tag in another casing | A: laid out like every other unknown element; RH8307 reports it at the top level |
+| 2 — elements inside `<Code>` in another casing | B: a `code` element in any casing keeps its sample |
+| 3 — wrongly cased summary on several lines | A: laid out like every other element |
+| 4 — inline and `<code>` elements in a default XML namespace | A: unknown elements |
 
 ## Decisions taken
 
@@ -38,6 +47,6 @@ None yet.
 
 ## State
 
-Four shape questions of `01-spec-author.md` were asked in the chat as the first batch. Waiting for the maintainer. Then: continue the spec author with the answers for the full draft.
+First batch answered. Next step: spec author, full draft.
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it.
