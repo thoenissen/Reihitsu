@@ -374,6 +374,44 @@ public partial class Context { }
 
 RH8001 was reported on the second part of `Settings` and on the first part of `Context`; now it is reported on the first part of `Context` only.
 
+Malformed XML in a generated part changes nothing for the parameters of a primary constructor either, whether the part carries the attribute or lies in a generated file:
+
+```csharp
+using System.CodeDom.Compiler;
+
+/// <summary>Base</summary>
+/// <param name="a">A</param>
+public class Base(int a) { }
+
+/// <inheritdoc/>
+public partial class First(int a) : Base(a) { }
+
+/// <remarks>a & b</remarks>
+[GeneratedCode("Generator", "1.0")]
+public partial class First { }
+
+/// <summary>Second</summary>
+/// <param name="a">A</param>
+public partial class Second(int a) : Base(a) { }
+
+/// <remarks>a & b</remarks>
+[GeneratedCode("Generator", "1.0")]
+public partial class Second { }
+
+/// <summary>Third</summary>
+public partial class Third(int a) : Base(a) { }
+
+/// <remarks>a & b</remarks>
+[GeneratedCode("Generator", "1.0")]
+public partial class Third { }
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8101 on `a` of `First` | not reported | not reported |
+| RH8101 on `a` of `Second` | reported | not reported |
+| RH8101 on `a` of `Third`, which no part describes | reported | reported |
+
 The rule pages of RH8001 to RH8010, RH8035, and RH8036 gain this paragraph, with the kind of type the page is about:
 
 > The parts of a `partial` class count together: the access modifier can be on any part, and the `<summary>` or `<inheritdoc/>` on any hand-written part. Documentation in generated code does not count, and a class without documentation is reported once.
@@ -756,7 +794,7 @@ public static class Extensions
 
 > ## Documentation comments the compiler ignores
 >
-> The documentation rules (`RH8###`) read the documentation the compiler writes. A `///` or `/** */` comment does not count as documentation when its XML is not well-formed, for example because of `&` instead of `&amp;` or `List<T>` instead of `List&lt;T&gt;`, or when an ordinary comment or a directive such as `#region` stands between it and a later documentation comment. The declaration is then reported as undocumented.
+> The documentation rules (`RH8###`) read the documentation the compiler writes. A `///` or `/** */` comment does not count as documentation when its XML is not well-formed, for example because of `&` instead of `&amp;` or `List<T>` instead of `List&lt;T&gt;`, or when an ordinary comment or a directive such as `#region` stands between it and a later documentation comment. A declaration without any other documentation is then reported as undocumented. When the XML of one comment is not well-formed, the other comments of the declaration do not count either.
 
 ## Decisions
 
@@ -785,6 +823,10 @@ Decided by the maintainer: the report stands on the first malformed part, for th
 ### `<inheritdoc/>` next to a malformed part does not exempt a primary constructor
 
 Decided by the maintainer: RH8101 reports the parameter of a primary constructor whose part has `<inheritdoc/>` when the XML of another part is malformed, because the compiler discards the documentation of the whole type. A `<param>` element on the part, and the same comments on a type in one part, get the same report.
+
+### Malformed XML in a generated part does not discard the description of a parameter
+
+Decided by the maintainer, for RH8101: when the malformed part of the previous decision is generated code, the parameter is judged by what the hand-written parts say. `<inheritdoc/>` there exempts it, and a `<param>` element there describes it, although the compiler discards both. The user has written the description and cannot repair the generated comment. What a well-formed generated part says about a parameter was not part of the question and keeps its output.
 
 ### Documentation in a generated part does not count
 
@@ -820,7 +862,7 @@ Decided by the maintainer: `<PlaceHolder>` and `<x:placeholder>` stay reported. 
 
 ### The general notes name the comments that do not count
 
-Decided by the maintainer: the section of entry 10 is added. The message of a rule names a missing comment, and the user sees one.
+Decided by the maintainer: the section of entry 10 is added. The message of a rule names a missing comment, and the user sees one. The last two sentences were decided separately: a declaration is not reported when another comment documents it, except next to a comment that is not well-formed, which takes the others with it.
 
 ## Alternatives considered
 
@@ -832,6 +874,7 @@ Decided by the maintainer: the section of entry 10 is added. The message of a ru
 - **Name RH8205 as the only report for `<Summary>`** — rejected: the declaration has no summary, and a project may turn RH8205 off.
 - **Report a partial type with a malformed part on its first undocumented part** — rejected: writing a summary there does not correct the type.
 - **Count the documentation of a generated part** — rejected: the report of every undocumented view model would be lost.
+- **Report a described parameter of a primary constructor when a generated part is malformed** — rejected: it follows the compiler literally, but the user cannot correct the generated part.
 - **Report every merged extension declaration when one is malformed** — rejected: it follows the compiler literally, but the comments of the others need no change.
 - **Report one element out of order per comment (RH8309)** — rejected: the comments are one documentation.
 - **Leave elements in a later comment unreported** — rejected: a blank line would keep deciding whether the same element is reported.

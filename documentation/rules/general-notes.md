@@ -30,7 +30,7 @@ Generated code is not analyzed. This covers files with names such as `*.g.cs` or
 
 ## Documentation comments the compiler ignores
 
-The documentation rules (`RH8###`) read the documentation the compiler writes. A `///` or `/** */` comment does not count as documentation when its XML is not well-formed, for example because of `&` instead of `&amp;` or `List<T>` instead of `List&lt;T&gt;`, or when an ordinary comment or a directive such as `#region` stands between it and a later documentation comment. The declaration is then reported as undocumented.
+The documentation rules (`RH8###`) read the documentation the compiler writes. A `///` or `/** */` comment does not count as documentation when its XML is not well-formed, for example because of `&` instead of `&amp;` or `List<T>` instead of `List&lt;T&gt;`, or when an ordinary comment or a directive such as `#region` stands between it and a later documentation comment. A declaration without any other documentation is then reported as undocumented. When the XML of one comment is not well-formed, the other comments of the declaration do not count either.
 
 ## A diagnostic without a code fix
 
