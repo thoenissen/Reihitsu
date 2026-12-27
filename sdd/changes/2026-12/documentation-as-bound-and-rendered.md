@@ -22,7 +22,7 @@ Nothing changes for these neighbours:
 - `<param name="value">` as the only element of an indexer with a setter: RH8102 reports it because of its position (SHARED-DOC-021);
 - an empty summary on one of several merged `extension` blocks: RH8031 reports it, although another block has a summary with text;
 - an empty summary on an explicit interface implementation whose documentation is malformed XML: nothing reports it, as the compiler discards that documentation (SHARED-DOC-025);
-- an empty summary that an `<Include>` element, in this casing, brings in at the top level: RH8030 reports nothing, and RH8031 reports the `extension` keyword when nothing else documents the declaration;
+- a summary without text that an `<Include>` element, in this casing, brings in at the top level: RH8030 reports nothing. For a summary that is empty or holds only white space, RH8031 reports the `extension` keyword when nothing else documents the declaration, as before; for one that has content but no text, that report is new (entry 2);
 - the parts of a partial method, property, indexer, or event: each is judged by its own comments;
 - a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
 - the rule pages: what they say holds as before.
@@ -150,13 +150,31 @@ public class W { }
 
 /// <summary><Inheritdoc cref="J"/></summary>
 public class X { }
+
+/// <summary><see cref=""/></summary>
+public class Y { }
+
+/// <summary><see cref="T:"/></summary>
+public class Z { }
+
+/// <summary><see cref="Nope"/></summary>
+public class AA { }
+
+/// <summary><see xmlns:x="urn:x"/></summary>
+public class AB { }
+
+/// <summary><see xmlns="urn:x"/></summary>
+public class AC { }
+
+/// <summary><see xmlns=""/></summary>
+public class AD { }
 ```
 
 | Summary of | Before | After |
 |---|---|---|
 | `A` to `H` | not reported | RH8030 on `<summary>` |
-| `I` to `O`, `S`, and `T` | not reported | not reported |
-| `P`, `Q`, `R`, and `U` to `X` | not reported | RH8030 on `<summary>` |
+| `I` to `O`, `S`, `T`, `AA`, and `AB` | not reported | not reported |
+| `P`, `Q`, `R`, `U` to `Z`, `AC`, and `AD` | not reported | RH8030 on `<summary>` |
 
 RH8205 reports the names in another casing, `SEE` and `Inheritdoc`, before and after.
 
@@ -198,6 +216,9 @@ An `<include>` element counts by what it brings in. With a file `docs.xml` next 
     <words><c>From the file</c></words>
     <empty><para/></empty>
     <markup><summary><para/></summary></markup>
+    <blank><summary>&#x200B;</summary></blank>
+    <nothing><see cref=""/></nothing>
+    <unresolved><see cref="Nope"/></unresolved>
 </doc>
 ```
 
@@ -217,19 +238,32 @@ public class D { }
 /// <summary><Include file='docs.xml' path='doc/words/*'/></summary>
 public class E { }
 
+/// <summary><include file='docs.xml' path='doc/nothing/*'/></summary>
+public class F { }
+
+/// <summary><include file='docs.xml' path='doc/unresolved/*'/></summary>
+public class G { }
+
 /// <summary>Extensions</summary>
 public static class Extensions
 {
     /// <include file='docs.xml' path='doc/markup/*'/>
     extension(string value) { }
+
+    /// <Include file='docs.xml' path='doc/markup/*'/>
+    extension(int value) { }
+
+    /// <Include file='docs.xml' path='doc/blank/*'/>
+    extension(long value) { }
 }
 ```
 
 | Declaration | Before | After |
 |---|---|---|
-| `A` and `D` | not reported | not reported |
-| `B`, `C`, and `E` | not reported | RH8030 on `<summary>` |
-| the extension block | not reported | RH8031 on the `<include>` element, as for an included `<summary></summary>` (entry 3) |
+| `A`, `D`, and `G` | not reported | not reported |
+| `B`, `C`, `E`, and `F` | not reported | RH8030 on `<summary>` |
+| the extension block of `string` | not reported | RH8031 on the `<include>` element, as for an included `<summary></summary>` (entry 3) |
+| the extension blocks of `int` and `long` | not reported | RH8031 on `extension`, as for a `<summary></summary>` that `<Include>` brings in, before and after |
 
 RH8205 reports `Include`, before and after.
 
@@ -444,6 +478,9 @@ These cases follow from the answer:
 
 - `<see langword=""/>` names nothing, and `<see cref="A"> </see>` shows only the blank between its tags, so neither is text; `<see cref="A"></see>` is the same element as `<see cref="A"/>`, and the editor shows the name.
 - `<a>` is judged like `<see>`, since the editor shows its address in the same way: `<a href="…"> </a>` shows only the blank, and `<a/>` nothing. The editor shows no attribute of an `<img>`.
+- A `cref` counts by what stands behind its prefix, the first character and a colon, because the editor shows only that. The compiler writes `!:` in front of a name it cannot bind, so `<see cref=""/>` becomes `<see cref="!:"/>` and shows nothing, whether it is written or comes from an included file; `<see cref="Nope"/>` becomes `<see cref="!:Nope"/>` and shows `Nope`.
+- The declaration of a prefix is an attribute with a value, and the editor shows it: `urn:x` for `<see xmlns:x="urn:x"/>`. `<see xmlns="urn:x"/>` is in a namespace and so no documentation element, and `<see xmlns=""/>` has an empty value.
+- A summary that has content but no text is no summary with text for RH8031 either where an `<Include>` element at the top level brings it in. That element has no standing as an `<include>`, so the diagnostic is on the `extension` keyword, where it is for `<summary></summary>`.
 - An `<include>` that brings nothing in is left in place by the compiler, for example when the file is missing, and then counts by the text inside it like every other element, so `D` in the example with `docs.xml` has text.
 - What an `<include>` brings in is judged as the compiler writes it. An `<Include>` inside the included file is expanded by then, so its content counts.
 

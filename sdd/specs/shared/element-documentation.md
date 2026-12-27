@@ -714,6 +714,7 @@ A `<summary>` element MUST count as without text exactly when nothing in its con
 - **A character** counts as text unless it is white space, a format character (Unicode category Cf), such as a zero-width space (`&#x200B;`) or a soft hyphen (`&#xAD;`), or a control character (Unicode category Cc), such as `&#x7F;`. A character is a Unicode code point, so one that the compiler holds as a pair of UTF-16 units, such as `&#xE0001;`, has the category of the pair and not of its units. White space is every character that Unicode classifies as white space, a no-break space (`&#160;`) among them. Every other character counts, also one that shows nothing, such as U+3164 or U+2800. It makes no difference whether a character is written directly, as a character reference, or in a CDATA section.
 - **The start of a line of the comment** — the `///` of a documentation comment, and the `*` or run of `*` that starts a line of a `/** */` comment after its leading white space — is part of the line break and does not count. Any other `*`, such as one after a space or in the middle of a line, is a character.
 - **A `<paramref>` or `<typeparamref>` element** counts as text when one of its attributes has a value that holds a character that counts, such as `name="value"`. So does **a `<see>`, `<seealso>`, or `<a>` element** with such an attribute, such as `cref`, `langword`, or `href`, when nothing, not even white space, stands between its tags.
+- **The value of an attribute** is judged as the compiler writes it, and in a `cref` value, whichever element has it, the prefix does not count: the first character and a colon behind it. The compiler writes `!:` in front of a name that it cannot bind, so `cref=""` becomes `cref="!:"` and holds no character that counts, neither where it is written nor where an included file has it, while `cref="Nope"` becomes `cref="!:Nope"` and does. A declaration of a prefix, such as `xmlns:x="urn:x"`, is an attribute like any other. An `xmlns` attribute with a value puts the element in an XML namespace, so it is one of the other elements below (SHARED-DOC-023), and an empty one holds no character.
 - **An `<inheritdoc>` element** counts as text.
 - **An `<include>` element** counts as text when what the compiler writes in its place does. Where the compiler brings nothing in, it writes an XML comment and may leave the element behind it; an `<include>` element that it leaves there counts as every other element does.
 - **Every other element**, and a `<paramref>`, `<typeparamref>`, `<see>`, `<seealso>`, or `<a>` element that does not count for its attributes, counts as text when its own content does.
@@ -723,7 +724,7 @@ The tag names are compared as SHARED-DOC-024 states, so `<SEE cref="A"/>` is one
 
 This requirement does not cover an `<include>` element inside an element whose own XML is malformed.
 
-Why: The summary is the one line the editor's tooltip and the generated documentation show for an element. A summary that shows nothing leaves the reader exactly where a missing summary would, while it looks as if the element were documented. Whether markup stands in it does not matter: an empty paragraph, an XML comment, or a character without a glyph gives the reader no more than a blank does. U+3164 is a letter and U+2800 a symbol to Unicode, so no category tells that they show nothing. A CDATA section is only another way to write characters, and the editor shows them. An element such as `<see cref="A"/>` or `<paramref name="value"/>` has no text of its own, but the editor writes the name it refers to in its place, and `<inheritdoc>` and `<include>` take the text from elsewhere. The editor writes that name for a `<see>` element, and the address for an `<a>` element, only when nothing stands between its tags; otherwise it shows what stands there. It writes no attribute of any other element, such as the `src` of an `<img>`. A tag in another casing is no documentation tag for any other rule either, so it does not stand for text, whatever a tool makes of it.
+Why: The summary is the one line the editor's tooltip and the generated documentation show for an element. A summary that shows nothing leaves the reader exactly where a missing summary would, while it looks as if the element were documented. Whether markup stands in it does not matter: an empty paragraph, an XML comment, or a character without a glyph gives the reader no more than a blank does. U+3164 is a letter and U+2800 a symbol to Unicode, so no category tells that they show nothing. A CDATA section is only another way to write characters, and the editor shows them. An element such as `<see cref="A"/>` or `<paramref name="value"/>` has no text of its own, but the editor writes the name it refers to in its place, and `<inheritdoc>` and `<include>` take the text from elsewhere. The editor writes that name for a `<see>` element, and the address for an `<a>` element, only when nothing stands between its tags; otherwise it shows what stands there. It writes the value of every attribute of such an element, that of a prefix declaration too, but of a `cref` value only what stands behind the prefix, so a reference to nothing leaves nothing to read. It writes no attribute of any other element, such as the `src` of an `<img>`. A tag in another casing is no documentation tag for any other rule either, so it does not stand for text, whatever a tool makes of it.
 
 Example — RH8030:
 
@@ -883,6 +884,26 @@ public class AB
 public class AC
 {
 }
+
+/// {|RH8030:<summary><see cref=""/></summary>|}
+public class AF
+{
+}
+
+/// {|RH8030:<summary><see cref="T:"/></summary>|}
+public class AG
+{
+}
+
+/// {|RH8030:<summary><see xmlns="urn:x"/></summary>|}
+public class AH
+{
+}
+
+/// {|RH8030:<summary><see xmlns=""/></summary>|}
+public class AI
+{
+}
 ```
 
 ```csharp
@@ -956,6 +977,16 @@ public class AD
 public class AE
 {
 }
+
+/// <summary><see cref="Nope"/></summary>
+public class AJ
+{
+}
+
+/// <summary><see xmlns:x="urn:x"/></summary>
+public class AK
+{
+}
 ```
 
 Example — RH8030, with a file `docs.xml` next to the source:
@@ -965,6 +996,9 @@ Example — RH8030, with a file `docs.xml` next to the source:
     <words><c>From the file</c></words>
     <empty><para/></empty>
     <inner><Include file='docs.xml' path='doc/words/*'/></inner>
+    <nothing><see cref=""/></nothing>
+    <unresolved><see cref="Nope"/></unresolved>
+    <prefix><see xmlns:x="urn:x"/></prefix>
 </doc>
 ```
 
@@ -996,6 +1030,21 @@ public class E
 
 /// <summary><include file='docs.xml' path='doc/inner/*'/></summary>
 public class F
+{
+}
+
+/// {|RH8030:<summary><include file='docs.xml' path='doc/nothing/*'/></summary>|}
+public class G
+{
+}
+
+/// <summary><include file='docs.xml' path='doc/unresolved/*'/></summary>
+public class H
+{
+}
+
+/// <summary><include file='docs.xml' path='doc/prefix/*'/></summary>
+public class I
 {
 }
 ```
