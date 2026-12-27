@@ -14,21 +14,21 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Plan
 
-Open issues (8): #1091, #1449, #1092, #1083, #1712, #2514, #2515, #2516. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508).
+Open issues (7): #1449, #1092, #1712, #2516, #2520, #2521, #2522. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519).
 
-Runs in progress: `/squad #1091` (PR #2511). Its diff touches `sdd/specs/README.md` (spec index, a registry file), `PartialMemberUtilities.cs`, the RH8205 analyzer, RH8001–RH8309 specs and pages, and `shared/element-documentation.md`.
+Runs in progress: none.
 
-Start-now set (given 2026-12-27 (e)): `/squad #1083`, `/squad #2514`, `/squad #2515`.
-
-Added by triage (f) (not yet given as start-now): `/squad #2520` (no predecessors); `/squad #2522` (no predecessors); after #2522 merges → `/squad #2521`.
+Start-now set (given 2026-12-27 (h)): `/squad #1449`, `/squad #1712`, `/squad #2516`, `/squad #2522`.
 
 After-merge list:
-- after #1091 merges → `/squad #1449` (`element-documentation.md`, `DocumentationAnalysisUtilities`, RH8030–RH8033, RH8101, RH8105, RH8108, RH8306)
-- after #1091 merges → `/squad #1712` (#1091 holds `sdd/specs/README.md`; #1712, if it becomes a new rule, needs every registry file; once it starts, it must not run at the same time as the 1.12.0 new-rule head `#2145 #2144`)
 - after #1449 merges → `/squad #1092` (`element-documentation.md`, `DocumentationAnalysisUtilities.MatchesAccessibilityGroup`, `SplitElementDocumentationAnalyzerBase`)
-- after #2515 merges → `/squad #2516` (the RH8402 code fix, `RH8402.md`)
+- after #1449 and #1712 merge → `/squad #2520`. The RH8107/RH8202 withhold check of SHARED-DOC-028, which #2520 extends to RH8204, lives in `shared/element-documentation.md` (#1449's spec) and `DocumentationCommentCodeFixUtilities.cs` (#1712's fix goes through its `FormatDocumentationElementInDocumentAsync`).
+- after #2522 merges → `/squad #2521` (region formatting phase, `formatter/region-formatting.md`)
+- #1712, if it becomes a new rule, holds every registry file: the 1.12.0 new-rule head `#2145 #2144` must not run at the same time.
 
 ## Status
+
+Status 2026-12-27 (h): batch — merges since (e): #2511 (#1091), #2517 (#1083), #2518 (#2514), #2519 (#2515); start-now set given: #1449, #1712, #2516, #2522; #2520 held behind #1449 and #1712.
 
 Status 2026-12-27 (g): triage (f) answered 1A; milestones set and comments posted on #2520, #2521, #2522.
 
@@ -46,4 +46,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-`/coordinator batch`: apply the merges since (e) (#2511, #2517, #2518, #2519) and the triage additions of (f).
+The maintainer starts `/squad #1449`, `/squad #1712`, `/squad #2516`, `/squad #2522`; after merges, `/coordinator batch`.
