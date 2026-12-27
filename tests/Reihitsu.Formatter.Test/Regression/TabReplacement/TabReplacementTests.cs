@@ -351,30 +351,137 @@ public class TabReplacementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a tab inside a region description is kept in the <c>#region</c> line and in the description
+    /// Verifies that a tab inside a region description becomes four spaces in the <c>#region</c> line and in the description
     /// the <c>#endregion</c> comment repeats, while the tab in front of the description becomes one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-REGION-002")]
     [Requirement("FMT-REGION-007")]
-    public void TabInsideRegionDescriptionIsKeptInBothDirectives()
+    [Requirement("FMT-REGION-008")]
+    public void TabInsideRegionDescriptionBecomesFourSpacesInBothDirectives()
     {
         const string input = "class C\n{\n    #region\tBaz\tqux\n\n    int z;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Baz\tqux\n\n    int z;\n\n    #endregion // Baz\tqux\n}";
+        const string expected = "class C\n{\n    #region Baz    qux\n\n    int z;\n\n    #endregion // Baz    qux\n}";
 
         AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a tab inside a region description and inside the message of a <c>#warning</c> directive is kept
+    /// Verifies that every tab inside a region description becomes four spaces, while a tab inside the message of a
+    /// <c>#warning</c> directive is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
-    public void TabsInsideRegionDescriptionAndWarningMessageAreKept()
+    public void TabsInsideRegionDescriptionAreReplacedAndTabInsideWarningMessageIsKept()
     {
         const string input = "class C\n{\n    #region Fields\tAnd\tMore\n\n    int x;\n\n    #endregion // Fields\tAnd\tMore\n\n#warning keep\tthis\n    int y;\n}";
+        const string expected = "class C\n{\n    #region Fields    And    More\n\n    int x;\n\n    #endregion // Fields    And    More\n\n#warning keep\tthis\n    int y;\n}";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the four spaces the preparation phase writes for a tab at the end of a region's text do not reach
+    /// the output, whose region lines end at their text
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-REGION-004")]
+    [Requirement("FMT-REGION-007")]
+    public void TabAtTheEndOfRegionTextIsRemoved()
+    {
+        const string input = "class C\n{\n    #region Na\t\n\n    int x;\n\n    #endregion // Na\t\n\n    #region\t\n\n    int y;\n\n    #endregion // La\t\n}";
+        const string expected = "class C\n{\n    #region Na\n\n    int x;\n\n    #endregion // Na\n\n    #region\n\n    int y;\n\n    #endregion // La\n}";
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in a region's text becomes four spaces whatever the text looks like: slashes, a quote, or a block comment
+    /// in it, several tabs in a row, a label that is a bare word, nested regions, and a region around the type
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-REGION-002")]
+    [Requirement("FMT-REGION-004")]
+    [Requirement("FMT-REGION-008")]
+    public void TabsInEveryFormOfRegionTextBecomeFourSpacesEach()
+    {
+        const string input = """
+                             #region→File→Top→// c→d
+
+                             class C
+                             {
+                                 #region "a→→b"
+
+                                 int _a;
+
+                                 #endregion→//→Old→name→
+
+                                 #region→
+
+                                 int _b;
+
+                                 #endregion→La→bel /* x→y */→
+
+                                 #region
+
+                                 int _c;
+
+                                 #endregion //→La→bel
+
+                                 #region Out→er
+
+                                 #region In→ner
+
+                                 int _d;
+
+                                 #endregion
+
+                                 #endregion
+                             }
+
+                             #endregion
+                             """;
+        const string expected = """
+                                #region File    Top    // c    d
+
+                                class C
+                                {
+                                    #region "a        b"
+
+                                    int _a;
+
+                                    #endregion // "a        b"
+
+                                    #region
+
+                                    int _b;
+
+                                    #endregion La    bel /* x    y */
+
+                                    #region
+
+                                    int _c;
+
+                                    #endregion //    La    bel
+
+                                    #region Out    er
+
+                                    #region In    ner
+
+                                    int _d;
+
+                                    #endregion // In    ner
+
+                                    #endregion // Out    er
+                                }
+
+                                #endregion // File    Top    // c    d
+                                """;
+
+        AssertRuleResult(input.Replace("→", "\t"), expected);
     }
 
     #endregion // Directives

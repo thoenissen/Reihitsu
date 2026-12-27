@@ -12,7 +12,7 @@ namespace Reihitsu.Analyzer.Test.Formatting;
 /// <summary>
 /// Test methods for <see cref="RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider"/> in documents that hold tabs. The class
 /// covers the condition every code fix shares: a tab RH5601 reports withholds the fix, wherever it stands, and a tab in a
-/// string, a comment, or disabled text does not. It also covers the copy of the whitespace of a line that holds such a tab
+/// string, a comment, disabled text, or the text of a directive other than a region does not. It also covers the copy of the whitespace of a line that holds such a tab
 /// </summary>
 [TestClass]
 public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : BatchCodeFixTestsBase<RH5103CodeMustNotContainMultipleStatementsOnOneLineAnalyzer, RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider>
@@ -182,10 +182,16 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("    string _x = $\"\"\"\n        {1\n→+ 2}\n        \"\"\";", DisplayName = "In a hole of a raw string")]
     [DataRow("#pragma→warning disable CS0169\n    int _x;", DisplayName = "Between the tokens of a directive")]
     [DataRow("→#pragma warning disable CS0169\n    int _x;", DisplayName = "In front of a directive")]
-    [DataRow("#pragma warning disable CS0169 // a→b\n    int _x;", DisplayName = "In a comment behind a directive")]
+    [DataRow("#pragma warning disable CS0169→// a\n    int _x;", DisplayName = "In front of a comment behind a directive")]
     [DataRow("    #region A→B\n\n    int _x;\n\n    #endregion", DisplayName = "In a region name")]
-    [DataRow("#warning a→b", DisplayName = "In the message of a warning")]
-    [DataRow("#line 5 \"a→b\"\n#line default", DisplayName = "In the file name of a line directive")]
+    [DataRow("    #region\n\n    int _x;\n\n    #endregion // A→B", DisplayName = "In the text behind the end of a region without a name")]
+    [DataRow("    #region A→\n\n    int _x;\n\n    #endregion", DisplayName = "At the end of a region name")]
+    [DataRow("#if NEVER\n    #region A→B\n    #endregion\n#endif", DisplayName = "In a region name in a branch the build does not compile")]
+    [DataRow("#warning→a", DisplayName = "In front of the message of a warning")]
+    [DataRow("#line 5→\"a\"\n#line default", DisplayName = "In front of the file name of a line directive")]
+    [DataRow("#pragma→foo a", DisplayName = "In front of the text of an unknown pragma")]
+    [DataRow("#if NEVER\n#:→package Foo\n#endif", DisplayName = "Directly behind the marker of a file-based program directive")]
+    [DataRow("#if NEVER\n#!→/usr/bin/env dotnet\n#endif", DisplayName = "Directly behind the marker of a shebang")]
     [DataRow("#if !NEVER→\n    int _x;\n#endif", DisplayName = "Behind the condition of an active branch")]
     [Requirement("SHARED-FIX-015")]
     public async Task NoFixIsOfferedForATabRH5601ReportsWhereverItStands(string lines)
@@ -210,7 +216,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies the specification example: RH5601 reports a tab in a comment on the line of a directive, so no fix is
+    /// Verifies the specification example: RH5601 reports a tab in the text behind an <c>#endregion</c>, so no fix is
     /// offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
@@ -219,7 +225,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-FIX-015")]
-    public async Task SpecExampleATabInACommentBehindARegionEndWithholdsTheFix(string endOfLine)
+    public async Task SpecExampleATabInTheTextBehindARegionEndWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -334,8 +340,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies the specification example of the other side: with the tab in a comment that is on no line of a directive, the
-    /// fix is offered, under LF and CRLF
+    /// Verifies the specification example of the other side: with the tabs in a comment behind the code, in a comment behind a
+    /// directive, and in the message of a warning, the fix is offered and the tabs stay, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -343,9 +349,11 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-FIX-015")]
-    public async Task SpecExampleATabInACommentOnNoDirectiveLineWithholdsNothing(string endOfLine)
+    public async Task SpecExampleTabsInCommentsAndInTheTextOfOtherDirectivesWithholdNothing(string endOfLine)
     {
         const string source = """
+                              #pragma warning disable CS1591 // c→d
+                              #warning e→f
                               class C
                               {
                                   #region A // B
@@ -359,6 +367,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
                               }
                               """;
         const string fixedSource = """
+                                   #pragma warning disable CS1591 // c→d
+                                   #warning e→f
                                    class C
                                    {
                                        #region A // B
@@ -377,8 +387,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a tab in the text of a literal, in the text of a comment, or in disabled text does not withhold the fix, and
-    /// stays as written
+    /// Verifies that a tab in the text of a literal, in the text of a comment, in disabled text, or in the text of a directive
+    /// other than a region does not withhold the fix, and stays as written
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -398,6 +408,16 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("    /// <summary>a→b\n    ///→</summary>\n    int _x;", DisplayName = "Text of a documentation comment")]
     [DataRow("    /**\n→<summary>a→b</summary> */\n    int _x;", DisplayName = "Delimited documentation comment")]
     [DataRow("#if NEVER\n→int→_x;→// a→b\n#endif", DisplayName = "Disabled text")]
+    [DataRow("#pragma warning disable CS0169 // a→b\n    int _x;", DisplayName = "Comment behind a directive")]
+    [DataRow("#pragma warning disable CS0169 // a→\n    int _x;", DisplayName = "End of a comment behind a directive")]
+    [DataRow("#warning a→b\n    int _x;", DisplayName = "Message of a warning")]
+    [DataRow("#line 5 \"a→b\"\n#line default\n    int _x;", DisplayName = "File name of a line directive")]
+    [DataRow("#pragma foo a→b\n    int _x;", DisplayName = "Text of an unknown pragma")]
+    [DataRow("#pragma foo a→// b\n    int _x;", DisplayName = "In front of slashes in the text of an unknown pragma")]
+    [DataRow("#if NEVER\n#error a→b\n#endif", DisplayName = "Message of an error in a branch the build does not compile")]
+    [DataRow("#if NEVER\n#:package→Foo\n#endif", DisplayName = "Text of a file-based program directive")]
+    [DataRow("#if NEVER\n#:property A=1→2\n#endif", DisplayName = "Value in a file-based program directive")]
+    [DataRow("#if NEVER\n#!/usr/bin/env→dotnet\n#endif", DisplayName = "Text of a shebang")]
     [Requirement("SHARED-FIX-015")]
     public async Task FixIsOfferedForATabRH5601DoesNotReport(string lines)
     {

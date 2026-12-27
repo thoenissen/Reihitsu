@@ -2692,13 +2692,13 @@ A code fix MUST NOT be offered when the document of its diagnostic holds a tab t
 - **Where the tab stands.** It does not matter where in the document the tab stands: on a line the fix changes, on another line, or in another member.
 - **Every fix but one.** This holds for the code fix of every rule, whatever the fix writes, a rename and the removal of whitespace included. The one exception is the code fix of RH5601 itself. No other fix is excepted.
 - **RH5601 turned off.** A tab counts wherever RH5601 would report it if the rule were on. That the rule is turned off for the project, that a `#pragma warning disable RH5601` covers the tab, or that a `[SuppressMessage]` suppresses the diagnostic does not matter.
-- **A tab RH5601 does not report.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold a fix, wherever it stands. The one exception is the RH5202 fix, for which RH5202-008 states a condition of its own. As explanation only: RH5601 does not report a tab in the text of a literal, in the text of a comment, or in disabled text, but it does report one in front of the `///` of a documentation comment's line, a later line included, and one on the line of a preprocessor directive, a comment behind the directive, a region name, and the message of a `#warning` included, so such a tab withholds the fixes.
+- **A tab RH5601 does not report.** A tab that RH5601 does not report (RH5601-002) MUST NOT withhold a fix, wherever it stands. The one exception is the RH5202 fix, for which RH5202-008 states a condition of its own. As explanation only: RH5601 does not report a tab in the text of a literal, in the text of a comment, or in disabled text, but it does report one in front of the `///` of a documentation comment's line, a later line included, one between the words of a preprocessor directive or in front of its comment, and one in the text of a `#region` or `#endregion`, so such a tab withholds the fixes; it does not report one in the text of any other directive, such as the comment behind a `#pragma`, the message of a `#warning`, or the text behind `#:`.
 - **Other documents the fix changes.** Only the document of the diagnostic decides. A tab in another document that the fix changes, such as one in which a rename changes a use of the name, MUST NOT withhold the fix, and the fix leaves that tab as written.
 - **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose document holds such a tab, whether it applies fixes it registers one by one or applies them to the document without registering them, and corrects the other diagnostics in its scope as usual. The fix of a diagnostic in another document still changes a document that holds such a tab, as the previous bullet states.
 
 The fix MUST decide this when it registers, before it offers an action, and by RH5601's definition of a reported tab, not by a definition of its own.
 
-Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. A comment on a directive's line is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
+Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. The same holds for the text of a directive other than `#region` and `#endregion`: no rule reports the tab and no fix replaces it, so a withheld fix would leave the user a tab to find by hand. A region's name is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
 
 In the examples, `→` marks a tab.
 
@@ -2833,7 +2833,7 @@ class C
 }
 ```
 
-Example — a comment on the line of a directive, for RH5103:
+Example — the text behind an `#endregion`, for RH5103:
 
 ```csharp
 class C
@@ -2849,9 +2849,11 @@ class C
 }
 ```
 
-is reported, and no code fix is offered, because RH5601 reports the tab. The other side: with the tab in a comment that is on no directive's line, the fix is offered:
+is reported, and no code fix is offered, because RH5601 reports the tab. The other side: with the tabs in a comment behind the code, in a comment behind a directive, and in the message of a `#warning`, the fix is offered, and the tabs stay:
 
 ```csharp
+#pragma warning disable CS1591 // c→d
+#warning e→f
 class C
 {
     #region A // B
@@ -2866,6 +2868,8 @@ class C
 ```
 
 ```csharp
+#pragma warning disable CS1591 // c→d
+#warning e→f
 class C
 {
     #region A // B
@@ -2879,6 +2883,21 @@ class C
     #endregion // A
 }
 ```
+
+Example — a tab between the words of a directive, for RH5103:
+
+```csharp
+#pragma warning→disable CS1591
+class C
+{
+    void M(int a, int b)
+    {
+        a++; {|RH5103:b++;|}
+    }
+}
+```
+
+is reported, and no code fix is offered, because RH5601 reports the tab.
 
 Example — a tab in another document that the fix changes, for RH4109. The first document holds the diagnostic, the second only a use of the field:
 

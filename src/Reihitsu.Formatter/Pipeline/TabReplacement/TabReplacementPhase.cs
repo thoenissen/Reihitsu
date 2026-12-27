@@ -12,10 +12,10 @@ namespace Reihitsu.Formatter.Pipeline.TabReplacement;
 
 /// <summary>
 /// First sub-phase of the preparation phase, the first phase of the pipeline. Replaces every tab in the whitespace of
-/// the code and between the tokens of a directive with four spaces, before any other phase runs, so no later phase
-/// receives a tab in that whitespace and every phase counts each of its characters as one column. The whitespace in front
-/// of the <c>///</c> of every line of a documentation comment is whitespace of the code. The text of comments and
-/// documentation comments, literals, disabled text, and a directive's free text keep their tabs
+/// the code, between the tokens of a directive, and in the text of a <c>#region</c> or <c>#endregion</c> with four spaces,
+/// before any other phase runs, so no later phase receives a tab there and every phase counts each character of that
+/// whitespace as one column. The whitespace in front of the <c>///</c> of every line of a documentation comment is whitespace
+/// of the code. The text of comments and documentation comments, literals, disabled text, and any other directive keep their tabs
 /// </summary>
 internal sealed class TabReplacementPhase : IFormattingPhase
 {
@@ -30,7 +30,7 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     /// </summary>
     /// <param name="root">The root syntax node to process</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The syntax node without tabs in the whitespace of the code and between directive tokens</returns>
+    /// <returns>The syntax node without tabs in the whitespace of the code, between directive tokens, and in the text of region directives</returns>
     public static SyntaxNode Execute(SyntaxNode root, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -169,19 +169,19 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Replaces the tabs within a preprocessor directive's own interior whitespace with spaces. Directive trivia is
-    /// structured, so the token-level pass above never visits the tokens inside it; this walks each directive's own
-    /// token stream and rebuilds the trivia entry when it changes
+    /// Replaces the tabs in the layout of the preprocessor directives (<see cref="SyntaxTriviaUtilities.GetDirectiveLayoutTrivia"/>)
+    /// with spaces. Directive trivia is structured, so the token-level pass above never visits the trivia inside it; this
+    /// rebuilds each directive that holds such a tab
     /// </summary>
     /// <param name="root">The syntax node to process</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The syntax node with directive-interior tabs replaced by spaces</returns>
+    /// <returns>The syntax node with the tabs in the layout of its directives replaced by spaces</returns>
     private static SyntaxNode ReplaceDirectiveTriviaTabs(SyntaxNode root, CancellationToken cancellationToken)
     {
         var directiveTrivia = root.DescendantTrivia()
                                   .Where(static trivia => trivia.HasStructure
                                                           && trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                          && directive.DescendantTokens().Any(HasWhitespaceTab))
+                                                          && GetLayoutTriviaWithTab(directive).Any())
                                   .ToArray();
 
         if (directiveTrivia.Length == 0)
@@ -193,21 +193,48 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Rebuilds a single directive trivia entry with the tabs in its interior whitespace replaced by spaces
+    /// Gets the layout trivia of a directive (<see cref="SyntaxTriviaUtilities.GetDirectiveLayoutTrivia"/>) that hold a tab
     /// </summary>
-    /// <param name="trivia">The directive trivia to process</param>
+    /// <param name="directive">The directive to inspect</param>
+    /// <returns>The trivia that hold a tab</returns>
+    private static IEnumerable<SyntaxTrivia> GetLayoutTriviaWithTab(DirectiveTriviaSyntax directive)
+    {
+        return SyntaxTriviaUtilities.GetDirectiveLayoutTrivia(directive)
+                                    .Where(static trivia => trivia.ToFullString().Contains('\t'));
+    }
+
+    /// <summary>
+    /// Rebuilds a single directive trivia entry with the tabs in its layout replaced by spaces
+    /// </summary>
+    /// <param name="trivia">The directive trivia to process, which holds such a tab</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The directive trivia without tabs between its tokens</returns>
+    /// <returns>The directive trivia without tabs in its layout</returns>
     private static SyntaxTrivia ReplaceDirectiveTabs(SyntaxTrivia trivia, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
         var structure = (DirectiveTriviaSyntax)trivia.GetStructure();
-        var rewrittenStructure = structure.ReplaceTokens(structure.DescendantTokens(),
-                                                         (_, rewritten) => rewritten.WithLeadingTrivia(ReplaceWhitespaceTabs(rewritten.LeadingTrivia))
-                                                                                    .WithTrailingTrivia(ReplaceWhitespaceTabs(rewritten.TrailingTrivia)));
 
-        return ReferenceEquals(rewrittenStructure, structure) ? trivia : SyntaxFactory.Trivia(rewrittenStructure);
+        return SyntaxFactory.Trivia(structure.ReplaceTrivia(GetLayoutTriviaWithTab(structure),
+                                                            static (original, _) => ReplaceLayoutTabs(original)));
+    }
+
+    /// <summary>
+    /// Replaces the tabs of a trivia in the layout of a directive and keeps the kind of the trivia
+    /// </summary>
+    /// <param name="trivia">Whitespace, or the text of a region directive: a message, or a comment when it starts with <c>//</c></param>
+    /// <returns>The trivia without tabs</returns>
+    private static SyntaxTrivia ReplaceLayoutTabs(SyntaxTrivia trivia)
+    {
+        var text = ReplaceTabs(trivia.ToFullString());
+
+        return trivia.Kind() switch
+               {
+                   SyntaxKind.WhitespaceTrivia => SyntaxFactory.Whitespace(text),
+                   SyntaxKind.PreprocessingMessageTrivia => SyntaxFactory.PreprocessingMessage(text),
+                   SyntaxKind.SingleLineCommentTrivia => SyntaxFactory.Comment(text),
+                   _ => trivia
+               };
     }
 
     #endregion // Methods

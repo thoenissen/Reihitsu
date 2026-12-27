@@ -524,14 +524,14 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a node-level entry point keeps a tab inside a region description and inside the text behind
-    /// <c>#endregion</c>, while it turns the tab behind the <c>#region</c> keyword into four spaces
+    /// Verifies that a node-level entry point turns the tab behind the <c>#region</c> keyword, inside a region description, and
+    /// inside the text behind <c>#endregion</c> into four spaces each, and changes nothing else on these lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-028")]
     [Requirement("FMT-TAB-002")]
-    public async Task FormatNodeInDocumentAsyncKeepsTabsInsideRegionDescriptionAndEndRegionText()
+    public async Task FormatNodeInDocumentAsyncReplacesTabsInsideRegionDescriptionAndEndRegionText()
     {
         const string input = """
                              class C
@@ -546,15 +546,15 @@ public class ReihitsuFormatterNodeRegionTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region    bar→baz
+                                    #region    bar    baz
 
                                     int a;
 
-                                    #endregion // bar→baz
+                                    #endregion // bar    baz
                                 }
                                 """;
 
-        await AssertNodeInDocument(WithTabs(input), WithTabs(expected), root => FindType(root, "C"), contextSelector: null);
+        await AssertNodeInDocument(WithTabs(input), expected, root => FindType(root, "C"), contextSelector: null);
     }
 
     /// <summary>
