@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8401-002, RH8401-006 (changed), RH8401-007 (added), RH8401-004, RH8401-008 (clarified; RH8401-008 is a new requirement that applies SHARED-FIX-003) |
 | Depends on | [A comment that documents nothing is an ordinary comment, wherever it stands](comment-that-documents-nothing.md) |
@@ -13,7 +13,7 @@ RH8401 reports a `///` comment that documents no declaration, as the compiler re
 
 A `///` comment that documents a declaration is decided as before: it is reported when it holds no XML. A `/** */` comment is never reported.
 
-The fix is withheld for a remark between two documentation comments of one declaration, because a `//` comment there would detach the first of them.
+The fix is withheld when the reported comment documents a declaration and a `/** */` comment, or a `///` comment with XML, stands in front of it at the same declaration. A `//` comment in its place can detach that earlier comment from the declaration, or attach it again when it was detached.
 
 ## Why
 
@@ -115,7 +115,7 @@ class C
 
 The same holds in every other position where the compiler reads no documentation, such as in front of an accessor, a parameter, or a namespace.
 
-### 3. No fix for a remark between two documentation comments
+### 3. No fix where it would detach documentation
 
 Input, reported before and after:
 
@@ -147,7 +147,113 @@ class C
 
 After, no fix is offered. SHARED-FIX-003 always demanded this, so it is a bug fix.
 
-### 4. The rule page names the comments that document nothing
+### 4. No fix where it would attach an old comment again
+
+Input, reported before and after:
+
+```csharp
+class C
+{
+    /** <summary>Old</summary> */
+    // Reworded
+    {|RH8401:///|} New
+    int A;
+}
+```
+
+Before, the fix gives the code below, in which the old summary documents `A` again:
+
+```csharp
+class C
+{
+    /** <summary>Old</summary> */
+    // Reworded
+    // New
+    int A;
+}
+```
+
+After, no fix is offered. SHARED-FIX-003 always demanded this too. The same holds when a preprocessor directive stands in place of `// Reworded`, and when several remarks follow it, whose fixes together attach the old comment.
+
+When the old comment is a `///` comment, it is reported now (entry 2), and only its own fix is offered at first. Before, only `New` is reported in the input below, and its fix attaches the old summary:
+
+```csharp
+class C
+{
+    /// <summary>Old</summary>
+    // Reworded
+    {|RH8401:///|} New
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>Old</summary>
+    // Reworded
+    // New
+    int A;
+}
+```
+
+After, both comments are reported, and the first fix gives:
+
+```csharp
+class C
+{
+    // <summary>Old</summary>
+    // Reworded
+    {|RH8401:///|} New
+    int A;
+}
+```
+
+The fix for `New` is offered then.
+
+### 5. No fix for a remark that is the last comment behind documentation
+
+Input, reported before and after:
+
+```csharp
+class C
+{
+    /// <summary>First</summary>
+
+    {|RH8401:///|} Remark
+    int A;
+
+    /// <summary>First</summary>
+
+    {|RH8401:///|} One
+
+    {|RH8401:///|} Two
+    int B;
+}
+```
+
+Before, the fix gives this code, in which the documentation stays intact:
+
+```csharp
+class C
+{
+    /// <summary>First</summary>
+
+    // Remark
+    int A;
+
+    /// <summary>First</summary>
+
+    // One
+
+    // Two
+    int B;
+}
+```
+
+After, no fix is offered. This gives up a safe result for a rare shape, so that one check covers entries 3 to 5 (`sdd/policy.md`, *Code-fix coverage*).
+
+### 6. The rule page names the comments that document nothing
 
 The description of RH8401 gains this paragraph, the section on fixing it says to move a comment that was meant as documentation above its declaration, and the example gains a comment with XML:
 
@@ -165,7 +271,11 @@ The sentence "RH8401 is unchanged" in the change doc this one depends on describ
 
 ### The withheld fix belongs to this change
 
-The fix for a remark between two documentation comments detached the first one before. With this change, RH8401 would report the detached documentation next, and a second application would turn it into an ordinary comment. The shape is rare, and the check reads only which comments document the declaration and which of them the rule reports.
+The fix takes one comment out of the documentation comments in front of a declaration and puts an ordinary comment there. That could already detach documentation, or attach a comment that was detached, before this change. With this change, RH8401 would report detached documentation next, and a second application would turn it into an ordinary comment.
+
+### One check for both directions
+
+The fix is withheld for every reported comment that documents a declaration and has a `/** */` comment, or a `///` comment with XML, in front of it. The check asks neither whether the earlier comment documents the declaration nor what follows the reported one. Its answer therefore does not change when another remark is fixed, and a single fix and Fix All agree. The safe results it gives up (entry 5) are rare: none of 3677 files in `src/`, `tests/`, and `thoenissen/Scruffy` holds two documentation comments in front of one declaration.
 
 ## Alternatives considered
 
@@ -173,3 +283,5 @@ The fix for a remark between two documentation comments detached the first one b
 - **Report misplaced documentation without a fix, or not at all.** Rejected by answer 2: the author would have to know which positions the compiler reads, and the fix loses no text.
 - **Report a `/** */` comment and write `/* */`.** Rejected by answer 3: the rule's subject is the three slashes.
 - **Move the remark above the documentation instead of withholding the fix.** Rejected: where the remark belongs is the author's decision, and the shape is rare.
+- **Withhold the fix only where the documentation really changes.** Rejected: it needs a second condition over all comments in front of the declaration, because two fixes that are each harmless can attach an old comment together, and the shape is rare.
+- **Withhold the fix only for a remark between two documentation comments.** Rejected: the fix would still attach a detached comment again, which SHARED-FIX-003 forbids.
