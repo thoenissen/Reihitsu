@@ -52,8 +52,9 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 
 - 02-spec-author.md: the formatter reports `startIndex cannot be larger than length of string` for a two-line `///` comment behind code in a raw-string hole; file unchanged, no corpus hit — `register` (sighting of `doc-comment-in-lambda-in-nested-interpolation-hole.md`).
 - 06-implementer.md: the formatter leaves a later `///` line in its wrong column when an attribute value breaks across lines at its first space (FMT-INDENT-008); damages no user code, no hit in `src/`, Scruffy not searched — `register`.
+- 08-spec-checker.md: RH8305-005 and RH8307-005 say the fix is withheld when the first `///` follows a token; both fixes also withhold it behind `*/`. Predates the run, no output wrong for a user, no corpus hit named — `register`.
 
 ## State
 
 - Audited SHA: —
-- Last step: cleaner (07-cleaner.md, 494df26). Next: spec checker (08), auditor (09), validator (10).
+- Last step: spec checker (08-spec-checker.md, consistent). Next: full audit (09), validator (10), then publish.
