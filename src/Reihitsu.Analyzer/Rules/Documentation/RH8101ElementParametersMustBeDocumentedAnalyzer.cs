@@ -57,10 +57,11 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzer : DiagnosticAnalyze
             return;
         }
 
-        // The parameters of a primary constructor are judged by the documentation of all parts of a partial type
-        var expandedDocumentation = XmlDocumentationExpander.GetExpandedDocumentationOfAllParts(declaration,
-                                                                                                context.SemanticModel,
-                                                                                                context.CancellationToken);
+        // The parameters of a primary constructor are judged by the documentation of all parts of a partial type, except for
+        // the parts in generated code whose XML is malformed
+        var expandedDocumentation = PartialTypeDocumentation.GetParameterDocumentation(declaration,
+                                                                                       context.SemanticModel,
+                                                                                       context.CancellationToken);
 
         if (XmlDocumentationExpander.HasInheritdoc(expandedDocumentation))
         {

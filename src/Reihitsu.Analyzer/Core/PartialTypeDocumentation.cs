@@ -27,6 +27,11 @@ internal sealed class PartialTypeDocumentation
     /// </summary>
     private static readonly ConditionalWeakTable<INamedTypeSymbol, PartialTypeDocumentation> _cache = new();
 
+    /// <summary>
+    /// The parts in generated code that have a documentation comment
+    /// </summary>
+    private readonly ImmutableArray<MemberDeclarationSyntax> _documentedGeneratedParts;
+
     #endregion // Fields
 
     #region Constructor
@@ -38,15 +43,18 @@ internal sealed class PartialTypeDocumentation
     /// <param name="documentation">Documentation of the hand-written parts</param>
     /// <param name="partWithoutSummary">The part that carries the diagnostic of a missing summary</param>
     /// <param name="partWithoutTypeParameters">The part that carries the diagnostics of undescribed type parameters</param>
+    /// <param name="documentedGeneratedParts">The parts in generated code that have a documentation comment</param>
     private PartialTypeDocumentation(SyntaxTokenList modifiers,
                                      XElement documentation,
                                      MemberDeclarationSyntax partWithoutSummary,
-                                     MemberDeclarationSyntax partWithoutTypeParameters)
+                                     MemberDeclarationSyntax partWithoutTypeParameters,
+                                     ImmutableArray<MemberDeclarationSyntax> documentedGeneratedParts)
     {
         Modifiers = modifiers;
         Documentation = documentation;
         PartWithoutSummary = partWithoutSummary;
         PartWithoutTypeParameters = partWithoutTypeParameters;
+        _documentedGeneratedParts = documentedGeneratedParts;
     }
 
     #endregion // Constructor
@@ -102,6 +110,43 @@ internal sealed class PartialTypeDocumentation
     }
 
     /// <summary>
+    /// Gets the documentation the parameters of a declaration are judged by: for a partial type joined from all its parts,
+    /// a part in generated code included, unless the XML of that part is malformed; for every other declaration, its own
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>
+    /// The expanded XML documentation root, or <see langword="null"/> when there is no documentation or the XML of the
+    /// declaration, for a partial type that of a hand-written part, is malformed
+    /// </returns>
+    /// <remarks>
+    /// The compiler discards the documentation of all parts when the XML of one is malformed. Only then are the parts in
+    /// generated code expanded on their own, so a type without malformed XML costs no further compilation
+    /// </remarks>
+    internal static XElement GetParameterDocumentation(MemberDeclarationSyntax declaration,
+                                                       SemanticModel semanticModel,
+                                                       CancellationToken cancellationToken)
+    {
+        var documentation = XmlDocumentationExpander.GetExpandedDocumentationOfAllParts(declaration, semanticModel, cancellationToken);
+
+        if (documentation != null
+            || Get(declaration, semanticModel, cancellationToken) is not { Documentation: { } handWrittenDocumentation } partialType)
+        {
+            return documentation;
+        }
+
+        var generatedDocumentation = XmlDocumentationExpander.GetOwnDocumentation(partialType._documentedGeneratedParts,
+                                                                                  semanticModel,
+                                                                                  cancellationToken);
+
+        return new XElement("member",
+                            handWrittenDocumentation.Elements(),
+                            generatedDocumentation.Where(static part => part != null)
+                                                  .Select(static part => part.Elements()));
+    }
+
+    /// <summary>
     /// Computes the documentation of a type declared in several parts
     /// </summary>
     /// <param name="typeSymbol">Symbol of the type</param>
@@ -121,9 +166,11 @@ internal sealed class PartialTypeDocumentation
         var firstPart = partsByOrigin[false].FirstOrDefault();
         var documentedParts = partsByOrigin[false].Where(DirectDocumentationSyntaxChecker.HasDocumentationComment)
                                                   .ToImmutableArray();
-        var documentation = partsByOrigin[true].Any(DirectDocumentationSyntaxChecker.HasDocumentationComment)
-                                ? null
-                                : XmlDocumentationExpander.GetExpandedDocumentationOfSymbol(typeSymbol, cancellationToken);
+        var documentedGeneratedParts = partsByOrigin[true].Where(DirectDocumentationSyntaxChecker.HasDocumentationComment)
+                                                          .ToImmutableArray();
+        var documentation = documentedGeneratedParts.IsEmpty
+                                ? XmlDocumentationExpander.GetExpandedDocumentationOfSymbol(typeSymbol, cancellationToken)
+                                : null;
         MemberDeclarationSyntax malformedPart = null;
 
         if (documentation == null
@@ -145,7 +192,8 @@ internal sealed class PartialTypeDocumentation
         return new PartialTypeDocumentation(SyntaxFactory.TokenList(parts.SelectMany(static part => part.Modifiers)),
                                             documentation,
                                             malformedPart ?? firstPart,
-                                            malformedPart ?? documentedParts.FirstOrDefault());
+                                            malformedPart ?? documentedParts.FirstOrDefault(),
+                                            documentedGeneratedParts);
     }
 
     /// <summary>
