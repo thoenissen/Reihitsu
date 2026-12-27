@@ -8,7 +8,7 @@
 
 ## Maintainer answers
 
-None yet.
+Asked, waiting: batch 1, the shape question of `01-spec-author.md` (A header behind `#!`, B no fix, C not checked), with its neighbours.
 
 ## Decisions taken
 
@@ -21,4 +21,4 @@ None yet.
 
 ## State
 
-Next: spec author.
+Next: record the answer to batch 1, then continue the spec author for the full draft.
