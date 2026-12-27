@@ -44,5 +44,6 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 - Implemented (`06-implementer.md`, d6641f9).
 - Test follow-up done (`07-test-implementer.md`, 697ab61); the timing log also holds runs of its copy that fail on purpose.
 - Cleaner: `clean` (`08-cleaner.md`); `origin/main` efa8bef merged, Release build green.
-- Next: spec checker (`09`), auditor (`10`), validator (`11`). Done before: test implementer, one worklist (`07-test-implementer.md`): the nesting cost test's input, and direct coverage of the new Core member.
+- Spec checker: one finding (`09-spec-checker.md`): decision 5 is missing in the change doc.
+- Repair round 1, worklist: finding 1, owner spec author (`10-spec-author.md`), Markdown only, so no cleaner run. Next: spec checker (`11`) and auditor (`12`), validator (`13`).
 - For the commit that writes the note: `squad/deferred/documentation-element-stack-walk-copies.md` names the formatter file for `GetLaidOutElements`, now in `DocumentationCommentUtilities`; correct it with a sighting.
