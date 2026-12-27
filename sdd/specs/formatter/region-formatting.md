@@ -7,7 +7,7 @@
 | Code owners | `RegionFormattingPhase`, `RegionNamingRewriter`, `RegionDirectiveUtilities` |
 | Uses | FMT-PIPE-002, FMT-PIPE-005, FMT-TAB-002, FMT-UNSUP-023 |
 
-This spec covers the region phase: the `#region` descriptions, which are kept as written, the form of a `#region` line with a description, the `// Description` comment on the matching `#endregion`, the space in front of the text of an `#endregion` whose `#region` has no description, the start of every region directive line, where `#` and the keyword stand together, and the end of every region directive line, which ends at its text. The phase changes only the text of region directives; it never adds, removes, or moves one. Its requirements apply when a whole document or syntax tree is formatted.
+This spec covers the region phase: the `#region` descriptions, which are kept as written apart from their tabs (FMT-TAB-002), the form of a `#region` line with a description, the `// Description` comment on the matching `#endregion`, the space in front of the text of an `#endregion` whose `#region` has no description, the start of every region directive line, where `#` and the keyword stand together, and the end of every region directive line, which ends at its text. The phase changes only the text of region directives; it never adds, removes, or moves one. Its requirements apply when a whole document or syntax tree is formatted.
 
 ## Non-goals
 
@@ -27,7 +27,7 @@ Status: Retired — the maintainer decided that the formatter no longer changes 
 
 ### FMT-REGION-002 — `#endregion` repeats the region description
 
-The formatter MUST write every `#endregion` whose `#region` has a description as `#endregion // <description>`, using the description of the matching `#region` as written (FMT-REGION-008); whitespace between `#` and the `endregion` keyword is removed, as FMT-REGION-007 states for the `#region` line. Whatever followed the `#endregion` keyword before — nothing, a different name, a different casing, `//` without a space, a block comment, or a bare word — MUST be replaced. This replacement is the normalization FMT-PIPE-002 allows for region names.
+The formatter MUST write every `#endregion` whose `#region` has a description as `#endregion // <description>`, using the description of the matching `#region` as FMT-REGION-008 keeps it; whitespace between `#` and the `endregion` keyword is removed, as FMT-REGION-007 states for the `#region` line. Whatever followed the `#endregion` keyword before — nothing, a different name, a different casing, `//` without a space, a block comment, or a bare word — MUST be replaced. This replacement is the normalization FMT-PIPE-002 allows for region names.
 
 Why: A closing directive that names its region lets a reader see which block ends without scrolling up. The text after `#endregion` is a preprocessing message, not a comment the compiler keeps; it carries no information beyond the region name, so the formatter derives it from the `#region` instead of trusting a stale copy.
 
@@ -119,7 +119,7 @@ class C
 
 ### FMT-REGION-004 — Regions without a description keep their text
 
-The formatter MUST NOT add text to a `#region` without a description, and MUST NOT change the text after its matching `#endregion`. When that `#endregion` has text after it, the formatter MUST write exactly one space between the `endregion` keyword and the first character of that text, whatever whitespace stood there before, also when none stood there, and MUST remove whitespace behind that text. A `#region` without a description and an `#endregion` without text after it MUST be written as the bare keyword: whitespace behind `region` or `endregion` is removed, and a line that has none is left unchanged. On each of these lines, whitespace between `#` and the keyword MUST be removed, as FMT-REGION-007 states for a `#region` with a description. This holds also for region directives inside a conditional-compilation branch the current build does not compile, and, as for FMT-REGION-007, for the directives the phase pairs (FMT-REGION-003).
+The formatter MUST NOT add text to a `#region` without a description, and MUST NOT change the text after its matching `#endregion`, apart from its tabs, each of which the preparation phase has replaced with four spaces (FMT-TAB-002). When that `#endregion` has text after it, the formatter MUST write exactly one space between the `endregion` keyword and the first character of that text, whatever whitespace stood there before, also when none stood there, and MUST remove whitespace behind that text. A `#region` without a description and an `#endregion` without text after it MUST be written as the bare keyword: whitespace behind `region` or `endregion` is removed, and a line that has none is left unchanged. On each of these lines, whitespace between `#` and the keyword MUST be removed, as FMT-REGION-007 states for a `#region` with a description. This holds also for region directives inside a conditional-compilation branch the current build does not compile, and, as for FMT-REGION-007, for the directives the phase pairs (FMT-REGION-003).
 
 Why: There is no name to repeat. Removing or rewriting the text after the `#endregion` would change the only label the author wrote for the block. The whitespace in front of that label and behind it is layout, not part of it: the label gets the one space a `#region` line gets in front of its description, and every region line ends at its last character of text as a `#region` line ends at its description (FMT-REGION-007) — at the keyword when there is no text. The line reads the same whether or not its branch is compiled.
 
@@ -457,9 +457,9 @@ class C
 
 ### FMT-REGION-008 — A region description is kept as written
 
-The formatter MUST NOT change any character of a `#region` description, its casing included. The description is the text behind the `region` keyword without the whitespace in front of it and behind it, which FMT-REGION-007 decides.
+The formatter MUST NOT change any character of a `#region` description, its casing included, apart from its tabs, each of which the preparation phase has replaced with four spaces (FMT-TAB-002). The description is the text behind the `region` keyword without the whitespace in front of it and behind it, which FMT-REGION-007 decides.
 
-Why: The description is the author's wording, and other names in the code can dictate it: a region that groups the overrides of a base type carries that type's exact name, also when the name starts with a lower-case letter. The formatter sees only the text and cannot tell such a name from a heading. Whether a description should start with an upper-case letter is RH7302's to report and its code fix's to correct.
+Why: The description is the author's wording, and other names in the code can dictate it: a region that groups the overrides of a base type carries that type's exact name, also when the name starts with a lower-case letter. The formatter sees only the text and cannot tell such a name from a heading. Whether a description should start with an upper-case letter is RH7302's to report and its code fix's to correct. A tab is no part of such a wording: its width depends on the reader's editor, and FMT-TAB-002 states why it is replaced.
 
 Example:
 
