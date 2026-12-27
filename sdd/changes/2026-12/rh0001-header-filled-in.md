@@ -4,16 +4,19 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH0001-006, RH8402-005 |
+| Affected requirements | RH0001-006, RH8402-002 (reference added), RH8402-009 (new), RH8402-010 (new) |
 
 ## What
 
 - **RH0001-006**: the comment header is the filled-in header, not the text of `copyrightText` as written. It keeps today's two forms — every line starts with `//`, or the header starts with `/*` and ends with `*/` — and C# must read it as comments, white space, and line breaks throughout. A header with a directive or code in it is an error, also where the files compile with it.
-- **RH8402-005** says that no fix is offered for a file whose own name makes the header no comment header. RH0001 cannot see that, because it checks the configuration without a file. Where the fix result would not compile, SHARED-FIX-003 already demands this; the few results that would compile are new.
+- **RH8402-010** says that a placeholder inside a setting's value is filled in too, whatever the order of the settings, and that a placeholder inside its own value stays as written.
+- **RH8402-009** says that no fix is offered for a file whose own name makes the header no comment header. RH0001 cannot see that, because it checks the configuration without a file. Where the fix result would not compile, SHARED-FIX-003 already demands this; the few results that would compile are new.
 
 ## Why
 
 RH8402 writes the filled-in header at the start of every file. RH0001 judged the text before the values were filled in, and a `/* */` header only by its start and end. It therefore accepted headers that the RH8402 fix wrote as code or directives. Many of these results did not compile; the others put a directive or code into every file that no copyright header should hold. It also reported headers that were valid comments once filled in.
+
+The settings were filled in one after the other, in the order in which they stand in the file. A placeholder inside a value was therefore filled in only when its own setting stood behind the one whose value holds it, and moving a setting changed the header of every file. With RH0001 checking the filled-in header, it would also have changed whether the configuration is an error.
 
 ## Visible output changes
 
@@ -122,6 +125,43 @@ After: reported, and no fix is offered. With `"/* {fileName} */"`, the fix is of
 
 The fix is withheld whenever the header filled in for the file is no comment header as RH0001-006 states it, so also for the rare name whose result compiles: with `"// {fileName}"` and a file named `A`, U+2028, and `#pragma x.cs`, the fix wrote the lines `// A` and `#pragma x.cs`; now none is offered.
 
+### 5. A placeholder inside a setting's value
+
+"Before" is the header RH8402 compares and its fix writes on `main`, where all of these configurations but the last are accepted.
+
+| `copyright` section | Before | After |
+|---|---|---|
+| `{ "copyrightText": "// {a}", "a": "{b}", "b": "X" }` | `// X` | `// X` |
+| `{ "copyrightText": "// {a}", "b": "X", "a": "{b}" }` | `// {b}` | `// X` |
+| `{ "copyrightText": "// {a}", "b": "X\nY", "a": "{b}" }` | `// {b}` | error |
+| `{ "copyrightText": "/* {a} */", "b": "X */ Y /* Z", "a": "{b}" }` | `/* {b} */` | error |
+| `{ "copyrightText": "// {a}", "a": "{fileName}" }` | `// C.cs` | `// C.cs` |
+| `{ "copyrightText": "// {a}", "b": "{fileName}", "a": "{b}" }` | `// {b}` | `// C.cs` |
+| `{ "copyrightText": "// {a}", "a": "{c}" }` | `// {c}` | `// {c}` |
+| `{ "copyrightText": "// {a}", "a": "{a}" }` | `// {a}` | `// {a}` |
+| `{ "copyrightText": "// {a}", "b": "X", "a": "{a} {b}" }` | `// {a} {b}` | `// {a} X` |
+| `{ "copyrightText": "// {a}", "a": "{b}", "b": "{a}" }` | `// {a}` | `// {a}` |
+| `{ "copyrightText": "// {a}", "b": "{a}", "a": "{b}" }` | `// {b}` | `// {a}` |
+| `{ "copyrightText": "// {a} {b}", "a": "1{b}", "b": "2{a}" }` | `// 12{a} 2{a}` | `// 12{a} 21{b}` |
+| `{ "copyrightText": "// {a} {b}", "b": "2{a}", "a": "1{b}" }` | `// 1{b} 21{b}` | `// 12{a} 21{b}` |
+| `{ "copyrightText": "{a}", "b": "// X", "a": "{b}" }` | error | `// X` |
+
+For the second row, the fix gave
+
+```csharp
+// {b}
+namespace N;
+```
+
+and now gives
+
+```csharp
+// X
+namespace N;
+```
+
+A file that holds the old header is reported from then on, as after every change of the configured header.
+
 ## Decisions
 
 ### The filled-in header must be comments throughout (maintainer, answer 1A)
@@ -148,8 +188,13 @@ The fix is withheld for a rare input class, so the maintainer was not asked (cha
 
 The configuration is checked once, without a file. The text `{fileName}` holds nothing that starts or ends a comment, so it stands for every ordinary file name.
 
+### A placeholder that has a setting is always filled in (maintainer)
+
+This holds inside a value too, whatever the order of the settings (change 5). The maintainer was shown the first three rows of its table and those with `{fileName}` in the value of `a` and with `{c}`, and decided as well that a placeholder inside its own value stays as written, so `"a": "{a}"` gives `// {a}`. The other rows follow from this rule. A placeholder that reaches itself through other values is inside its own value there: with `"a": "{b}"` and `"b": "{a}"`, the `{a}` in the value of `b` stands inside the value of `a`, so `// {a}` stays `// {a}` in either order.
+
 ## Alternatives considered
 
+- **Keep filling in the settings in the order in which they stand** — rejected by the maintainer: moving a setting would change the header, and whether the configuration is an error.
 - **Leave RH0001 as it is and only withhold the RH8402 fix** — rejected: RH8402 would report every file without offering a fix, and nothing would name the cause.
 - **Accept a directive or code in a header when the result compiles** — rejected by the maintainer: a copyright header holds only comments.
 - **Require the form before and after the placeholders are filled in** — rejected with answer 2A.
