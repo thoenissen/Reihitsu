@@ -197,6 +197,25 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Gets the trivia of a directive in which a tab is layout (RH5601-001, FMT-TAB-002): the whitespace in front of and behind
+    /// each of its tokens, and in a <c>#region</c> or <c>#endregion</c> the text behind the keyword as well, which the compiler
+    /// keeps as a message or, when it starts with <c>//</c>, as a comment. Every other text of a directive is no layout. This is
+    /// the one statement of it, for RH5601 and for the formatter. An <c>#endregion</c> that no <c>#region</c> opens is recognized
+    /// by its keyword, because the compiler reads it as a bad directive
+    /// </summary>
+    /// <param name="directive">Directive to inspect</param>
+    /// <returns>The trivia, in the order of the text</returns>
+    public static IEnumerable<SyntaxTrivia> GetDirectiveLayoutTrivia(DirectiveTriviaSyntax directive)
+    {
+        var isRegionDirective = directive.DirectiveNameToken.IsKind(SyntaxKind.RegionKeyword)
+                                || directive.DirectiveNameToken.IsKind(SyntaxKind.EndRegionKeyword);
+
+        return directive.DescendantTokens()
+                        .SelectMany(static token => token.LeadingTrivia.Concat(token.TrailingTrivia))
+                        .Where(trivia => isRegionDirective || trivia.IsKind(SyntaxKind.WhitespaceTrivia));
+    }
+
+    /// <summary>
     /// Determines whether a trivia is a preprocessor directive or disabled (conditionally compiled out) text.
     /// Such trivia carries conditional-compilation meaning that must not be silently dropped or joined
     /// mid-line by a formatting rewrite

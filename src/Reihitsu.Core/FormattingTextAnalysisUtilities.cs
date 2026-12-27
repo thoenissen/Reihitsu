@@ -409,7 +409,8 @@ public static class FormattingTextAnalysisUtilities
 
     /// <summary>
     /// Gets the tabs in a span that RH5601 reports (RH5601-001, RH5601-002): every tab outside the text of a string or
-    /// character literal (<see cref="IsInsideLiteralText"/>), a comment, and disabled text. The whitespace in front of the
+    /// character literal (<see cref="IsInsideLiteralText"/>), a comment, disabled text, and the text of a directive other than
+    /// <c>#region</c> and <c>#endregion</c> (<see cref="SyntaxTriviaUtilities.GetDirectiveLayoutTrivia"/>). The whitespace in front of the
     /// <c>///</c> of a line, a later line of a documentation comment as well as the first, is outside the comment. This is the
     /// one statement of which tab the rule reports, for its analyzer, its code fix, and the condition that withholds every
     /// other code fix (SHARED-FIX-015). The trivia of a token is walked once, however many tabs it holds, so the cost is in proportion to the
@@ -499,18 +500,34 @@ public static class FormattingTextAnalysisUtilities
     }
 
     /// <summary>
-    /// Gets the spans of the trivia in a list that are code: each trivia that is neither a comment nor disabled text, and the
-    /// marker of each line of a <c>///</c> comment with the whitespace in front of it
-    /// (<see cref="DocumentationCommentUtilities.GetExteriorMarkers"/>)
+    /// Gets the spans of the trivia in a list that are code: each trivia that is neither a comment, nor disabled text, nor a
+    /// directive, the marker of each line of a <c>///</c> comment with the whitespace in front of it
+    /// (<see cref="DocumentationCommentUtilities.GetExteriorMarkers"/>), and the layout of a directive
+    /// (<see cref="SyntaxTriviaUtilities.GetDirectiveLayoutTrivia"/>)
     /// </summary>
     /// <param name="triviaList">Trivia list to inspect</param>
     /// <returns>The spans, in the order of the text</returns>
     private static IEnumerable<TextSpan> GetCodeSpans(SyntaxTriviaList triviaList)
     {
-        return triviaList.SelectMany(static trivia => SyntaxTriviaUtilities.IsCommentOrDisabledTextTrivia(trivia)
-                                                          ? DocumentationCommentUtilities.GetExteriorMarkers(trivia)
-                                                          : [trivia])
+        return triviaList.SelectMany(GetCodeTrivia)
                          .Select(static trivia => trivia.FullSpan);
+    }
+
+    /// <summary>
+    /// Gets the parts of a trivia that are code (<see cref="GetCodeSpans(SyntaxTriviaList)"/>)
+    /// </summary>
+    /// <param name="trivia">Trivia to inspect</param>
+    /// <returns>The trivia itself, or the trivia inside it that are code, in the order of the text</returns>
+    private static IEnumerable<SyntaxTrivia> GetCodeTrivia(SyntaxTrivia trivia)
+    {
+        if (SyntaxTriviaUtilities.IsCommentOrDisabledTextTrivia(trivia))
+        {
+            return DocumentationCommentUtilities.GetExteriorMarkers(trivia);
+        }
+
+        return trivia.GetStructure() is DirectiveTriviaSyntax directive
+                   ? SyntaxTriviaUtilities.GetDirectiveLayoutTrivia(directive)
+                   : [trivia];
     }
 
     /// <summary>
