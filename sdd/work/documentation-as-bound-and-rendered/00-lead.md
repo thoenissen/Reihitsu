@@ -58,13 +58,15 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 | 5 | skeptic | *Internal choices* 3: malformed documentation on an explicit implementation | Keep the output, correct the reason, add the example | SHARED-DOC-025 decides it | An unchanged requirement demands the output | - |
 | 6 | skeptic | *Internal choices* 4: "a character" | A Unicode code point | The category of one UTF-16 unit is wrong for `&#xE0001;` | Follows answer 3 | - |
 | 7 | spec author | `<see cref="A"> </see>` and `<see langword=""/>` count as no text; `Ge<!-- c -->ts value` is reported by RH8306 | As drafted | Answer 3's reason (the tooltip shows nothing) and answer 5 (a comment disappears) | Answered patterns; list them in the PR | - |
+| 8 | spec author | `<a>` counts for any attribute with a value, so `<a name="top"/>` has text | As drafted | The tooltip shows `top`, the reason of batch 2 answer 2 | Answered pattern; list it in the PR | 95b620c |
+| 9 | spec author | A top-level `<Include>` that brings in an empty summary leaves RH8031 on the `extension` keyword | As drafted | It is today's output, and batch 2 answer 3 gives `<Include>` no standing as an include | The output does not change | 95b620c |
 
 ## Follow-up candidates
 
-None yet.
+- A summary or `<param>` that a top-level `<Include>`, in this casing, brings in counts for the rules that require one (`04-spec-author.md`); no corpus hit, no damage to user code: `register`.
 
 ## State
 
-Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open. The change doc is accepted once the follow-up below is written.
+Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open.
 
-Next step: one spec-author follow-up (`04-spec-author.md`) for the answers of batch 2 and decisions 3 to 6, setting `Status: Accepted`; then the test implementer.
+Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Next step: test implementer (`05-test-implementer.md`), then the implementer.
