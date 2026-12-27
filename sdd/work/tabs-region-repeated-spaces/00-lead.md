@@ -29,6 +29,12 @@ First batch (2026-12-27), answered "as recommended", so option A for every quest
 4. RH6004 — **4A**: `# region` and `# endregion` are not reported, like `#region` and `#endregion`; every other directive with a gap (`# pragma`) still is.
 5. RH7302 — **5A**: the description is read after the keyword; `# region members` is reported and its fix keeps the gap after `#` (`# region Members`, `# endregion // Members`), whose result is not reported; `# region Fields` is not reported.
 
+Second batch (2026-12-27), answered "as recommended", so option A for every question:
+
+6. RH5601 and the formatter, a tab in front of a later line of a `///` comment that starts behind code and documents nothing — **A**: RH5601 always reports the tab, whatever the project's documentation mode, so it also withholds the other fixes; its fix and the formatter both write four spaces.
+7. RH6005 rule page, *How to fix it* — **A**: "Leave exactly one space between the `operator` keyword and the operator symbol. The code fix applies this change automatically."
+8. RH6005 title and message — **A**: `Operator keyword must be followed by exactly one space`, for every report, with the rule-page heading and the package README row. RH6021's text stays.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -39,12 +45,6 @@ First batch (2026-12-27), answered "as recommended", so option A for every quest
 | 4 | skeptic | Architecture finding: RH7302's analyzer cuts the region description at a fixed offset while its fix and the other region rules read `RegionDirectiveUtilities.GetRegionDescription` | Change the structure in this run: the analyzer reads the shared helper | It is the cause of the issue's RH7302 part, removes a copy, and is smaller than repairing the offset | The output is answer 5A | — |
 | 5 | skeptic | RH6004: identify a region directive by its kind or by its text | By its kind | They differ only for text that does not compile | Internal | — |
 | 6 | skeptic | Ask the second batch before the skeptic's spec amendment is written | Yes; one spec author carries out the amendment and the answers together | Saves a spawn; the findings are wording of decided outputs | Internal | — |
-
-## Open output questions (second batch, asked, before the test implementer)
-
-1. RH5601 and the formatter: tab in front of a later line of a `///` comment behind code that documents nothing (02, corrected by 03). Recommended A: report, and the formatter writes four spaces.
-2. RH6005 rule page, *How to fix it* (02). Recommended A: new sentence.
-3. RH6005 title and message (03). Recommended A: `Operator keyword must be followed by exactly one space`.
 
 ## Open worklist for the spec author (from 03-skeptic.md)
 
@@ -57,4 +57,4 @@ Findings 1 (FMT-PIPE-037), 2 (RH6005-001 and RH6021-001: lists read as examples)
 ## State
 
 - Audited SHA: —
-- Last step: skeptic (03-skeptic.md, 8ebe9bf); second batch asked. Next: record the answers, fresh spec author for worklist and answers, then the test implementer.
+- Last step: second batch answered (all A). Next: fresh spec author (04) for worklist and answers, then the test implementer (05).
