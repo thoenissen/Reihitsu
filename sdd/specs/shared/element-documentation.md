@@ -5,7 +5,7 @@
 | ID prefix | SHARED-DOC |
 | Status | Active |
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `PartialTypeDocumentation`, `ExtensionDocumentation`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
-| Uses | FMT-DOC-013, RH8031-001, RH8107-003, RH8202-001, RH8203-001, RH8204-001, RH8205-003, RH8309-001, SHARED-COMMENT-001, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-006, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
+| Uses | FMT-DOC-013, RH8030-001, RH8031-001, RH8101-001, RH8107-003, RH8202-001, RH8203-001, RH8204-001, RH8205-003, RH8309-001, SHARED-COMMENT-001, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-006, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
 This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, how a partial type is judged as a whole, which spelling of a tag name counts, what documentation with malformed XML counts for, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
@@ -2734,7 +2734,7 @@ public partial class C
     /// </summary>
     // Note
     /// <param name="value">Value</param>
-    public void Close(int value)
+    public void {|RH8020:Close|}(int value)
     {
     }
 
@@ -2743,14 +2743,14 @@ public partial class C
     /// </summary>
     // Note
     /// <param name="value">Value</param>
-    public partial void Stop(int value);
+    public partial void {|RH8020:Stop|}(int value);
 
     /// <summary>
     /// Stops
     /// </summary>
     // Note
     /// <param name="value">Value</param>
-    public partial void Stop(int value)
+    public partial void {|RH8020:Stop|}(int value)
     {
     }
 }
@@ -2952,7 +2952,7 @@ When the XML of one of a declaration's documentation comments, as SHARED-DOC-004
 
 RH8030 MUST NOT report a `<summary>` element of such documentation. Every other rule that checks a written element — RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201 to RH8204, RH8305, RH8306, and RH8309 — MUST judge the elements of a malformed comment as its own requirements state for a well-formed one, as the parser reads them, an element without an end tag included where the rule's spec covers it. For RH8203, this holds for an `<inheritdoc>` element in the declaration's first documentation comment, as RH8203-001 states.
 
-A malformed comment that documents nothing (SHARED-DOC-004) MUST NOT change what the declaration's own documentation counts for. For a part of a partial type, SHARED-DOC-025 states what a malformed comment changes, and for an extension declaration that shares its documentation, SHARED-DOC-013.
+A malformed comment that documents nothing (SHARED-DOC-004) MUST NOT change what the declaration's own documentation counts for. For a part of a partial type, SHARED-DOC-025 states what a malformed comment on any part changes, RH8030-001 what it changes for an empty summary, and RH8101-001 what it changes for the parameters of a primary constructor; for an extension declaration that shares its documentation, SHARED-DOC-013 states it.
 
 Why: The compiler writes no documentation at all for a declaration with a malformed comment, so the reader sees what a missing comment shows, and one malformed comment takes the others with it. Asking for text in a summary that nobody will see, beside the report that the declaration is undocumented, would name one problem twice. An element that has to go or change, in contrast, stays wrong whether or not the XML around it is well-formed, so repairing the XML must not be what brings its report up.
 
@@ -3025,7 +3025,7 @@ The rules that require a type to be documented — RH8001 to RH8010, RH8035, and
 
 The first part is the first one in the order in which the compiler is given the source files, and within one file the one that is written first. Which rule reports the type is decided by the group of the type (SHARED-DOC-002).
 
-This requirement covers a class, struct, interface, record, record struct, or union. The parameters of a type's primary constructor, which RH8101 checks, are not covered. The rules that check a written element judge the comment of each part on its own, as SHARED-DOC-020 and the second paragraph of SHARED-DIAG-004 state.
+This requirement covers a class, struct, interface, record, record struct, or union. The parameters of a type's primary constructor, which RH8101 checks, are not covered here; RH8101-001 states what malformed XML on another part changes for them. The rules that check a written element judge the comment of each part on its own, as SHARED-DOC-020 and the second paragraph of SHARED-DIAG-004 state; RH8030-001 names the one case in which another part keeps an empty summary from being reported.
 
 Why: The compiler joins the comments of all parts and writes one documentation entry for the type, so one missing summary is one finding, and a part without a comment lacks nothing when another part has the summary. The report stands where the correction is made: when one part is malformed, repairing its XML brings back what the other parts say, while a summary written on another part would be discarded as well. When every part is well-formed, writing the missing element on the reported part corrects it. What a source generator writes is no description of the type: some generators put `<inheritdoc/>` on every part they add, and if that counted, a class that nobody has documented would pass.
 

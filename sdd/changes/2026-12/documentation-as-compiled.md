@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8001-002, RH8002-002, RH8003-002, RH8004-002, RH8005-002, RH8006-002, RH8007-002, RH8008-002, RH8009-002, RH8010-002, RH8030-001, RH8031-001, RH8031-002, RH8031-003, RH8035-002, RH8036-002, RH8104-001, RH8105-001, RH8106-001, RH8107-001, RH8107-006, RH8108-001, RH8108-002, RH8111-001, RH8201-001, RH8201-004, RH8201-005, RH8202-001, RH8202-003, RH8203-001, RH8203-002, RH8203-004, RH8204-001, RH8305-001, RH8305-002, RH8306-001, RH8309-001, RH8309-003, RH8309-007, RH8309-008, SHARED-DIAG-004, SHARED-DOC-001, SHARED-DOC-002, SHARED-DOC-004, SHARED-DOC-005, SHARED-DOC-006, SHARED-DOC-007, SHARED-DOC-011, SHARED-DOC-012, SHARED-DOC-013, SHARED-DOC-015, SHARED-DOC-016, SHARED-DOC-017, SHARED-DOC-018, SHARED-DOC-020, SHARED-DOC-022 (changed); SHARED-DOC-023, SHARED-DOC-024, SHARED-DOC-025, SHARED-DOC-026, SHARED-DOC-027 (added) |
+| Affected requirements | RH8001-002, RH8002-002, RH8003-002, RH8004-002, RH8005-002, RH8006-002, RH8007-002, RH8008-002, RH8009-002, RH8010-002, RH8030-001, RH8031-001, RH8031-002, RH8031-003, RH8035-002, RH8036-002, RH8101-001, RH8104-001, RH8105-001, RH8106-001, RH8107-001, RH8107-006, RH8108-001, RH8108-002, RH8111-001, RH8201-001, RH8201-004, RH8201-005, RH8202-001, RH8202-003, RH8203-001, RH8203-002, RH8203-004, RH8204-001, RH8305-001, RH8305-002, RH8306-001, RH8309-001, RH8309-003, RH8309-007, RH8309-008, SHARED-DIAG-004, SHARED-DOC-001, SHARED-DOC-002, SHARED-DOC-004, SHARED-DOC-005, SHARED-DOC-006, SHARED-DOC-007, SHARED-DOC-011, SHARED-DOC-012, SHARED-DOC-013, SHARED-DOC-015, SHARED-DOC-016, SHARED-DOC-017, SHARED-DOC-018, SHARED-DOC-020, SHARED-DOC-022 (changed); SHARED-DOC-023, SHARED-DOC-024, SHARED-DOC-025, SHARED-DOC-026, SHARED-DOC-027 (added) |
 | Depends on | [The rules that require documentation elements judge each part of a partial member by its own documentation](partial-member-part-documentation.md), [A comment that documents nothing is an ordinary comment, wherever it stands](comment-that-documents-nothing.md), [A new rule reports documentation tags that are not written in lower case](documentation-tag-casing.md) |
 
 ## What
@@ -22,7 +22,7 @@ Nothing changes for these neighbours:
 
 - the parts of a partial method, property, indexer, event, or constructor: each is judged by its own comment (SHARED-DOC-022);
 - `<Param>` and `<Typeparam>` as the description of a parameter for RH8032, RH8033, RH8101, and RH8108, and which characters count as text;
-- the parameters of the primary constructor of a partial type, which RH8101 judges as before;
+- the parameters of the primary constructor of a partial type, which RH8101 judges as before as long as the XML of every part is well-formed;
 - an empty summary in a later documentation comment, which RH8030 does not report;
 - `<PlaceHolder>` and `<x:placeholder>`, which RH8204 reports as before;
 - `<Code>` and `<Example>`, which keep protecting their content from RH8107 and RH8202, and a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
@@ -255,6 +255,52 @@ public class Outer
 | `Map` | RH8108 on `T` of both parts | RH8108 on `T` of the second part, RH8001 on the second part |
 
 RH8005 to RH8010, RH8035, and RH8036 change the same way.
+
+What a part says does not count either for the rules about the parameters and the text of a summary when another hand-written part is malformed:
+
+```csharp
+/// <summary>Base</summary>
+/// <param name="a">A</param>
+public class Base(int a) { }
+
+/// <inheritdoc/>
+public partial class First(int a) : Base(a) { }
+
+/// <remarks>a & b</remarks>
+public partial class First { }
+
+/// <summary>Second</summary>
+/// <param name="a">A</param>
+public partial class Second(int a) : Base(a) { }
+
+/// <remarks>a & b</remarks>
+public partial class Second { }
+
+/// <inheritdoc/>
+/// <remarks>a & b</remarks>
+public class Third(int a) : Base(a) { }
+
+/// <summary></summary>
+public partial class Broken { }
+
+/// <remarks>a & b</remarks>
+public partial class Broken { }
+
+/// <summary></summary>
+public partial class Intact { }
+
+/// <remarks>a and b</remarks>
+public partial class Intact { }
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8101 on `a` of `First` | not reported | reported |
+| RH8101 on `a` of `Second` | reported | reported |
+| RH8101 on `a` of `Third`, a type in one part | not reported | reported |
+| RH8030 on `<summary></summary>` of `Broken` | reported | not reported |
+| RH8001 on the second part of `Broken` | reported | reported |
+| RH8030 on `<summary></summary>` of `Intact` | reported | reported |
 
 Documentation in a generated part does not count, but its modifiers do. The hand-written file:
 
@@ -651,6 +697,17 @@ public static class Extensions
 
     /// <summary></summary>
     extension(long value) { }
+
+    /// <summary></summary>
+    extension(float value) { }
+
+    extension(float value) { }
+
+    /// <summary></summary>
+    extension(double value) { }
+
+    /// <summary>Double values</summary>
+    extension(double value) { }
 }
 ```
 
@@ -660,6 +717,8 @@ public static class Extensions
 | `char`, merged by the compiler | RH8031 on the second `extension` | not reported |
 | `byte`, merged by the compiler | RH8031 on both `extension` keywords | RH8031 on both `extension` keywords |
 | `long` | RH8031 on `extension` | RH8031 on `<summary></summary>` |
+| `float`, merged by the compiler | RH8031 on `<summary></summary>` and on the second `extension` | RH8031 on `<summary></summary>` |
+| `double`, merged by the compiler | RH8031 on `<summary></summary>` | RH8031 on `<summary></summary>` |
 
 The page of RH8031 says that `<inheritdoc/>` is accepted.
 
@@ -706,7 +765,7 @@ public static class Extensions
 
 Decided by the maintainer: the rules that require documentation — RH8001 to RH8029, RH8031 to RH8036, RH8101, RH8105, and RH8108 — report the declaration. The rules that check a single written element — RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201 to RH8204, RH8305, RH8306, and RH8309 — keep reporting it, and RH8030 stays silent. Both lists are complete. The compiler writes no documentation at all for such a declaration, and an element that has to go or change stays wrong whether or not the XML around it is well-formed.
 
-Two cases follow from this reason, because one malformed comment makes the compiler discard the comments next to it as well: `Run` in entry 1, whose summary stands in a well-formed comment in front of a malformed one, is reported, and RH8030 is silent about an empty summary in such a neighbour.
+Three cases follow from this reason, because one malformed comment makes the compiler discard the comments next to it as well: `Run` in entry 1, whose summary stands in a well-formed comment in front of a malformed one, is reported; RH8030 is silent about an empty summary in such a neighbour; and it is silent about an empty summary on a part of a partial type when another hand-written part is malformed, since the type is already reported as undocumented there.
 
 ### No rule reports an element of a comment the compiler ignores
 
@@ -723,6 +782,10 @@ Decided by the maintainer: one report per type, on the first part that would be 
 ### A partial type with a malformed part is reported on that part
 
 Decided by the maintainer: the report stands on the first malformed part, for the rules of the previous decision, and the list is complete. Escaping the `&` corrects the type, while a second summary on another part would only move the report to the malformed one. The compiler discards what every other part says, so RH8108 reports each type parameter there, also one that another part describes.
+
+### `<inheritdoc/>` next to a malformed part does not exempt a primary constructor
+
+Decided by the maintainer: RH8101 reports the parameter of a primary constructor whose part has `<inheritdoc/>` when the XML of another part is malformed, because the compiler discards the documentation of the whole type. A `<param>` element on the part, and the same comments on a type in one part, get the same report.
 
 ### Documentation in a generated part does not count
 
@@ -741,6 +804,8 @@ Decided by the maintainer: at most one report across the joined comments of a de
 ### RH8031 reads the documentation like the other rules
 
 Decided by the maintainer: `<inheritdoc>`, an included file, a later comment, and another merged declaration count. When none of the merged declarations has a summary, each is reported, as RH8032 and RH8033 do, and an empty summary in a later comment is reported on the element.
+
+Also decided by the maintainer: when one of the merged declarations has a written `<summary></summary>` and another has no comment, only the empty element is reported, and it is still reported when another merged declaration has a summary with text.
 
 ### Of merged extension declarations, only the malformed one is reported
 
