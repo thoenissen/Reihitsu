@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
+using System.IO;
 using System.Threading;
 using System.Xml;
 using System.Xml.Linq;
@@ -145,7 +146,7 @@ internal static class XmlDocumentationExpander
         // For malformed documentation, the compiler writes an XML comment only, which has no root element
         try
         {
-            return XElement.Parse(rawDocumentation, LoadOptions.PreserveWhitespace);
+            return ParseDocumentation(rawDocumentation);
         }
         catch (XmlException)
         {
@@ -250,6 +251,123 @@ internal static class XmlDocumentationExpander
                                       index) => GetExpandedDocumentationOfSymbol(placeholderCompilation.GetTypeByMetadataName(GetPlaceholderName(index)),
                                                                                  cancellationToken))
                              .ToImmutableArray();
+    }
+
+    /// <summary>
+    /// Reads documentation into an element tree with its white space. An element is added to the one around it only when its end
+    /// is read: adding a node walks from the parent to the root, so <see cref="XElement.Parse(string, LoadOptions)"/>, which adds
+    /// each element when it starts, takes time with the square of the nesting depth
+    /// </summary>
+    /// <param name="documentation">XML with one root element</param>
+    /// <returns>The root element</returns>
+    /// <exception cref="XmlException">The XML is malformed</exception>
+    private static XElement ParseDocumentation(string documentation)
+    {
+        // Holds the content outside the root element as well, which the reader limits to white space, comments, and instructions
+        var document = new XElement("document");
+        var openElements = new Stack<XElement>();
+
+        openElements.Push(document);
+
+        using (var reader = XmlReader.Create(new StringReader(documentation)))
+        {
+            while (reader.Read())
+            {
+                ReadNode(reader, openElements);
+            }
+        }
+
+        var root = document.Elements().Single();
+
+        root.Remove();
+
+        return root;
+    }
+
+    /// <summary>
+    /// Adds the node the reader stands on to the innermost open element, or opens or closes an element
+    /// </summary>
+    /// <param name="reader">Reader</param>
+    /// <param name="openElements">Open elements</param>
+    private static void ReadNode(XmlReader reader, Stack<XElement> openElements)
+    {
+        switch (reader.NodeType)
+        {
+            case XmlNodeType.Element:
+                {
+                    var isClosed = reader.IsEmptyElement;
+
+                    openElements.Push(ReadStartTag(reader));
+
+                    if (isClosed)
+                    {
+                        CloseElement(openElements);
+                    }
+                }
+                break;
+
+            case XmlNodeType.EndElement:
+                {
+                    CloseElement(openElements);
+                }
+                break;
+
+            case XmlNodeType.Text:
+            case XmlNodeType.Whitespace:
+            case XmlNodeType.SignificantWhitespace:
+                {
+                    openElements.Peek().Add(reader.Value);
+                }
+                break;
+
+            case XmlNodeType.CDATA:
+                {
+                    openElements.Peek().Add(new XCData(reader.Value));
+                }
+                break;
+
+            case XmlNodeType.Comment:
+                {
+                    openElements.Peek().Add(new XComment(reader.Value));
+                }
+                break;
+
+            case XmlNodeType.ProcessingInstruction:
+                {
+                    openElements.Peek().Add(new XProcessingInstruction(reader.Name, reader.Value));
+                }
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Reads the name and the attributes of the element the reader stands on
+    /// </summary>
+    /// <param name="reader">Reader</param>
+    /// <returns>The element without content</returns>
+    private static XElement ReadStartTag(XmlReader reader)
+    {
+        var element = new XElement(XName.Get(reader.LocalName, reader.NamespaceURI));
+
+        while (reader.MoveToNextAttribute())
+        {
+            // The reader gives a declaration of the default namespace a namespace of its own, which the element tree leaves out
+            element.Add(new XAttribute(XName.Get(reader.LocalName, reader.Prefix.Length == 0 ? string.Empty : reader.NamespaceURI),
+                                       reader.Value));
+        }
+
+        return element;
+    }
+
+    /// <summary>
+    /// Adds the innermost open element, whose content is complete, to the element around it
+    /// </summary>
+    /// <param name="openElements">Open elements</param>
+    private static void CloseElement(Stack<XElement> openElements)
+    {
+        var element = openElements.Pop();
+
+        openElements.Peek().Add(element);
     }
 
     /// <summary>
