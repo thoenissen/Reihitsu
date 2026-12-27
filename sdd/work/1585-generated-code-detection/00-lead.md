@@ -20,7 +20,12 @@ Run on `main` (09564af) with `scripts/format.sh --check`; the goal does not hold
 
 ## Maintainer answers
 
-None yet.
+Batch 1 (questions 1 to 3 in full in `01-spec-author.md`, *Output questions*): the maintainer chose the recommended option of all four.
+
+1. 1A — the CLI follows `generated_code` of `.editorconfig` both ways, with the outputs of every table row; `.globalconfig` is not read.
+2. 2A — the marker counts only in lower case and only in `//` and `/* */` comments, in the formatter, the CLI, and the Playground; a marker in another casing or in a `///` or `/** */` comment does not count.
+3. 3A — the CLI also skips `*.generated.cs` and `TemporaryGeneratedFile_*.cs`, in any casing; with `*.g.cs`, `*.g.i.cs`, and `*.Designer.cs` the list is complete.
+4. 4A — an `.editorconfig` without read permission stops the run before any file is read or written, exit code 2, with `Error: /work/src/.editorconfig: the file could not be read (<message>).` on standard error, as an unreadable `reihitsu.json` does. Before (`main`): the file is never opened, so `Model.cs` is `Not formatted`, exit code 1. Rejected 4B: ignore the unreadable file.
 
 ## Decisions taken
 
@@ -33,4 +38,4 @@ None yet.
 
 ## State
 
-Spec author handed over `shape question` (01). Batch 1 of output questions is asked in the chat: 1 the `generated_code` setting in the CLI, 2 the header marker, 3 the file names, 4 an unreadable `.editorconfig` (only under 1A). Next: record the answers, continue or respawn the spec author for the full draft.
+Batch 1 answered. Next: spec author, full draft (`02-spec-author.md`), then the skeptic.
