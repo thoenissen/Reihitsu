@@ -26,8 +26,8 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
-| 1 | Skeptic | SHARED-FIX-003 names its own exceptions; RH8402-006 overrides it from outside | Add one clause to SHARED-FIX-003 naming the exception | One statement of what a fix may remove | Output of the mixed run is today's; confirmed by output question 1 | pending |
-| 2 | Skeptic | U+FEFF and U+001A behind the header on its last line make an accepted file reported | Keep; one sentence in the change doc, and the test covers the last line too | FMT-CLEAN-012 does not count them as white space | FMT-CLEAN-012 with RH8402-003 decides it like on every other header line | pending |
+| 1 | Skeptic | SHARED-FIX-003 names its own exceptions; RH8402-006 overrides it from outside | Add one clause to SHARED-FIX-003 naming the exception | One statement of what a fix may remove | Output of the mixed run is today's; confirmed by output question 1 | 0844e11 |
+| 2 | Skeptic | U+FEFF and U+001A behind the header on its last line make an accepted file reported | Keep; one sentence in the change doc, and the test covers the last line too | FMT-CLEAN-012 does not count them as white space | FMT-CLEAN-012 with RH8402-003 decides it like on every other header line | 0844e11 |
 
 ## Follow-up candidates
 
@@ -35,4 +35,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-Spec author, skeptic, and output questions done. Next: spec author amendment (decisions 1 and 2, the answers, `Status: Accepted`), then test implementer, implementer, cleaner, spec checker, auditor, validator.
+Spec author (amended, change doc accepted), skeptic, and output questions done. Next: test implementer, implementer, cleaner, spec checker, auditor, validator.
