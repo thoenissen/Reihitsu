@@ -65,6 +65,7 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 | 12 | spec checker | A top-level `<Include>` that brings in `<summary><para/></summary>` or `<summary>&#x200B;</summary>` on an extension block: RH8031 on `extension`, not reported on `main` | As implemented; the change doc lists it. Corrects row 9, whose "the output does not change" holds for `<summary></summary>` only | Batch 1 answer 3: such content is no text, for RH8031 too; the location is the one of `<summary></summary>` today | Answered pattern; list it in the PR | - |
 | 13 | test implementer | `<see cref=""/>` in an included file, for which the compiler writes `cref="!:"` | No text, so reported like the written `<see cref=""/>`; an unresolved `cref="!:Nope"` stays text. Code, spec, and test change | Batch 1 answer 3's reason: the tooltip formatter gives an empty text for `<see cref="!:"/>` and `Nope` for `!:Nope` (run by the lead, SDK 11.0.101) | Answered pattern; list it in the PR | - |
 | 14 | test implementer | `<see xmlns:x="urn:x"/>` | Text, so not reported, as implemented; spec and test state it. `<see xmlns="urn:x"/>` is reported (SHARED-DOC-023), `<see xmlns=""/>` too (empty value) | The same reason: the formatter gives `urn:x` for the first and an empty text for the last (run) | Answered pattern; list it in the PR | - |
+| 15 | spec author | Row 13 stated by its cause: the prefix of a `cref` is no text, so a written `<see cref="T:"/>` is reported too | As drafted | The tooltip is empty for the same reason | Answered pattern; list it in the PR | 4637310 |
 
 ## Follow-up candidates
 
@@ -80,4 +81,4 @@ Decision 11 done (b23fb5c, `09-test-implementer.md`). For the run's note: `timin
 
 Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12. The two inputs once kept for a third batch are decided in rows 13 and 14; there is no third batch. `main` merged up to efa8bef.
 
-Next step: spec author for rows 12 to 14 (`11-spec-author.md`), test implementer (`12-test-implementer.md`), implementer for row 13 (`13-implementer.md`), cleaner, spec checker, auditor.
+Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Next step: test implementer (`12-test-implementer.md`), implementer for rows 13 and 15 (`13-implementer.md`), cleaner, spec checker, auditor.
