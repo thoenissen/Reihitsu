@@ -66,6 +66,7 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 | 13 | test implementer | `<see cref=""/>` in an included file, for which the compiler writes `cref="!:"` | No text, so reported like the written `<see cref=""/>`; an unresolved `cref="!:Nope"` stays text. Code, spec, and test change | Batch 1 answer 3's reason: the tooltip formatter gives an empty text for `<see cref="!:"/>` and `Nope` for `!:Nope` (run by the lead, SDK 11.0.101) | Answered pattern; list it in the PR | - |
 | 14 | test implementer | `<see xmlns:x="urn:x"/>` | Text, so not reported, as implemented; spec and test state it. `<see xmlns="urn:x"/>` is reported (SHARED-DOC-023), `<see xmlns=""/>` too (empty value) | The same reason: the formatter gives `urn:x` for the first and an empty text for the last (run) | Answered pattern; list it in the PR | - |
 | 15 | spec author | Row 13 stated by its cause: the prefix of a `cref` is no text, so a written `<see cref="T:"/>` is reported too | As drafted | The tooltip is empty for the same reason | Answered pattern; list it in the PR | 4637310 |
+| 16 | implementer | A `cref` with an unescaped character outside the basic plane, for which the compiler writes no documentation (`13-implementer.md`) | Not a candidate | A declaration without generated documentation counts as undocumented (SHARED-DOC-025); this run does not decide the case | This run does not change it on purpose; the auditor may check it against `main` | - |
 
 ## Follow-up candidates
 
@@ -81,4 +82,4 @@ Decision 11 done (b23fb5c, `09-test-implementer.md`). For the run's note: `timin
 
 Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12. The two inputs once kept for a third batch are decided in rows 13 and 14; there is no third batch. `main` merged up to efa8bef.
 
-Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Next step: implementer (`13-implementer.md`), cleaner (`14-cleaner.md`), spec checker (`15-spec-checker.md`), auditor (`16-auditor.md`).
+Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Rows 13 and 15 implemented (a7dd052, `13-implementer.md`; +560/-141 production lines in the run). For the note: leave out that role's two temporary runs in `timing.log`. Next step: cleaner (`14-cleaner.md`), spec checker (`15-spec-checker.md`), auditor (`16-auditor.md`).
