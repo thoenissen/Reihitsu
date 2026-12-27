@@ -135,6 +135,7 @@ The text in parentheses is the system's message.
 | `/work/src/.editorconfig` | `Not formatted`; exit code 1 | stops |
 | `/work/.editorconfig`; `/work/src/.editorconfig` is absent, or holds neither `root = true` nor `generated_code` | `Not formatted`; exit code 1 | stops |
 | `/work/.editorconfig`; `/work/src/.editorconfig` sets `generated_code = false` for `Model.cs`, without `root = true` | `Not formatted`; exit code 1 | stops |
+| `/work/.editorconfig` and `/work/src/.editorconfig`, whether or not the nearer one holds `root = true` | `Not formatted`; exit code 1 | stops, with one line for each: `/work/.editorconfig` first, then `/work/src/.editorconfig` |
 | `/work/.editorconfig`; `/work/src/.editorconfig` holds `root = true` | `Not formatted`; exit code 1 | `Not formatted`; exit code 1 |
 | `/work/src/.editorconfig` is a link to a missing file | `Not formatted`; exit code 1 | stops, with the message `Could not find file '/work/src/.editorconfig'.` |
 | a directory `/work/src/.editorconfig` | `Not formatted`; exit code 1 | `Not formatted`; exit code 1 |
@@ -201,6 +202,10 @@ The lines for `.editorconfig` and `reihitsu.json` files are sorted together by p
 
 It holds no setting, and a directory named `reihitsu.json` is passed over as well.
 
+### Two unreadable `.editorconfig` files above one another are both reported — maintainer, batch 3, answer 3-1A
+
+One line each, in path order, with exit code 2. The nearer file might hold `root = true`, which would make the other one irrelevant, but the CLI cannot know that. Naming both shows the user every problem at once.
+
 ### An `.editorconfig` with the key `is_global` is treated like a `.globalconfig`
 
 The compiler takes the key in front of the first section as the sign of a global configuration, whatever its value: a file with `is_global = false` is global too. It applies such a file to the whole project and ignores its place in the directory tree. The reason of answer 1A therefore covers it: the CLI passes over it, its `root` setting included.
@@ -224,5 +229,6 @@ The CLI reads `.editorconfig` and tells the formatter when a marked tree is not 
 - **An `.editorconfig` with invalid bytes stops the run, as a `reihitsu.json` does** — rejected by answer 2-3A.
 - **The unreadable `.editorconfig` is named only in the next run, or all `.editorconfig` lines come first** — rejected by answer 2-4A.
 - **A directory named `.editorconfig` stops the run** — rejected by answer 2-5A.
+- **Of two unreadable `.editorconfig` files above one another, only the nearer one is reported** — rejected by answer 3-1A: the second would be named only in the next run.
 - **The formatter reads `.editorconfig` itself** — rejected: it reads no configuration, and the Playground has no files.
 - **Each surface keeps its own list, all of them equal** — rejected: that is how the lists came to differ.

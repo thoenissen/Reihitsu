@@ -766,9 +766,9 @@ Before it reads any selected file for formatting and before it asks for confirma
 Error: <path>: the file could not be read (<message>).
 ```
 
-for each such file, with the file's full path and the system's message of the failure. Such a file MUST NOT keep the CLI from checking the `reihitsu.json` files (CLI-027): the lines of both kinds of file are written in one run, ordered together by the files' full paths, compared ordinally. An `.editorconfig` above one that holds `root = true` does not apply (CLI-028) and MUST NOT stop the run. An `.editorconfig` that is a link to a missing file cannot be read. The CLI MUST NOT read, format, or write any C# file, MUST NOT write a line for any file, a summary line, or the confirmation question, and MUST exit with code 2 — in write mode, with `--check`, and with `--dry-run` alike, and also with `--max-line-length`.
+for each such file, with the file's full path and the system's message of the failure. Such a file MUST NOT keep the CLI from checking the `reihitsu.json` files (CLI-027): the lines of both kinds of file are written in one run, ordered together by the files' full paths, compared ordinally. An `.editorconfig` above one that holds `root = true` does not apply (CLI-028) and MUST NOT stop the run. An `.editorconfig` that cannot be read does not count as holding `root = true`: the files above it still apply, and each of them that cannot be read either gets its own line. An `.editorconfig` that is a link to a missing file cannot be read. The CLI MUST NOT read, format, or write any C# file, MUST NOT write a line for any file, a summary line, or the confirmation question, and MUST exit with code 2 — in write mode, with `--check`, and with `--dry-run` alike, and also with `--max-line-length`.
 
-Why: Without the file, the CLI does not know which files the user declared generated, and could rewrite them. It stops as it does for a `reihitsu.json` it cannot read (CLI-027), and names every problem at once, so the user fixes them in one round. Every file that applies has to be readable, not only the one whose value counts; otherwise the same unreadable file would stop the run for one C# file and not for its neighbour. `root = true` says that the files above do not apply, so nothing in them can change the result. `--max-line-length` replaces what the CLI takes from `reihitsu.json`, not this setting.
+Why: Without the file, the CLI does not know which files the user declared generated, and could rewrite them. It stops as it does for a `reihitsu.json` it cannot read (CLI-027), and names every problem at once, so the user fixes them in one round. Every file that applies has to be readable, not only the one whose value counts; otherwise the same unreadable file would stop the run for one C# file and not for its neighbour. `root = true` says that the files above do not apply, so nothing in them can change the result; a file that cannot be read says no such thing, so the unreadable files above it are named in the same run. `--max-line-length` replaces what the CLI takes from `reihitsu.json`, not this setting.
 
 Example — `/work/src/.editorconfig` exists without read permission, and `/work/src/Model.cs` holds `class C{ int x; }`:
 
@@ -789,6 +789,15 @@ Example — `/work/.editorconfig` has no read permission, and `reihitsu-format -
 | absent, or holds neither `root = true` nor `generated_code` | `Error: /work/.editorconfig: the file could not be read (<message>).`; exit code 2 |
 | `[*.cs]` with `generated_code = false`, without `root = true` | the same line; exit code 2 |
 | `root = true` | `Not formatted: /work/src/Model.cs`; exit code 1 |
+
+Example — neither `/work/.editorconfig` nor `/work/src/.editorconfig` has read permission, and `reihitsu-format --check src/` runs over the same `Model.cs`:
+
+```text
+Error: /work/.editorconfig: the file could not be read (Access to the path '/work/.editorconfig' is denied.).
+Error: /work/src/.editorconfig: the file could not be read (Access to the path '/work/src/.editorconfig' is denied.).
+```
+
+on standard error, nothing on standard output, and exit code 2 — also when the unreadable `/work/src/.editorconfig` holds `root = true`.
 
 Example — an unreadable `.editorconfig` and a `reihitsu.json` that holds `{ "layout": 1 }` in one run of `reihitsu-format --check src/`. With both in `/work/src`:
 
