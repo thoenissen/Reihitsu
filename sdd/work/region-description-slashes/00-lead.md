@@ -18,6 +18,7 @@ None.
 | 2 | Skeptic | Refuse the rare class instead of reading the text? | Read the text | The refusal needs the same check, contradicts FMT-REGION-002 and -007, and keeps RH7301's false report | Unchanged requirements demand the output | - |
 | 3 | Skeptic (architecture finding) | `GetRegionDescription` and `GetEndRegionText` read the same kind of text differently | One reader for both, when every description and text that is read correctly today keeps its result (`#region <U+FEFF>Name` included) and it stays within a few lines; otherwise a narrow fix, and the shared reader goes to the register as a cleanup | Both are in the class the run changes. Outcome: the condition does not hold (U+FEFF), so the narrow fix was made | No output beyond the issue's shape changes | 912c601 |
 | 4 | Skeptic | Kind of the trivia `BuildRegionTrivia` writes | Unchanged | No later phase reads it | The text is the same | - |
+| 5 | Auditor (hint 3) | The `Why` of SHARED-REGDESC-001 calls region text a preprocessing message, which is untrue for text that starts with `//` | Correct the text in this run; docs only, proven text-only against the audited SHA | The statement contradicts what the changed method reads | The requirement does not change | - |
 
 ## Follow-up candidates
 
@@ -26,5 +27,5 @@ None.
 
 ## State
 
-- Last step finished: spec checker (consistent, `05-spec-checker.md`). Next: auditor (`06-auditor.md`, full audit), then validator (`07-validator.md`).
-- The PR names the changed diagnostics of RH7301, RH7306, RH7308, and RH7311.
+- Audited SHA: ee3a3c3e7b1ddc557083379a6776b8a185da2fb6 (pass, `06-auditor.md`). Next: spec author for the text correction (`07-spec-author.md`), then validator (`08-validator.md`), then publish.
+- The PR names the changed diagnostics of RH7301, RH7306, RH7308, RH7311, and the changed message text of RH7309.
