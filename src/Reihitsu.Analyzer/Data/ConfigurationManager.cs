@@ -7,6 +7,8 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.Data;
 
 /// <summary>
@@ -429,7 +431,8 @@ internal static class ConfigurationManager
     }
 
     /// <summary>
-    /// Determines whether a copyright header uses a supported comment style
+    /// Determines whether a copyright header uses a supported comment style: either every line, split at every line
+    /// terminator C# knows, starts with <c>//</c>, or the trimmed text is enclosed in <c>/*</c> and <c>*/</c>
     /// </summary>
     /// <param name="copyrightText">Copyright text</param>
     /// <returns><see langword="true"/> when the header uses line or block comments; otherwise <see langword="false"/></returns>
@@ -440,19 +443,16 @@ internal static class ConfigurationManager
             return false;
         }
 
-        var normalizedText = copyrightText.Replace("\r\n", "\n")
-                                          .Replace('\r', '\n')
-                                          .Trim();
+        var trimmedText = copyrightText.Trim();
 
-        if (normalizedText.StartsWith("//", StringComparison.Ordinal))
+        if (trimmedText.StartsWith("//", StringComparison.Ordinal))
         {
-            var lines = normalizedText.Split('\n');
-
-            return Array.TrueForAll(lines, currentLine => currentLine.StartsWith("//", StringComparison.Ordinal));
+            return LineEndingUtilities.SplitLines(trimmedText)
+                                      .TrueForAll(currentLine => currentLine.StartsWith("//", StringComparison.Ordinal));
         }
 
-        return normalizedText.StartsWith("/*", StringComparison.Ordinal)
-               && normalizedText.EndsWith("*/", StringComparison.Ordinal);
+        return trimmedText.StartsWith("/*", StringComparison.Ordinal)
+               && trimmedText.EndsWith("*/", StringComparison.Ordinal);
     }
 
     /// <summary>
