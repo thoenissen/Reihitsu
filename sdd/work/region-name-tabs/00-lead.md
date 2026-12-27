@@ -6,8 +6,8 @@
 | Slug | `region-name-tabs` |
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
-| Audited SHA | – |
-| Next step | auditor (13; full audit) on main 907bc7b; then the validator (14), issue manager (15), publish |
+| Audited SHA | 7907435c4c2019784eee634dae60be5bc2108605 (pass, text cleanup) |
+| Next step | cleaner (14) on finding 1 of 13-auditor.md, proven with verify-text-only against the audited SHA; issue manager (15) at the same time; then the validator (16), the run's note, publish |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -52,7 +52,9 @@ Batch 2 (the questions and option labels of `03-skeptic.md`). The maintainer too
 | 9 | Implementer | Disputed test: two tests of `TabReplacementPhaseWholeFileTests` expect a kept tab in a region name | The test changes | FMT-TAB-002 on answer 1A of batch 1 | Answered | – |
 | 10 | Implementer | A new public method in `Reihitsu.Core` | Kept | The analyzer side and the formatter need one owner of the decision; no new type | Internal API | 96eaf35 |
 | 11 | Repair round 1 | Cleaner and spec checker at the same time instead of in order | Yes; the spec checker runs again if the cleaner changes a file | The repair adds four test attributes; the maintainer asked for independent slow steps to run in parallel | Process only | ae53ff8 |
+| 12 | Audit | Issue manager at the same time as the comment cleanup | Yes | It touches neither the code nor the pull request | Process only | – |
 
 ## Follow-up candidates
 
 - **issue** (damages user code on `main`; `03-skeptic.md`): the formatter rewrites a `#region`/`#endregion` line in an uncompiled branch that is text of a string in the build that compiles it. The maintainer was told it is filed; it names the region-name tab as a further symptom after this change.
+- **issue** (damages user code on `main`; `13-auditor.md`, *Follow-up candidate*): the formatter deletes the name of a `#region` that starts with `//`. A bug against SHARED-REGDESC-001, FMT-REGION-007, and FMT-REGION-008. Not taken into the run as an adjacent fix: found after the audit, and independent of the tab change.
