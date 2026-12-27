@@ -69,6 +69,9 @@ Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of 
 | 13 | Amendment | `squad/deferred/documentation-element-in-second-comment-unreported.md` | The lead deletes it with the run's note | Answered by answer 1 of batch 2 | Internal | publishing |
 | 14 | Amendment | Continue the third spec author twice for one-sentence corrections although its context growth (227 thousand) is above the warm limit | Yes, a departure from the continue-or-fresh table | Its cache was warm and each correction is one paragraph; a fresh agent would read the whole draft again | Process only | none |
 | 15 | Tests | Helper tests of 05 (item 3) when the implementer's one owner replaces the helper | The implementer reports it; the test implementer moves the test to the owner with the same inputs | Decision 9 changes that structure | Internal helper | when it arises |
+| 16 | Implementation | Disputed rows 1 to 3 of 06 | All three disputes hold. The spec author adds the RH8020 marks to the example of SHARED-DOC-022; the test implementer corrects row 1 with it, gives row 2 the partial example, and repairs the replacement of row 3 | Decision 6 and SHARED-DOC-005; SHARED-DOC-002; SHARED-DIAG-013 | Decided by answers and requirements | repair |
+| 17 | Implementation | RH8030 on an empty summary of a part whose other hand-written part is malformed | Silent; RH8030-001 states it, a test pins it, the PR's Review notes show it | Reason of 1A and decision 4: the documentation is discarded and the missing summary is already reported | Decided by the pattern of answer 1A | repair |
+| 18 | Implementation | Test-only code: `HasTag(documentationComment, ...)` and the model-free branch of `HasRequiredDocumentation` | The test implementer moves the tests, then the implementer removes the code | Dead production code | Internal | repair |
 
 ## Follow-up candidates
 
@@ -85,7 +88,7 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Tests 05 done (4201f13). Next: implementer (06), then cleaner. The auditor reads the parts and merged-block walks for quadratic cost (05, cost gap).
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Tests 05 done (4201f13). Implementation 06 done (57b990d). Batch 3 asked: 1 = RH8101 on a primary constructor whose part has `<inheritdoc/>` and whose other part is malformed (A reported, B as today); 2 = RH8031 on two merged blocks, one with a written empty summary (A only the empty element, B also the other block's `extension`, as today). Next: answers, then spec author (07), test implementer (08), implementer (09), cleaner. The auditor reads the parts and merged-block walks for quadratic cost (05, cost gap).
 
 ## Batch 2 labels
 
