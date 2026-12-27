@@ -62,8 +62,9 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
         var syntaxRoot = syntaxTree == null
                              ? null
                              : DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, cancellationToken);
-        var replaceSpan = GetLeadingHeaderSpan(sourceText, syntaxRoot, LineEndingUtilities.EndsWithLineTerminator(expectedHeader));
-        var replacementText = EnsureHeaderIsSeparatedFromCode(expectedHeader, endOfLine, sourceText, replaceSpan.End);
+        var headerStart = CopyrightHeaderTemplateResolver.GetHeaderStart(sourceText);
+        var replaceSpan = GetLeadingHeaderSpan(sourceText, syntaxRoot, headerStart, LineEndingUtilities.EndsWithLineTerminator(expectedHeader));
+        var replacementText = EnsureHeaderIsSeparated(expectedHeader, endOfLine, sourceText, replaceSpan);
 
         return document.WithText(sourceText.WithChanges(new TextChange(replaceSpan, replacementText)));
     }
@@ -71,18 +72,24 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
     /// <summary>
     /// Ensures that a line break separates the header from the text behind it: the header's own, the one the text starts with,
     /// or, when there is neither, one this method adds. Every line terminator C# recognizes is such a line break (RH8402-005,
-    /// RH8402-006)
+    /// RH8402-006). In a file that ends on its <c>#!</c> line, a line break is added in front of the header as well (RH8402-008)
     /// </summary>
     /// <param name="header">Header</param>
     /// <param name="endOfLine">The line ending the header is written in</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="contentStart">Content start position</param>
+    /// <param name="replaceSpan">Span the header replaces</param>
     /// <returns>Replacement text</returns>
-    private static string EnsureHeaderIsSeparatedFromCode(string header, string endOfLine, SourceText sourceText, int contentStart)
+    private static string EnsureHeaderIsSeparated(string header, string endOfLine, SourceText sourceText, TextSpan replaceSpan)
     {
-        if (contentStart >= sourceText.Length
+        if (replaceSpan.Start > 0
+            && LineEndingUtilities.IsLineTerminator(sourceText[replaceSpan.Start - 1]) == false)
+        {
+            header = endOfLine + header;
+        }
+
+        if (replaceSpan.End >= sourceText.Length
             || LineEndingUtilities.EndsWithLineTerminator(header)
-            || LineEndingUtilities.IsLineTerminator(sourceText[contentStart]))
+            || LineEndingUtilities.IsLineTerminator(sourceText[replaceSpan.End]))
         {
             return header;
         }
@@ -94,27 +101,30 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
     /// Gets the span the header replaces: for a leading run of comments with an old copyright header, the run through
     /// its last comment and the white space behind it on its line, together with the line break that ends that line when
     /// the header ends with a line break of its own; for a file without leading comments, the white space and line breaks
-    /// in front of the first token; otherwise the empty span at the start of the file
+    /// in front of the first token; otherwise the empty span at the header's start. Nothing in front of the header's start,
+    /// which is a <c>#!</c> line, is looked at or replaced (RH8402-008)
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="syntaxRoot">Syntax root with parsed documentation comments, so a documentation comment ends the run of comments in every documentation mode</param>
+    /// <param name="headerStart">Position at which the header stands</param>
     /// <param name="headerEndsWithLineBreak">Whether the header ends with a line break</param>
     /// <returns>Leading header span</returns>
-    private static TextSpan GetLeadingHeaderSpan(SourceText sourceText, SyntaxNode syntaxRoot, bool headerEndsWithLineBreak)
+    private static TextSpan GetLeadingHeaderSpan(SourceText sourceText, SyntaxNode syntaxRoot, int headerStart, bool headerEndsWithLineBreak)
     {
         if (syntaxRoot == null)
         {
-            return new TextSpan(0, 0);
+            return new TextSpan(headerStart, 0);
         }
 
         var firstToken = syntaxRoot.GetFirstToken(includeZeroWidth: true);
 
         if (firstToken.RawKind == 0)
         {
-            return new TextSpan(0, 0);
+            return new TextSpan(headerStart, 0);
         }
 
-        var (endPosition, commentRunEnd, commentRunLineEnd, hasComment, hasCopyrightComment) = ScanLeadingTrivia(firstToken.LeadingTrivia);
+        var (endPosition, commentRunEnd, commentRunLineEnd, hasComment, hasCopyrightComment) = ScanLeadingTrivia(firstToken.LeadingTrivia,
+                                                                                                                 headerStart);
 
         // Only replace the leading comment block when it is an existing copyright header. A leading
         // comment that is not a copyright header (for example a file note) must be preserved, so the
@@ -122,7 +132,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
         if (hasComment
             && hasCopyrightComment == false)
         {
-            return new TextSpan(0, 0);
+            return new TextSpan(headerStart, 0);
         }
 
         // An old header is replaced through its last comment only, so the line break that ends that comment's line and
@@ -135,28 +145,30 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
                               : commentRunEnd;
         }
 
-        return TextSpan.FromBounds(0, Math.Min(endPosition, sourceText.Length));
+        return TextSpan.FromBounds(headerStart, Math.Min(endPosition, sourceText.Length));
     }
 
     /// <summary>
-    /// Scans the leading run of white space, line breaks, and ordinary comments in front of the first token
+    /// Scans the leading run of white space, line breaks, and ordinary comments between the header's start and the first token
     /// </summary>
     /// <param name="leadingTrivia">Leading trivia of the first token</param>
+    /// <param name="headerStart">Position at which the header stands; the trivia in front of it is left out</param>
     /// <returns>
     /// The end of the run; the end of its last comment and of the white space behind it on its line; the end of that
     /// line, its line break included; whether the run holds a comment; and whether one of its comments holds the word
     /// copyright
     /// </returns>
-    private static (int EndPosition, int CommentRunEnd, int CommentRunLineEnd, bool HasComment, bool HasCopyrightComment) ScanLeadingTrivia(SyntaxTriviaList leadingTrivia)
+    private static (int EndPosition, int CommentRunEnd, int CommentRunLineEnd, bool HasComment, bool HasCopyrightComment) ScanLeadingTrivia(SyntaxTriviaList leadingTrivia,
+                                                                                                                                            int headerStart)
     {
-        var endPosition = 0;
-        var commentRunEnd = 0;
-        var commentRunLineEnd = 0;
+        var endPosition = headerStart;
+        var commentRunEnd = headerStart;
+        var commentRunLineEnd = headerStart;
         var isBehindLastComment = false;
         var hasComment = false;
         var hasCopyrightComment = false;
 
-        foreach (var trivia in leadingTrivia)
+        foreach (var trivia in leadingTrivia.Where(trivia => trivia.FullSpan.Start >= headerStart))
         {
             if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                 || trivia.IsKind(SyntaxKind.EndOfLineTrivia))

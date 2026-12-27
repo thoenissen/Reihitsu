@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -54,6 +56,16 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// Delimited header of the specification examples, which is also its configured copyright text
     /// </summary>
     private const string DelimitedHeader = "/* Copyright (c) Example. */";
+
+    /// <summary>
+    /// The <c>#!</c> line of the specification examples, without its line break
+    /// </summary>
+    private const string ShebangLine = "#!/usr/bin/env dotnet";
+
+    /// <summary>
+    /// The statement behind the <c>#!</c> line of the specification examples, without its line break
+    /// </summary>
+    private const string Statement = "System.Console.WriteLine();";
 
     #endregion // Constants
 
@@ -1576,6 +1588,228 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                       test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
     }
 
+    /// <summary>
+    /// Verifies the specification examples of a file that starts with <c>#!</c>: the file is reported at its start, the fix writes the
+    /// header behind that line and leaves the line as it is, and the result is not reported
+    /// </summary>
+    /// <param name="behind">Text behind the <c>#!</c> line</param>
+    /// <param name="fixedBehind">Text behind the <c>#!</c> line after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow("\n" + Statement + "\n", "\n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "Code")]
+    [DataRow("  \n" + Statement + "\n", "  \n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "White space at the end of the line")]
+    [DataRow("\n\n" + Statement + "\n", "\n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "Blank line and code")]
+    [DataRow("\n\n" + SpecificationHeader + "\n" + Statement + "\n", "\n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "Blank line and the header")]
+    [DataRow("\n// Copyright (c) Old Corp.\n" + Statement + "\n", "\n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "Old header")]
+    [DataRow("\n// Copyright (c) Old Corp.\n\n" + Statement + "\n", "\n" + SpecificationHeader + "\n\n" + Statement + "\n", DisplayName = "Old header and a blank line")]
+    [DataRow("\n" + SpecificationHeader + "x\n" + Statement + "\n", "\n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "Header with a further character")]
+    [DataRow("\n// Prints a line\n#:property X=1\n" + Statement + "\n", "\n" + SpecificationHeader + "\n// Prints a line\n#:property X=1\n" + Statement + "\n", DisplayName = "Another comment and a directive")]
+    [DataRow("\n#:property X=1\n" + SpecificationHeader + "\n" + Statement + "\n", "\n" + SpecificationHeader + "\n#:property X=1\n" + SpecificationHeader + "\n" + Statement + "\n", DisplayName = "Directive in front of the header")]
+    public async Task FixWritesHeaderBehindTheShebangLine(string behind, string fixedBehind)
+    {
+        await VerifyFileBasedProgramFixInBothLineEndings(ShebangLine + behind, ShebangLine + fixedBehind, SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that a configured header that ends with a line break is written behind the <c>#!</c> line with one line break behind it
+    /// </summary>
+    /// <param name="behind">Text behind the <c>#!</c> line</param>
+    /// <param name="fixedBehind">Text behind the <c>#!</c> line after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow(Statement + "\n", Statement + "\n", DisplayName = "Code")]
+    [DataRow("// Copyright (c) Old Corp.\n" + Statement + "\n", Statement + "\n", DisplayName = "Old header")]
+    [DataRow("// Copyright (c) Old Corp.\n\n" + Statement + "\n", "\n" + Statement + "\n", DisplayName = "Old header and a blank line")]
+    public async Task FixWithHeaderEndingInLineBreakWritesOneLineBreakBehindTheHeaderBehindTheShebangLine(string behind, string fixedBehind)
+    {
+        await VerifyFileBasedProgramFixInBothLineEndings($"{ShebangLine}\n{behind}",
+                                                         $"{ShebangLine}\n{SpecificationHeader}\n{fixedBehind}",
+                                                         SpecificationCopyrightTextEndingInLineBreak);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that a file with the header on the line behind the <c>#!</c> line is not reported
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow("\n" + Statement + "\n", DisplayName = "Code")]
+    [DataRow("  \n" + Statement + "\n", DisplayName = "White space at the end of the header")]
+    public async Task HeaderBehindTheShebangLineIsNotReported(string behind)
+    {
+        var source = $"{ShebangLine}\n{SpecificationHeader}{behind}";
+
+        await VerifyFileBasedProgramIsNotReported(source);
+        await VerifyFileBasedProgramIsNotReported(source.Replace("\n", "\r\n", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies the specification example that an old header on the line of the code behind the <c>#!</c> line is reported without a fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixIsWithheldForAnOldHeaderOnTheLineOfTheCodeBehindTheShebangLine()
+    {
+        const string source = $"{ShebangLine}\n/* Copyright (c) Old Corp. */ {Statement}\n";
+
+        await VerifyFixIsWithheld(source, DelimitedHeader, DelimitedHeader, ApplyFileBasedProgramToTestProject);
+        await VerifyFixIsWithheld(source.Replace("\n", "\r\n", StringComparison.Ordinal),
+                                  DelimitedHeader,
+                                  DelimitedHeader,
+                                  ApplyFileBasedProgramToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies the specification example with mixed line endings: the header is written in the line ending detected for the file, the line
+    /// break of the <c>#!</c> line counted, the <c>#!</c> line keeps its own line break, and the result is not reported
+    /// </summary>
+    /// <param name="shebangLineBreak">Line break of the <c>#!</c> line</param>
+    /// <param name="code">Text behind the <c>#!</c> line</param>
+    /// <param name="endOfLine">Expected line break of the header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow("\n", Statement + "\r\n" + Statement + "\r\n", "\r\n", DisplayName = "LF in a CRLF file")]
+    [DataRow("\r\n", Statement + "\n" + Statement + "\n", "\n", DisplayName = "CRLF in an LF file")]
+    [DataRow("\r\n", Statement + "\n", "\r\n", DisplayName = "CRLF that decides a tie")]
+    public async Task FixKeepsTheLineBreakOfTheShebangLineInAFileWithMixedLineEndings(string shebangLineBreak, string code, string endOfLine)
+    {
+        var header = SpecificationHeader.Replace("\n", endOfLine, StringComparison.Ordinal);
+
+        await VerifySpecificationFileFix($"{ShebangLine}{shebangLineBreak}{code}",
+                                         $"{ShebangLine}{shebangLineBreak}{header}{endOfLine}{code}",
+                                         SpecificationCopyrightText,
+                                         ApplyFileBasedProgramToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies that every line terminator of a single character ends the <c>#!</c> line, and that the fix keeps it
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow("\r", DisplayName = "Lone CR")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixWritesHeaderBehindTheLineTerminatorOfTheShebangLine(string terminator)
+    {
+        await VerifyFileBasedProgramFixInBothLineEndings($"{ShebangLine}{terminator}{Statement}\n{Statement}\n",
+                                                         $"{ShebangLine}{terminator}{SpecificationHeader}\n{Statement}\n{Statement}\n",
+                                                         SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that in a file that ends on its <c>#!</c> line, the fix writes a line break and the header in the
+    /// line ending of the machine
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="headerEnd">Expected text behind the last line of the header, with LF line breaks</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow(SpecificationCopyrightText, "", DisplayName = "Header without a line break at its end")]
+    [DataRow(SpecificationCopyrightTextEndingInLineBreak, "\n", DisplayName = "Header with a line break at its end")]
+    public async Task FixPutsALineBreakBehindAShebangLineThatEndsTheFile(string copyrightText, string headerEnd)
+    {
+        var fixedSource = $"{ShebangLine}\n{SpecificationHeader}{headerEnd}".Replace("\n", Environment.NewLine, StringComparison.Ordinal);
+
+        await VerifySpecificationFileFix(ShebangLine, fixedSource, copyrightText, ApplyFileBasedProgramFeatureToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies that in a file that holds only a <c>#!</c> line and its line break, the fix writes the header behind it and no further line
+    /// break
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    public async Task FixWritesHeaderAtTheEndOfAFileThatHoldsOnlyAShebangLine()
+    {
+        await VerifySpecificationFileFix($"{ShebangLine}\n",
+                                         $"{ShebangLine}\n{SpecificationHeader}",
+                                         SpecificationCopyrightText,
+                                         ApplyFileBasedProgramFeatureToTestProject);
+        await VerifySpecificationFileFix($"{ShebangLine}\r\n",
+                                         $"{ShebangLine}\n{SpecificationHeader}".Replace("\n", "\r\n", StringComparison.Ordinal),
+                                         SpecificationCopyrightText,
+                                         ApplyFileBasedProgramFeatureToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind an old header behind the <c>#!</c> line is kept in every documentation mode
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
+    [DataRow(DocumentationMode.None, DisplayName = "None")]
+    public async Task DocumentationCommentBehindOldHeaderBehindTheShebangLineIsKept(DocumentationMode documentationMode)
+    {
+        const string documentedClass = "/// <summary>Type</summary>\nclass C\n{\n}\n";
+
+        await VerifySpecificationFileFix($"{ShebangLine}\n// Copyright (c) Old Corp.\n{documentedClass}",
+                                         $"{ShebangLine}\n{SpecificationHeader}\n{documentedClass}",
+                                         SpecificationCopyrightText,
+                                         (solution, projectId) =>
+                                         {
+                                             var fileBasedProgram = ApplyFileBasedProgramFeatureToTestProject(solution, projectId);
+
+                                             return ApplyDocumentationModeToTestProject(fileBasedProgram, projectId, documentationMode);
+                                         });
+    }
+
+    /// <summary>
+    /// Verifies that the characters of the file decide and not whether the project is a file-based program: without that support, where the
+    /// file does not compile, the fix writes the header behind the <c>#!</c> line too
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    public async Task FixWritesHeaderBehindTheShebangLineInAProjectThatIsNoFileBasedProgram()
+    {
+        await VerifySpecificationFileFixIgnoringCompilerErrors($"{ShebangLine}\n{Statement}\n",
+                                                               $"{ShebangLine}\n{SpecificationHeader}\n{Statement}\n",
+                                                               null);
+    }
+
+    /// <summary>
+    /// Verifies that <c>#!</c> with a blank line or white space in front of it, which does not compile, is not at the start of the file, so
+    /// the header replaces that white space
+    /// </summary>
+    /// <param name="leading">Text in front of <c>#!</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    [DataRow("\n", DisplayName = "Blank line")]
+    [DataRow(" ", DisplayName = "White space")]
+    public async Task FixInsertsHeaderInFrontOfAShebangLineThatDoesNotStartTheFile(string leading)
+    {
+        await VerifySpecificationFileFixIgnoringCompilerErrors($"{leading}{ShebangLine}\n{Statement}\n",
+                                                               $"{SpecificationHeader}\n{ShebangLine}\n{Statement}\n",
+                                                               ApplyFileBasedProgramToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that the header stands in front of a <c>#:</c> line that starts the file
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-008")]
+    public async Task FixInsertsHeaderInFrontOfAFileBasedProgramDirective()
+    {
+        await VerifyFileBasedProgramFixInBothLineEndings($"#:property X=1\n{Statement}\n",
+                                                         $"{SpecificationHeader}\n#:property X=1\n{Statement}\n",
+                                                         SpecificationCopyrightText);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -1680,8 +1914,14 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// <param name="source">Text of the checked file</param>
     /// <param name="fixedSource">Expected text after the fix</param>
     /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
+    /// <param name="compilerDiagnostics">Compiler diagnostics the test checks</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifySpecificationFileFix(string source, string fixedSource, string copyrightText)
+    private static async Task VerifySpecificationFileFix(string source,
+                                                         string fixedSource,
+                                                         string copyrightText,
+                                                         Func<Solution, ProjectId, Solution> solutionTransform = null,
+                                                         CompilerDiagnostics compilerDiagnostics = CompilerDiagnostics.Errors)
     {
         var configuration = CreateCopyrightConfiguration(copyrightText, ("company", "Example"));
 
@@ -1696,6 +1936,12 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.FixedState.Sources.Add((SpecificationFilePath, fixedSource));
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+                         test.CompilerDiagnostics = compilerDiagnostics;
+
+                         if (solutionTransform != null)
+                         {
+                             test.SolutionTransforms.Add(solutionTransform);
+                         }
                      },
                      CreateSpecificationFileDiagnostic());
     }
@@ -1734,8 +1980,12 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// <param name="source">Text of the checked file</param>
     /// <param name="copyrightText">Configured copyright text</param>
     /// <param name="otherHeader">The header the fix writes to the other file, <c>D.cs</c></param>
+    /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private static async Task VerifyFixIsWithheld(string source, string copyrightText, string otherHeader)
+    private static async Task VerifyFixIsWithheld(string source,
+                                                  string copyrightText,
+                                                  string otherHeader,
+                                                  Func<Solution, ProjectId, Solution> solutionTransform = null)
     {
         const string otherSource = "namespace M;\n";
         const string otherPath = "/0/D.cs";
@@ -1762,6 +2012,11 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.NumberOfFixAllIterations = 1;
                          test.NumberOfFixAllInDocumentIterations = 1;
                          test.NumberOfFixAllInProjectIterations = 1;
+
+                         if (solutionTransform != null)
+                         {
+                             test.SolutionTransforms.Add(solutionTransform);
+                         }
                      },
                      CreateSpecificationFileDiagnostic(),
                      Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(otherPath, 1, 1, 1, 1)
@@ -1793,6 +2048,76 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
                      },
                      CreateSpecificationFileDiagnostic());
+    }
+
+    /// <summary>
+    /// Applies the compiler's support for file-based programs to the test project, without which a <c>#!</c> or a <c>#:</c> line is
+    /// a compile error of its own
+    /// </summary>
+    /// <param name="solution">Solution</param>
+    /// <param name="projectId">Project ID</param>
+    /// <returns>Solution</returns>
+    private static Solution ApplyFileBasedProgramFeatureToTestProject(Solution solution, ProjectId projectId)
+    {
+        var parseOptions = (CSharpParseOptions)solution.GetProject(projectId).ParseOptions;
+
+        return solution.WithProjectParseOptions(projectId, parseOptions.WithFeatures([new KeyValuePair<string, string>("FileBasedProgram", "true")]));
+    }
+
+    /// <summary>
+    /// Makes the test project a file-based program, so its file can hold a <c>#!</c> line, <c>#:</c> lines, and top-level statements
+    /// </summary>
+    /// <param name="solution">Solution</param>
+    /// <param name="projectId">Project ID</param>
+    /// <returns>Solution</returns>
+    private static Solution ApplyFileBasedProgramToTestProject(Solution solution, ProjectId projectId)
+    {
+        var compilationOptions = solution.GetProject(projectId).CompilationOptions;
+
+        return ApplyFileBasedProgramFeatureToTestProject(solution, projectId).WithProjectCompilationOptions(projectId,
+                                                                                                            compilationOptions.WithOutputKind(OutputKind.ConsoleApplication));
+    }
+
+    /// <summary>
+    /// Verifies the diagnostic and the code fix on a file-based program, with LF and with CRLF line breaks
+    /// </summary>
+    /// <param name="source">Text of the checked file, with LF line breaks</param>
+    /// <param name="fixedSource">Expected text after the fix, with LF line breaks</param>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFileBasedProgramFixInBothLineEndings(string source, string fixedSource, string copyrightText)
+    {
+        await VerifySpecificationFileFix(source, fixedSource, copyrightText, ApplyFileBasedProgramToTestProject);
+        await VerifySpecificationFileFix(source.Replace("\n", "\r\n", StringComparison.Ordinal),
+                                         fixedSource.Replace("\n", "\r\n", StringComparison.Ordinal),
+                                         copyrightText,
+                                         ApplyFileBasedProgramToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies the diagnostic and the code fix on a file that does not compile, before and after the fix
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <param name="fixedSource">Expected text after the fix</param>
+    /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySpecificationFileFixIgnoringCompilerErrors(string source,
+                                                                               string fixedSource,
+                                                                               Func<Solution, ProjectId, Solution> solutionTransform)
+    {
+        await VerifySpecificationFileFix(source, fixedSource, SpecificationCopyrightText, solutionTransform, CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a file-based program is not reported
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFileBasedProgramIsNotReported(string source)
+    {
+        await VerifySpecificationFile(source,
+                                      CreateSpecificationConfiguration(),
+                                      test => test.SolutionTransforms.Add(ApplyFileBasedProgramToTestProject));
     }
 
     #endregion // Methods

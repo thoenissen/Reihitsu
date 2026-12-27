@@ -39,11 +39,11 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Determines whether the source text starts with the expected header, followed by a line break or by the end of the file,
-    /// without materializing the whole file. The whitespace at the end of a line of the source text is left out of the
+    /// Determines whether the source text starts with the expected header, followed by a line break or by the end of the text,
+    /// without materializing the whole text. The whitespace at the end of a line of the source text is left out of the
     /// comparison (RH8402-003)
     /// </summary>
-    /// <param name="sourceText">Source text</param>
+    /// <param name="sourceText">Source text from the position on at which the header stands</param>
     /// <param name="expectedHeader">Expected header, without whitespace at the end of its lines</param>
     /// <returns><see langword="true"/> if the source text starts with the expected header and the header's last line ends there</returns>
     private static bool StartsWithHeader(SourceText sourceText, string expectedHeader)
@@ -92,9 +92,13 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
             return;
         }
 
-        expectedHeader = CopyrightHeaderTemplateResolver.NormalizeLineEndings(expectedHeader, sourceText);
+        // Behind a "#!" line, the line break of that line does not count for the comparison: the code fix leaves it as it is, so it
+        // can differ from the ones the header is written in (RH8402-008)
+        var headerText = sourceText.GetSubText(CopyrightHeaderTemplateResolver.GetHeaderStart(sourceText));
 
-        if (StartsWithHeader(sourceText, expectedHeader) == false)
+        expectedHeader = CopyrightHeaderTemplateResolver.NormalizeLineEndings(expectedHeader, headerText);
+
+        if (StartsWithHeader(headerText, expectedHeader) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, new TextSpan(0, 0))));
         }
