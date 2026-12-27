@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -1821,7 +1822,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// <param name="fileName">Name of the checked file</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-005")]
+    [Requirement("RH8402-009")]
     [DataRow("A\u2028B.cs", DisplayName = "U+2028")]
     [DataRow("A\u2029B.cs", DisplayName = "U+2029")]
     [DataRow("A\u0085B.cs", DisplayName = "U+0085")]
@@ -1837,7 +1838,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-005")]
+    [Requirement("RH8402-009")]
     public async Task FixIsWithheldForAFileNameThatGivesTheHeaderAnEmptyLine()
     {
         await VerifyFixIsWithheldForFileName("A.cs\u2028", "namespace N;\n", "// {fileName}\n// c", "// D.cs\n// c");
@@ -1848,7 +1849,8 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-005")]
+    [Requirement("RH8402-009")]
+    [Requirement("RH8402-010")]
     public async Task FixIsWithheldForAFileNameInsideAPlaceholderValue()
     {
         await VerifyFixIsWithheldForFileName("A\u2028B.cs",
@@ -1863,7 +1865,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-005")]
+    [Requirement("RH8402-009")]
     public async Task FixIsWithheldForAFileNameThatBreaksTheHeaderInFrontOfAnOldHeader()
     {
         await VerifyFixIsWithheldForFileName("A\u2028B.cs", "// Copyright Old\nnamespace N;\n", "// {fileName}", "// D.cs");
@@ -1874,7 +1876,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-005")]
+    [Requirement("RH8402-009")]
     [Requirement("RH8402-008")]
     public async Task FixIsWithheldForAFileNameThatBreaksTheHeaderBehindTheShebangLine()
     {
@@ -1891,7 +1893,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8402-005")]
+    [Requirement("RH8402-009")]
     public async Task FixWritesADelimitedHeaderForAFileNameWithALineTerminator()
     {
         await VerifySpecificationFileFix("namespace N;\n", "/* A\nB.cs */\nnamespace N;\n", "/* {fileName} */", filePath: "/0/A\u2028B.cs");
@@ -1905,6 +1907,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     [TestMethod]
     [Requirement("RH8402-002")]
     [Requirement("RH8402-005")]
+    [Requirement("RH8402-010")]
     public async Task FixWritesTheHeaderForAFileNameWithBraces()
     {
         await VerifySpecificationFileFix("namespace N;\n", "// Plain {x}.cs\nnamespace N;\n", "// {fileName}", filePath: "/0/Plain {x}.cs");
@@ -1927,6 +1930,144 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     {
         await VerifySpecificationFileFix("namespace N;\n", $"{header}\nnamespace N;\n", copyrightText, company: company);
         await VerifySpecificationFileFix("namespace N;\r\n", $"{header}\r\nnamespace N;\r\n", copyrightText, company: company);
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder inside a value is filled in, however many values lead to it and wherever else it is written,
+    /// with the same header in either order of the settings
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="header">Expected header</param>
+    /// <param name="settings">The other settings as <c>name=value</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-010")]
+    [DataRow("// {a}", "// X", "a={b}", "b=X", DisplayName = "Setting inside a value")]
+    [DataRow("// {a}", "// X", "a={b}", "b={c}", "c=X", DisplayName = "Setting inside the value of a value")]
+    [DataRow("// {a} {b}", "// X X", "a={b}", "b=X", DisplayName = "Setting inside a value and in the text")]
+    [DataRow("// {a}", "// X", "a={my key}", "my key=X", DisplayName = "Name with a space inside a value")]
+    [DataRow("// {a}", "// C.cs", "a={fileName}", DisplayName = "File name inside a value")]
+    [DataRow("// {a}", "// C.cs", "a={b}", "b={fileName}", DisplayName = "File name inside the value of a value")]
+    [DataRow("{a}", "// X", "a={b}", "b=// X", DisplayName = "Comment inside a value")]
+    public async Task PlaceholderInsideAPlaceholderValueIsFilledIn(string copyrightText, string header, params string[] settings)
+    {
+        await VerifyHeaderInAnyOrderOfTheSettings(copyrightText, header, settings);
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder inside its own value, directly or through other values, and a placeholder without a setting
+    /// stay as written, with the same header in either order of the settings
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="header">Expected header</param>
+    /// <param name="settings">The other settings as <c>name=value</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-010")]
+    [DataRow("// {a}", "// {c}", "a={c}", DisplayName = "No setting")]
+    [DataRow("// {a}", "// {a}", "a={a}", DisplayName = "Own value")]
+    [DataRow("// {a}", "// {a} X", "a={a} {b}", "b=X", DisplayName = "Own value next to another placeholder")]
+    [DataRow("// {a}", "// {a}", "a={b}", "b={a}", DisplayName = "Own value through one value")]
+    [DataRow("// {a}", "// {a}", "a={b}", "b={c}", "c={a}", DisplayName = "Own value through two values")]
+    [DataRow("// {a}", "// {b}", "a={b}", "b={c}", "c={b}", DisplayName = "Own value behind another value")]
+    [DataRow("// {a}", "// 12{a}", "a=1{b}", "b=2{a}", DisplayName = "Text around the placeholders")]
+    [DataRow("// {a} {b}", "// 12{a} 21{b}", "a=1{b}", "b=2{a}", DisplayName = "Both in the text")]
+    public async Task PlaceholderInsideItsOwnValueOrWithoutASettingStaysAsWritten(string copyrightText, string header, params string[] settings)
+    {
+        await VerifyHeaderInAnyOrderOfTheSettings(copyrightText, header, settings);
+    }
+
+    /// <summary>
+    /// Verifies that text that has the form of a placeholder only once another placeholder is filled in stays as it is, with the
+    /// same header in either order of the settings
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="header">Expected header</param>
+    /// <param name="settings">The other settings as <c>name=value</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-010")]
+    [DataRow("// {{a}}", "// {b}", "a=b", "b=X", DisplayName = "Braces around a placeholder")]
+    [DataRow("// {{a}}", "// {b}", "a=b", DisplayName = "Braces around a placeholder, no setting")]
+    [DataRow("// {{a}}", "// {fileName}", "a=fileName", DisplayName = "Braces around a placeholder, file name")]
+    [DataRow("// {a{b}}", "// {a1}", "b=1", "a1=X", DisplayName = "Placeholder inside a name")]
+    [DataRow("// {a{b}}", "// {a}", "b=", "a=X", DisplayName = "Empty value inside a name")]
+    [DataRow("// {a}", "// {c}", "a={{b}}", "b=c", "c=X", DisplayName = "Braces inside a value")]
+    [DataRow("// {a}c}", "// {c}", "a={", "c=X", DisplayName = "Opening brace from a value")]
+    public async Task TextThatOnlyBecomesAPlaceholderOnceAnotherOneIsFilledInStaysAsItIs(string copyrightText,
+                                                                                         string header,
+                                                                                         params string[] settings)
+    {
+        await VerifyHeaderInAnyOrderOfTheSettings(copyrightText, header, settings);
+    }
+
+    /// <summary>
+    /// Verifies that the name of a placeholder holds no brace, also when a setting has such a name, while any other name can be
+    /// one, with the same header in either order of the settings
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="header">Expected header</param>
+    /// <param name="settings">The other settings as <c>name=value</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-010")]
+    [DataRow("// {{a}}", "// {Y}", "a=Y", "{a}=X", DisplayName = "Setting named {a}")]
+    [DataRow("// {a}}", "// Y}", "a=Y", "a}=X", DisplayName = "Setting named a}")]
+    [DataRow("// {{my key}}", "// {{my key}}", "{my key}=X", DisplayName = "Setting named {my key} alone")]
+    [DataRow("// {my key}", "// X", "my key=X", DisplayName = "Setting named my key")]
+    public async Task NameOfAPlaceholderHoldsNoBrace(string copyrightText, string header, params string[] settings)
+    {
+        await VerifyHeaderInAnyOrderOfTheSettings(copyrightText, header, settings);
+    }
+
+    /// <summary>
+    /// Verifies that a file that starts with a header whose placeholder is not filled in, or is filled in although it is not
+    /// written out, is reported in either order of the settings
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="oldHeader">Header the file starts with</param>
+    /// <param name="settings">The other settings as <c>name=value</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-010")]
+    [DataRow("// {a}", "// {b}", "a={b}", "b=X", DisplayName = "Placeholder inside a value")]
+    [DataRow("// {{a}}", "// X", "a=b", "b=X", DisplayName = "Braces around a placeholder")]
+    public async Task FileWithTheHeaderOfTheOtherReadingIsReported(string copyrightText, string oldHeader, params string[] settings)
+    {
+        foreach (var orderedSettings in new[] { settings, Enumerable.Reverse(settings).ToArray() })
+        {
+            await VerifySpecificationFile($"{oldHeader}\nnamespace N;\n",
+                                          CreateCopyrightConfiguration(copyrightText, ParseSettings(orderedSettings)),
+                                          CreateSpecificationFileDiagnostic());
+        }
+    }
+
+    /// <summary>
+    /// Verifies that text in the file's name that looks like a placeholder stays as it is, also when a setting has that name and
+    /// when <c>{fileName}</c> stands inside a value
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c></param>
+    /// <param name="fileName">Name of the checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-010")]
+    [DataRow("// {fileName}", "Example", "{company}.cs", DisplayName = "File name in the text")]
+    [DataRow("// {company}", "{fileName}", "{company}.cs", DisplayName = "File name inside a value")]
+    [DataRow("// {fileName}", "Example", "{fileName}.cs", DisplayName = "File name that names itself")]
+    public async Task PlaceholderInTheNameOfTheFileStaysAsItIs(string copyrightText, string company, string fileName)
+    {
+        await VerifySpecificationFileFix("namespace N;\n",
+                                         $"// {fileName}\nnamespace N;\n",
+                                         copyrightText,
+                                         filePath: $"/0/{fileName}",
+                                         company: company);
+        await VerifySpecificationFileFix("namespace N;\r\n",
+                                         $"// {fileName}\r\nnamespace N;\r\n",
+                                         copyrightText,
+                                         filePath: $"/0/{fileName}",
+                                         company: company);
     }
 
     #endregion // Tests
@@ -1955,6 +2096,37 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                         {
                                             ["copyright"] = copyrightConfiguration
                                         });
+    }
+
+    /// <summary>
+    /// Parses the settings of a test case
+    /// </summary>
+    /// <param name="settings">Settings as <c>name=value</c></param>
+    /// <returns>Names and values</returns>
+    private static (string Name, string Value)[] ParseSettings(string[] settings)
+    {
+        return settings.Select(static setting => setting.Split('=', 2))
+                       .Select(static setting => (setting[0], setting[1]))
+                       .ToArray();
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes the expected header, which the analyzer then accepts, with the settings in the given and in
+    /// the reversed order, with LF and with CRLF line breaks
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="header">Expected header</param>
+    /// <param name="settings">The other settings as <c>name=value</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyHeaderInAnyOrderOfTheSettings(string copyrightText, string header, string[] settings)
+    {
+        foreach (var orderedSettings in new[] { settings, Enumerable.Reverse(settings).ToArray() })
+        {
+            var configuration = CreateCopyrightConfiguration(copyrightText, ParseSettings(orderedSettings));
+
+            await VerifySpecificationFileFixForConfiguration("namespace N;\n", $"{header}\nnamespace N;\n", configuration);
+            await VerifySpecificationFileFixForConfiguration("namespace N;\r\n", $"{header}\r\nnamespace N;\r\n", configuration);
+        }
     }
 
     /// <summary>
@@ -2047,8 +2219,31 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                                          string filePath = SpecificationFilePath,
                                                          string company = "Example")
     {
-        var configuration = CreateCopyrightConfiguration(copyrightText, ("company", company));
+        await VerifySpecificationFileFixForConfiguration(source,
+                                                         fixedSource,
+                                                         CreateCopyrightConfiguration(copyrightText, ("company", company)),
+                                                         solutionTransform,
+                                                         compilerDiagnostics,
+                                                         filePath);
+    }
 
+    /// <summary>
+    /// Verifies the diagnostic and the code fix on the file that the specification examples check, with the given configuration
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <param name="fixedSource">Expected text after the fix</param>
+    /// <param name="configuration">Serialized configuration</param>
+    /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
+    /// <param name="compilerDiagnostics">Compiler diagnostics the test checks</param>
+    /// <param name="filePath">Path of the checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySpecificationFileFixForConfiguration(string source,
+                                                                         string fixedSource,
+                                                                         string configuration,
+                                                                         Func<Solution, ProjectId, Solution> solutionTransform = null,
+                                                                         CompilerDiagnostics compilerDiagnostics = CompilerDiagnostics.Errors,
+                                                                         string filePath = SpecificationFilePath)
+    {
         await Verify(source,
                      fixedSource,
                      test =>

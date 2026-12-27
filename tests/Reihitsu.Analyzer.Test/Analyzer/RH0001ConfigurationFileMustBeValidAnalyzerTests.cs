@@ -1,4 +1,6 @@
-﻿using System.IO;
+﻿using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis.Testing;
@@ -818,16 +820,68 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies that a placeholder inside a value is filled in as the expected header fills it in: in the order of the settings,
-    /// so it is only filled in when its own setting stands behind the one that holds it
+    /// Verifies that a placeholder inside a value is filled in, whatever the order of the settings, so a header that its value
+    /// breaks is reported
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {a}""", """a={b}""", """b=X\nY""")]
+    [DataRow("""/* {a} */""", """a={b}""", """b=X */ Y /* Z""")]
+    [DataRow("""// {a}""", """a={b}""", """b={c}""", """c=X\nY""")]
+    public async Task PlaceholderInsideAPlaceholderValueIsFilledInInAnyOrderOfTheSettings(string copyrightText, params string[] settings)
+    {
+        await VerifyConfigurationInAnyOrderOfTheSettings(copyrightText, settings, NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header is valid when the placeholders inside its values leave it a comment header, whatever the order of
+    /// the settings: a value that is a comment on each line, or a placeholder inside its own value or without a setting
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {a}""", """a={b}""", """b=X\n// Y""")]
+    [DataRow("""{a}""", """a={b}""", """b=// X""")]
+    [DataRow("""// {a}""", """a={c}""")]
+    [DataRow("""// {a}""", """a={a}""")]
+    public async Task HeaderThatIsACommentOnceThePlaceholdersInsideItsValuesAreFilledInIsValid(string copyrightText, params string[] settings)
+    {
+        await VerifyConfigurationInAnyOrderOfTheSettings(copyrightText, settings);
+    }
+
+    /// <summary>
+    /// Verifies that a value that would break the header does not count when only text that looks like its placeholder once
+    /// another one is filled in, or a setting whose name holds a brace, names it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [Requirement("RH8402-010")]
+    [DataRow("""// {{a}}""", """a=b""", """b=X\nY""")]
+    [DataRow("""// {a}""", """a={{b}}""", """b=c""", """c=X\nY""")]
+    [DataRow("""// {{a}}""", """a=Y""", """{a}=X\nZ""")]
+    public async Task ValueThatNoWrittenOutPlaceholderNamesDoesNotCount(string copyrightText, params string[] settings)
+    {
+        await VerifyConfigurationInAnyOrderOfTheSettings(copyrightText, settings);
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder whose name is no identifier is filled in for the check of the header
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH0001-006")]
-    public async Task PlaceholderInsideAPlaceholderValueIsFilledInInTheOrderOfTheSettings()
+    [Requirement("RH8402-010")]
+    public async Task PlaceholderWhoseNameHoldsASpaceIsFilledIn()
     {
-        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {a}", "a": "{b}", "b": "X\nY" } }""", NoCommentHeader());
-        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {a}", "b": "X\nY", "a": "{b}" } }""");
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {my key}", "my key": "X\nY" } }""", NoCommentHeader());
     }
 
     /// <summary>
@@ -2418,6 +2472,20 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Creates a configuration with a copyright section
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes, in the order to write them in</param>
+    /// <returns>Configuration</returns>
+    private static string CopyrightSectionWithSettings(string copyrightText, IEnumerable<string> settings)
+    {
+        var properties = settings.Select(static setting => setting.Split('=', 2))
+                                 .Select(static setting => $""", "{setting[0]}": "{setting[1]}" """);
+
+        return $$"""{ "copyright": { "copyrightText": "{{copyrightText}}"{{string.Concat(properties)}} } }""";
+    }
+
+    /// <summary>
     /// Diagnostic of a header that is no comment header, on a <c>copyright</c> section that starts at column 16 of the first line
     /// </summary>
     /// <returns>Diagnostic</returns>
@@ -2466,6 +2534,19 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     {
         return Diagnostic(RH0001ConfigurationFileMustBeValidAnalyzer.DiagnosticId).WithLocation(configurationPath, line, column)
                                                                                   .WithMessage(string.Format(MessageFormat, message));
+    }
+
+    /// <summary>
+    /// Verifies a configuration with a copyright section, with its settings in the given and in the reversed order
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="settings">The other settings as <c>name=value</c>, with their JSON escapes</param>
+    /// <param name="expected">Expected diagnostics</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyConfigurationInAnyOrderOfTheSettings(string copyrightText, string[] settings, params DiagnosticResult[] expected)
+    {
+        await VerifyConfiguration(CopyrightSectionWithSettings(copyrightText, settings), expected);
+        await VerifyConfiguration(CopyrightSectionWithSettings(copyrightText, Enumerable.Reverse(settings)), expected);
     }
 
     /// <summary>
