@@ -21,7 +21,11 @@
 
 ## Maintainer answers
 
-Batch 1 (shape questions 1 to 3 of `01-spec-author.md`): asked, waiting for the answer.
+Batch 1 (the shape questions of `01-spec-author.md`), answered as recommended:
+
+- 1A: RH0001 checks the header after its placeholders are filled in; it may hold only comments, white space, and line breaks.
+- 2A: only the filled-in header counts, so a text that becomes a comment only once filled in is accepted.
+- 3A: today's two forms stay and apply to the filled-in header: every line starts with `//`, or the header starts with `/*` and ends with `*/`. The configuration `"// {company}\n// c"` with `"A\n"` becomes an error; the maintainer was shown that it works today.
 
 ## Decisions taken
 
@@ -35,4 +39,4 @@ _None yet._
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Next step: record the maintainer's answers, then continue the spec author for the full draft.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Next step: the spec author's full draft on the answers.
