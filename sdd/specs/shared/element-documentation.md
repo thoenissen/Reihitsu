@@ -711,19 +711,19 @@ public interface IDerived : IContract
 
 A `<summary>` element MUST count as without text exactly when nothing in its content counts as text, at any depth:
 
-- **A character** counts as text unless it is white space, a format character (Unicode category Cf), such as a zero-width space (`&#x200B;`) or a soft hyphen (`&#xAD;`), or a control character (Unicode category Cc), such as `&#x7F;`. White space is every character that Unicode classifies as white space, a no-break space (`&#160;`) among them. Every other character counts, also one that shows nothing, such as U+3164 or U+2800. It makes no difference whether a character is written directly, as a character reference, or in a CDATA section.
+- **A character** counts as text unless it is white space, a format character (Unicode category Cf), such as a zero-width space (`&#x200B;`) or a soft hyphen (`&#xAD;`), or a control character (Unicode category Cc), such as `&#x7F;`. A character is a Unicode code point, so one that the compiler holds as a pair of UTF-16 units, such as `&#xE0001;`, has the category of the pair and not of its units. White space is every character that Unicode classifies as white space, a no-break space (`&#160;`) among them. Every other character counts, also one that shows nothing, such as U+3164 or U+2800. It makes no difference whether a character is written directly, as a character reference, or in a CDATA section.
 - **The start of a line of the comment** — the `///` of a documentation comment, and the `*` or run of `*` that starts a line of a `/** */` comment after its leading white space — is part of the line break and does not count. Any other `*`, such as one after a space or in the middle of a line, is a character.
-- **A `<paramref>` or `<typeparamref>` element** counts as text when one of its attributes has a value that holds a character that counts, such as `name="value"`. So does **a `<see>` or `<seealso>` element** with such an attribute, such as `cref`, `langword`, or `href`, when nothing, not even white space, stands between its tags.
+- **A `<paramref>` or `<typeparamref>` element** counts as text when one of its attributes has a value that holds a character that counts, such as `name="value"`. So does **a `<see>`, `<seealso>`, or `<a>` element** with such an attribute, such as `cref`, `langword`, or `href`, when nothing, not even white space, stands between its tags.
 - **An `<inheritdoc>` element** counts as text.
-- **An `<include>` element** counts as text when the content the compiler puts in its place does. One whose file or whose content the compiler does not find brings in nothing and does not count.
-- **Every other element**, and a `<paramref>`, `<typeparamref>`, `<see>`, or `<seealso>` element that does not count for its attributes, counts as text when its own content does.
+- **An `<include>` element** counts as text when what the compiler writes in its place does. Where the compiler brings nothing in, it writes an XML comment and may leave the element behind it; an `<include>` element that it leaves there counts as every other element does.
+- **Every other element**, and a `<paramref>`, `<typeparamref>`, `<see>`, `<seealso>`, or `<a>` element that does not count for its attributes, counts as text when its own content does.
 - **An XML comment and a processing instruction** do not count, whatever they hold.
 
-The tag names are compared as SHARED-DOC-024 states, so `<SEE cref="A"/>` is one of the other elements. An `<include>` element in documentation that SHARED-DOC-025 discards MUST be judged as if the XML outside the judged element were well-formed.
+The tag names are compared as SHARED-DOC-024 states, so `<SEE cref="A"/>` is one of the other elements, and so is a written `<Include>` element, although the compiler puts the content of the file in its place as well. The content that an `<include>` element brings in is judged as the compiler writes it, so what an `<Include>` element inside the file brings in counts like the rest of that content. An `<include>` element in documentation that SHARED-DOC-025 discards MUST be judged as if the XML outside the judged element were well-formed.
 
 This requirement does not cover an `<include>` element inside an element whose own XML is malformed.
 
-Why: The summary is the one line the editor's tooltip and the generated documentation show for an element. A summary that shows nothing leaves the reader exactly where a missing summary would, while it looks as if the element were documented. Whether markup stands in it does not matter: an empty paragraph, an XML comment, or a character without a glyph gives the reader no more than a blank does. U+3164 is a letter and U+2800 a symbol to Unicode, so no category tells that they show nothing. A CDATA section is only another way to write characters, and the editor shows them. An element such as `<see cref="A"/>` or `<paramref name="value"/>` has no text of its own, but the editor writes the name it refers to in its place, and `<inheritdoc>` and `<include>` take the text from elsewhere. The editor writes that name for a `<see>` element only when nothing stands between its tags; otherwise it shows what stands there.
+Why: The summary is the one line the editor's tooltip and the generated documentation show for an element. A summary that shows nothing leaves the reader exactly where a missing summary would, while it looks as if the element were documented. Whether markup stands in it does not matter: an empty paragraph, an XML comment, or a character without a glyph gives the reader no more than a blank does. U+3164 is a letter and U+2800 a symbol to Unicode, so no category tells that they show nothing. A CDATA section is only another way to write characters, and the editor shows them. An element such as `<see cref="A"/>` or `<paramref name="value"/>` has no text of its own, but the editor writes the name it refers to in its place, and `<inheritdoc>` and `<include>` take the text from elsewhere. The editor writes that name for a `<see>` element, and the address for an `<a>` element, only when nothing stands between its tags; otherwise it shows what stands there. It writes no attribute of any other element, such as the `src` of an `<img>`. A tag in another casing is no documentation tag for any other rule either, so it does not stand for text, whatever a tool makes of it.
 
 Example — RH8030:
 
@@ -859,8 +859,28 @@ public class R
 {
 }
 
-/// {|RH8030:<summary><a href="https://example.com"/></summary>|}
-public class X
+/// {|RH8030:<summary><a href="https://example.com"> </a></summary>|}
+public class Y
+{
+}
+
+/// {|RH8030:<summary><a/></summary>|}
+public class Z
+{
+}
+
+/// {|RH8030:<summary><img src="a.png"/></summary>|}
+public class AA
+{
+}
+
+/// {|RH8030:<summary><Inheritdoc cref="A"/></summary>|}
+public class AB
+{
+}
+
+/// {|RH8030:<summary>&#xE0001;</summary>|}
+public class AC
 {
 }
 ```
@@ -921,6 +941,21 @@ public class V<TItem>
 public class W
 {
 }
+
+/// <summary><a href="https://example.com"/></summary>
+public class X
+{
+}
+
+/// <summary><a href="https://example.com">Manual</a></summary>
+public class AD
+{
+}
+
+/// <summary>&#x1F600;</summary>
+public class AE
+{
+}
 ```
 
 Example — RH8030, with a file `docs.xml` next to the source:
@@ -929,6 +964,7 @@ Example — RH8030, with a file `docs.xml` next to the source:
 <doc>
     <words><c>From the file</c></words>
     <empty><para/></empty>
+    <inner><Include file='docs.xml' path='doc/words/*'/></inner>
 </doc>
 ```
 
@@ -945,6 +981,21 @@ public class B
 
 /// {|RH8030:<summary><include file='missing.xml' path='doc/words/*'/></summary>|}
 public class C
+{
+}
+
+/// <summary><include file='missing.xml' path='doc/words/*'>Text</include></summary>
+public class D
+{
+}
+
+/// {|RH8030:<summary><Include file='docs.xml' path='doc/words/*'/></summary>|}
+public class E
+{
+}
+
+/// <summary><include file='docs.xml' path='doc/inner/*'/></summary>
+public class F
 {
 }
 ```
