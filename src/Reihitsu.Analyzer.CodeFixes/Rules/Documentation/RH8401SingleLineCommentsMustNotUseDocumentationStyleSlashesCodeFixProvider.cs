@@ -1,5 +1,6 @@
 ﻿using System.Collections.Immutable;
 using System.Composition;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -24,6 +25,15 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider))]
 public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider : ReihitsuCodeFixProviderBase
 {
+    #region Fields
+
+    /// <summary>
+    /// Whether a syntax tree holds a conditional directive, computed once per tree: the batch Fix All registers once per diagnostic
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _conditionalDirectiveVerdicts = new();
+
+    #endregion // Fields
+
     #region Methods
 
     /// <summary>
@@ -78,6 +88,21 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
     {
         return text.IndexOf('\uFEFF') >= 0
                || text.IndexOf('\u001A') >= 0;
+    }
+
+    /// <summary>
+    /// Determines whether a syntax tree holds a conditional directive, reusing the verdict for a tree that was asked before.
+    /// The search does not recurse, because an expression can nest deeper than the stack allows
+    /// </summary>
+    /// <param name="syntaxTree">The syntax tree</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the tree holds a conditional directive; otherwise, <see langword="false"/></returns>
+    private static bool HoldsConditionalDirective(SyntaxTree syntaxTree, CancellationToken cancellationToken)
+    {
+        return _conditionalDirectiveVerdicts.GetValue(syntaxTree,
+                                                      tree => new StrongBox<bool>(tree.GetRoot(cancellationToken)
+                                                                                      .DescendantTrivia(static node => node.ContainsDirectives)
+                                                                                      .Any(SyntaxTriviaUtilities.IsConditionalDirective))).Value;
     }
 
     /// <summary>
@@ -153,7 +178,7 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
         }
 
         var root = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, context.CancellationToken);
-        var hasConditionalDirective = root.GetFirstDirective(static directive => SyntaxTriviaUtilities.IsConditionalDirective(directive.ParentTrivia)) != null;
+        var hasConditionalDirective = HoldsConditionalDirective(syntaxTree, context.CancellationToken);
 
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
