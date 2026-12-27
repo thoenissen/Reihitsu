@@ -1,5 +1,5 @@
 Role: skeptic
-Commit: c6a9c7d5 (code as on `main`, `09564af0`)
+Commit: c6a9c7db (code as on `main`, `09564af0`)
 Verdict: proceed
 
 Two sentences of the spec diff must be reworded first (*Spec findings*); neither puts an output in question. My prompt carried no intended fix, cause, or hoped-for verdict.
@@ -35,7 +35,7 @@ For the spec author; text only, no output changes.
 
 1. **RH8307-002 now says the opposite of what it means.** "…so an element whose name has another casing, such as `<EM>`, or that is in an XML namespace is judged like every other element. **The formatter keeps the line breaks of such an element**, so SHARED-DIAG-010 requires it." The inserted clause makes "such an element" the `<EM>`, whose line breaks the formatter does not keep. Put the reason directly behind the inline elements, or name "an inline element".
 2. **RH8305-002, `Why:`** The inserted sentence about names stands in front of "The formatter does not lay **such a comment** out, so the fix would change nothing…", which now has no comment to refer to. Name the comment (one with an element without an end tag, or one that documents nothing).
-3. **Change doc, small gap.** *RH8307* shows the changed fix result only for `<Summary>Only line.⏎</Summary>`. The fix changes in the same way for `<x:summary …>` and `<summary xmlns="urn:x">`, and the latter two are today also reported by RH8305 when written on two lines (`summary xmlns="urn:x"` observed: RH8305 and RH8307 on the same span; afterwards RH8307 alone). One sentence is enough; the output is decided (answer 3, and "RH8305 does not report them").
+3. **Change doc, small gap.** *RH8307* shows the changed fix result only for `<Summary>Only line.⏎</Summary>`. The fix changes in the same way for `<x:summary …>` and `<summary xmlns="urn:x">`, and RH8305 reports these two today as well when they are written on two lines (observed for `<summary xmlns="urn:x">Text⏎</summary>`: RH8305 and RH8307 on the same span; afterwards RH8307 alone). One sentence is enough; the output is decided (answer 3, and "RH8305 does not report them").
 
 Boundaries stated as lists (question 12): none. `summary`, the inline names, and `code` are closed lists of names the maintainer decided; everything outside them is stated by its cause, exact name and no namespace. SHARED-DOC-023 states the namespace by cause too.
 
@@ -48,7 +48,7 @@ Name matrix. Every cell is a candidate; the expected output follows from the req
 | Name in the tag | `summary` (FMT-DOC-008) | inline (FMT-DOC-017) | `code` (FMT-DOC-018) | Existing test |
 |---|---|---|---|---|
 | exact, no namespace | recognized | recognized | recognized | pinned (`DocumentationInlineElementTests`, `DocumentationCodeElementTests`, summary tests) |
-| another casing | not | not | recognized | `<CODE>`: `CodeElementInsideACodeElementStaysAsWritten`, which has it as the inner element only; as the outer element: none found. Inline: two tests pin the old value (below). Summary: none found |
+| another casing | not | not | recognized | Code: pinned by `CodeElementInsideACodeElementStaysAsWritten` (`<CODE>` around `<code>`). Inline: two tests pin the old value (below). Summary: none found |
 | prefix | not | not | not | inline: `OtherElementsAreLaidOutWhereverTheyStand`; code: `ElementInsideAPrefixedCodeElementIsLaidOut`; summary: none found |
 | `xmlns="urn:x"` on the element | not | not | not | none found |
 | `xmlns="urn:x"` on an element around it, also one with a prefix (`<x:custom xmlns:x="urn:x" xmlns="urn:y">`) | not | not | not | none found |
@@ -143,7 +143,7 @@ Analyzers: RH8305 and RH8307 have no test with another casing or a default names
 Matrices whose condition the change meets:
 
 - *Parents of the handled node*: the position axis above. An element's parent is only another XML element or the comment itself.
-- *Cost on the analyzer path*: applies, because the namespace needs the elements around an element, and the code fixes of RH8305 and RH8307 run it for every nested element. Cells: a deep nesting of inline elements, and a deep nesting of `<code>`, each inside `<remarks xmlns="urn:x">`. The second is the sharp one: a search for an enclosing `<code>` stops today at the nearest one, but in a namespace no `<code>` counts, so a separate upward walk per candidate grows with the third power of the depth, where today's code grows with the second at most. Today, 400 levels of `<a>` or `<code>`, with and without the namespace, take about as long as an empty run (1.8–2.1 s, start-up included). RH8205 hands the namespace down for this reason and must not start to read ancestors per element.
+- *Cost on the analyzer path*: applies, because the namespace needs the elements around an element, and the code fixes of RH8305 and RH8307 run it for every nested element. Cells: a deep nesting of inline elements, and a deep nesting of `<code>`, each inside `<remarks xmlns="urn:x">`. The second is the sharp one: a search for an enclosing `<code>` stops today at the nearest one, but in a namespace no `<code>` counts, so a separate upward walk per enclosing `<code>` would grow (derived, not measured) with the third power of the depth, where today's code grows with the second at most. Today, 400 levels of `<a>` or `<code>`, with and without the namespace, show no difference between the four inputs (`scripts/format.sh`, 1.8–2.1 s each, build check and start-up included). RH8205 hands the namespace down for this reason and must not start to read ancestors per element.
 - *Trivia in a gap*: does not apply. Which elements are rebuilt changes, not how; comments, CDATA, and character references next to an element are pinned by `DocumentationAdjacentElementTests`.
 - The remaining matrices do not apply.
 
