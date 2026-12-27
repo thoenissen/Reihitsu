@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | repair round 1: cleaner (11) and spec checker (12) at the same time; then the auditor (13; full audit); origin/main at 907bc7b is merged |
+| Next step | auditor (13; full audit) on main 907bc7b; then the validator (14), issue manager (15), publish |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
