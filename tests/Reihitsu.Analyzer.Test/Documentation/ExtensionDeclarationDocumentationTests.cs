@@ -588,6 +588,11 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
                                   {|RH8031:extension|}(double value)
                                   {
                                   }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  {|RH8031:extension|}(decimal value)
+                                  {
+                                  }
                               }
                               """;
 
@@ -596,6 +601,7 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
                                          <empty><summary></summary></empty>
                                          <filled><summary>From the file</summary></filled>
                                          <both><summary></summary><summary>From the file</summary></both>
+                                         <markup><summary><para/></summary></markup>
                                      </doc>
                                      """;
 
@@ -707,6 +713,61 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
                                          <filled><summary>From the file</summary></filled>
                                          <twice><summary/><summary> </summary></twice>
                                          <casing><SUMMARY></SUMMARY></casing>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies that a summary that has content but no text, which an element in another letter case brings in, is reported on the
+    /// keyword of its declaration and of those merged with it, while one with text and a summary next to it document them
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [Requirement("RH8030-003")]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("RH8031-001")]
+    public async Task VerifySummaryWithContentButWithoutTextThatAnotherElementBringsIn(string diagnosticId)
+    {
+        const string source = """
+                              /// <Include file='docs.xml' path='doc/markup/*'/>
+                              public class Markup { }
+
+                              /// <summary>Extensions</summary>
+                              public static class Extensions
+                              {
+                                  /// <Include file='docs.xml' path='doc/blank/*'/>
+                                  {|RH8031:extension|}(string value) { }
+
+                                  /// <Include file='docs.xml' path='doc/nothing/*'/>
+                                  {|RH8031:extension|}(int value) { }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  {|RH8031:extension|}(long value) { }
+
+                                  {|RH8031:extension|}(long value) { }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  extension(char value) { }
+
+                                  /// <summary>Characters</summary>
+                                  extension(char value) { }
+
+                                  /// <Include file='docs.xml' path='doc/unresolved/*'/>
+                                  extension(byte value) { }
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <markup><summary><para/></summary></markup>
+                                         <blank><summary>&#x200B;</summary></blank>
+                                         <nothing><summary><see cref=""/></summary></nothing>
+                                         <unresolved><summary><see cref="Nope"/></summary></unresolved>
                                      </doc>
                                      """;
 

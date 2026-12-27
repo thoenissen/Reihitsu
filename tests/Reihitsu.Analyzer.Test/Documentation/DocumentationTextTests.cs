@@ -56,6 +56,16 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                                 "<see/>",
                                                                 "<see></see>",
                                                                 "<see cref=\"\"/>",
+                                                                "<see cref=\" \"/>",
+                                                                "<see cref=\"!:\"/>",
+                                                                "<see cref=\"T:\"/>",
+                                                                "<see cref=\"T:\"></see>",
+                                                                "<see cref=\"T: \"/>",
+                                                                "<see cref=\"T:&#x200B;\"/>",
+                                                                "<see cref=\"X:\"/>",
+                                                                "<see cref=\"&#84;:\"/>",
+                                                                "<see xmlns=\"\"/>",
+                                                                "<see xmlns=\"urn:x\"/>",
                                                                 "<see langword=\"\"/>",
                                                                 "<see langword=\" \"/>",
                                                                 "<see langword=\"&#x200B;\"/>",
@@ -68,12 +78,16 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                                 "<see cref=\"string\"><c></c></see>",
                                                                 "<seealso/>",
                                                                 "<seealso cref=\"string\"> </seealso>",
+                                                                "<seealso cref=\"T:\"/>",
                                                                 "<paramref/>",
                                                                 "<paramref name=\"\"/>",
                                                                 "<paramref name=\"&#x200B;\"/>",
+                                                                "<paramref cref=\"\"/>",
+                                                                "<paramref cref=\"T:\"/>",
                                                                 "<typeparamref/>",
                                                                 "<a/>",
                                                                 "<a href=\"\"/>",
+                                                                "<a cref=\"T:\"/>",
                                                                 "<a href=\"https://example.com\"> </a>",
                                                                 "<SEE cref=\"string\"/>",
                                                                 "<SeeAlso cref=\"string\"/>",
@@ -111,6 +125,14 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                              "<see cref=\"string\"></see>",
                                                              "<see cref=\"string\">Text</see>",
                                                              "<see cref=\"Unknown\"/>",
+                                                             "<see cref=\"!:Unknown\"/>",
+                                                             "<see cref=\"T:Unknown\"/>",
+                                                             "<see cref=\":\"/>",
+                                                             "<see cref=\"::\"/>",
+                                                             "<see cref=\"T:\" langword=\"null\"/>",
+                                                             "<see langword=\"T:\"/>",
+                                                             "<see xmlns:x=\"urn:x\"/>",
+                                                             "<see xmlns=\"\" cref=\"string\"/>",
                                                              "<see langword=\"null\"/>",
                                                              "<see langword=\"&#x3164;\"/>",
                                                              "<see href=\"https://example.com\"/>",
@@ -119,6 +141,7 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                              "<seealso cref=\"string\"/>",
                                                              "<seealso href=\"https://example.com\"></seealso>",
                                                              "<paramref name=\"a\"/>",
+                                                             "<paramref cref=\"string\"/>",
                                                              "<paramref name=\"a\"> </paramref>",
                                                              "<paramref name=\"a\"><c></c></paramref>",
                                                              "<typeparamref name=\"T\"/>",
@@ -255,6 +278,26 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                               public class AC
                               {
                               }
+
+                              /// {|RH8030:<summary><see cref=""/></summary>|}
+                              public class AF
+                              {
+                              }
+
+                              /// {|RH8030:<summary><see cref="T:"/></summary>|}
+                              public class AG
+                              {
+                              }
+
+                              /// {|RH8030:<summary><see xmlns="urn:x"/></summary>|}
+                              public class AH
+                              {
+                              }
+
+                              /// {|RH8030:<summary><see xmlns=""/></summary>|}
+                              public class AI
+                              {
+                              }
                               """;
 
         await VerifyRule(diagnosticId, source);
@@ -341,6 +384,16 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                               public class AE
                               {
                               }
+
+                              /// <summary><see cref="Nope"/></summary>
+                              public class AJ
+                              {
+                              }
+
+                              /// <summary><see xmlns:x="urn:x"/></summary>
+                              public class AK
+                              {
+                              }
                               """;
 
         await VerifyRule(diagnosticId, source);
@@ -387,6 +440,21 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                               public class F
                               {
                               }
+
+                              /// {|RH8030:<summary><include file='docs.xml' path='doc/nothing/*'/></summary>|}
+                              public class G
+                              {
+                              }
+
+                              /// <summary><include file='docs.xml' path='doc/unresolved/*'/></summary>
+                              public class H
+                              {
+                              }
+
+                              /// <summary><include file='docs.xml' path='doc/prefix/*'/></summary>
+                              public class I
+                              {
+                              }
                               """;
 
         const string documentation = """
@@ -394,6 +462,9 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                          <words><c>From the file</c></words>
                                          <empty><para/></empty>
                                          <inner><Include file='docs.xml' path='doc/words/*'/></inner>
+                                         <nothing><see cref=""/></nothing>
+                                         <unresolved><see cref="Nope"/></unresolved>
+                                         <prefix><see xmlns:x="urn:x"/></prefix>
                                      </doc>
                                      """;
 
@@ -490,8 +561,8 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that the text of an included summary is judged as that of a written one. An empty cref attribute is left out, because
-    /// the compiler writes another value in its place
+    /// Verifies that the text of an included summary is judged as that of a written one, also where the compiler writes another
+    /// value of a cref attribute in its place
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -505,7 +576,6 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
     {
         var contents = _contentsWithoutText.Select(static content => (Content: content, IsReported: true))
                                            .Concat(_contentsWithText.Select(static content => (Content: content, IsReported: false)))
-                                           .Where(static entry => entry.Content.Contains("cref=\"\"", StringComparison.Ordinal) == false)
                                            .Select(static entry => entry with
                                                                          {
                                                                              Content = entry.Content.Replace("\n/// ", "\n", StringComparison.Ordinal)
