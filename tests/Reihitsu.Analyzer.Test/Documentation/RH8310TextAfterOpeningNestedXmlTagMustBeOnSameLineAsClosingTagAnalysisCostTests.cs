@@ -59,14 +59,15 @@ public class RH8310TextAfterOpeningNestedXmlTagMustBeOnSameLineAsClosingTagAnaly
     /// <summary>
     /// Verifies that nested elements, each of them reported, are analyzed in time proportional to their depth, although the
     /// elements around an element decide whether it is reported: the outermost one declares the default namespace that makes
-    /// the others no inline elements, and none of them is a code element
+    /// the others no inline elements, and none of them is a code element. The others have the name of an inline element,
+    /// so that their namespace decides whether they are reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     public async Task NestedElementsAreAnalyzedInLinearTime()
     {
         await VerifyLinearTimeAsync(BaseDepth,
-                                    static size => $"/// <remarks>\n/// {AnalysisCostVerifier.Repeat("<para>", size)}a\n/// b{AnalysisCostVerifier.Repeat("</para>", size)}\n/// </remarks>\n").ConfigureAwait(false);
+                                    static size => $"/// <remarks xmlns=\"urn:x\">\n/// {AnalysisCostVerifier.Repeat("<b>", size)}a\n/// b{AnalysisCostVerifier.Repeat("</b>", size)}\n/// </remarks>\n").ConfigureAwait(false);
     }
 
     /// <summary>
