@@ -33,4 +33,4 @@ None yet.
 
 ## State
 
-Next: spec author.
+Spec author handed over `shape question` (01). Batch 1 of output questions is asked in the chat: 1 the `generated_code` setting in the CLI, 2 the header marker, 3 the file names, 4 an unreadable `.editorconfig` (only under 1A). Next: record the answers, continue or respawn the spec author for the full draft.
