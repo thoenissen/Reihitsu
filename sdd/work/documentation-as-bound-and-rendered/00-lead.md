@@ -31,7 +31,15 @@ The issue names recorded decisions in #1127, #1129, #1130, #1199, #1311. Those c
 
 ## Maintainer answers
 
-Batch 1 (shape questions 1 to 5 of `01-spec-author.md`, plus 6 explicit implementation and 7 `__arglist`): asked, not answered yet.
+Batch 1, answered by the maintainer with "as recommended": option A for all seven. The inputs and options of 1 to 5 are in `01-spec-author.md`, *Output questions*.
+
+1. RH8101, RH8108, RH8032, RH8033: only `<param>` and `<typeparam>` in lower case and without a namespace count.
+2. The same four rules: a `name` that is not exactly the parameter's name stays reported, as today. This departs from the issue.
+3. RH8030, RH8031, RH8104, RH8106, RH8111: `A` to `H` count as without text; a CDATA section with text, and `J` to `N`, count as text. The CDATA part departs from the issue.
+4. RH8030, RH8031: every empty summary is reported, whatever other summaries there are. This departs from the issue's suggestion.
+5. RH8306: only XML comments and processing instructions disappear; `E` to `H` stay unreported.
+6. RH8030: `<summary></summary>` on an explicit interface implementation (`void System.IDisposable.Dispose()`) is reported; one without a documentation comment stays unreported.
+7. RH8101: `__arglist` is not reported.
 
 ## Decisions taken
 
@@ -46,4 +54,4 @@ None yet.
 
 ## State
 
-Audited SHA: none. Next step: wait for the answers to batch 1, then the spec author writes the full draft.
+Audited SHA: none. Next step: full draft by the spec author (`02-spec-author.md`), then the skeptic.
