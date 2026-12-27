@@ -46,5 +46,5 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 - Test follow-up done (`07-test-implementer.md`, 697ab61); the timing log also holds runs of its copy that fail on purpose.
 - Cleaner: `clean` (`08-cleaner.md`); `origin/main` efa8bef merged, Release build green.
 - Spec checker: one finding (`09-spec-checker.md`): decision 5 is missing in the change doc.
-- Repair round 1, worklist: finding 1, owner spec author (`10-spec-author.md`), Markdown only, so no cleaner run. Done, 2e8de50. Next: spec checker (`11`), then auditor (`12`), validator (`13`).
+- Repair round 1, worklist: finding 1, owner spec author (`10-spec-author.md`), Markdown only, so no cleaner run. Done, 2e8de50. Spec checker: `consistent` (`11-spec-checker.md`). Next: auditor, full audit (`12`), validator (`13`).
 - For the commit that writes the note: `squad/deferred/documentation-element-stack-walk-copies.md` names the formatter file for `GetLaidOutElements`, now in `DocumentationCommentUtilities`; correct it with a sighting.
