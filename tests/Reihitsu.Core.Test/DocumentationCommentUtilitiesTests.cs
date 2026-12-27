@@ -450,8 +450,8 @@ public class DocumentationCommentUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that an element is an inline element exactly when its name has no prefix and is one of the listed names,
-    /// in any casing
+    /// Verifies that an element is an inline element exactly when its name has no prefix and is exactly one of the
+    /// listed names, casing included
     /// </summary>
     /// <param name="name">Name of the element</param>
     /// <param name="expected">Whether the element is an inline element</param>
@@ -467,8 +467,8 @@ public class DocumentationCommentUtilitiesTests
     [DataRow("tt", true)]
     [DataRow("typeparamref", true)]
     [DataRow("u", true)]
-    [DataRow("B", true)]
-    [DataRow("ParamRef", true)]
+    [DataRow("B", false)]
+    [DataRow("ParamRef", false)]
     [DataRow("seealso", false)]
     [DataRow("code", false)]
     [DataRow("para", false)]

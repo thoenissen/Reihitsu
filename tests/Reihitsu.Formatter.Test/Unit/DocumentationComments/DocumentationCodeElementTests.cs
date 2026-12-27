@@ -224,5 +224,228 @@ public class DocumentationCodeElementTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the tags of a code element in another casing move, and the sample in it stays as
+    /// written
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-009")]
+    [Requirement("FMT-DOC-018")]
+    public void SampleInsideACodeElementInAnotherCasingStaysAsWritten()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <Code><Grid><Text>Hello
+                                 /// world</Text></Grid></Code>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <Code>
+                                    /// <Grid><Text>Hello
+                                    /// world</Text></Grid>
+                                    /// </Code>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an element in an XML namespace is no code element, so the elements inside it are
+    /// laid out, while an empty default namespace changes nothing
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-018")]
+    [Requirement("SHARED-DOC-023")]
+    public void ElementInsideACodeElementInANamespaceIsLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <code xmlns="urn:x">
+                                 /// <Text>Hello
+                                 /// world</Text>
+                                 /// </code>
+                                 int A;
+
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <x:code xmlns:x="urn:x">
+                                 /// <Text>Hello
+                                 /// world</Text>
+                                 /// </x:code>
+                                 int B;
+
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <code xmlns="">
+                                 /// <Text>Hello
+                                 /// world</Text>
+                                 /// </code>
+                                 int D;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <code xmlns="urn:x">
+                                    /// <Text>
+                                    /// Hello
+                                    /// world
+                                    /// </Text>
+                                    /// </code>
+                                    int A;
+
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <x:code xmlns:x="urn:x">
+                                    /// <Text>
+                                    /// Hello
+                                    /// world
+                                    /// </Text>
+                                    /// </x:code>
+                                    int B;
+
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <code xmlns="">
+                                    /// <Text>Hello
+                                    /// world</Text>
+                                    /// </code>
+                                    int D;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a code element in another casing and in a default namespace, and a code element in the namespace of an
+    /// element around it, are no code elements either
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-018")]
+    [Requirement("SHARED-DOC-023")]
+    public void NamespaceCountsForACodeElementInAnyCasingAndFromAnElementAroundIt()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <Code xmlns="urn:x">
+                                 /// <Text>Hello
+                                 /// world</Text>
+                                 /// </Code>
+                                 int A;
+
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks xmlns="urn:x">
+                                 /// Text <b>bold
+                                 /// still bold</b>
+                                 /// <code>
+                                 /// <Text>Hello
+                                 /// world</Text>
+                                 /// </code>
+                                 /// </remarks>
+                                 int B;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <Code xmlns="urn:x">
+                                    /// <Text>
+                                    /// Hello
+                                    /// world
+                                    /// </Text>
+                                    /// </Code>
+                                    int A;
+
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks xmlns="urn:x">
+                                    /// Text <b>
+                                    /// bold
+                                    /// still bold
+                                    /// </b>
+                                    /// <code>
+                                    /// <Text>
+                                    /// Hello
+                                    /// world
+                                    /// </Text>
+                                    /// </code>
+                                    /// </remarks>
+                                    int B;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a namespace declared inside a code element does not end the sample: an element in a namespace, and one
+    /// inside a further code element in a namespace, stay as written
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-018")]
+    public void NamespaceInsideACodeElementKeepsTheSampleAsWritten()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <code>
+                                 /// <Text xmlns="urn:x">Hello
+                                 /// world</Text>
+                                 /// </code>
+                                 int A;
+
+                                 /// <code>
+                                 /// <code xmlns="urn:x"><Text>Hello
+                                 /// world</Text></code>
+                                 /// </code>
+                                 int B;
+                             }
+                             """;
+
+        // Act & Assert
+        AssertRuleResult(input);
+    }
+
     #endregion // Methods
 }

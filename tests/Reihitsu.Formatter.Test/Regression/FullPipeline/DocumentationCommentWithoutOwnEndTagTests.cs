@@ -123,7 +123,7 @@ public class DocumentationCommentWithoutOwnEndTagTests : FormatterTestsBase
         const string input = """
                              class C
                              {
-                                 /// <Summary>S</summary>
+                                 /// <summary>S</Summary>
                                  int A;
                              }
                              """;
