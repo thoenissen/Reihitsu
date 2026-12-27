@@ -248,7 +248,8 @@ internal sealed class PartialTypeDocumentation
                                   ?.ApplicationSyntaxReference;
 
         return part => generatedTrees.Contains(part.SyntaxTree)
-                       || (attribute?.SyntaxTree == part.SyntaxTree
+                       || (attribute != null
+                           && attribute.SyntaxTree == part.SyntaxTree
                            && part.Span.Contains(attribute.Span));
     }
 
