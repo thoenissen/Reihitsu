@@ -48,10 +48,10 @@ public class RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzer : Diagn
             return;
         }
 
-        var emptyTypeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "typeparam")
-                                                                      .Where(typeParameterNode => DocumentationAnalysisUtilities.IsEmpty(typeParameterNode));
-
-        foreach (var typeParameterNode in emptyTypeParameterNodes)
+        foreach (var typeParameterNode in DocumentationText.GetElementsWithoutText(declaration,
+                                                                                   "typeparam",
+                                                                                   context.SemanticModel,
+                                                                                   context.CancellationToken))
         {
             context.ReportDiagnostic(CreateDiagnostic(typeParameterNode.GetLocation()));
         }

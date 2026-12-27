@@ -62,10 +62,11 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
     #region Methods
 
     /// <summary>
-    /// Gets the visible text content of the XML element
+    /// Gets the text content of the XML element that is judged. An XML comment and a processing instruction show nothing, not
+    /// even a gap, so they are left out
     /// </summary>
     /// <param name="element">XML element</param>
-    /// <returns>The concatenated text content with inline elements collapsed to a single separator</returns>
+    /// <returns>The concatenated text content with inline elements and CDATA sections collapsed to a single separator</returns>
     private static string GetTextContent(XmlElementSyntax element)
     {
         var builder = new StringBuilder();
@@ -79,7 +80,7 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
                     builder.Append(token.Text);
                 }
             }
-            else
+            else if (node is not (XmlCommentSyntax or XmlProcessingInstructionSyntax))
             {
                 builder.Append(' ');
             }

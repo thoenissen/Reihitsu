@@ -48,8 +48,7 @@ public class RH8104ElementParameterDocumentationMustHaveTextAnalyzer : Diagnosti
             return;
         }
 
-        foreach (var paramNode in DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "param")
-                                                                  .Where(paramNode => DocumentationAnalysisUtilities.IsEmpty(paramNode)))
+        foreach (var paramNode in DocumentationText.GetElementsWithoutText(declaration, "param", context.SemanticModel, context.CancellationToken))
         {
             context.ReportDiagnostic(CreateDiagnostic(paramNode.GetLocation()));
         }

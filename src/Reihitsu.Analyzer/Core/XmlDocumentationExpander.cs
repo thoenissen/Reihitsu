@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Threading;
 using System.Xml;
@@ -89,32 +90,45 @@ internal static class XmlDocumentationExpander
     /// <remarks>
     /// The documentation comments of each declaration are compiled in front of a placeholder type, with the path of the
     /// declaration's tree and the compilation's options, so the compiler resolves every <c>&lt;include&gt;</c> element and
-    /// decides whether the XML is well-formed as it does for the declaration itself. One compilation serves all declarations
+    /// decides whether the XML is well-formed as it does for the declaration itself
     /// </remarks>
     internal static ImmutableArray<XElement> GetOwnDocumentation(ImmutableArray<MemberDeclarationSyntax> declarations,
                                                                  SemanticModel semanticModel,
                                                                  CancellationToken cancellationToken)
     {
-        if (declarations.IsEmpty)
-        {
-            return [];
-        }
-
-        var placeholderTrees = declarations.Select((declaration, index) => CreatePlaceholderTree(declaration,
-                                                                                                 GetPlaceholderName(index),
-                                                                                                 cancellationToken));
-        var placeholderCompilation = CSharpCompilation.Create(semanticModel.Compilation.AssemblyName,
-                                                              placeholderTrees,
-                                                              options: (CSharpCompilationOptions)semanticModel.Compilation.Options);
-
-        return declarations.Select((_,
-                                    index) => GetExpandedDocumentationOfSymbol(placeholderCompilation.GetTypeByMetadataName(GetPlaceholderName(index)),
-                                                                               cancellationToken))
-                           .ToImmutableArray();
+        return ExpandDocumentation(declarations.Select(static declaration => (GetDocumentationText(declaration), declaration.SyntaxTree))
+                                               .ToImmutableArray(),
+                                   semanticModel,
+                                   cancellationToken);
     }
 
     /// <summary>
-    /// Gets the expanded documentation the compiler writes for a symbol
+    /// Gets what the compiler writes in the place of each given <c>&lt;include&gt;</c> element, whatever stands around it. The
+    /// compiler's output does not tell which element brought which content in, so each element is expanded on its own
+    /// </summary>
+    /// <param name="includes"><c>&lt;include&gt;</c> elements</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>
+    /// By <c>&lt;include&gt;</c> element, an element whose content is what the compiler writes, or <see langword="null"/> when
+    /// the XML of the <c>&lt;include&gt;</c> element itself is malformed
+    /// </returns>
+    internal static IReadOnlyDictionary<XmlNodeSyntax, XElement> GetIncludedContents(ImmutableArray<XmlNodeSyntax> includes,
+                                                                                     SemanticModel semanticModel,
+                                                                                     CancellationToken cancellationToken)
+    {
+        var contents = ExpandDocumentation(includes.Select(static include => (GetDocumentationText(include), include.SyntaxTree))
+                                                   .ToImmutableArray(),
+                                           semanticModel,
+                                           cancellationToken);
+
+        return includes.Select((include, index) => (Include: include, Content: contents[index]))
+                       .ToDictionary(static entry => entry.Include, static entry => entry.Content);
+    }
+
+    /// <summary>
+    /// Gets the expanded documentation the compiler writes for a symbol, with its white space, which decides whether a
+    /// <c>&lt;see&gt;</c> element stands for text (SHARED-DOC-010)
     /// </summary>
     /// <param name="symbol">Symbol</param>
     /// <param name="cancellationToken">Cancellation token</param>
@@ -131,7 +145,7 @@ internal static class XmlDocumentationExpander
         // For malformed documentation, the compiler writes an XML comment only, which has no root element
         try
         {
-            return XElement.Parse(rawDocumentation);
+            return XElement.Parse(rawDocumentation, LoadOptions.PreserveWhitespace);
         }
         catch (XmlException)
         {
@@ -189,15 +203,14 @@ internal static class XmlDocumentationExpander
 
     /// <summary>
     /// Gets the parameters or type parameters the expanded documentation describes: the <c>name</c> of every top-level
-    /// element with the given tag name (SHARED-DOC-012). The tag name counts in any letter case and in any XML namespace here
+    /// element with the given tag name (SHARED-DOC-012)
     /// </summary>
     /// <param name="expandedDocumentation">Expanded documentation</param>
-    /// <param name="tagName">Tag name, <c>param</c> or <c>typeparam</c></param>
+    /// <param name="tagName">Tag name, <c>param</c> or <c>typeparam</c>, compared exactly and without an XML namespace (SHARED-DOC-024)</param>
     /// <returns>The names</returns>
     internal static ImmutableHashSet<string> GetDescribedNames(XElement expandedDocumentation, string tagName)
     {
-        return expandedDocumentation?.Elements()
-                                    .Where(obj => string.Equals(obj.Name.LocalName, tagName, StringComparison.OrdinalIgnoreCase))
+        return expandedDocumentation?.Elements(tagName)
                                     .Select(obj => obj.Attribute("name")?.Value)
                                     .Where(obj => string.IsNullOrWhiteSpace(obj) == false)
                                     .ToImmutableHashSet(StringComparer.Ordinal)
@@ -205,9 +218,44 @@ internal static class XmlDocumentationExpander
     }
 
     /// <summary>
-    /// Gets the name of the placeholder type that carries the documentation of one declaration
+    /// Expands each given documentation by a compilation in which it stands in front of a placeholder type, with the path and
+    /// the options of its tree and the options of the compilation. One compilation serves all of them
     /// </summary>
-    /// <param name="index">Index of the declaration</param>
+    /// <param name="documentations">Text of the documentation comments, each with the tree they are written in</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>
+    /// The expanded XML documentation roots in the given order, <see langword="null"/> where the compiler discards the
+    /// documentation because its XML is malformed
+    /// </returns>
+    private static ImmutableArray<XElement> ExpandDocumentation(ImmutableArray<(string Text, SyntaxTree Tree)> documentations,
+                                                                SemanticModel semanticModel,
+                                                                CancellationToken cancellationToken)
+    {
+        if (documentations.IsEmpty)
+        {
+            return [];
+        }
+
+        var placeholderTrees = documentations.Select((documentation,
+                                                      index) => CSharpSyntaxTree.ParseText($"{documentation.Text}class {GetPlaceholderName(index)}\n{{\n}}\n",
+                                                                                           (CSharpParseOptions)documentation.Tree.Options,
+                                                                                           documentation.Tree.FilePath,
+                                                                                           cancellationToken: cancellationToken));
+        var placeholderCompilation = CSharpCompilation.Create(semanticModel.Compilation.AssemblyName,
+                                                              placeholderTrees,
+                                                              options: (CSharpCompilationOptions)semanticModel.Compilation.Options);
+
+        return documentations.Select((_,
+                                      index) => GetExpandedDocumentationOfSymbol(placeholderCompilation.GetTypeByMetadataName(GetPlaceholderName(index)),
+                                                                                 cancellationToken))
+                             .ToImmutableArray();
+    }
+
+    /// <summary>
+    /// Gets the name of the placeholder type that carries one documentation
+    /// </summary>
+    /// <param name="index">Index of the documentation</param>
     /// <returns>The type name</returns>
     private static string GetPlaceholderName(int index)
     {
@@ -215,21 +263,27 @@ internal static class XmlDocumentationExpander
     }
 
     /// <summary>
-    /// Creates a syntax tree that holds the documentation comments of a declaration in front of a placeholder type
+    /// Gets the text of the documentation comments of a declaration
     /// </summary>
     /// <param name="declaration">Declaration</param>
-    /// <param name="placeholderName">Name of the placeholder type</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The syntax tree</returns>
-    private static SyntaxTree CreatePlaceholderTree(MemberDeclarationSyntax declaration, string placeholderName, CancellationToken cancellationToken)
+    /// <returns>The comments, each followed by a line break</returns>
+    private static string GetDocumentationText(MemberDeclarationSyntax declaration)
     {
-        var documentationText = string.Concat(DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
-                                                                              .Select(static comment => comment.ToFullString() + "\n"));
+        return string.Concat(DirectDocumentationSyntaxChecker.GetDocumentationComments(declaration)
+                                                             .Select(static comment => comment.ToFullString() + "\n"));
+    }
 
-        return CSharpSyntaxTree.ParseText($"{documentationText}class {placeholderName}\n{{\n}}\n",
-                                          (CSharpParseOptions)declaration.SyntaxTree.Options,
-                                          declaration.SyntaxTree.FilePath,
-                                          cancellationToken: cancellationToken);
+    /// <summary>
+    /// Gets the text of a documentation comment that holds only the given element, in the form of the comment it is written in,
+    /// so the start of each further line is read as it is there
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns>The comment, followed by a line break</returns>
+    private static string GetDocumentationText(XmlNodeSyntax element)
+    {
+        return element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>().IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
+                   ? $"/** {element} */\n"
+                   : $"/// {element}\n";
     }
 
     /// <summary>

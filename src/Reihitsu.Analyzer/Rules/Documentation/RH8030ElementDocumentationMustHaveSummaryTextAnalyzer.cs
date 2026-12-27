@@ -44,41 +44,32 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzer : DiagnosticA
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
         // EnumMemberDeclarationSyntax also derives from MemberDeclarationSyntax, so it is handled by this branch as well
-        if (context.Node is MemberDeclarationSyntax declaration
-            && DocumentationAnalysisUtilities.NeedsDocumentation(declaration))
+        if (context.Node is MemberDeclarationSyntax declaration)
         {
             AnalyzeDeclaration(context, declaration);
         }
     }
 
     /// <summary>
-    /// Analyzes a declaration with XML documentation support
+    /// Analyzes a declaration with XML documentation support. Each summary without text is reported, whichever documentation
+    /// comment holds it and whatever other summaries there are, and so is each include element that brings one in
     /// </summary>
     /// <param name="context">Analysis context</param>
     /// <param name="declaration">Declaration node</param>
     private void AnalyzeDeclaration(SyntaxNodeAnalysisContext context, MemberDeclarationSyntax declaration)
     {
-        var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var summaryNodes = DocumentationText.GetSummariesWithoutText(declaration, context.SemanticModel, context.CancellationToken);
 
-        if (documentationComment == null)
-        {
-            return;
-        }
-
-        var summaryNode = DirectDocumentationSyntaxChecker.GetFirstDirectTag(documentationComment, "summary");
-
-        if (summaryNode == null)
-        {
-            return;
-        }
-
-        if (DocumentationAnalysisUtilities.IsEmpty(summaryNode) == false
+        if (summaryNodes.IsEmpty
             || DocumentationAnalysisUtilities.IsDocumentationDiscarded(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
 
-        context.ReportDiagnostic(CreateDiagnostic(summaryNode.GetLocation()));
+        foreach (var summaryNode in summaryNodes)
+        {
+            context.ReportDiagnostic(CreateDiagnostic(summaryNode.GetLocation()));
+        }
     }
 
     #endregion // Methods
