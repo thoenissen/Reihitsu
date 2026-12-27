@@ -1,6 +1,6 @@
 Role: lead
 Commit: 09564af018befdc1513344b16982061559ff9290
-Verdict: waiting for the maintainer (escalation 4 and output questions, first batch)
+Verdict: answered; roles running
 
 Run: thoenissen/Reihitsu#1341 (`agent-filed`), slug `rh8401-documents-nothing`, branch `claude/compassionate-bohr-1lun3v`, draft PR thoenissen/Reihitsu#2509.
 
@@ -20,7 +20,11 @@ Claimed: behavior-change (production paths of RH8401 with a change doc). Roles: 
 
 ## Maintainer answers
 
-None yet.
+First batch, all answered as recommended. The recorded sentence "RH8401 is unchanged" in `comment-that-documents-nothing.md` therefore only scoped that change.
+
+1. RH8401 reports a `///` comment that documents nothing also when it holds XML, on its own line in a method body and behind code (`int b = 0; /// <c>x</c> behind code`). The code fix writes `//` and keeps the text, XML included. (Rejected: leave it unreported and close the issue.)
+2. The same holds, with the code fix offered, where the comment looks like misplaced documentation: in front of a local function, behind an attribute list, and detached from the declaration's documentation by a remark. These three stand for every other position where the compiler reads no documentation, such as in front of an accessor, a parameter, or a namespace. Reason: one rule for every position, and no text is lost. (Rejected: report without a fix; do not report these positions.)
+3. A `/** */` comment that documents nothing stays unreported, with or without XML: the rule is about single-line comments and slashes. (Rejected: report it and write `/* */`.)
 
 ## Decisions taken
 
@@ -34,4 +38,4 @@ None yet.
 
 ## Next step
 
-After the answers: spec author (change doc and spec for RH8401), or close the run when the maintainer closes the issue.
+Spec author (change doc and spec for RH8401), then the skeptic.
