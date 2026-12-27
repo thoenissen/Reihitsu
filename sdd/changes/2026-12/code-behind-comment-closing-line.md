@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-UNSUP-026 (new); SHARED-COMMENT-012, SHARED-CHAIN-005, SHARED-CHAIN-007, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-019, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-055, FMT-BREAK-065, FMT-BREAK-073, FMT-BREAK-074, FMT-BREAK-075, FMT-BREAK-103, FMT-BLANK-018, FMT-BLANK-020, FMT-BLANK-021, FMT-SPACE-001, FMT-SPACE-042, FMT-SPACE-045, FMT-INDENT-030, FMT-PIPE-007, FMT-PIPE-025, FMT-PIPE-029, FMT-USING-013 (changed: what they said about code behind such a comment is replaced by the refusal); FMT-UNSUP-005, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-USING-005, FMT-USING-007 (changed: a phase that puts code behind such a comment writes a line break between the two); RH3202-002, RH5417-003 (changed: an example's fix is withheld); RH3004-011 (changed: where a parameter or the closing parenthesis stands behind such a comment, no fix is offered); RH5110-006 (changed: the document its fix leaves is refused where such a comment has code behind it); SHARED-STMT-004, SHARED-STMT-007, SHARED-AFTERBRACE-002, SHARED-FIX-007, SHARED-USING-010, RH3208-003, RH5403-003 (clarified: what they say the formatter does with code behind such a comment) |
+| Affected requirements | FMT-UNSUP-026 (new); SHARED-COMMENT-012, SHARED-CHAIN-005, SHARED-CHAIN-007, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-012, FMT-BREAK-019, FMT-BREAK-033, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-055, FMT-BREAK-065, FMT-BREAK-073, FMT-BREAK-074, FMT-BREAK-075, FMT-BREAK-103, FMT-BLANK-018, FMT-BLANK-020, FMT-BLANK-021, FMT-SPACE-001, FMT-SPACE-042, FMT-SPACE-045, FMT-INDENT-030, FMT-PIPE-007, FMT-PIPE-025, FMT-PIPE-029, FMT-USING-013 (changed: what they said about code behind such a comment is replaced by the refusal); FMT-UNSUP-005, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-USING-005, FMT-USING-007 (changed: a phase that puts code behind such a comment writes a line break between the two); RH3202-002, RH5417-003 (changed: an example's fix is withheld); RH3004-011 (changed: where a parameter or the closing parenthesis stands behind such a comment, no fix is offered); RH5110-006 (changed: the document its fix leaves is refused where such a comment has code behind it); SHARED-STMT-004, SHARED-STMT-007, SHARED-AFTERBRACE-002, SHARED-FIX-007, SHARED-USING-010, RH3208-003, RH5403-003 (clarified: what they say the formatter does with code behind such a comment); FMT-PIPE-039, RH7101-008 (clarified: leaving out a member never makes the input hold the shape) |
 | Depends on | [Line breaks are decided before switch braces and blank lines](../2026-11/phase-order-line-breaks.md), [The opening brace of a switch section's block behind a comment](section-block-brace-behind-comment.md) |
 
 ## What
@@ -277,7 +277,18 @@ class C
 }
 ```
 
-After: no fix offered. Such a comment in a member on lines of its own does not withhold the fix, as today (FMT-PIPE-039).
+After: no fix offered. Such a comment in a member on lines of its own does not withhold the fix, as today (FMT-PIPE-039). Neither does such a comment in front of a member on lines of its own, although the fix formats the field without that member: for
+
+```csharp
+class C
+{ /* p
+     q */ /** e */
+    private int _a;
+    private int _b, _c;
+}
+```
+
+the fix is offered and splits `_b, _c`, as today (FMT-PIPE-039, RH7101-008).
 
 RH5110 (`Generic type constraints should be on their own line with proper indentation`), which formats the type; input:
 

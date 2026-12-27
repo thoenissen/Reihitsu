@@ -3411,11 +3411,12 @@ When the target of `FormatNodeInDocumentWithContextAsync` is a field declaration
 The precheck runs on that input (FMT-UNSUP-002), so:
 
 - a shape the formatter refuses in a member left out, also in a type nested in it, MUST NOT refuse the input;
-- a shape the formatter refuses in the target, in a member that shares a line with it, or among the type's own tokens refuses the input as before (FMT-UNSUP-001).
+- a shape the formatter refuses in the target, in a member that shares a line with it, or among the type's own tokens refuses the input as before (FMT-UNSUP-001);
+- leaving out a member MUST NOT make the input hold the shape of FMT-UNSUP-026. Where a member left out stands in the document between a delimited comment that reaches the phases and spans several lines and the next token with text that reaches them, that token does not stand on the comment's closing line in the input: a line break stands between the two there. This holds whether the document's line break behind the `*/` belonged to the member left out, or the member's own code stands behind the `*/`. Where no member left out stands between the two, the input holds there what the document holds, and code behind the `*/` refuses it.
 
 The facts of FMT-PIPE-024 are still those of the context as it stands in the document, and FMT-PIPE-029 writes the fields back as it states, so the fields written back are the same whatever the members left out hold.
 
-Why: Of the context, FMT-PIPE-029 writes back only the fields the split makes of the target. Their layout is decided from the target, the facts about the context's place in the document (FMT-PIPE-017, FMT-PIPE-024), and, where another member shares the target's line, from the phases' layout of that member and of the gap (FMT-PIPE-029); a member on a line of its own decides none of it. Formatting such a member anyway made a shape the formatter refuses anywhere in the type refuse the split of every combined field of the type, although the shape has nothing to do with the field, and the maintainer wants the RH7101 fix not to depend on the rest of the type. Leaving the member out, rather than letting the phases see a shape they no longer guard against, keeps the precheck's contract: it runs on exactly what the phases receive, and no phase receives a refused shape (FMT-UNSUP-001, FMT-UNSUP-002). A member that shares a line stays, because whether it, or the first field, starts the next line is the phases' decision, read from their layout of it, which FMT-PIPE-029 does not predict. The type's own tokens stay, because the structural phase splits only a member of a type (FMT-STRUCT-021), and standing in for them with tokens the document does not hold would be a type the formatter makes up; a refused shape among them, next to a combined field, is rare.
+Why: Of the context, FMT-PIPE-029 writes back only the fields the split makes of the target. Their layout is decided from the target, the facts about the context's place in the document (FMT-PIPE-017, FMT-PIPE-024), and, where another member shares the target's line, from the phases' layout of that member and of the gap (FMT-PIPE-029); a member on a line of its own decides none of it. Formatting such a member anyway made a shape the formatter refuses anywhere in the type refuse the split of every combined field of the type, although the shape has nothing to do with the field, and the maintainer wants the RH7101 fix not to depend on the rest of the type. Leaving the member out, rather than letting the phases see a shape they no longer guard against, keeps the precheck's contract: it runs on exactly what the phases receive, and no phase receives a refused shape (FMT-UNSUP-001, FMT-UNSUP-002). A member that shares a line stays, because whether it, or the first field, starts the next line is the phases' decision, read from their layout of it, which FMT-PIPE-029 does not predict. The type's own tokens stay, because the structural phase splits only a member of a type (FMT-STRUCT-021), and standing in for them with tokens the document does not hold would be a type the formatter makes up; a refused shape among them, next to a combined field, is rare. A comment behind the type's `{` is one of the type's own, but the line break behind it can belong to a member left out; without that line break, the next token kept would stand behind the `*/`, and the entry point would refuse a shape that the document does not hold between the two, because of a member that has nothing to do with the field.
 
 Example — `FormatNodeInDocumentWithContextAsync` with the field `_a, _b` as target and the class as context: the comment behind the `+` in `M` is a shape the formatter refuses (FMT-UNSUP-011), but `M` stands on lines of its own and is left out, so the input is not refused, and the fields are written back as they are for a class whose `M` holds no comment:
 
@@ -3511,6 +3512,57 @@ class /* c */ C
 ```
 
 the comment behind the keyword `class` is refused (FMT-UNSUP-017), the class's keyword and name reach the phases with the target, and the document is returned unchanged.
+
+Example — a line break that belongs to a member left out: the line break behind `/** e */` is in the leading trivia of `_a`, which is left out with it, while `/* p` … `q */` stays with the `{`. The target `_b, _c` does not stand behind the `*/` in the document, so the input is not refused, and the fields are written back:
+
+```csharp
+class C
+{ /* p
+     q */ /** e */
+    private int _a;
+    private int _b, _c;
+}
+```
+
+```csharp
+class C
+{ /* p
+     q */ /** e */
+    private int _a;
+    private int _b;
+    private int _c;
+}
+```
+
+Example — the code of a member left out behind the `*/`: the document holds the shape of FMT-UNSUP-026, and document-level formatting refuses it, but the code there is that of `_a`, which is left out, so the input is not refused, and the fields are written back:
+
+```csharp
+class C
+{ /* p
+     q */ private int _a;
+    private int _b, _c;
+}
+```
+
+```csharp
+class C
+{ /* p
+     q */ private int _a;
+    private int _b;
+    private int _c;
+}
+```
+
+Example — the other side: in
+
+```csharp
+class C
+{ /* p
+     q */ private int _b, _c;
+}
+```
+
+no member left out stands between the comment and the target, whose code stands behind the `*/` in the document as well, so the input is refused (FMT-UNSUP-026), and the document is returned unchanged.
 
 ### FMT-PIPE-030 — The using entry point organizes one scope's using block
 
