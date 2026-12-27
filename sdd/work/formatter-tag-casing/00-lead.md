@@ -48,16 +48,19 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 | 8 | Skeptic | Architecture finding: RH8305 and the formatter each decide what a `<summary>` is | One shared decision for RH8305 and the formatter, in this run | The two disagree today, and the change touches both | The outputs are the specs' | `c72c138` |
 | 9 | Implementer | Is the shared owner and the formatter's single walk escalation 9? | No | It implements the issue's own change and rows 7 and 8: 181 lines added, 91 removed, no new type; the per-element ancestor read fails the cost test | Internal structure | `c72c138` |
 | 10 | Implementer | Direct Core tests for the new public members of `DocumentationCommentUtilities`? | Yes, before the cleaner | Core tests cover the shared assembly directly, and the null check of `IsSummaryElement` is covered nowhere | Tests only | `769b9f6` |
-| 11 | Auditor | Finding 1: the new cost test overflows a small test-thread stack | Repair round 1, test implementer | PR-introduced | Tests only | pending |
-| 12 | Auditor | The same weakness in the existing `RH8205XmlDocumentationTagsMustBeLowerCaseAnalysisCostTests.NestedElementsAreAnalyzedInLinearTime` | Adjacent fix in the same round | A few lines, same mechanism, a rule the run changes | Tests only | pending |
+| 11 | Auditor | Finding 1: the new cost test overflows a small test-thread stack | Repair round 1, test implementer | PR-introduced | Tests only | `485c6f7` |
+| 12 | Auditor | The same weakness in the existing `RH8205XmlDocumentationTagsMustBeLowerCaseAnalysisCostTests.NestedElementsAreAnalyzedInLinearTime` | Adjacent fix in the same round | A few lines, same mechanism, a rule the run changes | Tests only | `485c6f7` |
+| 13 | Test implementer | Two more `Cost` classes fail at a 1.5 MB stack | Follow-up issue, no part of this run | Pre-existing, outside the default run, and the workspace parses there, so no few-line fix | Tests only | – |
 
 ## Follow-up candidates
 
 - `register` — the documentation-comment phase is quadratic in nesting depth for nested `<summary>`, and for every element whose tags stand on lines of their own (`10-auditor.md`; 0.13 s for 4000 nested summaries, as on `main`).
 - `register`, cleanup — `GetLaidOutElements` in the formatter and `GetNamesToReport` in RH8205 repeat the same stack-based walk (`10-auditor.md`; they agree today).
+- `issue` (tests, not filtered) — under `ulimit -s 1536`, `RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests` ends the test host with a parser stack overflow at depth 4000, and 4 of 39 tests of `LongExpressionCostTests` fail with `InsufficientExecutionStackException` (`11-test-implementer.md`).
+- `register`, cleanup — the analysis cost tests of RH3002, RH5022, RH5104, and RH5308 each hold a private copy of the 64 MB parse thread that `DeepSourceParser` offers (`11-test-implementer.md`).
 
 ## State
 
-Audited SHA `11b231a1`: findings, production and specs without a defect. Repair round 1 worklist: rows 11 and 12. Then cleaner, spec checker, auditor (repair only), validator.
+Audited SHA `11b231a1` (full audit: one test finding). Repair round 1 is written (`485c6f7`). Next step: cleaner, spec checker, auditor (repair only, `11b231a1..HEAD`), validator.
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
