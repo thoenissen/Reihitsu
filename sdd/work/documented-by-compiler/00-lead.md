@@ -50,6 +50,11 @@ Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of 
 - **7.** Documentation in a generated part does not count; only hand-written parts document the type. This is option B of 03, N2. An access modifier in a generated part still decides the group. Same rules as 6.
 - **8.** The section of 03, N3 is added to `documentation/rules/general-notes.md`.
 
+Batch 3, answered "as recommended":
+
+- **1A.** RH8101 reports the parameter of a primary constructor whose part has `<inheritdoc/>` when another part's XML is malformed, because the compiler discards the documentation of the whole type. Shown next to it, the same under both options: `<param name="a">` on that part (reported today and after), and `<inheritdoc/>` with the malformed comment on one non-partial class (reported after).
+- **2A.** Of two merged extension blocks, one with a written `<summary></summary>` and one without a comment, RH8031 reports only the empty element. When the second block has a summary with text, the empty element is still reported.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -88,7 +93,7 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Tests 05 done (4201f13). Implementation 06 done (57b990d). Batch 3 asked: 1 = RH8101 on a primary constructor whose part has `<inheritdoc/>` and whose other part is malformed (A reported, B as today); 2 = RH8031 on two merged blocks, one with a written empty summary (A only the empty element, B also the other block's `extension`, as today). Next: answers, then spec author (07), test implementer (08), implementer (09), cleaner. The auditor reads the parts and merged-block walks for quadratic cost (05, cost gap).
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Tests 05 done (4201f13). Implementation 06 done (57b990d). Batch 3 asked: 1 = RH8101 on a primary constructor whose part has `<inheritdoc/>` and whose other part is malformed (A reported, B as today); 2 = RH8031 on two merged blocks, one with a written empty summary (A only the empty element, B also the other block's `extension`, as today). Batch 3 is answered, 1A and 2A: the code already does both. Next: spec author (07), test implementer (08), implementer (09), cleaner. The auditor reads the parts and merged-block walks for quadratic cost (05, cost gap).
 
 ## Batch 2 labels
 
