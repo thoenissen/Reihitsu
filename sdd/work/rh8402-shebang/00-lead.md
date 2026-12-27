@@ -21,8 +21,8 @@
 
 ## Follow-up candidates
 
-- `01-spec-author.md`, `06-spec-checker.md`: the CLI skips a file that starts with `#!` as one with syntax errors, because it parses without the `FileBasedProgram` feature. No damage to user code, no corpus hit, not asked for: `register`, unless an entry or issue already holds it.
+- `01-spec-author.md`, `06-spec-checker.md`: the CLI skips a file that starts with `#!` as one with syntax errors, because it parses without the `FileBasedProgram` feature. No damage to user code, no corpus hit, not asked for: `register`, as a sighting in `file-based-app-directive-skipped-as-syntax-error.md`.
 
 ## State
 
-Spec, skeptic, tests, implementer, cleaner (85c11ee), spec checker (`consistent`) done. Next: auditor (07), validator (08), then publish.
+Every role up to the auditor done; audit passed at 049a34455a3658c017de180f81ea5302a08884d1. Next: validator (08), then publish (`lead.md`, section 8). No issue manager: no candidate marked `issue`.
