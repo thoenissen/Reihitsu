@@ -105,7 +105,7 @@ _For the run:_ CLI-029 reads as A today.
 
 **4 · CLI · an unreadable `.editorconfig` and a `reihitsu.json` with a problem in one run** (extends question 4 of 02)
 
-Input: `reihitsu-format --check src/`. The `.editorconfig` named in the table has no read permission, and the `reihitsu.json` named there holds `{ "layout": 1 }`. The exit code is 2 in every cell. "Editorconfig line" is `Error: <path>/.editorconfig: the file could not be read (Access to the path '<path>/.editorconfig' is denied.).`, "reihitsu line" is `Error: <path>/reihitsu.json: Unknown configuration section 'layout'.`
+Input: `reihitsu-format --check src/`. The `.editorconfig` named in the table has no read permission, and the `reihitsu.json` named there holds `{ "layout": 1 }`. The exit code is 2 unless a cell names another. "Editorconfig line" is `Error: <path>/.editorconfig: the file could not be read (Access to the path '<path>/.editorconfig' is denied.).`, "reihitsu line" is `Error: <path>/reihitsu.json: Unknown configuration section 'layout'.`
 
 | Files | Before (`main`) | After, A (recommended) | After, B | After, C |
 |---|---|---|---|---|
