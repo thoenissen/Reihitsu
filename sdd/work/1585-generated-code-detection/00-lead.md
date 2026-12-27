@@ -60,4 +60,9 @@ None yet.
 
 ## State
 
-Spec check done, its one finding repaired (576d3af; repair round 1 of 3). No output question is open. Next: full audit (`12-auditor.md`), then validator (`13`), then publishing.
+Audited d5e08a84 (`12-auditor.md`): findings. Open worklist, repair round 2 of 3, one worklist for both:
+
+1. High, same requirement (CLI-028, CLI-007): the cache of `EditorConfigLookup` ignores casing on Windows. Test implementer, then implementer.
+2. Medium: an `.editorconfig` section header that the matcher cannot turn into a pattern (`[[z-a].txt]`). Undecided output, asked as batch 4 in the chat: A the run stops with a line naming the file, sorted with the other problems; B the section is passed over. Then spec author, test implementer, implementer.
+
+Next: record the answer; spec author (`13`), test implementer (`14`), implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
