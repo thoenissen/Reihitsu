@@ -51,8 +51,8 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     private const int FixBaseLength = 500;
 
     /// <summary>
-    /// The nesting depth of the base input. The parser recurses once per level, and the large input needs more stack than a
-    /// test thread has on every platform, so <see cref="LargeStackThread"/> parses the inputs. No step behind that parses a
+    /// The nesting depth of the base input. The parser recurses once per level, and not every platform gives a test thread
+    /// enough stack for the large input, so <see cref="LargeStackThread"/> parses the inputs. No step behind that parses a
     /// document again
     /// </summary>
     private const int FixBaseDepth = 500;
