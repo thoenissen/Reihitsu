@@ -13,8 +13,8 @@ namespace Reihitsu.Core;
 
 /// <summary>
 /// Provides shared helpers for working with XML documentation comments: which of them keep their text as written,
-/// the text of their lines, which of their elements are in an XML namespace, a summary, or inline, and where the content of
-/// an element stands.
+/// the text of their lines, which of their elements are in an XML namespace, a summary, inline, or laid out by the
+/// formatter, and where the content of an element stands.
 /// Which of the comments document a declaration is <see cref="DocumentingCommentUtilities"/>'s decision
 /// </summary>
 public static class DocumentationCommentUtilities
@@ -426,6 +426,41 @@ public static class DocumentationCommentUtilities
     }
 
     /// <summary>
+    /// Gets the elements of a documentation comment whose lines the formatter decides, in document order: the elements with an
+    /// end tag and those that consist of one tag, but neither the inline elements nor the elements inside a
+    /// <c>&lt;code&gt;</c> element. The elements are visited from the outside to the inside, and whether they lie in a default XML
+    /// namespace is handed down, so that no element reads its ancestors. The pending elements are kept in a stack instead of
+    /// the call stack, because their nesting depth is not limited. Layout rules and the formatter share this
+    /// decision; whether the formatter leaves the comment as a whole as written is decided by <see cref="IsLeftAsWritten"/>
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns>The elements whose lines the formatter decides</returns>
+    public static IEnumerable<XmlNodeSyntax> GetLaidOutElements(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        var pendingElements = new Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)>();
+
+        PushElements(pendingElements, documentationComment.Content, false);
+
+        while (pendingElements.Count > 0)
+        {
+            var (node, isParentInDefaultNamespace) = pendingElements.Pop();
+            var isInDefaultNamespace = IsInDefaultNamespace(node, isParentInDefaultNamespace);
+            var isInXmlNamespace = IsInXmlNamespace(node, isInDefaultNamespace);
+
+            if (IsInlineElement(node, isInXmlNamespace) == false)
+            {
+                yield return node;
+            }
+
+            if (node is XmlElementSyntax element
+                && (isInXmlNamespace || HasCodeName(element) == false))
+            {
+                PushElements(pendingElements, element.Content, isInDefaultNamespace);
+            }
+        }
+    }
+
+    /// <summary>
     /// Determines whether a documentation comment holds an XML element, at the top level or nested inside another
     /// element, that has no end tag of its own (see <see cref="HasOwnEndTag"/>)
     /// </summary>
@@ -483,6 +518,34 @@ public static class DocumentationCommentUtilities
         return DocumentingCommentUtilities.IsDocumentationOfNothing(documentationCommentTrivia)
                || (documentationCommentTrivia.GetStructure() is DocumentationCommentTriviaSyntax documentationComment
                    && ContainsElementWithoutOwnEndTag(documentationComment));
+    }
+
+    /// <summary>
+    /// Adds the elements of an XML content to the pending elements, the first one on top. Text and other nodes that are no
+    /// element are left out
+    /// </summary>
+    /// <param name="pendingElements">Pending elements</param>
+    /// <param name="content">Content of the documentation comment or of an element</param>
+    /// <param name="isInDefaultNamespace">Whether the content lies in a default XML namespace</param>
+    private static void PushElements(Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)> pendingElements,
+                                     SyntaxList<XmlNodeSyntax> content,
+                                     bool isInDefaultNamespace)
+    {
+        foreach (var node in content.Reverse().Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
+        {
+            pendingElements.Push((node, isInDefaultNamespace));
+        }
+    }
+
+    /// <summary>
+    /// Determines whether the name of the specified element is <c>code</c> in any casing, so that its content is a sample when
+    /// the element is in no XML namespace (FMT-DOC-018)
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if the local name of the element is <c>code</c></returns>
+    private static bool HasCodeName(XmlElementSyntax element)
+    {
+        return string.Equals(element.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
