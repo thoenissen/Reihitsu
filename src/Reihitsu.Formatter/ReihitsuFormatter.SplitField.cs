@@ -36,13 +36,14 @@ public static partial class ReihitsuFormatter
     /// <summary>
     /// Creates the copy of the context the phases receive, with the target replaced by the given node. For a field declaration
     /// the split splits, the copy holds of the declaring type's members only the target and the members that share a line with
-    /// it in the document, each left-out member whole, with its leading and trailing trivia; the type's own tokens stay
+    /// it in the document, each left-out member whole, with its leading and trailing trivia; the type's own tokens stay, and a
+    /// line break stands behind a delimited comment that spans several lines where the member behind it is left out
     /// (FMT-PIPE-039). For every other target the copy holds the whole context
     /// </summary>
     /// <param name="targetNode">The target node, contained in the context</param>
     /// <param name="replacementTarget">The node that stands in for the target in the copy</param>
     /// <param name="contextNode">The containing node</param>
-    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy</param>
+    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, each without the characters a line break of the copy stands in for</param>
     /// <returns>The copy, as the root of a tree of its own</returns>
     private static SyntaxNode CreatePhaseInput(SyntaxNode targetNode,
                                                SyntaxNode replacementTarget,
@@ -87,6 +88,28 @@ public static partial class ReihitsuFormatter
         leftOutSpans = leftOutMemberSpans;
 
         var reducedType = declaringType.WithMembers(SyntaxFactory.List(keptMembers));
+
+        // No kept token stands on the closing line of a comment in front of a left-out member (FMT-PIPE-039), so a line break
+        // stands in for the members left out there. The type's braces take it, because neither of them is written back, and the
+        // span of the first of those members starts behind it, so that the spans still measure the text the copy lacks
+        if (firstKeptIndex > 0
+            && SyntaxTriviaUtilities.EndsOnClosingLineOfComment(declaringType.OpenBraceToken.TrailingTrivia))
+        {
+            var openBrace = declaringType.OpenBraceToken;
+
+            reducedType = reducedType.WithOpenBraceToken(openBrace.WithTrailingTrivia(openBrace.TrailingTrivia.Add(SyntaxFactory.LineFeed)));
+            leftOutMemberSpans[0] = TextSpan.FromBounds(leftOutMemberSpans[0].Start + 1, leftOutMemberSpans[0].End);
+        }
+
+        if (lastKeptIndex < members.Count - 1
+            && SyntaxTriviaUtilities.EndsOnClosingLineOfComment(members[lastKeptIndex].GetTrailingTrivia()))
+        {
+            var closeBrace = declaringType.CloseBraceToken;
+
+            reducedType = reducedType.WithCloseBraceToken(closeBrace.WithLeadingTrivia(closeBrace.LeadingTrivia.Insert(0, SyntaxFactory.LineFeed)));
+            leftOutMemberSpans[firstKeptIndex] = TextSpan.FromBounds(leftOutMemberSpans[firstKeptIndex].Start + 1,
+                                                                     leftOutMemberSpans[firstKeptIndex].End);
+        }
 
         return declaringType == contextNode
                    ? reducedType
