@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: 7ce64cb
+Commit: c6b2b27
 Verdict: tests written
 
 Tests for answer 1B of batch 4. The prompt carried no intended fix or suspected cause.
@@ -12,7 +12,7 @@ All in `PartialTypeDocumentationTests`, through `VerifyRule`, which runs LF and 
 |---|---|---|---|
 | `VerifyMalformedPartWithGeneratedCodeAttributeChangesNothingForPrimaryConstructor` | RH8101-001 | `VerifyRule` | fails: 5 reports instead of 1 |
 | `VerifyMalformedPartInGeneratedFileChangesNothingForPrimaryConstructor` (header; `.g.cs` name) | RH8101-001 | `VerifyRule` | both rows fail: 5 reports instead of 2 |
-| `VerifyMalformedGeneratedPartDoesNotDiscardWellFormedGeneratedPart` | RH8101-001 | `VerifyRule` | fails: 2 reports instead of 1 |
+| `VerifyMalformedGeneratedPartDoesNotDiscardWellFormedGeneratedPart` | none: answer 1B with decision 21; RH8101-001 leaves elements in a generated part uncovered | `VerifyRule` | fails: 2 reports instead of 1 |
 | `VerifyMalformedHandWrittenPartNextToMalformedGeneratedPartIsStillReported` | RH8101-001 | `VerifyRule` | passes |
 | `VerifyWellFormedGeneratedPartKeepsCountingForPrimaryConstructor` | none: guards the output the answer says was not asked and stays | `VerifyRule` | passes |
 | `VerifyElementsInMalformedGeneratedPartDoNotCountForPrimaryConstructor` | none: decision 21; RH8101-001 leaves the case uncovered | `VerifyRule` | passes |
