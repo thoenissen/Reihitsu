@@ -28,8 +28,10 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | SHARED-FIX-003 names its own exceptions; RH8402-006 overrides it from outside | Add one clause to SHARED-FIX-003 naming the exception | One statement of what a fix may remove | Output of the mixed run is today's; confirmed by output question 1 | 0844e11 |
 | 2 | Skeptic | U+FEFF and U+001A behind the header on its last line make an accepted file reported | Keep; one sentence in the change doc, and the test covers the last line too | FMT-CLEAN-012 does not count them as white space | FMT-CLEAN-012 with RH8402-003 decides it like on every other header line | 0844e11 |
-| 3 | Spec checker | No requirement states the line break the fix writes between the header and a documentation comment on the replaced run's line | Repair round 1, to the spec author: state it as a clarification | A test asserts it under RH8402-006 | Old headers get this output on `main`, and RH8402-003 forces the line break | pending |
+| 3 | Spec checker | No requirement states the line break the fix writes between the header and a documentation comment on the replaced run's line | Repair round 1, to the spec author: state it as a clarification | A test asserts it under RH8402-006 | Old headers get this output on `main`, and RH8402-003 forces the line break | 2b66e62 |
 | 4 | Repair round 1 | Does the cleaner run again after a Markdown-only repair | Skipped when the repair changes no C# or build file | Nothing to format or build | Internal | - |
+| 5 | Repair round 1 | Output for a documentation comment behind a `/* */` header on its line, which answer 2A does not show | Reported; the fix puts the comment on its own line below the header; listed in the PR | Follows answer 2A's reason (the rule without an exception: a line break behind the header) | The unchanged RH8402-006 ends the run at a documentation comment and keeps it, and RH8402-003 demands the line break | 2b66e62 |
+| 6 | Repair round 1 | A test for the new RH8402-006 example (old header, documentation comment on its line) | None | `CommentBehindADelimitedHeaderOnItsLineIsReportedAndReplaced` pins the same line break through the same fix path | Internal | - |
 
 ## Follow-up candidates
 
@@ -37,4 +39,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-All roles through the spec checker done; repair round 1 open (worklist: the finding and the note in `07-spec-checker.md`, to the spec author). Next: fresh spec checker, auditor, validator.
+All roles through the spec checker done; repair round 1 written (`08-spec-author.md`, 2b66e62). Next: fresh spec checker, auditor, validator.
