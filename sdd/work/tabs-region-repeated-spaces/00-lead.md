@@ -56,5 +56,5 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 
 ## State
 
-- Audited SHA: —
-- Last step: spec checker (08-spec-checker.md, consistent). Next: full audit (09), validator (10), then publish.
+- Audited SHA: 0ead4c4ad3b4a3481fa81f6ca69ae056e2439d0a (full audit, pass)
+- Last step: auditor (09-auditor.md, pass). Next: validator (10), then publish: note, register (3 candidates, no issue manager), delete sdd/work, trigger commit, PR text.
