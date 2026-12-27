@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | cleaner (08), spec checker (09), auditor (10; full audit); origin/main at 907bc7b is merged; the cost class needs its own run |
+| Next step | spec checker (09), auditor (10; full audit); origin/main at 907bc7b is merged; Release build green at 1ffaa21 |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
