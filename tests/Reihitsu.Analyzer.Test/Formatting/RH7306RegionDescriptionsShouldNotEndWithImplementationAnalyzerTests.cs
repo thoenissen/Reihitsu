@@ -772,6 +772,67 @@ public class RH7306RegionDescriptionsShouldNotEndWithImplementationAnalyzerTests
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that both directives are reported when their description starts with <c>//</c> and ends with the word, and that
+    /// the fix removes the word and keeps the slashes
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-001")]
+    [Requirement("RH7306-003")]
+    public async Task TrailingWordOfADescriptionStartingWithSlashesIsReportedAndRemoved()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|#0:#region // IDisposable implementation|}
+
+                                    int _a;
+
+                                    {|#1:#endregion // // IDisposable implementation|}
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     #region // IDisposable
+
+                                     int _a;
+
+                                     #endregion // // IDisposable
+                                 }
+                                 """;
+
+        await Verify(testData,
+                     fixedData,
+                     Diagnostics(RH7306RegionDescriptionsShouldNotEndWithImplementationAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>#region</c> whose description is <c>//</c> and the word is reported, and that no code fix is offered
+    /// for either directive when the description of the <c>#endregion</c> is the word alone
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7306-001")]
+    [Requirement("RH7306-004")]
+    public async Task NoCodeFixForADescriptionStartingWithSlashesWhenThePartnerIsTheWordAlone()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH7306:#region // Implementation|}
+
+                                    int _a;
+
+                                    {|RH7306:#endregion // Implementation|}
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(testData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
