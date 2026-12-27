@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8402-003, RH8402-006 (clarified) |
+| Affected requirements | RH8402-003, RH8402-005 (example added), RH8402-006 (clarified), SHARED-FIX-003 (clarified) |
 
 ## What
 
 - **RH8402-003**: a file is reported when its text continues behind the configured header on the header's last line. Before, the header was compared as a prefix, and the requirement did not cover such a file. White space there stays without effect, and a configured header that ends with a line break brings the required line break itself.
-- **RH8402-006** now also states what the fix already does for a run of leading comments in which only some contain the word `copyright`: it replaces the whole run. This is a clarification; the output does not change.
+- **RH8402-006** now also states what the fix already does for a run of leading comments in which only some contain the word `copyright`: it replaces the whole run. This is a clarification; the output does not change. **SHARED-FIX-003**, which keeps a fix from dropping a comment, names this run as an exception.
 
 ## Why
 
@@ -43,28 +43,30 @@ Before: not reported. After: reported at the start of the file, "Files must star
 namespace N;
 ```
 
-### 2. The same with a note on the next line
+The invisible characters U+FEFF and U+001A behind the header on its last line are such text, because FMT-CLEAN-012 does not count them as white space: a file accepted before is then reported, as it already was with one of them at the end of another line of the header.
+
+### 2. The same with other comments below the header
 
 ```csharp
 // <copyright file="C.cs" company="Example">
 // Copyright (c) Example.
 // </copyright> extra
-// File note
 
-namespace N;
+/* Module: orders */
+// see docs
+using System;
 ```
 
-Before: not reported. After: reported, and the fix, which replaces the whole run of leading comments (RH8402-006), gives
+Before: not reported. After: reported, and the fix, which replaces the whole run of leading comments (RH8402-006), those behind a blank line included, gives
 
 ```csharp
 // <copyright file="C.cs" company="Example">
 // Copyright (c) Example.
 // </copyright>
-
-namespace N;
+using System;
 ```
 
-Without ` extra`, the file is not reported, before and after, and the note stays.
+This is the output the fix already gives for every old header, such as `// Copyright (c) Old Corp.` in place of the first three lines. Without ` extra`, the file is not reported, before and after, and the comments stay.
 
 ### 3. A delimited header with code or a comment on its line
 
@@ -105,21 +107,32 @@ Before: not reported. After: reported, and the fix, which keeps a leading commen
 namespace N;
 ```
 
-With the configured header `/* Licensed under MIT. */`, the fix on `/* Licensed under MIT. */ namespace N;` likewise writes the header on a line of its own above that line.
+The configured header is `/* Licensed under MIT. */`.
+
+```csharp
+/* Licensed under MIT. */ namespace N;
+```
+
+Before: not reported. After: reported, and the fix gives
+
+```csharp
+/* Licensed under MIT. */
+/* Licensed under MIT. */ namespace N;
+```
 
 ## Decisions
 
-### The header must be followed by a line break or the end of the file
+### Text behind the header is reported, and the fix replaces all leading comments (maintainer, answer 1A)
 
-Round 8 item 21 of thoenissen/Reihitsu#912, option a, as thoenissen/Reihitsu#1316 (Q3) records it.
+The header must be followed by a line break or the end of the file. The fix replaces the whole run of leading comments, notes behind a blank line included, as it does for every old header (changes 1 and 2). The maintainer thereby also confirmed that output for every old header, which RH8402-006 states. The alternative was to report the file without a fix.
 
-### The fix replaces the whole run of leading comments
+### Code behind a delimited header is reported without a fix (maintainer, answer 2A)
 
-Round 8 item 20 of thoenissen/Reihitsu#912, as thoenissen/Reihitsu#1316 (Q2) records it: a comment without the word `copyright` in the run of an old header is replaced with it.
+Any text on the header's last line counts, also code behind a `*/`; a `// note` there is reported and removed by the fix (change 3). The alternative was to report only further comment text. The rule compares the characters of the file: a boundary at the end of the comment would accept `/* Copyright (c) Example. */ // note` as the agreed header.
 
-### The characters of the file decide, not the comment
+### A leading comment without the word `copyright` stays (maintainer, answer 3A)
 
-Any text on the header's last line counts, also code behind a `*/`. The rule compares text, and a boundary at the end of the comment would accept `/* Copyright (c) Example. */ // note` as the agreed header.
+RH8402-005 holds for the newly reported files as well: the fix keeps the old line below the new header, also when the header then stands in the file twice (change 4). The alternatives were to replace the line, or to offer no fix.
 
 ### The code fix is unchanged
 
