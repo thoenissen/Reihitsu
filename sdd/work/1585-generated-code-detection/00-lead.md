@@ -39,6 +39,16 @@ Batch 3: the maintainer chose the recommended option.
 
 1. 3-1A — two unreadable `.editorconfig` files above one another, where the nearer one might hold `root = true`: both are reported, one line each, in path order; exit code 2 (`04-spec-author.md`, *Output questions*).
 
+Batch 4: the maintainer chose the recommended option.
+
+1. 4-1A — an `.editorconfig` that applies and holds a section header that cannot be evaluated (such as `[[z-a].txt]`, `[[!]]`, `[[a-\d].cs]`) stops the run like an unreadable one, whatever `generated_code` it sets: exit code 2, and in path order with the other problems the line
+
+   ```text
+   Error: /work/src/.editorconfig: the file could not be read (Invalid pattern '^.*/[z-a]\.txt$' at offset 8. [x-y] range in reverse order.).
+   ```
+
+   A faulty `reihitsu.json` beside it is reported in the same run. A header that is odd but can be evaluated (`[{5..1}.cs]`, an unclosed `[`) is read as the compiler reads it. Before (`main`): the file is never opened, `Not formatted`, exit code 1. Rejected 4-1B: ignore the broken section.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -63,6 +73,6 @@ None yet.
 Audited d5e08a84 (`12-auditor.md`): findings. Open worklist, repair round 2 of 3, one worklist for both:
 
 1. High, same requirement (CLI-028, CLI-007): the cache of `EditorConfigLookup` ignores casing on Windows. Test implementer, then implementer.
-2. Medium: an `.editorconfig` section header that the matcher cannot turn into a pattern (`[[z-a].txt]`). Undecided output, asked as batch 4 in the chat: A the run stops with a line naming the file, sorted with the other problems; B the section is passed over. Then spec author, test implementer, implementer.
+2. Medium: an `.editorconfig` section header that the matcher cannot turn into a pattern (`[[z-a].txt]`). Answered: 4-1A. Then spec author, test implementer, implementer.
 
-Next: record the answer; spec author (`13`), test implementer (`14`), implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
+Next: spec author (`13`), test implementer (`14`), implementer (`15`), cleaner, spec checker, auditor on the repair, validator.
