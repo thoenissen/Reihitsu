@@ -56,6 +56,7 @@ Batch 4 (`09-spec-author.md`, *Output questions*), answered as recommended (A): 
 | 7 | Spec author | Accept the change doc | Accepted with the skeptic's amendments | Every visible change it lists is answered or covered by rows 1, 2, 4, 6 | All listed changes are decided | 212283df |
 | 8 | Spec checker | RH8402-005 holds two decisions with different reasons (finding 2) | Split: the withheld fix gets a requirement of its own with a new ID, and its tests are retagged. Replaces the placement in row 1 | `sdd/README.md` makes them two requirements | Spec structure only | - |
 | 9 | Spec author, round 1 | A setting whose name holds a brace: `"// {{my key}}"` with a setting `{my key}` is filled in today | A as recommended: a placeholder's name holds no brace, so it stays `// {{my key}}`; list it in the PR under `Review notes` | One reading of braces, independent of the settings | Visible; decided under the maintainer's go-ahead to take the recommendation | 6c705b13 |
+| 10 | Test implementer, round 1 | Many settings that all name each other make the header grow faster than exponentially | No limit is added | Nobody writes such a configuration, and the author of the configuration is the only one it affects | No output changes | - |
 
 ## Follow-up candidates
 
@@ -64,4 +65,4 @@ Batch 4 (`09-spec-author.md`, *Output questions*), answered as recommended (A): 
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Repair round 1 is running: `09-spec-author.md` is written (RH8402-009 and RH8402-010 added). Then `10-spec-author.md` (batch 4 added). Next step: test implementer (retag and change the tests the handover names), implementer, cleaner, spec checker; then the auditor (full audit).
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Repair round 1 is running: `09-spec-author.md` is written (RH8402-009 and RH8402-010 added). Then `10-spec-author.md` (batch 4 added). Then `11-test-implementer.md` (29 new rows fail as specified). Next step: implementer, cleaner, spec checker; then the auditor (full audit).
