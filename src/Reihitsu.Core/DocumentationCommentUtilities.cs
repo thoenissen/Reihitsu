@@ -62,6 +62,22 @@ public static class DocumentationCommentUtilities
     #region Methods
 
     /// <summary>
+    /// Gets the exterior marker of each line of a <c>///</c> comment, in order. The marker of a later line carries the whitespace
+    /// in front of its <c>///</c>, which is whitespace of the code and no text of the comment; that of the first line is a
+    /// trivia of its own in front of the comment. The parser files a marker in front of or behind a token of the comment
+    /// </summary>
+    /// <param name="trivia">Trivia to inspect</param>
+    /// <returns>The exterior markers; none when the trivia is no <c>///</c> documentation comment</returns>
+    public static IEnumerable<SyntaxTrivia> GetExteriorMarkers(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+               && trivia.GetStructure() is { } structure
+                   ? structure.DescendantTrivia()
+                              .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia))
+                   : [];
+    }
+
+    /// <summary>
     /// Determines whether every continuation <c>///</c> marker uses the requested indentation column
     /// </summary>
     /// <param name="documentationTrivia">Single-line documentation comment trivia</param>

@@ -20,7 +20,8 @@ internal static class DocumentationCommentCodeFixUtilities
 
     /// <summary>
     /// Moves the diagnostic content to the next documentation comment line. The line break in front of it is the
-    /// document's line ending, not the line break of the affected line (SHARED-FIX-008)
+    /// document's line ending, not the line break of the affected line (SHARED-FIX-008). Each tab copied from the
+    /// affected line's indentation becomes one space (SHARED-FIX-016)
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
@@ -49,7 +50,8 @@ internal static class DocumentationCommentCodeFixUtilities
 
         var replacementSpan = TextSpan.FromBounds(replacementStart, diagnosticSpan.Start);
         var insertionText = ReihitsuFormatterHelpers.DetectEndOfLine(root)
-                            + DocumentationCommentUtilities.GetContinuationPrefix(sourceText, affectedLine);
+                            + DocumentationCommentUtilities.GetContinuationPrefix(sourceText, affectedLine)
+                                                           .Replace('\t', ' ');
 
         return document.WithText(sourceText.Replace(replacementSpan, insertionText));
     }

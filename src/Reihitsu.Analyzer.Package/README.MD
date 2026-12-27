@@ -264,7 +264,7 @@ The **Formatter** column indicates whether running the Reihitsu formatter can au
 | [RH6002](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6002.md)| Commas must be spaced correctly.| ✔| ✔| ✔|
 | [RH6003](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6003.md)| Semicolons must be spaced correctly.| ✔| ✔| ✔|
 | [RH6004](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6004.md)| Preprocessor keywords must not be preceded by space.| ✔| ✔| ✔|
-| [RH6005](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6005.md)| Operator keyword must be followed by space.| ✔| ✔| ✔|
+| [RH6005](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6005.md)| Operator keyword must be followed by exactly one space.| ✔| ✔| ✔|
 | [RH6006](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6006.md)| Opening parenthesis must be spaced correctly.| ✔| ✔| ✔|
 | [RH6007](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6007.md)| Opening square brackets must be spaced correctly.| ✔| ✔| ✔|
 | [RH6008](https://github.com/thoenissen/Reihitsu/blob/main/documentation/rules/RH6008.md)| Closing square brackets must be spaced correctly.| ✔| ✔| ✔|

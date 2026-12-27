@@ -259,6 +259,64 @@ public class TabReplacementTests : FormatterTestsBase
         }
     }
 
+    /// <summary>
+    /// Verifies that each tab in front of a later line of a <c>///</c> comment that starts behind code and documents nothing becomes
+    /// four spaces, that the other whitespace of the line and everything else stay as written, and that the result is what the same
+    /// code with four spaces per tab gives, in every place such a comment can stand
+    /// </summary>
+    /// <param name="source">The formatted source text apart from the tabs, with <c>→</c> for each tab in front of a marker</param>
+    [TestMethod]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        a++; /// one\n→/// two\tthree\n        a--;\n    }\n}", DisplayName = "Behind a statement")]
+    [DataRow("class C\n{\n    int _a; /// one\n→/// two\n\n    // x\n    /// <summary>\n    /// S\n    /// </summary>\n    int _b;\n}", DisplayName = "Behind a member, detached from the next")]
+    [DataRow("class C\n{\n    int _a; /// one\n→/// two\n}", DisplayName = "Behind the last member")]
+    [DataRow("class C\n{\n    void M(int a, /// one\n→/// two\n           int b)\n    {\n    }\n}", DisplayName = "Behind the comma of a parameter")]
+    [DataRow("class C\n{\n    void M(string s)\n    {\n        s.Trim() /// one\n→/// two\n         .ToUpper();\n    }\n}", DisplayName = "Behind a chain link")]
+    [DataRow("class C\n{\n    void M(int a)\n    { /// one\n → →/// two\n        a++;\n    }\n}", DisplayName = "Behind the brace of a method, tabs and spaces mixed")]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        /* x */ /// one\n→/// two\n        a++;\n    }\n}", DisplayName = "Behind a delimited comment")]
+    [DataRow("class C\n{\n    int _a;\n} /// one\n→/// two", DisplayName = "Behind the last brace of the file")]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        a++; /// <param name=\"x\n→/// \">y</param>\n        a--;\n    }\n}", DisplayName = "Inside an attribute value")]
+    [DataRow("class C\n{\n    void M(int a)\n    {\n        var s = $@\"{a /// one\n→/// two\n            }\";\n    }\n}", DisplayName = "In a hole of a verbatim interpolated string")]
+    [Requirement("FMT-TAB-001")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-PIPE-004")]
+    public void TabInFrontOfALaterLineOfACommentBehindCodeThatDocumentsNothingBecomesFourSpaces(string source)
+    {
+        var expected = source.Replace("→", "    ");
+
+        AssertRuleResult(expected);
+        AssertRuleResult(source.Replace("→", "\t"), expected);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: tabs in front of a later line of a comment that documents a declaration are replaced, and the line
+    /// takes the column of the declaration
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-001")]
+    public void TabsInFrontOfALaterLineOfACommentThatDocumentsADeclarationTakeTheColumnOfTheDeclaration()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                              →→/// Doc.
+                                  /// </summary>
+                                  int _a;
+                              }
+                              """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Doc.
+                                    /// </summary>
+                                    int _a;
+                                }
+                                """;
+
+        AssertRuleResult(source.Replace("→", "\t"), expected);
+    }
+
     #endregion // Whitespace of the code
 
     #region Directives
@@ -387,6 +445,31 @@ public class TabReplacementTests : FormatterTestsBase
                                 """";
 
         AssertRuleResult(source.Replace("→", "\t"), expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab in front of a later line of a <c>/* */</c> and of a <c>/** */</c> comment behind code is text of the
+    /// comment and is kept
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-003")]
+    public void TabInFrontOfALaterLineOfADelimitedCommentBehindCodeIsKept()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; /* one
+                              →two */
+                                      a--; /** three
+                              →four */
+                                      a++;
+                                  }
+                              }
+                              """;
+
+        AssertRuleResult(source.Replace("→", "\t"));
     }
 
     #endregion // Text that keeps its tabs
