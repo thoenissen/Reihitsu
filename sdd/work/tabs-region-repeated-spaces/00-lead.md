@@ -56,4 +56,4 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 ## State
 
 - Audited SHA: —
-- Last step: implementer (06-implementer.md, 907d38b). Next: cleaner (07), spec checker (08), auditor (09), validator (10).
+- Last step: cleaner (07-cleaner.md, 494df26). Next: spec checker (08), auditor (09), validator (10).
