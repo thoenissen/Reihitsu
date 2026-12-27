@@ -31,7 +31,8 @@
 - Stops: four output-question batches (3, 8, 2, and 2 questions). The third came after the implementation, the fourth before the audit. The maintainer could not see the problem in the first version of batch 1; it was asked again with one small example for each question that names the mistake first.
 - Repair rounds: one, from the audit: 1 high, 2 medium, 1 low. The high finding was a guard that predicted the text a code fix leaves. The repair replaced it with a check on the cause, and the spec check of the repair added a second condition.
 - No validator failure.
-- Roles spawned more than once: spec author 11, test implementer 7, implementer 7, cleaner 2, spec checker 2, auditor 2. Causes: four question batches, the repair round, and three merges of `main`, two of them with conflicts.
+- One CI repair after publishing, counted as the second repair round: SonarCloud's quality gate failed on S2259, a null access that no input reaches. The implementer added an explicit null check. No second audit and no second full validator run: the change is one condition with the same result for every input, the implementer ran the affected analyzer tests, the architecture tests, and the Release build, and CI ran the rest.
+- Roles spawned more than once: spec author 11, test implementer 7, implementer 8, cleaner 2, spec checker 2, auditor 2. Causes: four question batches, the repair round, and three merges of `main`, two of them with conflicts.
 - Most expensive: the first test implementer, the full spec draft, the first implementer, and the first audit.
 - One departure from the continue-or-fresh table: the third spec author was continued twice for one-sentence corrections.
 - `main` took a requirement ID the run already used, so five IDs were renumbered in specs, tests, and comments.
@@ -161,3 +162,4 @@ The cost tests of the implementer do not appear as a project of their own: they 
 - State in the role files that a repository script is never wrapped in a `flock` of its own. The script takes the same lock, so the call waits for itself (this run: about ten minutes).
 - A run that adds requirement IDs should check `origin/main` for new IDs right before the test implementer starts. The collision here cost three spawns.
 - The guard behind the high finding passed the skeptic and the spec checker. A check question for both, whether a guard predicts what a fix writes, would have found it before the audit.
+- SonarCloud's rules run only in CI, so a finding costs a full CI round after publishing.
