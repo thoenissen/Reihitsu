@@ -241,7 +241,8 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
 
     /// <summary>
     /// Generates a file with one class whose members each stand in a region and behind a <c>#pragma</c> directive with the given
-    /// whitespace around and inside the directives, the text of the region directives included, and whose members alternate with disabled text that holds a tab
+    /// whitespace around and inside the directives, the text of the region directives included, and whose members alternate
+    /// with disabled text that holds a tab
     /// </summary>
     /// <param name="indentation">The whitespace in front of every line of the code and every directive line</param>
     /// <param name="whitespace">
