@@ -57,11 +57,11 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 
 - `register` — the documentation-comment phase is quadratic in nesting depth for nested `<summary>`, and for every element whose tags stand on lines of their own (`10-auditor.md`; 0.13 s for 4000 nested summaries, as on `main`).
 - `register`, cleanup — `GetLaidOutElements` in the formatter and `GetNamesToReport` in RH8205 repeat the same stack-based walk (`10-auditor.md`; they agree today).
-- `issue` (tests, not filtered) — under `ulimit -s 1536`, `RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests` ends the test host with a parser stack overflow at depth 4000, and 4 of 39 tests of `LongExpressionCostTests` fail with `InsufficientExecutionStackException` (`11-test-implementer.md`).
+- `issue` (tests, not filtered) — under `ulimit -s 1536`, `RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests` ends the test host with a parser stack overflow at depth 4000, and 4 of 39 tests of `LongExpressionCostTests` fail with `InsufficientExecutionStackException` (`11-test-implementer.md`). The summary of `FixBaseDepth` in the first class claims that the parser does not exhaust the stack (`14-auditor.md`). Both classes are in the `Cost` category; the shared helper `DeepSourceParser` of this run parses on a thread with a 64 MB stack, but the first class parses through a workspace.
 - `register`, cleanup — the analysis cost tests of RH3002, RH5022, RH5104, and RH5308 each hold a private copy of the 64 MB parse thread that `DeepSourceParser` offers (`11-test-implementer.md`).
 
 ## State
 
-Audited SHA `11b231a1` (full audit: one test finding). Repair round 1 is written (`485c6f7`). Cleaner clean. Next step: spec checker and auditor (repair only, `11b231a1..HEAD`), then validator.
+Audited SHA `c6d20489` (repair audit passed; full audit on `11b231a1`). Next step: spec checker's verdict, validator, issue manager (follow-up of row 13), publishing.
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
