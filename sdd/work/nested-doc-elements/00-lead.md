@@ -15,6 +15,10 @@ Batch 1, the four output questions of `01-spec-author.md`; the maintainer accept
 - **3A** — each element is judged on its own; a reported element inside another reported one is reported too.
 - **4A** — an end tag behind the last content line, and content beside the end of a start tag that spans lines, are not reported.
 
+Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
+
+- **B** — the code fix title is `Normalize nested XML documentation element text layout`, because RH8307 and RH8310 can both be offered on one element with different results. The message is the title; the rule page is accepted as drafted.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -33,5 +37,4 @@ Batch 1, the four output questions of `01-spec-author.md`; the maintainer accept
 
 - Done: spec author, `shape question` (`01-spec-author.md`).
 - Skeptic: `proceed` (`03-skeptic.md`).
-- Waiting: batch 2, one output question on the texts of RH8310 (option labels as in `02-spec-author.md`; the skeptic's fact changes the recommendation to B).
-- Next: spec author with the answer and decision 4, change doc to `Accepted`; then the test implementer.
+- Batch 2 answered. Next: spec author amendment (`04-spec-author.md`: answer B, decision 4, change doc `Accepted`), then the test implementer (`05`).
