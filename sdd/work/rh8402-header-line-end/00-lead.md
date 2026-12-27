@@ -20,11 +20,13 @@ None in this run. The issue and its comment name two earlier decisions, reported
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | SHARED-FIX-003 names its own exceptions; RH8402-006 overrides it from outside | Add one clause to SHARED-FIX-003 naming the exception | One statement of what a fix may remove | Output of the mixed run is today's; confirmed by output question 1 | pending |
+| 2 | Skeptic | U+FEFF and U+001A behind the header on its last line make an accepted file reported | Keep; one sentence in the change doc, and the test covers the last line too | FMT-CLEAN-012 does not count them as white space | FMT-CLEAN-012 with RH8402-003 decides it like on every other header line | pending |
 
 ## Follow-up candidates
 
-None.
+- `issue` (a fix result that does not compile): the RH8402 fix writes the header in front of `#!` in a file-based app (CS9378). From `02-skeptic.md`; that order was compiled, the fix itself was not run on such a file. No corpus hit.
 
 ## State
 
-Next: spec author.
+Spec author and skeptic done. Output questions 1 to 3 asked; waiting for the maintainer. Next: spec author amendment (decisions 1, 2, the answers, `Status: Accepted`), then test implementer.
