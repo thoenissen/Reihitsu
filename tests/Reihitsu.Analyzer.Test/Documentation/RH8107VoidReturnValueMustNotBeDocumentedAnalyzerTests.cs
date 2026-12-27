@@ -10,6 +10,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Analyzer.Test.Verifiers;
 
 namespace Reihitsu.Analyzer.Test.Documentation;
 
@@ -2036,6 +2037,103 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                                    """;
 
         await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when the first character behind the element on its line, spaces and tabs left out, is a
+    /// `/` or a `*` that does not start the end of the comment, because the removal could join it with the opening of the comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for the reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Nothing</returns>|}/\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Nothing</returns>|}*\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Nothing</returns>|} /\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Nothing</returns>|}\t/\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Nothing</returns>|} \t*\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n///{|RH8107:<returns>Nothing</returns>|}/\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n/// {|RH8107:<returns>Nothing</returns>|}  *")]
+    [DataRow("/// <summary>Runs</summary>\n/// Text {|RH8107:<returns>Nothing</returns>|}/")]
+    [DataRow("/// <summary>Runs</summary>\n///{|RH8107:<returns />|}/")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Nothing</returns>|}*/")]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>\n/// Nothing\n/// </returns>|}/\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n///{|RH8107:<returns>\n/// Nothing\n/// </returns>|}\t*")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|}* <summary>Runs</summary>*/")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|}/ <summary>Runs</summary>*/")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|}\t* <summary>Runs</summary>*/")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|} / <summary>Runs</summary>*/")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|}**/")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|} **/")]
+    [DataRow("/**{|RH8107:<returns>Nothing</returns>|}/*/")]
+    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8107:<returns>Nothing</returns>|}/\n */")]
+    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8107:<returns>Nothing</returns>|} *\n */")]
+    [DataRow("/** <summary>Pauses</summary>\n *{|RH8107:<returns>Nothing</returns>|}/ <remarks>Slow</remarks> */")]
+    [DataRow("/// <summary>Waits</summary>\n/// {|RH8107:<returns>Nothing</returns>|} /")]
+    [DataRow("/**{|RH8107:<returns>\n * Nothing\n * </returns>|}* <summary>Runs</summary>\n */")]
+    [DataRow("/**{|RH8107:<returns>\n * Nothing\n * </returns>|} /\n * <summary>Runs</summary>\n */")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyNoCodeFixInFrontOfSlashOrAsterisk(string comment)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(CreateMethodWithComment(comment), endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when the `*` behind the element starts the end of the comment, when a `*` or the end of
+    /// the comment follows only on the next line, and when other text stands between the element and a `/`
+    /// </summary>
+    /// <param name="comment">Comment in front of the method, with markup for the reported element</param>
+    /// <param name="fixedComment">Comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/** <summary>Runs</summary>{|RH8107:<returns>Nothing</returns>|}*/", "/** <summary>Runs</summary>*/")]
+    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8107:<returns>Nothing</returns>|}\t*/", "/**\n * <summary>Runs</summary>\n * */")]
+    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8107:<returns>\n * Nothing\n * </returns>|}*/", "/**\n * <summary>Runs</summary>\n * */")]
+    [DataRow("/**\n * <summary>Runs</summary>\n * {|RH8107:<returns>Nothing</returns>|} \t\n */", "/**\n * <summary>Runs</summary>\n */")]
+    [DataRow("/**\n{|RH8107:<returns>Nothing</returns>|}\n*/", "/**\n*/")]
+    [DataRow("/**\n{|RH8107:<returns>\n * Nothing\n * </returns>|}\n* <summary>Runs</summary>\n*/", "/**\n* <summary>Runs</summary>\n*/")]
+    [DataRow("/// <summary>Runs</summary>\n/// {|RH8107:<returns>Nothing</returns>|} and/or", "/// <summary>Runs</summary>\n/// and/or")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyCodeFixInFrontOfCommentEndNextLineOrOtherText(string comment, string fixedComment)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        await Verify(source, fixedSource);
+        await Verify(ConvertEndOfLine(source, "\r\n"), ConvertEndOfLine(fixedSource, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All on two adjacent elements removes the first one and keeps the second one, behind which a `/` or a
+    /// `*` stands, so that the comment stays a documentation comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
+    /// <param name="fixedComment">Comments after the fix, with markup for the element that is kept</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>Runs</summary>\n\n///{|RH8107:<returns>First</returns>|}{|RH8107:<returns>Second</returns>|}/\n\n/// <remarks>Slow</remarks>", "/// <summary>Runs</summary>\n\n///{|RH8107:<returns>Second</returns>|}/\n\n/// <remarks>Slow</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n///{|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|} *", "/// <summary>Runs</summary>\n///{|RH8107:<returns>Second</returns>|} *")]
+    [DataRow("/**{|RH8107:<returns>First</returns>|}{|RH8107:<returns>Second</returns>|}* <summary>Runs</summary>*/", "/**{|RH8107:<returns>Second</returns>|}* <summary>Runs</summary>*/")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyFixAllKeepsTheAdjacentElementInFrontOfSlashOrAsterisk(string comment, string fixedComment)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        await Verify(source, fixedSource, ConfigureKeptDiagnostic);
+        await Verify(ConvertEndOfLine(source, "\r\n"), ConvertEndOfLine(fixedSource, "\r\n"), ConfigureKeptDiagnostic);
+
+        static void ConfigureKeptDiagnostic(CSharpCodeFixVerifierTest<RH8107VoidReturnValueMustNotBeDocumentedAnalyzer, RH8107VoidReturnValueMustNotBeDocumentedCodeFixProvider> test)
+        {
+            // The diagnostic whose fix is withheld stays and is marked in the expected source
+            test.FixedState.MarkupHandling = MarkupMode.Allow;
+            test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+        }
     }
 
     /// <summary>
