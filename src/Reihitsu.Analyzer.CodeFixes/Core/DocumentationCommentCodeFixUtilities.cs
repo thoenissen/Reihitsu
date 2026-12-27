@@ -128,19 +128,22 @@ internal static class DocumentationCommentCodeFixUtilities
     /// <summary>
     /// Determines whether the fix that removes the reported documentation element is offered. Besides the elements that
     /// <see cref="CanRewriteElement"/> refuses, it is withheld when several documentation comments stand in front of the
-    /// declaration and one of them does not document it or is a <c>/** */</c> comment (SHARED-DOC-028)
+    /// declaration and one of them does not document it or is a <c>/** */</c> comment, and when a slash or an asterisk
+    /// stands behind the element (SHARED-DOC-028)
     /// </summary>
     /// <param name="root">Syntax root</param>
+    /// <param name="sourceText">Source text</param>
     /// <param name="elementSpan">Span of the reported element</param>
     /// <returns><see langword="true"/> if the element can be removed</returns>
     /// <remarks>
-    /// Next to such a comment, the removal can change which comments the compiler reads as documentation
+    /// Next to such a comment or character, the removal can change what the compiler reads as documentation
     /// </remarks>
-    internal static bool CanRemoveElement(SyntaxNode root, TextSpan elementSpan)
+    internal static bool CanRemoveElement(SyntaxNode root, SourceText sourceText, TextSpan elementSpan)
     {
         if (CanRewriteElement(root, elementSpan) == false
             || root.FindNode(elementSpan, findInsideTrivia: true, getInnermostNodeForTie: true)
-                   .FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>() is not { } documentationComment)
+                   .FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>() is not { } documentationComment
+            || IsFollowedBySlashOrAsterisk(documentationComment, sourceText, elementSpan))
         {
             return false;
         }
@@ -220,6 +223,44 @@ internal static class DocumentationCommentCodeFixUtilities
     internal static bool IsHorizontalWhitespace(char value)
     {
         return value is ' ' or '\t';
+    }
+
+    /// <summary>
+    /// Determines whether the first character behind the element on its line, spaces and tabs left out, is a slash or an
+    /// asterisk that does not start the end of the documentation comment
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment that holds the element</param>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="elementSpan">Span of the element</param>
+    /// <returns><see langword="true"/> if such a character stands behind the element</returns>
+    private static bool IsFollowedBySlashOrAsterisk(DocumentationCommentTriviaSyntax documentationComment,
+                                                    SourceText sourceText,
+                                                    TextSpan elementSpan)
+    {
+        var lineEnd = sourceText.Lines.GetLineFromPosition(elementSpan.End).End;
+        var position = elementSpan.End;
+
+        while (position < lineEnd
+               && IsHorizontalWhitespace(sourceText[position]))
+        {
+            position++;
+        }
+
+        if (position == lineEnd)
+        {
+            return false;
+        }
+
+        if (sourceText[position] != '*')
+        {
+            return sourceText[position] == '/';
+        }
+
+        var isCommentEnd = documentationComment.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
+                           && position + 1 < lineEnd
+                           && sourceText[position + 1] == '/';
+
+        return isCommentEnd == false;
     }
 
     /// <summary>
