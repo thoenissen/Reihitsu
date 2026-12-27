@@ -1,5 +1,5 @@
 Role: test implementer
-Commit: 2fa3981fa839fd053b45e669e202679e3c18df37
+Commit: b775afe1b2702a9a26305305b7fd08edb7e907b8
 Verdict: tests written
 
 Narrow follow-up to `05-test-implementer.md` for thoenissen/Reihitsu#1083: the two disputed tests of `06-implementer.md` are repaired (decisions 8 and 9), and no other existing test was found that pins the old output. The rest of the matrix stands.
