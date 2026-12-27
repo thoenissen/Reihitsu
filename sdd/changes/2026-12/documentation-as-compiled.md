@@ -26,7 +26,7 @@ Nothing changes for these neighbours:
 - RH8401, which [reports the `///` of every comment that documents nothing](rh8401-documents-nothing.md), but none of its elements; a comment with malformed XML in front of a declaration still counts as its documentation there;
 - an empty summary in a later documentation comment, which RH8030 does not report;
 - `<PlaceHolder>` and `<x:placeholder>`, which RH8204 reports as before;
-- `<Code>` and `<Example>`, which keep protecting their content from RH8107 and RH8202, and a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
+- `<Code>` and `<Example>`, which keep protecting their content from RH8107 and RH8202, and a parameter element in any casing, which keeps a union unjudged, also when only a generated part holds it (SHARED-DOC-019);
 - the output of the formatter, and which elements RH8305 takes for a `<summary>`; both are stated by [the change of the formatter's tag names](formatter-tag-casing.md).
 
 ## Why
@@ -138,7 +138,7 @@ public class C
 |---|---|---|
 | RH8107 on `<returns>` of `Run` | reported | not reported |
 | RH8204 on both `<placeholder>` elements | reported | not reported |
-| RH8107 on `<returns>` of `Stop` | not reported | reported |
+| RH8107 on `<returns>` of `Stop` | not reported | reported, no fix offered |
 | RH8203 on `<inheritdoc/>` of `Resume` | reported | not reported |
 | RH8203 on `Open` | reported on the name `Open` | reported on `<inheritdoc/>` |
 | RH8201 on `ToString` | reported on the comment above `// Note` | reported on the comment below it |
@@ -163,29 +163,7 @@ After:
 
 RH8030, RH8102 to RH8104, RH8106, RH8109 to RH8111, RH8202, and RH8306 change as shown for RH8107.
 
-The fixes of RH8107 and RH8202 are not offered when the element is all the documentation the declaration has and an ignored comment stands above it, because the compiler would then read the ignored comment as documentation. This input is reported without a fix; before, it was not reported:
-
-```csharp
-class C
-{
-    /// <summary>Old text</summary>
-    // Note
-    /// <returns>Nothing</returns>
-    void Run() { }
-}
-```
-
-The same holds when the removal would leave the comment `/***/`, which is an ordinary comment, and thereby change which comments document the declaration, as in
-
-```csharp
-class C
-{
-    /// <summary>Runs</summary>
-    /**<returns>Nothing</returns>*/
-    /// <remarks>Slow</remarks>
-    void Run() { }
-}
-```
+The fixes of RH8107 and RH8202 are not offered for a declaration that also has an ignored comment in front of it, as on `Stop`. Below an ignored comment, these elements were not reported before, so no fix that was offered is lost here.
 
 ### 3. Partial types
 
@@ -648,7 +626,48 @@ public class Service
 | RH8201 on `ToString` | reported | not reported |
 | RH8030 on `<summary></summary>` of `Count` | not reported | not reported |
 
-The RH8107 and RH8202 fixes remove the element from the comment that holds it.
+The RH8107 and RH8202 fixes remove the element from the comment that holds it. They are not offered when one of several documentation comments of the declaration is a `/** */` comment. For an element in a later comment this takes nothing away, since it was not reported before:
+
+```csharp
+class C
+{
+    /// <summary>Pauses</summary>
+    /**<returns>Nothing</returns>*/
+    /// <returns>Again</returns>
+    void Pause() { }
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8107 on both `<returns>` elements | not reported | reported, no fix offered |
+
+For an element in the first comment, a fix that was offered is withheld. This is the only class of declarations that loses a fix, for RH8107 and RH8202 alike:
+
+```csharp
+class C
+{
+    /// <summary>Resumes</summary>
+    /// <returns>Nothing</returns>
+
+    /** <remarks>Slow</remarks> */
+    void Resume() { }
+}
+```
+
+RH8107 is reported on `<returns>` before and after. Before, the fix gave
+
+```csharp
+class C
+{
+    /// <summary>Resumes</summary>
+
+    /** <remarks>Slow</remarks> */
+    void Resume() { }
+}
+```
+
+After, no fix is offered. When all the comments are `///` comments, or the declaration has a single `/** */` comment, the fix stays offered.
 
 ### 7. RH8309 across documentation comments
 
@@ -811,7 +830,9 @@ Decided by the maintainer, wherever the comment stands, RH8204 included: such a 
 
 Two cases follow from this reason and the one about malformed XML — what the compiler does not write documents nothing. A summary, an `<inheritdoc/>`, or a description that stands only in such a comment does not count, so the declarations of entry 5 are reported. And a parameter element that stands only in such a comment no longer leaves a union unjudged.
 
-The fixes of RH8107 and RH8202 that entry 2 withholds were not asked: the input is rare, and a rare input is left to manual correction. They are withheld by their effect, a change of which other comments document the declaration. Removing the only element of `/** <returns>Nothing</returns> */` leaves `/** */`, which still documents the declaration, so that fix stays offered.
+### The fixes of RH8107 and RH8202 are withheld next to an ignored or a `/** */` comment
+
+Not asked, because the input is rare, and a rare input is left to manual correction. When a declaration has several documentation comments and one of them is ignored or is a `/** */` comment, removing an element can turn an ignored comment into documentation, or leave the ordinary comment `/***/`, which takes the summary above it out of the documentation. The fix is withheld for every such declaration (SHARED-DOC-028), also where the removal would be harmless, because telling the two apart means predicting how the compiler reads the text that is left.
 
 ### A partial type has one report
 
@@ -867,6 +888,7 @@ Decided by the maintainer: the section of entry 10 is added. The message of a ru
 
 ## Alternatives considered
 
+- **Withhold the fixes of RH8107 and RH8202 only where the removal changes which comments document the declaration** — rejected: it needs a model of the text the removal leaves, and only a rare input gains a fix from it.
 - **Report no element of a malformed comment** — rejected: the element would come up as a new report once the XML is repaired.
 - **Keep accepting a malformed comment as documentation** — rejected: the generated documentation has nothing for the declaration.
 - **Report a placeholder in every comment** — rejected: a remark in a method body is no documentation.

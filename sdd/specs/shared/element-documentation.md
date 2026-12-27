@@ -1677,7 +1677,7 @@ public class C
 
 A code fix that removes a reported documentation element MUST remove the element. When the element occupies its lines alone — nothing but the documentation exterior (`///`, `*`) and white space before it on its first line, nothing but white space after it on its last line — the fix MUST remove those whole lines. Otherwise it MUST remove the element and the horizontal white space that separates it from the content it shares a line with, and keep that content. The code fixes of RH8107 and RH8202 remove their reported element this way.
 
-The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-028 states when the fix is withheld because of a comment in front of the declaration's documentation.
+The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-028 states when the fix is withheld because of another comment in front of the declaration.
 
 Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays. Another reported element is content like any other until its own fix is applied: each has its own diagnostic, and a fix corrects what its diagnostic marks.
 
@@ -3050,7 +3050,7 @@ RH8030 reports nothing here, also not the empty summary of `Count`.
 
 ### SHARED-DOC-026 — A partial type has one documentation and one report
 
-The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it — in a generated file, or marked with `[GeneratedCode]` itself — is not hand-written: neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002).
+The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it — in a generated file, or marked with `[GeneratedCode]` itself — is not hand-written: neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: nothing is reported for it, also when only a generated part holds the parameter element.
 
 The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
 
@@ -3231,6 +3231,28 @@ public partial class B<T>
 }
 ```
 
+Example — RH8035; the parameter element of the generated part leaves `Shape` unjudged (SHARED-DOC-019), while the `<remarks>` element of the generated part of `Figure` changes nothing:
+
+```csharp
+using System.CodeDom.Compiler;
+
+public partial union Shape(int, string);
+
+/// <param name="value">Value</param>
+[GeneratedCode("Generator", "1.0")]
+public partial union Shape
+{
+}
+
+public partial union {|RH8035:Figure|}(int, string);
+
+/// <remarks>Remarks</remarks>
+[GeneratedCode("Generator", "1.0")]
+public partial union Figure
+{
+}
+```
+
 Example — RH8108; the first part of `F` describes `T`, but the compiler discards that description together with the malformed comment, so the second part, which has to change, carries both diagnostics:
 
 ```csharp
@@ -3339,18 +3361,18 @@ public class C
 }
 ```
 
-### SHARED-DOC-028 — Removing an element does not turn a remark into documentation
+### SHARED-DOC-028 — No element is removed next to an ignored or a `/** */` comment
 
-A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when removing the elements that the rule reports in the declaration's documentation comments, all of them together, would change which of the other `///` and `/** */` comments in the declaration's leading trivia document it, as SHARED-COMMENT-001 decides it for the text that is left. The diagnostic is still reported.
+A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when the leading trivia of the declaration holds more than one `///` or `/** */` comment and at least one of them
 
-Two results of a removal have that effect:
+- does not document the declaration (SHARED-COMMENT-001), or
+- is a `/** */` comment.
 
-- No documentation comment is left behind an ordinary comment or a directive, so a comment in front of that separator, which documented nothing, documents the declaration. That is so when the removal takes every line of every documentation comment of the declaration (SHARED-DOC-018). While a line stays, also an empty `///` line or an empty `/** */`, a documentation comment is left, and the fix is offered.
-- A `/** */` comment that holds nothing but the element becomes `/***/` when no white space stands between `/**` and the element. That is an ordinary comment, so it documents nothing itself and separates the comments before it from one behind it.
+Which of the comments holds the reported element, and what its removal would leave, does not matter. The diagnostic is still reported. This requirement withholds the fix in no other case: not for a declaration with a single `///` or `/** */` comment, and not for several `///` comments that all document the declaration.
 
-Why: The compiler reads the text that is left. In the first case, the fix would publish a remark the author had taken out of the documentation; in the second, it could also take a comment out of it. The input is rare, and which comment is meant to stay is the author's decision.
+Why: Next to such a comment, the removal can change which comments the compiler reads as documentation. When it takes all the documentation below an ordinary comment, the ignored comment above becomes the documentation, and a remark is published. When the element is all of a `/** */` comment, `/***/` can be left, which is an ordinary comment, so a summary above it documents nothing any more. Telling the harmless removals from these would mean predicting how the compiler reads the text that is left. The input is rare, so its elements are removed by hand.
 
-Example — RH8107; removing the reported elements would make `Old text` the documentation of each method:
+Example — RH8107; a comment does not document the declaration, whether or not other documentation would be left:
 
 ```csharp
 class C
@@ -3364,90 +3386,92 @@ class C
 
     /// <summary>Old text</summary>
     // Ordinary comment
+    /// <summary>Stops</summary>
+    /// {|RH8107:<returns>Nothing</returns>|}
+    void Stop()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH8107; one of several comments is a `/** */` comment, whichever comment holds the element. On `Pause`, removing the first element alone would leave `/***/` between the summary and the second one:
+
+```csharp
+class C
+{
+    /// <summary>Pauses</summary>
+    /**{|RH8107:<returns>Nothing</returns>|}*/
+    /// {|RH8107:<returns>Again</returns>|}
+    void Pause()
+    {
+    }
+
+    /// <summary>Resumes</summary>
+    /// {|RH8107:<returns>Nothing</returns>|}
+
+    /** <remarks>Slow</remarks> */
+    void Resume()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — `///` comments that all document the declaration, a single `/** */` comment, and an ordinary comment that detaches no documentation; the fix is offered:
+
+```csharp
+class C
+{
+    /// <summary>Runs</summary>
+
     /// {|RH8107:<returns>First</returns>|}
+    /// <remarks>Slow</remarks>
+
     /// {|RH8107:<returns>Second</returns>|}
-    void Stop()
-    {
-    }
-
-    /// <summary>Old text</summary>
-    // Ordinary comment
-    /**{|RH8107:<returns>Nothing</returns>|}*/
-    void Pause()
-    {
-    }
-}
-```
-
-is reported, and no code fix is offered.
-
-Example — RH8107; the `/***/` that the fix would leave would separate the summary from the remarks:
-
-```csharp
-class C
-{
-    /// <summary>Runs</summary>
-    /**{|RH8107:<returns>Nothing</returns>|}*/
-    /// <remarks>Remarks</remarks>
-    void Run()
-    {
-    }
-}
-```
-
-is reported, and no code fix is offered.
-
-Example — a documentation comment is left behind the ordinary comment, so the fix is offered:
-
-```csharp
-class C
-{
-    /// <summary>Old text</summary>
-    // Ordinary comment
-    /// <summary>Runs</summary>
-    /// {|RH8107:<returns>Nothing</returns>|}
+    /// <example>Example</example>
     void Run()
     {
     }
 
-    /// <summary>Old text</summary>
-    // Ordinary comment
     /** {|RH8107:<returns>Nothing</returns>|} */
-    void Stop()
+    void Pause()
     {
     }
 
-    /// <summary>Old text</summary>
     // Ordinary comment
-    ///
+    /// <summary>Resumes</summary>
     /// {|RH8107:<returns>Nothing</returns>|}
-    void Pause()
+    void Resume()
     {
     }
 }
 ```
 
+Fix All gives
+
 ```csharp
 class C
 {
-    /// <summary>Old text</summary>
-    // Ordinary comment
     /// <summary>Runs</summary>
+
+    /// <remarks>Slow</remarks>
+
+    /// <example>Example</example>
     void Run()
     {
     }
 
-    /// <summary>Old text</summary>
-    // Ordinary comment
     /** */
-    void Stop()
+    void Pause()
     {
     }
 
-    /// <summary>Old text</summary>
     // Ordinary comment
-    ///
-    void Pause()
+    /// <summary>Resumes</summary>
+    void Resume()
     {
     }
 }
