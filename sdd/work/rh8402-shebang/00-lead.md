@@ -14,6 +14,10 @@
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Skeptic | `#!` line, then `/* Copyright (c) Old Corp. */ code;` on one line: fix offered today, withheld afterwards | Covered by the maintainer's answer (batch 1, A): the line behind `#!` is treated as the first line of any other file, where SHARED-FIX-017 withholds the fix. Listed in the change doc (change 6) and in the PR's `Review notes` | The answer's reason gives exactly this output | Answered pattern | spec author's amendment |
+| 2 | Skeptic | Who owns the position the header starts at, which the analyzer and the fix both need | One shared owner, no second copy | One decision stated once (`findings.md`) | Structure only | implementer |
+| 3 | Spec author, skeptic | The file's first two characters decide, not the parse options; the first line break behind `#!` is compared; the rule page stays | As recommended | An exception belongs in the spec; the comparison otherwise reports the fix's own result | No compiling file differs; convergence only | f278cb5 |
+| 4 | Spec author | Accept the change doc | Accepted after the skeptic and the amendment | Every listed change is answered | Answered | spec author's amendment |
 
 ## Follow-up candidates
 
@@ -21,4 +25,4 @@ None yet.
 
 ## State
 
-Next: spec author's full draft (continued agent), then the skeptic.
+Spec draft and skeptic (`proceed`) done. Next: spec author's amendment (change 6, Accepted), then the test implementer.
