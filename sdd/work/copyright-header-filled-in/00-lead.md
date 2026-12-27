@@ -38,6 +38,8 @@ Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header
 | 3 | Skeptic | Items 2 to 4 of `03-skeptic.md` | Take all three: state change 3 by its cause, correct the `Why:` of RH0001-006, name FMT-CLEAN-012 as the white space at the header's ends | They correct the text and keep today's behavior | 3A decides the indented line; the rest changes no output | - |
 | 4 | Skeptic | RH8402-005 withholds by the form too, not only where the result would not compile | Keep the one check | Rare input class, one owner | Withholding for a rare class (`sdd/policy.md`) | - |
 | 5 | Skeptic | Who owns "is this filled-in text a comment header" | One owner, used by the configuration check and the RH8402 fix | A copy would be an architecture finding (FC-015) | Internal | - |
+| 6 | Spec author | `"// {company}"` with `"A\n#nullable enable"` works today and becomes an error; the maintainer was not shown it | Error; list it in the PR under `Review notes` | Its second line does not start with `//`, and a directive is no comment | Answered patterns: 3A and batch 2 | 212283df |
+| 7 | Spec author | Accept the change doc | Accepted with the skeptic's amendments | Every visible change it lists is answered or covered by rows 1, 2, 4, 6 | All listed changes are decided | 212283df |
 
 ## Follow-up candidates
 
@@ -45,4 +47,4 @@ Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Next step: the spec author amends the draft (items 1 to 4 of `03-skeptic.md`) and accepts the change doc, then the test implementer.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Next step: test implementer.
