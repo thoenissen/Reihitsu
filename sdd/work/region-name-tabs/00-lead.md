@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | skeptic (03); then the second question batch, before the test implementer: the `#:` / `#!` question of `02-spec-author.md` plus the skeptic's |
+| Next step | waiting for the maintainer's answers to batch 2; then a fresh spec author for the answers and the skeptic's five wording repairs in one worklist, then the test implementer |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -32,6 +32,8 @@ Batch 1 (the shape questions of `01-spec-author.md`, whose option labels these a
 3. **3A** — a tab RH5601 no longer reports withholds no other fix. The general-notes sentence becomes: "A tab inside a string, a comment, or the text of a preprocessor directive, such as the message of `#warning`, does not matter, except in the name of a region."
 
 
+Batch 2, asked, open (both questions of `03-skeptic.md`): 1 a tab behind `#:` or `#!` (replaces the question in `02-spec-author.md`, whose statement of the formatter's output was wrong); 2 a region-name tab on a line that is text of a string in another build (escalation 2).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -40,7 +42,9 @@ Batch 1 (the shape questions of `01-spec-author.md`, whose option labels these a
 | 2 | Spec author | Text behind the `#endregion` of an unnamed region | Like a region name | Answer 1A | Answered by the maintainer | – |
 | 3 | Spec author | RH5601 rule page | Unchanged, unless the full draft shows a sentence of it to be wrong | Proposed by the spec author | A changed page would be listed in the change doc and asked | – |
 | 4 | Spec author | A tab in front of a `#warning` message or of skipped text; a tab in front of a `//` behind skipped text | The first stays reported, the second is not reported | Answer 2A: RH5601 reports exactly the tabs the formatter replaces | Covered by the answered pattern of 2A; listed in the PR | b727f2e |
+| 5 | Skeptic | The five wording repairs of `03-skeptic.md` | All taken: restore the lost word in the FMT-TAB scope; a tab at the end of a region's text is replaced, stated once; RH5601-002 states the cause instead of a list; the RH5111-007 status note; the change doc's affected requirements | They remove contradictions between requirements | The skeptic checked that no output changes | – |
+| 6 | Skeptic | Issue goals: the FMT-CLEAN-003 reference, the SHARED-FIX-003 exception, "one application" | FMT-TAB-002 instead; no exception; Fix All is the one application | The requirement is retired; decision 1; the fix reports one diagnostic per tab | No output differs | – |
 
 ## Follow-up candidates
 
-None yet.
+- **issue** (damages user code on `main`; `03-skeptic.md`): the formatter rewrites a `#region`/`#endregion` line in an uncompiled branch that is text of a string in the build that compiles it. Review once question 2 of batch 2 is answered.
