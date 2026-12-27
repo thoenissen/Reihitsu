@@ -1627,5 +1627,37 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
         await Verify(testData, test => test.TestState.Sources.Add(("/0/C.g.cs", generatedPart)));
     }
 
+    /// <summary>
+    /// Verifies the specification example: a summary in a later comment is checked, and an element that is no summary is not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8306-001")]
+    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-026")]
+    public async Task VerifySpecificationExampleSummaryInLaterCommentIsChecked(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// {|RH8306:<summary>Gets the size.</summary>|}
+                                  public int Size { get; }
+
+                                  /// <Summary>Gets the length.</Summary>
+                                  public int Length { get; }
+
+                                  /// <summary xmlns="urn:x">Gets the width.</summary>
+                                  public int Width { get; }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
     #endregion // Tests
 }

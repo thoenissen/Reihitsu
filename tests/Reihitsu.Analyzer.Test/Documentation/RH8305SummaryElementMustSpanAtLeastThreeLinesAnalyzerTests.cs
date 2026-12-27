@@ -292,6 +292,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8305-002")]
+    [Requirement("SHARED-DOC-023")]
     public async Task VerifyOtherSummariesDoNotProduceDiagnostics()
     {
         const string testData = """
@@ -324,6 +325,12 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
 
                                     /** <summary>Count</summary> */
                                     int B;
+
+                                    /// <x:summary xmlns:x="urn:x">Count</x:summary>
+                                    int D;
+
+                                    /// <summary xmlns="urn:x">Count</summary>
+                                    int E;
                                 }
                                 """;
 
@@ -1383,6 +1390,31 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                    """;
 
         await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a summary closed by its own end tag is reported although another element of the comment makes the XML
+    /// malformed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-001")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifySummaryInMalformedCommentIsReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary>Count</summary>|}
+                                  /// <remarks>a & b</remarks>
+                                  int A;
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
     }
 
     #endregion // Tests

@@ -209,13 +209,14 @@ public class RH8002PrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTestsBa
     }
 
     /// <summary>
-    /// Characterizes a nested partial class whose first part is public and documented and whose second part states no
-    /// accessibility and is undocumented: the private-group rule reports the second part. The group of a partial type
-    /// across its parts is not decided by this test; it pins today's behavior
+    /// Verifies a part of a partial class that states no accessibility and has no comment is not reported when another part is
+    /// public and documented: the class is in the non-private group, and one documented part documents it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyUndocumentedPartWithoutAccessibilityOfPublicPartialClassIsReported()
+    [Requirement("SHARED-DOC-002")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyUndocumentedPartWithoutAccessibilityOfPublicPartialClassIsNotReported()
     {
         const string source = """
                               namespace TestNamespace;
@@ -231,13 +232,13 @@ public class RH8002PrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTestsBa
 
                               public partial class Container
                               {
-                                  partial class {|#0:Visible|}
+                                  partial class Visible
                                   {
                                   }
                               }
                               """;
 
-        await Verify(source, Diagnostics(RH8002PrivateClassesMustBeDocumentedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source);
     }
 
     #endregion // Diagnostic cases

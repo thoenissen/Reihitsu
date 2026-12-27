@@ -1,0 +1,1000 @@
+﻿using System;
+using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Documentation;
+
+/// <summary>
+/// Verifies that a type declared in several parts has one documentation and one report
+/// </summary>
+[TestClass]
+public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies the specification example: one documented part documents the class, an undocumented class is reported on its
+    /// first part, and one with a malformed part on the first malformed part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("RH8001-002")]
+    public async Task VerifySpecificationExampleClassIsReportedOnceOnThePartToCorrect(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Documented
+                              /// </summary>
+                              public partial class A
+                              {
+                              }
+
+                              public partial class A
+                              {
+                              }
+
+                              public partial class {|RH8001:B|}
+                              {
+                              }
+
+                              /// <remarks>
+                              /// Second part
+                              /// </remarks>
+                              public partial class B
+                              {
+                              }
+
+                              /// <summary>
+                              /// Complete
+                              /// </summary>
+                              public partial class D
+                              {
+                              }
+
+                              /// <remarks>
+                              /// a & b
+                              /// </remarks>
+                              public partial class {|RH8001:D|}
+                              {
+                              }
+
+                              public partial class Cache
+                              {
+                              }
+
+                              /// <summary>
+                              /// Loads & saves entries
+                              /// </summary>
+                              public partial class {|RH8001:Cache|}
+                              {
+                              }
+
+                              /// <remarks>
+                              /// a & b
+                              /// </remarks>
+                              public partial class {|RH8001:Disk|}
+                              {
+                              }
+
+                              /// <summary>
+                              /// a & b
+                              /// </summary>
+                              public partial class Disk
+                              {
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: documentation and malformed XML in a generated file change nothing, while its
+    /// modifiers decide the group
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8002")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifySpecificationExampleDocumentationInGeneratedFileDoesNotCount(string diagnosticId)
+    {
+        const string source = """
+                              public partial class {|RH8001:None|}
+                              {
+                              }
+
+                              /// <summary>
+                              /// Documented
+                              /// </summary>
+                              public partial class Summary
+                              {
+                              }
+
+                              /// <remarks>
+                              /// Slow
+                              /// </remarks>
+                              public partial class {|RH8001:Remarks|}
+                              {
+                              }
+
+                              /// <summary>
+                              /// Outer
+                              /// </summary>
+                              public partial class Outer
+                              {
+                                  partial class {|RH8001:Shown|}
+                                  {
+                                  }
+
+                                  partial class {|RH8002:Hidden|}
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string otherSource = """
+                                   // <auto-generated/>
+                                   /// <inheritdoc/>
+                                   partial class None
+                                   {
+                                   }
+
+                                   /// <remarks>
+                                   /// a & b
+                                   /// </remarks>
+                                   partial class Summary
+                                   {
+                                   }
+
+                                   /// <inheritdoc/>
+                                   partial class Remarks
+                                   {
+                                   }
+
+                                   partial class Outer
+                                   {
+                                       /// <inheritdoc/>
+                                       public partial class Shown
+                                       {
+                                       }
+
+                                       /// <inheritdoc/>
+                                       partial class Hidden
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a part that carries the GeneratedCode attribute neither documents the type nor is
+    /// reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifySpecificationExamplePartWithGeneratedCodeAttributeDoesNotCount(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              public partial class {|RH8001:A|}
+                              {
+                              }
+
+                              /// <summary>
+                              /// Generated
+                              /// </summary>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class A
+                              {
+                              }
+
+                              /// <summary>
+                              /// Documented
+                              /// </summary>
+                              public partial class B<{|RH8108:T|}>
+                              {
+                              }
+
+                              /// <typeparam name="T">Generated</typeparam>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class B<T>
+                              {
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: each undescribed type parameter is reported once, on the part to correct
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("RH8108-001")]
+    [Requirement("RH8108-002")]
+    public async Task VerifySpecificationExampleTypeParameterIsReportedOnce(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// First part
+                              /// </summary>
+                              public partial class E<{|RH8108:T|}>
+                              {
+                              }
+
+                              /// <remarks>
+                              /// Second part
+                              /// </remarks>
+                              public partial class E<T>
+                              {
+                              }
+
+                              /// <summary>
+                              /// First part
+                              /// </summary>
+                              /// <typeparam name="T">Element</typeparam>
+                              public partial class F<T, U>
+                              {
+                              }
+
+                              /// <remarks>
+                              /// a & b
+                              /// </remarks>
+                              public partial class F<{|RH8108:T|}, {|RH8108:U|}>
+                              {
+                              }
+
+                              public partial class G<T>
+                              {
+                              }
+
+                              /// <summary>
+                              /// Second part
+                              /// </summary>
+                              public partial class G<{|RH8108:T|}>
+                              {
+                              }
+
+                              /// <summary>
+                              /// First part
+                              /// </summary>
+                              public partial class H<T>
+                              {
+                              }
+
+                              /// <remarks>
+                              /// Second part
+                              /// </remarks>
+                              /// <typeparam name="T">Element</typeparam>
+                              public partial class H<T>
+                              {
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: every part belongs to the group that the modifiers of all parts together decide
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8002")]
+    [Requirement("SHARED-DOC-002")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifySpecificationExampleModifiersOfEveryPartDecideTheGroup(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Outer
+                              /// </summary>
+                              public class Outer
+                              {
+                                  private class {|RH8002:Explicit|}
+                                  {
+                                  }
+
+                                  class {|RH8002:Implicit|}
+                                  {
+                                  }
+
+                                  private protected class Shared
+                                  {
+                                  }
+
+                                  protected class Derived
+                                  {
+                                  }
+                              }
+
+                              /// <summary>
+                              /// Value
+                              /// </summary>
+                              public struct S
+                              {
+                                  class {|RH8002:InStruct|}
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the verdicts of all the rules on types in two parts, also of a type that lacks a summary and a type parameter
+    /// description
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8002")]
+    [DataRow("RH8003")]
+    [DataRow("RH8004")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyTwoPartsAreReportedOnce(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Outer</summary>
+                              public class Outer
+                              {
+                                  /// <summary>Documented</summary>
+                                  public partial class A { }
+
+                                  public partial class A { }
+
+                                  public partial class {|RH8001:B|} { }
+
+                                  partial class B { }
+
+                                  partial struct {|RH8003:S|} { }
+
+                                  internal partial struct S { }
+
+                                  partial class {|RH8002:P|} { }
+
+                                  partial class P { }
+
+                                  /// <summary>Complete</summary>
+                                  public partial class D { }
+
+                                  /// <remarks>a & b</remarks>
+                                  public partial class {|RH8001:D|} { }
+
+                                  /// <summary>First</summary>
+                                  public partial class E<{|RH8108:T|}> { }
+
+                                  /// <remarks>Second</remarks>
+                                  public partial class E<T> { }
+
+                                  /// <summary>First</summary>
+                                  /// <typeparam name="T">T</typeparam>
+                                  public partial class F<T, U> { }
+
+                                  /// <remarks>a & b</remarks>
+                                  public partial class {|RH8001:F|}<{|RH8108:T|}, {|RH8108:U|}> { }
+
+                                  public partial class Cache { }
+
+                                  /// <summary>Loads & saves entries</summary>
+                                  public partial class {|RH8001:Cache|} { }
+
+                                  /// <summary>First</summary>
+                                  public partial class Map<T> { }
+
+                                  /// <summary>Loads & saves</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  public partial class {|RH8001:Map|}<{|RH8108:T|}> { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that a generated file behind the hand-written one documents nothing, no type parameter included, and does not
+    /// exempt one with an inheritdoc element
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8002")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDocumentationInGeneratedFileBehindTheHandWrittenOneDoesNotCount(string diagnosticId)
+    {
+        const string source = """
+                              public partial class {|RH8001:None|} { }
+
+                              /// <summary>Main window</summary>
+                              public partial class Summary { }
+
+                              /// <remarks>Slow</remarks>
+                              public partial class {|RH8001:Remarks|} { }
+
+                              /// <summary>List</summary>
+                              public partial class List<{|RH8108:T|}> { }
+
+                              /// <summary>Set</summary>
+                              public partial class Set<{|RH8108:T|}> { }
+
+                              /// <summary>Outer</summary>
+                              public partial class Outer
+                              {
+                                  partial class {|RH8001:Inner|} { }
+                              }
+                              """;
+
+        const string otherSource = """
+                                   // <auto-generated/>
+                                   /// <inheritdoc/>
+                                   partial class None { }
+
+                                   /// <remarks>a & b</remarks>
+                                   partial class Summary { }
+
+                                   /// <inheritdoc/>
+                                   partial class Remarks { }
+
+                                   /// <typeparam name="T">Element</typeparam>
+                                   partial class List<T> { }
+
+                                   /// <inheritdoc/>
+                                   partial class Set<T> { }
+
+                                   partial class Outer
+                                   {
+                                       /// <inheritdoc/>
+                                       public partial class Inner { }
+                                   }
+
+                                   partial class OnlyGenerated { }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies that a generated file in front of the hand-written one documents nothing and does not take the report
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8002")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDocumentationInGeneratedFileInFrontOfTheHandWrittenOneDoesNotCount(string diagnosticId)
+    {
+        const string source = """
+                              // <auto-generated/>
+                              /// <inheritdoc/>
+                              partial class None { }
+
+                              /// <remarks>a & b</remarks>
+                              partial class Summary { }
+
+                              /// <inheritdoc/>
+                              partial class Remarks { }
+
+                              /// <typeparam name="T">Element</typeparam>
+                              partial class List<T> { }
+
+                              /// <inheritdoc/>
+                              partial class Set<T> { }
+
+                              partial class Outer
+                              {
+                                  /// <inheritdoc/>
+                                  public partial class Inner { }
+                              }
+
+                              partial class OnlyGenerated { }
+                              """;
+
+        const string otherSource = """
+                                   public partial class {|RH8001:None|} { }
+
+                                   /// <summary>Main window</summary>
+                                   public partial class Summary { }
+
+                                   /// <remarks>Slow</remarks>
+                                   public partial class {|RH8001:Remarks|} { }
+
+                                   /// <summary>List</summary>
+                                   public partial class List<{|RH8108:T|}> { }
+
+                                   /// <summary>Set</summary>
+                                   public partial class Set<{|RH8108:T|}> { }
+
+                                   /// <summary>Outer</summary>
+                                   public partial class Outer
+                                   {
+                                       partial class {|RH8001:Inner|} { }
+                                   }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies that a file whose name marks it as generated documents nothing
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyDocumentationInFileNamedAsGeneratedDoesNotCount(string diagnosticId)
+    {
+        const string source = """
+                              public partial class {|RH8001:None|} { }
+
+                              /// <summary>Main window</summary>
+                              public partial class Summary { }
+
+                              /// <remarks>Slow</remarks>
+                              public partial class {|RH8001:Remarks|} { }
+
+                              /// <summary>List</summary>
+                              public partial class List<{|RH8108:T|}> { }
+
+                              /// <summary>Set</summary>
+                              public partial class Set<{|RH8108:T|}> { }
+
+                              /// <summary>Outer</summary>
+                              public partial class Outer
+                              {
+                                  partial class {|RH8001:Inner|} { }
+                              }
+                              """;
+
+        const string otherSource = """
+                                   /// <inheritdoc/>
+                                   partial class None { }
+
+                                   /// <remarks>a & b</remarks>
+                                   partial class Summary { }
+
+                                   /// <inheritdoc/>
+                                   partial class Remarks { }
+
+                                   /// <typeparam name="T">Element</typeparam>
+                                   partial class List<T> { }
+
+                                   /// <inheritdoc/>
+                                   partial class Set<T> { }
+
+                                   partial class Outer
+                                   {
+                                       /// <inheritdoc/>
+                                       public partial class Inner { }
+                                   }
+
+                                   partial class OnlyGenerated { }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.g.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies that a part that carries the GeneratedCode attribute is skipped in front of, between, and behind the hand-
+    /// written parts, that its malformed XML changes nothing, and that its modifiers count
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8002")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyPartWithGeneratedCodeAttributeInEveryPosition(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// <summary>Outer</summary>
+                              public class Outer
+                              {
+                                  [GeneratedCode("Generator", "1.0")]
+                                  public partial class First { }
+
+                                  public partial class {|RH8001:First|} { }
+
+                                  public partial class First { }
+
+                                  public partial class {|RH8001:Middle|} { }
+
+                                  /// <summary>Middle</summary>
+                                  [GeneratedCode("Generator", "1.0")]
+                                  public partial class Middle { }
+
+                                  public partial class Middle { }
+
+                                  /// <remarks>Last</remarks>
+                                  partial class {|RH8001:Last|} { }
+
+                                  partial class Last { }
+
+                                  /// <summary>a & b</summary>
+                                  [GeneratedCode("Generator", "1.0")]
+                                  public partial class Last { }
+
+                                  /// <summary>Settings</summary>
+                                  public partial class Settings { }
+
+                                  [GeneratedCode("Generator", "1.0")]
+                                  public partial class Settings { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies for every kind of partial type which of three parts carries the diagnostic, and which part decides the group
+    /// and the documentation
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="nonPrivateDiagnosticId">Diagnostic ID of the rule for the non-private types of the kind</param>
+    /// <param name="privateDiagnosticId">Diagnostic ID of the rule for the private types of the kind</param>
+    /// <param name="keyword">Keyword of the kind</param>
+    /// <param name="cases">The case types of a union, or an empty text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001", "RH8001", "RH8002", "class", "")]
+    [DataRow("RH8002", "RH8001", "RH8002", "class", "")]
+    [DataRow("RH8003", "RH8003", "RH8004", "struct", "")]
+    [DataRow("RH8004", "RH8003", "RH8004", "struct", "")]
+    [DataRow("RH8005", "RH8005", "RH8006", "interface", "")]
+    [DataRow("RH8006", "RH8005", "RH8006", "interface", "")]
+    [DataRow("RH8007", "RH8007", "RH8008", "record", "")]
+    [DataRow("RH8008", "RH8007", "RH8008", "record", "")]
+    [DataRow("RH8009", "RH8009", "RH8010", "record struct", "")]
+    [DataRow("RH8010", "RH8009", "RH8010", "record struct", "")]
+    [DataRow("RH8035", "RH8035", "RH8036", "union", "(int, string)")]
+    [DataRow("RH8036", "RH8035", "RH8036", "union", "(int, string)")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-002")]
+    public async Task VerifyEveryKindOfTypeInThreePartsIsReportedOnce(string diagnosticId,
+                                                                      string nonPrivateDiagnosticId,
+                                                                      string privateDiagnosticId,
+                                                                      string keyword,
+                                                                      string cases)
+    {
+        const string source = """
+                              /// <summary>Outer</summary>
+                              public class Outer
+                              {
+                                  internal partial class {|RH8001:NothingDocumented|}(Cases) { }
+
+                                  internal partial class NothingDocumented { }
+
+                                  internal partial class NothingDocumented { }
+
+                                  /// <summary>First</summary>
+                                  internal partial class FirstDocumented(Cases) { }
+
+                                  internal partial class FirstDocumented { }
+
+                                  /// <remarks>Third</remarks>
+                                  internal partial class FirstDocumented { }
+
+                                  internal partial class SecondDocumented(Cases) { }
+
+                                  /// <inheritdoc cref="Outer"/>
+                                  internal partial class SecondDocumented { }
+
+                                  internal partial class SecondDocumented { }
+
+                                  internal partial class ThirdDocumented(Cases) { }
+
+                                  /// <remarks>Second</remarks>
+                                  internal partial class ThirdDocumented { }
+
+                                  /// <remarks>Third</remarks>
+
+                                  /// <summary>Third</summary>
+                                  internal partial class ThirdDocumented { }
+
+                                  /// <summary>First</summary>
+                                  // Note
+                                  /// <remarks>First</remarks>
+                                  internal partial class {|RH8001:IgnoredSummary|}(Cases) { }
+
+                                  /// <Summary>Second</Summary>
+                                  internal partial class IgnoredSummary { }
+
+                                  internal partial class IgnoredSummary { }
+
+                                  /// <summary>First</summary>
+                                  internal partial class SecondMalformed(Cases) { }
+
+                                  /// <summary>a & b</summary>
+                                  internal partial class {|RH8001:SecondMalformed|} { }
+
+                                  /// <summary>a & b</summary>
+                                  internal partial class SecondMalformed { }
+
+                                  internal partial class ThirdMalformed(Cases) { }
+
+                                  internal partial class ThirdMalformed { }
+
+                                  /// <summary>a & b</summary>
+                                  internal partial class {|RH8001:ThirdMalformed|} { }
+
+                                  /// <summary>First</summary>
+                                  internal partial class IgnoredMalformed(Cases) { }
+
+                                  /// <summary>a & b</summary>
+                                  // Note
+                                  /// <remarks>Second</remarks>
+                                  internal partial class IgnoredMalformed { }
+
+                                  partial class {|RH8001:ThirdInternal|}(Cases) { }
+
+                                  partial class ThirdInternal { }
+
+                                  internal partial class ThirdInternal { }
+
+                                  partial class {|RH8001:SecondPrivateProtected|}(Cases) { }
+
+                                  private protected partial class SecondPrivateProtected { }
+
+                                  partial class SecondPrivateProtected { }
+
+                                  partial class {|RH8002:NoModifier|}(Cases) { }
+
+                                  partial class NoModifier { }
+
+                                  partial class NoModifier { }
+
+                                  partial class {|RH8002:ThirdPrivate|}(Cases) { }
+
+                                  partial class ThirdPrivate { }
+
+                                  private partial class ThirdPrivate { }
+
+                                  /// <summary>Single</summary>
+                                  internal partial class SinglePart(Cases) { }
+
+                                  internal partial class {|RH8001:UndocumentedSinglePart|}(Cases) { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source.Replace("RH8001", nonPrivateDiagnosticId, StringComparison.Ordinal)
+                               .Replace("RH8002", privateDiagnosticId, StringComparison.Ordinal)
+                               .Replace("(Cases)", cases, StringComparison.Ordinal)
+                               .Replace("partial class", $"partial {keyword}", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies that each type parameter is judged by the descriptions of all parts, and that an undescribed one is reported on
+    /// the first part with a documentation comment
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("RH8108-001")]
+    [Requirement("RH8108-002")]
+    public async Task VerifyTypeParametersOfThreePartsAreReportedOnce(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>First</summary>
+                              /// <typeparam name="T">First</typeparam>
+                              public partial class A<T, {|RH8108:U|}, V> { }
+
+                              /// <remarks>Second</remarks>
+                              public partial class A<T, U, V> { }
+
+                              /// <typeparam name="V">Third</typeparam>
+                              public partial class A<T, U, V> { }
+
+                              public partial interface I<T> { }
+
+                              /// <summary>Second</summary>
+                              public partial interface I<{|RH8108:T|}> { }
+
+                              /// <remarks>Third</remarks>
+                              public partial interface I<T> { }
+
+                              /// <summary>First</summary>
+                              public partial struct S<T> { }
+
+                              /// <remarks>Second</remarks>
+                              public partial struct S<T> { }
+
+                              /// <remarks>Third</remarks>
+
+                              /// <inheritdoc cref="A{T, U, V}"/>
+                              public partial struct S<T> { }
+
+                              /// <summary>First</summary>
+                              /// <typeparam name="T">First</typeparam>
+                              // Note
+                              /// <summary>First</summary>
+                              public partial record R<{|RH8108:T|}> { }
+
+                              /// <remarks>Second</remarks>
+                              public partial record R<T> { }
+
+                              public partial record R<T> { }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that parts in two hand-written files are one type: the first file carries the report, unless only the part in
+    /// the second file is malformed
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyPartsInTwoFilesAreJudgedTogether(string diagnosticId)
+    {
+        const string source = """
+                              public partial class DocumentedInOtherFile { }
+
+                              public partial class {|RH8001:Undocumented|} { }
+
+                              /// <summary>First</summary>
+                              /// <typeparam name="T">Element</typeparam>
+                              public partial class MalformedInOtherFile<T> { }
+
+                              /// <summary>First</summary>
+                              public partial class DescribedInOtherFile<T> { }
+                              """;
+
+        const string otherSource = """
+                                   /// <summary>Second</summary>
+                                   public partial class DocumentedInOtherFile { }
+
+                                   /// <remarks>Second</remarks>
+                                   public partial class Undocumented { }
+
+                                   /// <remarks>a & b</remarks>
+                                   public partial class {|RH8001:MalformedInOtherFile|}<{|RH8108:T|}> { }
+
+                                   /// <typeparam name="T">Element</typeparam>
+                                   public partial class DescribedInOtherFile<T> { }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies that the content an include element of one part brings in counts for the type
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-007")]
+    public async Task VerifyIncludedDocumentationOfAnotherPartCounts(string diagnosticId)
+    {
+        const string source = """
+                              /// <remarks>First</remarks>
+                              public partial class C<T> { }
+
+                              /// <include file='docs.xml' path='doc/*'/>
+                              public partial class C<T> { }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <summary>From the file</summary>
+                                         <typeparam name="T">Element</typeparam>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies the verdicts on types in two parts under the documentation mode Parse, in which the compiler reports no
+    /// malformed XML
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-025")]
+    public async Task VerifyPartsAreJudgedTogetherInParseMode(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Outer</summary>
+                              public class Outer
+                              {
+                                  /// <summary>Documented</summary>
+                                  public partial class A { }
+
+                                  public partial class A { }
+
+                                  public partial class {|RH8001:B|} { }
+
+                                  partial class B { }
+
+                                  partial struct {|RH8003:S|} { }
+
+                                  internal partial struct S { }
+
+                                  partial class {|RH8002:P|} { }
+
+                                  partial class P { }
+
+                                  /// <summary>Complete</summary>
+                                  public partial class D { }
+
+                                  /// <remarks>a & b</remarks>
+                                  public partial class {|RH8001:D|} { }
+
+                                  /// <summary>First</summary>
+                                  public partial class E<{|RH8108:T|}> { }
+
+                                  /// <remarks>Second</remarks>
+                                  public partial class E<T> { }
+
+                                  /// <summary>First</summary>
+                                  /// <typeparam name="T">T</typeparam>
+                                  public partial class F<T, U> { }
+
+                                  /// <remarks>a & b</remarks>
+                                  public partial class {|RH8001:F|}<{|RH8108:T|}, {|RH8108:U|}> { }
+
+                                  public partial class Cache { }
+
+                                  /// <summary>Loads & saves entries</summary>
+                                  public partial class {|RH8001:Cache|} { }
+
+                                  /// <summary>First</summary>
+                                  public partial class Map<T> { }
+
+                                  /// <summary>Loads & saves</summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  public partial class {|RH8001:Map|}<{|RH8108:T|}> { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, configure: static test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+    }
+
+    #endregion // Tests
+}

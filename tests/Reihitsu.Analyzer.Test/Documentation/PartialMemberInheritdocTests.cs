@@ -309,30 +309,31 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     }
 
     /// <summary>
-    /// Verifies a direct inheritdoc element of the first documentation comment is reported on its own part when an
-    /// ordinary comment, a directive, or disabled text separates it from a later documentation comment, as on a
-    /// declaration in one part
+    /// Verifies a direct inheritdoc element of the first documentation comment is not reported on either part when an ordinary
+    /// comment, a directive, or disabled text separates it from a later documentation comment, as on a declaration in one part
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="separator">What stands between the documentation comments</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleAndSeparators))]
+    [Requirement("RH8203-001")]
     [Requirement("RH8203-004")]
-    public async Task VerifyInheritdocOfFirstCommentInFrontOfSeparatorIsReportedOnItsOwnPart(string diagnosticId, string separator)
+    [Requirement("SHARED-DOC-004")]
+    public async Task VerifyInheritdocOfFirstCommentInFrontOfSeparatorIsNotReportedOnEitherPart(string diagnosticId, string separator)
     {
         const string source = """
                               /// <summary>Service</summary>
                               public partial class C
                               {
-                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <inheritdoc/>
                                   // Separator
                                   /// <remarks>Remarks</remarks>
                                   public void Direct()
                                   {
                                   }
 
-                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <inheritdoc/>
                                   // Separator
                                   /// <remarks>Remarks</remarks>
                                   public partial void DirectAndComment();
@@ -345,14 +346,14 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
                                   /// <summary>Runs</summary>
                                   public partial void CommentAndDirect();
 
-                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <inheritdoc/>
                                   // Separator
                                   /// <remarks>Remarks</remarks>
                                   public partial void CommentAndDirect()
                                   {
                                   }
 
-                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <inheritdoc/>
                                   // Separator
                                   /// <remarks>Remarks</remarks>
                                   public partial void DirectAndBare();
@@ -363,7 +364,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
 
                                   public partial void BareAndDirect();
 
-                                  /// {|RH8203:<inheritdoc/>|}
+                                  /// <inheritdoc/>
                                   // Separator
                                   /// <remarks>Remarks</remarks>
                                   public partial void BareAndDirect()
@@ -462,8 +463,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     }
 
     /// <summary>
-    /// Verifies a direct inheritdoc element behind an ordinary comment, a directive, or disabled text is reported on its own
-    /// part, as on a declaration in one part, with and without an include element elsewhere in the documentation
+    /// Verifies a direct inheritdoc element behind an ordinary comment, a directive, or disabled text is reported where it
+    /// stands, on its own part, as on a declaration in one part, with and without an include element elsewhere in the documentation
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="separator">What stands between the documentation comments</param>
@@ -472,7 +473,9 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DynamicData(nameof(InheritdocRuleSeparatorsAndElements))]
+    [Requirement("RH8203-002")]
     [Requirement("RH8203-004")]
+    [Requirement("SHARED-DOC-004")]
     public async Task VerifyInheritdocBehindSeparatorIsReportedOnItsOwnPart(string diagnosticId,
                                                                             string separator,
                                                                             string firstElement,
@@ -484,17 +487,17 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
                               {
                                   /// <remarks>First</remarks>
                                   // Separator
-                                  /// <inheritdoc/>
+                                  /// {|RH8203:<inheritdoc/>|}
                                   /// <remarks>Last</remarks>
-                                  public void {|RH8203:Direct|}()
+                                  public void Direct()
                                   {
                                   }
 
                                   /// <remarks>First</remarks>
                                   // Separator
-                                  /// <inheritdoc/>
+                                  /// {|RH8203:<inheritdoc/>|}
                                   /// <remarks>Last</remarks>
-                                  public partial void {|RH8203:DirectAndComment|}();
+                                  public partial void DirectAndComment();
 
                                   /// <summary>Runs</summary>
                                   public partial void DirectAndComment()
@@ -506,17 +509,17 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
 
                                   /// <remarks>First</remarks>
                                   // Separator
-                                  /// <inheritdoc/>
+                                  /// {|RH8203:<inheritdoc/>|}
                                   /// <remarks>Last</remarks>
-                                  public partial void {|RH8203:CommentAndDirect|}()
+                                  public partial void CommentAndDirect()
                                   {
                                   }
 
                                   /// <remarks>First</remarks>
                                   // Separator
-                                  /// <inheritdoc/>
+                                  /// {|RH8203:<inheritdoc/>|}
                                   /// <remarks>Last</remarks>
-                                  public partial void {|RH8203:DirectAndBare|}();
+                                  public partial void DirectAndBare();
 
                                   public partial void DirectAndBare()
                                   {
@@ -526,9 +529,9 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
 
                                   /// <remarks>First</remarks>
                                   // Separator
-                                  /// <inheritdoc/>
+                                  /// {|RH8203:<inheritdoc/>|}
                                   /// <remarks>Last</remarks>
-                                  public partial void {|RH8203:BareAndDirect|}()
+                                  public partial void BareAndDirect()
                                   {
                                   }
                               }
@@ -719,8 +722,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
 
                                   /// <inheritdoc cref="C"/>
                                   // Note
-                                  /// <inheritdoc/>
-                                  public void {|RH8203:CrefAndPlain|}()
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  public void CrefAndPlain()
                                   {
                                   }
 
@@ -728,8 +731,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
 
                                   /// <inheritdoc cref="C"/>
                                   // Note
-                                  /// <inheritdoc/>
-                                  public partial void {|RH8203:CrefAndPlainAndComment|}();
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  public partial void CrefAndPlainAndComment();
 
                                   /// <summary>Runs</summary>
                                   public partial void CrefAndPlainAndComment()
@@ -743,8 +746,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
 
                                   /// <inheritdoc cref="C"/>
                                   // Note
-                                  /// <inheritdoc/>
-                                  public partial void {|RH8203:CommentAndCrefAndPlain|}()
+                                  /// {|RH8203:<inheritdoc/>|}
+                                  public partial void CommentAndCrefAndPlain()
                                   {
                                   }
 
@@ -1083,6 +1086,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// <remarks>Broken\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <remarks>Broken")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n// Note\n/// <remarks>First</remarks>")]
+    [DataRow("RH8203", "/// <remarks>First</remarks>\n// Note\n/// {|RH8203:<inheritdoc/>|}")]
+    [DataRow("RH8203", "/// <inheritdoc/>\n// Note\n/// <remarks>First</remarks>")]
     [Requirement("RH8203-004")]
     public async Task VerifyImplementingPartOfConstructorIsJudgedAsInOnePart(string diagnosticId, string comments)
     {
@@ -1104,7 +1109,6 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [TestMethod]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>")]
     [DataRow("RH8203", "/// <remarks>First</remarks>\n\n/// <inheritdoc/>\n\n/// <inheritdoc cref=\"C\"/>")]
-    [DataRow("RH8203", "/// <remarks>First</remarks>\n// Note\n/// <inheritdoc/>")]
     [Requirement("RH8203-004")]
     public async Task VerifyInheritdocOfLaterCommentIsReportedOnNameOfImplementingPartOfConstructor(string diagnosticId, string comments)
     {
@@ -1156,18 +1160,19 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     }
 
     /// <summary>
-    /// Verifies an inheritdoc element whose tag name has another letter case, a namespace prefix, or an XML namespace is reported
-    /// on either part, as on a declaration in one part
+    /// Verifies an inheritdoc element whose tag name has another letter case, a namespace prefix, or an XML namespace is not
+    /// reported on either part, as on a declaration in one part
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <param name="comments">The documentation comments of the declaration in one part and of the parts</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("RH8203", "/// {|RH8203:<Inheritdoc/>|}")]
-    [DataRow("RH8203", "/// {|RH8203:<x:inheritdoc xmlns:x=\"u\"/>|}")]
-    [DataRow("RH8203", "/// {|RH8203:<inheritdoc xmlns=\"u\"/>|}")]
+    [DataRow("RH8203", "/// <Inheritdoc/>")]
+    [DataRow("RH8203", "/// <x:inheritdoc xmlns:x=\"u\"/>")]
+    [DataRow("RH8203", "/// <inheritdoc xmlns=\"u\"/>")]
     [Requirement("RH8203-004")]
-    public async Task VerifyInheritdocWithTagNameInOtherFormIsReportedOnEitherPart(string diagnosticId, string comments)
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyInheritdocWithTagNameInOtherFormIsNotReportedOnEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
     }

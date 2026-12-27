@@ -1866,14 +1866,22 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                      /// </summary>
                                      /// <remarks>Remarks</remarks>
 
-                                     /// <param name="a">First</param>
+                                     /// {|RH8309:<param name="a">First</param>|}
                                      void Run(int a)
                                      {
                                      }
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     },
+                     Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -1906,14 +1914,22 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                                               /// </summary>
                                                               /// <remarks>Remarks</remarks>
 
-                                                              /// <param name="a">First</param>
+                                                              /// {|RH8309:<param name="a">First</param>|}
                                                               void Run(int a)
                                                               {
                                                               }
                                                           }
                                                           """);
 
-        await Verify(testData, fixedData, Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData,
+                     fixedData,
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     },
+                     Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
@@ -2110,8 +2126,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that a tag name in another letter case or with a namespace prefix counts in a <c>/** */</c> comment as it
-    /// does in a <c>///</c> comment, for the diagnostic and for the fix
+    /// Verifies that an element whose tag name has another letter case, a namespace prefix, or an XML namespace is not in the
+    /// prescribed order, in a <c>/** */</c> comment as in a <c>///</c> comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2119,46 +2135,36 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8309-001")]
-    public async Task VerifyTagNamesAreComparedAlikeInBothCommentForms(string endOfLine)
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyTagNamesInAnotherFormAreNotInTheOrderInEitherCommentForm(string endOfLine)
     {
         const string source = """
                               class C
                               {
-                                  /** <Remarks>R</Remarks> {|RH8309:<summary>E</summary>|} */
+                                  /** <Remarks>R</Remarks> <summary>E</summary> */
                                   int A;
 
-                                  /** <x:remarks xmlns:x="u">R</x:remarks> {|RH8309:<summary>E</summary>|} */
+                                  /** <x:remarks xmlns:x="u">R</x:remarks> <summary>E</summary> */
                                   int B;
 
                                   /// <Remarks>R</Remarks>
-                                  /// {|RH8309:<summary>E</summary>|}
+                                  /// <summary>E</summary>
                                   int D;
 
                                   /// <x:remarks xmlns:x="u">R</x:remarks>
-                                  /// {|RH8309:<summary>E</summary>|}
+                                  /// <summary>E</summary>
                                   int E;
+
+                                  /** <remarks xmlns="u">R</remarks> <summary>E</summary> */
+                                  int F;
+
+                                  /// <remarks xmlns="u">R</remarks>
+                                  /// <summary>E</summary>
+                                  int G;
                               }
                               """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /** <summary>E</summary> <Remarks>R</Remarks> */
-                                       int A;
 
-                                       /** <summary>E</summary> <x:remarks xmlns:x="u">R</x:remarks> */
-                                       int B;
-
-                                       /// <summary>E</summary>
-                                       /// <Remarks>R</Remarks>
-                                       int D;
-
-                                       /// <summary>E</summary>
-                                       /// <x:remarks xmlns:x="u">R</x:remarks>
-                                       int E;
-                                   }
-                                   """;
-
-        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+        await Verify(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2526,18 +2532,18 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that both documentation comments of a declaration are reported, and that fixing every diagnostic sorts the
-    /// first and leaves the later one reported and unchanged, for each pairing of the comment forms that holds a
-    /// <c>/** */</c> comment
+    /// Verifies that only the first element out of order of a declaration with two documentation comments is reported, and that
+    /// fixing it sorts the first comment and leaves the later one unchanged and reported, for each pairing of the comment forms
+    /// that holds a <c>/** */</c> comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH8309-001")]
+    [Requirement("RH8309-003")]
     [Requirement("RH8309-007")]
-    public async Task VerifyFixAllSortsTheFirstOfTwoReportedCommentsAndLeavesTheLaterOne(string endOfLine)
+    public async Task VerifyFixAllSortsTheFirstCommentAndLeavesTheLaterOneReported(string endOfLine)
     {
         const string source = """
                               class C
@@ -2545,18 +2551,18 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                   /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */
 
                                   /// <returns>Sum</returns>
-                                  /// {|RH8309:<param name="a">First</param>|}
+                                  /// <param name="a">First</param>
                                   int Add(int a) => a;
 
                                   /// <remarks>R</remarks>
                                   /// {|RH8309:<summary>S</summary>|}
 
-                                  /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                  /** <returns>Sum</returns> <param name="a">First</param> */
                                   int Subtract(int a) => -a;
 
                                   /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */
 
-                                  /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                  /** <returns>Sum</returns> <param name="a">First</param> */
                                   int Negate(int a) => -a;
                               }
                               """;
@@ -2565,19 +2571,19 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                    {
                                        /** <summary>S</summary> <remarks>R</remarks> */
 
-                                       /// <returns>Sum</returns>
-                                       /// {|RH8309:<param name="a">First</param>|}
+                                       /// {|RH8309:<returns>Sum</returns>|}
+                                       /// <param name="a">First</param>
                                        int Add(int a) => a;
 
                                        /// <summary>S</summary>
                                        /// <remarks>R</remarks>
 
-                                       /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                       /** {|RH8309:<returns>Sum</returns>|} <param name="a">First</param> */
                                        int Subtract(int a) => -a;
 
                                        /** <summary>S</summary> <remarks>R</remarks> */
 
-                                       /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                       /** {|RH8309:<returns>Sum</returns>|} <param name="a">First</param> */
                                        int Negate(int a) => -a;
                                    }
                                    """;
@@ -2667,7 +2673,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
 
                                   /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
 
-                                  /** <example>X</example> */
+                                  /** <seealso cref="C"/> */
                                   int B;
                               }
                               """;
@@ -3153,6 +3159,218 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                    """;
 
         await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an element out of order with one of an earlier comment is reported, and elements
+    /// with another tag name are not in the order
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-001")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleElementOutOfOrderWithEarlierCommentIsReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// {|RH8309:<summary>
+                                  /// Runs
+                                  /// </summary>|}
+                                  void Run()
+                                  {
+                                  }
+
+                                  /// <Remarks>Remarks</Remarks>
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  int A;
+
+                                  /// <x:remarks xmlns:x="urn:x">Remarks</x:remarks>
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  int B;
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: of several documentation comments on one declaration, only the first element out of
+    /// order is reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-003")]
+    public async Task VerifySpecificationExampleOneElementOfSeveralCommentsIsReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+                                  /// {|RH8309:<summary>
+                                  /// Adds
+                                  /// </summary>|}
+
+                                  /// <param name="a">First</param>
+                                  int Add(int a) => a;
+
+                                  /// <remarks>Remarks</remarks>
+                                  /// {|RH8309:<summary>
+                                  /// Gets
+                                  /// </summary>|}
+
+                                  /// <returns>Value</returns>
+                                  /// <param name="a">First</param>
+                                  int Get(int a) => a;
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the order counts on over three comments, that a comment in front of an ordinary comment does not take
+    /// part, and that each part of a declaration is judged on its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-001")]
+    [Requirement("RH8309-003")]
+    [Requirement("RH8309-008")]
+    public async Task VerifyOrderAcrossThreeCommentsIgnoredCommentsAndParts(string endOfLine)
+    {
+        const string source = """
+                              partial class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// {|RH8309:<returns>Value</returns>|}
+                                  int Run() => 0;
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+
+                                  /// <returns>Value</returns>
+
+                                  /// <remarks>Remarks</remarks>
+                                  int Stop() => 0;
+
+                                  /// <remarks>Remarks</remarks>
+                                  // Note
+                                  /// <summary>
+                                  /// Count
+                                  /// </summary>
+                                  int _count;
+
+                                  /** <remarks>Remarks</remarks> */
+                                  /// {|RH8309:<summary>
+                                  /// Size
+                                  /// </summary>|}
+                                  int _size;
+
+                                  /// <remarks>Remarks</remarks>
+                                  /// {|RH8309:<summary>
+                                  /// Opens
+                                  /// </summary>|}
+                                  partial void Open();
+
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// {|RH8309:<summary>
+                                  /// Opens
+                                  /// </summary>|}
+                                  partial void Open()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for an element of a later comment that is out of order only with an element of an
+    /// earlier one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-007")]
+    public async Task VerifyNoCodeFixForElementOutOfOrderWithEarlierComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+
+                                  /// {|RH8309:<summary>Runs</summary>|}
+                                  void Run() { }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that an element in another letter case is not reported, and that the fix moves it with the element in front of
+    /// it like a custom element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyFixMovesElementInAnotherLetterCaseLikeACustomElement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>R</remarks>
+                                  /// <Param name="a">A</Param>
+                                  /// {|RH8309:<summary>
+                                  /// Runs
+                                  /// </summary>|}
+                                  void Run(int a) { }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// <remarks>R</remarks>
+                                       /// <Param name="a">A</Param>
+                                       void Run(int a) { }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

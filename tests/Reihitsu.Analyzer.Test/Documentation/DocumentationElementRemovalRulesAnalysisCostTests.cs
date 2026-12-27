@@ -103,6 +103,22 @@ public class DocumentationElementRemovalRulesAnalysisCostTests
                                                                                                              static size => size);
     }
 
+    /// <summary>
+    /// Verifies that the elements of many documentation comments on one method are analyzed in time proportional to the number of the
+    /// comments
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-026")]
+    public async Task ReturnsElementsOfManyCommentsAreAnalyzedInLinearTime()
+    {
+        await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH8107VoidReturnValueMustNotBeDocumentedAnalyzer>(TestContext,
+                                                                                                                          DocumentationMode.Parse,
+                                                                                                                          BaseLength,
+                                                                                                                          static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("/// <returns>A</returns>\n\n", size)}void M() {{ }}\n}}",
+                                                                                                                          static size => size);
+    }
+
     #endregion // Tests
 
     #region Methods

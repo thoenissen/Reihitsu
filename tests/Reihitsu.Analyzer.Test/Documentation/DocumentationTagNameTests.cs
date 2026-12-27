@@ -1,0 +1,326 @@
+﻿using System.Threading.Tasks;
+
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+using Reihitsu.Analyzer.Test.Base;
+
+namespace Reihitsu.Analyzer.Test.Documentation;
+
+/// <summary>
+/// Verifies that the documentation rules take an element for a documentation element only when its tag name is written in
+/// lower case, without a prefix, and in no XML namespace
+/// </summary>
+[TestClass]
+public class DocumentationTagNameTests : DocumentationRulesTestsBase
+{
+    #region Tests
+
+    /// <summary>
+    /// Verifies the specification example: elements whose tag name has another letter case, a prefix, or an XML namespace
+    /// document nothing and are not reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8020")]
+    [DataRow("RH8105")]
+    [DataRow("RH8106")]
+    [DataRow("RH8202")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleElementsWithAnotherTagNameDocumentNothing(string diagnosticId)
+    {
+        const string source = """
+                              /// <Summary>
+                              /// Service
+                              /// </Summary>
+                              public class {|RH8001:C|}
+                              {
+                                  /// <x:inheritdoc xmlns:x="urn:x"/>
+                                  public void {|RH8020:Run|}()
+                                  {
+                                  }
+
+                                  /// <summary xmlns="urn:x">
+                                  /// Stops
+                                  /// </summary>
+                                  public void {|RH8020:Stop|}()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Counts
+                                  /// </summary>
+                                  /// <RETURNS></RETURNS>
+                                  public {|RH8105:int|} Count() => 0;
+
+                                  /// <summary>
+                                  /// Size
+                                  /// </summary>
+                                  /// <VALUE>Size</VALUE>
+                                  /// {|RH8202:<value>Size</value>|}
+                                  public int Size => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: elements that an element around them puts in an XML namespace are not reported and
+    /// do not count
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8107")]
+    [DataRow("RH8201")]
+    [DataRow("RH8202")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleNestedElementsInNamespaceDoNotCount(string diagnosticId)
+    {
+        const string source = """
+                              public class C
+                              {
+                                  /// <remarks xmlns="urn:x"><returns>Nothing</returns><value>Value</value></remarks>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  ///{|RH8201: <remarks xmlns="urn:x"><inheritdoc/></remarks>
+                              |}    public override string ToString() => "";
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: param elements in upper case are not reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8102")]
+    [DataRow("RH8103")]
+    [DataRow("RH8104")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleParameterElementsInUpperCaseAreNotReported(string diagnosticId)
+    {
+        const string source = """
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <PARAM name="z"></PARAM>
+                                  /// <PARAM>Unnamed</PARAM>
+                                  public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies for the documentation rules that elements in another letter case, with a prefix, and in an XML namespace
+    /// neither count nor are reported, apart from placeholder
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8020")]
+    [DataRow("RH8022")]
+    [DataRow("RH8026")]
+    [DataRow("RH8030")]
+    [DataRow("RH8101")]
+    [DataRow("RH8102")]
+    [DataRow("RH8103")]
+    [DataRow("RH8104")]
+    [DataRow("RH8105")]
+    [DataRow("RH8106")]
+    [DataRow("RH8107")]
+    [DataRow("RH8108")]
+    [DataRow("RH8109")]
+    [DataRow("RH8110")]
+    [DataRow("RH8111")]
+    [DataRow("RH8201")]
+    [DataRow("RH8202")]
+    [DataRow("RH8203")]
+    [DataRow("RH8204")]
+    [DataRow("RH8306")]
+    [DataRow("RH8309")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyEveryRuleComparesTagNamesExactly(string diagnosticId)
+    {
+        const string source = """
+                              /// <Summary>C</Summary>
+                              public class {|RH8001:C|}
+                              {
+                                  ///{|RH8201: <INHERITDOC/>
+                              |}    public override {|RH8105:string|} {|RH8020:ToString|}() => "";
+
+                                  /// <summary>Adds</summary>
+                                  /// <INHERITDOC/>
+                                  public {|RH8105:int|} Add<{|RH8108:T|}>(int {|RH8101:value|}) => value;
+
+                                  /// <summary>Gets</summary>
+                                  /// <RETURNS></RETURNS>
+                                  public {|RH8105:int|} Get() => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// <RETURNS>Nothing</RETURNS>
+                                  public void Run() { }
+
+                                  /// <summary>Moves</summary>
+                                  /// <TYPEPARAM name="z"></TYPEPARAM>
+                                  /// <TYPEPARAM>A</TYPEPARAM>
+                                  /// <PARAM name="z"></PARAM>
+                                  /// <PARAM>A</PARAM>
+                                  public void Move() { }
+
+                                  /// <summary>Copies</summary>
+                                  /// <x:typeparam xmlns:x="urn:x" name="z"></x:typeparam>
+                                  /// <typeparam xmlns="urn:x"></typeparam>
+                                  /// <x:param xmlns:x="urn:x" name="z"></x:param>
+                                  /// <param xmlns="urn:x"></param>
+                                  public void Copy() { }
+
+                                  /// <summary>Size</summary>
+                                  /// <VALUE>Size</VALUE>
+                                  public int Size => 0;
+
+                                  /// <Summary>Gets the value.</Summary>
+                                  public int {|RH8022:Value|} => 0;
+
+                                  /// <summary xmlns="urn:x">Gets the width.</summary>
+                                  public int {|RH8022:Width|} => 0;
+
+                                  /// <Summary></Summary>
+                                  public int {|RH8026:A|};
+
+                                  /// <x:summary xmlns:x="urn:x"></x:summary>
+                                  public int {|RH8026:B|};
+
+                                  /// <Remarks>R</Remarks>
+                                  /// <summary>
+                                  /// Text
+                                  /// </summary>
+                                  public int D;
+
+                                  /// <summary>Closes</summary>
+                                  /// <remarks xmlns="urn:x"><returns>N</returns><value>V</value>{|RH8204:<placeholder>P</placeholder>|}</remarks>
+                                  public void Close() { }
+
+                                  ///{|RH8201: <remarks xmlns="urn:x"><inheritdoc/></remarks>
+                              |}    public override {|RH8105:int|} {|RH8020:GetHashCode|}() => 0;
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that an empty default namespace is no XML namespace, and that an element is identified by the name in its start
+    /// tag
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8020")]
+    [DataRow("RH8107")]
+    [DataRow("RH8202")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyEmptyNamespaceAndNameOfTheStartTagDecide(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public class C
+                              {
+                                  /// <summary xmlns="">Runs</summary>
+                                  /// {|RH8107:<returns xmlns="">Nothing</returns>|}
+                                  public void Run() { }
+
+                                  /// <summary>Stops</summary>
+                                  /// <remarks xmlns="urn:x"><b xmlns="">{|RH8107:<returns>Nothing</returns>|}{|RH8202:<value>Value</value>|}</b></remarks>
+                                  public void Stop() { }
+
+                                  /// <Summary>Closes</summary>
+                                  /// <Returns>Nothing</returns>
+                                  public void {|RH8020:Close|}() { }
+
+                                  /// <summary>Opens</Summary>
+                                  /// {|RH8107:<returns>Nothing</Returns>|}
+                                  public void {|RH8020:Open|}() { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that elements that an include element brings in count only with the exact tag name and in no XML namespace
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8020")]
+    [DataRow("RH8101")]
+    [DataRow("RH8105")]
+    [DataRow("RH8203")]
+    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-007")]
+    public async Task VerifyIncludedElementsWithAnotherTagNameDoNotCount(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              public class C
+                              {
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Case"]/*'/>
+                                  public {|RH8105:int|} {|RH8020:Case|}(int {|RH8101:value|}) => value;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Prefix"]/*'/>
+                                  public {|RH8105:int|} {|RH8020:Prefix|}(int {|RH8101:value|}) => value;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Namespace"]/*'/>
+                                  public {|RH8105:int|} {|RH8020:Namespace|}(int {|RH8101:value|}) => value;
+
+                                  /// <include file='docs.xml' path='doc/members/member[@name="Exact"]/*'/>
+                                  public int Exact(int {|RH8101:value|}) => value;
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <members>
+                                             <member name="Case">
+                                                 <Summary>Adds</Summary>
+                                                 <Returns>Sum</Returns>
+                                                 <Inheritdoc/>
+                                             </member>
+                                             <member name="Prefix">
+                                                 <x:summary xmlns:x="urn:x">Adds</x:summary>
+                                                 <x:returns xmlns:x="urn:x">Sum</x:returns>
+                                                 <x:inheritdoc xmlns:x="urn:x"/>
+                                             </member>
+                                             <member name="Namespace">
+                                                 <summary xmlns="urn:x">Adds</summary>
+                                                 <returns xmlns="urn:x">Sum</returns>
+                                                 <inheritdoc xmlns="urn:x"/>
+                                             </member>
+                                             <member name="Exact">
+                                                 <summary>Adds</summary>
+                                                 <returns>Sum</returns>
+                                             </member>
+                                         </members>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    #endregion // Tests
+}

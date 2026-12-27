@@ -751,5 +751,32 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
         await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
+    /// <summary>
+    /// Verifies the specification example: an empty element in another letter case, with a prefix, in malformed documentation,
+    /// or in an ignored comment is not reported, and one behind an ordinary comment is
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8030-001")]
+    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifySpecificationExampleOnlyTheSummaryThatCountsIsReported(string endOfLine)
+    {
+        const string source = """
+                              /// {|RH8030:<summary></summary>|}
+                              public union Shape(int, string);
+
+                              /// <summary>
+                              /// Result
+                              /// </summary>
+                              public union Result(int, string);
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
     #endregion // Tests
 }

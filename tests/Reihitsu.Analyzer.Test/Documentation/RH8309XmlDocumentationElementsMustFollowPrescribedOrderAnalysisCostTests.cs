@@ -56,13 +56,14 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalysisCost
 
     /// <summary>
     /// Verifies that many documentation comments in front of one declaration are analyzed in time proportional to their
-    /// number. Each of them documents the declaration and is reported
+    /// number. All of them document the declaration, which is reported once
     /// </summary>
     /// <param name="comment">Documentation comment, with an element out of order, that is repeated</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("/// <remarks>R</remarks> <summary>E</summary>\n\n")]
     [DataRow("/** <remarks>R</remarks> <summary>E</summary> */\n")]
+    [Requirement("RH8309-003")]
     public async Task DocumentationCommentsInFrontOfOneDeclarationAreAnalyzedInLinearTime(string comment)
     {
         const int largeSize = BaseSize * LinearCostVerifier.GrowthFactor;
@@ -73,8 +74,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalysisCost
             var baseInput = Parse(comment, BaseSize, endOfLine);
             var largeInput = Parse(comment, largeSize, endOfLine);
 
-            Assert.AreEqual(BaseSize, await AnalyzeAsync(baseInput).ConfigureAwait(false));
-            Assert.AreEqual(largeSize, await AnalyzeAsync(largeInput).ConfigureAwait(false));
+            Assert.AreEqual(1, await AnalyzeAsync(baseInput).ConfigureAwait(false));
+            Assert.AreEqual(1, await AnalyzeAsync(largeInput).ConfigureAwait(false));
 
             await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                               endingName,

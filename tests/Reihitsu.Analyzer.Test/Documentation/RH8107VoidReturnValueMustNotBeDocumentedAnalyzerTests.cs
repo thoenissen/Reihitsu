@@ -719,7 +719,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
 
     /// <summary>
     /// Verifies the specification example: end-tag names are compared exactly, so no code fix is offered for a
-    /// <c>Returns</c> element that <c>&lt;/returns&gt;</c> closes
+    /// <c>returns</c> element that <c>&lt;/Returns&gt;</c> closes
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -733,7 +733,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                                   /// <summary>
                                   /// Runs
                                   /// </summary>
-                                  /// {|RH8107:<Returns>Nothing</returns>|}
+                                  /// {|RH8107:<returns>Nothing</Returns>|}
                                   public void Run()
                                   {
                                   }
@@ -1663,6 +1663,416 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
         var fixedSource = CreateMethodWithComment("/// <EXAMPLE><returns>S</returns></EXAMPLE>");
 
         await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a returns element of a member that returns void is reported, and one in another
+    /// letter case is not
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8107-001")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleReturnsElementsOfVoidMembersAreReported(string endOfLine)
+    {
+        const string source = """
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Adds
+                                  /// </summary>
+                                  /// {|RH8107:<returns/>|}
+                                  public void operator +=(int value)
+                                  {
+                                  }
+                              }
+
+                              /// <summary>
+                              /// Handler
+                              /// </summary>
+                              /// {|RH8107:<returns>Nothing</returns>|}
+                              public delegate void Handler();
+
+                              /// <summary>
+                              /// Another handler
+                              /// </summary>
+                              /// <Returns>Nothing</Returns>
+                              public delegate void OtherHandler();
+                              """;
+
+        await Verify(source.ReplaceLineEndings(endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: no fix is offered when removing the reported elements takes every line of the
+    /// documentation behind an ordinary comment, which would make the comment in front of it documentation
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-027")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyNoCodeFixWhenTheRemovalWouldPublishAnIgnoredComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Run()
+                                  {
+                                  }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>First</returns>|}
+                                  /// {|RH8107:<returns>Second</returns>|}
+                                  void Stop()
+                                  {
+                                  }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /**{|RH8107:<returns>Nothing</returns>|}*/
+                                  void Pause()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: no fix is offered when the comment left behind is an ordinary comment that would
+    /// separate two documentation comments
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-027")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyNoCodeFixWhenTheRemovalWouldLeaveAnOrdinaryCommentBetweenTwoComments(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+                                  /**{|RH8107:<returns>Nothing</returns>|}*/
+                                  /// <remarks>Remarks</remarks>
+                                  void Run()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered when a documentation comment is left behind the ordinary comment,
+    /// also one without content
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-027")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyCodeFixWhenADocumentationCommentIsLeft(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// <summary>Runs</summary>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Run()
+                                  {
+                                  }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /** {|RH8107:<returns>Nothing</returns>|} */
+                                  void Stop()
+                                  {
+                                  }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  ///
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Pause()
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+                                       /// <summary>Runs</summary>
+                                       void Run()
+                                       {
+                                       }
+
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+                                       /** */
+                                       void Stop()
+                                       {
+                                       }
+
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+                                       ///
+                                       void Pause()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered behind a directive, for reported elements that are all of two comments, and for an
+    /// element over several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-027")]
+    public async Task VerifyNoCodeFixBehindDirectiveAndForElementsOfTwoComments(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Old text</summary>
+                                  #pragma warning disable CS1591
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Run() { }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>First</returns>|}
+
+                                  /// {|RH8107:<returns>Second</returns>|}
+                                  void Stop() { }
+
+                                  /** <summary>Old text</summary> */
+                                  /* Ordinary comment */
+                                  /// {|RH8107:<returns>
+                                  /// Nothing
+                                  /// </returns>|}
+                                  void Pause() { }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when another element, the element around the reported one, or a later comment is left
+    /// behind the ordinary comment, and when the ordinary comment left by a delimited comment separates nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-027")]
+    public async Task VerifyCodeFixWhenTheDocumentingCommentsStayTheSame(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  /// <custom>Custom</custom>
+                                  void Run() { }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// <remarks>{|RH8107:<returns>Nothing</returns>|}</remarks>
+                                  void Stop() { }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+
+                                  /// <summary>Opens</summary>
+                                  void Open() { }
+
+                                  /// <summary>Pauses</summary>
+                                  /**{|RH8107:<returns>Nothing</returns>|}*/
+                                  void Pause() { }
+
+                                  /**{|RH8107:<returns>Nothing</returns>|}*/
+                                  /// <summary>Resumes</summary>
+                                  void Resume() { }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+                                       /// <custom>Custom</custom>
+                                       void Run() { }
+
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+                                       /// <remarks></remarks>
+                                       void Stop() { }
+
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+
+                                       /// <summary>Opens</summary>
+                                       void Open() { }
+
+                                       /// <summary>Pauses</summary>
+                                       /***/
+                                       void Pause() { }
+
+                                       /***/
+                                       /// <summary>Resumes</summary>
+                                       void Resume() { }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All removes the elements whose fix is offered and keeps a reported element whose fix is withheld
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-027")]
+    public async Task VerifyFixAllKeepsElementsWhoseFixWouldPublishAnIgnoredComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Run() { }
+
+                                  /// <summary>Old text</summary>
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Stop() { }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>Runs</summary>
+                                       void Run() { }
+
+                                       /// <summary>Old text</summary>
+                                       // Ordinary comment
+                                       /// {|RH8107:<returns>Nothing</returns>|}
+                                       void Stop() { }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that the fix removes a reported element from the comment that holds it and keeps the other comment and the
+    /// blank line between them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-026")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyCodeFixRemovesTheElementOfALaterComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Run() { }
+
+                                  /// <summary>Stops</summary>
+
+                                  /// <remarks>Remarks</remarks>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Stop() { }
+
+                                  /// {|RH8107:<returns>First</returns>|}
+                                  /// <summary>Closes</summary>
+
+                                  /// {|RH8107:<returns>Second</returns>|}
+                                  /// <remarks>Remarks</remarks>
+                                  void Close() { }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>Runs</summary>
+
+                                       void Run() { }
+
+                                       /// <summary>Stops</summary>
+
+                                       /// <remarks>Remarks</remarks>
+                                       void Stop() { }
+
+                                       /// <summary>Closes</summary>
+
+                                       /// <remarks>Remarks</remarks>
+                                       void Close() { }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
     #endregion // Tests

@@ -18,14 +18,14 @@ public class XmlDocumentationExpanderTests
     #region Tests
 
     /// <summary>
-    /// Verifies that direct full elements are matched case-insensitively
+    /// Verifies that a direct full element in another letter case is not matched
     /// </summary>
     [TestMethod]
-    public void HasTagReturnsTrueForCaseInsensitiveDirectFullElement()
+    public void HasTagReturnsFalseForDirectFullElementInAnotherLetterCase()
     {
         var documentationComment = GetDocumentationComment("<SuMmArY>Summary.</SuMmArY>");
 
-        Assert.IsTrue(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation: null, tagName: "summary"));
+        Assert.IsFalse(XmlDocumentationExpander.HasTag(documentationComment, expandedDocumentation: null, tagName: "summary"));
     }
 
     /// <summary>
