@@ -29,6 +29,7 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 | 4 | Skeptic | Spec wording: `as the parser reads them` in RH8310-001; RH8310 in the non-goals of RH8301 and RH8309 | Accepted; leave SHARED-FIX-015 out of RH8310-005 | Wording only | No output changes | e8fa188 |
 | 5 | Test implementer | `<para>&#32;` with the end tag on the next line: RH8310 names no reading of a character reference to white space | Reported, as RH8307 reports it and the formatter lays it out (`03-skeptic.md`, cell 4); no test, a rare shape | Covered by answer 2A (what the formatter lays out) | The answered pattern gives exactly one output; list it in the PR | |
 | 6 | Cleaner | A second cleaner run after merging `origin/main` (#2525)? | Skipped | No path is changed on both sides, the merge had no conflict, the cleaner had just run on the branch's files, and `scripts/build.sh` on the merged tree gives 0 warnings | No file of the run changed | |
+| 7 | Repair 1 | Should RH8310-002 say that a character reference to white space is not white space? | No clause; the change doc records the case | RH8307-002 has the same wording; a clause needs a test for a rare shape | The output is the one decision 5 records | 2e8de50 |
 
 ## Follow-up candidates
 
@@ -45,5 +46,5 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 - Test follow-up done (`07-test-implementer.md`, 697ab61); the timing log also holds runs of its copy that fail on purpose.
 - Cleaner: `clean` (`08-cleaner.md`); `origin/main` efa8bef merged, Release build green.
 - Spec checker: one finding (`09-spec-checker.md`): decision 5 is missing in the change doc.
-- Repair round 1, worklist: finding 1, owner spec author (`10-spec-author.md`), Markdown only, so no cleaner run. Next: spec checker (`11`) and auditor (`12`), validator (`13`).
+- Repair round 1, worklist: finding 1, owner spec author (`10-spec-author.md`), Markdown only, so no cleaner run. Done, 2e8de50. Next: spec checker (`11`), then auditor (`12`), validator (`13`).
 - For the commit that writes the note: `squad/deferred/documentation-element-stack-walk-copies.md` names the formatter file for `GetLaidOutElements`, now in `DocumentationCommentUtilities`; correct it with a sighting.
