@@ -54,6 +54,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-27 (a): finish started — milestone 18 has no open issue and no open PR; release check delegated on origin/main 366b24df (CI of that commit still running) → inventory/release-check-1.10.0.md.
 Status 2026-12-26 (f): batch — no merge since (e) besides #2503; nothing new to start; #2340 now in vNext (maintainer). Left: #959 (in #2496) → #1572; #2494, #2504 given, no PR yet.
 Status 2026-12-26 (e): triage answered 1A; #2502 already merged (#2503), so given #2504 alone.
 Status 2026-12-26 (d): triage asked — #2504 (RH5104 fix joins the tokens around a removed comment) → 1.10.0, one run with #2502 (same fix, RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider) if #2502 has not started, else after it. 1A apply / 1B change; recommended 1A.
@@ -83,4 +84,4 @@ Status 2026-12-23 (a): started 1.10.0 — merged origin/main 4d58ae3a; 4 early r
 
 ## Next
 
-On merges `/coordinator batch`, 1.10.0 runs only (#959 → #1572). When the milestone has no open issue and no run in progress: `/coordinator finish`.
+Wait for the release check (inventory/release-check-1.10.0.md); if it is missing, run `/coordinator finish` again. Then ask about its findings (A/B/C), write the notes, close out.
