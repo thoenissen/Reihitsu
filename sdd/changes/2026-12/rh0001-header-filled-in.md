@@ -4,12 +4,13 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH0001-006, RH8402-002 (reference added), RH8402-009 (new), RH8402-010 (new) |
+| Affected requirements | RH0001-006, RH8402-002 (references added), RH8402-009 (new), RH8402-010 (new) |
 
 ## What
 
 - **RH0001-006**: the comment header is the filled-in header, not the text of `copyrightText` as written. It keeps today's two forms — every line starts with `//`, or the header starts with `/*` and ends with `*/` — and C# must read it as comments, white space, and line breaks throughout. A header with a directive or code in it is an error, also where the files compile with it.
 - **RH8402-010** says that a placeholder inside a setting's value is filled in too, whatever the order of the settings, that a placeholder inside its own value stays as written, and that only a placeholder that is written out is filled in, not text that looks like one once another is filled in.
+- **RH0001-006** also states which placeholders in `copyrightText` need a setting. RH8402-010 lets every text without a brace be a name, but RH0001 demands a setting only for a name of ASCII letters, ASCII digits, and `_` that does not start with a digit. This writes down today's output and changes none.
 - **RH8402-009** says that no fix is offered for a file whose own name makes the header no comment header. RH0001 cannot see that, because it checks the configuration without a file. Where the fix result would not compile, SHARED-FIX-003 already demands this; the few results that would compile are new.
 
 ## Why
@@ -238,8 +239,20 @@ This holds inside a value too, whatever the order of the settings (change 5). Th
 
 In `// {{a}}`, both `{a}` and a setting named `{a}` could claim the braces, so without this rule the order of the settings would still decide (change 7). It reads `{{a}}` as the decision above does. A setting whose name holds a brace is no longer filled in, also where no other setting competes with it. The maintainer was not shown this case and asked that further questions be decided as recommended.
 
+### The characters of its name decide whether a placeholder needs a setting
+
+RH0001 reported a placeholder without a setting only when its name starts with an ASCII letter or `_` and holds only ASCII letters, ASCII digits, and `_`, while its requirement demanded a setting for every placeholder. The output stays, and the requirement now states it. Without any other setting, before and after:
+
+| `copyrightText` | RH0001 |
+|---|---|
+| `"// {my_key}"` | `The placeholder 'my_key' used in 'copyright.copyrightText' has no matching setting in 'copyright'.` |
+| `"// {my key}"`, `"// {company-name}"`, `"// {2026}"` | nothing; the header holds the text as written |
+
+Braces around other text can be meant as text of the header. With a setting of that name, such a placeholder is filled in like every other one. The maintainer was not shown this case and asked that further questions be decided as recommended.
+
 ## Alternatives considered
 
+- **Demand a setting for every placeholder in `copyrightText`, whatever its name** — not chosen: a header with braces around ordinary text works today and would become an error, which stops RH8402 and `reihitsu-format`.
 - **Keep filling in the settings in the order in which they stand** — rejected by the maintainer: moving a setting would change the header, and whether the configuration is an error.
 - **Fill in a placeholder that forms only once another is filled in, whatever the order** — rejected by the maintainer: braces around a value would vanish or stay depending on whether the value happens to be the name of a setting.
 - **Fill in a setting whose name holds a brace, and prefer the longer or the shorter name where two overlap** — not chosen: it needs a rule of precedence for names hardly anyone gives a setting.
