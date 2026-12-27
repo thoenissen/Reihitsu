@@ -1498,5 +1498,36 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
         await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", generatedParts));
     }
 
+    /// <summary>
+    /// Verifies that a malformed generated part describes nothing itself: its own inheritdoc and param elements do not count
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    public async Task VerifyElementsInMalformedGeneratedPartDoNotCountForPrimaryConstructor(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// <summary>Described</summary>
+                              public partial class Described(int {|RH8101:a|}) { }
+
+                              /// <param name="a">a & b</param>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class Described { }
+
+                              /// <summary>Inherited</summary>
+                              public partial class Inherited(int {|RH8101:a|}) { }
+
+                              /// <inheritdoc/>
+                              /// <remarks>a & b</remarks>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class Inherited { }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
     #endregion // Tests
 }
