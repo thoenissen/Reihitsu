@@ -19,14 +19,19 @@ Batch 1, the four output questions of `01-spec-author.md`; the maintainer accept
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Accept the internal choices of `02-spec-author.md` | Accepted as recommended | Each follows a recorded decision or an unchanged requirement | Outputs follow from 1A to 4A and unchanged requirements | ca42aac |
+| 2 | Skeptic | Architecture finding: which nested elements are laid out would get a second owner in RH8310 | Change the structure in this run: `Reihitsu.Core` becomes the one owner of the decision (inline elements, everything inside `<code>`, the inherited namespace); the formatter and RH8310 both use it. No new type, well below 100 lines. RH8205 keeps its own walk; the register entry stays | The class is common code, so refusing is no option, and a narrow fix would add a copy | Formatter output is unchanged | |
+| 3 | Skeptic | Cost: quadratic in the reported elements of one comment when built as RH8307 | RH8310 is linear in the size of the comment, with cost tests for many siblings and for deep nesting | FC-046 | Reports are the same | |
+| 4 | Skeptic | Spec wording: `as the parser reads them` in RH8310-001; RH8310 in the non-goals of RH8301 and RH8309 | Accepted; leave SHARED-FIX-015 out of RH8310-005 | Wording only | No output changes | |
 
 ## Follow-up candidates
 
-_None yet._
+- `register` (`03-skeptic.md`) — RH8307 is quadratic in the reported elements of one comment. No damage, no corpus hit.
+- `register` (`03-skeptic.md`) — the formatter needs a second run for half-wrapped elements nested deeper than 64 levels. No damage, no corpus hit.
 
 ## State
 
 - Done: spec author, `shape question` (`01-spec-author.md`).
-- Batch 1 answered; full draft written (`02-spec-author.md`, change doc `Draft`).
-- Open for batch 2 (before the test implementer): the message, fix title, and rule page text of RH8310 (`02-spec-author.md`), and anything the skeptic raises.
-- Next: skeptic (`03-skeptic.md`).
+- Skeptic: `proceed` (`03-skeptic.md`).
+- Waiting: batch 2, one output question on the texts of RH8310 (option labels as in `02-spec-author.md`; the skeptic's fact changes the recommendation to B).
+- Next: spec author with the answer and decision 4, change doc to `Accepted`; then the test implementer.
