@@ -36,16 +36,16 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that every tab in the whitespace of the code of a large file becomes four spaces — in front of a line's first
-    /// token and in front of a documentation comment, between two tokens, in the code of an interpolation hole, in front of a
-    /// trailing comment, at the end of a line, and on a whitespace-only line — while the tabs inside the documentation
-    /// comments, in front of their continuation lines, in the text of the literals, and inside the comments are kept
+    /// token and in front of every line of a documentation comment, between two tokens, in the code of an interpolation hole, in
+    /// front of a trailing comment, at the end of a line, and on a whitespace-only line — while the tabs in the text of the
+    /// documentation comments, of the literals, and of the comments are kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-001")]
     [Requirement("FMT-TAB-003")]
     public void ReplacesEveryTabInTheWhitespaceOfTheCodeOfALargeFile()
     {
-        AssertReplacesUnderEveryLineEnding(GenerateFile(_ => "\t", "\t"), GenerateFile(_ => FourSpaces, "\t"));
+        AssertReplacesUnderEveryLineEnding(GenerateFile(_ => "\t", "\t"), GenerateFile(_ => FourSpaces, FourSpaces));
     }
 
     /// <summary>
@@ -64,14 +64,15 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that in a large file whose members alternate between tabs and whitespace without a tab, only the tabs are
-    /// replaced, and the whitespace of the members without a tab stays exactly as written
+    /// replaced, those in front of the later documentation lines of every member included, and the other whitespace of the members
+    /// without a tab stays exactly as written
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-001")]
     public void ReplacesTheTabsOfEveryOtherMemberAndKeepsTheWhitespaceOfTheMembersBetweenThem()
     {
         AssertReplacesUnderEveryLineEnding(GenerateFile(memberIndex => memberIndex % 2 == 0 ? "\t" : "  ", "\t"),
-                                           GenerateFile(memberIndex => memberIndex % 2 == 0 ? FourSpaces : "  ", "\t"));
+                                           GenerateFile(memberIndex => memberIndex % 2 == 0 ? FourSpaces : "  ", FourSpaces));
     }
 
     /// <summary>
@@ -100,14 +101,14 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a large file whose tabs all stand inside documentation comments, in front of their continuation lines,
-    /// inside comments, in the text of literals, and in disabled text is returned unchanged
+    /// Verifies that a large file whose tabs all stand in the text of documentation comments, of comments, and of literals, and in
+    /// disabled text is returned unchanged
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-003")]
     public void KeepsALargeFileWhoseTabsAllStandInTextThatKeepsThem()
     {
-        var input = GenerateFile(_ => FourSpaces, "\t") + "\n#if NEVER\n\tdisabled\ttext\n#endif\n";
+        var input = GenerateFile(_ => FourSpaces, FourSpaces) + "\n#if NEVER\n\tdisabled\ttext\n#endif\n";
 
         AssertReplacesUnderEveryLineEnding(input, input);
     }
@@ -121,7 +122,7 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
     public void ReplacesTheTabsInFrontOfTheFirstTokenAndOnTheLastLineOfALargeFile()
     {
         AssertReplacesUnderEveryLineEnding($"\tusing System;\n{GenerateFile(_ => "\t", "\t")}\t",
-                                           $"{FourSpaces}using System;\n{GenerateFile(_ => FourSpaces, "\t")}{FourSpaces}");
+                                           $"{FourSpaces}using System;\n{GenerateFile(_ => FourSpaces, FourSpaces)}{FourSpaces}");
     }
 
     /// <summary>
@@ -143,7 +144,7 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
             var actual = TabReplacementPhase.Execute(node, TestContext.CancellationToken).ToFullString();
 
             // Assert
-            Assert.AreEqual(NormalizeLineEndings(GenerateClass(_ => FourSpaces, "\t"), endOfLine),
+            Assert.AreEqual(NormalizeLineEndings(GenerateClass(_ => FourSpaces, FourSpaces), endOfLine),
                             actual,
                             $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
         }

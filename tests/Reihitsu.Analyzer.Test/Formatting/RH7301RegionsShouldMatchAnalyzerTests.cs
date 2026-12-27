@@ -502,7 +502,7 @@ public class RH7301RegionsShouldMatchAnalyzerTests : BatchCodeFixTestsBase<RH730
     }
 
     /// <summary>
-    /// Verifies that the whitespace around a description and a leading double slash of the end directive are not part of the description
+    /// Verifies that the whitespace around a description, a leading double slash of the end directive, and the whitespace behind the <c>#</c> are not part of the description
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -522,6 +522,9 @@ public class RH7301RegionsShouldMatchAnalyzerTests : BatchCodeFixTestsBase<RH730
 
                                     #region Events
                                     #endregion   //   Events
+
+                                    # region Properties
+                                    #endregion // Properties
                                 }
                                 """;
 

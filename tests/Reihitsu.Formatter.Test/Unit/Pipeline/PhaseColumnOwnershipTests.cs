@@ -193,31 +193,31 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a tab in front of the <c>///</c> marker of a documentation comment's continuation line is left to the
-    /// indentation phase, which rewrites that whitespace with spaces when it indents the marker
+    /// Verifies that the first phase replaces a tab in front of the <c>///</c> of a later line of a documentation comment, that no
+    /// phase behind it receives or returns one there, whether the comment documents a declaration or stands behind code and
+    /// documents nothing, and that the indentation phase then places the lines of the comment that documents a declaration
     /// </summary>
     [TestMethod]
     [Requirement("FMT-PIPE-019")]
-    public void TabInFrontOfDocumentationContinuationLineIsReplacedByTheIndentationPhase()
+    public void TabInFrontOfALaterDocumentationLineIsReplacedByTheFirstPhase()
     {
-        const string input = "class C\n{\n    /// <summary>\n\t/// a\n    /// </summary>\n    void M()\n    {\n    }\n}";
-        const string expected = "class C\n{\n    /// <summary>\n    /// a\n    /// </summary>\n    void M()\n    {\n    }\n}";
+        const string input = "class C\n{\n    /// <summary>\n\t\t/// a\tb\n    /// </summary>\n    void M(int a)\n    {\n        a++; /// one\n\t/// two\n        a--;\n    }\n}";
+        const string firstPhaseOutput = "class C\n{\n    /// <summary>\n        /// a\tb\n    /// </summary>\n    void M(int a)\n    {\n        a++; /// one\n    /// two\n        a--;\n    }\n}";
+        const string expected = "class C\n{\n    /// <summary>\n    /// a\tb\n    /// </summary>\n    void M(int a)\n    {\n        a++; /// one\n    /// two\n        a--;\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
-            var normalizedInput = NormalizeLineEndings(input, endOfLine);
-            var phases = ObservedPipeline.Run(normalizedInput, endOfLine);
-            var indentationPhase = phases.Single(phase => phase.Name == IndentationPhaseName);
+            var phases = ObservedPipeline.Run(NormalizeLineEndings(input, endOfLine), endOfLine);
 
             Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
                             phases[0].Name,
                             "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
-            Assert.AreEqual(normalizedInput,
+            Assert.AreEqual(NormalizeLineEndings(firstPhaseOutput, endOfLine),
                             phases[0].Output.ToFullString(),
-                            "The first phase should keep the tab in front of the continuation line's marker.");
-            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
-                            indentationPhase.Output.ToFullString(),
-                            $"The indentation phase should rewrite the marker's whitespace with spaces under {DescribeLineEnding(endOfLine)} line endings.");
+                            $"The first phase should write four spaces for every tab in front of a marker under {DescribeLineEnding(endOfLine)} line endings.");
+
+            AssertNoPhaseAfterTheFirstSeesATab(phases, endOfLine);
+
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
                             phases[^1].Output.ToFullString(),
                             $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");

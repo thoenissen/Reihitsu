@@ -820,17 +820,17 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the new documentation line keeps the tab in front of the later line of the comment that the element starts
-    /// on, under LF and CRLF
+    /// Verifies that a tab in front of a later line of the comment withholds the fix, because RH5601 reports it, and that the fix
+    /// starts the new line with spaces once the tab is replaced with four spaces, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH8304-004")]
-    [Requirement("SHARED-FIX-016")]
-    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInFrontOfALaterDocumentationLineWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -846,29 +846,30 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
                                    class C
                                    {
                                        /// <summary>
-                                   →/// Stops</summary>
-                                   →/// <remarks>Remarks</remarks>
+                                       /// Stops</summary>
+                                       /// <remarks>Remarks</remarks>
                                        void N()
                                        {
                                        }
                                    }
                                    """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(source, endOfLine)));
+        await VerifyCodeFixWithEndOfLine(source.Replace("→", "    "), fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the new documentation line keeps the tab in front of the end of a delimited comment that the documentation
-    /// comment starts behind, under LF and CRLF
+    /// Verifies that the new documentation line starts with one space for the tab in front of the end of a delimited comment that
+    /// the documentation comment starts behind, because RH5601 would report a tab in the copy, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
     [Requirement("RH8304-004")]
     [Requirement("SHARED-FIX-016")]
-    public async Task VerifyFixKeepsATabInFrontOfADelimitedCommentEnd(string endOfLine)
+    public async Task SpecExampleTheNewLineBelowADelimitedCommentEndStartsWithASpaceForTheTab(string endOfLine)
     {
         const string source = """
                               class C
@@ -885,7 +886,7 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
                                    {
                                        /* a
                                    →*/ /// <summary>S</summary>
-                                   →/// <remarks>R</remarks>
+                                    /// <remarks>R</remarks>
                                        void N()
                                        {
                                        }

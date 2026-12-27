@@ -121,15 +121,18 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     /// Verifies that a tab withholds the fix in a project whose configuration turns RH5601 off, so that the statement is still
     /// reported after every fix that is offered has run
     /// </summary>
+    /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("→int _x;", DisplayName = "In front of a member")]
+    [DataRow("    /// <summary>\n→/// x</summary>\n    int _x;", DisplayName = "In front of a later documentation comment line")]
     [Requirement("SHARED-FIX-015")]
-    public async Task ATabWithholdsTheFixWhereTheConfigurationTurnsRH5601Off()
+    public async Task ATabWithholdsTheFixWhereTheConfigurationTurnsRH5601Off(string lines)
     {
         const string source = """
                               class C
                               {
-                              →int _x;
+                              {LINES}
 
                                   void M(int a, int b)
                                   {
@@ -144,7 +147,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
                                      dotnet_diagnostic.RH5601.severity = none
                                      """;
 
-        var sourceWithTab = ExpandWhitespaceMarkers(source);
+        var sourceWithTab = ExpandWhitespaceMarkers(source.Replace("{LINES}", lines));
 
         await Verify(sourceWithTab,
                      sourceWithTab,
@@ -172,6 +175,9 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("    string _x =→\"a\";", DisplayName = "In front of a literal")]
     [DataRow("    string _x = /** c */→\"a\";", DisplayName = "Behind a delimited documentation comment")]
     [DataRow("→/// <summary>x</summary>\n    int _x;", DisplayName = "In front of the first documentation comment line")]
+    [DataRow("    /// <summary>\n→/// x</summary>\n    int _x;", DisplayName = "In front of a later documentation comment line")]
+    [DataRow("    int _x; /// <summary>S</summary>\n→/// <remarks>R</remarks>\n    int _y;", DisplayName = "In front of a later line of a documentation comment behind code that documents the next member")]
+    [DataRow("    int _x; /// one\n→/// two\n\n    // x\n    /// <summary>S</summary>\n    int _y;", DisplayName = "In front of a later line of a documentation comment behind code that documents nothing")]
     [DataRow("    string _x = $\"{→1}\";", DisplayName = "In an interpolation hole")]
     [DataRow("    string _x = $\"\"\"\n        {1\n→+ 2}\n        \"\"\";", DisplayName = "In a hole of a raw string")]
     [DataRow("#pragma→warning disable CS0169\n    int _x;", DisplayName = "Between the tokens of a directive")]
@@ -371,8 +377,8 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     }
 
     /// <summary>
-    /// Verifies that a tab in the text of a literal, in a comment, in front of a later line of a documentation comment, or in
-    /// disabled text does not withhold the fix, and stays as written
+    /// Verifies that a tab in the text of a literal, in the text of a comment, or in disabled text does not withhold the fix, and
+    /// stays as written
     /// </summary>
     /// <param name="lines">The lines in front of the method, with <c>→</c> for each tab</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -389,7 +395,7 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
     [DataRow("    string _x = \"\"\"→\n        a\n        \"\"\";", DisplayName = "Behind the opening quotes of a raw string")]
     [DataRow("    // a→b", DisplayName = "Line comment")]
     [DataRow("    /* a\n→b */", DisplayName = "Comment that spans lines")]
-    [DataRow("    /// <summary>a→b\n→/// </summary>\n    int _x;", DisplayName = "Later documentation comment line")]
+    [DataRow("    /// <summary>a→b\n    ///→</summary>\n    int _x;", DisplayName = "Text of a documentation comment")]
     [DataRow("    /**\n→<summary>a→b</summary> */\n    int _x;", DisplayName = "Delimited documentation comment")]
     [DataRow("#if NEVER\n→int→_x;→// a→b\n#endif", DisplayName = "Disabled text")]
     [Requirement("SHARED-FIX-015")]

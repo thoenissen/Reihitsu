@@ -935,6 +935,228 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzerTests : BatchCo
         await Verify(testData, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that a description that starts with a lower-case letter is reported whatever whitespace stands behind the <c>#</c>,
+    /// between members, in an element body, and in an excluded branch, and that a tab there withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-001")]
+    [Requirement("RH7302-003")]
+    [Requirement("SHARED-REGDESC-001")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ALowerCaseDescriptionBehindWhitespaceBehindTheHashIsReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH7302:# region values|}
+
+                                    int _a;
+
+                                    # endregion // values
+
+                                    {|RH7302:#→region   members|}
+
+                                    int _b;
+
+                                    #endregion // members
+
+                                    void M()
+                                    {
+                                        {|RH7302:#   region local|}
+                                        var a = 1;
+                                        # endregion
+                                    }
+
+                                #if false
+                                    {|RH7302:# region test|}
+
+                                    #endregion
+                                #endif
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that a description that starts with an upper-case letter or with a character that has no upper-case form, and a
+    /// region without a description, are not reported whatever whitespace stands behind the <c>#</c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-002")]
+    [Requirement("SHARED-REGDESC-001")]
+    public async Task SpecExampleOtherFirstCharactersBehindWhitespaceBehindTheHashAreNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region   Fields
+
+                                    int _a;
+
+                                    #endregion // fields
+
+                                    #region 1st fields
+
+                                    int _b;
+
+                                    #endregion // 1st fields
+
+                                    #region _private
+
+                                    int _c;
+
+                                    #endregion // _private
+
+                                    #region
+
+                                    int _d;
+
+                                    #endregion
+
+                                    # region Properties
+
+                                    int P { get; }
+
+                                    # endregion // Properties
+
+                                    #  region 2nd fields
+
+                                    int _e;
+
+                                    # endregion
+
+                                    # region
+
+                                    int _f;
+
+                                    # endregion
+
+                                    #→region Methods
+                                    # endregion
+
+                                    #  region   Events
+                                    #endregion
+
+                                    # region // values
+                                    # endregion
+                                }
+                                """;
+
+        await Verify(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies that the fix capitalizes the first letter and keeps the whitespace behind the <c>#</c> and in front of the
+    /// description, and that its result is not reported, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH7302-004")]
+    public async Task SpecExampleTheFixKeepsTheWhitespaceBehindTheHash(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH7302:#region   äpfel und birnen|}
+
+                                  int _a;
+
+                                  #endregion
+
+                                  {|RH7302:#  region members|}
+
+                                  int _b;
+
+                                  #  endregion
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region   Äpfel und birnen
+
+                                       int _a;
+
+                                       #endregion
+
+                                       #  region Members
+
+                                       int _b;
+
+                                       #  endregion
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix renames the end directive that repeats the name, keeping the whitespace behind the <c>#</c> of both
+    /// directives, where only one of the two holds some as well, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("RH7302-005")]
+    public async Task SpecExampleTheFixKeepsTheWhitespaceBehindTheHashOfTheEndRegion(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  {|RH7302:#region members|}
+                                  #endregion // members
+
+                                  {|RH7302:#region values|}
+                                  #endregion values
+
+                                  {|RH7302:#region helpers|}
+                                  #endregion // other
+
+                                  {|RH7302:# region events|}
+                                  #  endregion // events
+
+                                  {|RH7302:# region values|}
+                                  #endregion // values
+
+                                  {|RH7302:#region fields|}
+                                  #   endregion   //   fields
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region Members
+                                       #endregion // Members
+
+                                       #region Values
+                                       #endregion Values
+
+                                       #region Helpers
+                                       #endregion // other
+
+                                       # region Events
+                                       #  endregion // Events
+
+                                       # region Values
+                                       #endregion // Values
+
+                                       #region Fields
+                                       #   endregion   //   Fields
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
