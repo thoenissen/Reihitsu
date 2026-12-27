@@ -5,7 +5,7 @@
 | ID prefix | SHARED-DOC |
 | Status | Active |
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
-| Uses | FMT-DOC-013, RH8031-001, RH8107-003, RH8202-001, RH8205-003, RH8309-001, SHARED-COMMENT-001, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-006, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
+| Uses | FMT-DOC-013, RH8031-001, RH8107-003, RH8202-001, RH8203-001, RH8204-001, RH8205-003, RH8309-001, SHARED-COMMENT-001, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-006, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
 This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, how a partial type is judged as a whole, which spelling of a tag name counts, what documentation with malformed XML counts for, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
@@ -74,7 +74,7 @@ A declaration MUST belong to exactly one of two groups, decided by its own kind 
 
 The accessibility of the containing declarations MUST NOT change the group.
 
-The modifiers of a type declared in several parts are the modifiers of all its parts together (SHARED-DIAG-004), so every part belongs to the one group of the type, whichever part writes the access modifier.
+The modifiers of a type declared in several parts are the modifiers of all its parts together (SHARED-DIAG-004), a part in generated code included, so every part belongs to the one group of the type, whichever part writes the access modifier.
 
 Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public. A partial type takes the accessibility that any of its parts declares, so a part that omits it says nothing about the type. A static constructor cannot state an accessibility, in an interface as little as in a class, and no code can call it: it is always an implementation detail of the type that declares it, so the accessibility that other members of that type have by default says nothing about it. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
 
@@ -782,7 +782,7 @@ public class H
 
 ### SHARED-DOC-011 — Parameters are checked only on documentation without `<inheritdoc>`
 
-A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for a partial type the one SHARED-DOC-025 states. An element that SHARED-DOC-023 does not count as `<inheritdoc>`, and an `<inheritdoc>` element in documentation that SHARED-DOC-024 discards, MUST NOT exempt a parameter; a declaration whose documentation is discarded still has a documentation comment, so its parameters are reported.
+A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for the type parameters of a partial type the one SHARED-DOC-025 states. An element that SHARED-DOC-023 does not count as `<inheritdoc>`, and an `<inheritdoc>` element in documentation that SHARED-DOC-024 discards, MUST NOT exempt a parameter; a declaration whose documentation is discarded still has a documentation comment, so its parameters are reported.
 
 Why: An element without documentation is reported by the rule that requires its summary, and one diagnostic there says more than one on every parameter. `<inheritdoc>` takes the descriptions of the parameters from the element it inherits from, together with the rest of the documentation.
 
@@ -2874,9 +2874,9 @@ public partial class C
 
 ### SHARED-DOC-023 — Documentation tags are matched exactly
 
-A documentation rule that looks for an element by its tag name MUST compare the name character by character, case included, and MUST NOT take an element for a documentation element when its name has a namespace prefix or when it lies in an XML namespace, as RH8205-003 defines it. So `<Summary>`, `<x:summary xmlns:x="urn:x">`, and `<summary xmlns="urn:x">` are no `<summary>` element: they document nothing, and no rule about the summary reports them. The same MUST hold for `inheritdoc`, `returns`, `value`, `placeholder`, and the names RH8309-001 orders, for `param` and `typeparam` in the rules that check a written element (RH8102 to RH8104 and RH8109 to RH8111), and for the elements that an `<include>` element brings in. An element written with a start tag is identified by the name in its start tag.
+A documentation rule that looks for an element by its tag name MUST compare the name character by character, case included, and MUST NOT take an element for a documentation element when its name has a namespace prefix or when it lies in an XML namespace, as RH8205-003 defines it. So `<Summary>`, `<x:summary xmlns:x="urn:x">`, and `<summary xmlns="urn:x">` are no `<summary>` element: they document nothing, and no rule about the summary reports them. The same MUST hold for `inheritdoc`, `returns`, `value`, and the names RH8309-001 orders, for `param` and `typeparam` in the rules that check a written element (RH8102 to RH8104 and RH8109 to RH8111), and for the elements that an `<include>` element brings in. An element written with a start tag is identified by the name in its start tag.
 
-Three questions are decided elsewhere: which elements describe a parameter (SHARED-DOC-012 covers `param` and `typeparam` in lower case only), which elements hold sample code (RH8107-003 and RH8202-001), and which elements leave a union unjudged (SHARED-DOC-019).
+Four questions are decided elsewhere: which elements mark text that is still to be written (RH8204-001 matches `placeholder` in any letter case and in any namespace), which elements describe a parameter (SHARED-DOC-012 covers `param` and `typeparam` in lower case only), which elements hold sample code (RH8107-003 and RH8202-001), and which elements leave a union unjudged (SHARED-DOC-019).
 
 Why: XML names are case-sensitive and belong to a namespace. The compiler copies `<Summary>` into the documentation as it is written, and a tool that shows the summary does not find it, so the reader sees what a missing summary shows. A rule that accepted it, or reported it as a wrong summary, would disagree with that documentation. RH8205 reports the wrong casing itself.
 
@@ -2915,6 +2915,21 @@ public class {|RH8001:C|}
 }
 ```
 
+Example — an element around them puts elements in an XML namespace; RH8107, RH8201, and RH8202 look for nested elements as well, and only RH8201 reports, on the comment of `ToString`:
+
+```csharp
+public class C
+{
+    /// <remarks xmlns="urn:x"><returns>Nothing</returns><value>Value</value></remarks>
+    public void Run()
+    {
+    }
+
+    ///{|RH8201: <remarks xmlns="urn:x"><inheritdoc/></remarks>
+|}    public override string ToString() => "";
+}
+```
+
 Example — RH8102 to RH8104 report nothing here, although the element names no parameter of the method and has no text:
 
 ```csharp
@@ -2935,7 +2950,7 @@ public class C
 
 When the XML of one of a declaration's documentation comments, as SHARED-DOC-004 defines them, is not well-formed, so that the compiler discards the declaration's documentation (CS1570), none of that documentation MUST count for a rule that requires documentation, the well-formed comments next to the malformed one included. The declaration is undocumented, its `<inheritdoc>` element exempts nothing, and none of its `<param>`, `<typeparam>`, and `<returns>` elements describes anything. The rules that require documentation are RH8001 to RH8029, RH8031 to RH8036, RH8101, RH8105, and RH8108.
 
-RH8030 MUST NOT report a `<summary>` element of such documentation. Every other rule that checks a written element — RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201 to RH8204, RH8305, RH8306, and RH8309 — MUST judge the elements of a malformed comment as its own requirements state for a well-formed one, as the parser reads them, an element without an end tag included where the rule's spec covers it.
+RH8030 MUST NOT report a `<summary>` element of such documentation. Every other rule that checks a written element — RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201 to RH8204, RH8305, RH8306, and RH8309 — MUST judge the elements of a malformed comment as its own requirements state for a well-formed one, as the parser reads them, an element without an end tag included where the rule's spec covers it. For RH8203, this holds for an `<inheritdoc>` element in the declaration's first documentation comment, as RH8203-001 states.
 
 A malformed comment that documents nothing (SHARED-DOC-004) MUST NOT change what the declaration's own documentation counts for. For a part of a partial type, SHARED-DOC-025 states what a malformed comment changes, and for an extension declaration that shares its documentation, SHARED-DOC-013.
 
@@ -3000,16 +3015,19 @@ RH8030 reports nothing here, also not the empty summary of `Count`.
 
 ### SHARED-DOC-025 — A partial type has one documentation and one report
 
-The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its parts together, a part in generated code included. The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
+The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it — in a generated file, or marked with `[GeneratedCode]` itself — is not hand-written: neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002).
 
-- When the documentation comments of all parts are well-formed and together satisfy the rule, nothing is reported, whichever part holds the element.
-- Otherwise the diagnostic MUST stand on the first part that the rule would report if that part were the whole declaration, with the group that SHARED-DOC-002 decides for the type. A part without a documentation comment is such a part for a rule that requires a summary, and not for RH8108 (SHARED-DOC-011); a part whose comment is malformed is such a part for both (SHARED-DOC-024). A part in generated code is never chosen (SHARED-DIAG-001), and when no part is left, nothing is reported.
+The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
 
-The first part is the first one in the order in which the compiler is given the source files, and within one file the one that is written first.
+- When the XML of a hand-written part's documentation comments is malformed, the compiler discards the documentation of the whole type (SHARED-DOC-024). The type is undocumented, none of its type parameters is described, and every diagnostic MUST stand on the first hand-written part whose XML is malformed, whatever the other parts hold.
+- Otherwise, when the documentation satisfies the rule, nothing is reported, whichever hand-written part holds the element.
+- Otherwise the diagnostic MUST stand on the first hand-written part that the rule would report if that part were the whole declaration. A part without a documentation comment is such a part for a rule that requires a summary, and not for RH8108 (SHARED-DOC-011).
 
-This requirement covers a class, struct, interface, record, record struct, or union. The rules that check a written element judge the comment of each part on its own, as SHARED-DOC-020 and the second paragraph of SHARED-DIAG-004 state.
+The first part is the first one in the order in which the compiler is given the source files, and within one file the one that is written first. Which rule reports the type is decided by the group of the type (SHARED-DOC-002).
 
-Why: The compiler joins the comments of all parts and writes one documentation entry for the type, so one missing summary is one finding, and a part without a comment lacks nothing when another part has the summary. The report stands on a part where writing the missing element, or repairing the XML, corrects it.
+This requirement covers a class, struct, interface, record, record struct, or union. The parameters of a type's primary constructor, which RH8101 checks, are not covered. The rules that check a written element judge the comment of each part on its own, as SHARED-DOC-020 and the second paragraph of SHARED-DIAG-004 state.
+
+Why: The compiler joins the comments of all parts and writes one documentation entry for the type, so one missing summary is one finding, and a part without a comment lacks nothing when another part has the summary. The report stands where the correction is made: when one part is malformed, repairing its XML brings back what the other parts say, while a summary written on another part would be discarded as well. When every part is well-formed, writing the missing element on the reported part corrects it. What a source generator writes is no description of the type: some generators put `<inheritdoc/>` on every part they add, and if that counted, a class that nobody has documented would pass.
 
 Example — RH8001:
 
@@ -3049,9 +3067,136 @@ public partial class D
 public partial class {|RH8001:D|}
 {
 }
+
+public partial class Cache
+{
+}
+
+/// <summary>
+/// Loads & saves entries
+/// </summary>
+public partial class {|RH8001:Cache|}
+{
+}
+
+/// <remarks>
+/// a & b
+/// </remarks>
+public partial class {|RH8001:Disk|}
+{
+}
+
+/// <summary>
+/// a & b
+/// </summary>
+public partial class Disk
+{
+}
 ```
 
-Example — RH8108; `T` of `F` is described only by the first part, whose comment the compiler discards together with the malformed one, and `U` by no part:
+Example — RH8001 and RH8002, where the second part of each type lies in a file that is generated by its `<auto-generated>` comment; the hand-written file:
+
+```csharp
+public partial class {|RH8001:None|}
+{
+}
+
+/// <summary>
+/// Documented
+/// </summary>
+public partial class Summary
+{
+}
+
+/// <remarks>
+/// Slow
+/// </remarks>
+public partial class {|RH8001:Remarks|}
+{
+}
+
+/// <summary>
+/// Outer
+/// </summary>
+public partial class Outer
+{
+    partial class {|RH8001:Shown|}
+    {
+    }
+
+    partial class {|RH8002:Hidden|}
+    {
+    }
+}
+```
+
+The generated file, in which nothing is reported:
+
+```csharp
+// <auto-generated/>
+/// <inheritdoc/>
+partial class None
+{
+}
+
+/// <remarks>
+/// a & b
+/// </remarks>
+partial class Summary
+{
+}
+
+/// <inheritdoc/>
+partial class Remarks
+{
+}
+
+partial class Outer
+{
+    /// <inheritdoc/>
+    public partial class Shown
+    {
+    }
+
+    /// <inheritdoc/>
+    partial class Hidden
+    {
+    }
+}
+```
+
+Example — RH8001 and RH8108, where one part carries the `[GeneratedCode]` attribute:
+
+```csharp
+using System.CodeDom.Compiler;
+
+public partial class {|RH8001:A|}
+{
+}
+
+/// <summary>
+/// Generated
+/// </summary>
+[GeneratedCode("Generator", "1.0")]
+public partial class A
+{
+}
+
+/// <summary>
+/// Documented
+/// </summary>
+public partial class B<{|RH8108:T|}>
+{
+}
+
+/// <typeparam name="T">Generated</typeparam>
+[GeneratedCode("Generator", "1.0")]
+public partial class B<T>
+{
+}
+```
+
+Example — RH8108; the first part of `F` describes `T`, but the compiler discards that description together with the malformed comment, so the second part, which has to change, carries both diagnostics:
 
 ```csharp
 /// <summary>
@@ -3072,14 +3217,14 @@ public partial class E<T>
 /// First part
 /// </summary>
 /// <typeparam name="T">Element</typeparam>
-public partial class F<T, {|RH8108:U|}>
+public partial class F<T, U>
 {
 }
 
 /// <remarks>
 /// a & b
 /// </remarks>
-public partial class F<{|RH8108:T|}, U>
+public partial class F<{|RH8108:T|}, {|RH8108:U|}>
 {
 }
 
@@ -3161,14 +3306,16 @@ public class C
 
 ### SHARED-DOC-027 — Removing an element does not turn a remark into documentation
 
-A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when both of these hold; the diagnostic is still reported:
+A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when removing the elements that the rule reports in the declaration's documentation comments, all of them together, would change which of the other `///` and `/** */` comments in the declaration's leading trivia document it, as SHARED-COMMENT-001 decides it for the text that is left. The diagnostic is still reported.
 
-- the documentation comments of the declaration, as SHARED-DOC-004 defines them, hold nothing at their top level but white space and elements that the rule reports, so that removing the elements would leave no documentation comment; and
-- a `///` or `/** */` comment that documents nothing stands in front of them in the leading trivia of the declaration.
+Two results of a removal have that effect:
 
-Why: Without the later comment, the compiler reads the comment in front of the ordinary comment or the directive as the documentation of the declaration, so the fix would publish a remark the author had taken out of the documentation. The input is rare, and which comment is meant to stay is the author's decision.
+- No documentation comment is left behind an ordinary comment or a directive, so a comment in front of that separator, which documented nothing, documents the declaration. That is so when the removal takes every line of every documentation comment of the declaration (SHARED-DOC-018). While a line stays, also an empty `///` line or an empty `/** */`, a documentation comment is left, and the fix is offered.
+- A `/** */` comment that holds nothing but the element becomes `/***/` when no white space stands between `/**` and the element. That is an ordinary comment, so it documents nothing itself and separates the comments before it from one behind it.
 
-Example — RH8107:
+Why: The compiler reads the text that is left. In the first case, the fix would publish a remark the author had taken out of the documentation; in the second, it could also take a comment out of it. The input is rare, and which comment is meant to stay is the author's decision.
+
+Example — RH8107; removing the reported elements would make `Old text` the documentation of each method:
 
 ```csharp
 class C
@@ -3176,6 +3323,37 @@ class C
     /// <summary>Old text</summary>
     // Ordinary comment
     /// {|RH8107:<returns>Nothing</returns>|}
+    void Run()
+    {
+    }
+
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /// {|RH8107:<returns>First</returns>|}
+    /// {|RH8107:<returns>Second</returns>|}
+    void Stop()
+    {
+    }
+
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /**{|RH8107:<returns>Nothing</returns>|}*/
+    void Pause()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH8107; the `/***/` that the fix would leave would separate the summary from the remarks:
+
+```csharp
+class C
+{
+    /// <summary>Runs</summary>
+    /**{|RH8107:<returns>Nothing</returns>|}*/
+    /// <remarks>Remarks</remarks>
     void Run()
     {
     }
@@ -3184,7 +3362,7 @@ class C
 
 is reported, and no code fix is offered.
 
-Example — another element stays behind the ordinary comment, so the fix is offered:
+Example — a documentation comment is left behind the ordinary comment, so the fix is offered:
 
 ```csharp
 class C
@@ -3194,6 +3372,21 @@ class C
     /// <summary>Runs</summary>
     /// {|RH8107:<returns>Nothing</returns>|}
     void Run()
+    {
+    }
+
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /** {|RH8107:<returns>Nothing</returns>|} */
+    void Stop()
+    {
+    }
+
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    ///
+    /// {|RH8107:<returns>Nothing</returns>|}
+    void Pause()
     {
     }
 }
@@ -3206,6 +3399,20 @@ class C
     // Ordinary comment
     /// <summary>Runs</summary>
     void Run()
+    {
+    }
+
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /** */
+    void Stop()
+    {
+    }
+
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    ///
+    void Pause()
     {
     }
 }
