@@ -1478,7 +1478,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8101")]
-    [Requirement("RH8101-001")]
     public async Task VerifyMalformedGeneratedPartDoesNotDiscardWellFormedGeneratedPart(string diagnosticId)
     {
         const string source = """
