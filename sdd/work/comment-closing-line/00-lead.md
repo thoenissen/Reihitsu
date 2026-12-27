@@ -59,6 +59,7 @@ None in the chat beyond the issue number.
 | 14 | Spec author (17), spec checker (18) | RH3004-011 now says no fix is offered for the shape; two low wording findings of 18 | RH3004-011 stands; both findings go to a fresh spec author (19) within round 1; the full audit that follows covers them, so no third spec check runs | Answer 1 (fixes that format the shape are withheld); two sentences and one list entry | Decided by answer 1; the rest is wording | e51b516 |
 | 15 | Auditor (20) | Finding 1: the RH7101 fix is no longer offered because the copy of the field split leaves out a member that held the only line break behind a `*/` | Repair round 2: the copy keeps a line break there, the fix is offered as on `main` for every member of the class; not withheld | RH7101-008 and FMT-PIPE-039 demand it | An unchanged requirement and `main`'s output decide it | – |
 | 16 | Before the second audit | Validator before the audit's verdict? | Yes, at the same time on the same commit, in a worktree of its own; a finding that changes the tree means a new validator run | Saves the wait; both only read, and the result holds for the audited SHA | Order of two checks | – |
+| 17 | Auditor (26): pass with a text cleanup | The validator run on 59316f3 was still going when finding 2 came in | Stopped (its Release build and the full formatter project had passed: 14824); two documentation comments corrected (28, 0e83d60, proven text-only, so no new audit); one full validator run on the final text (29) | `roles/validator.md` asks for a run after a change under `src/`; one run instead of two | Comments only | 0e83d60 |
 
 ## Follow-up candidates
 
@@ -67,4 +68,8 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Repair round 1 (spec wording) done (17-19). First full audit of 264697e: findings (20, one finding). Repair round 2 of 3: spec (21), tests (22), repair (23, 2995715) done; cleaner (24) and spec checker (25) clean. Now: auditor on the repair only (26) and validator (27) in parallel; then publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation. Register entries to update when publishing: hints of 20.
+Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Two repair rounds done (17-19; 21-25). Audited SHA: 59316f3 (26: pass, text cleanup), then 0e83d60 (text-only, 28). Now: validator (29) on the head; then publish (lead.md section 8). No candidate is marked `issue`, so no issue manager.
+
+Register work, inputs run on 59316f3 (keep every entry, since only the maintainer drops one):
+- `line-start-token-behind-multi-line-comment-tail`, `rh5302-rh5308-…`, `chain-first-link-…`: the formatter refuses the input; RH5302, RH5308, RH5201 still report and offer no fix. `rh5203-…`: still no diagnostic; the formatter refuses. `rh5110-declaration-…`: unchanged. `switch-expression-arm-placement-cost`: `EnsureTokenStartsLine` is gone, the cost stays.
+- New entry, accessor conversion next to a documentation comment, last accessor: `/* a */⏎} /** d */` gives `set => _v = value; /* a */ /** d */`; `// a⏎} /** d */` gives `set => _v = value; // a`, an empty line, `/** d */`; `/* a */⏎} /* d */` keeps the block; the same with `/** d */` on a `get` that is not last keeps the block.
