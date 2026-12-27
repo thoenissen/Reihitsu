@@ -123,6 +123,34 @@ public sealed class PipelineTraceCommandGeneratedCodeTests
     }
 
     /// <summary>
+    /// Verifies that a <c>reihitsu.json</c> with a problem is an argument error also for a file whose name marks it as generated,
+    /// and that <c>--max-line-length</c>, with which the trace takes no length from that file, leaves the file skipped
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncRejectsAFaultyConfigurationBeforeItSkipsAGeneratedName()
+    {
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            var filePath = CreateInput(fixture, "Model.g.cs", UnformattedSource, null);
+            var configurationPath = fixture.CreateFile("reihitsu.json", """{ "formatting": { "maximumLineLength": 0 } }""");
+
+            var (exitCode, output, error) = await RunAsync([filePath]);
+
+            Assert.AreEqual(ExitCodes.Error, exitCode);
+            Assert.StartsWith("trace: ", error);
+            Assert.Contains($"{configurationPath}: The 'formatting.maximumLineLength' setting must be a whole number from 1 to 2147483647.", error);
+            Assert.AreEqual(string.Empty, output);
+
+            (exitCode, output, error) = await RunAsync([filePath, "--max-line-length", "100"]);
+
+            Assert.AreEqual(ExitCodes.Success, exitCode);
+            Assert.AreEqual(string.Empty, error);
+            Assert.Contains($"Skipped (generated): {filePath}", output);
+        }
+    }
+
+    /// <summary>
     /// Creates the input, and an <c>.editorconfig</c> with the setting beside it
     /// </summary>
     /// <param name="fixture">The temporary directory</param>
