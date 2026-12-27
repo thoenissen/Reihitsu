@@ -4,13 +4,14 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8402-003, RH8402-005 (clarified, example added), RH8402-006 (clarified), SHARED-FIX-003 (clarified) |
+| Affected requirements | RH0001-006 (clarified, example added), RH8402-002 (clarified, example added), RH8402-003, RH8402-005 (clarified, example added), RH8402-006 (clarified), SHARED-FIX-003 (clarified) |
 
 ## What
 
 - **RH8402-003**: a file is reported when its text continues behind the configured header on the header's last line. Before, the header was compared as a prefix, and the requirement did not cover such a file. White space there stays without effect, and a configured header that ends with a line break brings the required line break itself.
 - **RH8402-006** now also states what the fix already does for a run of leading comments in which only some contain the word `copyright`: it replaces the whole run. This is a clarification; the output does not change. It also states the line break the fix already writes between the header and a documentation comment on the line of the run's last comment. **SHARED-FIX-003**, which keeps a fix from dropping a comment, names this run as an exception.
 - **RH8402-005** and **RH8402-006** now say that a line break is any line terminator RH8402-003 names. The fix is brought in line with that: it knew only `\r` and `\n`, and wrote a second line break in front of U+0085, U+2028, and U+2029 (change 5).
+- **RH8402-002** and **RH0001-006** now say the same of the line breaks of the configured header. The analyzer and the fix left one of the three characters in the header as written instead of writing it in the file's line ending (change 6), and RH0001 accepted a header whose line behind one of them is not a comment (change 7).
 
 ## Why
 
@@ -168,6 +169,50 @@ namespace N;
 
 The same holds for the files changes 1 to 3 newly report, for a file that starts with such a line break in front of a comment without the word `copyright`, and for a configured header that itself ends with one of the three characters: the blank line is no longer added.
 
+### 6. A configured header that holds U+0085, U+2028, or U+2029
+
+`copyrightText` is `"// Copyright (c) Example.\u2028// Licensed under MIT."`; U+0085 and U+2029 give the same.
+
+```csharp
+// Copyright (c) Example.
+// Licensed under MIT.
+namespace N;
+```
+
+Before: reported when the first line ends in `\n` or `\r\n`, and the fix writes the U+2028 of the configuration in place of that line break. After: not reported.
+
+```csharp
+namespace N;
+```
+
+Before and after: reported, and the fix gives
+
+```csharp
+// Copyright (c) Example.
+// Licensed under MIT.
+namespace N;
+```
+
+Before, the first line of that result ends in U+2028; after, it ends in the file's line ending. The same holds for such a character at the end of the header.
+
+A file that holds the character inside its header, but whose first line break is another one, was accepted when its header repeats the configured characters, and is now reported. With `copyrightText` set to `"// Copyright (c) Example.\n// Licensed\u2028// under MIT."`, that is the file whose second line ends in U+2028 and whose other lines end in `\n`; the fix writes the header with `\n` throughout. A file whose first line break is that same character stays accepted.
+
+### 7. A configured `//` header with a line that is not a comment
+
+`reihitsu.json` is `{ "copyright": { "copyrightText": "// a\u2028b" } }`, and `C.cs`, which needs no other change, is
+
+```csharp
+namespace N;
+```
+
+| Surface | Before | After |
+|---|---|---|
+| RH0001 | not reported | reported on the `copyright` section: `The reihitsu.json configuration is invalid: The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.` |
+| RH8402 | reported; the fix writes the header, whose second line `b` is code, so the result does not compile | not reported, in any file (RH8402-001) |
+| `reihitsu-format` | formats the files | formats no file, writes `Error: <path>: The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.` to standard error, and exits with code 2 (CLI-027) |
+
+The same holds for U+0085 and U+2029. With `\n` in place of the character, the output is that of "After" already. `"// a\u2028// b"` stays valid.
+
 ## Decisions
 
 ### Text behind the header is reported, and the fix replaces all leading comments (maintainer, answer 1A)
@@ -189,6 +234,8 @@ They get the fix that every other wrong header gets. No case of its own is added
 ### The fix recognizes the line breaks the analyzer recognizes
 
 The fix's shorter list of line breaks was a bug against RH8402-006, which has it write a line break only when text follows on the line. It is corrected here, for old headers too, because the newly reported files reach it (change 5).
+
+The same shorter list stood in two more places, and both are corrected here. The configured header's own line breaks are read by it when the header is compared and written (change 6), and RH8402-002 has every one of them written in one line ending. RH0001 split the header by it, so it accepted a header the fix then wrote as code (change 7), although RH0001-006 requires `//` on every line. These corrections follow from the requirements as they stood; the maintainer was not asked about them.
 
 ## Alternatives considered
 
