@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | waiting for the maintainer's answers to the shape questions 1-3 of 01-spec-author.md; then continue or respawn the spec author for the full draft |
+| Next step | spec author: full draft on the answers 1A, 2A, 3A; then the skeptic |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -25,14 +25,20 @@ FMT-CLEAN-003, which the issue names, is retired; FMT-TAB-002 states the rule to
 
 ## Maintainer answers
 
-Asked, open (first batch, shape questions of `01-spec-author.md`): 1 the region name in the formatter and the fix; 2 tabs in the text of other directives, a tab at the end of such text included; 3 whether other fixes are offered next to such a tab.
+Batch 1 (the shape questions of `01-spec-author.md`, whose option labels these are). The maintainer took the recommended option of each:
+
+1. **1A** — RH5601 and its fix stay unchanged for a tab in the text of a `#region` or `#endregion`; the formatter writes the same four spaces. Covers every tab in that text, also in a branch the build does not compile and behind the `#endregion` of a region without a name.
+2. **2A** — on any other directive, RH5601 reports only a tab between the directive's own words or in front of its comment. A tab in a comment, the message of `#warning`/`#error`, a quoted string, or the text of a pragma the compiler does not know is neither reported nor changed (complete list). The question also stated: a tab at the end of a comment or message follows the same option, so RH5601 no longer reports it, while RH5602 still reports it and the formatter still removes it. The formatter's output for these texts is unchanged.
+3. **3A** — a tab RH5601 no longer reports withholds no other fix. The general-notes sentence becomes: "A tab inside a string, a comment, or the text of a preprocessor directive, such as the message of `#warning`, does not matter, except in the name of a region."
+
 
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Exception to SHARED-FIX-003 for the region name | None | The fix changes only what its own rule reports | Spec wording only | – |
-| 2 | Spec author | Text behind the `#endregion` of an unnamed region | Asked inside question 1, not decided here | It is part of that question's input | – | – |
+| 2 | Spec author | Text behind the `#endregion` of an unnamed region | Like a region name | Answer 1A | Answered by the maintainer | – |
+| 3 | Spec author | RH5601 rule page | Unchanged, unless the full draft shows a sentence of it to be wrong | Proposed by the spec author | A changed page would be listed in the change doc and asked | – |
 
 ## Follow-up candidates
 
