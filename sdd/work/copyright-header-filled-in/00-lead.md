@@ -32,6 +32,7 @@ Batch 1 (the shape questions of `01-spec-author.md`), answered as recommended:
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | A file name that breaks the header (U+2028 in the name) | Withhold the RH8402 fix for that file, keep the diagnostic, state it in RH8402-005 by its cause | The result would not compile | SHARED-FIX-003 already demands it; rare input class | - |
+| 2 | Spec author | `"// {company}"` with `"A\n/* B */"` works today and becomes an error; the maintainer was not shown it | Error, as answer 3A gives; list it in the PR under `Review notes` | Its second line does not start with `//`, so the rule of 3A gives exactly one output | Answered pattern: 3A | 45d00a63 |
 
 ## Follow-up candidates
 
@@ -39,4 +40,4 @@ _None yet._
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Next step: the spec author's full draft on the answers.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Next step: skeptic.
