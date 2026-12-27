@@ -83,7 +83,7 @@ The same content in `<param>`, `<returns>`, and `<typeparam>`, also next to malf
 ### Several summaries and explicit implementations (RH8030-001, RH8031-002)
 
 - Three summaries with the empty one first, in the middle, and last; the empty one in the first, second, and third comment. RH8031's later comment is pinned by `VerifyIncludedLaterAndMergedSummariesCount`; the rest: none found.
-- An empty summary in front of an ordinary comment that separates it from a later documentation comment: not reported. Pinned by `VerifySpecificationExampleOnlyTheSummaryThatCountsIsReported`.
+- An empty summary in front of an ordinary comment that separates it from a later documentation comment: not reported. Pinned by `DocumentingCommentRulesTests.VerifyWrittenElementsAreReadBehindTheSeparator` (`Run`).
 - Explicit implementation of a method, property, indexer, event, operator, and conversion operator, in a class and in an interface; one with the empty summary next to malformed XML: not reported (*Internal choices* 3).
 - The defining part of a partial constructor: not reported.
 
