@@ -2859,8 +2859,8 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies that the fix is offered when a documentation comment is left behind the ordinary comment, also one without
-    /// content
+    /// Verifies that no fix is offered behind an ordinary comment that takes a documentation comment out of the documentation,
+    /// also when a documentation comment would be left
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -2869,7 +2869,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [DataRow("\r\n")]
     [Requirement("SHARED-DOC-028")]
     [Requirement("RH8202-003")]
-    public async Task VerifyCodeFixWhenADocumentationCommentIsLeft(string endOfLine)
+    public async Task VerifyNoCodeFixBehindIgnoredCommentWhenADocumentationCommentWouldBeLeft(string endOfLine)
     {
         const string source = """
                               class C
@@ -2899,29 +2899,128 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                               }
                               """;
 
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when one of several documentation comments does not document the method or is a delimited
+    /// comment, whichever comment holds the reported element. In the first rows, the removal of one of several reported elements
+    /// would leave an ordinary comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>Runs</summary>\n/**{|RH8202:<value>Nothing</value>|}*/\n/// {|RH8202:<value>Again</value>|}")]
+    [DataRow("/// <summary>Runs</summary>\n\n/**{|RH8202:<value>Nothing</value>|}*/\n\n/// {|RH8202:<value>Again</value>|}")]
+    [DataRow("/// <summary>Runs</summary>\n\n/// {|RH8202:<value>Again</value>|}\n\n/**{|RH8202:<value>Nothing</value>|}*/")]
+    [DataRow("/// <summary>Old text</summary>\n// Ordinary comment\n/// <summary>Runs</summary>\n/**{|RH8202:<value>Nothing</value>|}*/\n/// {|RH8202:<value>Again</value>|}")]
+    [DataRow("/// {|RH8202:<value>Nothing</value>|}\n/**{|RH8202:<value>Again</value>|}*/\n/// <summary>Runs</summary>")]
+    [DataRow("/// <summary>Old text</summary>\n#pragma warning disable CS1591\n/// <summary>Runs</summary>\n/// {|RH8202:<value>Nothing</value>|}")]
+    [DataRow("/** <summary>Old text</summary> */\n/* Ordinary comment */\n/// <summary>Runs</summary>\n/// {|RH8202:<value>Nothing</value>|}")]
+    [DataRow("/// <summary>Old text</summary>\n// Ordinary comment\n/// <summary>Runs</summary>\n\n/// {|RH8202:<value>Nothing</value>|}")]
+    [DataRow("/** <summary>Runs</summary> */\n/// <remarks>Remarks</remarks>\n\n/// {|RH8202:<value>Nothing</value>|}")]
+    [DataRow("/// <summary>Runs</summary>\n/** <remarks>Remarks</remarks> */\n/// {|RH8202:<value>Nothing</value>|}")]
+    [DataRow("/// {|RH8202:<value>Nothing</value>|}\n\n/// <remarks>Remarks</remarks>\n/** <summary>Runs</summary> */")]
+    [DataRow("/// <summary>Resumes</summary>\n/// {|RH8202:<value>Nothing</value>|}\n\n/** <remarks>Slow</remarks> */")]
+    [DataRow("/// <summary>Runs</summary>\n/** {|RH8202:<value>Nothing</value>|} */")]
+    [DataRow("/// <summary>Runs</summary>\n/**{|RH8202:<value>Nothing</value>|}*/")]
+    [DataRow("/** <summary>Runs</summary> */\n/** {|RH8202:<value>Nothing</value>|} */")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixNextToIgnoredOrDelimitedComment(string comment)
+    {
+        var source = CreateMethodWithComment(comment);
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for `///` comments that only blank lines separate, for a single
+    /// delimited comment, and for a single comment below an ordinary comment or a directive
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyCodeFixWithoutDelimitedOrIgnoredCommentBesideTheReportedOne(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+
+                                  /// {|RH8202:<value>Nothing</value>|}
+
+                                  /// <remarks>Remarks</remarks>
+                                  void Run() { }
+
+                                  /**{|RH8202:<value>Nothing</value>|}*/
+                                  void Stop() { }
+
+                                  /** {|RH8202:<value>Nothing</value>|} */
+                                  void Pause() { }
+
+                                  // Ordinary comment
+                                  /// {|RH8202:<value>Nothing</value>|}
+                                  void Open() { }
+
+                                  #pragma warning disable CS1591
+                                  ///
+                                  /// {|RH8202:<value>Nothing</value>|}
+                                  void Close() { }
+
+                                  /// <summary>Reads</summary>
+
+                                  /// {|RH8202:<value>First</value>|}
+                                  /// <remarks>Slow</remarks>
+
+                                  /// {|RH8202:<value>Second</value>|}
+                                  /// <example>Example</example>
+                                  void Read() { }
+
+                                  // Ordinary comment
+                                  /// <summary>Resumes</summary>
+                                  /// {|RH8202:<value>Nothing</value>|}
+                                  void Resume() { }
+                              }
+                              """;
+
         const string fixedSource = """
                                    class C
                                    {
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
                                        /// <summary>Runs</summary>
-                                       void Run()
-                                       {
-                                       }
 
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
+
+                                       /// <remarks>Remarks</remarks>
+                                       void Run() { }
+
+                                       /***/
+                                       void Stop() { }
+
                                        /** */
-                                       void Stop()
-                                       {
-                                       }
+                                       void Pause() { }
 
-                                       /// <summary>Old text</summary>
                                        // Ordinary comment
+                                       void Open() { }
+
+                                       #pragma warning disable CS1591
                                        ///
-                                       void Pause()
-                                       {
-                                       }
+                                       void Close() { }
+
+                                       /// <summary>Reads</summary>
+
+                                       /// <remarks>Slow</remarks>
+
+                                       /// <example>Example</example>
+                                       void Read() { }
+
+                                       // Ordinary comment
+                                       /// <summary>Resumes</summary>
+                                       void Resume() { }
                                    }
                                    """;
 

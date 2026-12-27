@@ -1758,8 +1758,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies the specification example: no fix is offered when the comment left behind is an ordinary comment that would
-    /// separate two documentation comments
+    /// Verifies that no fix is offered when the comment left behind is an ordinary comment that would separate two
+    /// documentation comments
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1786,8 +1786,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies the specification example: the fix is offered when a documentation comment is left behind the ordinary comment,
-    /// also one without content
+    /// Verifies that no fix is offered behind an ordinary comment that takes a documentation comment out of the documentation,
+    /// also when a documentation comment would be left
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1796,7 +1796,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [DataRow("\r\n")]
     [Requirement("SHARED-DOC-028")]
     [Requirement("RH8107-006")]
-    public async Task VerifyCodeFixWhenADocumentationCommentIsLeft(string endOfLine)
+    public async Task VerifyNoCodeFixBehindIgnoredCommentWhenADocumentationCommentWouldBeLeft(string endOfLine)
     {
         const string source = """
                               class C
@@ -1826,33 +1826,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
-                                       /// <summary>Runs</summary>
-                                       void Run()
-                                       {
-                                       }
-
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
-                                       /** */
-                                       void Stop()
-                                       {
-                                       }
-
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
-                                       ///
-                                       void Pause()
-                                       {
-                                       }
-                                   }
-                                   """;
-
-        await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1895,8 +1869,8 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix is offered when another element, the element around the reported one, or a later comment is left
-    /// behind the ordinary comment, and when the ordinary comment left by a delimited comment separates nothing
+    /// Verifies that no fix is offered next to an ignored or a delimited comment, also when the removal would not change which
+    /// comments document the method
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1904,7 +1878,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-DOC-028")]
-    public async Task VerifyCodeFixWhenTheDocumentingCommentsStayTheSame(string endOfLine)
+    public async Task VerifyNoCodeFixWhenTheDocumentingCommentsWouldStayTheSame(string endOfLine)
     {
         const string source = """
                               class C
@@ -1937,30 +1911,125 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
                               }
                               """;
 
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered when one of several documentation comments does not document the method or is a delimited
+    /// comment, whichever comment holds the reported element. In the first rows, the removal of one of several reported elements
+    /// would leave an ordinary comment
+    /// </summary>
+    /// <param name="comment">Comments in front of the method, with markup for every reported element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <summary>Runs</summary>\n/**{|RH8107:<returns>Nothing</returns>|}*/\n/// {|RH8107:<returns>Again</returns>|}")]
+    [DataRow("/// <summary>Runs</summary>\n\n/**{|RH8107:<returns>Nothing</returns>|}*/\n\n/// {|RH8107:<returns>Again</returns>|}")]
+    [DataRow("/// <summary>Runs</summary>\n\n/// {|RH8107:<returns>Again</returns>|}\n\n/**{|RH8107:<returns>Nothing</returns>|}*/")]
+    [DataRow("/// <summary>Old text</summary>\n// Ordinary comment\n/// <summary>Runs</summary>\n/**{|RH8107:<returns>Nothing</returns>|}*/\n/// {|RH8107:<returns>Again</returns>|}")]
+    [DataRow("/// {|RH8107:<returns>Nothing</returns>|}\n/**{|RH8107:<returns>Again</returns>|}*/\n/// <summary>Runs</summary>")]
+    [DataRow("/// <summary>Old text</summary>\n#pragma warning disable CS1591\n/// <summary>Runs</summary>\n/// {|RH8107:<returns>Nothing</returns>|}")]
+    [DataRow("/** <summary>Old text</summary> */\n/* Ordinary comment */\n/// <summary>Runs</summary>\n/// {|RH8107:<returns>Nothing</returns>|}")]
+    [DataRow("/// <summary>Old text</summary>\n// Ordinary comment\n/// <summary>Runs</summary>\n\n/// {|RH8107:<returns>Nothing</returns>|}")]
+    [DataRow("/** <summary>Runs</summary> */\n/// <remarks>Remarks</remarks>\n\n/// {|RH8107:<returns>Nothing</returns>|}")]
+    [DataRow("/// <summary>Runs</summary>\n/** <remarks>Remarks</remarks> */\n/// {|RH8107:<returns>Nothing</returns>|}")]
+    [DataRow("/// {|RH8107:<returns>Nothing</returns>|}\n\n/// <remarks>Remarks</remarks>\n/** <summary>Runs</summary> */")]
+    [DataRow("/// <summary>Resumes</summary>\n/// {|RH8107:<returns>Nothing</returns>|}\n\n/** <remarks>Slow</remarks> */")]
+    [DataRow("/// <summary>Runs</summary>\n/** {|RH8107:<returns>Nothing</returns>|} */")]
+    [DataRow("/** <summary>Runs</summary> */\n/** {|RH8107:<returns>Nothing</returns>|} */")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyNoCodeFixNextToIgnoredOrDelimitedComment(string comment)
+    {
+        var source = CreateMethodWithComment(comment);
+
+        await VerifyNoCodeFixIsOffered(source);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for `///` comments that only blank lines separate, for a single
+    /// delimited comment, and for a single comment below an ordinary comment or a directive
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-028")]
+    [Requirement("RH8107-006")]
+    public async Task VerifyCodeFixWithoutDelimitedOrIgnoredCommentBesideTheReportedOne(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+
+                                  /// <remarks>Remarks</remarks>
+                                  void Run() { }
+
+                                  /**{|RH8107:<returns>Nothing</returns>|}*/
+                                  void Stop() { }
+
+                                  /** {|RH8107:<returns>Nothing</returns>|} */
+                                  void Pause() { }
+
+                                  // Ordinary comment
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Open() { }
+
+                                  #pragma warning disable CS1591
+                                  ///
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Close() { }
+
+                                  /// <summary>Reads</summary>
+
+                                  /// {|RH8107:<returns>First</returns>|}
+                                  /// <remarks>Slow</remarks>
+
+                                  /// {|RH8107:<returns>Second</returns>|}
+                                  /// <example>Example</example>
+                                  void Read() { }
+
+                                  // Ordinary comment
+                                  /// <summary>Resumes</summary>
+                                  /// {|RH8107:<returns>Nothing</returns>|}
+                                  void Resume() { }
+                              }
+                              """;
+
         const string fixedSource = """
                                    class C
                                    {
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
-                                       /// <custom>Custom</custom>
+                                       /// <summary>Runs</summary>
+
+
+                                       /// <remarks>Remarks</remarks>
                                        void Run() { }
 
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
-                                       /// <remarks></remarks>
+                                       /***/
                                        void Stop() { }
 
-                                       /// <summary>Old text</summary>
-                                       // Ordinary comment
-
-                                       /// <summary>Opens</summary>
-                                       void Open() { }
-
-                                       /// <summary>Pauses</summary>
-                                       /***/
+                                       /** */
                                        void Pause() { }
 
-                                       /***/
+                                       // Ordinary comment
+                                       void Open() { }
+
+                                       #pragma warning disable CS1591
+                                       ///
+                                       void Close() { }
+
+                                       /// <summary>Reads</summary>
+
+                                       /// <remarks>Slow</remarks>
+
+                                       /// <example>Example</example>
+                                       void Read() { }
+
+                                       // Ordinary comment
                                        /// <summary>Resumes</summary>
                                        void Resume() { }
                                    }
