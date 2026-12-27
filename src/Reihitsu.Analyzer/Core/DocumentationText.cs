@@ -18,6 +18,11 @@ internal static class DocumentationText
     #region Constants
 
     /// <summary>
+    /// Name of the attribute that refers to a code element
+    /// </summary>
+    private const string CrefAttributeName = "cref";
+
+    /// <summary>
     /// Tag name of the element that brings in the content of a file
     /// </summary>
     private const string IncludeTagName = "include";
@@ -126,7 +131,7 @@ internal static class DocumentationText
                                                                                       ? nested.Name.LocalName
                                                                                       : null,
                                                                                   nested.Attributes()
-                                                                                        .Any(static attribute => HasTextCharacter(attribute.Value)),
+                                                                                        .Any(HasTextValue),
                                                                                   nested.Nodes().Any()),
                                                  _ => false
                                              });
@@ -206,16 +211,49 @@ internal static class DocumentationText
 
     /// <summary>
     /// Determines whether the value of a written attribute has a character that counts as text. The parser keeps the part of a
-    /// <c>cref</c> or <c>name</c> value that is no C# name as skipped tokens, which belong to the value as well
+    /// <c>cref</c> or <c>name</c> value that is no C# name as skipped tokens, which belong to the value as well.
+    /// It reads a <c>cref</c> value as text exactly when the value is written with a prefix, such as <c>T:</c>; in front of every
+    /// other one, such as <c>::</c>, the compiler writes the prefix itself
     /// </summary>
     /// <param name="attribute">Attribute</param>
     /// <returns><see langword="true"/> if the value has text</returns>
     private static bool HasTextValue(XmlAttributeSyntax attribute)
     {
+        if (attribute is XmlTextAttributeSyntax { Name: { Prefix: null, LocalName.ValueText: CrefAttributeName } } prefixedCref)
+        {
+            return HasTextCharacter(GetCrefWithoutPrefix(string.Concat(prefixedCref.TextTokens.Select(static token => token.ValueText))));
+        }
+
         return attribute.DescendantTokens(descendIntoTrivia: true)
                         .Any(token => token.SpanStart >= attribute.StartQuoteToken.Span.End
                                       && token.Span.End <= attribute.EndQuoteToken.SpanStart
                                       && HasTextCharacter(token.ValueText));
+    }
+
+    /// <summary>
+    /// Determines whether the value of an attribute has a character that counts as text, as the compiler writes it
+    /// </summary>
+    /// <param name="attribute">Attribute</param>
+    /// <returns><see langword="true"/> if the value has text</returns>
+    private static bool HasTextValue(XAttribute attribute)
+    {
+        return HasTextCharacter(attribute.Name == CrefAttributeName
+                                    ? GetCrefWithoutPrefix(attribute.Value)
+                                    : attribute.Value);
+    }
+
+    /// <summary>
+    /// Gets the part of a <c>cref</c> value behind its prefix, the first character and a colon. The editor does not show the prefix
+    /// </summary>
+    /// <param name="value">Value</param>
+    /// <returns>The part behind the prefix, or the whole value when it has none; a colon is no first character of a prefix</returns>
+    private static string GetCrefWithoutPrefix(string value)
+    {
+        var colonIndex = value.Length > 1 && char.IsSurrogatePair(value, 0) ? 2 : 1;
+
+        return value.Length > colonIndex && value[0] != ':' && value[colonIndex] == ':'
+                   ? value.Substring(colonIndex + 1)
+                   : value;
     }
 
     /// <summary>
