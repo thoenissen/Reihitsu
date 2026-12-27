@@ -36,11 +36,19 @@ First batch (2026-12-27), answered "as recommended", so option A for every quest
 | 1 | spec | RH8304 writes one space instead of a copied tab for a new `///` line below a line such as `→*/ /// …` | Take it | The unchanged main sentence of SHARED-FIX-016 and the recorded answer "A fix writes a copied tab as one space" give exactly this output | Decided by a recorded maintainer answer; listed in the PR | 69d065f |
 | 2 | spec | Does "exactly one space" of RH6005 cover other whitespace, such as a no-break space? | Yes | Answer 2A leaves only exactly one space, a line break, or a comment unreported; RH6021 judges it the same way | Follows answer 2A; listed in the PR | 69d065f |
 | 3 | spec | Continue or respawn the spec author for the full draft | Fresh | Its context had grown by 163k tokens | Internal | — |
+| 4 | skeptic | Architecture finding: RH7302's analyzer cuts the region description at a fixed offset while its fix and the other region rules read `RegionDirectiveUtilities.GetRegionDescription` | Change the structure in this run: the analyzer reads the shared helper | It is the cause of the issue's RH7302 part, removes a copy, and is smaller than repairing the offset | The output is answer 5A | — |
+| 5 | skeptic | RH6004: identify a region directive by its kind or by its text | By its kind | They differ only for text that does not compile | Internal | — |
+| 6 | skeptic | Ask the second batch before the skeptic's spec amendment is written | Yes; one spec author carries out the amendment and the answers together | Saves a spawn; the findings are wording of decided outputs | Internal | — |
 
-## Open output questions (second batch, before the test implementer)
+## Open output questions (second batch, asked, before the test implementer)
 
-- RH5601 and the formatter: tab in front of a later line of a `///` comment that starts behind code and documents nothing (02-spec-author.md).
-- RH6005 rule page, *How to fix it*: new wording (02-spec-author.md).
+1. RH5601 and the formatter: tab in front of a later line of a `///` comment behind code that documents nothing (02, corrected by 03). Recommended A: report, and the formatter writes four spaces.
+2. RH6005 rule page, *How to fix it* (02). Recommended A: new sentence.
+3. RH6005 title and message (03). Recommended A: `Operator keyword must be followed by exactly one space`.
+
+## Open worklist for the spec author (from 03-skeptic.md)
+
+Findings 1 (FMT-PIPE-037), 2 (RH6005-001 and RH6021-001: lists read as examples), 3 (RH5601-001 and SHARED-DIAG-003: state the cause), then the answers, then `Status: Accepted`.
 
 ## Follow-up candidates
 
@@ -49,4 +57,4 @@ First batch (2026-12-27), answered "as recommended", so option A for every quest
 ## State
 
 - Audited SHA: —
-- Last step: spec author drafted (02-spec-author.md, 69d065f). Next: skeptic (03), then the second question batch, then the test implementer.
+- Last step: skeptic (03-skeptic.md, 8ebe9bf); second batch asked. Next: record the answers, fresh spec author for worklist and answers, then the test implementer.
