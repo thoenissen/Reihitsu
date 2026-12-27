@@ -32,6 +32,9 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 | 4 | Repair round 1 | Does the cleaner run again after a Markdown-only repair | Skipped when the repair changes no C# or build file | Nothing to format or build | Internal | - |
 | 5 | Repair round 1 | Output for a documentation comment behind a `/* */` header on its line, which answer 2A does not show | Reported; the fix puts the comment on its own line below the header; listed in the PR | Follows answer 2A's reason (the rule without an exception: a line break behind the header) | The unchanged RH8402-006 ends the run at a documentation comment and keeps it, and RH8402-003 demands the line break | 2b66e62 |
 | 6 | Repair round 1 | A test for the new RH8402-006 example (old header, documentation comment on its line) | None | `CommentBehindADelimitedHeaderOnItsLineIsReportedAndReplaced` pins the same line break through the same fix path | Internal | - |
+| 7 | Auditor | The code fix knows only `\r` and `\n` as line breaks, so it adds a line break in front of U+0085, U+2028, and U+2029 | Repair round 2 in this run, as one cause: the line terminators the fix recognizes | Newly reported files reach it; the shared helpers exist, so the repair removes copies and adds no special case | Unchanged RH8402-006: the line break that ends the run's line stays, and one is written only when text follows on that line | pending |
+| 8 | Auditor | The third copy of the set, in `CopyrightHeaderTemplateResolver.NormalizeLineEndings` | Left as it is; it stays in the deferred register | The change does not reach it | Internal | - |
+| 9 | Auditor | A configured header that is itself a `///` or `/** */` comment, with text on its line: reported, and the fix writes the header above it | Kept; listed in the PR | Follows answer 3A's reason: no text of the user is lost | RH8402-005 (unchanged) writes the header in front of a documentation comment | - |
 
 ## Follow-up candidates
 
@@ -39,4 +42,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-All roles through the second spec checker done (consistent). Next: auditor (full audit), validator, publish.
+Audited: 6e6390a (`10-auditor.md`, one medium finding). Repair round 2 open. Worklist: tests for the three Unicode terminators (test implementer); the code fix (implementer); the change doc's "The code fix is unchanged" and its 2A paragraph, which does not name the kept documentation comment (spec author). Then cleaner, spec checker, auditor on the repair, validator. At publishing, the lead updates the RH8402 lines of `squad/deferred/line-start-and-line-terminator-copies.md`.
