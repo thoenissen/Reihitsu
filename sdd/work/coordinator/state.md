@@ -26,10 +26,12 @@ Notes: #1341 is largely done on main (PR #2486, PR #2457); the RH8401 instance a
 
 ## Status
 
+Status 2026-12-27 (c): triage asked (question 1, placements): #2514 → 1.11.0, own run, no predecessors; #2515 (OQ) → 1.11.0, own run, no predecessors; #2516 (OQ) → 1.11.0, own run after #2515 (both name the RH8402 code fix and `RH8402.md`). Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (b) — #2512 (#1450), #2513 (#1355), #2510 (#1585), #2509 (#1341), #2508 (#1444); #1091 in progress (PR #2511) — `batch` applies them.
+
 Status 2026-12-27 (b): planning done; start-now set of six runs given; after-merge list in Plan.
 
 Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coordinator`; planning agent re-deriving the run graph.
 
 ## Next
 
-The maintainer starts the six runs of the start-now set; after merges, `/coordinator batch`. Maintainer: close milestone 1.10.0 on GitHub.
+Apply the maintainer's answer to triage question 1 (milestones, comments, `Decisions`, `Plan`); then `/coordinator batch`.
