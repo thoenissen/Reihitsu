@@ -1,0 +1,406 @@
+# The documentation rules judge parameters and text by what the reader sees
+
+| | |
+|---|---|
+| Status | Draft |
+| Date | 2026-12 |
+| Affected requirements | RH8030-001, RH8030-002, RH8031-002, RH8031-003, RH8101-001, RH8306-001, SHARED-DOC-009, SHARED-DOC-010, SHARED-DOC-012, SHARED-DOC-014, SHARED-DOC-015, SHARED-DOC-022, SHARED-DOC-024 (changed); RH8030-003 (added) |
+| Depends on | [The documentation rules judge the documentation the compiler writes](documentation-as-compiled.md), [Documentation rules report on every declaration that can be documented](documentation-rules-every-declaration.md) |
+
+## What
+
+- **Parameters.** A `<param>` or `<typeparam>` element documents a parameter for RH8032, RH8033, RH8101, and RH8108 only when its tag is written in lower case and is in no XML namespace, as for every other documentation element (SHARED-DOC-012, SHARED-DOC-024). The `name` attribute has to be exactly the parameter's name, as before; the spec now says so for every form of the attribute.
+- **Text.** A summary, or a description of a parameter, a type parameter, or a return value, has text only when something in it shows text. Empty markup, XML comments, processing instructions, and characters that show nothing are no text; a CDATA section with text and an element that refers to something, such as `<see cref="A"/>`, are (SHARED-DOC-010).
+- **Several summaries.** RH8030 and RH8031 report every summary without text, whatever other summaries the declaration has. RH8030 also checks later documentation comments and a summary that an `<include>` element brings in.
+- **Explicit interface implementations.** RH8030 checks a summary that is written on one. It still needs none.
+- **`__arglist`.** RH8101 does not report it.
+- **RH8306.** XML comments and processing instructions are left out of the text the rule judges, instead of counting as a gap.
+
+Nothing changes for these neighbours:
+
+- a parameter whose `<param>` element has a `name` that is not exactly its name, such as `name=" value "`, `name="va&#x200B;lue"`, `name="v\u0061lue"`, or `name="value x"`: RH8032, RH8033, RH8101, and RH8108 report it as before, and RH8102 and RH8109 judge such an element as before;
+- `<param name="value">` as the only element of an indexer with a setter: RH8102 reports it because of its position (SHARED-DOC-021);
+- an empty summary on one of several merged `extension` blocks: RH8031 reports it, although another block has a summary with text;
+- the parts of a partial method, property, indexer, or event: each is judged by its own comments;
+- a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
+- the rule pages: what they say holds as before.
+
+## Why
+
+The rules counted what is written, not what the reader gets. `<PARAM>` described a parameter although `<SUMMARY>` was no summary. `<summary><para/></summary>` passed, although the tooltip it produces is as empty as that of `<summary></summary>`. Of two summaries, an empty one was reported or not depending on which stood first, and a blank line in front of it hid it from RH8030.
+
+## Visible output changes
+
+Every input compiles. *Before* is the output of the rules before this change. Unless a table shows it, a diagnostic of another rule on the same code does not change.
+
+### 1. `<param>` and `<typeparam>` in another casing or in a namespace
+
+```csharp
+/// <summary>Service</summary>
+public class Service
+{
+    /// <summary>Runs</summary>
+    /// <PARAM name="value">Value</PARAM>
+    public void Casing(int value) { }
+
+    /// <summary>Runs</summary>
+    /// <x:param xmlns:x="urn:x" name="value">Value</x:param>
+    public void Prefix(int value) { }
+
+    /// <summary>Runs</summary>
+    /// <param xmlns="urn:x" name="value">Value</param>
+    public void Namespace(int value) { }
+
+    /// <summary>Runs</summary>
+    /// <TYPEPARAM name="T">Element</TYPEPARAM>
+    public void Generic<T>() { }
+}
+
+/// <summary>Extensions</summary>
+public static class Extensions
+{
+    /// <summary>Arrays</summary>
+    /// <TypeParam name="T">Element</TypeParam>
+    /// <Param name="values">Values</Param>
+    extension<T>(T[] values) { }
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8101 on `value` of `Casing`, `Prefix`, and `Namespace` | not reported | reported |
+| RH8108 on `T` of `Generic` | not reported | reported |
+| RH8033 on `T` and RH8032 on `values` of the extension block | not reported | reported |
+
+RH8205 reports the names in another casing, before and after. An element that an included file writes this way changes the same way.
+
+### 2. What counts as text
+
+```csharp
+/// <summary><!-- later --></summary>
+public class A { }
+
+/// <summary><para/></summary>
+public class B { }
+
+/// <summary><c></c></summary>
+public class C { }
+
+/// <summary><?pi ?></summary>
+public class D { }
+
+/// <summary><see/></summary>
+public class E { }
+
+/// <summary>&#x200B;</summary>
+public class F { }
+
+/// <summary>&#x7F;</summary>
+public class G { }
+
+/// <summary><![CDATA[ ]]></summary>
+public class H { }
+
+/// <summary><![CDATA[Reads a < b]]></summary>
+public class I { }
+
+/// <summary><c>Text</c></summary>
+public class J { }
+
+/// <summary><see cref="A"/></summary>
+public class K { }
+
+/// <summary><see langword="null"/></summary>
+public class L { }
+
+/// <summary><inheritdoc cref="J"/></summary>
+public class M { }
+
+/// <summary>&#x3164;</summary>
+public class N { }
+
+/// <summary><see cref="A"></see></summary>
+public class O { }
+
+/// <summary><see cref="A"> </see></summary>
+public class P { }
+
+/// <summary><see langword=""/></summary>
+public class Q { }
+
+/// <summary><SEE cref="A"/></summary>
+public class R { }
+
+/// <summary><a href="https://example.com"/></summary>
+public class S { }
+```
+
+| Summary of | Before | After |
+|---|---|---|
+| `A` to `H` | not reported | RH8030 on `<summary>` |
+| `I` to `O` | not reported | not reported |
+| `P`, `Q`, `R`, and `S` | not reported | RH8030 on `<summary>` |
+
+The other rules about text change the same way:
+
+```csharp
+/// <summary>Container</summary>
+/// <typeparam name="T"><para/></typeparam>
+public class Container<T>
+{
+    /// <summary>Counts</summary>
+    /// <param name="a"><!-- later --></param>
+    /// <param name="b"><![CDATA[a < b]]></param>
+    /// <returns>&#x200B;</returns>
+    public int Count(int a, int b) => 0;
+}
+
+/// <summary>Extensions</summary>
+public static class Extensions
+{
+    /// <summary><para/></summary>
+    /// <param name="value">Value</param>
+    extension(string value) { }
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8111 on `<typeparam>` | not reported | reported |
+| RH8104 on `<param name="a">` | not reported | reported |
+| RH8104 on `<param name="b">` | not reported | not reported |
+| RH8106 on `<returns>` | not reported | reported |
+| RH8031 on `<summary>` of the extension block | not reported | reported |
+
+An `<include>` element counts by what it brings in. With a file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <words><c>From the file</c></words>
+    <empty><para/></empty>
+    <markup><summary><para/></summary></markup>
+</doc>
+```
+
+```csharp
+/// <summary><include file='docs.xml' path='doc/words/*'/></summary>
+public class A { }
+
+/// <summary><include file='docs.xml' path='doc/empty/*'/></summary>
+public class B { }
+
+/// <summary><include file='missing.xml' path='doc/words/*'/></summary>
+public class C { }
+
+/// <summary>Extensions</summary>
+public static class Extensions
+{
+    /// <include file='docs.xml' path='doc/markup/*'/>
+    extension(string value) { }
+}
+```
+
+| Declaration | Before | After |
+|---|---|---|
+| `A` | not reported | not reported |
+| `B` and `C` | not reported | RH8030 on `<summary>` |
+| the extension block | not reported | RH8031 on `extension`, as for an included `<summary></summary>` |
+
+### 3. Several summaries, and summaries outside the first comment
+
+`empty.xml` holds `<doc><summary></summary></doc>`, and `both.xml` holds `<doc><summary></summary><summary>Text</summary></doc>`.
+
+```csharp
+/// <summary></summary>
+/// <summary>Text</summary>
+public class A { }
+
+/// <summary>Text</summary>
+/// <summary></summary>
+public class B { }
+
+/// <summary>Text</summary>
+
+/// <summary></summary>
+public class C { }
+
+/// <remarks>Remarks</remarks>
+
+/// <summary></summary>
+public class D { }
+
+/// <summary></summary>
+/// <summary></summary>
+public class E { }
+
+/// <summary></summary>
+public partial class F { }
+
+/// <summary>Text</summary>
+public partial class F { }
+
+/// <include file='empty.xml' path='doc/*'/>
+public class G { }
+
+/// <include file='both.xml' path='doc/*'/>
+public class H { }
+
+/// <summary>Text</summary>
+/// <include file='empty.xml' path='doc/*'/>
+public class I { }
+```
+
+| Class | RH8030 before | RH8030 after |
+|---|---|---|
+| `A` | on the empty summary | on the empty summary |
+| `B`, `C`, and `D` | not reported | on the empty summary |
+| `E` | on the first summary | on both summaries |
+| `F` | on the empty summary | on the empty summary |
+| `G`, `H`, and `I` | not reported | on the `<include>` element |
+
+```csharp
+/// <summary>Extensions</summary>
+public static class Extensions
+{
+    /// <summary></summary>
+    /// <summary>Text values</summary>
+    extension(string value) { }
+
+    /// <summary>Integer values</summary>
+    /// <summary></summary>
+    extension(int value) { }
+
+    /// <summary>Long values</summary>
+
+    /// <summary></summary>
+    extension(long value) { }
+
+    /// <summary></summary>
+    /// <summary></summary>
+    extension(char value) { }
+}
+```
+
+| Extension declaration | RH8031 before | RH8031 after |
+|---|---|---|
+| `string` | on the empty summary | on the empty summary |
+| `int` and `long` | not reported | on the empty summary |
+| `char` | on the first summary | on both summaries |
+
+### 4. Markup inside the summary of a property or indexer
+
+```csharp
+public class Box
+{
+    /// <summary>Gets<!-- c -->value</summary>
+    public int A => 0;
+
+    /// <summary>Value.<!-- c --></summary>
+    public int B => 0;
+
+    /// <summary>Gets<?pi ?>value</summary>
+    public int C => 0;
+
+    /// <summary>Gets<see cref="Box"/>value</summary>
+    public int D => 0;
+
+    /// <summary><para>Gets value</para></summary>
+    public int E => 0;
+
+    /// <summary>Gets&#32;value</summary>
+    public int F => 0;
+
+    /// <summary>Value&#46;</summary>
+    public int G => 0;
+
+    /// <summary><![CDATA[Gets value]]></summary>
+    public int H => 0;
+
+    /// <summary>Ge<!-- c -->ts value</summary>
+    public int I => 0;
+}
+```
+
+| Summary of | RH8306 before | RH8306 after |
+|---|---|---|
+| `A` and `C`, which read `Getsvalue` | reported | not reported |
+| `B` and `D` | reported | reported |
+| `E`, `F`, `G`, and `H` | not reported | not reported |
+| `I`, which reads `Gets value` | not reported | reported |
+
+### 5. An empty summary on an explicit interface implementation
+
+```csharp
+/// <summary>Resource</summary>
+public class Resource : System.IDisposable, System.ICloneable
+{
+    /// <summary></summary>
+    void System.IDisposable.Dispose() { }
+
+    object System.ICloneable.Clone() => null;
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8030 on the summary of `Dispose` | not reported | reported |
+| RH8021 on `Dispose` and `Clone` | not reported | not reported |
+
+### 6. `__arglist`
+
+```csharp
+/// <summary>Service</summary>
+public static class Service
+{
+    /// <summary>Runs</summary>
+    /// <param name="a">A</param>
+    public static void Run(int a, __arglist) { }
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8101 on `__arglist` | reported | not reported |
+
+## Decisions
+
+### Only `<param>` and `<typeparam>` in lower case and without a namespace count
+
+Decided by the maintainer for RH8032, RH8033, RH8101, and RH8108; the list is complete. The compiler and the editor accept `<PARAM>` as well, but every other documentation tag already counts only in this spelling.
+
+### A `name` that is not exactly the parameter's name documents nothing
+
+Decided by the maintainer for the same four rules; the list is complete. The compiler accepts white space around the name, a Unicode escape sequence, and a format character without a warning, but the editor shows no description for the parameter, and no other documentation rule would point that out. The value is compared after its character references are decoded, as before: `name="valu&#101;"` is the name `value`, and the editor finds it.
+
+### What counts as text
+
+Decided by the maintainer for the text of `<summary>` (RH8030, RH8031), `<param>` (RH8104), `<returns>` (RH8106), and `<typeparam>` (RH8111); the list is complete. An element without content counts only when it stands for text: `<see>`, `<seealso>`, `<paramref>`, and `<typeparamref>` that name something, `<inheritdoc>`, and an `<include>` that brings text in. Every other element counts by the text inside it. A character that shows nothing, a format or control character, counts as white space; U+3164 and U+2800 count as text. A CDATA section counts by its characters, because the editor shows them.
+
+These cases follow from the answer:
+
+- `<see langword=""/>` names nothing, and `<see cref="A"> </see>` shows only the blank between its tags, so neither is text; `<see cref="A"></see>` is the same element as `<see cref="A"/>`, and the editor shows the name.
+- `<SEE cref="A"/>` is no `<see>` element, because a tag name counts in one spelling only, and `<a href="…"/>` is one of the other elements.
+
+### Every summary without text is reported
+
+Decided by the maintainer for RH8030 and RH8031, whatever other summaries the declaration has. The editor shows only the first summary, so the tooltip can be empty although a text exists. The same answer places the diagnostic of an included summary for RH8030 on the `<include>` element. An `<include>` element that brings in an empty summary next to one with text is reported for the same reason, once, because the element is one place in the source.
+
+### Only XML comments and processing instructions disappear from the text of RH8306
+
+Decided by the maintainer: text inside a nested element or a CDATA section, and character references, stay as they are read today. The summary of `I` in entry 4 follows from it, since a comment inside a word disappears like any other.
+
+### An empty summary on an explicit interface implementation is reported
+
+Decided by the maintainer: such an implementation needs no documentation, but a summary that is written on it has to say something.
+
+### `__arglist` is not reported
+
+Decided by the maintainer for RH8101: no `<param>` element can name it.
+
+## Alternatives considered
+
+- **Count a parameter as documented exactly when the compiler binds the element** — rejected by the maintainer: the compiler binds `<PARAM name="value">` and `name=" value "`, but the first is spelled like no other tag that counts, and the editor finds no description under the second.
+- **Count a CDATA section as no text** — rejected by the maintainer: the reader sees its characters.
+- **Report an empty summary only when no other summary has text** — rejected by the maintainer: the tooltip of `A` and `F` in entry 3 is empty, and an empty `<returns>` element next to one with text is reported as well.
+- **Judge RH8306 on the text as the reader sees it** — rejected by the maintainer: it adds reports for rare spellings only.
+- **Count white space inside a `<see>` element as nothing** — rejected: the editor then shows the blank and not the name.

@@ -656,7 +656,9 @@ is reported.
 
 A rule that requires the declarations of its element kind to be documented MUST NOT report a method, property, indexer, event, operator, or conversion operator declaration that explicitly implements an interface member — one whose name is qualified by the interface, such as `void IDisposable.Dispose()` — whatever its documentation and whichever type or interface declares it.
 
-Why: An explicit implementation can only be reached through the interface, so the editor and the generated documentation lead the reader to the interface member it implements, and that member carries the description. A summary on the implementation would only repeat it, and it would drift when the interface member changes.
+The exemption is from having to be documented only. An element that the documentation of such an implementation holds is judged by the rule that checks the element, so RH8030-001 reports a `<summary>` without text on it.
+
+Why: An explicit implementation can only be reached through the interface, so the editor and the generated documentation lead the reader to the interface member it implements, and that member carries the description. A summary on the implementation would only repeat it, and it would drift when the interface member changes. That is no reason to pass over a summary that is written and says nothing.
 
 Example — RH8021, which checks the methods of the private group:
 
@@ -707,11 +709,21 @@ public interface IDerived : IContract
 
 ### SHARED-DOC-010 — A summary without text
 
-A `<summary>` element MUST count as without text when it is an empty element (`<summary/>`) or when its content is only white space and line breaks. The `///` that continues a documentation comment on a new line, and the `*` or run of `*` that starts a line of a `/** */` comment after its leading white space, MUST count as line breaks, not as text; any other `*`, such as one after a space or in the middle of a line, is text. White space is every character that Unicode classifies as white space — a space, a tab, or a no-break space (`&#160;`) among them — whether written directly or as a character reference such as `&#32;`. A `<summary>` whose content has a character that is neither white space nor a line break MUST count as having text.
+A `<summary>` element MUST count as without text exactly when nothing in its content counts as text, at any depth:
 
-This requirement covers a `<summary>` whose content is text and character references only; a `<summary>` that contains an XML element, an XML comment, a CDATA section, or a processing instruction is not covered. A `<summary>` whose content is white space, line breaks, and at least one format character that renders nothing — Unicode category Cf, such as a zero-width space (`&#x200B;`), a zero-width no-break space (`&#xFEFF;`), a word joiner (`&#x2060;`), or a soft hyphen (`&#xAD;`) — is not covered either.
+- **A character** counts as text unless it is white space, a format character (Unicode category Cf), such as a zero-width space (`&#x200B;`) or a soft hyphen (`&#xAD;`), or a control character (Unicode category Cc), such as `&#x7F;`. White space is every character that Unicode classifies as white space, a no-break space (`&#160;`) among them. Every other character counts, also one that shows nothing, such as U+3164 or U+2800. It makes no difference whether a character is written directly, as a character reference, or in a CDATA section.
+- **The start of a line of the comment** — the `///` of a documentation comment, and the `*` or run of `*` that starts a line of a `/** */` comment after its leading white space — is part of the line break and does not count. Any other `*`, such as one after a space or in the middle of a line, is a character.
+- **A `<paramref>` or `<typeparamref>` element** counts as text when one of its attributes has a value that holds a character that counts, such as `name="value"`. So does **a `<see>` or `<seealso>` element** with such an attribute, such as `cref`, `langword`, or `href`, when nothing, not even white space, stands between its tags.
+- **An `<inheritdoc>` element** counts as text.
+- **An `<include>` element** counts as text when the content the compiler puts in its place does. One whose file or whose content the compiler does not find brings in nothing and does not count.
+- **Every other element**, and a `<paramref>`, `<typeparamref>`, `<see>`, or `<seealso>` element that does not count for its attributes, counts as text when its own content does.
+- **An XML comment and a processing instruction** do not count, whatever they hold.
 
-Why: The summary is the one line the editor's tooltip and the generated documentation show for an element. A summary of whitespace shows nothing, so it leaves the reader exactly where a missing summary would, while it looks as if the element were documented.
+The tag names are compared as SHARED-DOC-024 states, so `<SEE cref="A"/>` is one of the other elements. An `<include>` element in documentation that SHARED-DOC-025 discards MUST be judged as if the XML outside the judged element were well-formed.
+
+This requirement does not cover an `<include>` element inside an element whose own XML is malformed.
+
+Why: The summary is the one line the editor's tooltip and the generated documentation show for an element. A summary that shows nothing leaves the reader exactly where a missing summary would, while it looks as if the element were documented. Whether markup stands in it does not matter: an empty paragraph, an XML comment, or a character without a glyph gives the reader no more than a blank does. U+3164 is a letter and U+2800 a symbol to Unicode, so no category tells that they show nothing. A CDATA section is only another way to write characters, and the editor shows them. An element such as `<see cref="A"/>` or `<paramref name="value"/>` has no text of its own, but the editor writes the name it refers to in its place, and `<inheritdoc>` and `<include>` take the text from elsewhere. The editor writes that name for a `<see>` element only when nothing stands between its tags; otherwise it shows what stands there.
 
 Example — RH8030:
 
@@ -776,6 +788,163 @@ public class G
  * </summary>
  */
 public class H
+{
+}
+```
+
+Example — RH8030, on content without text and, below, content with text:
+
+```csharp
+/// {|RH8030:<summary><!-- later --></summary>|}
+public class A
+{
+}
+
+/// {|RH8030:<summary><para/></summary>|}
+public class B
+{
+}
+
+/// {|RH8030:<summary><c></c></summary>|}
+public class C
+{
+}
+
+/// {|RH8030:<summary><?pi ?></summary>|}
+public class D
+{
+}
+
+/// {|RH8030:<summary><see/></summary>|}
+public class E
+{
+}
+
+/// {|RH8030:<summary>&#x200B;</summary>|}
+public class F
+{
+}
+
+/// {|RH8030:<summary>&#x7F;</summary>|}
+public class G
+{
+}
+
+/// {|RH8030:<summary><![CDATA[ ]]></summary>|}
+public class H
+{
+}
+
+/// {|RH8030:<summary>
+/// <para>
+/// <c>&#xAD;</c>
+/// </para>
+/// </summary>|}
+public class O
+{
+}
+
+/// {|RH8030:<summary><see langword=""/></summary>|}
+public class P
+{
+}
+
+/// {|RH8030:<summary><see cref="A"> </see></summary>|}
+public class Q
+{
+}
+
+/// {|RH8030:<summary><SEE cref="A"/></summary>|}
+public class R
+{
+}
+
+/// {|RH8030:<summary><a href="https://example.com"/></summary>|}
+public class X
+{
+}
+```
+
+```csharp
+/// <summary><![CDATA[Reads a < b]]></summary>
+public class I
+{
+}
+
+/// <summary><c>Text</c></summary>
+public class J
+{
+}
+
+/// <summary><see cref="J"/></summary>
+public class K
+{
+}
+
+/// <summary><see langword="null"/></summary>
+public class L
+{
+}
+
+/// <summary><inheritdoc cref="J"/></summary>
+public class M
+{
+}
+
+/// <summary>&#x3164;</summary>
+public class N
+{
+}
+
+/// <summary><para><see cref="J"></see></para></summary>
+public class S
+{
+}
+
+/// <summary><see cref="J">Text</see></summary>
+public class T
+{
+}
+
+/// <summary><seealso href="https://example.com"/></summary>
+public class U
+{
+}
+
+/// <summary><typeparamref name="TItem"/></summary>
+/// <typeparam name="TItem">Item</typeparam>
+public class V<TItem>
+{
+}
+
+/// <summary><SEE>Text</SEE></summary>
+public class W
+{
+}
+```
+
+Example — RH8030, with a file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <words><c>From the file</c></words>
+    <empty><para/></empty>
+</doc>
+```
+
+```csharp
+/// <summary><include file='docs.xml' path='doc/words/*'/></summary>
+public class A
+{
+}
+
+/// {|RH8030:<summary><include file='docs.xml' path='doc/empty/*'/></summary>|}
+public class B
+{
+}
+
+/// {|RH8030:<summary><include file='missing.xml' path='doc/words/*'/></summary>|}
+public class C
 {
 }
 ```
@@ -873,11 +1042,15 @@ public static class Extensions
 
 ### SHARED-DOC-012 — A parameter is documented by a top-level element with its name
 
-A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for the type parameters of a partial type the one SHARED-DOC-026 states. Documentation that SHARED-DOC-025 discards documents no parameter.
+A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The tag names are compared as SHARED-DOC-024 states, in an included file as well, so neither `<PARAM name="value">` nor a `<param>` element in an XML namespace documents a parameter. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`.
 
-This requirement covers a parameter or type parameter with a name, a `name` attribute without white space before or after the name and without a C# Unicode escape sequence (such as `\u0061`) or a format character (Unicode category Cf, such as `&#x200B;`) in it, and documentation with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace. An included file is covered when it is well-formed XML and writes the tag names the same way.
+The value of the `name` attribute is its text with character references decoded, and nothing else is done to it: a value with white space in front of or behind the name, with a Unicode escape sequence such as `\u0061`, or with a format character differs from the name and MUST NOT count, although the compiler accepts it. The attribute name MUST be matched case-sensitively, as SHARED-DOC-016 matches it.
 
-Why: The compiler and documentation tools pair a `<param>` or `<typeparam>` with the parameter whose name it carries, and that name is the identifier's value, without the `@` that only lets a keyword be used as a name, with its escape sequences decoded, and with its format characters removed, as C# does when it compares identifiers. One with a different name, or one inside `<remarks>` or another element, describes nothing that the tooltip shows for the parameter. Whether the description has text is a separate rule.
+The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for the type parameters of a partial type the one SHARED-DOC-026 states. Documentation that SHARED-DOC-025 discards documents no parameter.
+
+This requirement covers a parameter or type parameter with a name. An included file is covered when it is well-formed XML.
+
+Why: The compiler and documentation tools pair a `<param>` or `<typeparam>` with the parameter whose name it carries, and that name is the identifier's value, without the `@` that only lets a keyword be used as a name, with its escape sequences decoded, and with its format characters removed, as C# does when it compares identifiers. One with a different name, or one inside `<remarks>` or another element, describes nothing that the tooltip shows for the parameter. The compiler also accepts a `name` attribute with an escape sequence, a format character, or white space around the name, but it writes the value unchanged into the documentation, and the editor then finds no description for the parameter; no other documentation rule would point that out. The compiler and the editor accept `<PARAM>` too, but a tag name counts only in one spelling, as for every other documentation element. Whether the description has text is a separate rule.
 
 Example — RH8032 and RH8033:
 
@@ -985,6 +1158,106 @@ public static class Extensions
     /// <typeparam name="U">Element</typeparam>
     /// <param name="queue">Queue</param>
     extension<\u0055>(Queue<U> queue)
+    {
+    }
+}
+```
+
+Example — RH8101 and RH8108, on tag names that do not count:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <PARAM name="value">Value</PARAM>
+    public void Casing(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <x:param xmlns:x="urn:x" name="value">Value</x:param>
+    public void Prefix(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param xmlns="urn:x" name="value">Value</param>
+    public void Namespace(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <TYPEPARAM name="T">Element</TYPEPARAM>
+    public void Generic<{|RH8108:T|}>()
+    {
+    }
+}
+```
+
+Example — RH8101, on the value of the `name` attribute; `&#101;` is the character `e`:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name=" value ">Value</param>
+    public void Spaces(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="va&#x200B;lue">Value</param>
+    public void FormatCharacter(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="v\u0061lue">Value</param>
+    public void Escape(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="value x">Value</param>
+    public void TwoWords(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param Name="value">Value</param>
+    public void AttributeCasing(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="valu&#101;">Value</param>
+    public void CharacterReference(int value)
     {
     }
 }
@@ -1366,13 +1639,39 @@ public class C<T>
 }
 ```
 
+Example — RH8104, RH8106, and RH8111, on markup with and without text:
+
+```csharp
+/// <summary>
+/// Container
+/// </summary>
+/// {|RH8111:<typeparam name="T"><para/></typeparam>|}
+/// <typeparam name="U"><see cref="string"/></typeparam>
+public class C<T, U>
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8104:<param name="a"><!-- later --></param>|}
+    /// <param name="b"><![CDATA[a < b]]></param>
+    /// {|RH8106:<returns>&#x200B;</returns>|}
+    public int M(int a, int b) => 0;
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <returns><see langword="true"/></returns>
+    public bool N() => true;
+}
+```
+
 ### SHARED-DOC-015 — Parameter descriptions follow the order of the parameters
 
 A rule that checks whether the `<param>` elements of a declaration's documentation comment match the declaration's parameters, or its `<typeparam>` elements the declaration's type parameters, MUST pair the elements at the top level of the declaration's documentation comments, as SHARED-DOC-004 defines them, with the parameters by position, counted on from one comment to the next (SHARED-DOC-027): the first element with the first parameter, the second element with the second parameter, and so on, counting every element whether or not it has a name. It MUST report an element whose `name` attribute differs from the name of the parameter in the same position, compared as SHARED-DOC-012 compares a `name` attribute with a parameter's name, and an element whose position is after the last parameter. It MUST NOT report an element that has no `name` attribute or whose `name` attribute is empty or only white space, an element nested inside another element, or a parameter that has no element.
 
 The parameters of a declaration are the ones its own parameter list declares, and its type parameters the ones its own type parameter list declares; for an extension block, the parameter is its receiver. A declaration without such a list has none, so every element with a name is after the last parameter and MUST be reported. This includes a part of a partial type whose parameter list another part carries, and a union, whose case types are types and not parameters. A parameter without a name — the receiver of `extension(string)`, or the `__arglist` of a parameter list — still takes its position, and every name differs from it, `__arglist` included.
 
-The tag names are compared as SHARED-DOC-024 states. This requirement covers a `name` attribute whose value is empty, only white space, a C# identifier that SHARED-DOC-012 covers, or `__arglist`. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
+The tag names are compared as SHARED-DOC-024 states. This requirement covers a `name` attribute whose value is empty, only white space, a C# identifier without a Unicode escape sequence or a format character in it, or `__arglist`. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
 
 Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. That holds just the same when the signature has no parameters at all: the description documents something that does not exist. The compiler binds no element to a parameter without a name. A partial type's documentation is read part by part in its files, and the compiler warns about a `<param>` element on the part that does not carry the parameter list, and only there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
 
@@ -2225,7 +2524,7 @@ A rule that reports a declaration because its documentation lacks an element the
 
 Which parts a rule can report is not changed. The defining part of a partial constructor is not reported (SHARED-DIAG-013), and a part in generated code is not reported (SHARED-DIAG-001). When only the file that holds one part is generated, by its name or its `<auto-generated>` comment, the part in the other file is still judged as the first paragraph states. When either part carries the `[GeneratedCode]` attribute, neither part is reported, because the attribute marks the whole member as generated.
 
-This requirement covers every documentation comment that a part of a partial member carries. It decides which documentation the part is judged by, not the verdict on documentation that the rule's own requirements leave open, such as a `<Param>` element or a `name` attribute written in a form they do not cover, or an included file that is not well-formed XML. For such documentation, it states one thing: the part MUST be reported exactly when the rule would report a declaration in one part that has the same leading trivia, whatever the other part carries. The parts of a partial type are judged together, as SHARED-DOC-026 states.
+This requirement covers every documentation comment that a part of a partial member carries. It decides which documentation the part is judged by, not the verdict on documentation that the rule's own requirements leave open, such as an included file that is not well-formed XML. For such documentation, it states one thing: the part MUST be reported exactly when the rule would report a declaration in one part that has the same leading trivia, whatever the other part carries. The parts of a partial type are judged together, as SHARED-DOC-026 states.
 
 Why: Each part of a partial member carries a documentation comment of its own, written and read where that part stands, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, stays silent about a part whose comment describes nothing, and gives the same two comments a different result when the parts swap them. Judged by its own comment, each part gets the verdict its reader can check in front of it. Where something other than white space stands between two documentation comments, the compiler reads only the comments behind it; a part whose comments were all joined would count elements that the compiler ignores, and moving a member's comment to a part would change its verdict. The compiler likewise keeps no element of documentation whose XML is not well-formed; judged by the other part's comment instead, a broken comment would be reported or not depending on what stands elsewhere, while the same comment on a declaration in one part always has the same verdict. The price is that a member that inherits no documentation needs its full description on both hand-written parts: each part needs a comment with a summary, and `<inheritdoc/>` stands for the description only where there is one to inherit (RH8203).
 
@@ -2819,7 +3118,7 @@ public partial class C
 }
 ```
 
-Example — RH8101, with a `name` attribute and a tag name in a form that SHARED-DOC-012 leaves open; the defining part of `Start` gets the verdict of `Run`, and that of `Stop` the verdict of `Close`:
+Example — RH8101, with a `name` attribute and a tag name that do not count (SHARED-DOC-012); the defining part of `Start` gets the verdict of `Run`, and that of `Stop` the verdict of `Close`:
 
 ```csharp
 /// <summary>
@@ -2853,7 +3152,7 @@ public partial class C
     /// Closes
     /// </summary>
     /// <Param name="value">Value</Param>
-    public void Close(int value)
+    public void Close(int {|RH8101:value|})
     {
     }
 
@@ -2861,7 +3160,7 @@ public partial class C
     /// Stops
     /// </summary>
     /// <Param name="value">Value</Param>
-    public partial void Stop(int value);
+    public partial void Stop(int {|RH8101:value|});
 
     /// <summary>
     /// Stops
@@ -2907,9 +3206,9 @@ class C
 
 ### SHARED-DOC-024 — Documentation tags are matched exactly
 
-A documentation rule that looks for an element by its tag name MUST compare the name character by character, case included, and MUST NOT take an element that is in an XML namespace for a documentation element (SHARED-DOC-023). So `<Summary>`, `<x:summary xmlns:x="urn:x">`, and `<summary xmlns="urn:x">` are no `<summary>` element: they document nothing, and no rule about the summary reports them. The same MUST hold for `inheritdoc`, `returns`, `value`, and the names RH8309-001 orders, for `param` and `typeparam` in the rules that check a written element (RH8102 to RH8104 and RH8109 to RH8111), and for the elements that an `<include>` element brings in. An element written with a start tag is identified by the name in its start tag.
+A documentation rule that looks for an element by its tag name MUST compare the name character by character, case included, and MUST NOT take an element that is in an XML namespace for a documentation element (SHARED-DOC-023). So `<Summary>`, `<x:summary xmlns:x="urn:x">`, and `<summary xmlns="urn:x">` are no `<summary>` element: they document nothing, and no rule about the summary reports them. The same MUST hold for `inheritdoc`, `returns`, `value`, and the names RH8309-001 orders, for `param` and `typeparam`, both in the rules that check a written element (RH8102 to RH8104 and RH8109 to RH8111) and in those that require one (SHARED-DOC-012), for the elements that stand for text (SHARED-DOC-010), and for the elements that an `<include>` element brings in. An element written with a start tag is identified by the name in its start tag.
 
-Four questions are decided elsewhere: which elements mark text that is still to be written (RH8204-001 matches `placeholder` in any letter case and in any namespace), which elements describe a parameter (SHARED-DOC-012 covers `param` and `typeparam` in lower case only), which elements hold sample code (RH8107-003 and RH8202-001), and which elements leave a union unjudged (SHARED-DOC-019).
+Three questions are decided elsewhere: which elements mark text that is still to be written (RH8204-001 matches `placeholder` in any letter case and in any namespace), which elements hold sample code (RH8107-003 and RH8202-001), and which elements leave a union unjudged (SHARED-DOC-019).
 
 Why: XML names are case-sensitive and belong to a namespace. The compiler copies `<Summary>` into the documentation as it is written, and a tool that shows the summary does not find it, so the reader sees what a missing summary shows. A rule that accepted it, or reported it as a wrong summary, would disagree with that documentation. RH8205 reports the wrong casing itself.
 
@@ -2963,7 +3262,7 @@ public class C
 }
 ```
 
-Example — RH8102 to RH8104 report nothing here, although the element names no parameter of the method and has no text:
+Example — RH8102 to RH8104 report nothing here, although neither element names a parameter of the method and the first has no text:
 
 ```csharp
 public class C
