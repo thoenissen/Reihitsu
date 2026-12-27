@@ -4,12 +4,13 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8402-003, RH8402-005 (example added), RH8402-006 (clarified), SHARED-FIX-003 (clarified) |
+| Affected requirements | RH8402-003, RH8402-005 (clarified, example added), RH8402-006 (clarified), SHARED-FIX-003 (clarified) |
 
 ## What
 
 - **RH8402-003**: a file is reported when its text continues behind the configured header on the header's last line. Before, the header was compared as a prefix, and the requirement did not cover such a file. White space there stays without effect, and a configured header that ends with a line break brings the required line break itself.
 - **RH8402-006** now also states what the fix already does for a run of leading comments in which only some contain the word `copyright`: it replaces the whole run. This is a clarification; the output does not change. It also states the line break the fix already writes between the header and a documentation comment on the line of the run's last comment. **SHARED-FIX-003**, which keeps a fix from dropping a comment, names this run as an exception.
+- **RH8402-005** and **RH8402-006** now say that a line break is any line terminator RH8402-003 names. The fix is brought in line with that: it knew only `\r` and `\n`, and wrote a second line break in front of U+0085, U+2028, and U+2029 (change 5).
 
 ## Why
 
@@ -139,6 +140,34 @@ Before: not reported. After: reported, and the fix gives
 /* Licensed under MIT. */ namespace N;
 ```
 
+A configured header that is itself a documentation comment, such as `/// <copyright>Example</copyright>`, gives the same result, although it contains the word: the fix keeps a documentation comment, and writes the header above it (RH8402-005). `/// <copyright>Example</copyright> extra` was not reported before, and now stays below the new header.
+
+### 5. A line that ends in U+0085, U+2028, or U+2029
+
+The configured header is `// Copyright (c) Example.`. The first line of the file ends in U+2028, which the blocks show as a line break.
+
+```csharp
+// Copyright (c) Old Corp.
+namespace N;
+```
+
+Before: reported, and the fix gives
+
+```csharp
+// Copyright (c) Example.
+
+namespace N;
+```
+
+After: reported, and the fix, which keeps the U+2028 as the line break behind the header (RH8402-006), gives
+
+```csharp
+// Copyright (c) Example.
+namespace N;
+```
+
+The same holds for the files changes 1 to 3 newly report, for a file that starts with such a line break in front of a comment without the word `copyright`, and for a configured header that itself ends with one of the three characters: the blank line is no longer added.
+
 ## Decisions
 
 ### Text behind the header is reported, and the fix replaces all leading comments (maintainer, answer 1A)
@@ -147,15 +176,19 @@ The header must be followed by a line break or the end of the file. The fix repl
 
 ### Code behind a delimited header is reported without a fix (maintainer, answer 2A)
 
-Any text on the header's last line counts, also code behind a `*/`; a `// note` there is reported and removed by the fix (change 3). The alternative was to report only further comment text. The rule compares the characters of the file: a boundary at the end of the comment would accept `/* Copyright (c) Example. */ // note` as the agreed header.
+Any text on the header's last line counts, also code behind a `*/`; a `// note` there is reported and removed by the fix (change 3). A documentation comment there is reported too, but kept: it ends the run of comments the fix replaces (RH8402-006), so the fix puts it on the line below the header. The maintainer was not shown that case; it follows from this answer. The alternative was to report only further comment text. The rule compares the characters of the file: a boundary at the end of the comment would accept `/* Copyright (c) Example. */ // note` as the agreed header.
 
 ### A leading comment without the word `copyright` stays (maintainer, answer 3A)
 
 RH8402-005 holds for the newly reported files as well: the fix keeps the old line below the new header, also when the header then stands in the file twice (change 4). The alternatives were to replace the line, or to offer no fix.
 
-### The code fix is unchanged
+### The newly reported files get the existing fix
 
-The newly reported files get the fix that every other wrong header gets. No case of its own is added for a file that starts with the right words.
+They get the fix that every other wrong header gets. No case of its own is added for a file that starts with the right words.
+
+### The fix recognizes the line breaks the analyzer recognizes
+
+The fix's shorter list of line breaks was a bug against RH8402-006, which has it write a line break only when text follows on the line. It is corrected here, for old headers too, because the newly reported files reach it (change 5).
 
 ## Alternatives considered
 
