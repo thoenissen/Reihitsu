@@ -65,11 +65,9 @@ public class RH8107VoidReturnValueMustNotBeDocumentedCodeFixProvider : ReihitsuC
             return;
         }
 
-        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
-
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (DocumentationCommentCodeFixUtilities.CanRemoveElement(root, sourceText, diagnostic.Location.SourceSpan, "returns") == false)
+            if (DocumentationCommentCodeFixUtilities.CanRemoveElement(root, diagnostic.Location.SourceSpan) == false)
             {
                 continue;
             }

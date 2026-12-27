@@ -592,9 +592,10 @@ internal static class DocumentationAnalysisUtilities
             return true;
         }
 
-        var modifiers = PartialTypeDocumentation.Get(declaration, semanticModel, cancellationToken)?.Modifiers ?? declaration.Modifiers;
+        var isPrivate = PartialTypeDocumentation.Get(declaration, semanticModel, cancellationToken)?.IsPrivate
+                            ?? IsPurePrivateDeclaration(declaration, declaration.Modifiers);
 
-        return IsPurePrivateDeclaration(declaration, modifiers) == (accessibilityGroup == DocumentationAccessibilityGroup.Private);
+        return isPrivate == (accessibilityGroup == DocumentationAccessibilityGroup.Private);
     }
 
     /// <summary>
@@ -612,6 +613,37 @@ internal static class DocumentationAnalysisUtilities
     {
         return declaration.Parent is EnumDeclarationSyntax enumDeclaration
                && MatchesAccessibilityGroup(enumDeclaration, accessibilityGroup, semanticModel, cancellationToken);
+    }
+
+    /// <summary>
+    /// Determines whether the declaration belongs to the private documentation group: a static constructor always does, every
+    /// other declaration when its accessibility, declared or by default, is purely <c>private</c>
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="modifiers">Modifiers of the declaration, for a partial type those of all its parts</param>
+    /// <returns><see langword="true"/> if the declaration belongs to the private documentation group</returns>
+    internal static bool IsPurePrivateDeclaration(MemberDeclarationSyntax declaration, SyntaxTokenList modifiers)
+    {
+        // No code can call a static constructor, so neither its container nor a modifier C# rejects gives it an accessibility
+        if (declaration is ConstructorDeclarationSyntax
+            && modifiers.Any(SyntaxKind.StaticKeyword))
+        {
+            return true;
+        }
+
+        var hasPrivateModifier = modifiers.Any(SyntaxKind.PrivateKeyword);
+        var hasNonPrivateModifier = modifiers.Any(SyntaxKind.PublicKeyword)
+                                    || modifiers.Any(SyntaxKind.InternalKeyword)
+                                    || modifiers.Any(SyntaxKind.ProtectedKeyword)
+                                    || modifiers.Any(SyntaxKind.FileKeyword);
+
+        if (hasPrivateModifier || hasNonPrivateModifier)
+        {
+            return hasPrivateModifier
+                   && hasNonPrivateModifier == false;
+        }
+
+        return DeclarationModifierUtilities.GetDefaultAccessibility(declaration) == Accessibility.Private;
     }
 
     /// <summary>
@@ -738,37 +770,6 @@ internal static class DocumentationAnalysisUtilities
                                                                                                                                     baseConstructor)
                                                                                     && compilation.IsSymbolAccessibleWithin(baseConstructor,
                                                                                                                             declaringType)) == true;
-    }
-
-    /// <summary>
-    /// Determines whether the declaration belongs to the private documentation group: a static constructor always does, every
-    /// other declaration when its accessibility, declared or by default, is purely <c>private</c>
-    /// </summary>
-    /// <param name="declaration">Declaration</param>
-    /// <param name="modifiers">Modifiers of the declaration, for a partial type those of all its parts</param>
-    /// <returns><see langword="true"/> if the declaration belongs to the private documentation group</returns>
-    private static bool IsPurePrivateDeclaration(MemberDeclarationSyntax declaration, SyntaxTokenList modifiers)
-    {
-        // No code can call a static constructor, so neither its container nor a modifier C# rejects gives it an accessibility
-        if (declaration is ConstructorDeclarationSyntax
-            && modifiers.Any(SyntaxKind.StaticKeyword))
-        {
-            return true;
-        }
-
-        var hasPrivateModifier = modifiers.Any(SyntaxKind.PrivateKeyword);
-        var hasNonPrivateModifier = modifiers.Any(SyntaxKind.PublicKeyword)
-                                    || modifiers.Any(SyntaxKind.InternalKeyword)
-                                    || modifiers.Any(SyntaxKind.ProtectedKeyword)
-                                    || modifiers.Any(SyntaxKind.FileKeyword);
-
-        if (hasPrivateModifier || hasNonPrivateModifier)
-        {
-            return hasPrivateModifier
-                   && hasNonPrivateModifier == false;
-        }
-
-        return DeclarationModifierUtilities.GetDefaultAccessibility(declaration) == Accessibility.Private;
     }
 
     #endregion // Methods

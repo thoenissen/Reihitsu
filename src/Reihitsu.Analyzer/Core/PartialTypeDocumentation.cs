@@ -39,18 +39,18 @@ internal sealed class PartialTypeDocumentation
     /// <summary>
     /// Constructor
     /// </summary>
-    /// <param name="modifiers">Modifiers of all parts</param>
+    /// <param name="isPrivate">Whether the type belongs to the private documentation group</param>
     /// <param name="documentation">Documentation of the hand-written parts</param>
     /// <param name="partWithoutSummary">The part that carries the diagnostic of a missing summary</param>
     /// <param name="partWithoutTypeParameters">The part that carries the diagnostics of undescribed type parameters</param>
     /// <param name="documentedGeneratedParts">The parts in generated code that have a documentation comment</param>
-    private PartialTypeDocumentation(SyntaxTokenList modifiers,
+    private PartialTypeDocumentation(bool isPrivate,
                                      XElement documentation,
                                      MemberDeclarationSyntax partWithoutSummary,
                                      MemberDeclarationSyntax partWithoutTypeParameters,
                                      ImmutableArray<MemberDeclarationSyntax> documentedGeneratedParts)
     {
-        Modifiers = modifiers;
+        IsPrivate = isPrivate;
         Documentation = documentation;
         PartWithoutSummary = partWithoutSummary;
         PartWithoutTypeParameters = partWithoutTypeParameters;
@@ -62,9 +62,10 @@ internal sealed class PartialTypeDocumentation
     #region Properties
 
     /// <summary>
-    /// Modifiers of all parts, the parts in generated code included
+    /// Whether the type belongs to the private documentation group, which the modifiers of all its parts decide together, the
+    /// parts in generated code included (SHARED-DOC-002)
     /// </summary>
-    internal SyntaxTokenList Modifiers { get; }
+    internal bool IsPrivate { get; }
 
     /// <summary>
     /// Expanded documentation of the hand-written parts together, or <see langword="null"/> when none has a documentation
@@ -189,7 +190,11 @@ internal sealed class PartialTypeDocumentation
             }
         }
 
-        return new PartialTypeDocumentation(SyntaxFactory.TokenList(parts.SelectMany(static part => part.Modifiers)),
+        // Every part has the same container, so the first one stands for the accessibility the type has by default
+        var isPrivate = DocumentationAnalysisUtilities.IsPurePrivateDeclaration(parts[0],
+                                                                                SyntaxFactory.TokenList(parts.SelectMany(static part => part.Modifiers)));
+
+        return new PartialTypeDocumentation(isPrivate,
                                             documentation,
                                             malformedPart ?? firstPart,
                                             malformedPart ?? documentedParts.FirstOrDefault(),
