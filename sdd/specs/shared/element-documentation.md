@@ -5,9 +5,9 @@
 | ID prefix | SHARED-DOC |
 | Status | Active |
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
-| Uses | FMT-DOC-013, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
+| Uses | FMT-DOC-013, RH8031-001, RH8107-003, RH8202-001, RH8205-003, RH8309-001, SHARED-COMMENT-001, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-006, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
-This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
+This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, how a partial type is judged as a whole, which spelling of a tag name counts, what documentation with malformed XML counts for, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
 ## Non-goals
 
@@ -22,7 +22,7 @@ This spec covers the rules that require one kind of element to be documented. It
 
 A rule MUST check the declarations of the element kind it names wherever they are declared — in a namespace, at file level, or nested in a class, struct, interface, record, record struct, union, enum, or extension block — and MUST decide each declaration on its own: whether a containing declaration is documented MUST NOT change whether a nested one is reported.
 
-This requirement covers an element with a single declaration and each part of a method, property, indexer, event, or constructor declared in a defining and an implementing part, which is a declaration of its own here and is judged as SHARED-DOC-022 specifies. A partial type declared in several parts is not covered.
+This requirement covers an element with a single declaration and each part of a method, property, indexer, event, or constructor declared in a defining and an implementing part, which is a declaration of its own here and is judged as SHARED-DOC-022 specifies. A type declared in several parts with the `partial` modifier is one declaration here and is judged as SHARED-DOC-025 specifies.
 
 Why: Each element has its own entry in the generated documentation and its own tooltip in the editor. A documented container says nothing about what a nested element is for, and an undocumented container is reported by its own rule.
 
@@ -74,9 +74,9 @@ A declaration MUST belong to exactly one of two groups, decided by its own kind 
 
 The accessibility of the containing declarations MUST NOT change the group.
 
-This requirement covers every declaration except a partial type declared in several parts.
+The modifiers of a type declared in several parts are the modifiers of all its parts together (SHARED-DIAG-004), so every part belongs to the one group of the type, whichever part writes the access modifier.
 
-Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public; a partial type declared in several parts is the exception, because it takes the accessibility that any of its parts declares. A static constructor cannot state an accessibility, in an interface as little as in a class, and no code can call it: it is always an implementation detail of the type that declares it, so the accessibility that other members of that type have by default says nothing about it. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
+Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public. A partial type takes the accessibility that any of its parts declares, so a part that omits it says nothing about the type. A static constructor cannot state an accessibility, in an interface as little as in a class, and no code can call it: it is always an implementation detail of the type that declares it, so the accessibility that other members of that type have by default says nothing about it. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
 
 Example — RH8001, which checks the non-private group:
 
@@ -148,6 +148,40 @@ public class Outer
 public struct S
 {
     class {|RH8002:InStruct|}
+    {
+    }
+}
+```
+
+Example — RH8001 and RH8002, on partial types; the second part of `Visible` and the first part of `Shown` write no access modifier, but the types are in the non-private group, and each type is reported once (SHARED-DOC-025):
+
+```csharp
+/// <summary>
+/// Outer
+/// </summary>
+public class Outer
+{
+    public partial class {|RH8001:Visible|}
+    {
+    }
+
+    partial class Visible
+    {
+    }
+
+    partial class {|RH8001:Shown|}
+    {
+    }
+
+    internal partial class Shown
+    {
+    }
+
+    partial class {|RH8002:Hidden|}
+    {
+    }
+
+    private partial class Hidden
     {
     }
 }
@@ -262,13 +296,11 @@ public class Outer
 
 ### SHARED-DOC-004 — The documentation comments of a declaration precede it
 
-The documentation comments of a declaration MUST be the `///` and `/** */` comments in its leading trivia, which comes before the declaration's first token — its first attribute list, modifier, keyword, or name. A documentation comment between an attribute list and the rest of the declaration MUST NOT belong to the declaration. Ordinary comments, preprocessor directives, and disabled text between the last documentation comment and the declaration MUST NOT separate them.
+The documentation comments of a declaration MUST be the `///` and `/** */` comments in its leading trivia, which comes before the declaration's first token — its first attribute list, modifier, keyword, or name — and which document the declaration as SHARED-COMMENT-001 decides: when an ordinary comment or a preprocessor directive stands between two such comments, only the comments behind the last such separator document it. A `///` or `/** */` comment in front of that separator documents nothing: a documentation rule MUST NOT report an element of it, and its elements MUST NOT count for one. A documentation comment between an attribute list and the rest of the declaration MUST NOT belong to the declaration. Ordinary comments, preprocessor directives, and disabled text between the last documentation comment and the declaration MUST NOT separate them.
 
 A `///` comment that starts behind code on its line, after the last token of the code in front of the declaration, MUST count as a documentation comment of that declaration, like a `///` comment that starts its own line in front of it. A rule about the layout of documentation comments, such as RH8301, RH8302, or RH8303, MUST judge such a comment as if it started its own line. A code fix that moves neither the declaration the comment documents nor the code the comment stands behind MUST leave the comment behind that code where it stands, except the RH8303 fix, which moves it onto a line of its own above the declaration. When the documentation mode of the syntax tree is `Parse` or `Diagnose`, a code fix that moves the declaration the comment documents, and not the code the comment stands behind, MUST carry the comment with the declaration, as SHARED-ORDER-002 states for the comments in a moved declaration's leading trivia; where the comment then starts is not covered by this requirement. A fix that cannot carry it, for example because a preprocessor directive between the comment and the declaration starts the code the fix moves, MUST NOT be offered (SHARED-FIX-003); the diagnostic is still reported. A member or accessor move that a fix makes within its list moves whole lines only, and the comment would need a line of its own at the new position, so such a move is not offered for a declaration whose comment stands behind code (SHARED-ORDER-009). When the documentation mode is `None`, the comment is an ordinary comment behind the code in front of it, not a documentation comment of the declaration: a code fix that moves the declaration MUST leave the comment behind that code, as it leaves a `//` comment behind code. A code fix that moves the code the comment stands behind is not covered by this requirement.
 
-This requirement covers leading trivia in which nothing but whitespace and line breaks stands between two documentation comments; leading trivia in which an ordinary comment, a preprocessor directive, or disabled text separates two documentation comments is not covered.
-
-Why: The compiler attaches the documentation comments that precede a declaration, attributes included, and ignores one that follows an attribute list as misplaced. A rule that read a different comment would disagree with the documentation the compiler generates. A `///` comment behind code is attached to the declaration below it as well — when documentation comments are parsed, the compiler places it in that declaration's leading trivia — and a reader takes it as the start of that declaration's documentation; judged by where it starts instead of by what it is, it would escape every layout rule while it is laid out worst. Moving it off the code line is the correction RH8303 names, because a blank line above a documentation comment needs the comment on a line of its own; any other fix that moved it while its declaration stays would change code its diagnostic is not about (SHARED-FIX-006). A fix that moves the declaration itself is about that declaration, and its documentation belongs to it: leaving the comment behind would detach the documentation from what it documents. A directive between the comment and the declaration can start the block a fix moves, as a `#region` directive starts the region block that RH7309 moves; such a fix cannot carry the comment, and moving the declaration without it would hand the documentation to whatever code follows, so the fix is withheld instead. When documentation comments are not parsed, the compiler attaches the comment to no declaration: it is ordinary trailing trivia of the code in front of it, like a `//` comment behind a closing brace, and it stays with that code.
+Why: The compiler attaches the documentation comments that precede a declaration, attributes included, and ignores one that follows an attribute list as misplaced. It also ignores one that an ordinary comment or a directive separates from a later one (CS1587), so such a comment is a remark that never reaches the generated documentation. A rule that read a different comment would disagree with the documentation the compiler generates. A `///` comment behind code is attached to the declaration below it as well — when documentation comments are parsed, the compiler places it in that declaration's leading trivia — and a reader takes it as the start of that declaration's documentation; judged by where it starts instead of by what it is, it would escape every layout rule while it is laid out worst. Moving it off the code line is the correction RH8303 names, because a blank line above a documentation comment needs the comment on a line of its own; any other fix that moved it while its declaration stays would change code its diagnostic is not about (SHARED-FIX-006). A fix that moves the declaration itself is about that declaration, and its documentation belongs to it: leaving the comment behind would detach the documentation from what it documents. A directive between the comment and the declaration can start the block a fix moves, as a `#region` directive starts the region block that RH7309 moves; such a fix cannot carry the comment, and moving the declaration without it would hand the documentation to whatever code follows, so the fix is withheld instead. When documentation comments are not parsed, the compiler attaches the comment to no declaration: it is ordinary trailing trivia of the code in front of it, like a `//` comment behind a closing brace, and it stays with that code.
 
 Example — RH8001:
 
@@ -306,6 +338,45 @@ public class C
 // Ordinary comment
 public class D
 {
+}
+```
+
+Example — RH8001, RH8020, and RH8107, where an ordinary comment or a directive stands between two documentation comments; only the later one counts, and only its elements are reported:
+
+```csharp
+/// <summary>
+/// Dropped
+/// </summary>
+// Ordinary comment
+/// <remarks>
+/// Remarks
+/// </remarks>
+public class {|RH8001:E|}
+{
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    /// <returns>Dropped</returns>
+    #region Methods
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8107:<returns>Nothing</returns>|}
+    public void Run()
+    {
+    }
+
+    #endregion // Methods
+
+    /// <inheritdoc/>
+    /* Ordinary comment */
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public void {|RH8020:Stop|}()
+    {
+    }
 }
 ```
 
@@ -405,11 +476,11 @@ is reported, and no code fix is offered.
 
 ### SHARED-DOC-005 — A top-level `<summary>` or `<inheritdoc>` documents the element
 
-A declaration MUST count as documented when its first documentation comment has a `<summary>` or an `<inheritdoc>` element at its top level, that is, not nested inside another element; an empty element (`<summary/>`) counts. A declaration without documentation comments, and one whose first documentation comment has neither element at its top level, MUST count as undocumented, unless SHARED-DOC-006 or SHARED-DOC-007 applies.
+A declaration MUST count as documented exactly when its documentation has a `<summary>` or an `<inheritdoc>` element at its top level, that is, not nested inside another element; an empty element (`<summary/>`) counts. A declaration without documentation comments, and one whose documentation has neither element at its top level, MUST count as undocumented.
 
-This requirement covers a declaration whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary` and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part. A partial type declared in several parts is not covered.
+The documentation of a declaration is the content of its documentation comments, as SHARED-DOC-004 defines them, joined as SHARED-DOC-006 states, with the content that `<include>` elements bring in (SHARED-DOC-007). SHARED-DOC-023 states which tag names count, and SHARED-DOC-024 that malformed XML documents nothing. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for a partial type the one SHARED-DOC-025 states.
 
-Why: `<summary>` is the element every documentation tool shows, and `<inheritdoc>` takes the whole documentation, summary included, from the element it inherits from. Whether the summary also has text is a separate rule (RH8030). A `<summary>` nested in `<remarks>` or another element is not the element's summary, and other elements such as `<remarks>` alone do not give a reader the one-line description a tooltip shows.
+Why: The compiler builds one documentation for the element, and a reader sees that and nothing else, so a declaration is documented when that documentation says what it is. `<summary>` is the element every documentation tool shows, and `<inheritdoc>` takes the whole documentation, summary included, from the element it inherits from. Whether the summary also has text is a separate rule (RH8030). A `<summary>` nested in `<remarks>` or another element is not the element's summary, and other elements such as `<remarks>` alone do not give a reader the one-line description a tooltip shows.
 
 Example — RH8001:
 
@@ -455,9 +526,7 @@ public class {|RH8001:G|}
 
 ### SHARED-DOC-006 — A later documentation comment counts too
 
-When a declaration has more than one documentation comment, a `<summary>` or an `<inheritdoc>` element at the top level of a later one MUST count as well, as SHARED-DOC-005 specifies for the first. When none of them has either element at its top level, the declaration MUST count as undocumented.
-
-This requirement covers what SHARED-DOC-005 covers.
+When a declaration has more than one documentation comment, as SHARED-DOC-004 defines them, they are one documentation: a `<summary>` or an `<inheritdoc>` element at the top level of a later one MUST count as SHARED-DOC-005 specifies, like one in the first. When none of them has either element at its top level, the declaration MUST count as undocumented.
 
 Why: The compiler joins documentation comments that are separated only by whitespace and line breaks into one documentation of the element, so a summary in the second comment is part of it.
 
@@ -491,7 +560,7 @@ public class {|RH8001:B|}
 
 A `<summary>` or an `<inheritdoc>` element that an `<include>` element of the documentation brings in at the top level MUST count as SHARED-DOC-005 specifies. An `<include>` element whose file the compilation cannot resolve, or whose selected content has neither element at the top level, MUST NOT make the declaration documented.
 
-This requirement covers what SHARED-DOC-005 covers, and an included file that is well-formed XML and writes the tag names `summary` and `inheritdoc` as SHARED-DOC-005 covers them: in lower case, without a namespace prefix, and in no XML namespace.
+This requirement covers an included file that is well-formed XML. The tag names in it are compared as SHARED-DOC-023 states.
 
 Why: An `<include>` element is replaced by the selected content of the file when the compiler builds the documentation, so the summary in that file is the element's summary.
 
@@ -506,6 +575,9 @@ Example — RH8001, with a file `docs.xml` next to the source:
         <member name="B">
             <remarks>Only remarks</remarks>
         </member>
+        <member name="U">
+            <Summary>Another tag</Summary>
+        </member>
     </members>
 </doc>
 ```
@@ -513,6 +585,11 @@ Example — RH8001, with a file `docs.xml` next to the source:
 ```csharp
 /// <include file='docs.xml' path='doc/members/member[@name="A"]/*'/>
 public class A
+{
+}
+
+/// <include file='docs.xml' path='doc/members/member[@name="U"]/*'/>
+public class {|RH8001:U|}
 {
 }
 
@@ -705,9 +782,7 @@ public class H
 
 ### SHARED-DOC-011 — Parameters are checked only on documentation without `<inheritdoc>`
 
-A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part.
-
-This requirement covers documentation comments placed as SHARED-DOC-004 covers that are well-formed XML, with the tag name `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace.
+A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for a partial type the one SHARED-DOC-025 states. An element that SHARED-DOC-023 does not count as `<inheritdoc>`, and an `<inheritdoc>` element in documentation that SHARED-DOC-024 discards, MUST NOT exempt a parameter; a declaration whose documentation is discarded still has a documentation comment, so its parameters are reported.
 
 Why: An element without documentation is reported by the rule that requires its summary, and one diagnostic there says more than one on every parameter. `<inheritdoc>` takes the descriptions of the parameters from the element it inherits from, together with the rest of the documentation.
 
@@ -743,6 +818,31 @@ public static class Extensions
     extension(long {|RH8032:value|})
     {
     }
+
+    /// <INHERITDOC/>
+    /// <summary>
+    /// Characters
+    /// </summary>
+    extension(char {|RH8032:value|})
+    {
+    }
+
+    /// <inheritdoc/>
+    // Ordinary comment
+    /// <summary>
+    /// Single values
+    /// </summary>
+    extension(float {|RH8032:value|})
+    {
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// a & b
+    /// </remarks>
+    extension(double {|RH8032:value|})
+    {
+    }
 }
 ```
 
@@ -773,9 +873,9 @@ public static class Extensions
 
 ### SHARED-DOC-012 — A parameter is documented by a top-level element with its name
 
-A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part.
+A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part, and for the type parameters of a partial type the one SHARED-DOC-025 states. Documentation that SHARED-DOC-024 discards documents no parameter.
 
-This requirement covers a parameter or type parameter with a name, a `name` attribute without white space before or after the name and without a C# Unicode escape sequence (such as `\u0061`) or a format character (Unicode category Cf, such as `&#x200B;`) in it, and documentation comments placed as SHARED-DOC-004 covers that are well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace. An included file is covered when it is well-formed XML and writes the tag names the same way.
+This requirement covers a parameter or type parameter with a name, a `name` attribute without white space before or after the name and without a C# Unicode escape sequence (such as `\u0061`) or a format character (Unicode category Cf, such as `&#x200B;`) in it, and documentation with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace. An included file is covered when it is well-formed XML and writes the tag names the same way.
 
 Why: The compiler and documentation tools pair a `<param>` or `<typeparam>` with the parameter whose name it carries, and that name is the identifier's value, without the `@` that only lets a keyword be used as a name, with its escape sequences decoded, and with its format characters removed, as C# does when it compares identifiers. One with a different name, or one inside `<remarks>` or another element, describes nothing that the tooltip shows for the parameter. Whether the description has text is a separate rule.
 
@@ -921,13 +1021,13 @@ public static class Extensions
 
 ### SHARED-DOC-013 — Merged extension declarations share their documentation
 
-Extension declarations that the compiler merges into one extension — it gives them one documentation ID and writes one documentation entry that joins their documentation comments — MUST share that documentation, and SHARED-DOC-011 and SHARED-DOC-012 MUST read it for each of them. Extension declarations that the compiler does not merge MUST NOT share their documentation.
+Extension declarations that the compiler merges into one extension — it gives them one documentation ID and writes one documentation entry that joins their documentation comments — MUST share that documentation, and SHARED-DOC-011, SHARED-DOC-012, and RH8031-001 MUST read it for each of them. Extension declarations that the compiler does not merge MUST NOT share their documentation.
 
 The compiler merges the extension declarations of one static class, whether they are in one declaration of the class or in several partial declarations of it, in one file or in several, whose parameter and type parameters it treats as the same: the same type, so that `string` and `System.String` merge while `string` and `string?` do not, and tuple types merge only with the same element names; the same parameter name; the same `ref`, `in`, `ref readonly`, and `scoped` modifiers; the same attributes with the same arguments on the parameter and on each type parameter; and the same type-parameter names with the same constraints, in any order.
 
-This requirement covers what SHARED-DOC-011 and SHARED-DOC-012 cover, for the documentation comments of every declaration of the merged extension; a merged extension in which any declaration's documentation comment is not well-formed XML is not covered.
+When the documentation of one of the merged declarations is discarded as SHARED-DOC-024 states, only that declaration MUST count as undocumented; the others share what is written on the rest of them.
 
-Why: A reader sees the one documentation entry the compiler writes for the merged extension, so a `<param>` written on any of its declarations documents the parameter of all of them. Following the compiler's own grouping keeps the rule from disagreeing with the generated documentation for any of the ways two declarations can differ.
+Why: A reader sees the one documentation entry the compiler writes for the merged extension, so a `<param>` written on any of its declarations documents the parameter of all of them. A malformed comment on one declaration makes the compiler discard the whole entry, but only that comment has to change, so only its declaration is reported for it. Following the compiler's own grouping keeps the rule from disagreeing with the generated documentation for any of the ways two declarations can differ.
 
 Example — RH8032:
 
@@ -1268,11 +1368,11 @@ public class C<T>
 
 ### SHARED-DOC-015 — Parameter descriptions follow the order of the parameters
 
-A rule that checks whether the `<param>` elements of a declaration's documentation comment match the declaration's parameters, or its `<typeparam>` elements the declaration's type parameters, MUST pair the elements at the top level of the comment, as SHARED-DOC-004 defines the comment, with the parameters by position: the first element with the first parameter, the second element with the second parameter, and so on, counting every element whether or not it has a name. It MUST report an element whose `name` attribute differs from the name of the parameter in the same position, compared as SHARED-DOC-012 compares a `name` attribute with a parameter's name, and an element whose position is after the last parameter. It MUST NOT report an element that has no `name` attribute or whose `name` attribute is empty or only white space, an element nested inside another element, or a parameter that has no element.
+A rule that checks whether the `<param>` elements of a declaration's documentation comment match the declaration's parameters, or its `<typeparam>` elements the declaration's type parameters, MUST pair the elements at the top level of the declaration's documentation comments, as SHARED-DOC-004 defines them, with the parameters by position, counted on from one comment to the next (SHARED-DOC-026): the first element with the first parameter, the second element with the second parameter, and so on, counting every element whether or not it has a name. It MUST report an element whose `name` attribute differs from the name of the parameter in the same position, compared as SHARED-DOC-012 compares a `name` attribute with a parameter's name, and an element whose position is after the last parameter. It MUST NOT report an element that has no `name` attribute or whose `name` attribute is empty or only white space, an element nested inside another element, or a parameter that has no element.
 
 The parameters of a declaration are the ones its own parameter list declares, and its type parameters the ones its own type parameter list declares; for an extension block, the parameter is its receiver. A declaration without such a list has none, so every element with a name is after the last parameter and MUST be reported. This includes a part of a partial type whose parameter list another part carries, and a union, whose case types are types and not parameters. A parameter without a name — the receiver of `extension(string)`, or the `__arglist` of a parameter list — still takes its position, and every name differs from it, `__arglist` included.
 
-This requirement covers a declaration whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, a C# identifier that SHARED-DOC-012 covers, or `__arglist`. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
+The tag names are compared as SHARED-DOC-023 states. This requirement covers a `name` attribute whose value is empty, only white space, a C# identifier that SHARED-DOC-012 covers, or `__arglist`. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
 
 Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. That holds just the same when the signature has no parameters at all: the description documents something that does not exist. The compiler binds no element to a parameter without a name. A partial type's documentation is read part by part in its files, and the compiler warns about a `<param>` element on the part that does not carry the parameter list, and only there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
 
@@ -1416,9 +1516,9 @@ public static class C
 
 ### SHARED-DOC-016 — A parameter description names its parameter
 
-A rule that requires the `<param>` or `<typeparam>` elements of a declaration's documentation comment to name a parameter MUST report each such element at the top level of the comment, as SHARED-DOC-004 defines the comment, that has no `name` attribute or whose `name` attribute is empty or only white space. The attribute name MUST be matched case-sensitively, so an element that has only a `Name` attribute has no `name` attribute. An element nested inside another element MUST NOT be reported.
+A rule that requires the `<param>` or `<typeparam>` elements of a declaration's documentation comments to name a parameter MUST report each such element at the top level of each comment, as SHARED-DOC-004 defines them, that has no `name` attribute or whose `name` attribute is empty or only white space. The attribute name MUST be matched case-sensitively, so an element that has only a `Name` attribute has no `name` attribute. An element nested inside another element MUST NOT be reported.
 
-This requirement covers a declaration whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, or a C# identifier.
+The tag names are compared as SHARED-DOC-023 states. This requirement covers a `name` attribute whose value is empty, only white space, or a C# identifier.
 
 Why: The `name` attribute is the only link between a description and its parameter. Without it, the compiler and the documentation tools cannot pair the description with any parameter, so the tooltip shows nothing for the parameter, and the reader has to guess which one the text is about.
 
@@ -1450,7 +1550,7 @@ public class C<T>
 
 ### SHARED-DOC-017 — An end tag with another name is no end tag of its own
 
-An XML element of a documentation comment that is written with a start tag MUST count as having an end tag of its own only when the parser closes it with an end tag that carries the name of its start tag. Such an element without an end tag, and one that the parser closes with an end tag of another name — `<returns>` in `<remarks><returns>Nothing</remarks>`, which `</remarks>` closes — has no end tag of its own. The names MUST be compared as the compiler reads XML: exactly, prefix and local name, character by character, so `</returns>` is no end tag of its own for `<Returns>`. The code fixes of RH8107, RH8202, and RH8204 MUST NOT be offered for a reported element that has no end tag of its own, and the code fix of RH8309 MUST NOT be offered when any top-level element of the reported comment has no end tag of its own, whether or not the fix would move it; the diagnostic is still reported. An empty element, such as `<returns/>`, `<value/>`, or `<placeholder/>`, needs no end tag, and this requirement does not withhold a fix for it.
+An XML element of a documentation comment that is written with a start tag MUST count as having an end tag of its own only when the parser closes it with an end tag that carries the name of its start tag. Such an element without an end tag, and one that the parser closes with an end tag of another name — `<returns>` in `<remarks><returns>Nothing</remarks>`, which `</remarks>` closes — has no end tag of its own. The names MUST be compared as the compiler reads XML: exactly, prefix and local name, character by character, so `</Returns>` is no end tag of its own for `<returns>`. The code fixes of RH8107, RH8202, and RH8204 MUST NOT be offered for a reported element that has no end tag of its own, and the code fix of RH8309 MUST NOT be offered when any top-level element of the reported comment has no end tag of its own, whether or not the fix would move it; the diagnostic is still reported. An empty element, such as `<returns/>`, `<value/>`, or `<placeholder/>`, needs no end tag, and this requirement does not withhold a fix for it.
 
 Why: An end tag with another name belongs to an element around the reported one, and an element without an end tag runs to the end of the comment. An empty element ends where it is written, so removing it touches nothing else. Removing or unwrapping the reported element up to where the parser ends it would also remove the end tag of the element around it, or the documentation and the code that follow it. Moving the element up to where the parser ends it would carry an end tag of another name with it, or take the documentation and the declaration that follow it into the element. A comment with a top-level element that has no end tag of its own is incomplete documentation, which the author corrects by hand and the formatter does not lay out (FMT-DOC-013), so the RH8309 fix is withheld for it even when that element would keep its position. Documentation XML is read the way the compiler reads it, and XML names are case-sensitive.
 
@@ -1471,7 +1571,7 @@ public class C
 
 and no code fix is offered.
 
-Example — RH8107 reports the `<Returns>` element, which `</returns>` closes, because the names differ in case:
+Example — RH8107 reports the `<returns>` element, which `</Returns>` closes; the names differ in case, so the end tag is not its own:
 
 ```csharp
 public class C
@@ -1479,7 +1579,7 @@ public class C
     /// <summary>
     /// Runs
     /// </summary>
-    /// <Returns>Nothing</returns>
+    /// <returns>Nothing</Returns>
     public void Run()
     {
     }
@@ -1577,7 +1677,7 @@ public class C
 
 A code fix that removes a reported documentation element MUST remove the element. When the element occupies its lines alone — nothing but the documentation exterior (`///`, `*`) and white space before it on its first line, nothing but white space after it on its last line — the fix MUST remove those whole lines. Otherwise it MUST remove the element and the horizontal white space that separates it from the content it shares a line with, and keep that content. The code fixes of RH8107 and RH8202 remove their reported element this way.
 
-The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole.
+The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-027 states when the fix is withheld because of a comment in front of the declaration's documentation.
 
 Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays. Another reported element is content like any other until its own fix is applied: each has its own diagnostic, and a fix corrects what its diagnostic marks.
 
@@ -1788,7 +1888,7 @@ is not reported: RH8035 does not report `Shape`, although it has no `<summary>`;
 
 ### SHARED-DOC-020 — Documentation elements are checked on every declaration that can be documented
 
-A rule that uses this requirement MUST check the documentation comment of every declaration for which the compiler generates a documentation entry, whatever the kind of the declaration: a class, struct, interface, record, record struct, union, enum, or delegate; a constructor, destructor, method, property, indexer, field, event, operator, or conversion operator; an enum member; and an extension block. Whether the declaration has parameters or type parameters, its accessibility, and whether it explicitly implements an interface member MUST NOT change whether it is checked. Declarations that share one entry — the parts of a partial type or member, and the extension blocks that the compiler merges as SHARED-DOC-013 states — MUST each be checked on their own, by the documentation comment each one carries. The defining part of a partial constructor is not checked, as SHARED-DIAG-013 states.
+A rule that uses this requirement MUST check the documentation comments, as SHARED-DOC-004 defines them, of every declaration for which the compiler generates a documentation entry, whatever the kind of the declaration: a class, struct, interface, record, record struct, union, enum, or delegate; a constructor, destructor, method, property, indexer, field, event, operator, or conversion operator; an enum member; and an extension block. Whether the declaration has parameters or type parameters, its accessibility, and whether it explicitly implements an interface member MUST NOT change whether it is checked. Declarations that share one entry — the parts of a partial type or member, and the extension blocks that the compiler merges as SHARED-DOC-013 states — MUST each be checked on their own, by the documentation comments each one carries. The defining part of a partial constructor is not checked, as SHARED-DIAG-013 states.
 
 A documentation comment in front of code for which the compiler generates no documentation entry — a namespace, an accessor, a parameter, or a local function — MUST NOT be reported.
 
@@ -2125,7 +2225,7 @@ A rule that reports a declaration because its documentation lacks an element the
 
 Which parts a rule can report is not changed. The defining part of a partial constructor is not reported (SHARED-DIAG-013), and a part in generated code is not reported (SHARED-DIAG-001). When only the file that holds one part is generated, by its name or its `<auto-generated>` comment, the part in the other file is still judged as the first paragraph states. When either part carries the `[GeneratedCode]` attribute, neither part is reported, because the attribute marks the whole member as generated.
 
-This requirement covers every documentation comment that a part of a partial member carries. It decides which documentation the part is judged by, not the verdict on documentation that the rule's own requirements leave open, such as XML that is not well-formed, an element or a `name` attribute written in a form they do not cover, an included file that is not well-formed XML, or an ordinary comment, a preprocessor directive, or disabled text between two documentation comments. For such documentation, it states one thing: the part MUST be reported exactly when the rule would report a declaration in one part that has the same leading trivia, whatever the other part carries. The parts of a partial type are not covered.
+This requirement covers every documentation comment that a part of a partial member carries. It decides which documentation the part is judged by, not the verdict on documentation that the rule's own requirements leave open, such as a `<Param>` element or a `name` attribute written in a form they do not cover, or an included file that is not well-formed XML. For such documentation, it states one thing: the part MUST be reported exactly when the rule would report a declaration in one part that has the same leading trivia, whatever the other part carries. The parts of a partial type are judged together, as SHARED-DOC-025 states.
 
 Why: Each part of a partial member carries a documentation comment of its own, written and read where that part stands, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, stays silent about a part whose comment describes nothing, and gives the same two comments a different result when the parts swap them. Judged by its own comment, each part gets the verdict its reader can check in front of it. Where something other than white space stands between two documentation comments, the compiler reads only the comments behind it; a part whose comments were all joined would count elements that the compiler ignores, and moving a member's comment to a part would change its verdict. The compiler likewise keeps no element of documentation whose XML is not well-formed; judged by the other part's comment instead, a broken comment would be reported or not depending on what stands elsewhere, while the same comment on a declaration in one part always has the same verdict. The price is that a member that inherits no documentation needs its full description on both hand-written parts: each part needs a comment with a summary, and `<inheritdoc/>` stands for the description only where there is one to inherit (RH8203).
 
@@ -2587,7 +2687,7 @@ public partial class C
 }
 ```
 
-Example — RH8101, with an ordinary comment between two documentation comments; each part of `Start` gets the verdict of `Run`, and each part of `Stop` the verdict of `Close`:
+Example — RH8020 and RH8101, with an ordinary comment between two documentation comments; each part of `Start` gets the verdict of `Run`, and each part of `Stop` the verdict of `Close`:
 
 ```csharp
 /// <summary>
@@ -2603,7 +2703,7 @@ public partial class C
     /// <remarks>
     /// Remarks
     /// </remarks>
-    public void Run(int {|RH8101:value|})
+    public void {|RH8020:Run|}(int {|RH8101:value|})
     {
     }
 
@@ -2615,7 +2715,7 @@ public partial class C
     /// <remarks>
     /// Remarks
     /// </remarks>
-    public partial void Start(int {|RH8101:value|});
+    public partial void {|RH8020:Start|}(int {|RH8101:value|});
 
     /// <summary>
     /// Starts
@@ -2625,7 +2725,7 @@ public partial class C
     /// <remarks>
     /// Remarks
     /// </remarks>
-    public partial void Start(int {|RH8101:value|})
+    public partial void {|RH8020:Start|}(int {|RH8101:value|})
     {
     }
 
@@ -2669,7 +2769,7 @@ public partial class C
     /// </summary>
     /// <typeparam name="T">Element</typeparam>
     /// <param name="value">Value</param>
-    public void Run<{|RH8108:T|}>(int {|RH8101:value|})
+    public void {|RH8020:Run|}<{|RH8108:T|}>(int {|RH8101:value|})
     {
     }
 
@@ -2678,7 +2778,7 @@ public partial class C
     /// </summary>
     /// <typeparam name="T">Element</typeparam>
     /// <param name="value">Value</param>
-    public partial void Start<{|RH8108:T|}>(int {|RH8101:value|});
+    public partial void {|RH8020:Start|}<{|RH8108:T|}>(int {|RH8101:value|});
 
     /// <summary>
     /// Starts
@@ -2701,7 +2801,7 @@ public partial class C
     /// </summary>
     /// <typeparam name="T">Element</typeparam>
     /// <param name="value">Value</param>
-    public partial void Stop<{|RH8108:T|}>(int {|RH8101:value|})
+    public partial void {|RH8020:Stop|}<{|RH8108:T|}>(int {|RH8101:value|})
     {
     }
 
@@ -2767,6 +2867,345 @@ public partial class C
     /// Stops
     /// </summary>
     public partial void Stop(int {|RH8101:value|})
+    {
+    }
+}
+```
+
+### SHARED-DOC-023 — Documentation tags are matched exactly
+
+A documentation rule that looks for an element by its tag name MUST compare the name character by character, case included, and MUST NOT take an element for a documentation element when its name has a namespace prefix or when it lies in an XML namespace, as RH8205-003 defines it. So `<Summary>`, `<x:summary xmlns:x="urn:x">`, and `<summary xmlns="urn:x">` are no `<summary>` element: they document nothing, and no rule about the summary reports them. The same MUST hold for `inheritdoc`, `returns`, `value`, `placeholder`, and the names RH8309-001 orders, for `param` and `typeparam` in the rules that check a written element (RH8102 to RH8104 and RH8109 to RH8111), and for the elements that an `<include>` element brings in. An element written with a start tag is identified by the name in its start tag.
+
+Three questions are decided elsewhere: which elements describe a parameter (SHARED-DOC-012 covers `param` and `typeparam` in lower case only), which elements hold sample code (RH8107-003 and RH8202-001), and which elements leave a union unjudged (SHARED-DOC-019).
+
+Why: XML names are case-sensitive and belong to a namespace. The compiler copies `<Summary>` into the documentation as it is written, and a tool that shows the summary does not find it, so the reader sees what a missing summary shows. A rule that accepted it, or reported it as a wrong summary, would disagree with that documentation. RH8205 reports the wrong casing itself.
+
+Example — RH8001, RH8020, RH8105, RH8106, and RH8202:
+
+```csharp
+/// <Summary>
+/// Service
+/// </Summary>
+public class {|RH8001:C|}
+{
+    /// <x:inheritdoc xmlns:x="urn:x"/>
+    public void {|RH8020:Run|}()
+    {
+    }
+
+    /// <summary xmlns="urn:x">
+    /// Stops
+    /// </summary>
+    public void {|RH8020:Stop|}()
+    {
+    }
+
+    /// <summary>
+    /// Counts
+    /// </summary>
+    /// <RETURNS></RETURNS>
+    public {|RH8105:int|} Count() => 0;
+
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// <VALUE>Size</VALUE>
+    /// {|RH8202:<value>Size</value>|}
+    public int Size => 0;
+}
+```
+
+Example — RH8102 to RH8104 report nothing here, although the element names no parameter of the method and has no text:
+
+```csharp
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <PARAM name="z"></PARAM>
+    /// <PARAM>Unnamed</PARAM>
+    public void Run()
+    {
+    }
+}
+```
+
+### SHARED-DOC-024 — Malformed XML documents nothing
+
+When the XML of one of a declaration's documentation comments, as SHARED-DOC-004 defines them, is not well-formed, so that the compiler discards the declaration's documentation (CS1570), none of that documentation MUST count for a rule that requires documentation, the well-formed comments next to the malformed one included. The declaration is undocumented, its `<inheritdoc>` element exempts nothing, and none of its `<param>`, `<typeparam>`, and `<returns>` elements describes anything. The rules that require documentation are RH8001 to RH8029, RH8031 to RH8036, RH8101, RH8105, and RH8108.
+
+RH8030 MUST NOT report a `<summary>` element of such documentation. Every other rule that checks a written element — RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201 to RH8204, RH8305, RH8306, and RH8309 — MUST judge the elements of a malformed comment as its own requirements state for a well-formed one, as the parser reads them, an element without an end tag included where the rule's spec covers it.
+
+A malformed comment that documents nothing (SHARED-DOC-004) MUST NOT change what the declaration's own documentation counts for. For a part of a partial type, SHARED-DOC-025 states what a malformed comment changes, and for an extension declaration that shares its documentation, SHARED-DOC-013.
+
+Why: The compiler writes no documentation at all for a declaration with a malformed comment, so the reader sees what a missing comment shows, and one malformed comment takes the others with it. Asking for text in a summary that nobody will see, beside the report that the declaration is undocumented, would name one problem twice. An element that has to go or change, in contrast, stays wrong whether or not the XML around it is well-formed, so repairing the XML must not be what brings its report up.
+
+Example — RH8001, RH8020, RH8026, RH8101, RH8105, and RH8107:
+
+```csharp
+/// <summary>
+/// Service a & b
+/// </summary>
+public class {|RH8001:C|}
+{
+    /// <summary>
+    /// Runs a & b
+    /// </summary>
+    /// {|RH8107:<returns>Nothing</returns>|}
+    public void {|RH8020:Run|}()
+    {
+    }
+
+    /// <summary>
+    /// Adds a & b
+    /// </summary>
+    /// <param name="value">Value</param>
+    /// <returns>Sum</returns>
+    public {|RH8105:int|} {|RH8020:Add|}(int {|RH8101:value|}) => value;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// a & b
+    /// </remarks>
+    public override {|RH8105:string|} {|RH8020:ToString|}() => "";
+
+    /// <summary></summary>
+    /// <remarks>
+    /// a & b
+    /// </remarks>
+    public int {|RH8026:Count|};
+
+    /// <summary>
+    /// Size
+    /// </summary>
+
+    /// <remarks>
+    /// a & b
+    /// </remarks>
+    public int {|RH8026:Size|};
+
+    /// <summary>
+    /// a & b
+    /// </summary>
+    // Ordinary comment
+    /// <summary>
+    /// Weight
+    /// </summary>
+    public int Weight;
+}
+```
+
+RH8030 reports nothing here, also not the empty summary of `Count`.
+
+### SHARED-DOC-025 — A partial type has one documentation and one report
+
+The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its parts together, a part in generated code included. The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
+
+- When the documentation comments of all parts are well-formed and together satisfy the rule, nothing is reported, whichever part holds the element.
+- Otherwise the diagnostic MUST stand on the first part that the rule would report if that part were the whole declaration, with the group that SHARED-DOC-002 decides for the type. A part without a documentation comment is such a part for a rule that requires a summary, and not for RH8108 (SHARED-DOC-011); a part whose comment is malformed is such a part for both (SHARED-DOC-024). A part in generated code is never chosen (SHARED-DIAG-001), and when no part is left, nothing is reported.
+
+The first part is the first one in the order in which the compiler is given the source files, and within one file the one that is written first.
+
+This requirement covers a class, struct, interface, record, record struct, or union. The rules that check a written element judge the comment of each part on its own, as SHARED-DOC-020 and the second paragraph of SHARED-DIAG-004 state.
+
+Why: The compiler joins the comments of all parts and writes one documentation entry for the type, so one missing summary is one finding, and a part without a comment lacks nothing when another part has the summary. The report stands on a part where writing the missing element, or repairing the XML, corrects it.
+
+Example — RH8001:
+
+```csharp
+/// <summary>
+/// Documented
+/// </summary>
+public partial class A
+{
+}
+
+public partial class A
+{
+}
+
+public partial class {|RH8001:B|}
+{
+}
+
+/// <remarks>
+/// Second part
+/// </remarks>
+public partial class B
+{
+}
+
+/// <summary>
+/// Complete
+/// </summary>
+public partial class D
+{
+}
+
+/// <remarks>
+/// a & b
+/// </remarks>
+public partial class {|RH8001:D|}
+{
+}
+```
+
+Example — RH8108; `T` of `F` is described only by the first part, whose comment the compiler discards together with the malformed one, and `U` by no part:
+
+```csharp
+/// <summary>
+/// First part
+/// </summary>
+public partial class E<{|RH8108:T|}>
+{
+}
+
+/// <remarks>
+/// Second part
+/// </remarks>
+public partial class E<T>
+{
+}
+
+/// <summary>
+/// First part
+/// </summary>
+/// <typeparam name="T">Element</typeparam>
+public partial class F<T, {|RH8108:U|}>
+{
+}
+
+/// <remarks>
+/// a & b
+/// </remarks>
+public partial class F<{|RH8108:T|}, U>
+{
+}
+
+public partial class G<T>
+{
+}
+
+/// <summary>
+/// Second part
+/// </summary>
+public partial class G<{|RH8108:T|}>
+{
+}
+
+/// <summary>
+/// First part
+/// </summary>
+public partial class H<T>
+{
+}
+
+/// <remarks>
+/// Second part
+/// </remarks>
+/// <typeparam name="T">Element</typeparam>
+public partial class H<T>
+{
+}
+```
+
+### SHARED-DOC-026 — The elements of every documentation comment are checked
+
+A rule that checks the elements a declaration's documentation holds MUST check the elements of each documentation comment of the declaration, as SHARED-DOC-004 defines them, as if the comments were one (SHARED-DIAG-006): an element is reported or not whatever the number of comments and whichever of them holds it, and a rule that counts elements by position (SHARED-DOC-015) MUST count on from one comment to the next. The rules are RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201, RH8202, and RH8306. A code fix changes only the comment that holds the reported element.
+
+Which `<summary>` elements RH8030 checks, and which `<inheritdoc>` element RH8203 considers, is stated by their own specs.
+
+Why: The compiler joins documentation comments that only white space separates into one documentation, so a blank line between two elements does not change what the reader sees. The rules that require an element already find it in a later comment (SHARED-DOC-006).
+
+Example — RH8102, RH8103, RH8104, RH8106, RH8107, RH8110, RH8111, and RH8202; the `<param>` element of `b` is the second one of `Subtract`, although it is the first one of its comment:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public class C
+{
+    /// <summary>
+    /// Adds
+    /// </summary>
+
+    /// {|RH8104:<param name="a"></param>|}
+    /// {|RH8102:<param name="z">Second</param>|}
+    /// {|RH8106:<returns></returns>|}
+    public int Add(int a, int b) => a + b;
+
+    /// <summary>
+    /// Subtracts
+    /// </summary>
+    /// <param name="a">First</param>
+
+    /// <param name="b">Second</param>
+    /// <returns>Difference</returns>
+    public int Subtract(int a, int b) => a - b;
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+
+    /// {|RH8103:<param>First</param>|}
+    /// {|RH8111:<typeparam name="T"></typeparam>|}
+    /// {|RH8110:<typeparam>Second</typeparam>|}
+    /// {|RH8107:<returns>Nothing</returns>|}
+    /// {|RH8202:<value>Value</value>|}
+    public void Run<T>(int a)
+    {
+    }
+}
+```
+
+### SHARED-DOC-027 — Removing an element does not turn a remark into documentation
+
+A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when both of these hold; the diagnostic is still reported:
+
+- the documentation comments of the declaration, as SHARED-DOC-004 defines them, hold nothing at their top level but white space and elements that the rule reports, so that removing the elements would leave no documentation comment; and
+- a `///` or `/** */` comment that documents nothing stands in front of them in the leading trivia of the declaration.
+
+Why: Without the later comment, the compiler reads the comment in front of the ordinary comment or the directive as the documentation of the declaration, so the fix would publish a remark the author had taken out of the documentation. The input is rare, and which comment is meant to stay is the author's decision.
+
+Example — RH8107:
+
+```csharp
+class C
+{
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /// {|RH8107:<returns>Nothing</returns>|}
+    void Run()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — another element stays behind the ordinary comment, so the fix is offered:
+
+```csharp
+class C
+{
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /// <summary>Runs</summary>
+    /// {|RH8107:<returns>Nothing</returns>|}
+    void Run()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>Old text</summary>
+    // Ordinary comment
+    /// <summary>Runs</summary>
+    void Run()
     {
     }
 }
