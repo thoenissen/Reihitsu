@@ -50,7 +50,7 @@ Expected by RH8030-001: nothing, because another hand-written part is malformed.
 - Row 2: the test held the RH8002 example of SHARED-DOC-002 before. The RH8001 and RH8002 test classes already pin its declarations one by one: explicit, implicit, `private protected`, `protected`, and in a struct.
 - Decision 18: the 14 helper tests keep their inputs and expected results. They compile the source and call `HasTag(XElement, string)` on the compiler's documentation, and `HasRequiredDocumentation` with a semantic model. The names lost `WithoutSemanticModel`.
 
-For the implementer: no test calls `HasTag(DocumentationCommentTriviaSyntax, XElement, string)` or passes a null semantic model to `HasRequiredDocumentation` any more. `rg "semanticModel: null|semanticModel == null|semanticModel != null|semanticModel\?\."` over the analyzer, the fixes, and the analyzer tests finds, besides that branch, only the two null checks in `IsUnjudgedUnion`; no analyzer test passes null.
+For the implementer: no test calls `HasTag(DocumentationCommentTriviaSyntax, XElement, string)` or passes a null semantic model to `HasRequiredDocumentation` any more. In `src/Reihitsu.Analyzer`, the only other checks for a null semantic model are the two in `IsUnjudgedUnion`; no analyzer test passes a null one.
 
 ## Not covered, and why
 
