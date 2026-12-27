@@ -25,5 +25,5 @@ None.
 
 ## State
 
-- Last step finished: skeptic (proceed, no output questions). Next: test implementer (`02-test-implementer.md`).
+- Last step finished: test implementer (reproduced, `02-test-implementer.md`). Next: implementer (`03-implementer.md`).
 - The PR names the changed diagnostics of RH7301, RH7306, RH7308, and RH7311.
