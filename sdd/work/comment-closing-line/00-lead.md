@@ -58,6 +58,7 @@ None in the chat beyond the issue number.
 | 13 | Spec checker (16) | Findings 1 to 3 (stale `Why:` texts) and 4 (requirements without a newly tagged test) | 1 to 3: repair round 1, spec author (17), whole class searched. 4: no change | 4: already tagged tests hold the changed examples, the checker sees nothing to add | Explanations only, no output | – |
 | 14 | Spec author (17), spec checker (18) | RH3004-011 now says no fix is offered for the shape; two low wording findings of 18 | RH3004-011 stands; both findings go to a fresh spec author (19) within round 1; the full audit that follows covers them, so no third spec check runs | Answer 1 (fixes that format the shape are withheld); two sentences and one list entry | Decided by answer 1; the rest is wording | e51b516 |
 | 15 | Auditor (20) | Finding 1: the RH7101 fix is no longer offered because the copy of the field split leaves out a member that held the only line break behind a `*/` | Repair round 2: the copy keeps a line break there, the fix is offered as on `main` for every member of the class; not withheld | RH7101-008 and FMT-PIPE-039 demand it | An unchanged requirement and `main`'s output decide it | – |
+| 16 | Before the second audit | Validator before the audit's verdict? | Yes, at the same time on the same commit, in a worktree of its own; a finding that changes the tree means a new validator run | Saves the wait; both only read, and the result holds for the audited SHA | Order of two checks | – |
 
 ## Follow-up candidates
 
@@ -66,4 +67,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Repair round 1 (spec wording) done (17-19). First full audit of 264697e: findings (20, one finding). Repair round 2 of 3: spec (21), tests (22), repair (23, 2995715) done; cleaner (24) and spec checker (25) in parallel; then auditor on the repair only (26), validator (27), publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation. Register entries to update when publishing: hints of 20.
+Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Repair round 1 (spec wording) done (17-19). First full audit of 264697e: findings (20, one finding). Repair round 2 of 3: spec (21), tests (22), repair (23, 2995715) done; cleaner (24) and spec checker (25) clean. Now: auditor on the repair only (26) and validator (27) in parallel; then publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation. Register entries to update when publishing: hints of 20.
