@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,6 +18,7 @@ using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Analyzer.Test.Base;
 
 using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
+using LargeStackThread = Reihitsu.Formatter.Test.Helpers.LargeStackThread;
 
 namespace Reihitsu.Analyzer.Test.Documentation;
 
@@ -49,9 +51,16 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     private const int FixBaseLength = 500;
 
     /// <summary>
-    /// The nesting depth of the base input. The parser reads the large input without exhausting the stack
+    /// The nesting depth of the base input. The parser recurses once per level, and the large input needs more stack than a
+    /// test thread has on every platform, so <see cref="LargeStackThread"/> parses the inputs. No step behind that parses a
+    /// document again
     /// </summary>
     private const int FixBaseDepth = 500;
+
+    /// <summary>
+    /// The number of applications of one fix to the large input in one sample, so that a sample takes milliseconds
+    /// </summary>
+    private const int FixRepetitions = 20;
 
     /// <summary>
     /// The number and the nesting depth of the elements in the base input of Fix All, which applies to every element and so is
@@ -83,7 +92,12 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     [DataRow(true, DisplayName = "Nested")]
     public async Task ApplyingTheFixGrowsLinearlyWithTheNumberOfElements(bool isNested)
     {
-        await VerifyLinearCostAsync("One fix", isNested ? FixBaseDepth : FixBaseLength, isNested, static _ => 1, ApplyFixAsync).ConfigureAwait(false);
+        await VerifyLinearCostAsync("One fix",
+                                    isNested ? FixBaseDepth : FixBaseLength,
+                                    FixRepetitions,
+                                    isNested,
+                                    static _ => 1,
+                                    ApplyFixAsync).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -96,7 +110,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     [DataRow(true, DisplayName = "Nested")]
     public async Task ApplyingFixAllGrowsLinearlyWithTheNumberOfElements(bool isNested)
     {
-        await VerifyLinearCostAsync("Fix All", FixAllBaseCount, isNested, static count => count, ApplyFixAllAsync).ConfigureAwait(false);
+        await VerifyLinearCostAsync("Fix All", FixAllBaseCount, 1, isNested, static count => count, ApplyFixAllAsync).ConfigureAwait(false);
     }
 
     #endregion // Tests
@@ -146,7 +160,9 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
                                 .AddDocument(documentId, "Test.cs", SourceText.From(source));
         var document = solution.GetDocument(documentId)
                            ?? throw new InvalidOperationException("Failed to create test document.");
-        var root = await document.GetSyntaxRootAsync(CancellationToken.None).ConfigureAwait(false)
+
+        // The document parses on the thread that asks for its root first and keeps the tree
+        var root = LargeStackThread.Run(() => document.GetSyntaxRootAsync(CancellationToken.None).GetAwaiter().GetResult())
                        ?? throw new InvalidOperationException("Failed to parse test document.");
 
         Assert.IsFalse(root.ContainsDiagnostics, "The input must parse without a syntax error.");
@@ -234,7 +250,8 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     }
 
     /// <summary>
-    /// Applies an action and returns the text of the changed document
+    /// Applies an action and returns the text of the changed document, without the cleanup a host runs behind the action: the
+    /// cleanup parses the changed document on a thread pool thread, whose stack no test can choose
     /// </summary>
     /// <param name="input">The input</param>
     /// <param name="action">The action</param>
@@ -242,11 +259,10 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     private static async Task<string> GetChangedTextAsync((Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey) input,
                                                           CodeAction action)
     {
-        var operations = await action.GetOperationsAsync(CancellationToken.None).ConfigureAwait(false);
-        var changedDocument = operations.OfType<ApplyChangesOperation>()
-                                        .Single()
-                                        .ChangedSolution
-                                        .GetDocument(input.Document.Id)
+        var changedSolution = await GetChangedSolutionAsync(action,
+                                                            new Progress<CodeAnalysisProgress>(),
+                                                            CancellationToken.None).ConfigureAwait(false);
+        var changedDocument = changedSolution.GetDocument(input.Document.Id)
                                   ?? throw new InvalidOperationException("Failed to resolve the changed document.");
         var text = await changedDocument.GetTextAsync(CancellationToken.None).ConfigureAwait(false);
 
@@ -254,17 +270,31 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
     }
 
     /// <summary>
+    /// Gets the solution an action changes as the action itself computes it
+    /// </summary>
+    /// <param name="action">The action</param>
+    /// <param name="progress">Progress of the action</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The changed solution</returns>
+    [UnsafeAccessor(UnsafeAccessorKind.Method, Name = "GetChangedSolutionAsync")]
+    private static extern Task<Solution> GetChangedSolutionAsync(CodeAction action,
+                                                                 IProgress<CodeAnalysisProgress> progress,
+                                                                 CancellationToken cancellationToken);
+
+    /// <summary>
     /// Verifies the result of the application on the base input and on the large one, under LF and CRLF line endings, and that
     /// the time it takes grows in proportion to the number of elements
     /// </summary>
     /// <param name="applicationName">Name of the application, for the messages</param>
     /// <param name="baseCount">The number of elements of the base input</param>
+    /// <param name="largeRepetitions">The number of applications to the large input in one sample</param>
     /// <param name="isNested">Whether the elements are nested in each other instead of standing next to each other</param>
     /// <param name="getFixedCount">Gets the number of elements the application corrects of the given number</param>
     /// <param name="apply">The application, which returns the text of the changed document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task VerifyLinearCostAsync(string applicationName,
                                              int baseCount,
+                                             int largeRepetitions,
                                              bool isNested,
                                              Func<int, int> getFixedCount,
                                              Func<(Document Document, ImmutableArray<Diagnostic> Diagnostics, string EquivalenceKey), Task<string>> apply)
@@ -293,7 +323,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests
                                                                   $"{applicationName}, {endingName}",
                                                                   $"{applicationName} on {baseCount} and {largeCount} elements under {endingName} line endings must take time in proportion to the number of elements",
                                                                   "application",
-                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, true),
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, largeRepetitions, true),
                                                                   () => apply(baseInput),
                                                                   () => apply(largeInput))
                                         .ConfigureAwait(false);
