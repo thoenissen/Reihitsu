@@ -19,14 +19,24 @@ internal static class CopyrightHeaderTemplateResolver
     #region Fields
 
     /// <summary>
-    /// Placeholder pattern. This pattern carries no nested quantifier and cannot backtrack pathologically, and it
-    /// only ever matches a repository-configured header template, so it uses
+    /// Pattern of a placeholder that is reported when it has no setting: its name is an identifier. This pattern
+    /// carries no nested quantifier and cannot backtrack pathologically, and it only ever matches a
+    /// repository-configured header template, so it uses
     /// <see cref="Regex.InfiniteMatchTimeout"/> rather than a wall-clock budget: a timeout is wall-clock rather than
     /// CPU time, so it would surface as AD0001 and silently disable the analyzer for the whole compilation
     /// </summary>
     private static readonly Regex _placeholderPattern = new(@"\{(?<name>[A-Za-z_][A-Za-z0-9_]*)\}",
                                                             RegexOptions.CultureInvariant | RegexOptions.Compiled,
                                                             Regex.InfiniteMatchTimeout);
+
+    /// <summary>
+    /// Pattern of a placeholder that can be filled in: its name is any text without a brace, so the inner braces of
+    /// <c>{{a}}</c> are the placeholder (RH8402-010). It cannot backtrack pathologically either and matches repository-configured
+    /// text only, so it has no timeout for the same reason
+    /// </summary>
+    private static readonly Regex _fillablePlaceholderPattern = new(@"\{(?<name>[^{}]*)\}",
+                                                                    RegexOptions.CultureInvariant | RegexOptions.Compiled,
+                                                                    Regex.InfiniteMatchTimeout);
 
     /// <summary>
     /// Parse options that read documentation comments as ordinary comments, so malformed XML in one is no error
@@ -56,8 +66,9 @@ internal static class CopyrightHeaderTemplateResolver
     }
 
     /// <summary>
-    /// Resolves the configured template for a given file. The whitespace at the end of the header's lines is removed behind the
-    /// placeholders, because a setting's value can end a line with it (RH8402-002)
+    /// Resolves the configured template for a given file, the placeholders inside the settings' values included (RH8402-010). The
+    /// whitespace at the end of the header's lines is removed behind the placeholders, because a setting's value can end a line
+    /// with it (RH8402-002)
     /// </summary>
     /// <param name="configuration">Copyright configuration</param>
     /// <param name="filePath">File path</param>
@@ -70,16 +81,9 @@ internal static class CopyrightHeaderTemplateResolver
             return string.Empty;
         }
 
-        var resolvedHeader = configuration.CopyrightText;
-
-        foreach (var placeholder in configuration.Placeholders)
-        {
-            resolvedHeader = resolvedHeader.Replace($"{{{placeholder.Key}}}", placeholder.Value ?? string.Empty);
-        }
-
         var fileName = Path.GetFileName(filePath) ?? string.Empty;
 
-        return LineEndingUtilities.TrimLineEnds(resolvedHeader.Replace($"{{{ConfigurationCategoryCopyright.FileNamePlaceholderName}}}", fileName));
+        return LineEndingUtilities.TrimLineEnds(FillInPlaceholders(configuration.CopyrightText, configuration.Placeholders, fileName, []));
     }
 
     /// <summary>
@@ -182,6 +186,43 @@ internal static class CopyrightHeaderTemplateResolver
         }
 
         return LineEndingUtilities.WriteLineBreaks(header, lineEnding);
+    }
+
+    /// <summary>
+    /// Fills in the placeholders written out in a text. A setting's value is filled in on its own before it is inserted, and the
+    /// result is not searched again, so the order of the settings does not matter and neither text that only then looks like a
+    /// placeholder nor the file's name is filled in. A placeholder without a setting, or inside the value of its own setting,
+    /// stays as written (RH8402-010)
+    /// </summary>
+    /// <param name="text">Text of the template or of a setting's value</param>
+    /// <param name="settings">Values of the settings by name</param>
+    /// <param name="fileName">Name of the file</param>
+    /// <param name="openSettings">Names of the settings whose values the text stands in</param>
+    /// <returns>Text with its placeholders filled in</returns>
+    private static string FillInPlaceholders(string text, Dictionary<string, string> settings, string fileName, HashSet<string> openSettings)
+    {
+        return _fillablePlaceholderPattern.Replace(text,
+                                                   match =>
+                                                   {
+                                                       var name = match.Groups["name"].Value;
+
+                                                       if (name == ConfigurationCategoryCopyright.FileNamePlaceholderName)
+                                                       {
+                                                           return fileName;
+                                                       }
+
+                                                       if (settings.TryGetValue(name, out var value) == false
+                                                           || openSettings.Add(name) == false)
+                                                       {
+                                                           return match.Value;
+                                                       }
+
+                                                       var filledInValue = FillInPlaceholders(value, settings, fileName, openSettings);
+
+                                                       openSettings.Remove(name);
+
+                                                       return filledInValue;
+                                                   });
     }
 
     /// <summary>

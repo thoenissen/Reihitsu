@@ -222,7 +222,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
         var expectedHeader = CopyrightHeaderTemplateResolver.ResolveHeader(configuration, document.FilePath);
 
         // The configuration is checked without a file, so the file's name can still end a comment of the header, and the rest of
-        // it would be written as code or a directive (RH8402-005)
+        // it would be written as code or a directive (RH8402-009)
         if (CopyrightHeaderTemplateResolver.IsCommentHeader(expectedHeader) == false)
         {
             return Task.CompletedTask;
