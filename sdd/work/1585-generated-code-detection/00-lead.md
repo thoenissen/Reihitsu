@@ -33,8 +33,10 @@ Batch 1 (questions 1 to 3 in full in `01-spec-author.md`, *Output questions*): t
 |---|---|---|---|---|---|---|
 | 1 | Spec draft | Who owns the names, the marker, and the precedence? | One shared spec and one definition in the code, `PartialMemberUtilities` included | One rule stated once; the lists are equal after the answers | What the analyzers report stays | 27e2c9d |
 | 2 | Spec draft | Does the formatter read the setting? | No; the CLI reads it and states that a tree is not generated | Keeps the formatter free of configuration | Outputs are those of 1A either way | 27e2c9d |
-| 3 | Spec draft | An `.editorconfig` with `is_global = true` | Passed over, following answer 1A | 1A's reason: such a file applies to a whole project, which the tool does not know. List it in the PR | An answered pattern covers it | 27e2c9d |
+| 3 | Spec draft | An `.editorconfig` with the key `is_global`, whatever its value (the compiler treats any value alike, 03) | Passed over, following answer 1A | 1A's reason: such a file applies to a whole project, which the tool does not know. List it in the PR | An answered pattern covers it | 27e2c9d |
 | 4 | Spec draft | Does `scripts/trace.sh` follow the setting? | Yes; the trivia-free measurement does not | The trace promises the checks of `reihitsu-format` | Repository tooling | 27e2c9d |
+| 5 | Skeptic | `--max-line-length` and CLI-029; an `.editorconfig` that links to a missing file | The option does not switch CLI-029 off; the broken link stops the run | Answer 4A names no exception, and such a file cannot be read | An answered pattern covers both; list them in the PR | |
+| 6 | Skeptic | Findings 1, 2, 6 to 12 of `03-skeptic.md` | All taken; the spec author amends the texts, the tests named there are updated by the test implementer | Each is established against the compiler or the draft's own text | They follow from answers 1A to 4A | |
 
 ## Follow-up candidates
 
@@ -42,4 +44,4 @@ None yet.
 
 ## State
 
-Spec drafted (27e2c9d). Skeptic running (`03-skeptic.md`). Then batch 2 to the maintainer: the four questions of `02-spec-author.md`, a directory named `.editorconfig` (not decided by an answer), and what the skeptic adds.
+Skeptic done (`03-skeptic.md`, `output question`). Batch 2 is asked in the chat: 1 the CLI-018 count, 2 an unreadable `.editorconfig` further up (skeptic's table), 3 bytes that are not valid in the encoding, 4 the order with a faulty `reihitsu.json` (skeptic's table), 5 a directory named `.editorconfig`. Next: record the answers, then one spec author for the answers and row 6, then the test implementer.
