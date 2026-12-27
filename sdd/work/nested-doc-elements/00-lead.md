@@ -37,4 +37,5 @@ Batch 2, the texts of RH8310 (question 1 of `02-spec-author.md`):
 
 - Done: spec author, `shape question` (`01-spec-author.md`).
 - Skeptic: `proceed` (`03-skeptic.md`).
-- Batch 2 answered. Next: spec author amendment (`04-spec-author.md`: answer B, decision 4, change doc `Accepted`), then the test implementer (`05`).
+- Spec amendment done, change doc `Accepted` (`04-spec-author.md`, e8fa188).
+- Next: test implementer (`05-test-implementer.md`), then implementer (`06`).
