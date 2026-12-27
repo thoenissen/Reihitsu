@@ -2,18 +2,18 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH0001-006, RH8402-005 (clarified, example added) |
+| Affected requirements | RH0001-006, RH8402-005 |
 
 ## What
 
-- **RH0001-006**: the comment header is the filled-in header, not the text of `copyrightText` as written. It keeps today's two forms — every line starts with `//`, or the header starts with `/*` and ends with `*/` — and C# must read it as comments, white space, and line breaks throughout.
-- **RH8402-005** says that no fix is offered for a file whose own name makes the header no comment header. RH0001 cannot see that, because it checks the configuration without a file. SHARED-FIX-003 already demands it.
+- **RH0001-006**: the comment header is the filled-in header, not the text of `copyrightText` as written. It keeps today's two forms — every line starts with `//`, or the header starts with `/*` and ends with `*/` — and C# must read it as comments, white space, and line breaks throughout. A header with a directive or code in it is an error, also where the files compile with it.
+- **RH8402-005** says that no fix is offered for a file whose own name makes the header no comment header. RH0001 cannot see that, because it checks the configuration without a file. Where the fix result would not compile, SHARED-FIX-003 already demands this; the few results that would compile are new.
 
 ## Why
 
-RH8402 writes the filled-in header at the start of every file. RH0001 judged the text before the values were filled in, and a `/* */` header only by its start and end. It therefore accepted headers that the RH8402 fix wrote as code, so the result did not compile, and it reported headers that were valid comments once filled in.
+RH8402 writes the filled-in header at the start of every file. RH0001 judged the text before the values were filled in, and a `/* */` header only by its start and end. It therefore accepted headers that the RH8402 fix wrote as code or directives. Many of these results did not compile; the others put a directive or code into every file that no copyright header should hold. It also reported headers that were valid comments once filled in.
 
 ## Visible output changes
 
@@ -33,6 +33,10 @@ An **error** in the tables is this output:
 
 ### 1. A header that is not a comment throughout
 
+The filled-in header holds something that C# reads as neither a comment, white space, nor a line break.
+
+**The fix result does not compile today:**
+
 | `copyright` section | Before | After |
 |---|---|---|
 | `{ "copyrightText": "// {company}", "company": "A\nB" }` | accepted; the fix writes the lines `// A` and `B` | error |
@@ -41,13 +45,36 @@ An **error** in the tables is this output:
 | `{ "copyrightText": "/* a */\n#region x */" }` | accepted; the fix writes the lines `/* a */` and `#region x */` | error |
 | `{ "copyrightText": "/*/" }` | accepted; the fix writes `/*/`, a comment that is never closed | error |
 
-None of these fix results compiles. For the first row, the fix gave
+For the first row, the fix gave
 
 ```csharp
 // A
 B
 namespace N;
 ```
+
+**The fix result compiles today, so the configuration works and is lost:**
+
+| `copyright` section | Before | After |
+|---|---|---|
+| `{ "copyrightText": "/* a */\n#nullable enable\n/* c */" }` | accepted; the fix writes the three lines | error |
+| `{ "copyrightText": "/* a */\n#pragma warning disable CS1591\n/* c */" }` | accepted; the fix writes the three lines | error |
+| `{ "copyrightText": "/* a */\n#region x\n#endregion\n/* c */" }` | accepted; the fix writes the four lines | error |
+| `{ "copyrightText": "/* a */\n#if X\nb\n#endif\n/* c */" }` | accepted; the fix writes the five lines | error |
+| `{ "copyrightText": "/* a */ using System; /* c */" }` | accepted; the fix writes `/* a */ using System; /* c */` | error |
+| `{ "copyrightText": "/* {company} */", "company": "A */\n#nullable enable\n/* B" }` | accepted; the fix writes the lines `/* A */`, `#nullable enable`, and `/* B */` | error |
+| `{ "copyrightText": "// {company}", "company": "A\n#nullable enable" }` | accepted; the fix writes the lines `// A` and `#nullable enable` | error |
+
+For the first row, the fix gave
+
+```csharp
+/* a */
+#nullable enable
+/* c */
+namespace N;
+```
+
+`reihitsu-format --check` on a project with that configuration and only formatted files wrote `0 of 1 file(s) need formatting.` and exited with code 0; now it writes the `Error:` line and exits with code 2. A directive the files need stands below the header.
 
 ### 2. A header that is a comment only once it is filled in
 
@@ -63,14 +90,17 @@ For the first row, the fix now gives
 namespace N;
 ```
 
-### 3. A value that puts an empty or differently styled line into a `//` header
+### 3. A `//` header of comments with a line that does not start with `//`
+
+The filled-in header holds only comments, but a value gives it a line that does not start with `//`, whatever that line holds instead.
 
 | `copyright` section | Before | After |
 |---|---|---|
 | `{ "copyrightText": "// {company}\n// c", "company": "A\n" }` | accepted; the fix writes `// A`, an empty line, and `// c` | error |
 | `{ "copyrightText": "// {company}", "company": "A\n/* B */" }` | accepted; the fix writes the lines `// A` and `/* B */` | error |
+| `{ "copyrightText": "// {company}", "company": "A\n  // B" }` | accepted; the fix writes the lines `// A` and `  // B` | error |
 
-Both fix results compiled. The same headers written directly, `"// A\n\n// c"` and `"// A\n/* B */"`, are errors before and after.
+These fix results compiled. The same headers written directly, `"// A\n\n// c"`, `"// A\n/* B */"`, and `"// A\n  // B"`, are errors before and after.
 
 ### 4. A file whose name breaks the header
 
@@ -90,11 +120,17 @@ namespace N;
 
 After: reported, and no fix is offered. With `"/* {fileName} */"`, the fix is offered before and after.
 
+The fix is withheld whenever the header filled in for the file is no comment header as RH0001-006 states it, so also for the rare name whose result compiles: with `"// {fileName}"` and a file named `A`, U+2028, and `#pragma x.cs`, the fix wrote the lines `// A` and `#pragma x.cs`; now none is offered.
+
 ## Decisions
 
 ### The filled-in header must be comments throughout (maintainer, answer 1A)
 
-A configuration error names the cause, while the user otherwise gets code that does not compile (change 1).
+A configuration error names the cause, while the user otherwise gets code that does not compile (change 1, first table).
+
+### A directive or code is an error also where it works today (maintainer, answer on the second table of change 1)
+
+A `/* */` header with a directive or code between its comments was accepted, and the files compiled with it. The maintainer was shown `#nullable enable`, `#pragma warning disable`, a complete `#region`, and `using System;` between two comments and decided that they are errors too: the header holds only comments, white space, and line breaks. The `#if` row and the `/* */` row with a value follow from the same rule. The `//` row follows from it as well, and from answer 3A below: its second line does not start with `//`.
 
 ### Only the filled-in header counts (maintainer, answer 2A)
 
@@ -102,11 +138,11 @@ A `copyrightText` that becomes a comment through its values is accepted (change 
 
 ### The two forms stay and apply to the filled-in header (maintainer, answer 3A)
 
-The same header gets the same answer whether it is written directly or comes from a value. This rejects a few configurations that worked (change 3).
+The same header gets the same answer whether it is written directly or comes from a value. This rejects a few configurations that worked (change 3), whether the line is empty, indented, or another kind of comment.
 
 ### A file name that breaks the header withholds the fix
 
-This is SHARED-FIX-003 applied to a rare input class, so the maintainer was not asked (change 4). The file stays reported, because it does not start with the header.
+The fix is withheld for a rare input class, so the maintainer was not asked (change 4). SHARED-FIX-003 demands it where the result does not compile. The remaining names are withheld by the same check, because a second, finer check is not worth its cost for them. The file stays reported, because it does not start with the header.
 
 ### `{fileName}` is left as written in the check of the configuration
 
@@ -114,7 +150,8 @@ The configuration is checked once, without a file. The text `{fileName}` holds n
 
 ## Alternatives considered
 
-- **Leave RH0001 as it is and only withhold the RH8402 fix** — rejected: RH8402 would report every file for a header that no file can hold and still compile, and nothing would name the cause.
+- **Leave RH0001 as it is and only withhold the RH8402 fix** — rejected: RH8402 would report every file without offering a fix, and nothing would name the cause.
+- **Accept a directive or code in a header when the result compiles** — rejected by the maintainer: a copyright header holds only comments.
 - **Require the form before and after the placeholders are filled in** — rejected with answer 2A.
 - **Accept every header that holds only comments** — rejected with answer 3A: the formatter changes some of these headers, such as one with an indented `//` line, so RH8402 would report the file again after each format.
 - **Check only that the values hold no line break and no `*/`** — rejected: it reports valid headers, such as a value that holds `// A` and `// B` on two lines, and misses code written in `copyrightText` itself.
