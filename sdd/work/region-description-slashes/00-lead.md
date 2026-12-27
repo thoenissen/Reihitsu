@@ -26,5 +26,5 @@ None.
 
 ## State
 
-- Last step finished: implementer (`03-implementer.md`). Next: cleaner (`04-cleaner.md`), spec checker (`05-spec-checker.md`), auditor (`06-auditor.md`).
+- Last step finished: cleaner (clean, `04-cleaner.md`). Next: spec checker (`05-spec-checker.md`), auditor (`06-auditor.md`).
 - The PR names the changed diagnostics of RH7301, RH7306, RH7308, and RH7311.
