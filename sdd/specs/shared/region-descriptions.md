@@ -7,19 +7,19 @@
 | Code owners | `RegionDescriptionAnalyzerBase` |
 | Uses | FMT-REGION-006 |
 
-This spec covers what the rules that read the name of a region share: what the description of a `#region` and of an `#endregion` directive is (RH7301, RH7306, RH7307, RH7308, RH7309, RH7311), and how a rule that checks the description of every region directive reports it (RH7306, RH7307). Which descriptions a rule forbids is each rule's own spec.
+This spec covers what the rules that read the name of a region share: what the description of a `#region` and of an `#endregion` directive is (RH7301, RH7302, RH7306, RH7307, RH7308, RH7309, RH7311), and how a rule that checks the description of every region directive reports it (RH7306, RH7307). Which descriptions a rule forbids is each rule's own spec.
 
 ## Non-goals
 
 - How the formatter writes a region name and the comment behind its `#endregion` — FMT-REGION.
-- How a description is capitalized — RH7302, which reads the text after `#region` on its own.
+- Which descriptions are capitalized, and how — RH7302.
 - Whether a `#region` and its `#endregion` agree — RH7301.
 
 ## Requirements
 
 ### SHARED-REGDESC-001 — The description of a region directive
 
-A rule that reads a region description MUST take, for a `#region` directive, the text after the `#region` keyword with leading and trailing whitespace removed. For an `#endregion` directive it MUST take the text after the `#endregion` keyword with leading and trailing whitespace removed, and then remove one leading `//` and the whitespace after it. A directive with no text has the empty description. A `//` in front of a `#region` description and a block comment behind an `#endregion` are part of the description.
+A rule that reads a region description MUST take, for a `#region` directive, the text after the `#region` keyword with leading and trailing whitespace removed. For an `#endregion` directive it MUST take the text after the `#endregion` keyword with leading and trailing whitespace removed, and then remove one leading `//` and the whitespace after it. The keyword counts wherever it stands: whitespace between the `#` and the keyword is not part of the description. A directive with no text has the empty description. A `//` in front of a `#region` description and a block comment behind an `#endregion` are part of the description.
 
 Why: The text behind a region directive is a preprocessing message, not a comment, so the compiler keeps it as written. `#endregion // Fields` and `#endregion Fields` are the two common ways to repeat a region's name, and the whitespace around the name is layout; reading both forms as `Fields` lets every rule compare names instead of spellings. Only the `#endregion` gets the `//` removed, because that is where the convention puts it.
 
@@ -38,10 +38,13 @@ class C
 
     #region Events
     #endregion   //   Events
+
+    # region Properties
+    #endregion // Properties
 }
 ```
 
-is not reported: every pair has the description `Fields`, `Methods`, or `Events` on both sides. A block comment is not removed:
+is not reported: every pair has the description `Fields`, `Methods`, `Events`, or `Properties` on both sides. A block comment is not removed:
 
 ```csharp
 class C

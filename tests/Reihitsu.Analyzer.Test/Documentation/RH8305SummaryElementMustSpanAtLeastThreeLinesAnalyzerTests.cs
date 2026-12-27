@@ -1129,17 +1129,16 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that every line the summary gains keeps the tab in front of the later line of the comment that the summary
-    /// starts on, under LF and CRLF
+    /// Verifies that a tab in front of the later line of the comment that the element starts on withholds the fix, because RH5601
+    /// reports it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("RH8305-004")]
-    [Requirement("SHARED-FIX-016")]
-    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInFrontOfALaterDocumentationLineWithholdsTheFix(string endOfLine)
     {
         const string source = """
                               class C
@@ -1151,20 +1150,8 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                   }
                               }
                               """;
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       /// <remarks>Remarks</remarks>
-                                   →/// <summary>
-                                   →/// Stops
-                                   →/// </summary>
-                                       void N()
-                                       {
-                                       }
-                                   }
-                                   """;
 
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+        await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(ConvertEndOfLine(source, endOfLine)));
     }
 
     /// <summary>

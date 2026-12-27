@@ -148,5 +148,60 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
         await VerifyFormatter(ExpandWhitespaceMarkers(testData), fixedData, Diagnostics(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter writes four spaces for a tab in front of a later line of a <c>///</c> comment that starts behind
+    /// code and documents nothing, behind a statement and behind a member, and clears the diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-001")]
+    [Requirement("FMT-TAB-001")]
+    [Requirement("FMT-DOC-003")]
+    public async Task VerifyFormatterFixesTabInFrontOfALaterLineOfACommentBehindCodeThatDocumentsNothing()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int _a; /// one
+                                {|RH5601:→|}/// two
+
+                                    // x
+                                    /// <summary>
+                                    /// S
+                                    /// </summary>
+                                    int _b;
+
+                                    void M(int a)
+                                    {
+                                        a++; /// one
+                                {|RH5601:→|}/// two
+                                        a--;
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     int _a; /// one
+                                     /// two
+
+                                     // x
+                                     /// <summary>
+                                     /// S
+                                     /// </summary>
+                                     int _b;
+
+                                     void M(int a)
+                                     {
+                                         a++; /// one
+                                     /// two
+                                         a--;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData), fixedData);
+    }
+
     #endregion // Tests
 }

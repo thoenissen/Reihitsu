@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 
@@ -12,9 +13,9 @@ namespace Reihitsu.Formatter.Pipeline.TabReplacement;
 /// <summary>
 /// First sub-phase of the preparation phase, the first phase of the pipeline. Replaces every tab in the whitespace of
 /// the code and between the tokens of a directive with four spaces, before any other phase runs, so no later phase
-/// receives a tab in that whitespace and every phase counts each of its characters as one column. Comments,
-/// documentation comments, literals, disabled text, and a directive's free text use other trivia and token kinds and
-/// keep their tabs
+/// receives a tab in that whitespace and every phase counts each of its characters as one column. The whitespace in front
+/// of the <c>///</c> of every line of a documentation comment is whitespace of the code. The text of comments and
+/// documentation comments, literals, disabled text, and a directive's free text keep their tabs
 /// </summary>
 internal sealed class TabReplacementPhase : IFormattingPhase
 {
@@ -43,14 +44,13 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Replaces each tab character within whitespace trivia with four spaces. Comment, disabled-text, and string
-    /// content use distinct trivia and token kinds, never <see cref="SyntaxKind.WhitespaceTrivia"/>, so this only ever
-    /// touches indentation and the gaps around tokens. This is the one statement of the rule: the column of a
-    /// node-level formatting root's first token is measured with it too, before the pipeline runs (FMT-PIPE-017)
+    /// Replaces each tab character within whitespace trivia, and in front of the <c>///</c> of a documentation comment's
+    /// later lines, with four spaces. The text of comments, disabled text, and string content use distinct trivia and token
+    /// kinds, so this only ever touches indentation and the gaps around tokens
     /// </summary>
     /// <param name="triviaList">The trivia list to process</param>
     /// <returns>The trivia list with tab characters in whitespace replaced by spaces</returns>
-    internal static SyntaxTriviaList ReplaceWhitespaceTabs(SyntaxTriviaList triviaList)
+    private static SyntaxTriviaList ReplaceWhitespaceTabs(SyntaxTriviaList triviaList)
     {
         if (triviaList.Count == 0)
         {
@@ -64,7 +64,12 @@ internal sealed class TabReplacementPhase : IFormattingPhase
         {
             if (triviaItem.IsKind(SyntaxKind.WhitespaceTrivia) && triviaItem.ToFullString().Contains('\t'))
             {
-                result.Add(SyntaxFactory.Whitespace(triviaItem.ToFullString().Replace("\t", new string(' ', FormattingContext.IndentSize))));
+                result.Add(SyntaxFactory.Whitespace(ReplaceTabs(triviaItem.ToFullString())));
+                changed = true;
+            }
+            else if (HasMarkerTab(triviaItem))
+            {
+                result.Add(ReplaceMarkerTabs(triviaItem));
                 changed = true;
             }
             else
@@ -79,10 +84,58 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Determines whether the whitespace trivia in front of or behind a token holds a tab
+    /// Replaces each tab character of a text with four spaces
+    /// </summary>
+    /// <param name="text">The text</param>
+    /// <returns>The text without tabs</returns>
+    private static string ReplaceTabs(string text)
+    {
+        return text.Replace("\t", new string(' ', FormattingContext.IndentSize));
+    }
+
+    /// <summary>
+    /// Determines whether a trivia is a <c>///</c> comment with a tab in front of the <c>///</c> of a later line
+    /// </summary>
+    /// <param name="trivia">The trivia</param>
+    /// <returns><see langword="true"/> if the marker of a line holds a tab; otherwise, <see langword="false"/></returns>
+    private static bool HasMarkerTab(SyntaxTrivia trivia)
+    {
+        return DocumentationCommentUtilities.GetExteriorMarkers(trivia)
+                                            .Any(static marker => marker.ToFullString().Contains('\t'));
+    }
+
+    /// <summary>
+    /// Replaces the tabs in front of the <c>///</c> of the later lines of a <c>///</c> comment. The comment's own tokens and the
+    /// whitespace between them are its text and stay as written
+    /// </summary>
+    /// <param name="documentationComment">The <c>///</c> comment</param>
+    /// <returns>The comment without tabs in its markers</returns>
+    private static SyntaxTrivia ReplaceMarkerTabs(SyntaxTrivia documentationComment)
+    {
+        var structure = TokenRewriter.RewriteTokens(documentationComment.GetStructure(),
+                                                    static token => token.WithLeadingTrivia(token.LeadingTrivia.Select(ReplaceMarkerTab))
+                                                                         .WithTrailingTrivia(token.TrailingTrivia.Select(ReplaceMarkerTab)));
+
+        return SyntaxFactory.Trivia((StructuredTriviaSyntax)structure);
+    }
+
+    /// <summary>
+    /// Replaces the tabs of a trivia inside a <c>///</c> comment when the trivia is the marker of a line
+    /// </summary>
+    /// <param name="trivia">The trivia</param>
+    /// <returns>The marker without tabs, or the trivia itself when it is no marker</returns>
+    private static SyntaxTrivia ReplaceMarkerTab(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)
+                   ? SyntaxFactory.DocumentationCommentExterior(ReplaceTabs(trivia.ToFullString()))
+                   : trivia;
+    }
+
+    /// <summary>
+    /// Determines whether the whitespace in front of or behind a token (<see cref="ReplaceWhitespaceTabs"/>) holds a tab
     /// </summary>
     /// <param name="token">The token</param>
-    /// <returns><see langword="true"/> if a whitespace trivia of the token holds a tab; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> if the whitespace around the token holds a tab; otherwise, <see langword="false"/></returns>
     private static bool HasWhitespaceTab(SyntaxToken token)
     {
         return ContainsWhitespaceTab(token.LeadingTrivia)
@@ -90,22 +143,23 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Determines whether a whitespace trivia of the list holds a tab
+    /// Determines whether a whitespace trivia of the list, or the marker of a documentation comment's line, holds a tab
     /// </summary>
     /// <param name="triviaList">The trivia list to inspect</param>
-    /// <returns><see langword="true"/> if a whitespace trivia of the list holds a tab; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> if the list holds such a tab; otherwise, <see langword="false"/></returns>
     private static bool ContainsWhitespaceTab(SyntaxTriviaList triviaList)
     {
-        return triviaList.Any(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)
-                                               && trivia.ToFullString().Contains('\t'));
+        return triviaList.Any(static trivia => (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
+                                                && trivia.ToFullString().Contains('\t'))
+                                               || HasMarkerTab(trivia));
     }
 
     /// <summary>
-    /// Replaces the tabs in the whitespace trivia in front of and behind a token
+    /// Replaces the tabs in the whitespace in front of and behind a token (<see cref="ReplaceWhitespaceTabs"/>)
     /// </summary>
     /// <param name="token">The token</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The token with tab-free whitespace trivia</returns>
+    /// <returns>The token with tab-free whitespace</returns>
     private static SyntaxToken ReplaceTabsAroundToken(SyntaxToken token, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();

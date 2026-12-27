@@ -28,7 +28,7 @@ internal sealed class RecordingFileSystem : IFileSystem
     private readonly ConcurrentDictionary<string, Exception> _failingReads = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The paths read through <see cref="ReadFileAsync"/>, in the order of the reads
+    /// The paths read through <see cref="ReadFileAsync"/> and <see cref="ReadTextWithReplacementAsync"/>, in the order of the reads
     /// </summary>
     private readonly ConcurrentQueue<string> _fileReads = new();
 
@@ -47,7 +47,7 @@ internal sealed class RecordingFileSystem : IFileSystem
     #region Properties
 
     /// <summary>
-    /// The paths read through <see cref="ReadFileAsync"/>, in the order of the reads
+    /// The paths read through <see cref="ReadFileAsync"/> and <see cref="ReadTextWithReplacementAsync"/>, in the order of the reads
     /// </summary>
     public IReadOnlyList<string> FileReads => [.. _fileReads];
 
@@ -66,7 +66,7 @@ internal sealed class RecordingFileSystem : IFileSystem
     #region Methods
 
     /// <summary>
-    /// Makes every read of a path through <see cref="ReadFileAsync"/> and <see cref="ReadSourceHeaderAsync"/> throw an exception
+    /// Makes every read of a path, through any reading member, throw an exception
     /// </summary>
     /// <param name="path">The full path</param>
     /// <param name="exception">The exception the read throws</param>
@@ -76,7 +76,7 @@ internal sealed class RecordingFileSystem : IFileSystem
     }
 
     /// <summary>
-    /// Gets every path read, through <see cref="ReadFileAsync"/> or <see cref="ReadSourceHeaderAsync"/>, whose file name ends
+    /// Gets every path read, through any reading member, whose file name ends
     /// with <c>.cs</c>
     /// </summary>
     /// <returns>The paths</returns>
@@ -86,7 +86,7 @@ internal sealed class RecordingFileSystem : IFileSystem
     }
 
     /// <summary>
-    /// Gets every path read through <see cref="ReadFileAsync"/> or <see cref="ReadSourceHeaderAsync"/> whose file name is
+    /// Gets every path read through any reading member whose file name is
     /// <c>reihitsu.json</c>
     /// </summary>
     /// <returns>The paths</returns>
@@ -141,6 +141,16 @@ internal sealed class RecordingFileSystem : IFileSystem
         ThrowIfFailing(path);
 
         return _inner.ReadSourceHeaderAsync(path, cancellationToken);
+    }
+
+    /// <inheritdoc/>
+    public Task<string> ReadTextWithReplacementAsync(string path, CancellationToken cancellationToken)
+    {
+        _fileReads.Enqueue(path);
+
+        ThrowIfFailing(path);
+
+        return _inner.ReadTextWithReplacementAsync(path, cancellationToken);
     }
 
     /// <inheritdoc/>

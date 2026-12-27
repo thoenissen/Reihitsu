@@ -23,6 +23,7 @@ Nothing changes for these neighbours:
 - the parts of a partial method, property, indexer, event, or constructor: each is judged by its own comment (SHARED-DOC-022);
 - `<Param>` and `<Typeparam>` as the description of a parameter for RH8032, RH8033, RH8101, and RH8108, and which characters count as text;
 - the parameters of the primary constructor of a partial type, which RH8101 judges as before as long as the XML of every part is well-formed;
+- RH8401, which [reports the `///` of every comment that documents nothing](rh8401-documents-nothing.md), but none of its elements; a comment with malformed XML in front of a declaration still counts as its documentation there;
 - an empty summary in a later documentation comment, which RH8030 does not report;
 - `<PlaceHolder>` and `<x:placeholder>`, which RH8204 reports as before;
 - `<Code>` and `<Example>`, which keep protecting their content from RH8107 and RH8202, and a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);

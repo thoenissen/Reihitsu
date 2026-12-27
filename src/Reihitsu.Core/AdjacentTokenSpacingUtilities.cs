@@ -22,13 +22,7 @@ public static class AdjacentTokenSpacingUtilities
     /// <returns><see langword="true"/> if a comment touches the side in front of the token; otherwise, <see langword="false"/></returns>
     public static bool TouchesCommentInFront(SyntaxToken token, SourceText sourceText)
     {
-        var start = token.SpanStart;
-
-        while (start > 0
-               && SyntaxFacts.IsWhitespace(sourceText[start - 1]))
-        {
-            start--;
-        }
+        var start = GetWhitespaceRunInFront(token, sourceText).Start;
 
         // Only a delimited comment can end in front of a token on the token's line, so the last character of its closing
         // delimiter spares ordinary code the lookup
@@ -47,6 +41,43 @@ public static class AdjacentTokenSpacingUtilities
     /// <returns><see langword="true"/> if a comment touches the side behind the token; otherwise, <see langword="false"/></returns>
     public static bool TouchesCommentBehind(SyntaxToken token, SourceText sourceText)
     {
+        var end = GetWhitespaceRunBehind(token, sourceText).End;
+
+        // Every comment starts with a slash, which spares ordinary code the lookup
+        return end < sourceText.Length
+               && sourceText[end] == '/'
+               && IsCommentAt(token, end);
+    }
+
+    /// <summary>
+    /// Gets the run of whitespace directly in front of <paramref name="token"/> on its line. Every character the compiler reads
+    /// as whitespace belongs to the run, such as a form feed or a no-break space
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <param name="sourceText">Source text backing the token</param>
+    /// <returns>The span of the run, which is empty when no whitespace touches the token</returns>
+    public static TextSpan GetWhitespaceRunInFront(SyntaxToken token, SourceText sourceText)
+    {
+        var start = token.SpanStart;
+
+        while (start > 0
+               && SyntaxFacts.IsWhitespace(sourceText[start - 1]))
+        {
+            start--;
+        }
+
+        return TextSpan.FromBounds(start, token.SpanStart);
+    }
+
+    /// <summary>
+    /// Gets the run of whitespace directly behind <paramref name="token"/> on its line, read as
+    /// <see cref="GetWhitespaceRunInFront"/> reads it
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <param name="sourceText">Source text backing the token</param>
+    /// <returns>The span of the run, which is empty when no whitespace touches the token</returns>
+    public static TextSpan GetWhitespaceRunBehind(SyntaxToken token, SourceText sourceText)
+    {
         var end = token.Span.End;
 
         while (end < sourceText.Length
@@ -55,10 +86,7 @@ public static class AdjacentTokenSpacingUtilities
             end++;
         }
 
-        // Every comment starts with a slash, which spares ordinary code the lookup
-        return end < sourceText.Length
-               && sourceText[end] == '/'
-               && IsCommentAt(token, end);
+        return TextSpan.FromBounds(token.Span.End, end);
     }
 
     /// <summary>
@@ -86,32 +114,40 @@ public static class AdjacentTokenSpacingUtilities
     }
 
     /// <summary>
-    /// Determines whether the leading and trailing sides of <paramref name="token"/> are spaced, treating a
-    /// line break on either side as satisfying the requirement. A line break is the shared fact of
-    /// <see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>, so the line break that ends a <c>///</c> comment counts
-    /// (SHARED-BLANK-008). A side that touches a comment satisfies the requirement too (SHARED-SPACING-001). Use this for rules that require a token to be
-    /// spaced (for example a base-list or constructor-initializer colon), where a side that starts a
-    /// continuation line is left to indentation handling and must never be reported or rewritten
+    /// Determines whether the leading and trailing sides of <paramref name="token"/> are spaced, each decided on its own: the
+    /// whitespace on the side is exactly one space character, the side has a line break, or it touches a comment, as
+    /// <see cref="IsSpacedBehind"/> states for the trailing side. Use this for rules that require one space on both sides of a
+    /// token (for example a base-list or constructor-initializer colon), where a side that starts a continuation line is left
+    /// to indentation handling and must never be reported or rewritten
     /// </summary>
     /// <param name="token">Token to inspect</param>
     /// <param name="sourceText">Source text backing the token</param>
     /// <returns>A tuple indicating whether the leading and trailing side are spaced</returns>
-    public static (bool HasLeadingSpace, bool HasTrailingSpace) DetermineLineBreakTolerantSpacing(SyntaxToken token, SourceText sourceText)
+    public static (bool IsLeadingSideSpaced, bool IsTrailingSideSpaced) DetermineLineBreakTolerantSpacing(SyntaxToken token, SourceText sourceText)
     {
         var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
-        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(token);
+        var isLeadingSideSpaced = IsOneSpace(GetWhitespaceRunInFront(token, sourceText), sourceText)
+                                  || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token)
+                                  || TouchesCommentInFront(token, sourceText);
 
-        var hasLeadingLineBreak = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token);
-        var hasTrailingLineBreak = SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, nextToken);
+        return (isLeadingSideSpaced, IsSpacedBehind(token, sourceText));
+    }
 
-        var hasLeadingSpace = hasLeadingLineBreak
-                              || (token.SpanStart > 0 && sourceText[token.SpanStart - 1] == ' ')
-                              || TouchesCommentInFront(token, sourceText);
-        var hasTrailingSpace = hasTrailingLineBreak
-                               || (token.Span.End < sourceText.Length && sourceText[token.Span.End] == ' ')
-                               || TouchesCommentBehind(token, sourceText);
-
-        return (hasLeadingSpace, hasTrailingSpace);
+    /// <summary>
+    /// Determines whether the trailing side of <paramref name="token"/> is spaced: the whitespace behind it is exactly one space
+    /// character. A line break satisfies the requirement as well; it is the shared fact of
+    /// <see cref="SyntaxTriviaUtilities.AreSeparatedByEndOfLine"/>, so the line break that ends a <c>///</c> comment counts
+    /// (SHARED-BLANK-008). A side that touches a comment satisfies it too (SHARED-SPACING-001). Use this for rules that require
+    /// one space behind a token (for example the <c>operator</c> keyword)
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <param name="sourceText">Source text backing the token</param>
+    /// <returns><see langword="true"/> if the trailing side is spaced; otherwise, <see langword="false"/></returns>
+    public static bool IsSpacedBehind(SyntaxToken token, SourceText sourceText)
+    {
+        return IsOneSpace(GetWhitespaceRunBehind(token, sourceText), sourceText)
+               || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, SyntaxTokenNavigationUtilities.GetNextToken(token))
+               || TouchesCommentBehind(token, sourceText);
     }
 
     /// <summary>
@@ -143,6 +179,18 @@ public static class AdjacentTokenSpacingUtilities
                                && TouchesCommentBehind(token, sourceText) == false;
 
         return (hasLeadingSpace, hasTrailingSpace);
+    }
+
+    /// <summary>
+    /// Determines whether a run of whitespace is exactly one space character
+    /// </summary>
+    /// <param name="run">Span of the run</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if the run is one space character; otherwise, <see langword="false"/></returns>
+    private static bool IsOneSpace(TextSpan run, SourceText sourceText)
+    {
+        return run.Length == 1
+               && sourceText[run.Start] == ' ';
     }
 
     /// <summary>

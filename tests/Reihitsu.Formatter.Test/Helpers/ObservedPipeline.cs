@@ -127,8 +127,9 @@ public static class ObservedPipeline
 
     /// <summary>
     /// Describes every tab in the whitespace of the code — the whitespace trivia of tokens outside documentation comments
-    /// and directives — and in the whitespace between the tokens of a directive. Tabs inside comments, documentation
-    /// comments, literals, disabled text, and a directive's free text are not reported
+    /// and directives, and the whitespace in front of the <c>///</c> of every line of a documentation comment — and in the
+    /// whitespace between the tokens of a directive. Tabs in the text of comments, documentation comments, and literals, in
+    /// disabled text, and in a directive's free text are not reported
     /// </summary>
     /// <param name="root">The syntax root to scan</param>
     /// <returns>One description per whitespace trivia that holds a tab</returns>
@@ -148,6 +149,10 @@ public static class ObservedPipeline
                          && trivia.GetStructure() is DirectiveTriviaSyntax directive)
                 {
                     AddDirectiveWhitespaceTabs(directive, findings);
+                }
+                else if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
+                {
+                    AddDocumentationMarkerTabs(trivia, findings);
                 }
             }
         }
@@ -225,6 +230,21 @@ public static class ObservedPipeline
     {
         return trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                && trivia.ToFullString().Contains('\t');
+    }
+
+    /// <summary>
+    /// Describes every tab in front of the <c>///</c> of a later line of a documentation comment; the whitespace is part of the
+    /// trivia that holds the marker
+    /// </summary>
+    /// <param name="documentationComment">The trivia of the documentation comment</param>
+    /// <param name="findings">The descriptions found so far, which the new ones are appended to</param>
+    private static void AddDocumentationMarkerTabs(SyntaxTrivia documentationComment, List<string> findings)
+    {
+        findings.AddRange(documentationComment.GetStructure()
+                                              .DescendantTrivia()
+                                              .Where(static trivia => trivia.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)
+                                                                      && trivia.ToFullString().Contains('\t'))
+                                              .Select(static trivia => Describe(trivia, "whitespace in front of a documentation marker")));
     }
 
     /// <summary>

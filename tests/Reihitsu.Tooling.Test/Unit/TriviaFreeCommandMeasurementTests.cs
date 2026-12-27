@@ -337,7 +337,7 @@ public sealed class TriviaFreeCommandMeasurementTests
     }
 
     /// <summary>
-    /// Verifies that generated-file names in another casing are left out, as the CLI compares the generated-name endings
+    /// Verifies that generated-file names in another casing are left out, as the CLI compares the generated names
     /// case-insensitively
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
@@ -351,6 +351,8 @@ public sealed class TriviaFreeCommandMeasurementTests
             fixture.CreateFile("B.designer.cs", DifferingSource);
             fixture.CreateFile("C.G.cs", DifferingSource);
             fixture.CreateFile("D.G.I.cs", DifferingSource);
+            fixture.CreateFile("E.Generated.cs", DifferingSource);
+            fixture.CreateFile("temporarygeneratedfile_F.cs", DifferingSource);
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
@@ -364,8 +366,8 @@ public sealed class TriviaFreeCommandMeasurementTests
     }
 
     /// <summary>
-    /// Verifies that files whose names end like a generated-file name without its leading dot are measured, as the CLI
-    /// formats them: only the endings <c>.Designer.cs</c>, <c>.g.cs</c>, and <c>.g.i.cs</c> mark a file as generated
+    /// Verifies that files whose names end like a generated-file name without its leading dot, or hold the start of one behind
+    /// other text, are measured, as the CLI formats them
     /// </summary>
     /// <returns>A task representing the asynchronous test operation</returns>
     [TestMethod]
@@ -378,15 +380,42 @@ public sealed class TriviaFreeCommandMeasurementTests
             fixture.CreateFile("FormDesigner.cs", PassingSource);
             fixture.CreateFile("Log.cs", PassingSource);
             fixture.CreateFile("Big.i.cs", PassingSource);
+            fixture.CreateFile("Regenerated.cs", PassingSource);
+            fixture.CreateFile("MyTemporaryGeneratedFile_A.cs", PassingSource);
 
             // Act
             var (exitCode, output, error) = await RunAsync([fixture.Path]);
 
             // Assert
             Assert.AreEqual(ExitCodes.Success, exitCode, error);
-            Assert.Contains("files: 4", output);
-            Assert.Contains("measured: 4", output);
-            Assert.Contains("TRIVIA-FREE: 4 / 4 passed (100.0 %)", output);
+            Assert.Contains("files: 6", output);
+            Assert.Contains("measured: 6", output);
+            Assert.Contains("TRIVIA-FREE: 6 / 6 passed (100.0 %)", output);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the <c>generated_code</c> setting of an <c>.editorconfig</c> is not read: a file it declares generated is measured,
+    /// and one it declares not generated stays left out by its name
+    /// </summary>
+    /// <returns>A task representing the asynchronous test operation</returns>
+    [TestMethod]
+    public async Task ExecuteAsyncDoesNotReadTheGeneratedCodeSetting()
+    {
+        // Arrange
+        using (var fixture = new TemporaryDirectoryFixture())
+        {
+            fixture.CreateFile("A.cs", PassingSource);
+            fixture.CreateFile("B.g.cs", DifferingSource);
+            fixture.CreateFile(".editorconfig", "[A.cs]\ngenerated_code = true\n\n[B.g.cs]\ngenerated_code = false\n");
+
+            // Act
+            var (exitCode, output, error) = await RunAsync([fixture.Path]);
+
+            // Assert
+            Assert.AreEqual(ExitCodes.Success, exitCode, error);
+            Assert.Contains("files: 1", output);
+            Assert.Contains("measured: 1", output);
         }
     }
 

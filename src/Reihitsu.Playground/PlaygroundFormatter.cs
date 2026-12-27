@@ -21,7 +21,7 @@ public static class PlaygroundFormatter
 
     /// <summary>
     /// Parses and formats the given C# source. Input that whole-document formatting leaves alone is named by the reason the
-    /// formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives (PLAY-006, PLAY-009, PLAY-015). Every reason is
+    /// formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason(SyntaxTree, System.Threading.CancellationToken)"/> gives (PLAY-006, PLAY-009, PLAY-015). Every reason is
     /// listed, so a reason added later throws here until the playground handles it, instead of being shown as formatted
     /// </summary>
     /// <param name="source">The C# source to format</param>

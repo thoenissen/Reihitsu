@@ -43,5 +43,41 @@ public class RH6005OperatorKeywordMustBeFollowedBySpaceFormatterTests : Formatte
                               Diagnostics(RH6005OperatorKeywordMustBeFollowedBySpaceAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter writes one space for every gap the rule reports behind the keyword and clears the diagnostic
+    /// </summary>
+    /// <param name="gap">The whitespace behind the keyword, with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", DisplayName = "Two spaces")]
+    [DataRow("→", DisplayName = "Tab")]
+    [DataRow("\f", DisplayName = "Form feed")]
+    [DataRow("\u00A0", DisplayName = "No-break space")]
+    [Requirement("RH6005-001")]
+    [Requirement("FMT-SPACE-012")]
+    public async Task VerifyFormatterWritesOneSpaceForEveryReportedGap(string gap)
+    {
+        var testData = $$"""
+                         class C
+                         {
+                             public static C {|RH6005:operator|}{{gap}}+(C a, C b)
+                             {
+                                 return a;
+                             }
+                         }
+                         """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     public static C operator +(C a, C b)
+                                     {
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData), fixedData);
+    }
+
     #endregion // Tests
 }

@@ -733,13 +733,7 @@ public static class SyntaxIndentationUtilities
     /// <returns>The position of each marker</returns>
     private static IEnumerable<int> GetExteriorMarkers(SyntaxTrivia trivia)
     {
-        if (trivia.GetStructure() is not { } structure)
-        {
-            yield break;
-        }
-
-        foreach (var exterior in structure.DescendantTrivia()
-                                          .Where(static descendant => descendant.IsKind(SyntaxKind.DocumentationCommentExteriorTrivia)))
+        foreach (var exterior in DocumentationCommentUtilities.GetExteriorMarkers(trivia))
         {
             var index = exterior.ToString().IndexOf(DocumentationCommentUtilities.DocumentationExterior, StringComparison.Ordinal);
 

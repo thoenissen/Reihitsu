@@ -24,7 +24,7 @@ namespace Reihitsu.Analyzer.Test.Base;
 /// <see cref="RH5103CodeMustNotContainMultipleStatementsOnOneLineCodeFixProvider"/> as the concrete provider under test. Every comment line in
 /// front of a member is trivia of one token, so a check that looks up each tab from the start of that trivia costs the square of
 /// the number of tabs. The tests parse a document and register the fix for it, with a base number of comment lines that hold
-/// tabs and with eight times as many, and compare the time it takes; the comparison is a ratio, never an absolute budget
+/// tabs and with eight times as many, and compare the time it takes, and the analyzer of RH5601 is measured alike; the comparison is a ratio, never an absolute budget
 /// </summary>
 [TestClass]
 [DoNotParallelize]
@@ -75,7 +75,7 @@ public class ReportedTabCheckCostTests
     [TestMethod]
     public async Task RegisteringTheFixGrowsLinearlyWithTheTabsInComments()
     {
-        await VerifyRegistrationGrowsLinearlyAsync("    ", 1).ConfigureAwait(false);
+        await VerifyRegistrationGrowsLinearlyAsync("    //\tx\ty", "    ", 1).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -86,7 +86,45 @@ public class ReportedTabCheckCostTests
     [TestMethod]
     public async Task WithholdingTheFixGrowsLinearlyWithTheTabsInComments()
     {
-        await VerifyRegistrationGrowsLinearlyAsync("\t", 0).ConfigureAwait(false);
+        await VerifyRegistrationGrowsLinearlyAsync("    //\tx\ty", "\t", 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered below one long <c>///</c> comment whose lines hold tabs in their text, and is registered at
+    /// a cost in proportion to the number of those tabs. All lines of the comment are one trivia
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task RegisteringTheFixGrowsLinearlyWithTheTabsInTheLinesOfOneDocumentationComment()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync("    ///\tx\ty", "    ", 1).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is withheld for a tab RH5601 reports below one long <c>///</c> comment whose lines hold tabs in their
+    /// text, and that the check costs time in proportion to the number of those tabs
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task WithholdingTheFixGrowsLinearlyWithTheTabsInTheLinesOfOneDocumentationComment()
+    {
+        await VerifyRegistrationGrowsLinearlyAsync("    ///\tx\ty", "\t", 0).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Verifies that the analyzer reports the tab in front of every line of one long <c>///</c> comment at a cost in proportion to
+    /// the number of those lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    public async Task ReportingTheTabsInFrontOfTheLinesOfOneDocumentationCommentGrowsLinearly()
+    {
+        await AnalysisCostVerifier.AssertAnalysisGrowsLinearlyAsync<RH5601UseTabsCorrectlyAnalyzer>(TestContext,
+                                                                                                    DocumentationMode.Parse,
+                                                                                                    BaseLineCount,
+                                                                                                    static size => $"class C\n{{\n{AnalysisCostVerifier.Repeat("\t/// x\n", size)}    int _x;\n}}\n",
+                                                                                                    static size => size)
+                                  .ConfigureAwait(false);
     }
 
     #endregion // Tests
@@ -98,10 +136,11 @@ public class ReportedTabCheckCostTests
     /// number of comment lines in front of it, each of which holds two tabs
     /// </summary>
     /// <param name="lineCount">The number of comment lines</param>
+    /// <param name="commentLine">The text of every comment line</param>
     /// <param name="memberIndentation">The whitespace in front of the field</param>
     /// <param name="endOfLine">Line ending</param>
     /// <returns>The source</returns>
-    private static string CreateSource(int lineCount, string memberIndentation, string endOfLine)
+    private static string CreateSource(int lineCount, string commentLine, string memberIndentation, string endOfLine)
     {
         var builder = new StringBuilder();
 
@@ -121,7 +160,7 @@ public class ReportedTabCheckCostTests
 
         for (var lineIndex = 0; lineIndex < lineCount; lineIndex++)
         {
-            builder.Append("    //\tx\ty").Append(endOfLine);
+            builder.Append(commentLine).Append(endOfLine);
         }
 
         builder.Append(memberIndentation)
@@ -169,10 +208,11 @@ public class ReportedTabCheckCostTests
     /// Verifies the number of actions registered for the base and the large input, and that registering them costs time in
     /// proportion to the number of comment lines, under both line endings
     /// </summary>
+    /// <param name="commentLine">The text of every comment line</param>
     /// <param name="memberIndentation">The whitespace in front of the member below the comment lines</param>
     /// <param name="expectedActionCount">The number of actions the provider registers</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    private async Task VerifyRegistrationGrowsLinearlyAsync(string memberIndentation, int expectedActionCount)
+    private async Task VerifyRegistrationGrowsLinearlyAsync(string commentLine, string memberIndentation, int expectedActionCount)
     {
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
@@ -186,8 +226,8 @@ public class ReportedTabCheckCostTests
                                                                       "Tabs",
                                                                       LanguageNames.CSharp,
                                                                       metadataReferences: HostMetadataReferences.Create()));
-                var baseSource = CreateSource(BaseLineCount, memberIndentation, endOfLine);
-                var largeSource = CreateSource(BaseLineCount * LinearCostVerifier.GrowthFactor, memberIndentation, endOfLine);
+                var baseSource = CreateSource(BaseLineCount, commentLine, memberIndentation, endOfLine);
+                var largeSource = CreateSource(BaseLineCount * LinearCostVerifier.GrowthFactor, commentLine, memberIndentation, endOfLine);
 
                 await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
                                                                   endingName,
