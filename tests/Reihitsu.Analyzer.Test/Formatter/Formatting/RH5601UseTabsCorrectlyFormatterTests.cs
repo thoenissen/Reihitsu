@@ -414,6 +414,8 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [Requirement("RH5601-001")]
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    [Requirement("FMT-CLEAN-011")]
     public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnActiveDirective(string directives)
     {
         await VerifyPreparationPhaseReplacesExactlyTheReportedTabs($"{directives}\n\nclass C\n{{\n    int _a;\n}}");
@@ -445,6 +447,8 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     [Requirement("RH5601-001")]
     [Requirement("RH5601-002")]
     [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-TAB-003")]
+    [Requirement("FMT-CLEAN-011")]
     public async Task VerifyThePreparationPhaseReplacesExactlyTheReportedTabsOfAnInactiveDirective(string directives)
     {
         await VerifyPreparationPhaseReplacesExactlyTheReportedTabs($"class C\n{{\n#if NEVER\n{directives}\n→disabled→text\n#endif\n    int _a;\n}}");
