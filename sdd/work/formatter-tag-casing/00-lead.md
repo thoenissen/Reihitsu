@@ -49,10 +49,10 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 
 ## Follow-up candidates
 
-None yet.
+- `register` — the formatter takes quadratic time on deeply nested elements that are neither inline nor inside `<code>`, such as 4000 nested `<para>` (`05-test-implementer.md`): damages no code, corpus not searched yet. Drop it when the implementer's change removes it anyway.
 
 ## State
 
-Text findings corrected and change doc accepted (`f12a1d9`). Next step: test implementer, then implementer (which also carries out rows 7 and 8).
+Tests written (`b5414b7`). Next step: implementer, who also carries out rows 7 and 8.
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
