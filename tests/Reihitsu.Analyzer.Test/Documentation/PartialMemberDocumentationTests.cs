@@ -1886,7 +1886,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// </summary>
                                   // Note
                                   /// <param name="value">Value</param>
-                                  public void Close(int value)
+                                  public void {|RH8020:Close|}(int value)
                                   {
                                   }
 
@@ -1895,14 +1895,14 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
                                   /// </summary>
                                   // Note
                                   /// <param name="value">Value</param>
-                                  public partial void Stop(int value);
+                                  public partial void {|RH8020:Stop|}(int value);
 
                                   /// <summary>
                                   /// Stops
                                   /// </summary>
                                   // Note
                                   /// <param name="value">Value</param>
-                                  public partial void Stop(int value)
+                                  public partial void {|RH8020:Stop|}(int value)
                                   {
                                   }
                               }

@@ -325,5 +325,152 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
         await VerifyRule(diagnosticId, source);
     }
 
+    /// <summary>
+    /// Verifies the specification example: an empty summary on one of the merged declarations is reported, and the declaration
+    /// merged with it is not
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-001")]
+    [Requirement("RH8031-002")]
+    public async Task VerifySpecificationExampleEmptySummaryOfMergedDeclarationIsTheOnlyReport(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Extensions
+                              /// </summary>
+                              public static class Extensions
+                              {
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(char value)
+                                  {
+                                  }
+
+                                  extension(char value)
+                                  {
+                                  }
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(long value)
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Long values
+                                  /// </summary>
+                                  extension(long value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that an empty summary counts for the declarations merged with it wherever it stands, and that every empty summary
+    /// is reported, while an included one without text does not count
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-001")]
+    [Requirement("RH8031-002")]
+    public async Task VerifyWrittenEmptySummaryCountsForEveryMergedDeclaration(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Extensions</summary>
+                              public static partial class Extensions
+                              {
+                                  extension(int value) { }
+
+                                  /// {|RH8031:<summary/>|}
+                                  extension(int value) { }
+
+                                  /// <remarks>Third</remarks>
+                                  extension(int value) { }
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(long value) { }
+
+                                  /// {|RH8031:<summary> </summary>|}
+                                  extension(long value) { }
+
+                                  extension<T>(T[] value) { }
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension<T>(T[] value) { }
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(char value) { }
+
+                                  /// <inheritdoc cref="Extensions"/>
+                                  extension(char value) { }
+
+                                  /// <include file='docs.xml' path='doc/*'/>
+                                  {|RH8031:extension|}(byte value) { }
+
+                                  {|RH8031:extension|}(byte value) { }
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(short value) { }
+                              }
+                              """;
+
+        const string otherSource = """
+                                   public static partial class Extensions
+                                   {
+                                       extension(short value) { }
+                                   }
+                                   """;
+
+        const string documentation = """
+                                     <doc>
+                                         <summary></summary>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource), documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies that an empty summary counts for the declarations merged with it when another one is malformed, and that an empty
+    /// summary of the malformed one does not count
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-001")]
+    [Requirement("RH8031-002")]
+    [Requirement("SHARED-DOC-013")]
+    public async Task VerifyEmptySummaryNextToMalformedMergedDeclaration(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Extensions</summary>
+                              public static class Extensions
+                              {
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(int value) { }
+
+                                  /// <remarks>a & b</remarks>
+                                  {|RH8031:extension|}(int value) { }
+
+                                  extension(int value) { }
+
+                                  /// <summary></summary>
+                                  /// <remarks>a & b</remarks>
+                                  {|RH8031:extension|}(long value) { }
+
+                                  {|RH8031:extension|}(long value) { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
     #endregion // Tests
 }

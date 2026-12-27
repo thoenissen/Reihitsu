@@ -310,29 +310,27 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                               /// </summary>
                               public class Outer
                               {
-                                  private class {|RH8002:Explicit|}
+                                  public partial class {|RH8001:Visible|}
                                   {
                                   }
 
-                                  class {|RH8002:Implicit|}
+                                  partial class Visible
                                   {
                                   }
 
-                                  private protected class Shared
+                                  partial class {|RH8001:Shown|}
                                   {
                                   }
 
-                                  protected class Derived
+                                  internal partial class Shown
                                   {
                                   }
-                              }
 
-                              /// <summary>
-                              /// Value
-                              /// </summary>
-                              public struct S
-                              {
-                                  class {|RH8002:InStruct|}
+                                  partial class {|RH8002:Hidden|}
+                                  {
+                                  }
+
+                                  private partial class Hidden
                                   {
                                   }
                               }
@@ -994,6 +992,313 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                               """;
 
         await VerifyRule(diagnosticId, source, configure: static test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an empty summary is not reported when another part has malformed XML, because the
+    /// type is reported as undocumented on that part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8001")]
+    [DataRow("RH8030")]
+    [Requirement("RH8030-001")]
+    public async Task VerifySpecificationExampleEmptySummaryNextToMalformedPartIsNotReported(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary></summary>
+                              public partial class Service
+                              {
+                              }
+
+                              /// <remarks>a & b</remarks>
+                              public partial class {|RH8001:Service|}
+                              {
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that an empty summary is not reported for any kind of type, wherever the malformed part stands
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [Requirement("RH8030-001")]
+    public async Task VerifyEmptySummaryIsNotReportedWhereverTheMalformedPartStands(string diagnosticId)
+    {
+        const string source = """
+                              /// <remarks>a & b</remarks>
+                              public partial class InFront { }
+
+                              /// <summary></summary>
+                              public partial class InFront { }
+
+                              /// <summary/>
+                              public partial struct Third { }
+
+                              public partial struct Third { }
+
+                              /// <remarks>Broken
+                              public partial struct Third { }
+
+                              /// <summary></summary>
+                              public partial interface Twice { }
+
+                              /// <summary>a & b</summary>
+                              public partial interface Twice { }
+
+                              /// <summary>
+                              /// </summary>
+                              public partial interface Twice { }
+
+                              /// <summary></summary>
+                              public partial record Plain { }
+
+                              /// <remarks>a & b</remarks>
+                              public partial record Plain { }
+
+                              /** <summary></summary> */
+                              public partial record struct Delimited { }
+
+                              /** <remarks>a & b</remarks> */
+                              public partial record struct Delimited { }
+
+                              /// <summary></summary>
+                              public partial union Cases(int, string);
+
+                              /// <remarks>a & b</remarks>
+                              public partial union Cases { }
+
+                              /// <summary></summary>
+                              public partial class OtherFile { }
+                              """;
+
+        const string otherSource = """
+                                   /// <remarks>a & b</remarks>
+                                   public partial class OtherFile { }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies that an empty summary is not reported on a part of a union next to a malformed part when the documentation of
+    /// the union also holds a parameter element
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [Requirement("RH8030-001")]
+    public async Task VerifyEmptySummaryOfUnionWithParameterElementNextToMalformedPartIsNotReported(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary></summary>
+                              /// <param name="value">Value</param>
+                              public partial union Shape(int, string);
+
+                              /// <remarks>a & b</remarks>
+                              public partial union Shape { }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that an empty summary stays reported when no comment that counts on another hand-written part is malformed
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    public async Task VerifyEmptySummaryIsReportedWithoutMalformedHandWrittenPart(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial class Intact { }
+
+                              /// <remarks>a and b</remarks>
+                              public partial class Intact { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial class Undocumented { }
+
+                              public partial class Undocumented { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial class Ignored { }
+
+                              /// <remarks>a & b</remarks>
+                              // Note
+                              /// <remarks>Second</remarks>
+                              public partial class Ignored { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial class Generated { }
+
+                              /// <remarks>a & b</remarks>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class Generated { }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: malformed XML on another part discards the inheritdoc and param elements for the
+    /// parameters of a primary constructor, as it does on a type in one part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [Requirement("RH8101-001")]
+    public async Task VerifySpecificationExampleParametersOfPrimaryConstructorNextToMalformedPartAreReported(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Base
+                              /// </summary>
+                              /// <param name="a">A</param>
+                              public class Base(int a)
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  public int Value => a;
+                              }
+
+                              /// <inheritdoc/>
+                              public partial class First(int {|RH8101:a|}) : Base(a)
+                              {
+                              }
+
+                              /// <remarks>
+                              /// a & b
+                              /// </remarks>
+                              public partial class First
+                              {
+                              }
+
+                              /// <summary>
+                              /// Second
+                              /// </summary>
+                              /// <param name="a">A</param>
+                              public partial class Second(int {|RH8101:a|}) : Base(a)
+                              {
+                              }
+
+                              /// <remarks>
+                              /// a & b
+                              /// </remarks>
+                              public partial class Second
+                              {
+                              }
+
+                              /// <inheritdoc/>
+                              /// <remarks>
+                              /// a & b
+                              /// </remarks>
+                              public class Third(int {|RH8101:a|}) : Base(a)
+                              {
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that every parameter of a primary constructor is reported for every kind of type, wherever the malformed part
+    /// stands and whatever the well-formed parts describe
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [Requirement("RH8101-001")]
+    public async Task VerifyEveryParameterOfPrimaryConstructorIsReportedWhereverTheMalformedPartStands(string diagnosticId)
+    {
+        const string source = """
+                              /// <remarks>a & b</remarks>
+                              public partial class InFront { }
+
+                              /// <inheritdoc/>
+                              public partial class InFront(int {|RH8101:first|}, int {|RH8101:second|}, int {|RH8101:third|}) { }
+
+                              /// <summary>First</summary>
+                              /// <param name="first">First</param>
+                              public partial struct ThirdPart(int {|RH8101:first|}, int {|RH8101:second|}, int {|RH8101:third|}) { }
+
+                              /// <param name="second">Second</param>
+                              /// <inheritdoc/>
+                              public partial struct ThirdPart { }
+
+                              /// <remarks>Broken
+                              public partial struct ThirdPart { }
+
+                              /// <inheritdoc cref="object"/>
+                              public partial record Plain(int {|RH8101:first|}) { }
+
+                              /// <param name="first">a & b</param>
+                              public partial record Plain { }
+
+                              /** <remarks>First</remarks> */
+                              public partial record struct Delimited(int {|RH8101:first|}) { }
+
+                              /** <remarks>a & b</remarks> */
+                              public partial record struct Delimited { }
+
+                              /// <inheritdoc/>
+                              public partial class OtherFile(int {|RH8101:first|}) { }
+                              """;
+
+        const string otherSource = """
+                                   /// <remarks>a & b</remarks>
+                                   public partial class OtherFile { }
+                                   """;
+
+        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", otherSource));
+    }
+
+    /// <summary>
+    /// Verifies that the documentation of a primary constructor counts when no comment that counts on another part is malformed
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    public async Task VerifyDocumentationOfPrimaryConstructorCountsWithoutMalformedPart(string diagnosticId)
+    {
+        const string source = """
+                              /// <inheritdoc/>
+                              public partial class Inherited(int a) { }
+
+                              /// <remarks>a and b</remarks>
+                              public partial class Inherited { }
+
+                              /// <param name="a">A</param>
+                              public partial class Described(int a, int {|RH8101:b|}) { }
+
+                              /// <remarks>a and b</remarks>
+                              public partial class Described { }
+
+                              /// <inheritdoc/>
+                              public partial class Ignored(int a) { }
+
+                              /// <remarks>a & b</remarks>
+                              // Note
+                              /// <remarks>Second</remarks>
+                              public partial class Ignored { }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
     }
 
     #endregion // Tests

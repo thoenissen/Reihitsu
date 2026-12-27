@@ -1,11 +1,14 @@
 ﻿using System.Linq;
 using System.Threading;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Core;
+
+using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
 namespace Reihitsu.Analyzer.Test.Core;
 
@@ -18,10 +21,10 @@ public class DocumentationAnalysisUtilitiesTests
     #region Tests
 
     /// <summary>
-    /// Verifies that direct summary tags are accepted without expanded XML parsing for members
+    /// Verifies that a summary at the top level documents a member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsTrueForMemberWithDirectSummaryWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsTrueForMemberWithDirectSummary()
     {
         const string source = """
                               class Sample
@@ -33,9 +36,9 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleMethodDeclaration(source);
+        var (declaration, semanticModel) = GetSingleMethodDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
@@ -45,7 +48,7 @@ public class DocumentationAnalysisUtilitiesTests
     /// Verifies that a summary nested inside another documentation element does not document the member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsFalseForMemberWithNestedSummaryWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsFalseForMemberWithNestedSummary()
     {
         const string source = """
                               class Sample
@@ -57,9 +60,9 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleMethodDeclaration(source);
+        var (declaration, semanticModel) = GetSingleMethodDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
@@ -69,7 +72,7 @@ public class DocumentationAnalysisUtilitiesTests
     /// Verifies that inheritdoc nested inside another documentation element does not document a member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsFalseForMemberWithNestedInheritdocWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsFalseForMemberWithNestedInheritdoc()
     {
         const string source = """
                               class Sample
@@ -81,19 +84,19 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleMethodDeclaration(source);
+        var (declaration, semanticModel) = GetSingleMethodDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
     }
 
     /// <summary>
-    /// Verifies that direct inheritdoc tags are accepted without expanded XML parsing for members
+    /// Verifies that inheritdoc at the top level documents a member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsTrueForMemberWithDirectInheritdocWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsTrueForMemberWithDirectInheritdoc()
     {
         const string source = """
                               class Sample
@@ -105,19 +108,19 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleMethodDeclaration(source);
+        var (declaration, semanticModel) = GetSingleMethodDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
     }
 
     /// <summary>
-    /// Verifies that direct summary tags are accepted without expanded XML parsing for enum members
+    /// Verifies that a summary at the top level documents an enum member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsTrueForEnumMemberWithDirectSummaryWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsTrueForEnumMemberWithDirectSummary()
     {
         const string source = """
                               enum Sample
@@ -127,19 +130,19 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleEnumMemberDeclaration(source);
+        var (declaration, semanticModel) = GetSingleEnumMemberDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
     }
 
     /// <summary>
-    /// Verifies that direct inheritdoc tags are accepted without expanded XML parsing for enum members
+    /// Verifies that inheritdoc at the top level documents an enum member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsTrueForEnumMemberWithDirectInheritdocWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsTrueForEnumMemberWithDirectInheritdoc()
     {
         const string source = """
                               enum Sample
@@ -149,9 +152,9 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleEnumMemberDeclaration(source);
+        var (declaration, semanticModel) = GetSingleEnumMemberDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsTrue(hasRequiredDocumentation);
@@ -161,7 +164,7 @@ public class DocumentationAnalysisUtilitiesTests
     /// Verifies that a summary nested inside another documentation element does not document an enum member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsFalseForEnumMemberWithNestedSummaryWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsFalseForEnumMemberWithNestedSummary()
     {
         const string source = """
                               enum Sample
@@ -171,9 +174,9 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleEnumMemberDeclaration(source);
+        var (declaration, semanticModel) = GetSingleEnumMemberDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
@@ -183,7 +186,7 @@ public class DocumentationAnalysisUtilitiesTests
     /// Verifies that inheritdoc nested inside another documentation element does not document an enum member
     /// </summary>
     [TestMethod]
-    public void HasRequiredDocumentationReturnsFalseForEnumMemberWithNestedInheritdocWithoutSemanticModel()
+    public void HasRequiredDocumentationReturnsFalseForEnumMemberWithNestedInheritdoc()
     {
         const string source = """
                               enum Sample
@@ -193,9 +196,9 @@ public class DocumentationAnalysisUtilitiesTests
                               }
                               """;
 
-        var declaration = GetSingleEnumMemberDeclaration(source);
+        var (declaration, semanticModel) = GetSingleEnumMemberDeclaration(source);
         var hasRequiredDocumentation = DocumentationAnalysisUtilities.HasRequiredDocumentation(declaration,
-                                                                                               semanticModel: null,
+                                                                                               semanticModel,
                                                                                                CancellationToken.None);
 
         Assert.IsFalse(hasRequiredDocumentation);
@@ -209,30 +212,39 @@ public class DocumentationAnalysisUtilitiesTests
     /// Gets the single method declaration from the provided source
     /// </summary>
     /// <param name="source">Source text</param>
-    /// <returns>The method declaration</returns>
-    private static MethodDeclarationSyntax GetSingleMethodDeclaration(string source)
+    /// <returns>The method declaration and the semantic model of its tree</returns>
+    private static (MethodDeclarationSyntax Declaration, SemanticModel SemanticModel) GetSingleMethodDeclaration(string source)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText(source);
-
-        return syntaxTree.GetRoot()
-                         .DescendantNodes()
-                         .OfType<MethodDeclarationSyntax>()
-                         .Single();
+        return GetSingleDeclaration<MethodDeclarationSyntax>(source);
     }
 
     /// <summary>
     /// Gets the single enum member declaration from the provided source
     /// </summary>
     /// <param name="source">Source text</param>
-    /// <returns>The enum member declaration</returns>
-    private static EnumMemberDeclarationSyntax GetSingleEnumMemberDeclaration(string source)
+    /// <returns>The enum member declaration and the semantic model of its tree</returns>
+    private static (EnumMemberDeclarationSyntax Declaration, SemanticModel SemanticModel) GetSingleEnumMemberDeclaration(string source)
+    {
+        return GetSingleDeclaration<EnumMemberDeclarationSyntax>(source);
+    }
+
+    /// <summary>
+    /// Compiles the provided source and gets its single declaration of a kind
+    /// </summary>
+    /// <typeparam name="TDeclaration">Type of the declaration</typeparam>
+    /// <param name="source">Source text</param>
+    /// <returns>The declaration and the semantic model of its tree</returns>
+    private static (TDeclaration Declaration, SemanticModel SemanticModel) GetSingleDeclaration<TDeclaration>(string source)
+        where TDeclaration : MemberDeclarationSyntax
     {
         var syntaxTree = CSharpSyntaxTree.ParseText(source);
+        var compilation = CSharpCompilation.Create("TestAssembly", [syntaxTree], HostMetadataReferences.Create());
+        var declaration = syntaxTree.GetRoot()
+                                    .DescendantNodes()
+                                    .OfType<TDeclaration>()
+                                    .Single();
 
-        return syntaxTree.GetRoot()
-                         .DescendantNodes()
-                         .OfType<EnumMemberDeclarationSyntax>()
-                         .Single();
+        return (declaration, compilation.GetSemanticModel(syntaxTree));
     }
 
     #endregion // Methods

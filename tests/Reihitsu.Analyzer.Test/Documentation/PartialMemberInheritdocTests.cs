@@ -1095,8 +1095,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
                                        .Replace("|}", string.Empty, StringComparison.Ordinal);
 
         await VerifyRule(diagnosticId,
-                         ConstructorParts.Replace(DefiningElementPlaceholder, definingComments, StringComparison.Ordinal)
-                                         .Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
+                         ConstructorParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal)
+                                         .Replace(DefiningElementPlaceholder, definingComments, StringComparison.Ordinal));
     }
 
     /// <summary>
@@ -1155,8 +1155,8 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
                               """;
 
         await VerifyRule(diagnosticId,
-                         source.Replace(DefiningElementPlaceholder, comments, StringComparison.Ordinal)
-                               .Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));
+                         source.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal)
+                               .Replace(DefiningElementPlaceholder, comments, StringComparison.Ordinal));
     }
 
     /// <summary>
