@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | RH8310-001, RH8310-002, RH8310-003, RH8310-004, RH8310-005, RH8310-006 (added); FMT-PIPE-032 (clarified: the element may be a nested one); RH8307-001 (clarified: *Why*); SHARED-DOC-008 (clarified: the range of rules it names) |
 
@@ -263,8 +263,21 @@ class C
 ### 7. The texts
 
 - The diagnostic's title and message: "Content after opening tag of nested XML element must be on same line as closing tag".
-- The code fix's title: "Normalize XML documentation element text layout", the title of the RH8307 fix.
+- The code fix's title: "Normalize nested XML documentation element text layout". The title of the RH8307 fix stays "Normalize XML documentation element text layout".
 - A new rule page, `documentation/rules/RH8310.md`, and a new row in the rule table of the package's README. The RH8307 page does not change.
+
+Where RH8307 and RH8310 are both reported at one place, as at the `<para>` element here, the two offered fixes have different titles; the first lays out the whole `<remarks>` element, the second only the `<para>` element:
+
+```csharp
+class C
+{
+    /// {|RH8307:<remarks>Text
+    /// {|RH8310:<para>First
+    /// second</para>|}
+    /// </remarks>|}
+    int A;
+}
+```
 
 ## Decisions
 
@@ -284,6 +297,10 @@ The maintainer chose option A of the third question: a reported element inside a
 
 The maintainer chose option A of the fourth question: an end tag behind the last content line, and content beside the end of a start tag that spans lines, are not reported, as RH8307 does not report them at the top level. A nested element is not judged more strictly than a top-level one.
 
+### The code fix has a title of its own
+
+The maintainer chose option B of the question about the texts: the code fix's title is "Normalize nested XML documentation element text layout". RH8307 and RH8310 can both be offered on one element, with different results, so the title has to tell the two fixes apart. The diagnostic's message is its title, and the rule page is accepted as this change adds it.
+
 ### What unchanged requirements decide
 
 - The fix changes only the reported element (SHARED-FIX-006, FMT-PIPE-032). This gives the results of sections 3 and 5: the element around the reported one and the one behind it stay where they are.
@@ -296,4 +313,5 @@ The maintainer chose option A of the fourth question: an end tag behind the last
 - **Only `para`, `list`, `listheader`, `item`, `term`, `description`, and `code` are checked** — rejected by the maintainer: a `<note>` or an `<example>` in the same shape would stay unreported although the formatter lays it out.
 - **Only the outermost of several nested reported elements is reported** — rejected by the maintainer: the inner element's report would depend on the outer one.
 - **The rule also reports an end tag behind the last content line and content beside the end of a start tag that spans lines** — rejected by the maintainer: RH8307 leaves both alone at the top level.
+- **The code fix takes the title of the RH8307 fix, "Normalize XML documentation element text layout"** — rejected by the maintainer: where both fixes are offered on one element, two actions with the same title would give different results.
 - **A shared spec for the fix of RH8307 and RH8310** — rejected: RH8307-004 already states the layout, and RH8310-005 refers to it and adds only what being nested changes.
