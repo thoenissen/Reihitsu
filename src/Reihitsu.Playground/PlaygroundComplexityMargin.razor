@@ -1,0 +1,21 @@
+<div class="playground-notes" role="group" aria-label="Cognitive complexity" @onkeydown="MoveCurrentRowAsync">
+    @foreach (var (rowIndex, row) in Rows.Index())
+    {
+        <div class="playground-notes-row">
+            @if (row.Count > 0)
+            {
+                <div @ref="_lines[rowIndex]"
+                     class="playground-notes-line"
+                     role="note"
+                     tabindex="@(rowIndex == _currentRow ? 0 : -1)"
+                     aria-current="@(rowIndex == _currentRow ? "true" : null)"
+                     @onfocus="() => _currentRow = rowIndex">
+                    @foreach (var (index, note) in row.Index())
+                    {
+                        @(index > 0 ? ", " : string.Empty)<span class="@GetClass(note)">@note.Text</span>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>

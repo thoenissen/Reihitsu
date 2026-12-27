@@ -1,6 +1,5 @@
-﻿using System.Collections.Generic;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
@@ -8,179 +7,145 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Core;
 
 /// <summary>
-/// Shared fluent-chain analysis logic for formatting rules
+/// The chain model of the rules that report comments (SHARED-COMMENT-009): every member access and member binding of a chain
+/// is a link, a call or not. It deliberately differs from <see cref="FluentChain"/>, whose prefix ends at the
+/// first call and which knows no <c>-&gt;</c>
 /// </summary>
 internal static class FluentChainAnalysisHelper
 {
     #region Methods
 
     /// <summary>
-    /// Determines whether the given node is an inner member of a larger chain
+    /// Determines whether the token is the first token of the operator of a chain link - the <c>.</c>, the <c>?</c> of
+    /// <c>?.</c>, the <c>!</c> of <c>!.</c> and <c>!?.</c>, or the <c>-&gt;</c> - and another link of the same chain stands in
+    /// front of it. The dots of a dotted name in a pattern are no link operators
     /// </summary>
-    /// <param name="node">The node to check</param>
-    /// <returns><c>true</c> if the node is part of a larger chain; otherwise <c>false</c></returns>
-    internal static bool IsInnerChainMember(SyntaxNode node)
+    /// <param name="token">Token</param>
+    /// <returns><see langword="true"/> if the token starts a link that an earlier link anchors</returns>
+    internal static bool IsAnchoredLink(SyntaxToken token)
     {
-        var current = node.Parent;
+        return HoldsLink(GetReceiver(token))
+               && token.Parent.FirstAncestorOrSelf<PatternSyntax>() == null;
+    }
+
+    /// <summary>
+    /// Gets the expression in front of the link operator that starts with the token
+    /// </summary>
+    /// <param name="token">Token</param>
+    /// <returns>The expression, or <see langword="null"/> if no link operator starts with the token</returns>
+    private static ExpressionSyntax GetReceiver(SyntaxToken token)
+    {
+        switch (token.Parent)
+        {
+            case MemberAccessExpressionSyntax memberAccess when FluentChainUtilities.GetLinkOperator(memberAccess) == token:
+                {
+                    return memberAccess.Expression;
+                }
+
+            case ConditionalAccessExpressionSyntax conditionalAccess when IsNullForgiving(conditionalAccess.Expression) == false
+                                                                          && IsMemberLink(conditionalAccess):
+                {
+                    return conditionalAccess.Expression;
+                }
+
+            case PostfixUnaryExpressionSyntax postfixUnary when IsNullForgiving(postfixUnary)
+                                                                && IsOperatorStart(postfixUnary):
+                {
+                    return postfixUnary.Operand;
+                }
+
+            default:
+                {
+                    return null;
+                }
+        }
+    }
+
+    /// <summary>
+    /// Determines whether an expression is, or continues behind, a chain link. Argument lists, element accesses, and postfix
+    /// operators are passed over; the chain starts at any other expression, so a link inside parentheses, an argument, or an
+    /// index does not count
+    /// </summary>
+    /// <param name="expression">The expression, or <see langword="null"/></param>
+    /// <returns><see langword="true"/> if a link of the chain stands in the expression or in front of it</returns>
+    private static bool HoldsLink(ExpressionSyntax expression)
+    {
+        var current = expression;
 
         while (current != null)
         {
-            switch (current)
+            if (current is MemberAccessExpressionSyntax or MemberBindingExpressionSyntax)
             {
-                case InvocationExpressionSyntax:
-                case ElementAccessExpressionSyntax:
-                case PostfixUnaryExpressionSyntax:
-                    {
-                        current = current.Parent;
-
-                        continue;
-                    }
-
-                case MemberAccessExpressionSyntax:
-                case ConditionalAccessExpressionSyntax:
-                    {
-                        return true;
-                    }
+                return true;
             }
 
-            break;
+            current = current switch
+                      {
+                          InvocationExpressionSyntax invocation => invocation.Expression,
+                          ElementAccessExpressionSyntax elementAccess => elementAccess.Expression,
+                          PostfixUnaryExpressionSyntax postfixUnary => postfixUnary.Operand,
+                          ConditionalAccessExpressionSyntax conditionalAccess => conditionalAccess.WhenNotNull,
+                          ElementBindingExpressionSyntax elementBinding => GetConditionalAccess(elementBinding)?.Expression,
+                          _ => null
+                      };
         }
 
         return false;
     }
 
     /// <summary>
-    /// Collects all chain link tokens from the outermost node down to the root expression
+    /// Gets the conditional access whose <c>?</c> stands in front of an element binding
     /// </summary>
-    /// <param name="node">The outermost node of the chain</param>
-    /// <returns>List of chain link tokens in chain order (first link closest to root)</returns>
-    internal static List<SyntaxToken> CollectChainLinks(SyntaxNode node)
+    /// <param name="elementBinding">The element binding</param>
+    /// <returns>The conditional access, or <see langword="null"/> if there is none</returns>
+    private static ConditionalAccessExpressionSyntax GetConditionalAccess(ElementBindingExpressionSyntax elementBinding)
     {
-        var links = new List<SyntaxToken>();
+        for (SyntaxNode node = elementBinding; node != null; node = node.Parent)
+        {
+            if (node.Parent is ConditionalAccessExpressionSyntax conditionalAccess
+                && conditionalAccess.WhenNotNull == node)
+            {
+                return conditionalAccess;
+            }
+        }
 
-        CollectChainLinksInReverseOrder(node, node.Parent is InvocationExpressionSyntax, links);
-        links.Reverse();
-
-        return links;
+        return null;
     }
 
     /// <summary>
-    /// Gets the outermost node of the chain the given member or conditional access belongs to
+    /// Determines whether a null-forgiving operator is the first token of a link operator: of <c>!.</c> or of <c>!?.</c>
     /// </summary>
-    /// <param name="node">A member access or conditional access expression of the chain</param>
-    /// <returns>The outermost member access or conditional access expression of the chain</returns>
-    internal static SyntaxNode GetOutermostChainNode(SyntaxNode node)
+    /// <param name="nullForgiving">The null-forgiving expression</param>
+    /// <returns><see langword="true"/> if a link operator starts with the <c>!</c></returns>
+    private static bool IsOperatorStart(PostfixUnaryExpressionSyntax nullForgiving)
     {
-        var current = node;
-
-        while (IsInnerChainMember(current))
-        {
-            var parent = current.Parent;
-
-            while (parent is InvocationExpressionSyntax or ElementAccessExpressionSyntax or PostfixUnaryExpressionSyntax)
-            {
-                parent = parent.Parent;
-            }
-
-            current = parent;
-        }
-
-        return current;
+        return nullForgiving.Parent switch
+               {
+                   MemberAccessExpressionSyntax => true,
+                   ConditionalAccessExpressionSyntax conditionalAccess => conditionalAccess.Expression == nullForgiving
+                                                                          && IsMemberLink(conditionalAccess),
+                   _ => false
+               };
     }
 
     /// <summary>
-    /// Determines whether the token is a link of a fluent chain other than its first link. The first link is the one
-    /// <see cref="CollectChainLinks"/> returns first; every invoked call, null-forgiving operator, or conditional
-    /// access after it is a later link
+    /// Determines whether a conditional access is written <c>?.</c> and not <c>?[</c>
     /// </summary>
-    /// <param name="token">Token</param>
-    /// <returns><see langword="true"/> if the token is a later chain link</returns>
-    internal static bool IsLaterChainLink(SyntaxToken token)
+    /// <param name="conditionalAccess">The conditional access</param>
+    /// <returns><see langword="true"/> if a member follows the <c>?</c></returns>
+    private static bool IsMemberLink(ConditionalAccessExpressionSyntax conditionalAccess)
     {
-        SyntaxNode owner = token.Parent switch
-                           {
-                               MemberAccessExpressionSyntax memberAccess when memberAccess.OperatorToken == token => memberAccess,
-                               PostfixUnaryExpressionSyntax postfixUnary when postfixUnary.OperatorToken == token
-                                                                              && postfixUnary.Parent is MemberAccessExpressionSyntax memberAccess
-                                                                              && memberAccess.Expression == postfixUnary => memberAccess,
-                               ConditionalAccessExpressionSyntax conditionalAccess when conditionalAccess.OperatorToken == token => conditionalAccess,
-                               _ => null
-                           };
-
-        if (owner == null)
-        {
-            return false;
-        }
-
-        return CollectChainLinks(GetOutermostChainNode(owner)).IndexOf(token) >= 1;
+        return conditionalAccess.OperatorToken.GetNextToken().IsKind(SyntaxKind.DotToken);
     }
 
     /// <summary>
-    /// Processes a member access expression within a chain, adding the appropriate token if invoked
+    /// Determines whether an expression ends with a null-forgiving operator
     /// </summary>
-    /// <param name="memberAccess">The member access expression</param>
-    /// <param name="isInvoked">Whether the member access is invoked</param>
-    /// <param name="links">The list of chain link tokens to add to</param>
-    /// <returns>The next node to process in the chain</returns>
-    private static ExpressionSyntax ProcessMemberAccess(MemberAccessExpressionSyntax memberAccess, bool isInvoked, List<SyntaxToken> links)
+    /// <param name="expression">The expression</param>
+    /// <returns><see langword="true"/> if the expression is a null-forgiving one</returns>
+    private static bool IsNullForgiving(ExpressionSyntax expression)
     {
-        if (isInvoked == false)
-        {
-            return memberAccess.Expression;
-        }
-
-        links.Add(FluentChainUtilities.GetInvokedLinkOperator(memberAccess));
-
-        if (memberAccess.Expression is PostfixUnaryExpressionSyntax postfixUnary)
-        {
-            return postfixUnary.Operand;
-        }
-
-        return memberAccess.Expression;
-    }
-
-    /// <summary>
-    /// Collects chain links from the outermost link toward the root expression
-    /// </summary>
-    /// <param name="node">The node to collect from</param>
-    /// <param name="isInvoked">Whether the node is invoked</param>
-    /// <param name="links">The list of chain link tokens to add to</param>
-    private static void CollectChainLinksInReverseOrder(SyntaxNode node, bool isInvoked, List<SyntaxToken> links)
-    {
-        var current = node;
-
-        while (current != null)
-        {
-            if (current is InvocationExpressionSyntax invocation)
-            {
-                current = invocation.Expression;
-                isInvoked = true;
-            }
-            else if (current is MemberAccessExpressionSyntax memberAccess)
-            {
-                current = ProcessMemberAccess(memberAccess, isInvoked, links);
-                isInvoked = false;
-            }
-            else if (current is ConditionalAccessExpressionSyntax conditionalAccess)
-            {
-                CollectChainLinksInReverseOrder(conditionalAccess.WhenNotNull, false, links);
-                links.Add(conditionalAccess.OperatorToken);
-                current = conditionalAccess.Expression;
-                isInvoked = false;
-            }
-            else if (current is ElementAccessExpressionSyntax elementAccess)
-            {
-                current = elementAccess.Expression;
-            }
-            else if (current is PostfixUnaryExpressionSyntax postfix)
-            {
-                current = postfix.Operand;
-            }
-            else
-            {
-                break;
-            }
-        }
+        return expression.IsKind(SyntaxKind.SuppressNullableWarningExpression);
     }
 
     #endregion // Methods

@@ -44,7 +44,11 @@ public class UnsupportedOmittedTypeArgumentCommentTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(new LinePosition(4, 63),
-                        ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Unsupported.Location.GetLineSpan().StartLinePosition);
+                        ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
+                                         .Unsupported
+                                         .Location
+                                         .GetLineSpan()
+                                         .StartLinePosition);
     }
 
     /// <summary>

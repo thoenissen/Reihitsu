@@ -157,8 +157,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -203,8 +202,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -312,8 +310,7 @@ public sealed class FixtureRunnerCompilationTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -361,8 +358,7 @@ public sealed class FixtureRunnerCompilationTests
                                             lineEnding,
                                             10,
                                             "Fixture.cs",
-                                            languageVersion,
-                                            null,
+                                            new FixtureProjectSettings(languageVersion, null),
                                             TestContext.CancellationToken);
     }
 
@@ -386,8 +382,7 @@ public sealed class FixtureRunnerCompilationTests
                                             FixtureLineEndings.LineFeed,
                                             10,
                                             "Fixture.cs",
-                                            LanguageVersion.Latest,
-                                            null,
+                                            new FixtureProjectSettings(LanguageVersion.Latest, null),
                                             TestContext.CancellationToken);
     }
 
@@ -410,8 +405,7 @@ public sealed class FixtureRunnerCompilationTests
                                             FixtureLineEndings.LineFeed,
                                             10,
                                             "Fixture.cs",
-                                            LanguageVersion.Latest,
-                                            null,
+                                            new FixtureProjectSettings(LanguageVersion.Latest, null),
                                             TestContext.CancellationToken);
     }
 

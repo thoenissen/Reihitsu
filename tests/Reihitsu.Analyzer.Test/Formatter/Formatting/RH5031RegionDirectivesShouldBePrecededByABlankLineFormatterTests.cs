@@ -265,7 +265,7 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineFormatterTests : 
                              }
 
                              class D
-                             { /** a */ // b
+                             { /* a */ // b
                                  #region R
 
                                  int _x;
@@ -294,7 +294,7 @@ public class RH5031RegionDirectivesShouldBePrecededByABlankLineFormatterTests : 
                                  }
 
                                  class D
-                                 { /** a */ // b
+                                 { /* a */ // b
                                      #region R
 
                                      int _x;

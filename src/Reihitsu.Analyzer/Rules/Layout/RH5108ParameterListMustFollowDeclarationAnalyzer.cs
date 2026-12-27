@@ -1,9 +1,9 @@
 ﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -39,129 +39,46 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
     #region Methods
 
     /// <summary>
-    /// Reports a diagnostic when the first parameter of a parameter list is not on the same line as the opening parenthesis
+    /// Reports the first parameter of a parameter list in parentheses, whatever the list belongs to, or of the bracketed list
+    /// of an indexer without an expression body (SHARED-JOIN-004), when it starts on a later line than the opening
+    /// parenthesis or bracket (RH5108-001)
     /// </summary>
     /// <param name="context">Context</param>
-    /// <param name="parameterList">Parameter list to inspect</param>
-    private void CheckFirstParameterLine(SyntaxNodeAnalysisContext context, ParameterListSyntax parameterList)
+    private void OnParameterList(SyntaxNodeAnalysisContext context)
     {
-        if (parameterList.Parameters.Count == 0)
+        var parameterList = ParameterListLayoutPolicy.GetCheckedParameterList(context.Node);
+
+        if (parameterList == null
+            || parameterList.Parameters.Count == 0)
         {
             return;
         }
 
         var firstParameterFirstToken = parameterList.Parameters[0].GetFirstToken();
 
-        if (parameterList.OpenParenToken.GetLocation().GetLineSpan().StartLinePosition.Line
+        // While code is being typed, the first parameter can hold no token at all, so there is no place in the source to
+        // report (SHARED-DIAG-007)
+        if (firstParameterFirstToken.IsKind(SyntaxKind.None))
+        {
+            return;
+        }
+
+        var openingToken = SyntaxNodeUtilities.GetOpeningToken(parameterList);
+
+        if (openingToken.GetLocation().GetLineSpan().StartLinePosition.Line
             == firstParameterFirstToken.GetLocation().GetLineSpan().StartLinePosition.Line)
         {
             return;
         }
 
-        // The formatter refuses to pull the first parameter onto the opening parenthesis line when a comment or
+        // The formatter refuses to pull the first parameter onto the line of the opening token when a comment or
         // directive sits in the gap, so flagging that shape would leave a permanent diagnostic.
-        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.OpenParenToken, firstParameterFirstToken))
+        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(openingToken, firstParameterFirstToken))
         {
             return;
         }
 
         context.ReportDiagnostic(CreateDiagnostic(firstParameterFirstToken.GetLocation()));
-    }
-
-    /// <summary>
-    /// Analyzes method declarations
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnMethodDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is MethodDeclarationSyntax method)
-        {
-            CheckFirstParameterLine(context, method.ParameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes constructor declarations
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnConstructorDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is ConstructorDeclarationSyntax constructor)
-        {
-            CheckFirstParameterLine(context, constructor.ParameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes local function statements
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnLocalFunctionStatement(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is LocalFunctionStatementSyntax localFunction)
-        {
-            CheckFirstParameterLine(context, localFunction.ParameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes operator declarations
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnOperatorDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is OperatorDeclarationSyntax operatorDeclaration)
-        {
-            CheckFirstParameterLine(context, operatorDeclaration.ParameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes conversion operator declarations
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnConversionOperatorDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is ConversionOperatorDeclarationSyntax conversionOperator)
-        {
-            CheckFirstParameterLine(context, conversionOperator.ParameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes delegate declarations
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnDelegateDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is DelegateDeclarationSyntax delegateDeclaration)
-        {
-            CheckFirstParameterLine(context, delegateDeclaration.ParameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes record declarations
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnRecordDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is RecordDeclarationSyntax { ParameterList: { } parameterList })
-        {
-            CheckFirstParameterLine(context, parameterList);
-        }
-    }
-
-    /// <summary>
-    /// Analyzes union declarations, whose case-type list is laid out as a parameter list
-    /// </summary>
-    /// <param name="context">Context</param>
-    private void OnUnionDeclaration(SyntaxNodeAnalysisContext context)
-    {
-        if (context.Node is UnionDeclarationSyntax { ParameterList: { } parameterList })
-        {
-            CheckFirstParameterLine(context, parameterList);
-        }
     }
 
     #endregion // Methods
@@ -173,14 +90,7 @@ public class RH5108ParameterListMustFollowDeclarationAnalyzer : DiagnosticAnalyz
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnMethodDeclaration, SyntaxKind.MethodDeclaration);
-        context.RegisterSyntaxNodeAction(OnConstructorDeclaration, SyntaxKind.ConstructorDeclaration);
-        context.RegisterSyntaxNodeAction(OnLocalFunctionStatement, SyntaxKind.LocalFunctionStatement);
-        context.RegisterSyntaxNodeAction(OnOperatorDeclaration, SyntaxKind.OperatorDeclaration);
-        context.RegisterSyntaxNodeAction(OnConversionOperatorDeclaration, SyntaxKind.ConversionOperatorDeclaration);
-        context.RegisterSyntaxNodeAction(OnDelegateDeclaration, SyntaxKind.DelegateDeclaration);
-        context.RegisterSyntaxNodeAction(OnRecordDeclaration, SyntaxKind.RecordDeclaration, SyntaxKind.RecordStructDeclaration);
-        context.RegisterSyntaxNodeAction(OnUnionDeclaration, SyntaxKind.UnionDeclaration);
+        context.RegisterSyntaxNodeAction(OnParameterList, ParameterListLayoutPolicy.ParameterListKinds);
     }
 
     #endregion // DiagnosticAnalyzer

@@ -519,29 +519,36 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     [Requirement("RH3003-004")]
     public async Task FixKeepsTheCommentsAroundTheLiteral()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    string M(string s)
-                                    {
-                                        var a = {|RH3003:""|};
-                                        return /* a */ {|RH3003:""|} /* b */ + s;
-                                    }
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  string M(string s)
+                                  {
+                                      var a = {|RH3003:""|};
+                                      return
+                                          // a
+                                          {|RH3003:""|}
+                                          // b
+                                          + s;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       string M(string s)
+                                       {
+                                           var a = string.Empty;
+                                           return
+                                               // a
+                                               string.Empty
+                                               // b
+                                               + s;
+                                       }
+                                   }
+                                   """;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     string M(string s)
-                                     {
-                                         var a = string.Empty;
-                                         return /* a */ string.Empty /* b */ + s;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -753,8 +760,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the fix of a literal on the line after the operator, with a comment in front of it, keeps the line break in front of
-    /// it, under LF and CRLF
+    /// Verifies the fix of a literal on a line after the operator, with a comment on a line of its own in front of it, keeps
+    /// the line breaks in front of it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -771,7 +778,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                     string M(string a, string b)
                                     {
                                         return a +
-                                            /* x */ {|RH3003:""|};
+                                            /* x */
+                                            {|RH3003:""|};
                                     }
                                 }
                                 """;
@@ -782,7 +790,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                      string M(string a, string b)
                                      {
                                          return a +
-                                             /* x */ string.Empty;
+                                             /* x */
+                                             string.Empty;
                                      }
                                  }
                                  """;
@@ -831,8 +840,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the fix of a variable initializer on the line after <c>=</c>, with a comment in front of it, keeps the line break
-    /// in front of it, under LF and CRLF
+    /// Verifies the fix of a variable initializer on a line after <c>=</c>, with a comment on a line of its own in front of it,
+    /// keeps the line breaks in front of it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -849,7 +858,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                     string M(string a, string b)
                                     {
                                         var s =
-                                            /* x */ {|RH3003:""|};
+                                            /* x */
+                                            {|RH3003:""|};
                                         return s + a + b;
                                     }
                                 }
@@ -861,7 +871,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                      string M(string a, string b)
                                      {
                                          var s =
-                                             /* x */ string.Empty;
+                                             /* x */
+                                             string.Empty;
                                          return s + a + b;
                                      }
                                  }
@@ -871,8 +882,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the fix of an argument on the line after the opening parenthesis, with a comment in front of it, keeps the line
-    /// break in front of it, under LF and CRLF
+    /// Verifies the fix of an argument on a line after the opening parenthesis, with a comment on a line of its own in front of
+    /// it, keeps the line breaks in front of it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -889,7 +900,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                     string M(string a, string b)
                                     {
                                         N(
-                                            /* x */ {|RH3003:""|}, b);
+                                            /* x */
+                                            {|RH3003:""|}, b);
                                         return a;
                                     }
                                     void N(string a, string b) { }
@@ -902,7 +914,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                      string M(string a, string b)
                                      {
                                          N(
-                                             /* x */ string.Empty, b);
+                                             /* x */
+                                             string.Empty, b);
                                          return a;
                                      }
                                      void N(string a, string b) { }
@@ -913,8 +926,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the fix of a literal with a comment in front of it, on the line after an operator followed by a comment, keeps
-    /// the line break in front of it, under LF and CRLF
+    /// Verifies the fix of a literal with a comment on a line of its own in front of it, below an operator followed by a
+    /// comment on the operator's line, which the fix does not change, keeps the line breaks in front of it, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -931,7 +944,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                     string M(string a, string b)
                                     {
                                         return a + // c
-                                            /* x */ {|RH3003:""|};
+                                            /* x */
+                                            {|RH3003:""|};
                                     }
                                 }
                                 """;
@@ -942,7 +956,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                      string M(string a, string b)
                                      {
                                          return a + // c
-                                             /* x */ string.Empty;
+                                             /* x */
+                                             string.Empty;
                                      }
                                  }
                                  """;
@@ -1027,8 +1042,8 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies the fix of a literal with a comment in front of it, behind an operator that starts its line, keeps the line break
-    /// in front of the operator, under LF and CRLF
+    /// Verifies the fix of a literal with a comment in front of it, behind an operator that starts its line, keeps the line
+    /// break in front of the operator, in an interpolated string that spans lines, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">The line ending of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1039,29 +1054,26 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
     [Requirement("RH3003-004")]
     public async Task FixOfCommentedLiteralBehindAnOperatorThatStartsItsLineKeepsTheLineBreakInFrontOfTheOperator(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    string M(string a, string b)
-                                    {
-                                        return a
-                                            + /* x */ {|RH3003:""|};
-                                    }
-                                }
-                                """;
+        const string source = """"
+                              class C
+                              {
+                                  string M(string a) => $"""
+                                      {a
+                                          + /* x */ {|RH3003:""|}}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(string a) => $"""
+                                           {a
+                                               + /* x */ string.Empty}
+                                           """;
+                                   }
+                                   """";
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     string M(string a, string b)
-                                     {
-                                         return a
-                                             + /* x */ string.Empty;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
@@ -1480,7 +1492,9 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                 {
                                     public string Run()
                                     {
-                                        return {|#0:""|} /* separator */ + {|#1:""|};
+                                        return {|#0:""|}
+                                               /* separator */
+                                               + {|#1:""|};
                                     }
                                 }
                                 """;
@@ -1490,7 +1504,9 @@ public class RH3003UseStringEmptyForEmptyStringsAnalyzerTests : BatchCodeFixTest
                                  {
                                      public string Run()
                                      {
-                                         return string.Empty /* separator */ + string.Empty;
+                                         return string.Empty
+                                                /* separator */
+                                                + string.Empty;
                                      }
                                  }
                                  """;

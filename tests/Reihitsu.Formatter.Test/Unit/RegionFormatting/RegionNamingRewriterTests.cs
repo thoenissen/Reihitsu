@@ -7,7 +7,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit.RegionFormatting;
 
 /// <summary>
-/// Tests for <see cref="RegionNamingRewriter"/>. These pin region-name capitalization and endregion
+/// Tests for <see cref="RegionNamingRewriter"/>. These pin that region names are kept and the endregion
 /// synchronization independently of the other formatter phases
 /// </summary>
 [TestClass]
@@ -25,11 +25,11 @@ public class RegionNamingRewriterTests
     #region Methods
 
     /// <summary>
-    /// Verifies that a lowercase region description is capitalized
+    /// Verifies that a region description that starts with a lower-case letter is kept
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-REGION-001")]
-    public void CapitalizesRegionDescription()
+    [Requirement("FMT-REGION-008")]
+    public void KeepsLowerCaseRegionDescription()
     {
         // Arrange
         const string input = """
@@ -45,11 +45,11 @@ public class RegionNamingRewriterTests
         const string expected = """
                                 class C
                                 {
-                                #region Methods
+                                #region methods
 
                                     void M() { }
 
-                                #endregion // Methods
+                                #endregion // methods
                                 }
                                 """;
 

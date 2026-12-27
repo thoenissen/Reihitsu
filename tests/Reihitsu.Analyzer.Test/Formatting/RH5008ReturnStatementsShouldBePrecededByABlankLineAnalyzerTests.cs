@@ -971,6 +971,56 @@ public class RH5008ReturnStatementsShouldBePrecededByABlankLineAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> or <c>/** */</c> comment behind the statement before stays on that statement's line, with the blank line
+    /// below it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-STMT-004")]
+    [Requirement("SHARED-COMMENT-013")]
+    public async Task DocumentationCommentBehindTheStatementBeforeStaysOnItsLine()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int M(int a)
+                                    {
+                                        a++; /// one
+                                             /// two
+                                        {|RH5008:return|} a;
+                                    }
+
+                                    int N(int a)
+                                    {
+                                        a++; /** three */
+                                        {|RH5008:return|} a;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int M(int a)
+                                     {
+                                         a++; /// one
+                                              /// two
+
+                                         return a;
+                                     }
+
+                                     int N(int a)
+                                     {
+                                         a++; /** three */
+
+                                         return a;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

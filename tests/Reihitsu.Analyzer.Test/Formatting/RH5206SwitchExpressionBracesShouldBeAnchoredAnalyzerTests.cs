@@ -990,6 +990,89 @@ public class RH5206SwitchExpressionBracesShouldBeAnchoredAnalyzerTests : BatchCo
         await Verify(testData, resultData, test => test.SolutionTransforms.Add(CreateLanguageVersionTransform(LanguageVersion.CSharp10)));
     }
 
+    /// <summary>
+    /// Verifies that the fix, which formats the switch expression itself, joins the line breaks in front of its opening brace
+    /// inside an argument, as formatting the document does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5206-003")]
+    [Requirement("FMT-PIPE-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsTheLineBreaksInFrontOfTheArmsInsideAnArgument(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(object o)
+                                    {
+                                        Use({|RH5206:o
+                                            switch {
+                                                _ => 1 }|});
+                                        Use({|RH5206:checked
+                                            ((int)o) switch {
+                                                _ => 1 }|});
+                                    }
+
+                                    void Use(object value)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(object o)
+                                     {
+                                         Use(o switch
+                                             {
+                                                 _ => 1
+                                             });
+                                         Use(checked((int)o) switch
+                                             {
+                                                 _ => 1
+                                             });
+                                     }
+
+                                     void Use(object value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a switch expression whose opening brace stands behind the closing line of a comment that spans several lines is reported, and the formatter refuses the
+    /// code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5206-001")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task SwitchExpressionWithItsOpeningBraceBehindTheClosingLineOfACommentIsReportedWithoutFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a)
+                                  {
+                                      return {|RH5206:a switch
+                                             /* one
+                                                two */ {
+                                                 _ => 1
+                                             }|};
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

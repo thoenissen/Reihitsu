@@ -285,8 +285,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifying that a comment placed before the operator, on the left operand's own line, does not block the
-    /// fix — only the gap between the operator and the right operand matters
+    /// Verifying that a comment placed before the operator, on the left operand's own line, does not block the fix — only the
+    /// gap between the operator and the right operand matters, in an interpolated string that spans lines, where RH5104 does
+    /// not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -294,32 +295,26 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
     [Requirement("RH5302-005")]
     public async Task VerifyCommentBeforeOperatorIsStillFixed()
     {
-        const string testData = """
-                                internal class RH5302
-                                {
-                                    void Run(bool condition1, bool condition2)
-                                    {
-                                        if (condition1 /* note */ {|#0:&&|}
-                                            condition2)
-                                        {
-                                        }
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  internal class RH5302
-                                  {
-                                      void Run(bool condition1, bool condition2)
-                                      {
-                                          if (condition1 /* note */
-                                              && condition2)
-                                          {
-                                          }
-                                      }
-                                  }
-                                  """;
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool condition1, bool condition2) => $"""
+                                      {condition1 /* note */ {|RH5302:&&|}
+                                       condition2}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool condition1, bool condition2) => $"""
+                                           {condition1 /* note */
+                                            && condition2}
+                                           """;
+                                   }
+                                   """";
 
-        await Verify(testData, resultData, Diagnostics(RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -680,8 +675,8 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment in front of an operator at the end of a line does not withhold the fix and stays where
-    /// it is
+    /// Verifies the specification example: a comment on a line of its own in front of an operator at the end of a line does not
+    /// withhold the fix and stays where it is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -694,7 +689,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                 {
                                     bool M(bool a, bool b)
                                     {
-                                        var x = a /* note */ {|RH5302:&&|}
+                                        var x = a
+                                                // note
+                                                {|RH5302:&&|}
                                                 b;
 
                                         return x;
@@ -706,7 +703,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                  {
                                      bool M(bool a, bool b)
                                      {
-                                         var x = a /* note */
+                                         var x = a
+
+                                                 // note
                                                  && b;
 
                                          return x;
@@ -718,8 +717,8 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment in front of an operator at the end of a line does not withhold the fix and stays where
-    /// it is, with CRLF line endings
+    /// Verifies the specification example: a comment on a line of its own in front of an operator at the end of a line does not
+    /// withhold the fix and stays where it is, with CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -732,7 +731,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                 {
                                     bool M(bool a, bool b)
                                     {
-                                        var x = a /* note */ {|RH5302:&&|}
+                                        var x = a
+                                                // note
+                                                {|RH5302:&&|}
                                                 b;
 
                                         return x;
@@ -744,7 +745,9 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                  {
                                      bool M(bool a, bool b)
                                      {
-                                         var x = a /* note */
+                                         var x = a
+
+                                                 // note
                                                  && b;
 
                                          return x;
@@ -973,7 +976,8 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                     void M(bool a, bool b, int n)
                                     {
                                         N(a {|RH5302:&&|}
-                                          b, n + /* note */ 1);
+                                          b, n +
+                                             /* note */ 1);
                                     }
 
                                     void N(bool v, int w)
@@ -987,7 +991,8 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                      void M(bool a, bool b, int n)
                                      {
                                          N(a
-                                           && b, n + /* note */ 1);
+                                           && b, n +
+                                              /* note */ 1);
                                      }
 
                                      void N(bool v, int w)
@@ -1434,6 +1439,83 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyAnalyzerTests : B
                                  """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the fix of an operator chain a <c>switch</c> inside an argument switches on joins the line break behind
+    /// <c>checked</c>, as formatting the document does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-024")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsALineBreakInFrontOfAnOpeningDelimiterInsideAnArgument(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(long a, long b)
+                                    {
+                                        Use((a == 1 {|RH5302:&&|}
+                                             checked
+                                             ((int)b) == 2) switch
+                                            {
+                                                _ => 1
+                                            });
+                                    }
+
+                                    void Use(object value)
+                                    {
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(long a, long b)
+                                     {
+                                         Use((a == 1
+                                              && checked((int)b) == 2) switch
+                                             {
+                                                 _ => 1
+                                             });
+                                     }
+
+                                     void Use(object value)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a logical operator behind the closing line of a comment that spans several lines is reported, and the formatter refuses the
+    /// code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5302-002")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task OperatorBehindTheClosingLineOfACommentIsReportedWithoutFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  bool M(bool a, bool b)
+                                  {
+                                      return a
+                                             /* one
+                                                two */ {|RH5302:&&|} b;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     #endregion // Tests

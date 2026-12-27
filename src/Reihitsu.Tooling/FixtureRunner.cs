@@ -72,11 +72,7 @@ public static class FixtureRunner
     /// The fixture's on-disk relative path, forward-slash separated. Used both as the
     /// document identity the first iteration analyzes and to identify the fixture in tooling-failure messages
     /// </param>
-    /// <param name="languageVersion">
-    /// C# language version of every parse and compilation: the check whether the fixture parses, the project in which the analyzer
-    /// reports and the code fix runs, and the compile check of each fix result
-    /// </param>
-    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
+    /// <param name="projectSettings">The settings of the project of every parse, analysis, and compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The observations of this fixture and line-ending arm</returns>
     public static async Task<FixtureRunResult> RunAsync(CodeFixTarget target,
@@ -84,31 +80,31 @@ public static class FixtureRunner
                                                         string lineEnding,
                                                         int maximumIterations,
                                                         string fixturePath,
-                                                        LanguageVersion languageVersion,
-                                                        string configurationText,
+                                                        FixtureProjectSettings projectSettings,
                                                         CancellationToken cancellationToken = default)
     {
         var normalized = FixtureLineEndings.Normalize(source, lineEnding);
 
-        if (HasSyntaxErrors(normalized, languageVersion, cancellationToken))
+        if (HasSyntaxErrors(normalized, projectSettings.LanguageVersion, cancellationToken))
         {
             return Create(FixtureOutcome.ParseError, 0, 0, normalized, normalized, lineEnding, fixturePath);
         }
 
-        var originalErrors = await GetCompileErrorsAsync(normalized, fixturePath, languageVersion, cancellationToken).ConfigureAwait(false);
-        var state = (Current: normalized, DocumentPath: fixturePath, Iterations: 0, RegisteredActions: 0);
+        var originalErrors = await GetCompileErrorsAsync(normalized,
+                                                         fixturePath,
+                                                         projectSettings.LanguageVersion,
+                                                         cancellationToken).ConfigureAwait(false);
+        var state = (Original: normalized, Current: normalized, DocumentPath: fixturePath, Iterations: 0, RegisteredActions: 0);
 
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
             var iteration = await RunIterationAsync(target,
-                                                    normalized,
                                                     lineEnding,
                                                     maximumIterations,
                                                     fixturePath,
-                                                    languageVersion,
-                                                    configurationText,
+                                                    projectSettings,
                                                     state,
                                                     cancellationToken).ConfigureAwait(false);
 
@@ -145,7 +141,7 @@ public static class FixtureRunner
             // because a rename rewrites the symbol names they show, so an ID the fixture already had never counts as new
             var resultErrors = await GetCompileErrorsAsync(state.Current,
                                                            state.DocumentPath,
-                                                           languageVersion,
+                                                           projectSettings.LanguageVersion,
                                                            cancellationToken).ConfigureAwait(false);
 
             if (resultErrors.IsSubsetOf(originalErrors) == false)
@@ -172,8 +168,7 @@ public static class FixtureRunner
     /// <param name="source">Fixture source</param>
     /// <param name="lineEnding">Line ending the fixture is normalized to before it is analyzed</param>
     /// <param name="fixturePath">The fixture's on-disk relative path, forward-slash separated, which every diagnostic located in the fixture names</param>
-    /// <param name="languageVersion">C# language version of the parse check and of the project the analyzers report in</param>
-    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
+    /// <param name="projectSettings">The settings of the project of every parse, analysis, and compilation</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The outcome of this fixture and line-ending arm and the diagnostics of the requested ID in source order</returns>
     public static async Task<FixtureDiagnosticsResult> CollectDiagnosticsAsync(ImmutableArray<DiagnosticAnalyzer> analyzers,
@@ -181,20 +176,23 @@ public static class FixtureRunner
                                                                                string source,
                                                                                string lineEnding,
                                                                                string fixturePath,
-                                                                               LanguageVersion languageVersion,
-                                                                               string configurationText,
+                                                                               FixtureProjectSettings projectSettings,
                                                                                CancellationToken cancellationToken = default)
     {
         var normalized = FixtureLineEndings.Normalize(source, lineEnding);
 
-        if (HasSyntaxErrors(normalized, languageVersion, cancellationToken))
+        if (HasSyntaxErrors(normalized, projectSettings.LanguageVersion, cancellationToken))
         {
             return new FixtureDiagnosticsResult(FixtureOutcome.ParseError, []);
         }
 
         using (var workspace = new AdhocWorkspace())
         {
-            var (document, _, _) = CreateDocument(workspace, normalized, fixturePath, languageVersion, configurationText);
+            var (document, _, _) = CreateDocument(workspace,
+                                                  normalized,
+                                                  fixturePath,
+                                                  projectSettings.LanguageVersion,
+                                                  projectSettings.ConfigurationText);
 
             var reported = await AnalyzeAsync(document, analyzers, diagnosticId, cancellationToken).ConfigureAwait(false);
 
@@ -311,42 +309,41 @@ public static class FixtureRunner
     /// iteration ends as <see cref="FixtureOutcome.NoFixOffered"/> only when the provider offers no action for any of them
     /// </summary>
     /// <param name="target">Resolved analyzer and code fix target</param>
-    /// <param name="normalized">Original normalized fixture source</param>
     /// <param name="lineEnding">Requested fixture line ending</param>
     /// <param name="maximumIterations">Maximum number of code actions</param>
     /// <param name="fixturePath">
     /// The fixture's on-disk relative path, used to identify the fixture in
     /// tooling-failure messages
     /// </param>
-    /// <param name="languageVersion">C# language version of the project the fixture is analyzed and fixed in</param>
-    /// <param name="configurationText">Text of the Reihitsu configuration file the project carries as an additional file, or <see langword="null"/> for a project without one</param>
-    /// <param name="state">Current source, document path, iteration count, and first action count</param>
+    /// <param name="projectSettings">The settings of the project of every parse, analysis, and compilation</param>
+    /// <param name="state">Original normalized source, current source, document path, iteration count, and first action count</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>A terminal result or the source, document path, and action count for the next iteration</returns>
     private static async Task<(FixtureRunResult TerminalResult, string AppliedSource, string AppliedDocumentPath, int RegisteredActions)> RunIterationAsync(CodeFixTarget target,
-                                                                                                                                                            string normalized,
                                                                                                                                                             string lineEnding,
                                                                                                                                                             int maximumIterations,
                                                                                                                                                             string fixturePath,
-                                                                                                                                                            LanguageVersion languageVersion,
-                                                                                                                                                            string configurationText,
-                                                                                                                                                            (string Current, string DocumentPath, int Iterations, int RegisteredActions) state,
+                                                                                                                                                            FixtureProjectSettings projectSettings,
+                                                                                                                                                            (string Original, string Current, string DocumentPath, int Iterations, int RegisteredActions) state,
                                                                                                                                                             CancellationToken cancellationToken)
     {
         using (var workspace = new AdhocWorkspace())
         {
-            var (document, documentId, projectId) = CreateDocument(workspace, state.Current, state.DocumentPath, languageVersion, configurationText);
+            var (document, documentId, projectId) = CreateDocument(workspace,
+                                                                   state.Current,
+                                                                   state.DocumentPath,
+                                                                   projectSettings.LanguageVersion,
+                                                                   projectSettings.ConfigurationText);
 
             var reported = await AnalyzeAsync(document, target.Analyzers, target.DiagnosticId, cancellationToken).ConfigureAwait(false);
 
             if (reported.Any(diagnostic => diagnostic.Id == AnalyzerFailureDiagnosticId))
             {
-                return (Create(FixtureOutcome.AnalyzerFailure, state.Iterations, state.RegisteredActions, normalized, state.Current, lineEnding, state.DocumentPath), null, null, state.RegisteredActions);
+                return (Create(FixtureOutcome.AnalyzerFailure, state.Iterations, state.RegisteredActions, state.Original, state.Current, lineEnding, state.DocumentPath), null, null, state.RegisteredActions);
             }
 
             var diagnostics = SelectDiagnostics(reported, target.DiagnosticId);
             var terminalResult = GetDiagnosticTerminalResult(diagnostics,
-                                                             normalized,
                                                              lineEnding,
                                                              maximumIterations,
                                                              state);
@@ -360,7 +357,7 @@ public static class FixtureRunner
 
             if (actions.Count == 0)
             {
-                return (Create(FixtureOutcome.NoFixOffered, state.Iterations, state.RegisteredActions, normalized, state.Current, lineEnding, state.DocumentPath), null, null, state.RegisteredActions);
+                return (Create(FixtureOutcome.NoFixOffered, state.Iterations, state.RegisteredActions, state.Original, state.Current, lineEnding, state.DocumentPath), null, null, state.RegisteredActions);
             }
 
             var registeredActions = state.Iterations == 0 ? actions.Count : state.RegisteredActions;
@@ -380,23 +377,21 @@ public static class FixtureRunner
     /// Resolves terminal states determined solely by the reported diagnostics and iteration count
     /// </summary>
     /// <param name="diagnostics">Target diagnostics reported for the current source</param>
-    /// <param name="normalized">Original normalized fixture source</param>
     /// <param name="lineEnding">Requested fixture line ending</param>
     /// <param name="maximumIterations">Maximum number of code actions</param>
-    /// <param name="state">Current source, document path, iteration count, and first action count</param>
+    /// <param name="state">Original normalized source, current source, document path, iteration count, and first action count</param>
     /// <returns>The terminal result, or <see langword="null"/> when a code action may be applied</returns>
     private static FixtureRunResult GetDiagnosticTerminalResult(ImmutableArray<Diagnostic> diagnostics,
-                                                                string normalized,
                                                                 string lineEnding,
                                                                 int maximumIterations,
-                                                                (string Current, string DocumentPath, int Iterations, int RegisteredActions) state)
+                                                                (string Original, string Current, string DocumentPath, int Iterations, int RegisteredActions) state)
     {
         if (diagnostics.IsEmpty)
         {
             return Create(state.Iterations == 0 ? FixtureOutcome.NoDiagnostic : FixtureOutcome.Fixed,
                           state.Iterations,
                           state.RegisteredActions,
-                          normalized,
+                          state.Original,
                           state.Current,
                           lineEnding,
                           state.DocumentPath);
@@ -406,7 +401,7 @@ public static class FixtureRunner
                    ? Create(FixtureOutcome.NotConverged,
                             state.Iterations,
                             state.RegisteredActions,
-                            normalized,
+                            state.Original,
                             state.Current,
                             lineEnding,
                             state.DocumentPath)

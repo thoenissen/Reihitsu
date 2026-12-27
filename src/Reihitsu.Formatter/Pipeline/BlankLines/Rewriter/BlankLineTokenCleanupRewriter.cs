@@ -7,6 +7,7 @@ using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.BlankLines.Utilities;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 
@@ -101,13 +102,47 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Determines whether the leading trivia contains documentation comments
+    /// Removes the blank lines directly below the opening brace in front of a token (FMT-BLANK-007). The line directly below
+    /// the brace is the one <see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/> finds, so the line break that ends the
+    /// brace's line and every comment behind the brace stay. Blank lines of which a directive below may need one stay as well
+    /// (SHARED-BLANK-011). The documentation-comment phase calls this before it moves a comment off the brace, because the
+    /// line directly below the brace is read on the source
     /// </summary>
-    /// <param name="token">The token to inspect</param>
-    /// <returns><see langword="true"/> if documentation comment trivia is present</returns>
-    private static bool HasDocumentationCommentInLeadingTrivia(SyntaxToken token)
+    /// <param name="token">The token behind the brace</param>
+    /// <param name="braceTrailingTrivia">The trailing trivia of the brace</param>
+    /// <returns>The token without the blank lines, or the original if none is removed</returns>
+    internal static SyntaxToken RemoveBlankLinesBelowOpeningBrace(SyntaxToken token, SyntaxTriviaList braceTrailingTrivia)
     {
-        return token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+        var trivia = token.LeadingTrivia;
+
+        TokenGapAnalysis.TryFindOpeningBraceLineEnd(braceTrailingTrivia, trivia, out _, out var lineBelowStartIndex);
+
+        if (lineBelowStartIndex < 0)
+        {
+            return token;
+        }
+
+        var contentLineStartIndex = lineBelowStartIndex;
+
+        for (var triviaIndex = lineBelowStartIndex; triviaIndex < trivia.Count; triviaIndex++)
+        {
+            if (trivia[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                contentLineStartIndex = triviaIndex + 1;
+            }
+            else if (trivia[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia) == false)
+            {
+                break;
+            }
+        }
+
+        return contentLineStartIndex == lineBelowStartIndex
+               || KeptDocumentationComments.IsBlankLineBelowBraceRequiredForDirective(braceTrailingTrivia,
+                                                                                      trivia,
+                                                                                      lineBelowStartIndex,
+                                                                                      contentLineStartIndex)
+                   ? token
+                   : token.WithLeadingTrivia(trivia.Take(lineBelowStartIndex).Concat(trivia.Skip(contentLineStartIndex)));
     }
 
     /// <summary>
@@ -137,46 +172,6 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Removes the blank lines directly below the opening brace in front of a token (FMT-BLANK-007). The line directly below
-    /// the brace is the one <see cref="TokenGapAnalysis.TryFindOpeningBraceLineEnd"/> finds, so the line break that ends the
-    /// brace's line and every comment behind the brace stay. Blank lines of which a directive below may need one stay as well
-    /// (SHARED-BLANK-011)
-    /// </summary>
-    /// <param name="token">The token behind the brace</param>
-    /// <param name="openBrace">The facts about the brace</param>
-    /// <returns>The token without the blank lines, or the original if none is removed</returns>
-    private static SyntaxToken RemoveBlankLinesBelowOpeningBrace(SyntaxToken token, PrecedingTokenFacts openBrace)
-    {
-        var trivia = token.LeadingTrivia;
-
-        TokenGapAnalysis.TryFindOpeningBraceLineEnd(openBrace.TrailingTrivia, trivia, out _, out var lineBelowStartIndex);
-
-        if (lineBelowStartIndex < 0)
-        {
-            return token;
-        }
-
-        var contentLineStartIndex = lineBelowStartIndex;
-
-        for (var triviaIndex = lineBelowStartIndex; triviaIndex < trivia.Count; triviaIndex++)
-        {
-            if (trivia[triviaIndex].IsKind(SyntaxKind.EndOfLineTrivia))
-            {
-                contentLineStartIndex = triviaIndex + 1;
-            }
-            else if (trivia[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia) == false)
-            {
-                break;
-            }
-        }
-
-        return contentLineStartIndex == lineBelowStartIndex
-               || TokenGapAnalysis.IsBlankLineRequiredForDirective(trivia, lineBelowStartIndex, contentLineStartIndex)
-                   ? token
-                   : token.WithLeadingTrivia(trivia.Take(lineBelowStartIndex).Concat(trivia.Skip(contentLineStartIndex)));
     }
 
     /// <summary>
@@ -404,8 +399,8 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Removes the blank lines between an ordinary comment on its own line and the token behind it, when that comment is the
     /// last content of the gap and its line starts a line of its own (FMT-BLANK-020). The position is the one
-    /// <see cref="BraceBlankLinePolicy.FindTokenLineStartIndex"/> classifies: a comment on the token's line, also one that
-    /// starts on an earlier line, is FMT-BLANK-018's. What stands in front of the comment on its line does not matter
+    /// <see cref="BraceBlankLinePolicy.FindTokenLineStartIndex"/> classifies: a comment on the token's line is
+    /// FMT-BLANK-018's. What stands in front of the comment on its line does not matter
     /// </summary>
     /// <param name="token">The token to update; the caller has established that it is one FMT-BLANK-020 names</param>
     /// <param name="previousToken">The facts about the token that precedes <paramref name="token"/></param>
@@ -484,16 +479,23 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Removes blank lines that appear after every documentation comment in a token's leading trivia
-    /// (<see cref="RemoveBlankLinesAfterDocumentationComment"/>)
+    /// Removes blank lines that appear after every documentation comment that documents the declaration a token starts
+    /// (<see cref="RemoveBlankLinesAfterDocumentationComment"/>). The blank lines behind one that documents nothing are those
+    /// behind an ordinary comment and stay (FMT-BLANK-010)
     /// </summary>
-    /// <param name="token">The token to update</param>
+    /// <param name="token">The first token of a declaration</param>
     /// <returns>The updated token</returns>
     private static SyntaxToken RemoveBlankLinesAfterLeadingDocumentationComments(SyntaxToken token)
     {
         var trivia = token.LeadingTrivia;
+        var firstDocumentingIndex = DocumentingCommentUtilities.GetFirstDocumentingIndex(trivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
 
-        for (var documentationCommentIndex = trivia.Count - 1; documentationCommentIndex >= 0; documentationCommentIndex--)
+        if (firstDocumentingIndex < 0)
+        {
+            return token;
+        }
+
+        for (var documentationCommentIndex = trivia.Count - 1; documentationCommentIndex >= firstDocumentingIndex; documentationCommentIndex--)
         {
             if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia[documentationCommentIndex]))
             {
@@ -565,7 +567,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Removes the blank lines directly before a token in front of which no blank line stands (FMT-BLANK-008,
     /// FMT-BLANK-009): the leading run of blank lines is collapsed unless a non-region directive or disabled text stands in
-    /// the leading trivia or the run is the author's blank line behind an opening token, and the blank lines behind a
+    /// the leading trivia or the run stands behind an opening token that decides it on its own, and the blank lines behind a
     /// trailing non-region directive are removed
     /// </summary>
     /// <param name="token">The visited token</param>
@@ -588,12 +590,13 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
 
         // Behind an opening token, a leading blank line above a comment is the author's blank line behind that token,
         // not one directly before this token, and it is kept (FMT-BLANK-011, FMT-BLANK-019). Behind an opening brace
-        // VisitToken has already removed it (FMT-BLANK-007)
-        var isAuthorsBlankLineBehindOpeningToken = previousToken.OpensContent
-                                                   && token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia);
+        // VisitToken has already removed the run (FMT-BLANK-007), and what it left keeps a directive valid (SHARED-BLANK-011)
+        var isRunBehindOpeningTokenKept = previousToken.Kind == SyntaxKind.OpenBraceToken
+                                          || (previousToken.OpensContent
+                                              && token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsCommentTrivia));
 
         if (hasNonRegionDirective == false
-            && isAuthorsBlankLineBehindOpeningToken == false)
+            && isRunBehindOpeningTokenKept == false)
         {
             var keepSingleLineBreak = previousToken.EndsLine == false;
             token = CollapseLeadingBlankLines(token, _context.EndOfLine, keepSingleLineBreak);
@@ -624,10 +627,12 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
         // Read before the base visit: a token it rewrites is detached and no longer knows its position in the text or its parent
         var startsText = token.FullSpan.Start == 0;
         var removesBlankLinesDirectlyBefore = BraceBlankLinePolicy.RemovesBlankLinesDirectlyBefore(token);
+        var startsDeclaration = DocumentingCommentUtilities.GetDeclarationStartingWith(token) != null;
 
         token = base.VisitToken(token);
 
-        var previousToken = PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(token));
+        var tokenInFront = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+        var previousToken = PrecedingTokenFacts.From(tokenInFront);
 
         if (previousToken.Exists == false)
         {
@@ -642,7 +647,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
 
         if (previousToken.Kind == SyntaxKind.OpenBraceToken)
         {
-            token = RemoveBlankLinesBelowOpeningBrace(token, previousToken);
+            token = RemoveBlankLinesBelowOpeningBrace(token, tokenInFront.TrailingTrivia);
         }
 
         // The opening brace of a block statement that follows a statement starts a statement; the statement rules decide the
@@ -666,7 +671,7 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
             token = RemoveBlankLinesAboveGluedComment(token, previousToken, _context);
         }
 
-        if (HasDocumentationCommentInLeadingTrivia(token))
+        if (startsDeclaration)
         {
             token = RemoveBlankLinesAfterLeadingDocumentationComments(token);
         }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+using Reihitsu.Core;
 
 namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rules;
 
@@ -17,15 +17,7 @@ internal sealed class KeywordParenthesisSpacingRule : ISpacingRule
     /// <inheritdoc/>
     public int? DesiredSpacesAfter(SyntaxToken left, SyntaxToken right)
     {
-        if (right.IsKind(SyntaxKind.OpenParenToken)
-            && left.Parent == right.Parent
-            && left.Parent is TypeOfExpressionSyntax
-                           or DefaultExpressionSyntax
-                           or SizeOfExpressionSyntax
-                           or CheckedExpressionSyntax
-                           or MakeRefExpressionSyntax
-                           or RefTypeExpressionSyntax
-                           or RefValueExpressionSyntax)
+        if (TightTokenUtilities.OpensKeywordParenthesis(right))
         {
             return 0;
         }

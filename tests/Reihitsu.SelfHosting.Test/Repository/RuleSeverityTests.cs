@@ -134,6 +134,7 @@ public sealed class RuleSeverityTests
     [DataRow("RH5417")]
     [DataRow("RH6023")]
     [DataRow("RH6024")]
+    [DataRow("RH6025")]
     [DataRow("RH7110")]
     [DataRow("RH7308")]
     [DataRow("RH7309")]

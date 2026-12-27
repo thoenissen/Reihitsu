@@ -244,18 +244,19 @@ public class InitializerBraceSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a comment the opening brace carries keeps its place and the first element follows it after one space, and
-    /// that a delimited documentation comment the first element carries keeps the whitespace in front of it and gets one space
-    /// behind it
+    /// Verifies that a comment that touches the opening brace gets one space there and the first element follows it after one
+    /// space, and that a delimited documentation comment the first element carries keeps the whitespace in front of it and
+    /// gets one space behind it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-037")]
     [Requirement("FMT-SPACE-013")]
     [Requirement("FMT-SPACE-014")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentBehindTheOpeningBraceKeepsItsPlace()
     {
         AssertRuleResult(WrapInMethod("        var a = new[] {/* c */1, 2};\n        var b = new[] { /** d */1, 2};"),
-                         WrapInMethod("        var a = new[] {/* c */ 1, 2 };\n        var b = new[] { /** d */ 1, 2 };"));
+                         WrapInMethod("        var a = new[] { /* c */ 1, 2 };\n        var b = new[] { /** d */ 1, 2 };"));
     }
 
     /// <summary>

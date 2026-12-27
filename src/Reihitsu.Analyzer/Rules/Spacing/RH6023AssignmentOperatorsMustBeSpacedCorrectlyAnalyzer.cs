@@ -1,11 +1,10 @@
-using System.Collections.Immutable;
-
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -25,32 +24,6 @@ public class RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer : Diagnostic
     public const string DiagnosticId = "RH6023";
 
     #endregion // Constants
-
-    #region Fields
-
-    /// <summary>
-    /// Every <see cref="SyntaxKind"/> that produces an <see cref="AssignmentExpressionSyntax"/>. This is the
-    /// closed set <see cref="SyntaxFacts.IsAssignmentExpression(SyntaxKind)"/> already owns; keeping the array
-    /// here, rather than hand-listing the kinds again at the registration call, gives the test suite a single
-    /// place to assert this list is still exhaustive
-    /// </summary>
-    internal static readonly ImmutableArray<SyntaxKind> AssignmentExpressionKinds = [
-                                                                                        SyntaxKind.SimpleAssignmentExpression,
-                                                                                        SyntaxKind.AddAssignmentExpression,
-                                                                                        SyntaxKind.SubtractAssignmentExpression,
-                                                                                        SyntaxKind.MultiplyAssignmentExpression,
-                                                                                        SyntaxKind.DivideAssignmentExpression,
-                                                                                        SyntaxKind.ModuloAssignmentExpression,
-                                                                                        SyntaxKind.AndAssignmentExpression,
-                                                                                        SyntaxKind.ExclusiveOrAssignmentExpression,
-                                                                                        SyntaxKind.OrAssignmentExpression,
-                                                                                        SyntaxKind.LeftShiftAssignmentExpression,
-                                                                                        SyntaxKind.RightShiftAssignmentExpression,
-                                                                                        SyntaxKind.UnsignedRightShiftAssignmentExpression,
-                                                                                        SyntaxKind.CoalesceAssignmentExpression
-                                                                                    ];
-
-    #endregion // Fields
 
     #region Constructor
 
@@ -134,7 +107,12 @@ public class RH6023AssignmentOperatorsMustBeSpacedCorrectlyAnalyzer : Diagnostic
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnSyntaxNode, [.. AssignmentExpressionKinds, SyntaxKind.EqualsValueClause, SyntaxKind.NameEquals]);
+        context.RegisterSyntaxNodeAction(OnSyntaxNode,
+                                         [
+                                             .. AssignmentExpressionUtilities.AssignmentExpressionKinds,
+                                             SyntaxKind.EqualsValueClause,
+                                             SyntaxKind.NameEquals
+                                         ]);
     }
 
     #endregion // DiagnosticAnalyzer

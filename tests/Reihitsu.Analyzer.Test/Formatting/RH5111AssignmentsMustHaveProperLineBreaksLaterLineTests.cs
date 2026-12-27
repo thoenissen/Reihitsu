@@ -83,21 +83,17 @@ public class RH5111AssignmentsMustHaveProperLineBreaksLaterLineTests : BatchCode
     }
 
     /// <summary>
-    /// Verifies that the fix of a declarator that starts a later line of a declaration indented with tabs keeps the tabs and
-    /// spaces in front of the declarator as in the document
+    /// Verifies that no fix is offered for a declarator that starts a later line of a declaration indented with tabs,
+    /// because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5111-004")]
-    [Requirement("FMT-PIPE-018")]
-    public async Task VerifyDeclaratorOnALaterLineOfATabIndentedDeclarationKeepsTheWhitespaceInFrontOfIt()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoFixIsOfferedForADeclaratorOnALaterLineOfATabIndentedDeclaration()
     {
-        const string testData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint a = 1,\n\t\t    {|#0:b =\n\t\t        2|};\n\t}\n}\n";
-        const string fixedData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint a = 1,\n\t\t    b = 2;\n\t}\n}\n";
+        const string testData = "internal class TestClass\n{\n\tvoid Method()\n\t{\n\t\tint a = 1,\n\t\t    {|RH5111:b =\n\t\t        2|};\n\t}\n}\n";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -912,25 +908,6 @@ public class RH5111AssignmentsMustHaveProperLineBreaksLaterLineTests : BatchCode
                                      }
                                  }
                                  """;
-
-        await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that the fix of a declarator that starts a later line of a tab-indented declaration keeps the tabs in front
-    /// of it and puts the wrapped argument under the first argument, with each tab in front of the declarator counted as
-    /// one column
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5111-004")]
-    [Requirement("FMT-PIPE-017")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("FMT-PIPE-018")]
-    public async Task VerifyDeclaratorOnALaterLineOfATabIndentedDeclarationKeepsTheWrappedArgumentUnderTheFirstArgument()
-    {
-        const string testData = "class C\n{\n\tstatic int Other(int x, int y)\n\t{\n\t\treturn x + y;\n\t}\n\n\tvoid M()\n\t{\n\t\tint a = 1,\n\t\t    {|#0:b =\n\t\t        Other(1,\n\t\t              2)|};\n\t}\n}\n";
-        const string fixedData = "class C\n{\n\tstatic int Other(int x, int y)\n\t{\n\t\treturn x + y;\n\t}\n\n\tvoid M()\n\t{\n\t\tint a = 1,\n\t\t    b = Other(1,\n                2);\n\t}\n}\n";
 
         await Verify(testData, fixedData, Diagnostics(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, MessageFormat));
     }

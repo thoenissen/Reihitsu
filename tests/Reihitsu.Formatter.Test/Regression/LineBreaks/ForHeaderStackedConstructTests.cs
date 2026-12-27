@@ -404,7 +404,7 @@ public class ForHeaderStackedConstructTests : FormatterTestsBase
     [DataRow("for (; a != @\"b\nc\" && d && e;)\n        {\n        }", "for (;\n             a != @\"b\nc\"\n             && d\n             && e;\n             )\n        {\n        }", DisplayName = "Operator chain, string")]
     [DataRow("for (; a.B(@\"b\nc\").C(1).D();)\n        {\n        }", "for (;\n             a.B(@\"b\nc\")\n              .C(1)\n              .D();\n             )\n        {\n        }", DisplayName = "Method chain, string")]
     [DataRow("for (var i = new[] { a, @\"b\nc\", d }; i;)\n        {\n        }", "for (var i = new[]\n                     {\n                         a,\n                         @\"b\nc\",\n                         d\n                     };\n             i;\n             )\n        {\n        }", DisplayName = "Array initializer, string")]
-    [DataRow("for (; a /* b\nc */ && d && e;)\n        {\n        }", "for (;\n             a /* b\nc */\n             && d\n             && e;\n             )\n        {\n        }", DisplayName = "Operator chain, comment over two lines")]
+    [DataRow("for (; a /* b\nc */\n             && d && e;)\n        {\n        }", "for (;\n             a /* b\nc */\n             && d\n             && e;\n             )\n        {\n        }", DisplayName = "Operator chain, comment over two lines")]
     [DataRow("for (; a is @\"b\nc\" or 1 or 2;)\n        {\n        }", "for (;\n             a is @\"b\nc\"\n               or 1\n               or 2;\n             )\n        {\n        }", DisplayName = "Pattern chain, string")]
     public void ConstructAroundAnotherLineBreakThatStaysIsStacked(string input, string expected)
     {

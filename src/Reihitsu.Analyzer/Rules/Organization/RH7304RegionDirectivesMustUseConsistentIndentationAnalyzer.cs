@@ -126,22 +126,27 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationAnalyzer : Diagno
 
     /// <summary>
     /// Analyzes the region pairs as the compiler pairs them, skipping every pair whose directives, or a region
-    /// directive between them, lie inside executable code: such a region has no declaration level to align with
+    /// directive between them, lie inside an element: such a region has no declaration level to align with
     /// </summary>
     /// <param name="context">Context</param>
     private void OnSyntaxTree(SyntaxTreeAnalysisContext context)
     {
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
-        var bodyDirectivePositions = syntaxRoot.DescendantTrivia(descendIntoTrivia: true)
-                                               .Where(directiveTrivia => SyntaxTriviaUtilities.IsRegionDirective(directiveTrivia)
-                                                                         && RegionDirectiveUtilities.IsWithinElementBody(directiveTrivia))
-                                               .Select(directiveTrivia => directiveTrivia.SpanStart)
-                                               .ToList();
+        var pairs = RegionDirectiveUtilities.GetRegionPairs(syntaxRoot, includeDirective: null);
+        var insidePositions = RegionDirectiveUtilities.GetDirectivesInsideElements(syntaxRoot, pairs)
+                                                      .Select(static directiveTrivia => directiveTrivia.SpanStart)
+                                                      .OrderBy(static position => position)
+                                                      .ToList();
 
-        foreach (var (regionTrivia, endRegionTrivia) in RegionDirectiveUtilities.GetRegionPairs(syntaxRoot, includeDirective: null))
+        foreach (var (regionTrivia, endRegionTrivia) in pairs)
         {
-            if (bodyDirectivePositions.Any(position => position >= regionTrivia.SpanStart && position <= endRegionTrivia.SpanStart))
+            // The first position at or behind the #region decides the pair: a complement is the index of the next larger one
+            var index = insidePositions.BinarySearch(regionTrivia.SpanStart);
+            var nextIndex = index >= 0 ? index : ~index;
+
+            if (nextIndex < insidePositions.Count
+                && insidePositions[nextIndex] <= endRegionTrivia.SpanStart)
             {
                 continue;
             }

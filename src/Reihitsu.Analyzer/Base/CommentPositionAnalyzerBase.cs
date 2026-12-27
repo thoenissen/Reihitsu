@@ -4,6 +4,7 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Base;
 
@@ -49,7 +50,7 @@ public abstract class CommentPositionAnalyzerBase : DiagnosticAnalyzerBase
 
         foreach (var trivia in syntaxRoot.DescendantTrivia())
         {
-            if (CommentPositionUtilities.IsOrdinaryComment(trivia)
+            if (DocumentingCommentUtilities.IsOrdinaryComment(trivia)
                 && CommentPositionUtilities.TryGetSurroundingTokens(trivia, out var previousToken, out var nextToken)
                 && IsMisplaced(trivia, previousToken, nextToken))
             {

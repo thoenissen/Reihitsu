@@ -39,12 +39,13 @@ namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
 /// behind a parameter's modifier - among them the gaps behind a lambda's modifier, in front of a lambda's <c>=&gt;</c>, and behind it,
 /// behind a relational pattern's or a prefix operator, next to a name's separator, in front of a postfix <c>++</c> or <c>--</c>
 /// and of an array rank specifier, in front of a nullable type's <c>?</c>, a pointer type's <c>*</c>, and a type argument list's
-/// <c>&lt;</c>, and between the type of a declaration expression or a declaration pattern and its designation, which
+/// <c>&lt;</c>, inside a function-pointer type through its <c>&lt;</c>, between the brackets of an array rank specifier that holds no
+/// size, and between the type of a declaration expression or a declaration pattern and its designation, which
 /// <see cref="ContinuationJoinRewriter"/> joins (FMT-BREAK-041, FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057,
-/// FMT-BREAK-076) -, multi-line literals, attribute-list placement, and every line inside a
-/// construct that lays out its own lines (<see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>) - brace scopes,
-/// initializers, anonymous objects, switch expressions, patterns, collection expression interiors, accessor lists,
-/// interpolation holes, and the clauses after a query's first <c>from</c>. When a new rewriter takes ownership of a gap inside a list element, that gap has to be excluded here as
+/// FMT-BREAK-076, FMT-BREAK-102) -, the gap in front of a multi-line string, attribute-list placement, and every line that starts between
+/// the delimiters of a construct that lays out its own lines (<see cref="ListElementInteriorUtilities.StandsInsideConstruct"/>).
+/// In front of such a construct's opening delimiter, as in front of <c>switch</c>, a wrap is joined; the opening brace itself is
+/// joined only where <see cref="IsBraceOfAnotherOwner"/> says so. When a new rewriter takes ownership of a gap inside a list element, that gap has to be excluded here as
 /// well, or this rewriter and the new owner would disagree about the same line break.
 /// </para>
 /// <para>
@@ -93,7 +94,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
     /// <param name="token">The token that would be pulled onto the previous line</param>
     /// <param name="previousToken">The previous token, whose line the token would join</param>
     /// <returns><see langword="true"/> if the token may be joined; otherwise, <see langword="false"/></returns>
-    private static bool CanJoin(SyntaxNode root, RootConstruct rootConstruct, SyntaxToken token, out SyntaxToken previousToken)
+    private static bool CanJoin(SyntaxNode root, RootConstructs rootConstruct, SyntaxToken token, out SyntaxToken previousToken)
     {
         previousToken = default;
 
@@ -130,15 +131,15 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Finds the innermost ancestor of a token that is an element of an argument-, parameter-, attribute-, tuple-, or
     /// type-argument-like list. The formatting root has no parent, so when no element lies inside the root, the facts the
-    /// entry point captured from the document say whether the root is, or lies inside, such an element with no owning
-    /// construct between (<see cref="ListElementInteriorUtilities.LiesInListElement"/>); the root then stands for that
-    /// element, and only the constructs inside the root are left to decide whether a gap is owned
+    /// entry point captured from the document say whether the root is, or lies inside, such an element and does not
+    /// stand inside a construct of it (<see cref="ListElementInteriorUtilities.LiesInListElement"/>); the root then stands for that
+    /// element, and only the root and the constructs inside it are left to decide whether a gap is owned
     /// </summary>
     /// <param name="root">The root being formatted</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <param name="token">The token</param>
     /// <returns>The innermost list element containing the token, or <see langword="null"/> if there is none</returns>
-    private static SyntaxNode FindInnermostListElement(SyntaxNode root, RootConstruct rootConstruct, SyntaxToken token)
+    private static SyntaxNode FindInnermostListElement(SyntaxNode root, RootConstructs rootConstruct, SyntaxToken token)
     {
         for (var node = token.Parent; node != null; node = node.Parent)
         {
@@ -148,7 +149,7 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
             }
         }
 
-        return rootConstruct.IsRootIn(root, RootConstruct.ListElement)
+        return rootConstruct.IsRootIn(root, RootConstructs.ListElement)
                    ? root
                    : null;
     }
@@ -172,11 +173,11 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
         }
 
         // The gaps JoinedGapUtilities states have their own owners: ContinuationJoinRewriter joins those of FMT-BREAK-041,
-        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, and FMT-BREAK-076, inside a list element as anywhere else, among them the gaps behind a
+        // FMT-BREAK-048 to FMT-BREAK-054, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-076, and FMT-BREAK-102, inside a list element as anywhere else, among them the gaps behind a
         // lambda's modifier, in front of a lambda's =>, and behind it, behind a relational pattern's or a prefix operator, next
         // to a name's separator, in front of a postfix increment or decrement and of an array rank specifier, in front of a
         // nullable type's ?, a pointer type's *, and a type argument list's <, and between the
-        // type of a declaration expression and its designation; the type and the name of a parameter or a tuple element are no
+        // type of a declaration expression and its designation; the type and the name of a parameter are no
         // such gap and are joined here; LineBreakListRewriter collapses the opening parenthesis of every parameter-list owner
         // onto the line of the owner's token in front of it (FMT-BREAK-011, FMT-BREAK-045), among them an anonymous method's
         // delegate keyword and a parenthesized lambda's explicit return type, and only the opening gap of a parenthesized lambda
@@ -203,8 +204,8 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
             return true;
         }
 
-        // Multi-line literals keep the lines their text spans
-        if (SpansLines(previousToken) || SpansLines(token))
+        // A string over several lines starts where the author wrote it; what follows such a string joins the line it ends on
+        if (SpansLines(token))
         {
             return true;
         }
@@ -229,7 +230,34 @@ internal sealed class ListElementInteriorJoinRewriter : CSharpSyntaxRewriter
             return true;
         }
 
-        return ListElementInteriorUtilities.FindOwningConstruct(token, element) != null;
+        return IsBraceOfAnotherOwner(token)
+               || ListElementInteriorUtilities.StandsInsideConstruct(token, element);
+    }
+
+    /// <summary>
+    /// Determines whether a token is an opening brace that another rewriter places on a line of its own. The brace of a property
+    /// pattern clause is one only when the clause spans several lines, as <see cref="LineBreakInitializerRewriter"/> has laid
+    /// it out by now (FMT-BREAK-022). The brace of an array initializer is one only when a line break stands directly behind it,
+    /// which no rewriter joins. Every other one is joined here without judging the initializer:
+    /// <see cref="ArrayInitializerBraceLineBreakRewriter"/> judges it on the lines the other rewriters leave, and starts a new
+    /// line with the brace when the initializer spans several (FMT-BREAK-046)
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <returns><see langword="true"/> if another rewriter decides the brace's line; otherwise, <see langword="false"/></returns>
+    private static bool IsBraceOfAnotherOwner(SyntaxToken token)
+    {
+        if (token.IsKind(SyntaxKind.OpenBraceToken) == false)
+        {
+            return false;
+        }
+
+        return token.Parent switch
+               {
+                   PropertyPatternClauseSyntax clause => LineBreakDetection.IsMultiLine(clause),
+                   InitializerExpressionSyntax initializer when initializer.IsKind(SyntaxKind.ArrayInitializerExpression) => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token,
+                                                                                                                                                                           token.GetNextToken()),
+                   _ => true
+               };
     }
 
     /// <summary>

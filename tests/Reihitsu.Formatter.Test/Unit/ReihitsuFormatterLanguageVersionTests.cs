@@ -300,7 +300,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
         var parseOptions = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.Preview);
         var tree = CSharpSyntaxTree.ParseText(TopLevelInput, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-        var formattedTree = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken).Output;
+        var formattedTree = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken).Output;
 
         Assert.AreEqual(parseOptions, formattedTree.Options);
     }
@@ -319,7 +319,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, NormalizeLineEndings(TopLevelInput, endOfLine), LanguageVersion.CSharp11);
 
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
                 await AssertDocumentText(result, NormalizeLineEndings(TopLevelBracedExpected, endOfLine), endOfLine);
             }
@@ -327,7 +327,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> keeps an empty nested class braced in a
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps an empty nested class braced in a
     /// C# 7.3 project when the formatted target also holds an earlier rewrite
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -339,7 +339,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> still converts an empty nested class in a C# 12 project
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> still converts an empty nested class in a C# 12 project
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -371,7 +371,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                            target,
                                                                                            root,
-                                                                                           TestContext.CancellationToken)).Output;
+                                                                                           cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.StartsWith(NormalizeLineEndings("public class A\n{\n}\n", endOfLine),
@@ -403,7 +403,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                 var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                            target,
                                                                                            root,
-                                                                                           TestContext.CancellationToken)).Output;
+                                                                                           cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.StartsWith(NormalizeLineEndings("public class A;\n", endOfLine),
@@ -537,7 +537,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the node-level spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> keeps an empty top-level
+    /// Verifies the node-level spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> keeps an empty top-level
     /// class braced in a C# 11 project
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -549,7 +549,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the node-level spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> converts an empty top-level
+    /// Verifies the node-level spec example: <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> converts an empty top-level
     /// class in a C# 12 project
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -940,7 +940,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                                                   parseOptions,
                                                   cancellationToken: TestContext.CancellationToken);
 
-            var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+            var actual = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                           .Output
                                           .GetRoot(TestContext.CancellationToken)
                                           .ToFullString();
@@ -948,7 +948,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
             Assert.AreEqual(normalizedExpected, actual, $"FormatSyntaxTree output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
 
             var secondTree = CSharpSyntaxTree.ParseText(actual, parseOptions, cancellationToken: TestContext.CancellationToken);
-            var secondPass = ReihitsuFormatter.FormatSyntaxTree(secondTree, TestContext.CancellationToken)
+            var secondPass = ReihitsuFormatter.FormatSyntaxTree(secondTree, cancellationToken: TestContext.CancellationToken)
                                               .Output
                                               .GetRoot(TestContext.CancellationToken)
                                               .ToFullString();
@@ -960,7 +960,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the containing class of <see cref="NestedInput"/> through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the containing class of <see cref="NestedInput"/> through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// in a project at the given language version under every line ending
     /// </summary>
     /// <param name="languageVersion">The project's language version</param>
@@ -978,7 +978,9 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                target,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
 
                 await AssertDocumentText(result, NormalizeLineEndings(expected, endOfLine), endOfLine);
             }
@@ -1001,7 +1003,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, NormalizeLineEndings(input, endOfLine), languageVersion);
 
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
                 await AssertDocumentText(result, NormalizeLineEndings(expected, endOfLine), endOfLine);
             }
@@ -1009,7 +1011,7 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the class of <see cref="SpecEmptyClassInput"/> through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>,
+    /// Formats the class of <see cref="SpecEmptyClassInput"/> through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>,
     /// or through <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> with the compilation unit as context, in
     /// a project at the given language version under every line ending
     /// </summary>
@@ -1033,8 +1035,10 @@ public class ReihitsuFormatterLanguageVersionTests : FormatterTestsBase
                                  ? (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                  target,
                                                                                                  root,
-                                                                                                 TestContext.CancellationToken)).Output
-                                 : (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                                                                                                 cancellationToken: TestContext.CancellationToken)).Output
+                                 : (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                      target,
+                                                                                      cancellationToken: TestContext.CancellationToken)).Output;
 
                 await AssertDocumentText(result, NormalizeLineEndings(expected, endOfLine), endOfLine);
             }

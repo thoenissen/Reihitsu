@@ -393,6 +393,39 @@ public class RH7205UsingStaticDirectivesMustBePlacedAtCorrectPositionAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that no code fix is offered for a block that holds another line break than the document's line ending
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the document</param>
+    /// <param name="markedEndOfLine">Line break behind the first directive</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7205-004")]
+    [Requirement("SHARED-USING-012")]
+    [Requirement("SHARED-FIX-008")]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    public async Task BlockWithAnotherLineEndingIsReportedWithoutCodeFix(string endOfLine, string markedEndOfLine)
+    {
+        const string testCode = """
+                                using static {|RH7205:System.Math|};¶
+                                using Alpha;
+
+                                namespace Alpha
+                                {
+                                    public class Helper
+                                    {
+                                    }
+                                }
+
+                                public class TestClass
+                                {
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(WriteMarkedEndOfLines(testCode, endOfLine, markedEndOfLine));
+    }
+
+    /// <summary>
     /// Verifies that the fix keeps the indentation of a namespace with a body when a header without a blank line stands above
     /// the first directive and that directive moves away from the top
     /// </summary>

@@ -95,7 +95,7 @@ public static class FormatterPass
         AssertNotRefused(result.Unsupported);
 
         var output = result.Output.GetRoot();
-        var difference = PhaseTreeRoundTrip.FindDifference(output, (CSharpParseOptions)tree.Options);
+        var difference = PhaseTreeRoundTrip.FindDifference(output, (CSharpParseOptions)tree.Options, tree.GetRoot());
 
         Assert.IsNull(difference, $"The formatted document does not parse back to its tree (FMT-PIPE-021): {difference}");
 
@@ -114,8 +114,7 @@ public static class FormatterPass
     /// <returns><see langword="true"/> when a line is longer</returns>
     private static bool HoldsLineLongerThan(string text, int length)
     {
-        return text.Split('\n')
-                   .Any(line => line.TrimEnd('\r').Length > length);
+        return Array.Exists(text.Split('\n'), line => line.TrimEnd('\r').Length > length);
     }
 
     /// <summary>

@@ -476,8 +476,8 @@ public class InputBurstTests
     /// <param name="states">The state of the page after each event of the burst</param>
     /// <param name="texts">The input's text after each event of the burst</param>
     /// <param name="rendersBefore">The page's render count before the burst</param>
-    private static void AssertRendersWroteTheLatestText(IReadOnlyList<(string Value, string Output, int Renders)> states,
-                                                        IReadOnlyList<string> texts,
+    private static void AssertRendersWroteTheLatestText(List<(string Value, string Output, int Renders)> states,
+                                                        List<string> texts,
                                                         int rendersBefore)
     {
         Assert.HasCount(texts.Count, states);

@@ -168,18 +168,24 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that an empty single-line summary is detected and fixed to the three-line form
+    /// Verifies the specification example: a summary without text on one line, without and with a space between its tags, is
+    /// detected and fixed to the three-line form, whose middle line holds nothing behind the <c>///</c>
     /// </summary>
+    /// <param name="summary">The summary</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("FMT-PIPE-032")]
     [Requirement("RH8305-001")]
     [Requirement("RH8305-003")]
-    public async Task VerifyEmptySingleLineSummaryIsDetectedAndFixed()
+    [Requirement("RH8305-004")]
+    [DataRow("<summary></summary>", DisplayName = "No content")]
+    [DataRow("<summary> </summary>", DisplayName = "One space")]
+    public async Task VerifyEmptySingleLineSummaryIsDetectedAndFixed(string summary)
     {
         const string testData = """
                                 internal class TestClass
                                 {
-                                    /// {|#0:<summary></summary>|}
+                                    /// {|#0:SUMMARY|}
                                     void Method()
                                     {
                                     }
@@ -189,7 +195,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                  internal class TestClass
                                  {
                                      /// <summary>
-                                     /// 
+                                     ///
                                      /// </summary>
                                      void Method()
                                      {
@@ -197,7 +203,28 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
                                  }
                                  """;
 
-        await Verify(testData, fixedData, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(testData.Replace("SUMMARY", summary, System.StringComparison.Ordinal),
+                     fixedData,
+                     Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the whitespace behind the end tag of the summary, which is outside the element it lays out, and removes
+    /// the whitespace at the end of the lines of the element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    [Requirement("RH8305-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixKeepsTheWhitespaceBehindTheEndTag(string endOfLine)
+    {
+        const string testData = "class C\n{\n    /// {|RH8305:<summary>One   \n    /// two</summary>|}   \n    int _a;\n}";
+        const string fixedData = "class C\n{\n    /// <summary>\n    /// One\n    /// two\n    /// </summary>   \n    int _a;\n}";
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     /// <summary>
@@ -1038,44 +1065,324 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that a summary in a documentation comment inside the parameter list of an ordinary method is reported
-    /// once
+    /// Verifies that a summary in a comment inside the parameter list of an ordinary method is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8305-003")]
-    public async Task VerifySummaryInsideParameterListOfMethodIsReportedOnce()
+    [Requirement("RH8305-002")]
+    public async Task VerifySummaryInsideParameterListOfMethodIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public class C
                                 {
                                     public void M(
-                                        /// {|#0:<summary>A.</summary>|}
+                                        /// <summary>A.</summary>
                                         int a)
                                     {
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
-    /// Verifies that a summary in a documentation comment inside the parameter list of a positional record is reported
-    /// once, like the same comment in the parameter list of a method
+    /// Verifies that a summary in a comment inside the parameter list of a positional record is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8305-003")]
-    public async Task VerifySummaryInsideParameterListOfPositionalRecordIsReportedOnce()
+    [Requirement("RH8305-002")]
+    public async Task VerifySummaryInsideParameterListOfPositionalRecordIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public record R(
-                                    /// {|#0:<summary>A.</summary>|}
+                                    /// <summary>A.</summary>
                                     int A);
                                 """;
 
-        await Verify(testData, Diagnostics(RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind a statement that documents nothing is not reported, also when another
+    /// statement follows it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    public async Task SpecExampleCommentBehindAStatementInFrontOfAnotherStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <summary>S</summary>
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that every line the summary gains keeps the tab in front of the later line of the comment that the summary
+    /// starts on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>Remarks</remarks>
+                              →/// {|RH8305:<summary>Stops</summary>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <remarks>Remarks</remarks>
+                                   →/// <summary>
+                                   →/// Stops
+                                   →/// </summary>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8305-002: a comment that documents nothing is not reported behind a statement, in front of one, and behind an attribute list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleCommentsThatDocumentNothingAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <summary>S</summary>
+                                        a--;
+
+                                        /// <summary>S</summary>
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+
+                                    /// <summary>S</summary>
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that an ordinary comment separates from the documentation of a field documents nothing and is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentThatAnOrdinaryCommentDetachesFromTheDocumentationIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /// <summary>A</summary>
+                                    // note
+                                    /// <summary>
+                                    /// Documents the field
+                                    /// </summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the lines an indented summary gains take its indentation, and an inline
+    /// element nested in a summary keeps its line breaks, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleIndentationAndNestedInlineElement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   {|RH8305:<summary>Runs</summary>|}
+                                  void M()
+                                  {
+                                  }
+
+                                  /// {|RH8305:<summary>Text <b>bold
+                                  /// still bold</b></summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <summary>
+                                       ///   Runs
+                                       ///   </summary>
+                                       void M()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Text <b>bold
+                                       /// still bold</b>
+                                       /// </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: nested elements behind each other are separated when one of them spans lines, and
+    /// two on one line each stay together, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleFixSeparatesNestedElements(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary><para>One</para><para>Two</para><para>Three
+                                  /// lines</para></summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// <para>One</para><para>Two</para>
+                                       /// <para>
+                                       /// Three
+                                       /// lines
+                                       /// </para>
+                                       /// </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the lines of a reported summary behind the end tag of another element are indented
+    /// as the line on which it starts is written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleFixKeepsTheIndentationOfTheLineAsWritten(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   <remarks>
+                                  ///       First line.
+                                  ///       Second line.</remarks>{|RH8305:<summary>Gets the value.</summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <remarks>
+                                       ///       First line.
+                                       ///       Second line.</remarks><summary>
+                                       ///       Gets the value.
+                                       ///       </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All gives two reported summaries behind each other, of which the first ends on a deeper indented
+    /// line, the indentation they get when they are fixed one after another, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("RH8305-004")]
+    public async Task VerifyFixAllIndentsElementsBehindEachOtherAsFixingThemOneByOne(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   {|RH8305:<summary>First line.
+                                  ///       Second line.</summary>|}{|RH8305:<summary>Third line.</summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <summary>
+                                       ///   First line.
+                                       ///       Second line.
+                                       ///   </summary><summary>
+                                       ///   Third line.
+                                       ///   </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

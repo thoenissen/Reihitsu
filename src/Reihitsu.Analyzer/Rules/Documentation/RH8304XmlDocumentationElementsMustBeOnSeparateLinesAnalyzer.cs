@@ -86,15 +86,14 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer : Diagn
             return;
         }
 
-        var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
-
-        // The formatter keeps a comment stranded behind code, or one with an element without an end tag of its own, in
+        // The formatter keeps a comment that documents nothing, or one with an element without an end tag of its own, in
         // the shape the author gave it, so none of its elements is asked to move onto a line of its own
-        if (DocumentationCommentUtilities.IsLeftAsWritten(documentationComment.ParentTrivia, sourceText))
+        if (DocumentationCommentUtilities.IsLeftAsWritten(documentationComment.ParentTrivia))
         {
             return;
         }
 
+        var sourceText = context.Node.SyntaxTree.GetText(context.CancellationToken);
         XmlNodeSyntax previousElement = null;
 
         foreach (var node in documentationComment.Content)

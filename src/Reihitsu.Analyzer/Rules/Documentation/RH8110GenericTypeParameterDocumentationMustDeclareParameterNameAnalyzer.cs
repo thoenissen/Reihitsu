@@ -38,7 +38,7 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
     #region Methods
 
     /// <summary>
-    /// Analyze a declaration with generic type parameters
+    /// Analyze the type parameter descriptions of a declaration
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
@@ -49,16 +49,9 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
         }
 
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
+        var typeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "typeparam");
 
-        if (documentationComment == null)
-        {
-            return;
-        }
-
-        var unnamedTypeParameterNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "typeparam")
-                                                                        .Where(typeParameterNode => string.IsNullOrWhiteSpace(DocumentationAnalysisUtilities.GetNameAttributeValue(typeParameterNode)));
-
-        foreach (var typeParameterNode in unnamedTypeParameterNodes)
+        foreach (var typeParameterNode in DocumentationAnalysisUtilities.GetUnnamedElements(typeParameterNodes))
         {
             context.ReportDiagnostic(CreateDiagnostic(typeParameterNode.GetLocation()));
         }
@@ -73,7 +66,7 @@ public class RH8110GenericTypeParameterDocumentationMustDeclareParameterNameAnal
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.TypeParameterOwnerKinds);
+        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.DocumentationEntryKinds);
     }
 
     #endregion // DiagnosticAnalyzer

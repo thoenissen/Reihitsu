@@ -7,7 +7,7 @@ namespace Reihitsu.Formatter.Test.Regression.Regions;
 
 /// <summary>
 /// Tests covering region directives that sit inside an inactive conditional compilation branch.
-/// The naming rewrite stays, because RH7301 and RH7302 report those directives too, but the layout
+/// The naming rewrite stays, because RH7301 reports those directives too, but the layout
 /// rewrites do not: the blank lines they insert land inside the surrounding disabled text, where the
 /// "is there already a blank line" query cannot see them, so every run inserted another one
 /// </summary>
@@ -53,11 +53,13 @@ public class DisabledRegionLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a region inside disabled code is renamed without being padded with blank lines
+    /// Verifies that the endregion of a region inside disabled code repeats the description as written, without the
+    /// region being padded with blank lines
     /// </summary>
     [TestMethod]
     [Requirement("FMT-REGION-006")]
-    public void RegionInsideDisabledCodeIsRenamedWithoutBlankLinePadding()
+    [Requirement("FMT-REGION-008")]
+    public void RegionInsideDisabledCodeIsNamedWithoutBlankLinePadding()
     {
         // Arrange
         const string input = """
@@ -78,13 +80,13 @@ public class DisabledRegionLayoutTests : FormatterTestsBase
                                 class C
                                 {
                                 #if false
-                                    #region Test
+                                    #region test
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Test
+                                    #endregion // test
                                 #endif
                                 }
                                 """;
@@ -171,13 +173,13 @@ public class DisabledRegionLayoutTests : FormatterTestsBase
                                 {
                                 #if DEBUG
 
-                                    #region Test
+                                    #region test
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Test
+                                    #endregion // test
 
                                 #endif
                                 }
@@ -207,13 +209,13 @@ public class DisabledRegionLayoutTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    #region Test
+                                    #region test
 
                                     void M()
                                     {
                                     }
 
-                                    #endregion // Test
+                                    #endregion // test
                                 }
                                 """;
 

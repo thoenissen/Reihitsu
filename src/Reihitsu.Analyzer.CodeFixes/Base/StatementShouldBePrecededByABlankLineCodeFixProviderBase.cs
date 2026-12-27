@@ -62,8 +62,9 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
     /// first token - for an <c>await using</c> or <c>await foreach</c> statement, in front of <c>await</c> - wherever the
     /// rule puts its diagnostic, which is the token whose gap the analyzer measures (SHARED-STMT-004). When a preprocessor
     /// directive opens the gap - it is the first trivia in that token's leading trivia that is neither whitespace nor a line
-    /// break - the blank line goes behind the last directive in that leading trivia, above the comments below it; otherwise
-    /// it goes at the start of the gap, above a comment that opens it (SHARED-STMT-006). A statement that shares its line
+    /// break nor a comment on the line of the code in front - the blank line goes behind the last directive in that leading
+    /// trivia, above the comments below it; otherwise it goes below the line of the code in front, above a comment that opens
+    /// the gap (SHARED-STMT-006). A statement that shares its line
     /// with the code in front of it is moved to a line of its own, indented as SHARED-STMT-007 states
     /// </summary>
     /// <param name="document">Document</param>
@@ -82,7 +83,7 @@ public abstract class StatementShouldBePrecededByABlankLineCodeFixProviderBase :
         }
 
         var firstToken = statement.GetFirstToken();
-        var behindLeadingDirectives = SyntaxTriviaUtilities.IsFollowedByDirective(firstToken.LeadingTrivia);
+        var behindLeadingDirectives = SyntaxTriviaUtilities.IsFollowedByDirective(firstToken.LeadingTrivia.Skip(CommentLineUtilities.CountLeadingTriviaOnPreviousLine(firstToken)));
 
         return document.WithSyntaxRoot(BlankLineCodeFixUtilities.InsertBlankLineBefore(syntaxRoot, firstToken, behindLeadingDirectives));
     }

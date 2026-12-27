@@ -71,18 +71,18 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     /// <param name="originalNode">The bracketed argument list as it entered this visit</param>
     /// <param name="rootConstruct">The facts about the construct the formatting root stands in</param>
     /// <returns><see langword="true"/> if the list holds an index</returns>
-    internal static bool IsElementAccessArgumentList(BracketedArgumentListSyntax originalNode, RootConstruct rootConstruct)
+    internal static bool IsElementAccessArgumentList(BracketedArgumentListSyntax originalNode, RootConstructs rootConstruct)
     {
         return SyntaxNodeUtilities.IsIndexArgumentList(originalNode)
-               || rootConstruct.IsRootIn(originalNode, RootConstruct.ElementAccessArguments);
+               || rootConstruct.IsRootIn(originalNode, RootConstructs.ElementAccessArguments);
     }
 
     /// <summary>
     /// Collapses a parameter-list opener — the opening parenthesis, or the opening bracket of an indexer's parameter list
     /// (FMT-BREAK-011) — when the owning declaration contains the previous token whose trailing trivia owns the line
-    /// break. This is the single collapse policy for every parameter-list owner covered by
-    /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c>'s <c>ParameterListParentPolicy</c>, for indexers, and
-    /// for a parenthesized lambda with an explicit return type (FMT-BREAK-045):
+    /// break. This is the single collapse policy for every owner of a parameter list that
+    /// <c>RH5105OpeningParenthesisMustBeOnDeclarationLineAnalyzer</c> checks, for every indexer, and for a
+    /// parenthesized lambda with an explicit return type (FMT-BREAK-045):
     /// unlike a policy scoped to the parameter list alone, resolving the previous token from the owning declaration
     /// reaches it even when a type-parameter list separates the declaration token from the opening parenthesis. The owner
     /// holds both tokens of the gap, and the precheck refuses an input that holds a comment, a directive, or disabled text
@@ -96,12 +96,12 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                                                                          BaseParameterListSyntax parameterList)
         where TNode : SyntaxNode
     {
-        var openParenToken = GetOpenToken(parameterList);
+        var openParenToken = SyntaxNodeUtilities.GetOpeningToken(parameterList);
         var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(openParenToken);
 
         if (previousToken == default
             || previousToken.IsKind(SyntaxKind.None)
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, openParenToken) == false)
+            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, openParenToken) == false)
         {
             return node;
         }
@@ -113,32 +113,6 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                                   (original, _) => original == previousToken
                                                        ? newPreviousToken
                                                        : newOpenParen);
-    }
-
-    /// <summary>
-    /// Returns the opening delimiter of a parameter list: the opening parenthesis, or the opening bracket of an indexer's
-    /// parameter list
-    /// </summary>
-    /// <param name="parameterList">The parameter list</param>
-    /// <returns>The opening delimiter</returns>
-    private static SyntaxToken GetOpenToken(BaseParameterListSyntax parameterList)
-    {
-        return parameterList is BracketedParameterListSyntax bracketedParameterList
-                   ? bracketedParameterList.OpenBracketToken
-                   : ((ParameterListSyntax)parameterList).OpenParenToken;
-    }
-
-    /// <summary>
-    /// Returns the closing delimiter of a parameter list: the closing parenthesis, or the closing bracket of an indexer's
-    /// parameter list
-    /// </summary>
-    /// <param name="parameterList">The parameter list</param>
-    /// <returns>The closing delimiter</returns>
-    private static SyntaxToken GetCloseToken(BaseParameterListSyntax parameterList)
-    {
-        return parameterList is BracketedParameterListSyntax bracketedParameterList
-                   ? bracketedParameterList.CloseBracketToken
-                   : ((ParameterListSyntax)parameterList).CloseParenToken;
     }
 
     /// <summary>
@@ -171,7 +145,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     private static ParameterListSyntax CollapseOpenParenToDeclarationLine(ParameterListSyntax node)
     {
         if (TokenLocator.TryGetPreviousToken(node, node.OpenParenToken, out var previousToken) == false
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, node.OpenParenToken) == false)
+            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, node.OpenParenToken) == false)
         {
             return node;
         }
@@ -206,10 +180,10 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     private static TList CollapseCloseParenToParameterLine<TList>(TList node)
         where TList : BaseParameterListSyntax
     {
-        var closeToken = GetCloseToken(node);
+        var closeToken = SyntaxNodeUtilities.GetClosingToken(node);
 
         if (TokenLocator.TryGetPreviousToken(node, closeToken, out var previousToken) == false
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, closeToken) == false)
+            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, closeToken) == false)
         {
             return node;
         }
@@ -713,8 +687,8 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
                                      index) => (PreviousToken: orderings[index].GetLastToken(), Comma: comma, NextToken: orderings[index + 1].GetFirstToken()))
                             .ToList();
         var isWrapped = WidthWrapMarks.IsMarked(node)
-                        || gaps.Any(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
-                                                  && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
+                        || gaps.Exists(static gap => SyntaxTriviaUtilities.AreSeparatedByEndOfLine(gap.Comma, gap.NextToken)
+                                                     && LineBreakTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(gap.Comma, gap.NextToken))
                         || (gaps.Count > 0 && orderings.Any(SpansLinesAfterThisPass));
         var joinedGaps = gaps.Select(static gap => (gap.PreviousToken, Token: gap.Comma));
         Dictionary<SyntaxToken, SyntaxToken> lineBreaks = null;

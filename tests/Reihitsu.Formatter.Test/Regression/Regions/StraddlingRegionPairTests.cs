@@ -40,12 +40,12 @@ public class StraddlingRegionPairTests : FormatterTestsBase
                                 {
                                     private class D
                                     {
-                                        #region Members
+                                        #region members
 
                                         private int _x;
                                     }
 
-                                    #endregion // Members
+                                    #endregion // members
                                 }
                                 """;
 

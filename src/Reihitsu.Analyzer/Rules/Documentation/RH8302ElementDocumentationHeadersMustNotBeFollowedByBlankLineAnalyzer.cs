@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
@@ -41,6 +42,33 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
     #endregion // Constructor
 
     #region Methods
+
+    /// <summary>
+    /// Gets the indices of the lines of every <c>///</c> comment that documents nothing (SHARED-COMMENT-001). The blank lines
+    /// behind it are those behind an ordinary comment, which the formatter keeps (FMT-BLANK-010), so they are not reported
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns>The line indices</returns>
+    private static HashSet<int> GetLineIndicesOfOrdinaryComments(SyntaxNode root, SourceText sourceText)
+    {
+        var lineIndices = new HashSet<int>();
+
+        foreach (var span in root.DescendantTrivia()
+                                 .Where(static trivia => trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                                                         && DocumentingCommentUtilities.IsDocumentationOfNothing(trivia))
+                                 .Select(static trivia => trivia.FullSpan))
+        {
+            var lastLineIndex = sourceText.Lines.GetLineFromPosition(span.End - 1).LineNumber;
+
+            for (var lineIndex = sourceText.Lines.GetLineFromPosition(span.Start).LineNumber; lineIndex <= lastLineIndex; lineIndex++)
+            {
+                lineIndices.Add(lineIndex);
+            }
+        }
+
+        return lineIndices;
+    }
 
     /// <summary>
     /// Tries to get the complete contiguous run of blank lines beginning at the specified line
@@ -132,7 +160,8 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
     }
 
     /// <summary>
-    /// Reports blank lines that immediately follow multi-line documentation comments
+    /// Reports blank lines that immediately follow multi-line documentation comments, apart from those behind a comment that
+    /// documents nothing (SHARED-COMMENT-001)
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="root">Syntax root</param>
@@ -145,7 +174,8 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
         {
             foreach (var documentationComment in token.LeadingTrivia)
             {
-                if (documentationComment.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) == false)
+                if (documentationComment.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) == false
+                    || DocumentingCommentUtilities.IsDocumentationOfNothing(documentationComment))
                 {
                     continue;
                 }
@@ -180,11 +210,13 @@ public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyz
                                                                   .Select(trivia => sourceText.Lines.GetLineFromPosition(trivia.FullSpan.Start).LineNumber)
                                                                   .ToImmutableHashSet();
 
+        var ordinaryCommentLineIndices = GetLineIndicesOfOrdinaryComments(root, sourceText);
         var lineIndex = 0;
 
         while (lineIndex < sourceText.Lines.Count - 1)
         {
-            if (nonFormattableLineIndices.Contains(lineIndex))
+            if (nonFormattableLineIndices.Contains(lineIndex)
+                || ordinaryCommentLineIndices.Contains(lineIndex))
             {
                 lineIndex++;
 

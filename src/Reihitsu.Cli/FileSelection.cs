@@ -55,7 +55,7 @@ internal static class FileSelection
     /// <returns><see langword="true"/> if the file is a generated file; otherwise, <see langword="false"/></returns>
     internal static bool IsGeneratedFile(string filePath)
     {
-        return _generatedFileSuffixes.Any(suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+        return Array.Exists(_generatedFileSuffixes, suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

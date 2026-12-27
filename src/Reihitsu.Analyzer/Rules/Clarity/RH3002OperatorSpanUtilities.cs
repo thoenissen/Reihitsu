@@ -38,26 +38,22 @@ internal static class RH3002OperatorSpanUtilities
     /// <returns>The parenthesized expressions that stay</returns>
     internal static IEnumerable<ParenthesizedExpressionSyntax> GetPairsKeptByJoiningOperators(IEnumerable<ParenthesizedExpressionSyntax> parenthesizedExpressions)
     {
-        var spans = new Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)>();
-        var brackets = new Dictionary<SyntaxNode, List<SyntaxToken>>();
-        var ancestries = new Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)>();
-        var spansAbove = new Dictionary<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener), bool>();
+        var cache = new RH3002OperatorSpanCache();
 
         // The span of an operator is the span of its binary expression: the operator stands behind the start of the
         // expression's full span, so the link of the expression names the operator's bracket pair or holder
         (int LatestJoiningGreaterThan, int EarliestLessThan) GetJoiningOperatorPositions(BinaryExpressionSyntax binaryExpression)
         {
-            var link = GetAncestry(binaryExpression, ancestries, brackets);
-            var operatorPositions = GetOperatorPositionsOfSpan(link.SpanOwner ?? binaryExpression.AncestorsAndSelf().Last(), link.Opener, spans);
+            var link = GetAncestry(binaryExpression, cache.Ancestries, cache.Brackets);
+            var operatorPositions = GetOperatorPositionsOfSpan(link.SpanOwner ?? binaryExpression.AncestorsAndSelf().Last(),
+                                                               link.Opener,
+                                                               cache.Spans);
 
             return (operatorPositions.LatestJoiningGreaterThan, operatorPositions.LessThanPositions.Count > 0 ? operatorPositions.LessThanPositions[0] : int.MaxValue);
         }
 
         return parenthesizedExpressions.Where(parenthesizedExpression => StandsBetweenJoiningOperators(parenthesizedExpression,
-                                                                                                       spans,
-                                                                                                       brackets,
-                                                                                                       ancestries,
-                                                                                                       spansAbove)
+                                                                                                       cache)
                                                                          || RH3002TypeArgumentListUtilities.WouldJoinTypeArgumentListAcrossOperands(parenthesizedExpression,
                                                                                                                                                     GetJoiningOperatorPositions));
     }
@@ -88,18 +84,12 @@ internal static class RH3002OperatorSpanUtilities
     /// the spans above it as <see cref="HasJoiningOperatorsAbove"/> describes.
     /// </summary>
     /// <param name="parenthesizedExpression">Parenthesized expression</param>
-    /// <param name="spans">Operator positions of the spans already scanned, by the node that owns the span and its opening bracket</param>
-    /// <param name="brackets">Own bracket tokens of the nodes already looked at</param>
-    /// <param name="ancestries">Links of the nodes already looked at, as <see cref="GetAncestry"/> describes</param>
-    /// <param name="spansAbove">Answers of <see cref="HasJoiningOperatorsAbove"/> already given</param>
+    /// <param name="cache">What was already read of the tree</param>
     /// <returns><see langword="true"/> if the parentheses stand between such operators</returns>
     private static bool StandsBetweenJoiningOperators(ParenthesizedExpressionSyntax parenthesizedExpression,
-                                                      Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)> spans,
-                                                      Dictionary<SyntaxNode, List<SyntaxToken>> brackets,
-                                                      Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)> ancestries,
-                                                      Dictionary<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener), bool> spansAbove)
+                                                      RH3002OperatorSpanCache cache)
     {
-        var ancestry = GetAncestry(parenthesizedExpression, ancestries, brackets);
+        var ancestry = GetAncestry(parenthesizedExpression, cache.Ancestries, cache.Brackets);
 
         if (ancestry.IsInStructuredTrivia)
         {
@@ -117,10 +107,10 @@ internal static class RH3002OperatorSpanUtilities
         {
             if (parent is not ParenthesizedExpressionSyntax)
             {
-                var opener = GetEnclosingOpeningBracket(GetOwnBrackets(parent, brackets), position);
+                var opener = GetEnclosingOpeningBracket(GetOwnBrackets(parent, cache.Brackets), position);
 
                 if ((opener != default || IsSpanHolder(parent))
-                    && HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(parent, opener, spans), ancestry.EnclosingOpener, position))
+                    && HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(parent, opener, cache.Spans), ancestry.EnclosingOpener, position))
                 {
                     return true;
                 }
@@ -129,18 +119,15 @@ internal static class RH3002OperatorSpanUtilities
             node = parent;
         }
 
-        var link = GetAncestry(node, ancestries, brackets);
+        var link = GetAncestry(node, cache.Ancestries, cache.Brackets);
 
         return link.SpanOwner != null
-               && (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(link.SpanOwner, link.Opener, spans), ancestry.EnclosingOpener, position)
+               && (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(link.SpanOwner, link.Opener, cache.Spans), ancestry.EnclosingOpener, position)
                    || HasJoiningOperatorsAbove(link.SpanOwner,
                                                link.Opener,
                                                ancestry.EnclosingOpener,
                                                position,
-                                               spans,
-                                               brackets,
-                                               ancestries,
-                                               spansAbove));
+                                               cache));
     }
 
     /// <summary>
@@ -155,28 +142,22 @@ internal static class RH3002OperatorSpanUtilities
     /// <param name="opener">The link's opening bracket, or <see langword="default"/> when the link is a holder</param>
     /// <param name="enclosingOpener">Position of the opening parenthesis of the innermost enclosing parenthesized expression, or -1</param>
     /// <param name="position">Position inside the link's bracket pair or holder</param>
-    /// <param name="spans">Operator positions of the spans already scanned, by the node that owns the span and its opening bracket</param>
-    /// <param name="brackets">Own bracket tokens of the nodes already looked at</param>
-    /// <param name="ancestries">Links of the nodes already looked at, as <see cref="GetAncestry"/> describes</param>
-    /// <param name="spansAbove">Answers already given, by link and enclosing opening parenthesis</param>
+    /// <param name="cache">What was already read of the tree</param>
     /// <returns><see langword="true"/> if a span above the link holds such operators</returns>
     private static bool HasJoiningOperatorsAbove(SyntaxNode spanOwner,
                                                  SyntaxToken opener,
                                                  int enclosingOpener,
                                                  int position,
-                                                 Dictionary<(SyntaxNode BracketOwner, SyntaxToken Opener), (List<int> LessThanPositions, int LatestJoiningGreaterThan)> spans,
-                                                 Dictionary<SyntaxNode, List<SyntaxToken>> brackets,
-                                                 Dictionary<SyntaxNode, (SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener, bool IsInStructuredTrivia)> ancestries,
-                                                 Dictionary<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener), bool> spansAbove)
+                                                 RH3002OperatorSpanCache cache)
     {
         var passedLinks = new Stack<(SyntaxNode SpanOwner, SyntaxToken Opener, int EnclosingOpener)>();
         var hasOperators = false;
 
-        while (spansAbove.TryGetValue((spanOwner, opener, enclosingOpener), out hasOperators) == false)
+        while (cache.SpansAbove.TryGetValue((spanOwner, opener, enclosingOpener), out hasOperators) == false)
         {
             passedLinks.Push((spanOwner, opener, enclosingOpener));
 
-            var upperLink = GetAncestry(spanOwner, ancestries, brackets);
+            var upperLink = GetAncestry(spanOwner, cache.Ancestries, cache.Brackets);
 
             if (enclosingOpener >= (opener != default ? opener.SpanStart : spanOwner.FullSpan.Start)
                 || upperLink.SpanOwner == null)
@@ -184,7 +165,7 @@ internal static class RH3002OperatorSpanUtilities
                 break;
             }
 
-            if (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(upperLink.SpanOwner, upperLink.Opener, spans), enclosingOpener, position))
+            if (HasJoiningOperatorsAround(GetOperatorPositionsOfSpan(upperLink.SpanOwner, upperLink.Opener, cache.Spans), enclosingOpener, position))
             {
                 hasOperators = true;
 
@@ -197,7 +178,7 @@ internal static class RH3002OperatorSpanUtilities
 
         while (passedLinks.Count > 0)
         {
-            spansAbove[passedLinks.Pop()] = hasOperators;
+            cache.SpansAbove[passedLinks.Pop()] = hasOperators;
         }
 
         return hasOperators;

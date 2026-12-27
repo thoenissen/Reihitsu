@@ -250,17 +250,20 @@ public class DocumentationCommentWithoutOwnEndTagTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a one-line remarks element without an end tag whose line ends in white space is left as written
+    /// Verifies that a one-line remarks element without an end tag whose line ends in white space keeps its text and loses the
+    /// white space
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
     [Requirement("FMT-DOC-013")]
-    public void OneLineRemarksWithoutEndTagEndingInWhiteSpaceIsLeftAsWritten()
+    public void OneLineRemarksWithoutEndTagLosesOnlyTheWhiteSpaceAtItsEnd()
     {
         // Arrange
         const string input = "class C\n{\n    /// <summary>\n    /// S\n    /// </summary>\n    /// <remarks>a   \n    int A;\n}";
+        const string expected = "class C\n{\n    /// <summary>\n    /// S\n    /// </summary>\n    /// <remarks>a\n    int A;\n}";
 
         // Act & Assert
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -497,6 +500,44 @@ public class DocumentationCommentWithoutOwnEndTagTests : FormatterTestsBase
                                     int A;
                                 }
                                 """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment with an element without an end tag of its own behind a using directive that is sorted to the end in
+    /// front of a type is moved onto a line of its own above the directive, and that its text is left as written
+    /// </summary>
+    /// <param name="comment">The comment behind the directive</param>
+    [TestMethod]
+    [DataRow("/// <summary>a", DisplayName = "Summary without an end tag")]
+    [DataRow("/// <summary>a</summary><remarks>b", DisplayName = "Remarks without an end tag behind a complete summary")]
+    [Requirement("FMT-DOC-013")]
+    [Requirement("FMT-USING-006")]
+    public void CommentWithoutEndTagMovedAboveItsUsingDirectiveIsLeftAsWritten(string comment)
+    {
+        // Arrange
+        var input = $$"""
+                      using System.Text; {{comment}}
+                      using System.Linq;
+
+                      class C
+                      {
+                          int _a;
+                      }
+                      """;
+        var expected = $$"""
+                         using System.Linq;
+
+                         {{comment}}
+                         using System.Text;
+
+                         class C
+                         {
+                             int _a;
+                         }
+                         """;
 
         // Act & Assert
         AssertRuleResult(input, expected);

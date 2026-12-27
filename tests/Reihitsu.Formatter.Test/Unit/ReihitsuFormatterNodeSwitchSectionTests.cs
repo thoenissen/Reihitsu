@@ -65,7 +65,7 @@ public class ReihitsuFormatterNodeSwitchSectionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>,
+    /// Formats the selected target under LF and CRLF line endings through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>,
     /// asserting the document's text after one pass and that a second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -89,7 +89,7 @@ public class ReihitsuFormatterNodeSwitchSectionTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the selected target of the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="selectTarget">Selects the target in the document's root</param>
@@ -98,7 +98,9 @@ public class ReihitsuFormatterNodeSwitchSectionTests : FormatterTestsBase
     {
         var document = CreateDocument(text);
         var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
-        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, selectTarget(root), TestContext.CancellationToken)).Output;
+        var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                        selectTarget(root),
+                                                                        cancellationToken: TestContext.CancellationToken)).Output;
 
         return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
     }

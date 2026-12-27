@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Threading;
 using System.Xml.Linq;
 
@@ -44,8 +45,8 @@ internal static class DocumentationAnalysisUtilities
                                                                          ];
 
     /// <summary>
-    /// Syntax kinds which can declare parameters. A union is not one of them: its case types have no names a
-    /// <c>&lt;param&gt;</c> element could document
+    /// Syntax kinds whose parameters must be documented and whose parameter descriptions must have text. A union is not
+    /// one of them: its case types have no names a <c>&lt;param&gt;</c> element could document
     /// </summary>
     internal static readonly SyntaxKind[] ParameterOwnerKinds = [
                                                                     SyntaxKind.MethodDeclaration,
@@ -61,7 +62,7 @@ internal static class DocumentationAnalysisUtilities
                                                                 ];
 
     /// <summary>
-    /// Syntax kinds which can declare generic type parameters
+    /// Syntax kinds whose type parameters must be documented and whose type parameter descriptions must have text
     /// </summary>
     internal static readonly SyntaxKind[] TypeParameterOwnerKinds = [
                                                                         SyntaxKind.ClassDeclaration,
@@ -91,6 +92,15 @@ internal static class DocumentationAnalysisUtilities
                                                                           .. DocumentableDeclarationKinds,
                                                                           SyntaxKind.EnumMemberDeclaration
                                                                       ];
+
+    /// <summary>
+    /// Syntax kinds for which the compiler generates a documentation entry, so that the elements of their documentation
+    /// are checked (SHARED-DOC-020)
+    /// </summary>
+    internal static readonly SyntaxKind[] DocumentationEntryKinds = [
+                                                                        .. SummaryDocumentationKinds,
+                                                                        SyntaxKind.ExtensionBlockDeclaration
+                                                                    ];
 
     /// <summary>
     /// Tag name for XML documentation summaries
@@ -140,10 +150,8 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Gets the <c>///</c> documentation comments that start behind code on their line and are followed by a token
-    /// that opens its syntax node, such as a declaration, a statement, an argument, a parameter, or an enum member
-    /// (SHARED-DOC-004). A comment behind code in front of a token that closes or separates, such as a <c>;</c> or a
-    /// closing brace, is not returned
+    /// Gets the <c>///</c> documentation comments that start behind code on their line and document a declaration
+    /// (SHARED-DOC-004). A comment behind code that documents nothing stays there (FMT-DOC-003) and is not returned
     /// </summary>
     /// <param name="root">Syntax root whose documentation comments are parsed</param>
     /// <param name="sourceText">Source text of the root</param>
@@ -161,7 +169,7 @@ internal static class DocumentationAnalysisUtilities
 
             if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
                 && DocumentationCommentUtilities.IsWrittenBehindSource(trivia, sourceText)
-                && DocumentationCommentUtilities.DocumentsFollowingCode(trivia.Token))
+                && DocumentingCommentUtilities.IsDocumentingComment(trivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia))
             {
                 builder.Add(trivia);
             }
@@ -265,6 +273,62 @@ internal static class DocumentationAnalysisUtilities
                    DelegateDeclarationSyntax { TypeParameterList: not null } delegateDeclaration => delegateDeclaration.TypeParameterList.Parameters.ToImmutableArray(),
                    _ => []
                };
+    }
+
+    /// <summary>
+    /// Gets the names the <c>&lt;param&gt;</c> elements of a declaration are paired with, in order. The <c>value</c> of a
+    /// <c>set</c> or <c>init</c> accessor is the last one (SHARED-DOC-021). A parameter without a name, such as
+    /// <c>__arglist</c>, keeps its position and has no name an element could match
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <returns>Parameter names</returns>
+    internal static ImmutableArray<string> GetDescribableParameterNames(MemberDeclarationSyntax declaration)
+    {
+        var names = GetParameters(declaration).Select(obj => obj.Identifier.IsKind(SyntaxKind.IdentifierToken) ? obj.Identifier.ValueText : null)
+                                              .ToImmutableArray();
+
+        var hasSetter = declaration is BasePropertyDeclarationSyntax { AccessorList: { } accessorList }
+                        && accessorList.Accessors.Any(obj => obj.Kind() is SyntaxKind.SetAccessorDeclaration or SyntaxKind.InitAccessorDeclaration);
+
+        return hasSetter ? names.Add("value") : names;
+    }
+
+    /// <summary>
+    /// Gets the elements whose <c>name</c> attribute differs from the declared name in the same position, or whose
+    /// position is after the last declared name (SHARED-DOC-015). An element without a name takes its position, but is
+    /// not returned
+    /// </summary>
+    /// <param name="elements">Elements in source order</param>
+    /// <param name="declaredNames">Declared names in source order</param>
+    /// <returns>The elements that do not match</returns>
+    internal static IEnumerable<XmlNodeSyntax> GetMismatchedElements(ImmutableArray<XmlNodeSyntax> elements, ImmutableArray<string> declaredNames)
+    {
+        for (var elementIndex = 0; elementIndex < elements.Length; elementIndex++)
+        {
+            var documentedName = GetNameAttributeValue(elements[elementIndex]);
+
+            if (string.IsNullOrWhiteSpace(documentedName))
+            {
+                continue;
+            }
+
+            if (elementIndex >= declaredNames.Length
+                || string.Equals(declaredNames[elementIndex], documentedName, StringComparison.Ordinal) == false)
+            {
+                yield return elements[elementIndex];
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the elements which have no <c>name</c> attribute or whose <c>name</c> attribute is empty or only white space
+    /// (SHARED-DOC-016)
+    /// </summary>
+    /// <param name="elements">Elements in source order</param>
+    /// <returns>The elements without a name</returns>
+    internal static IEnumerable<XmlNodeSyntax> GetUnnamedElements(ImmutableArray<XmlNodeSyntax> elements)
+    {
+        return elements.Where(obj => string.IsNullOrWhiteSpace(GetNameAttributeValue(obj)));
     }
 
     /// <summary>
@@ -380,7 +444,8 @@ internal static class DocumentationAnalysisUtilities
 
         return declaredSymbol switch
                {
-                   IMethodSymbol { MethodKind: MethodKind.Constructor } constructorSymbol => HasMatchingBaseConstructor(constructorSymbol),
+                   IMethodSymbol { MethodKind: MethodKind.Constructor } constructorSymbol => HasMatchingBaseConstructor(constructorSymbol,
+                                                                                                                        semanticModel.Compilation),
                    _ => OverridesOrImplementsMember(declaredSymbol)
                };
     }
@@ -684,56 +749,39 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether a constructor matches a base constructor signature
+    /// Determines whether the base type has an instance constructor that is accessible within the constructor's type and has
+    /// the constructor's signature
     /// </summary>
     /// <param name="constructorSymbol">Constructor symbol</param>
+    /// <param name="compilation">Compilation, which decides the accessibility</param>
     /// <returns><see langword="true"/> if a matching base constructor exists</returns>
-    private static bool HasMatchingBaseConstructor(IMethodSymbol constructorSymbol)
+    private static bool HasMatchingBaseConstructor(IMethodSymbol constructorSymbol, Compilation compilation)
     {
-        var baseType = constructorSymbol.ContainingType?.BaseType;
+        var declaringType = constructorSymbol.ContainingType;
 
-        if (baseType == null)
-        {
-            return false;
-        }
-
-        foreach (var baseParameters in baseType.Constructors.Select(baseConstructor => baseConstructor.Parameters))
-        {
-            if (baseParameters.Length != constructorSymbol.Parameters.Length)
-            {
-                continue;
-            }
-
-            var allParametersMatch = true;
-
-            for (var parameterIndex = 0; parameterIndex < constructorSymbol.Parameters.Length; parameterIndex++)
-            {
-                if (SymbolEqualityComparer.Default.Equals(constructorSymbol.Parameters[parameterIndex].Type,
-                                                          baseParameters[parameterIndex].Type) == false)
-                {
-                    allParametersMatch = false;
-
-                    break;
-                }
-            }
-
-            if (allParametersMatch)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return declaringType?.BaseType?.InstanceConstructors.Any(baseConstructor => ConstructorSignatureUtilities.HaveSameSignature(constructorSymbol,
+                                                                                                                                    baseConstructor)
+                                                                                    && compilation.IsSymbolAccessibleWithin(baseConstructor,
+                                                                                                                            declaringType)) == true;
     }
 
     /// <summary>
-    /// Determines whether the declaration uses the pure <c>private</c> accessibility
+    /// Determines whether the declaration belongs to the private documentation group: a static constructor always does, every
+    /// other declaration when its accessibility, declared or by default, is purely <c>private</c>
     /// </summary>
     /// <param name="declaration">Declaration</param>
-    /// <returns><see langword="true"/> if the declaration is purely private</returns>
+    /// <returns><see langword="true"/> if the declaration belongs to the private documentation group</returns>
     private static bool IsPurePrivateDeclaration(MemberDeclarationSyntax declaration)
     {
         var modifiers = declaration.Modifiers;
+
+        // No code can call a static constructor, so neither its container nor a modifier C# rejects gives it an accessibility
+        if (declaration is ConstructorDeclarationSyntax
+            && modifiers.Any(SyntaxKind.StaticKeyword))
+        {
+            return true;
+        }
+
         var hasPrivateModifier = modifiers.Any(SyntaxKind.PrivateKeyword);
         var hasNonPrivateModifier = modifiers.Any(SyntaxKind.PublicKeyword)
                                     || modifiers.Any(SyntaxKind.InternalKeyword)

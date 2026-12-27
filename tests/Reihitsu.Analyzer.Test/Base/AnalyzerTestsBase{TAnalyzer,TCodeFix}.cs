@@ -224,6 +224,166 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies the same as <see cref="VerifyFixAllInOneIterationWithEndOfLine(string, string, string)"/> for a source in
+    /// which the fix of one diagnostic also corrects another one, such as the diagnostic of an element inside the removed
+    /// one, so that fewer single fixes than diagnostics give the expected text. The single fixes are also applied to the raw
+    /// text, which is compared only after the last of them; the line endings of the results in between are not checked
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there are several</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <param name="endOfLine">Line break of both texts</param>
+    /// <param name="singleFixCount">Number of single fixes, applied one after another in document order, that give the expected text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyFixAllInOneIterationWithEndOfLine(string source, string fixedSource, string endOfLine, int singleFixCount)
+    {
+        var fixedSourceWithEndOfLine = ConvertEndOfLine(fixedSource, endOfLine);
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     fixedSourceWithEndOfLine,
+                     test =>
+                     {
+                         test.NumberOfIncrementalIterations = singleFixCount;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+
+        var currentSource = RemoveMarkup(sourceWithEndOfLine);
+
+        for (var fixIndex = 0; fixIndex < singleFixCount; fixIndex++)
+        {
+            currentSource = await ApplyCodeFixAsync(currentSource).ConfigureAwait(false);
+        }
+
+        Assert.AreEqual(fixedSourceWithEndOfLine, currentSource);
+    }
+
+    /// <summary>
+    /// Verifies the sources that repeated applications of the code fix give, one after another: each source reports exactly
+    /// the diagnostics marked in it, and both one single fix and one Fix All application, in the document, the project, and
+    /// the solution, turn it into the next one. Used where the fix of a further diagnostic is offered only on the result of
+    /// an earlier fix. The single fix is also applied to the raw text, so the line endings of each result are checked
+    /// </summary>
+    /// <param name="sources">The starting code and the code after each application, with markup for every expected diagnostic</param>
+    /// <param name="endOfLine">Line break of every source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyEachFixAllApplicationWithEndOfLine(IReadOnlyList<string> sources, string endOfLine)
+    {
+        Assert.IsGreaterThan(1, sources.Count, "The starting code and at least one result are needed.");
+
+        for (var index = 1; index < sources.Count; index++)
+        {
+            var source = ConvertEndOfLine(sources[index - 1], endOfLine);
+            var fixedSource = ConvertEndOfLine(sources[index], endOfLine);
+
+            await Verify(source,
+                         fixedSource,
+                         test =>
+                         {
+                             // The diagnostics whose fix is not offered yet stay and are marked in the expected source
+                             test.FixedState.MarkupHandling = MarkupMode.Allow;
+                             test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                             test.CodeFixTestBehaviors = CodeFixTestBehaviors.FixOne;
+                             test.NumberOfIncrementalIterations = 1;
+                             test.NumberOfFixAllIterations = 1;
+                         });
+
+            Assert.AreEqual(RemoveMarkup(fixedSource), await ApplyCodeFixAsync(RemoveMarkup(source)).ConfigureAwait(false), $"Application {index}.");
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and that the single fixes, applied one after another, and one Fix All
+    /// application give the expected text in every documentation mode, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyCodeFixInEveryDocumentationMode(string source, string fixedSource)
+    {
+        TestFileMarkupParser.GetSpans(source, out _, out ImmutableDictionary<string, ImmutableArray<TextSpan>> spans);
+
+        var isSingleDiagnostic = spans.Values.Sum(item => item.Length) == 1;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            if (isSingleDiagnostic)
+            {
+                await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+            }
+            else
+            {
+                await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+            }
+
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         test =>
+                         {
+                             test.NumberOfFixAllIterations = 1;
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         });
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source, and that no code fix is offered for any of them where documentation comments are
+    /// parsed, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there is at least one</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(string source)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Parse);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.Diagnose);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source, and that no code fix is offered for any of them, neither where documentation comments
+    /// are parsed nor where they are not, nor for the same code with <c>//</c> and <c>/* */</c> comments, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic, of which there is at least one</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyNoCodeFixIsOfferedInEveryDocumentationMode(string source)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), DocumentationMode.None);
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ConvertToOrdinaryComments(source), endOfLine), DocumentationMode.Parse);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the diagnostics marked in the source and that the single fixes, applied one after another, and one Fix All application
+    /// give the expected text where documentation comments are not parsed, and that the same code with <c>//</c> and <c>/* */</c>
+    /// comments gets the same result, under LF and CRLF
+    /// </summary>
+    /// <param name="source">The source text with markup for every expected diagnostic</param>
+    /// <param name="fixedSource">The expected fixed source text, without markup</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    protected static async Task VerifyCodeFixWhereDocumentationIsNotParsed(string source, string fixedSource)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         test =>
+                         {
+                             test.NumberOfFixAllIterations = 1;
+                             test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject);
+                         });
+
+            await Verify(ConvertEndOfLine(ConvertToOrdinaryComments(source), endOfLine),
+                         ConvertEndOfLine(ConvertToOrdinaryComments(fixedSource), endOfLine),
+                         test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
     /// Formats the provided code with the formatter, so a test can compare a code fix result with what the formatter
     /// produces for the same code
     /// </summary>
@@ -231,7 +391,7 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
     /// <returns>The formatted code</returns>
     protected static string Format(string code)
     {
-        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(code), CancellationToken.None)
+        return ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(code), cancellationToken: CancellationToken.None)
                                 .Output
                                 .GetText()
                                 .ToString();
@@ -869,6 +1029,16 @@ public abstract class AnalyzerTestsBase<TAnalyzer, TCodeFix> : AnalyzerTestsBase
         await codeFixProvider.RegisterCodeFixesAsync(context).ConfigureAwait(false);
 
         return actions;
+    }
+
+    /// <summary>
+    /// Turns every <c>///</c> and <c>/** */</c> comment into an ordinary comment of the same width
+    /// </summary>
+    /// <param name="source">The source text</param>
+    /// <returns>The source text with ordinary comments</returns>
+    private static string ConvertToOrdinaryComments(string source)
+    {
+        return source.Replace("///", "//=", StringComparison.Ordinal).Replace("/**", "/*=", StringComparison.Ordinal);
     }
 
     #endregion // Methods

@@ -675,7 +675,11 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         const string testData = """
                                 class C
                                 {
-                                    private int {|RH2001:Value|} { get; set; } = 2 /* two */ + Offset(/* three */ 3);
+                                    private int {|RH2001:Value|} { get; set; } = 2
+                                                                      // two
+                                                                      + Offset(
+                                                                          // three
+                                                                          3);
 
                                     private static int Offset(int value)
                                     {
@@ -687,7 +691,12 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
         const string resultData = """
                                   class C
                                   {
-                                      private int _value = 2 /* two */ + Offset(/* three */ 3);
+                                      private int _value = 2
+
+                                                           // two
+                                                           + Offset(
+                                                                    // three
+                                                                    3);
 
                                       private static int Offset(int value)
                                       {
@@ -820,8 +829,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a comment in front of a <c>?.</c> in the initializer's value, which stands inside no link operator, does not
-    /// withhold the fix
+    /// Verifies that a comment on a line of its own in front of a <c>?.</c> in the initializer's value, which stands inside no
+    /// link operator, does not withhold the fix
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -836,7 +845,9 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                 {
                                     private static string Source = "";
 
-                                    private int? {|RH2001:Value|} { get; set; } = Source /* three */ ?.Length;
+                                    private int? {|RH2001:Value|} { get; set; } = Source
+                                                                         /* three */
+                                                                         ?.Length;
                                 }
                                 """;
 
@@ -845,7 +856,10 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                   {
                                       private static string Source = "";
 
-                                      private int? _value = Source /* three */?.Length;
+                                      private int? _value = Source
+
+                                                            /* three */
+                                                            ?.Length;
                                   }
                                   """;
 
@@ -895,7 +909,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                     /// <summary>
                                     /// The name.
                                     /// </summary>
-                                    static private string {|RH2001:Name|} { get; } = "v"; // name
+                                    static private string {|RH2001:Name|} { get; } = "v";
 
                                     static private int {|RH2001:Count|} { get; set; }
 
@@ -914,7 +928,7 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
                                       /// <summary>
                                       /// The name.
                                       /// </summary>
-                                      private static readonly string _name = "v"; // name
+                                      private static readonly string _name = "v";
 
                                       static private int _count;
 
@@ -926,8 +940,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies the specification example of a comment in front of the first modifier on its line: it stays once in
-    /// front of the reordered modifiers
+    /// Verifies the specification example of a comment in front of the first modifier on its line: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -935,23 +949,17 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH2001-004")]
-    public async Task VerifyFixKeepsACommentInFrontOfTheFirstModifierOnceInFrontOfTheReorderedModifiers(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyNoFixIsOfferedForACommentInFrontOfTheFirstModifierOnItsLine(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    /* lead */ static private int {|RH2001:Value|} { get; }
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  /* lead */ static private int {|RH2001:Value|} { get; }
+                              }
+                              """;
 
-        const string resultData = """
-                                  class C
-                                  {
-                                      /* lead */ private static readonly int _value;
-                                  }
-                                  """;
-
-        await Verify(WithEndOfLine(testData, endOfLine), WithEndOfLine(resultData, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1012,31 +1020,25 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedTriviaTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that a comment behind the property stays behind the field when the fix reorders the modifiers
+    /// Verifies that a comment behind the property withholds the fix: a comment that RH5104 reports stands on a line that the
+    /// fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH2001-004")]
-    public async Task VerifyFixKeepsATrailingCommentWhenItReordersTheModifiers(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyNoFixIsOfferedForACommentBehindTheProperty(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    static private int {|RH2001:Value|} { get; } // t
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  static private int {|RH2001:Value|} { get; } // t
+                              }
+                              """;
 
-        const string resultData = """
-                                  class C
-                                  {
-                                      private static readonly int _value; // t
-                                  }
-                                  """;
-
-        await Verify(WithEndOfLine(testData, endOfLine), WithEndOfLine(resultData, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

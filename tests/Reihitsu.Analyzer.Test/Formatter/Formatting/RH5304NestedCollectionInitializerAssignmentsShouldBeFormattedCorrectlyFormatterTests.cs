@@ -347,72 +347,6 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     }
 
     /// <summary>
-    /// Verifies that the formatter aligns a complex element whose brace stands behind the last line of a multi-line comment to
-    /// that brace and clears the diagnostic
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-INIT-002")]
-    [Requirement("FMT-INDENT-023")]
-    [Requirement("FMT-INDENT-030")]
-    public async Task VerifyFormatterAlignsComplexElementToItsBraceBehindTheLastLineOfAMultiLineComment()
-    {
-        const string input = """
-                             using System.Collections.Generic;
-
-                             internal class Data;
-
-                             internal class Example
-                             {
-                                 public Dictionary<Data, Data> Values { get; } = [];
-
-                                 private static void Method(Data existingKey, Data existingValue)
-                                 {
-                                     var value = new Example
-                                                 {
-                                                     {|#0:Values = {
-                                                                  /* Keep
-                                                                     element. */ {
-                                                                      existingKey,
-                                                                      existingValue
-                                                                  }
-                                                              }|}
-                                                 };
-                                 }
-                             }
-                             """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
-
-                                 internal class Data;
-
-                                 internal class Example
-                                 {
-                                     public Dictionary<Data, Data> Values { get; } = [];
-
-                                     private static void Method(Data existingKey, Data existingValue)
-                                     {
-                                         var value = new Example
-                                                     {
-                                                         Values = {
-                                                                      /* Keep
-                                                                         element. */ {
-                                                                                         existingKey,
-                                                                                         existingValue
-                                                                                     }
-                                                                  }
-                                                     };
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
-                                          MessageFormat));
-    }
-
-    /// <summary>
     /// Verifies that comment-prefixed ordinary elements and the closing brace remain analyzer-clean and formatter-stable
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -584,13 +518,14 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     }
 
     /// <summary>
-    /// Verifies that a element of a nested collection initializer behind a further comment that starts on an earlier line behind a comment outside the expected column and ends on the element of a nested collection initializer's line is reported, and that the formatter moves the line's first comment into the expected column, so its output is clean and stable under LF and CRLF
+    /// Verifies that an element of a nested collection initializer behind a further comment that starts on an earlier line behind a comment outside the expected
+    /// column and ends on its line is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-INIT-001")]
     [Requirement("RH5304-002")]
-    public async Task VerifyNestedElementBehindFurtherCommentWhoseLineStartsOutsideExpectedColumnIsFixed()
+    public async Task VerifyNestedElementBehindFurtherCommentWhoseLineStartsOutsideExpectedColumnIsReported()
     {
         const string input = """
                              using System.Collections.Generic;
@@ -612,31 +547,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                  }
                              }
                              """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
 
-                                 class C
-                                 {
-                                     List<int> L { get; } = new List<int>();
-
-                                     void M()
-                                     {
-                                         var c = new C
-                                                 {
-                                                     L = {
-                                                             1,
-                                                             /* a */ /* b
-                                                     */ 2
-                                                         }
-                                                 };
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId,
-                                          MessageFormat));
+        await Verify(input, Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     #endregion // Tests

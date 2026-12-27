@@ -430,12 +430,13 @@ public class AttributeTargetColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the comment example of the rule: a comment the colon carries behind it keeps its place, and the attribute
-    /// follows it after one space
+    /// Verifies the comment example of the rule: a comment that touches the colon in front of it gets one space there, and
+    /// the attribute follows it after one space
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-016")]
     [Requirement("FMT-SPACE-013")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentTheColonCarriesBehindItKeepsItsPlace()
     {
         // Arrange
@@ -456,7 +457,7 @@ public class AttributeTargetColonSpacingTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    [return:/* x */ Obsolete]
+                                    [return: /* x */ Obsolete]
                                     int M()
                                     {
                                         return 1;

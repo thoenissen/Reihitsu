@@ -746,7 +746,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     /// <summary>
     /// Verifies that a method below a region directive between members gets the same answer through every entry point: the
     /// document, the method passed to <see cref="ReihitsuFormatter.FormatNode"/>, and the method as the target of
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> are not refused
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> are not refused
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -775,15 +775,17 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
-                Assert.IsNull((await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Unsupported);
                 Assert.IsNull(ReihitsuFormatter.FormatNode(method, cancellationToken: TestContext.CancellationToken).Unsupported);
-                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Unsupported);
+                Assert.IsNull((await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                 method,
+                                                                                 cancellationToken: TestContext.CancellationToken)).Unsupported);
             }
         }
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> with a method that holds a region in its body as
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> with a method that holds a region in its body as
     /// target returns the document unchanged and reports the directive in the document's syntax tree
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -817,7 +819,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
 
                 var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
                                                                                root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single(),
-                                                                               TestContext.CancellationToken);
+                                                                               cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 Assert.AreEqual(RegionInsideMemberReason, result.Unsupported?.Reason);
@@ -829,7 +831,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
     /// <summary>
     /// Verifies that a type declared in a file with top-level statements is decided by its own members: the file is refused, while
     /// the class as a node-level input is not, through <see cref="ReihitsuFormatter.FindUnsupportedSyntax(SyntaxNode)"/>,
-    /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// <see cref="ReihitsuFormatter.FormatNode"/>, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -848,11 +850,12 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var type = root.DescendantNodes().OfType<ClassDeclarationSyntax>().Single();
 
                 Assert.AreEqual(RegionInsideMemberReason,
-                                (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Unsupported?.Reason);
+                                (await ReihitsuFormatter.FormatDocumentAsync(document,
+                                                                             cancellationToken: TestContext.CancellationToken)).Unsupported?.Reason);
                 Assert.IsNull(ReihitsuFormatter.FindUnsupportedSyntax(type));
                 Assert.IsNull(ReihitsuFormatter.FormatNode(type, cancellationToken: TestContext.CancellationToken).Unsupported);
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, type, cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(result.Unsupported,
                               $"The class holds its regions between its own members under {DescribeLineEnding(endOfLine)} line endings.");
@@ -893,7 +896,10 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var method = root.DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
                 var parameter = method.ParameterList.Parameters[1];
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document, parameter, method, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
+                                                                                          parameter,
+                                                                                          method,
+                                                                                          cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 Assert.AreEqual(RegionInsideMemberReason, result.Unsupported?.Reason);
@@ -936,7 +942,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
                 var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                           enumDeclaration.Members[1],
                                                                                           enumDeclaration,
-                                                                                          TestContext.CancellationToken);
+                                                                                          cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(result.Unsupported,
                               $"The region stands in front of an enum member's first token under {DescribeLineEnding(endOfLine)} line endings.");
@@ -988,13 +994,13 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                           TestContext.CancellationToken);
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
             var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken);
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");
@@ -1035,7 +1041,7 @@ public class UnsupportedRegionInsideMemberTests : FormatterTestsBase
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(new LinePosition(line, character),
-                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                            ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                              .Unsupported
                                              .Location
                                              .GetLineSpan()

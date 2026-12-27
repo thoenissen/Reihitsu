@@ -96,8 +96,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -111,7 +111,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5517:[A /* c */]|} int _a;
+                                    {|RH5517:[A // c
+                                    ]|} int _a;
                                 }
 
                                 sealed class A : System.Attribute;
@@ -119,7 +120,8 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A // c
+                                     ]
                                      int _a;
                                  }
 
@@ -349,15 +351,13 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the field behind the declaration, on a line indented with a tab or with spaces off the depth, starts its
-    /// line with spaces at the depth of the class body, as the declaration does, under LF and CRLF
+    /// Verifies that the field behind the declaration, on a line indented with spaces off the depth, starts its line
+    /// with spaces at the depth of the class body, as the declaration does, under LF and CRLF
     /// </summary>
     /// <param name="indentation">Whitespace at the start of the line of the list</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\t", "\n")]
-    [DataRow("\t", "\r\n")]
     [DataRow("        ", "\n")]
     [DataRow("        ", "\r\n")]
     [Requirement("SHARED-ATTR-026")]
@@ -370,16 +370,14 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the list and the declaration behind a field, on a line indented with a tab or with spaces off the depth,
-    /// start their lines with spaces at the depth of the class body, and the field in front keeps its whitespace, under LF
+    /// Verifies that the list and the declaration behind a field, on a line indented with spaces off the depth, start
+    /// their lines with spaces at the depth of the class body, and the field in front keeps its whitespace, under LF
     /// and CRLF
     /// </summary>
     /// <param name="indentation">Whitespace at the start of the line of the field in front</param>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\t", "\n")]
-    [DataRow("\t", "\r\n")]
     [DataRow("        ", "\n")]
     [DataRow("        ", "\r\n")]
     [Requirement("SHARED-ATTR-026")]
@@ -453,6 +451,67 @@ public class RH5517FieldAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
                                  }
 
                                  class AAttribute : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every field, constant, and enum
+    /// member that shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5517-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5517"));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All places the <c>param:</c> lists of two fields on one line on lines of their own and separates the
+    /// fields, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSeparatesTwoFieldsWithParamListsOnOneLine(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    {|RH5517:[param: A]|} int F2; {|RH5517:[param: B]|} int F3;
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     [param: A]
+                                     int F2;
+                                     [param: B]
+                                     int F3;
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
                                  {
                                  }
                                  """;

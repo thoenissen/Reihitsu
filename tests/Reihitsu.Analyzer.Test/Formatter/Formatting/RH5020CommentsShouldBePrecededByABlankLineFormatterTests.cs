@@ -426,5 +426,66 @@ public class RH5020CommentsShouldBePrecededByABlankLineFormatterTests : Formatte
                               Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter inserts the blank line the rule asks for above comments on lines of their own that document nothing, also
+    /// below a comment behind code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5020-001")]
+    [Requirement("FMT-BLANK-011")]
+    public async Task BlankLineIsInsertedAboveCommentsThatDocumentNothing()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int a)
+                                 {
+                                     a++;
+                                     {|#0:/// x|}
+                                     a--;
+                                     {|#1:/** y */|}
+                                     a++; /// one
+                                          /// two
+                                     a--; // three
+                                     {|#2:/// four|}
+                                     a++;
+                                 }
+
+                                 int _a;
+
+                                 /** documents _b */
+                                 int _b;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++;
+
+                                        /// x
+                                        a--;
+
+                                        /** y */
+                                        a++; /// one
+                                             /// two
+                                        a--; // three
+
+                                        /// four
+                                        a++;
+                                    }
+
+                                    int _a;
+
+                                    /** documents _b */
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyFormatter(input, expected, Diagnostics(RH5020CommentsShouldBePrecededByABlankLineAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
     #endregion // Tests
 }

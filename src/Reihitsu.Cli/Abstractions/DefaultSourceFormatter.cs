@@ -16,8 +16,8 @@ internal sealed class DefaultSourceFormatter : ISourceFormatter
     public FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, int? maximumLineLength, CancellationToken cancellationToken)
     {
         return maximumLineLength == null
-                   ? ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken)
-                   : ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken, maximumLineLength.Value);
+                   ? ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: cancellationToken)
+                   : ReihitsuFormatter.FormatSyntaxTree(syntaxTree, maximumLineLength.Value, cancellationToken: cancellationToken);
     }
 
     /// <inheritdoc/>

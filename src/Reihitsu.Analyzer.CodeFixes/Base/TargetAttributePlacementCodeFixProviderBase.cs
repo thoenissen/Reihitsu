@@ -7,8 +7,8 @@ using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Diagnostics;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Core;
 using Reihitsu.Core.Enumerations;
@@ -29,19 +29,10 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     protected abstract string DiagnosticId { get; }
 
     /// <summary>
-    /// Analyzer that reports the diagnostics the code fix corrects
+    /// Analyzer that reports the diagnostics the code fix corrects, and the owner of which lists the rule checks and of the
+    /// placement it requires
     /// </summary>
-    protected abstract DiagnosticAnalyzer Analyzer { get; }
-
-    /// <summary>
-    /// Target handled by this provider
-    /// </summary>
-    protected abstract AttributeTargets Target { get; }
-
-    /// <summary>
-    /// Default placement mode
-    /// </summary>
-    protected abstract TargetAttributePlacementMode DefaultPlacementMode { get; }
+    protected abstract TargetAttributePlacementAnalyzerBase Analyzer { get; }
 
     /// <summary>
     /// Code-fix title
@@ -51,27 +42,6 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     #endregion // Properties
 
     #region Methods
-
-    /// <summary>
-    /// Resolves the placement mode for a specific attribute list
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns>Placement mode</returns>
-    protected virtual TargetAttributePlacementMode ResolvePlacementMode(AttributeListSyntax attributeList)
-    {
-        return DefaultPlacementMode;
-    }
-
-    /// <summary>
-    /// Determines whether the attribute list is in scope for this code-fix provider
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <param name="target">Resolved layout target (see <see cref="AttributeTargetUtilities.TryResolveLayoutTarget"/>)</param>
-    /// <returns><see langword="true"/> when the attribute list should be processed</returns>
-    protected virtual bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
-    {
-        return target == Target;
-    }
 
     /// <summary>
     /// Applies the placement fix. A member whose list is placed on a line of its own and that shares its line with another
@@ -189,7 +159,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     private static string GetDeclarationIndentation(AttributeListSyntax attributeList)
     {
         // The indentation is normally the declaration's nesting depth, which is canonical: it self-corrects a stray
-        // extra space or tab on the attribute list's own line instead of propagating it. That canonical value does not
+        // extra space on the attribute list's own line instead of propagating it. That canonical value does not
         // exist when an object initializer or anonymous object sits between the declaration and its nearest brace
         // scope, because neither is a level - SyntaxIndentationUtilities' nesting-depth model has no way to turn "one
         // more initializer" into the anchor-derived column the formatter's own alignment contributors would place it
@@ -210,11 +180,11 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// count instead of raising an error, which would understate the level-fallback indentation on exactly the transient,
     /// mid-edit documents where an IDE offers "Fix all in document" most often. This is unrelated to whether the level
     /// fallback is actually taken for a given attribute list, so the guard stays unconditional rather than trying to
-    /// predict it. The scopes and their braces come from <see cref="SyntaxIndentationUtilities.TryGetEnclosingBraces"/>,
+    /// predict it. The scopes and their braces come from <see cref="ConstructDelimiterUtilities.TryGetEnclosingBraces"/>,
     /// the list the count itself uses, so a missing brace of the list's own declaration, whose braces follow the list,
     /// and a type declared with a semicolon, which has no braces, withhold nothing. Outside every initializer and anonymous
     /// object, the guard is also true when the line of the innermost enclosing opening brace is not indented four spaces
-    /// per enclosing scope, a tab counted as four spaces: the nesting depth matches the formatter's column only where that
+    /// per enclosing scope, every whitespace character counted as one column: the nesting depth matches the formatter's column only where that
     /// brace sits at its own depth (SHARED-ATTR-021)
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
@@ -225,7 +195,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
 
         for (var ancestor = attributeList.Parent; ancestor != null; ancestor = ancestor.Parent)
         {
-            if (SyntaxIndentationUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
+            if (ConstructDelimiterUtilities.TryGetEnclosingBraces(ancestor, attributeList.SpanStart, out var openBrace, out var closeBrace) == false)
             {
                 continue;
             }
@@ -251,8 +221,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     }
 
     /// <summary>
-    /// Determines whether the line of a scope's opening brace is not indented four spaces per enclosing scope, a tab
-    /// counted as four spaces
+    /// Determines whether the line of a scope's opening brace is not indented four spaces per enclosing scope, every
+    /// whitespace character counted as one column
     /// </summary>
     /// <param name="openBrace">Opening brace of the scope</param>
     /// <param name="scope">The scope</param>
@@ -261,7 +231,7 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     {
         var line = openBrace.SyntaxTree.GetText().Lines.GetLineFromPosition(openBrace.SpanStart).ToString();
 
-        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Sum(obj => obj == '\t' ? SyntaxIndentationUtilities.IndentSize : 1)
+        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(line).Length
                != SyntaxIndentationUtilities.ComputeBaseIndentLevel(scope) * SyntaxIndentationUtilities.IndentSize;
     }
 
@@ -271,23 +241,23 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
     /// <param name="root">Root</param>
     /// <param name="diagnostic">Diagnostic</param>
     /// <param name="attributeList">Resolved attribute list</param>
-    /// <param name="placementMode">Resolved placement mode</param>
+    /// <param name="placementMode">Placement the rule requires</param>
     /// <returns><see langword="true"/> when fix can be offered</returns>
     private bool TryGetFixableAttributeList(SyntaxNode root,
                                             Diagnostic diagnostic,
                                             out AttributeListSyntax attributeList,
                                             out TargetAttributePlacementMode placementMode)
     {
+        var analyzer = Analyzer;
         var diagnosticNode = root.FindToken(diagnostic.Location.SourceSpan.Start).Parent;
 
-        placementMode = default;
+        placementMode = analyzer.PlacementMode;
         attributeList = diagnosticNode?.AncestorsAndSelf()
                                       .OfType<AttributeListSyntax>()
                                       .FirstOrDefault();
 
         if (attributeList == null
-            || AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target) == false
-            || IsAttributeListInScope(attributeList, target) == false
+            || analyzer.IsAttributeListInScope(attributeList) == false
             || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
             return false;
@@ -303,19 +273,8 @@ public abstract class TargetAttributePlacementCodeFixProviderBase : ReihitsuCode
             return false;
         }
 
-        placementMode = ResolvePlacementMode(attributeList);
-
-        // The analyzer base never enforces a separate line on an inline auto-property accessor, because the formatter
-        // keeps every attribute list there on the property's line. Such a list already sits where a single-line
-        // placement would put it, so there is nothing to offer
-        if (placementMode == TargetAttributePlacementMode.SeparateLine
-            && (AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList)
-                || HasUnusableEnclosingScope(attributeList)))
-        {
-            return false;
-        }
-
-        return true;
+        return placementMode != TargetAttributePlacementMode.SeparateLine
+               || HasUnusableEnclosingScope(attributeList) == false;
     }
 
     #endregion // Methods

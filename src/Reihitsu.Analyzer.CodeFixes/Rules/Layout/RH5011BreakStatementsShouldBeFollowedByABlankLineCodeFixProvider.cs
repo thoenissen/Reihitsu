@@ -102,8 +102,7 @@ public class RH5011BreakStatementsShouldBeFollowedByABlankLineCodeFixProvider : 
         var indentation = nextStatement.GetFirstToken() == nextToken
                           && nextStatement.Parent is BlockSyntax or SwitchSectionSyntax
                               ? BlankLineCodeFixUtilities.GetMovedStatementIndentation(sourceText, nextStatement)
-                              : FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText,
-                                                                                                                                 breakLine));
+                              : BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, breakLine);
         var gap = TextSpan.FromBounds(breakStatement.SemicolonToken.Span.End, nextToken.SpanStart);
 
         return document.WithText(sourceText.Replace(gap, $"{endOfLine}{endOfLine}{indentation}"));

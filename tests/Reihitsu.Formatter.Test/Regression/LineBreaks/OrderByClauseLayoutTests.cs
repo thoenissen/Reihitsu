@@ -221,13 +221,11 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a documentation comment behind a comma on one line is moved onto a new line and so wraps
-    /// the clause
+    /// Verifies that a documentation comment behind a comma on one line stays there and does not wrap the clause
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    [Requirement("FMT-INDENT-041")]
-    public void SpecExampleADocumentationCommentBehindACommaWrapsTheClause()
+    public void ADocumentationCommentBehindACommaDoesNotWrapTheClause()
     {
         // Arrange
         const string input = """
@@ -243,25 +241,9 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
                                  }
                              }
                              """;
-        const string expected = """
-                                using System.Linq;
-
-                                class C
-                                {
-                                    void M(int[] xs)
-                                    {
-                                        var q = from y in xs
-                                                orderby y,
-
-                                                        /** c */ -y,
-                                                        y + 2
-                                                select y;
-                                    }
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, expected);
+        AssertRuleResult(input);
     }
 
     /// <summary>
@@ -433,7 +415,6 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
     [DataRow("y /* c */, -y", DisplayName = "Block comment in front of a comma")]
-    [DataRow("y, /* a\n                           b */ -y", DisplayName = "Line break inside the text of a comment behind a comma")]
     [DataRow($"y{AlignedBreak}+ 1", DisplayName = "Single ordering over several lines")]
     [DataRow("y, -y, y + 2", DisplayName = "Three orderings on one line")]
     public void ClauseWithNothingToJoinOrWrapIsUnchanged(string orderings)
@@ -459,7 +440,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow("y, N(@\"a\n b\")", $"y,{AlignedBreak}N(@\"a\n b\")", DisplayName = "Multi-line verbatim string in the last ordering")]
     [DataRow($"y, \"\"\"{InputBreak}   a{InputBreak}   \"\"\".Length", $"y,{AlignedBreak}\"\"\"{AlignedBreak}a{AlignedBreak}\"\"\".Length", DisplayName = "Multi-line raw string in the last ordering")]
     [DataRow($"\"\"\"{InputBreak}   a{InputBreak}   \"\"\".Length, y", $"\"\"\"{AlignedBreak}a{AlignedBreak}\"\"\".Length,{AlignedBreak}y", DisplayName = "Multi-line raw string in the first ordering")]
-    [DataRow("(y /* a\n                 b */), -y", $"(y /* a\n                 b */),{AlignedBreak}-y", DisplayName = "Multi-line comment between two tokens of an ordering")]
+    [DataRow($"(y /* a\n                 b */{InputBreak}+ 1), -y", $"(y /* a\n                 b */{AlignedBreak} + 1),{AlignedBreak}-y", DisplayName = "Multi-line comment between two tokens of an ordering")]
     [DataRow($"( // c{InputBreak}y), -y", $"( // c{InputBreak}    y),{AlignedBreak}-y", DisplayName = "Line kept behind a line comment inside an ordering")]
     [DataRow("y, xs.Count(z => { return z > y; }), -y", $"y,{AlignedBreak}xs.Count(z =>{AlignedBreak}         {{{AlignedBreak}             return z > y;{AlignedBreak}         }}),{AlignedBreak}-y", DisplayName = "Block of a lambda in the middle ordering")]
     [DataRow("new C { A = y }.A, -y", $"new C{AlignedBreak}{{{AlignedBreak}    A = y{AlignedBreak}}}.A,{AlignedBreak}-y", DisplayName = "Object initializer")]
@@ -491,7 +472,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow($"y,{InputBreak}/* c */ -y, y + 2", $"y,{AlignedBreak}/* c */ -y,{AlignedBreak}y + 2", DisplayName = "Block comment that starts the line of an ordering")]
     [DataRow($"y, -y, // c{InputBreak}y + 2", $"y,{AlignedBreak}-y, // c{AlignedBreak}y + 2", DisplayName = "Line comment behind the last comma")]
     [DataRow($"y{InputBreak}+ 1, /* c */ -y", $"y{AlignedBreak}+ 1, /* c */{AlignedBreak}-y", DisplayName = "Block comment on one line in a clause wrapped for another reason")]
-    [DataRow($"y{InputBreak}+ 1, /* a\n                       b */ -y", $"y{AlignedBreak}+ 1, /* a\n                       b */{AlignedBreak}-y", DisplayName = "Multi-line comment in a clause wrapped for another reason")]
+    [DataRow($"y{InputBreak}+ 1, /* a\n                       b */{InputBreak}-y", $"y{AlignedBreak}+ 1, /* a\n                       b */{AlignedBreak}-y", DisplayName = "Multi-line comment in a clause wrapped for another reason")]
     [DataRow($"y{InputBreak}+ 1,\n{InputBreak}-y", $"y{AlignedBreak}+ 1,\n{AlignedBreak}-y", DisplayName = "Blank line behind a comma of a wrapped clause")]
     [DataRow($"y,\n#pragma warning disable CS0168{InputBreak}-y,\n#pragma warning restore CS0168{InputBreak}y + 2", $"y,\n#pragma warning disable CS0168{AlignedBreak}-y,\n#pragma warning restore CS0168{AlignedBreak}y + 2", DisplayName = "Pragma directives")]
     public void GapsBehindTheCommasOfAWrappedClause(string orderings, string expected)
@@ -517,19 +498,23 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies a documentation comment behind a comma in the documentation modes the specification example does not show: where it is
-    /// parsed, it goes onto a new line and wraps the clause; where it is not, it is an ordinary comment
+    /// Verifies that a documentation comment behind a comma stays there in every documentation mode, as an ordinary comment does: a
+    /// delimited comment does not wrap the clause, and a single-line comment keeps the line break behind it
     /// </summary>
     /// <param name="orderings">The orderings of the clause as written</param>
     /// <param name="expected">The orderings as laid out</param>
     /// <param name="documentationMode">The documentation mode of the parse</param>
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
-    [DataRow("y, /** c */ -y", $"y,\n{AlignedBreak}/** c */ -y", DocumentationMode.Diagnose, DisplayName = "Delimited comment, parsed and diagnosed")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-014")]
+    [DataRow("y, /** c */ -y", "y, /** c */ -y", DocumentationMode.Diagnose, DisplayName = "Delimited comment, parsed and diagnosed")]
     [DataRow("y, /** c */ -y", "y, /** c */ -y", DocumentationMode.None, DisplayName = "Delimited comment, not parsed")]
-    [DataRow($"y, /// c{InputBreak}-y", $"y,\n{AlignedBreak}/// c{AlignedBreak}-y", DocumentationMode.Parse, DisplayName = "Single-line comment, parsed")]
+    [DataRow($"y, /// c{InputBreak}-y", $"y, /// c{AlignedBreak}-y", DocumentationMode.Parse, DisplayName = "Single-line comment, parsed")]
     [DataRow($"y, /// c{InputBreak}-y", $"y, /// c{AlignedBreak}-y", DocumentationMode.None, DisplayName = "Single-line comment, not parsed")]
-    public void DocumentationCommentBehindACommaDependsOnTheDocumentationMode(string orderings, string expected, DocumentationMode documentationMode)
+    public void DocumentationCommentBehindACommaStaysThereInEveryDocumentationMode(string orderings,
+                                                                                   string expected,
+                                                                                   DocumentationMode documentationMode)
     {
         AssertRuleResult(WrapInQuery(orderings), WrapInQuery(expected), CSharpParseOptions.Default.WithDocumentationMode(documentationMode));
     }
@@ -595,7 +580,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that a clause in a hole that cannot hold a line break stays on one line before C# 11, although an ordering holds a
-    /// block, or a documentation comment stands behind a comma, that wraps the clause elsewhere
+    /// block that wraps the clause elsewhere, or a documentation comment stands behind a comma
     /// </summary>
     /// <param name="orderings">The orderings of the clause</param>
     [TestMethod]

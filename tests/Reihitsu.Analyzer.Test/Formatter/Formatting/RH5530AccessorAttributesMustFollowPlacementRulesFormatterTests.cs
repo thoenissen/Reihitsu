@@ -134,8 +134,8 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
 
     /// <summary>
     /// Verifies that the formatter lays an accessor list out over several lines when an accessor's attribute list holds a
-    /// comment between its brackets, places that list on a line of its own, and that the analyzer reports nothing on the input
-    /// or on the result
+    /// comment between its brackets, places that list on a line of its own, and that the analyzer reports the input
+    /// and nothing on the result
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -145,7 +145,7 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
         const string input = """
                              class C
                              {
-                                 public int Value { [System.Obsolete /* c */] get; set; }
+                                 public int Value { {|RH5530:[System.Obsolete /* c */]|} get; set; }
                              }
                              """;
         const string fixedData = """
@@ -156,6 +156,69 @@ public class RH5530AccessorAttributesMustFollowPlacementRulesFormatterTests : Fo
                                          [System.Obsolete /* c */]
                                          get;
                                          set;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that the formatter places the accessor lists of a property and an event on one line whose accessors have
+    /// bodies on lines of their own, also a <c>param:</c> list, and that the analyzer reports nothing on the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5530-001")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterClearsTheDiagnosticsOfDeclarationsOnOneLineWithAccessorBodies()
+    {
+        const string input = """
+                             sealed class A : System.Attribute;
+
+                             sealed class B : System.Attribute;
+
+                             class C
+                             {
+                                 int S { {|RH5530:[A]|} {|RH5530:[B]|} get => 1; }
+
+                                 int T { get => 1; {|RH5530:[param: A]|} set { } }
+
+                                 event System.Action E { {|RH5530:[A]|} add { } remove { } }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class A : System.Attribute;
+
+                                 sealed class B : System.Attribute;
+
+                                 class C
+                                 {
+                                     int S
+                                     {
+                                         [A]
+                                         [B]
+                                         get => 1;
+                                     }
+
+                                     int T
+                                     {
+                                         get => 1;
+                                         [param: A]
+                                         set
+                                         {
+                                         }
+                                     }
+
+                                     event System.Action E
+                                     {
+                                         [A]
+                                         add
+                                         {
+                                         }
+                                         remove
+                                         {
+                                         }
                                      }
                                  }
                                  """;

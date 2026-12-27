@@ -65,7 +65,7 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsCodeFixProvider : R
         foreach (var diagnostic in context.Diagnostics)
         {
             if (UsingDirectiveOrderingUtilities.TryGetUsingDirectiveScope(root, diagnostic, out var scope)
-                && UsingDirectiveOrderingSafety.CanSafelyReorder(UsingDirectiveOrderingUtilities.GetUsings(scope)))
+                && UsingDirectiveCodeFixUtilities.CanOrganizeScopeUsings(root, scope))
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7207Title,
                                                           token => ApplyCodeFixAsync(context.Document, scope, token),

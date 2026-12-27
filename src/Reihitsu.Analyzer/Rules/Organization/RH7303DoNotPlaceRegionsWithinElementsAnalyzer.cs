@@ -44,9 +44,9 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzer : DiagnosticAnalyzerB
     {
         var syntaxRoot = context.Tree.GetRoot(context.CancellationToken);
 
-        foreach (var directiveTrivia in syntaxRoot.DescendantTrivia(descendIntoTrivia: true)
-                                                  .Where(directiveTrivia => SyntaxTriviaUtilities.IsRegionDirective(directiveTrivia)
-                                                                            && RegionDirectiveUtilities.IsWithinElementBody(directiveTrivia)))
+        var pairs = RegionDirectiveUtilities.GetRegionPairs(syntaxRoot, includeDirective: null);
+
+        foreach (var directiveTrivia in RegionDirectiveUtilities.GetDirectivesInsideElements(syntaxRoot, pairs))
         {
             context.ReportDiagnostic(CreateDiagnostic(directiveTrivia.GetLocation()));
         }

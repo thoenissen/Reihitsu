@@ -15,68 +15,6 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
     #region Methods
 
     /// <summary>
-    /// Verifies that the second element of a wrapped tuple type stays aligned with the first element
-    /// </summary>
-    [TestMethod]
-    public void WrappedTupleTypeElementInParameterStaysAlignedWithFirstElement()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 internal void M((int First,
-                                                  int Second) pair,
-                                                 int value)
-                                 {
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that a wrapped tuple type element placed under the opening parenthesis is moved under the first element
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-012")]
-    public void WrappedTupleTypeElementInParameterIsMovedUnderTheFirstElement()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 internal void M((int First,
-                                                 int Second) pair,
-                                                 int value)
-                                 {
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    internal void M((int First,
-                                                     int Second) pair,
-                                                    int value)
-                                    {
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that the value of a wrapped named attribute argument of a parameter is pulled up onto the argument name's line
     /// </summary>
     [TestMethod]
@@ -117,84 +55,12 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the reported scenario: the tuple type element is aligned with the first element, and the named attribute value is
-    /// joined onto its argument name
+    /// Verifies that a tuple type used as a type argument, which a comment keeps wrapped, aligns its elements with its own first
+    /// element
     /// </summary>
     [TestMethod]
-    public void ReportedScenarioAlignsTheTupleTypeAndJoinsTheNamedValue()
-    {
-        // Arrange
-        const string input = """
-                             using System;
-
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 internal void M((int First,
-                                                 int Second) pair,
-                                                 [Obsolete(message:
-                                                 "x")] int value)
-                                 {
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                using System;
-
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    internal void M((int First,
-                                                     int Second) pair,
-                                                    [Obsolete(message: "x")] int value)
-                                    {
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a wrapped tuple type of a field is aligned with the first element instead of the member column
-    /// </summary>
-    [TestMethod]
-    public void WrappedTupleTypeOfFieldIsAlignedWithTheFirstElement()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 private (int First,
-                                 int Second) _pair;
-                             }
-                             """;
-
-        const string expected = """
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    private (int First,
-                                             int Second) _pair;
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a wrapped tuple type of a local declaration is aligned with the first element instead of the statement column
-    /// </summary>
-    [TestMethod]
-    public void WrappedTupleTypeOfLocalIsAlignedWithTheFirstElement()
+    [Requirement("FMT-INDENT-012")]
+    public void WrappedTupleTypeInTypeArgumentIsAlignedWithItsOwnFirstElement()
     {
         // Arrange
         const string input = """
@@ -204,8 +70,9 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
                              {
                                  internal void M()
                                  {
-                                     (int First,
-                                     int Second) pair = default;
+                                     var pairs = new System.Collections.Generic.List<(int First, // keep
+                                     int Second,
+                                             int Third)>();
                                  }
                              }
                              """;
@@ -217,8 +84,9 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
                                 {
                                     internal void M()
                                     {
-                                        (int First,
-                                         int Second) pair = default;
+                                        var pairs = new System.Collections.Generic.List<(int First, // keep
+                                                                                         int Second,
+                                                                                         int Third)>();
                                     }
                                 }
                                 """;
@@ -228,77 +96,10 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a wrapped tuple return type is aligned with the first element
+    /// Verifies that each level of nested tuple types that a comment keeps wrapped aligns with its own first element
     /// </summary>
     [TestMethod]
-    public void WrappedTupleTypeOfReturnTypeIsAlignedWithTheFirstElement()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 internal (int First,
-                                 int Second) Create()
-                                 {
-                                     return default;
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    internal (int First,
-                                              int Second) Create()
-                                    {
-                                        return default;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a tuple type used as a type argument aligns its wrapped element with its own first element
-    /// </summary>
-    [TestMethod]
-    public void WrappedTupleTypeInTypeArgumentIsAlignedWithItsOwnFirstElement()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 private System.Collections.Generic.List<(int First,
-                                 int Second)> _pairs;
-                             }
-                             """;
-
-        const string expected = """
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    private System.Collections.Generic.List<(int First,
-                                                                             int Second)> _pairs;
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that each level of nested wrapped tuple types aligns with its own first element
-    /// </summary>
-    [TestMethod]
+    [Requirement("FMT-INDENT-012")]
     public void NestedWrappedTupleTypesAreAlignedPerLevel()
     {
         // Arrange
@@ -307,10 +108,11 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
 
                              internal class Example
                              {
-                                 internal void M(((int A,
-                                 int B) First,
-                                 int Second) pair)
+                                 internal void M()
                                  {
+                                     var pair = default(((int A, // keep
+                                     int B) First,
+                                     int Second));
                                  }
                              }
                              """;
@@ -320,43 +122,12 @@ public class NestedListInParameterAlignmentTests : FormatterTestsBase
 
                                 internal class Example
                                 {
-                                    internal void M(((int A,
-                                                      int B) First,
-                                                     int Second) pair)
+                                    internal void M()
                                     {
+                                        var pair = default(((int A, // keep
+                                                             int B) First,
+                                                            int Second));
                                     }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a leading comma of a tuple type, which no requirement moves behind the element in front of it, is aligned
-    /// with the elements
-    /// </summary>
-    [TestMethod]
-    public void TupleTypeLeadingCommaIsAlignedWithTheElements()
-    {
-        // Arrange
-        const string input = """
-                             namespace Demo;
-
-                             internal class Example
-                             {
-                                 private (int First
-                                 , int Second) Pair => default;
-                             }
-                             """;
-
-        const string expected = """
-                                namespace Demo;
-
-                                internal class Example
-                                {
-                                    private (int First
-                                             , int Second) Pair => default;
                                 }
                                 """;
 

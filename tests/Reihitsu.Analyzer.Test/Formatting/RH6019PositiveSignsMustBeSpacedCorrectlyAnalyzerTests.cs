@@ -198,7 +198,7 @@ public class RH6019PositiveSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces, a tab, and a run at the end of the line after a unary plus
+    /// Verifies that the fix deletes a space, two spaces, and a run at the end of the line after a unary plus
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -212,7 +212,7 @@ public class RH6019PositiveSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                     void M(int a)
                                     {
                                         var x = +{|RH6019: |}1;
-                                        var y = +{|RH6019:→|}a;
+                                        var y = +{|RH6019:··|}a;
                                         var r = +{|RH6019:···|}
                                             a;
                                     }
@@ -249,7 +249,7 @@ public class RH6019PositiveSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                     void M(int a)
                                     {
                                         var x = +{|RH6019: |}1;
-                                        var y = +{|RH6019:→|}a;
+                                        var y = +{|RH6019:··|}a;
                                         var r = +{|RH6019:···|}
                                             a;
                                     }

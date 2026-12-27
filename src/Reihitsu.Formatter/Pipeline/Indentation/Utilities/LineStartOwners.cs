@@ -10,7 +10,7 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
 /// <summary>
 /// Names, for each token that is first on its line, the innermost construct around it that lays out the lines inside it, as
-/// decided by <see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>. The tree is walked once, so the lists around a line
+/// decided by <see cref="ConstructDelimiterUtilities.IsOwningConstruct"/>. The tree is walked once, so the lists around a line
 /// need not look at the code between them and the line each for itself
 /// </summary>
 internal sealed class LineStartOwners
@@ -137,7 +137,7 @@ internal sealed class LineStartOwners
 
             walked.Add(node);
 
-            if (SyntaxIndentationUtilities.IsOwningConstruct(node, token))
+            if (ConstructDelimiterUtilities.IsOwningConstruct(node, token))
             {
                 owner = node;
 

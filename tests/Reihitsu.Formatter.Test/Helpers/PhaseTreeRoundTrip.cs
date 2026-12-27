@@ -14,7 +14,8 @@ namespace Reihitsu.Formatter.Test.Helpers;
 /// of the tree the formatter was given: the same nodes in the same structure, the same tokens with the same kinds, texts,
 /// values, and places, no syntax error, and every comment, documentation comment, directive, and disabled-text span as trivia of
 /// the same token on the same side. Whitespace and line breaks are not compared beyond their places, which equal texts
-/// already fix
+/// already fix. Given the source, the comparison accepts the one exception of FMT-PIPE-021, two <c>///</c> comments the text
+/// reads as one (<see cref="SeparatedDocumentationComments"/>), and no other difference
 /// </summary>
 internal static class PhaseTreeRoundTrip
 {
@@ -40,7 +41,7 @@ internal static class PhaseTreeRoundTrip
                                                 context,
                                                 (phaseName, _, after) =>
                                                 {
-                                                    var difference = FindDifference(after, parseOptions);
+                                                    var difference = FindDifference(after, parseOptions, root);
 
                                                     if (difference != null)
                                                     {
@@ -84,9 +85,13 @@ internal static class PhaseTreeRoundTrip
     /// </summary>
     /// <param name="phaseOutput">The tree a phase returned</param>
     /// <param name="parseOptions">The parse options of the tree the formatter was given</param>
+    /// <param name="source">The root of the tree the formatter was given, or <see langword="null"/> to accept no difference at all</param>
     /// <returns>A description of the first difference, or <see langword="null"/> when the trees are the same</returns>
-    public static string FindDifference(SyntaxNode phaseOutput, CSharpParseOptions parseOptions)
+    public static string FindDifference(SyntaxNode phaseOutput, CSharpParseOptions parseOptions, SyntaxNode source = null)
     {
+        var separatedComments = source == null
+                                    ? null
+                                    : new Lazy<SeparatedDocumentationComments>(() => new SeparatedDocumentationComments(source));
         var text = phaseOutput.ToFullString();
         var reparsed = CSharpSyntaxTree.ParseText(text, parseOptions).GetRoot();
 
@@ -103,7 +108,7 @@ internal static class PhaseTreeRoundTrip
 
         for (var index = 0; index < Math.Min(expected.Count, actual.Count); index++)
         {
-            var difference = CompareElements(expected[index], actual[index]);
+            var difference = CompareElements(expected[index], actual[index], separatedComments);
 
             if (difference != null)
             {
@@ -124,8 +129,11 @@ internal static class PhaseTreeRoundTrip
     /// </summary>
     /// <param name="expected">The element of the phase's tree</param>
     /// <param name="actual">The element of the reparsed tree</param>
+    /// <param name="separatedComments">The comments of the source that may stay apart, or <see langword="null"/></param>
     /// <returns>A description of the difference, or <see langword="null"/></returns>
-    private static string CompareElements(SyntaxNodeOrToken expected, SyntaxNodeOrToken actual)
+    private static string CompareElements(SyntaxNodeOrToken expected,
+                                          SyntaxNodeOrToken actual,
+                                          Lazy<SeparatedDocumentationComments> separatedComments)
     {
         if (expected.IsToken != actual.IsToken
             || expected.RawKind != actual.RawKind)
@@ -162,14 +170,14 @@ internal static class PhaseTreeRoundTrip
             return $"{Describe(expected)} stands for {DescribeValue(expectedToken)} in the tree and for {DescribeValue(actualToken)} in the reparsed text";
         }
 
-        var leading = CompareTrivia(expectedToken.LeadingTrivia, actualToken.LeadingTrivia);
+        var leading = CompareTrivia(GetOwnedLeadingTrivia(expectedToken, separatedComments), GetOwnedTrivia(actualToken.LeadingTrivia));
 
         if (leading != null)
         {
             return $"the leading trivia of {Describe(expected)} differ: {leading}";
         }
 
-        var trailing = CompareTrivia(expectedToken.TrailingTrivia, actualToken.TrailingTrivia);
+        var trailing = CompareTrivia(GetOwnedTrivia(expectedToken.TrailingTrivia), GetOwnedTrivia(actualToken.TrailingTrivia));
 
         return trailing == null
                    ? null
@@ -223,14 +231,11 @@ internal static class PhaseTreeRoundTrip
     /// Compares the comments, documentation comments, directives, disabled-text spans, and skipped tokens of one side of
     /// a token in both trees
     /// </summary>
-    /// <param name="expected">The trivia of the phase's tree</param>
-    /// <param name="actual">The trivia of the reparsed tree</param>
+    /// <param name="expectedItems">The described trivia of the phase's tree</param>
+    /// <param name="actualItems">The described trivia of the reparsed tree</param>
     /// <returns>A description of the difference, or <see langword="null"/></returns>
-    private static string CompareTrivia(SyntaxTriviaList expected, SyntaxTriviaList actual)
+    private static string CompareTrivia(List<string> expectedItems, List<string> actualItems)
     {
-        var expectedItems = GetOwnedTrivia(expected);
-        var actualItems = GetOwnedTrivia(actual);
-
         return expectedItems.SequenceEqual(actualItems)
                    ? null
                    : $"[{string.Join(", ", expectedItems)}] in the tree, [{string.Join(", ", actualItems)}] in the reparsed text";
@@ -243,10 +248,74 @@ internal static class PhaseTreeRoundTrip
     /// <returns>The kind and text of each such trivia</returns>
     private static List<string> GetOwnedTrivia(SyntaxTriviaList triviaList)
     {
-        return triviaList.Where(trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
-                                          && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false)
-                         .Select(trivia => $"{(SyntaxKind)trivia.RawKind} '{trivia.ToFullString().Replace("\r", "\\r").Replace("\n", "\\n")}'")
+        return triviaList.Where(IsOwned)
+                         .Select(trivia => DescribeOwnedTrivia(trivia.Kind(), trivia.ToFullString()))
                          .ToList();
+    }
+
+    /// <summary>
+    /// Returns the owned leading trivia of a token of the phase's tree, with every two <c>///</c> comments that may stay apart
+    /// described as the one comment the text reads as
+    /// </summary>
+    /// <param name="token">The token of the phase's tree</param>
+    /// <param name="separatedComments">The comments of the source that may stay apart, or <see langword="null"/></param>
+    /// <returns>The kind and text of each such trivia</returns>
+    private static List<string> GetOwnedLeadingTrivia(SyntaxToken token, Lazy<SeparatedDocumentationComments> separatedComments)
+    {
+        var triviaList = token.LeadingTrivia;
+        var items = new List<(SyntaxKind Kind, string Text)>();
+        var previousIndex = -1;
+
+        for (var index = 0; index < triviaList.Count; index++)
+        {
+            var trivia = triviaList[index];
+
+            if (IsOwned(trivia) == false)
+            {
+                continue;
+            }
+
+            if (previousIndex >= 0
+                && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                && separatedComments?.Value.MayStayApart(token, previousIndex, index) == true)
+            {
+                var textBetween = string.Concat(triviaList.Skip(previousIndex + 1)
+                                                          .Take(index - previousIndex - 1)
+                                                          .Select(between => between.ToFullString()));
+
+                items[^1] = (trivia.Kind(), $"{items[^1].Text}{textBetween}{trivia.ToFullString()}");
+            }
+            else
+            {
+                items.Add((trivia.Kind(), trivia.ToFullString()));
+            }
+
+            previousIndex = index;
+        }
+
+        return items.ConvertAll(item => DescribeOwnedTrivia(item.Kind, item.Text));
+    }
+
+    /// <summary>
+    /// Determines whether FMT-PIPE-021 compares the owner of a trivia
+    /// </summary>
+    /// <param name="trivia">The trivia</param>
+    /// <returns><see langword="true"/> when the trivia is neither whitespace nor a line break</returns>
+    private static bool IsOwned(SyntaxTrivia trivia)
+    {
+        return trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+               && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false;
+    }
+
+    /// <summary>
+    /// Describes a trivia by its kind and its text
+    /// </summary>
+    /// <param name="kind">The kind</param>
+    /// <param name="text">The text</param>
+    /// <returns>The description</returns>
+    private static string DescribeOwnedTrivia(SyntaxKind kind, string text)
+    {
+        return $"{kind} '{text.Replace("\r", "\\r").Replace("\n", "\\n")}'";
     }
 
     /// <summary>

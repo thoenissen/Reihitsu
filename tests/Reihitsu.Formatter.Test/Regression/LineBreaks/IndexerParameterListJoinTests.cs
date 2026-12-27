@@ -200,9 +200,9 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the third specification example: a line break inside a parameter that the phase joins — a member-access link
-    /// or the line break behind an attribute list — does not keep the list from being joined, in one pass, while a line break
-    /// the phase keeps inside a parameter — a binary operator wrap, a tuple type, or an attribute list over several lines —
+    /// Verifies the third specification example: a line break inside a parameter that the phase joins — a member-access link,
+    /// the line break behind an attribute list, or one inside a tuple type — does not keep the list from being joined, in one pass, while a line break
+    /// the phase keeps inside a parameter — a binary operator wrap or an attribute list over several lines —
     /// keeps one parameter per line
     /// </summary>
     [TestMethod]
@@ -264,9 +264,7 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                              short b = 1
                                                        + 2] => 1;
 
-                                    int this[long a,
-                                             (int X,
-                                              int Y) b] => 1;
+                                    int this[long a, (int X, int Y) b] => 1;
 
                                     int this[uint a,
                                              [A,
@@ -1091,13 +1089,12 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind the opening bracket keeps the list one parameter per line, in
-    /// every documentation mode
-    /// (where it is parsed as documentation, the comment itself is placed as the formatter places it today; the list is not
-    /// joined in any mode)
+    /// Verifies that a delimited documentation comment behind the opening bracket stays there and keeps the list one
+    /// parameter per line, in every documentation mode
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-058")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
@@ -1115,33 +1112,22 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
         const string expected = """
                                 class C
                                 {
-                                    int this[
-                                             /** d */ int a,
+                                    int this[/** d */ int a,
                                              int b] => a;
                                 }
                                 """;
-        const string expectedWithoutDocumentation = """
-                                                    class C
-                                                    {
-                                                        int this[/** d */ int a,
-                                                                 int b] => a;
-                                                    }
-                                                    """;
 
         // Act & Assert
-        AssertRuleResult(input,
-                         documentationMode == DocumentationMode.None ? expectedWithoutDocumentation : expected,
-                         CreateParseOptions(documentationMode));
+        AssertRuleResult(input, expected, CreateParseOptions(documentationMode));
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a comma keeps the list one parameter per line, in every
-    /// documentation mode
-    /// (where it is parsed as documentation, the comment itself is placed as the formatter places it today; the list is not
-    /// joined in any mode)
+    /// Verifies that a delimited documentation comment behind a comma stays there and keeps the list one parameter per line,
+    /// in every documentation mode
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-058")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
@@ -1156,29 +1142,19 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                           short b] => 1;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int this[short a,
-
-                                             /** d */
-                                             short b] => 1;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, documentationMode == DocumentationMode.None ? null : expected, CreateParseOptions(documentationMode));
+        AssertRuleResult(input, null, CreateParseOptions(documentationMode));
     }
 
     /// <summary>
     /// Verifies that a delimited documentation comment in front of a parameter on its line keeps the list one parameter per
-    /// line, in every documentation mode
-    /// (where it is parsed as documentation, the comment itself is placed as the formatter places it today; the list is not
-    /// joined in any mode)
+    /// line, and gets no blank line above it, in every documentation mode
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
     [Requirement("FMT-BREAK-058")]
+    [Requirement("FMT-BLANK-018")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
     [DataRow(DocumentationMode.None, DisplayName = "None")]
@@ -1192,17 +1168,9 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
                                           /** d */ ushort b] => 1;
                              }
                              """;
-        const string expected = """
-                                class C
-                                {
-                                    int this[ushort a,
-
-                                             /** d */ ushort b] => 1;
-                                }
-                                """;
 
         // Act & Assert
-        AssertRuleResult(input, documentationMode == DocumentationMode.None ? null : expected, CreateParseOptions(documentationMode));
+        AssertRuleResult(input, null, CreateParseOptions(documentationMode));
     }
 
     /// <summary>
@@ -1247,7 +1215,7 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> joins the wrapped parameter list of the
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> joins the wrapped parameter list of the
     /// target indexer and leaves the list of the indexer behind the target as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -1286,7 +1254,9 @@ public class IndexerParameterListJoinTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                target,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),

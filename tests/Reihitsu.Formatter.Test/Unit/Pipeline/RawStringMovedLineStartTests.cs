@@ -528,7 +528,7 @@ public class RawStringMovedLineStartTests : FormatterTestsBase
             AssertAnnotationsKept(normalizedInput, endOfLine);
 
             var tree = CSharpSyntaxTree.ParseText(normalizedInput, cancellationToken: TestContext.CancellationToken);
-            var output = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+            var output = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                           .Output
                                           .GetText(TestContext.CancellationToken)
                                           .ToString();

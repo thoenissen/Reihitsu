@@ -775,6 +775,11 @@ internal static class CodeFixResources
     internal static string RH6024Title => GetString(nameof(RH6024Title));
 
     /// <summary>
+    /// Localized string for RH6025Title
+    /// </summary>
+    internal static string RH6025Title => GetString(nameof(RH6025Title));
+
+    /// <summary>
     /// Localized string for RH5601Title
     /// </summary>
     internal static string RH5601Title => GetString(nameof(RH5601Title));
@@ -973,6 +978,11 @@ internal static class CodeFixResources
     /// Localized string for RH8204Title
     /// </summary>
     internal static string RH8204Title => GetString(nameof(RH8204Title));
+
+    /// <summary>
+    /// Localized string for RH8205Title
+    /// </summary>
+    internal static string RH8205Title => GetString(nameof(RH8205Title));
 
     /// <summary>
     /// Localized string for RH8304Title

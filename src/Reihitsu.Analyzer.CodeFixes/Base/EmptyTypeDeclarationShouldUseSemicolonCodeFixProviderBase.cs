@@ -11,7 +11,6 @@ using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Core;
-using Reihitsu.Analyzer.Core;
 using Reihitsu.Core;
 using Reihitsu.Formatter;
 
@@ -131,7 +130,7 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
         return semicolon.TrailingTrivia
                         .Concat(semicolon.GetNextToken(includeZeroWidth: true).LeadingTrivia)
                         .TakeWhile(static trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false)
-                        .Any(CommentPositionUtilities.IsDocumentationComment);
+                        .Any(DocumentingCommentUtilities.IsDocumentationComment);
     }
 
     /// <summary>
@@ -142,7 +141,7 @@ public abstract class EmptyTypeDeclarationShouldUseSemicolonCodeFixProviderBase 
     /// <returns><see langword="true"/> if a documentation comment lies in front of the declaration's own semicolon; otherwise, <see langword="false"/></returns>
     private static bool HasDocumentationCommentInFrontOfSemicolon(TypeDeclarationSyntax typeDeclaration)
     {
-        return GapInFrontOfSemicolonContains(typeDeclaration, CommentPositionUtilities.IsDocumentationComment);
+        return GapInFrontOfSemicolonContains(typeDeclaration, DocumentingCommentUtilities.IsDocumentationComment);
     }
 
     /// <summary>

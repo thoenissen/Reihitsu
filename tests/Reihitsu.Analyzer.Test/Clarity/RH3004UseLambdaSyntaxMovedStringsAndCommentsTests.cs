@@ -575,33 +575,55 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that a tab in front of the content line and the closing quotes of a raw string literal that moves with the
-    /// block withholds the fix
+    /// Verifies the specification example: each line of a raw string literal indented with tabs gets the columns of the shift
+    /// in front of its whitespace, so the literal moves with the block and keeps its value, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH3004-006")]
-    public async Task FixWithheldForATabInFrontOfTheLinesOfARawStringLiteralThatMoves()
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleARawStringLiteralIndentedWithTabsMovesWithTheBlock(string endOfLine)
     {
-        var testCode = ExpandWhitespaceMarkers(""""
-                                               using System;
+        const string source = """"
+                              using System;
 
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine("""
-                                               →→→→a
-                                               →→→→""");
-                                                       };
-                                                   }
-                                               }
-                                               """");
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Action b = {|RH3004:delegate|} ()
+                                      {
+                                          var t = """
+                              →→a
+                              →→""";
+                                          Console.WriteLine(t);
+                                      };
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
 
-        await VerifyNoCodeFixIsOffered(testCode);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(testCode));
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Action b = () =>
+                                                      {
+                                                          var t = """
+                                              →→a
+                                              →→""";
+                                                          Console.WriteLine(t);
+                                                      };
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
@@ -872,17 +894,17 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that a raw string literal opened behind the end of a delimited comment that spans lines, on the comment's
-    /// later line, keeps every line as written, while the comment's first line and the statements move
+    /// Verifies that an anonymous method that holds a statement behind the closing line of a comment that spans several lines is reported:
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH3004-006")]
-    [Requirement("RH3004-007")]
-    public async Task FixKeepsTheLinesOfARawStringLiteralOpenedBehindTheEndOfACommentThatSpansLines(string endOfLine)
+    public async Task AnonymousMethodThatHoldsAStatementBehindTheEndOfACommentThatSpansLinesIsReportedWithoutFix(string endOfLine)
     {
         const string testCode = """"
                                 using System;
@@ -903,26 +925,7 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
                                 }
                                 """";
 
-        const string fixedCode = """"
-                                 using System;
-
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Action b = () =>
-                                                    {
-                                                        Console.WriteLine();
-                                                        /* one
-                                                two */ Console.WriteLine("""
-                                                                         x
-                                                                         """);
-                                                    };
-                                     }
-                                 }
-                                 """";
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>

@@ -98,10 +98,7 @@ public class RH5404ElementMustNotBeOnSingleLineCodeFixCostTests
                                                                   endingName,
                                                                   $"Applying the fix to bodies of {BaseLength} and {BaseLength * LinearCostVerifier.GrowthFactor} members under {endingName} line endings must take time in proportion to the number of members",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  LongRepetitions,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, LongRepetitions, true),
                                                                   () => ApplyAsync(baseInput),
                                                                   () => ApplyAsync(longInput))
                                         .ConfigureAwait(false);

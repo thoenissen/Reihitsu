@@ -19,17 +19,30 @@ namespace Reihitsu.Analyzer.CodeFixes.Core;
 /// statement blank-line fixes, the RH3208 fix, and the RH5030 fix put in front of a statement (SHARED-STMT-004,
 /// SHARED-AFTERBRACE-001, SHARED-AFTERBRACE-002); the RH5011 fix still inserts its blank line below <c>break</c> with its
 /// own code. It also owns the indentation of a statement that these fixes, the RH5103 fix, and the RH5011 fix move to a
-/// line of its own (SHARED-STMT-007)
+/// line of its own (SHARED-STMT-007), and the copy of a line's indentation that every fix writes in front of code
+/// (SHARED-FIX-016)
 /// </summary>
 internal static class BlankLineCodeFixUtilities
 {
     #region Methods
 
     /// <summary>
+    /// Copies the whitespace at the start of a line for a line of code that a fix writes (SHARED-FIX-016): each tab in it
+    /// becomes one space, and every other character is copied as written. Such a tab stands inside a comment or a string that
+    /// starts on an earlier line, where RH5601 does not report it; in the copy it would be code
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="line">Line the whitespace is copied from</param>
+    /// <returns>The copy of the whitespace in front of the line's first character that is not whitespace</returns>
+    public static string CopyLineIndentation(SourceText sourceText, TextLine line)
+    {
+        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line)).Replace('\t', ' ');
+    }
+
+    /// <summary>
     /// Gets the indentation of a statement of a block or of a switch section that a code fix moves to the start of a new
     /// line (SHARED-STMT-007): the whitespace in front of the first character that is not whitespace on the line on which
-    /// the statement's list opens, as that line stands in the text and with a tab kept as written, followed by one
-    /// indentation level. That line is the line of the block's <c>{</c>, or the line of the first token of the section's
+    /// the statement's list opens, copied as <see cref="CopyLineIndentation"/> states, followed by one indentation level. That line is the line of the block's <c>{</c>, or the line of the first token of the section's
     /// first label, its <c>case</c> or <c>default</c> keyword. The first character of that line counts whatever it belongs
     /// to, so every statement list has a column. A statement that belongs to no block and no switch section, such as a
     /// top-level statement, gets no indentation
@@ -53,24 +66,26 @@ internal static class BlankLineCodeFixUtilities
 
         var openingLine = sourceText.Lines.GetLineFromPosition(openingToken.SpanStart);
 
-        return GetLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
+        return CopyLineIndentation(sourceText, openingLine) + new string(' ', SyntaxIndentationUtilities.IndentSize);
     }
 
     /// <summary>
     /// Inserts a blank line in front of the given token, the first token of a statement. When a line break outside any
     /// comment already separates the token from the token before it, one line break is inserted into the token's leading
-    /// trivia: at its start, so every comment in front of the token stays with it below the new blank line, or, with
+    /// trivia: at its start, behind the comments there that stand on the line of the token before it (SHARED-COMMENT-013),
+    /// so every other comment in front of the token stays with it below the new blank line, or, with
     /// <paramref name="behindLeadingDirectives"/>, behind the last preprocessor directive, so only the trivia behind that
     /// directive stays with the token and everything up to and including the directive stays above the new blank line.
     /// Otherwise the token shares a line with the token before it — directly, or behind a comment that holds every line
-    /// break of the gap — and the gap is rebuilt: the whitespace at the end of the previous line is removed, and the token
-    /// moves onto a new line below one blank line, indented as <see cref="GetMovedStatementIndentation"/> gives
+    /// break of the gap — and the gap is rebuilt: every comment stays behind the token before it, the whitespace at the end
+    /// of that line is removed, and the token moves onto a new line below one blank line, indented as
+    /// <see cref="GetMovedStatementIndentation"/> gives
     /// </summary>
     /// <param name="root">Syntax root of a document that contains <paramref name="token"/></param>
     /// <param name="token">First token of the statement that should be preceded by a blank line</param>
     /// <param name="behindLeadingDirectives">
     /// Whether the inserted line break goes directly after the last preprocessor directive in the leading trivia
-    /// (SHARED-AFTERBRACE-001, and SHARED-STMT-006 when a directive opens the gap) rather than at its start
+    /// (SHARED-AFTERBRACE-001, and SHARED-STMT-006 when a directive opens the gap) rather than in front of them
     /// </param>
     /// <returns>The updated syntax root</returns>
     public static SyntaxNode InsertBlankLineBefore(SyntaxNode root, SyntaxToken token, bool behindLeadingDirectives)
@@ -82,9 +97,13 @@ internal static class BlankLineCodeFixUtilities
             || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, token))
         {
             var leadingTrivia = token.LeadingTrivia;
-            var insertIndex = behindLeadingDirectives
-                                  ? SyntaxTriviaUtilities.FindIndexAfterLeadingDirectives(leadingTrivia)
-                                  : 0;
+            var insertIndex = CommentLineUtilities.CountLeadingTriviaOnPreviousLine(token);
+
+            if (behindLeadingDirectives)
+            {
+                insertIndex = Math.Max(insertIndex, SyntaxTriviaUtilities.FindIndexAfterLeadingDirectives(leadingTrivia));
+            }
+
             var newLeadingTrivia = leadingTrivia.Insert(insertIndex, SyntaxFactory.EndOfLine(endOfLine));
 
             return root.ReplaceToken(token, token.WithLeadingTrivia(newLeadingTrivia));
@@ -94,8 +113,14 @@ internal static class BlankLineCodeFixUtilities
         var indentation = targetStatement == null
                               ? string.Empty
                               : GetMovedStatementIndentation(root.SyntaxTree.GetText(), targetStatement);
-        var newPreviousToken = previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia));
-        var updatedToken = token.WithLeadingTrivia(CreateBlankLineLeadingTrivia(token, indentation, endOfLine));
+
+        // Without a line break in the gap, everything in it stands on the line of the previous token and stays there. The
+        // whitespace in front of a comment stays with it, and only the whitespace behind the last one goes
+        var staysBehindPreviousToken = TrimTrailingWhitespace(token.LeadingTrivia);
+        var newPreviousToken = staysBehindPreviousToken.Count > 0
+                                   ? previousToken
+                                   : previousToken.WithTrailingTrivia(TrimTrailingWhitespace(previousToken.TrailingTrivia));
+        var updatedToken = token.WithLeadingTrivia(CreateBlankLineLeadingTrivia(staysBehindPreviousToken, indentation, endOfLine));
 
         return root.ReplaceTokens([previousToken, token],
                                   (originalToken, _) => originalToken == previousToken
@@ -201,7 +226,7 @@ internal static class BlankLineCodeFixUtilities
         {
             if (BeginsWithMemberOf(sourceText, root, line, member.Parent))
             {
-                indentation = GetLineIndentation(sourceText, line);
+                indentation = CopyLineIndentation(sourceText, line);
 
                 return true;
             }
@@ -254,7 +279,7 @@ internal static class BlankLineCodeFixUtilities
     /// <returns>The document with the formatted node</returns>
     public static async Task<Document> FormatNodeInDocumentAsync(Document document, SyntaxNode node, CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, cancellationToken, CodeFixLineLength.NoLimit)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, node, CodeFixLineLength.NoLimit, cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 
@@ -468,34 +493,18 @@ internal static class BlankLineCodeFixUtilities
     /// <summary>
     /// Builds the target token's leading trivia after moving it onto a new line below a blank line
     /// </summary>
-    /// <param name="token">Target token</param>
+    /// <param name="previousLineTrivia">Comments in the token's leading trivia that stay on the line in front of the blank line</param>
     /// <param name="indentation">Indentation of the target's new line</param>
     /// <param name="endOfLine">Line-ending sequence</param>
     /// <returns>The rebuilt leading trivia</returns>
-    private static SyntaxTriviaList CreateBlankLineLeadingTrivia(SyntaxToken token, string indentation, string endOfLine)
+    private static SyntaxTriviaList CreateBlankLineLeadingTrivia(SyntaxTriviaList previousLineTrivia, string indentation, string endOfLine)
     {
-        var targetLeadingTrivia = token.LeadingTrivia;
-        var suffixStart = 0;
+        var leadingTrivia = previousLineTrivia.Add(SyntaxFactory.EndOfLine(endOfLine))
+                                              .Add(SyntaxFactory.EndOfLine(endOfLine));
 
-        while (suffixStart < targetLeadingTrivia.Count && targetLeadingTrivia[suffixStart].IsKind(SyntaxKind.WhitespaceTrivia))
-        {
-            suffixStart++;
-        }
-
-        var newLeadingTriviaItems = new List<SyntaxTrivia>(targetLeadingTrivia.Count - suffixStart + 3)
-                                    {
-                                        SyntaxFactory.EndOfLine(endOfLine),
-                                        SyntaxFactory.EndOfLine(endOfLine)
-                                    };
-
-        if (indentation.Length > 0)
-        {
-            newLeadingTriviaItems.Add(SyntaxFactory.Whitespace(indentation));
-        }
-
-        newLeadingTriviaItems.AddRange(targetLeadingTrivia.Skip(suffixStart));
-
-        return SyntaxFactory.TriviaList(newLeadingTriviaItems);
+        return indentation.Length > 0
+                   ? leadingTrivia.Add(SyntaxFactory.Whitespace(indentation))
+                   : leadingTrivia;
     }
 
     /// <summary>
@@ -567,17 +576,6 @@ internal static class BlankLineCodeFixUtilities
         return lineStartToken.SpanStart < line.Start
                    ? lineStartToken.GetNextToken()
                    : lineStartToken;
-    }
-
-    /// <summary>
-    /// Gets the leading whitespace of a line
-    /// </summary>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="line">Line</param>
-    /// <returns>The whitespace in front of the line's first character that is not whitespace</returns>
-    private static string GetLineIndentation(SourceText sourceText, TextLine line)
-    {
-        return FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText, line));
     }
 
     #endregion // Methods

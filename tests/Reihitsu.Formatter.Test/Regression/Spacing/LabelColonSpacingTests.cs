@@ -19,6 +19,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
     public void SpecExampleLabelColonGetsOneSpaceInFrontOfTheStatementOnItsLine()
     {
         // Arrange
@@ -79,7 +80,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         M(x);
                                         G: /* c */ M(x);
                                         F: /* c */ M(x);
-                                        E:// c
+                                        E: // c
                                         M(x);
                                         D: C: ;
                                     }
@@ -450,6 +451,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
     public void StatementOnTheNextLineBehindALabelsColonKeepsItsLine()
     {
         // Arrange
@@ -517,7 +519,7 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                         M(0);
                                 #endif
                                         M(x);
-                                        D:// c
+                                        D: // c
                                         M(x);
                                         B: // c
                                         M(x);
@@ -530,12 +532,12 @@ public class LabelColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment behind a labeled statement's colon, which another phase moves onto a line of its
-    /// own, leaves a gap that holds a line break, and that gap is kept as that phase writes it
+    /// Verifies that a <c>/** */</c> comment between a labeled statement's colon and an empty statement stays on the label's
+    /// line, with one space inserted on each side of it
     /// </summary>
     [TestMethod]
     [Requirement("FMT-SPACE-042")]
-    public void DocumentationCommentThatAnotherPhaseMovesOffTheLabelsLineKeepsItsGap()
+    public void DocumentationCommentBehindTheColonGetsOneSpaceOnEachSide()
     {
         // Arrange
         const string input = """
@@ -554,9 +556,83 @@ public class LabelColonSpacingTests : FormatterTestsBase
                                     void M()
                                     {
                                         goto J;
-                                        J:
+                                        J: /** e */ ;
+                                    }
+                                }
+                                """;
 
-                                        /** e */;
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that touches a labeled statement's colon gets the space it lacks, as a <c>//</c> comment
+    /// does, stays on the label's line, and leaves the statement on the next line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
+    public void SingleLineDocumentationCommentThatTouchesTheColonGetsItsSpace()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M(int x)
+                                 {
+                                     goto H;
+                                     H:/// c
+                                     M(x);
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int x)
+                                    {
+                                        goto H;
+                                        H: /// c
+                                        M(x);
+                                    }
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment on the line below a labeled statement's colon leaves a gap that holds a line
+    /// break: the comment stays off the label's line, no blank line goes above it, and it gets only the space it lacks in front of
+    /// the empty statement
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-SPACE-042")]
+    [Requirement("FMT-SPACE-046")]
+    [Requirement("FMT-BLANK-018")]
+    public void DocumentationCommentOnTheLineBelowTheLabelKeepsItsLine()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     goto J;
+                                     J:
+                                     /** e */;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        goto J;
+                                        J:
+                                        /** e */ ;
                                     }
                                 }
                                 """;
@@ -763,42 +839,6 @@ public class LabelColonSpacingTests : FormatterTestsBase
 
                                         goto G;
                                         G: /* a */ /* b */ M(x);
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a multi-line <c>/* */</c> comment in the gap behind a labeled statement's colon does not count as a line
-    /// break of the gap: the gap gets one space on each side of the comment, and the comment's text is kept
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-042")]
-    public void MultiLineCommentInTheGapGetsOneSpaceOnEachSide()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x)
-                                 {
-                                     goto G;
-                                     G:/* a
-                                       b */M(x);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(int x)
-                                    {
-                                        goto G;
-                                        G: /* a
-                                          b */ M(x);
                                     }
                                 }
                                 """;

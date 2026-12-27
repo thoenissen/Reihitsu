@@ -4,8 +4,8 @@
 |---|---|
 | ID prefix | SHARED-USING |
 | Status | Active |
-| Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup` |
-| Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, FMT-USING-004, FMT-USING-012, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017 |
+| Code owners | `UsingDirectiveOrderingUtilities`, `UsingDirectiveOrderingSafety`, `UsingDirectiveOrderingGroup`, `UsingDirectiveCodeFixUtilities` |
+| Uses | SHARED-DIAG-002, SHARED-DIAG-003, SHARED-DIAG-008, SHARED-DIAG-010, SHARED-FIX-008, FMT-PIPE-007, FMT-PIPE-030, FMT-USING-004, FMT-USING-006, FMT-USING-009, FMT-USING-011, FMT-USING-012, FMT-USING-013, FMT-BLANK-013, FMT-UNSUP-002, FMT-UNSUP-017, FMT-UNSUP-026, FMT-DOC-003 |
 
 This spec covers the using-directive policy that the analyzer and the formatter must agree on: which using blocks may be reordered at all, how directives are grouped, the order of the groups, and the order within a group. The analyzer rules RH7201 (System directives first), RH7202 (alias directives last), RH7203 (alphabetical by namespace), RH7204 (aliases alphabetical by alias name), RH7205 (static directives between regular and alias directives), RH7206 (static directives alphabetical), and RH7207 (organized into groups) report against this policy; their code fixes and the formatter's FMT-USING phase produce it.
 
@@ -463,9 +463,9 @@ class C
 
 ### SHARED-USING-008 — A blank line between groups, none within a group
 
-In an organized block, a directive that starts a new group (SHARED-USING-004) MUST be preceded by a blank line, and a directive that continues the group of its predecessor MUST NOT be, except where SHARED-USING-011 allows one above a comment that leads it. Only the line breaks before the first comment that leads the directive count; a comment attached to the directive stays directly above it.
+In an organized block, a directive that starts a new group (SHARED-USING-004) MUST be preceded by a blank line, and a directive that continues the group of its predecessor MUST NOT be, except where SHARED-USING-011 allows one above a comment that leads it. Only the line breaks before the first comment that leads the directive count; a comment attached to the directive stays directly above it. A documentation comment (`///`, `/** */`) that starts on the line of the previous directive, behind it, trails that directive like an ordinary comment there, and so does every comment behind it on that line, although the parser gives them to the directive behind them (FMT-DOC-003): they lead nothing, and the line breaks behind them count.
 
-Why: The blank line makes the group structure visible, and RH7207 checks exactly this. Counting only the space before an attached comment lets a group-starting directive keep its comment while still being separated from the group above.
+Why: The blank line makes the group structure visible, and RH7207 checks exactly this. Counting only the space before an attached comment lets a group-starting directive keep its comment while still being separated from the group above. A comment behind a directive documents nothing in front of the next one and is a remark on the directive it was written behind, so the blank line below it is the one between the two directives, whatever the comment's delimiters are.
 
 Example:
 
@@ -485,6 +485,43 @@ class C
 using System;
 using System.Linq;
 
+using Microsoft.CodeAnalysis;
+
+class C
+{
+    int x;
+}
+```
+
+Example — a documentation comment behind a directive trails it, so this block is organized:
+
+```csharp
+using System; /// x
+using System.Linq; /** y */
+
+using Microsoft.CodeAnalysis;
+
+class C
+{
+    int x;
+}
+```
+
+while neither of these is: a blank line stands between two directives of one group in the first, and none stands between two groups in the second:
+
+```csharp
+using System; /// x
+
+using System.Linq;
+
+class C
+{
+    int x;
+}
+```
+
+```csharp
+using System; /** x */
 using Microsoft.CodeAnalysis;
 
 class C
@@ -726,13 +763,13 @@ class C
 
 ### SHARED-USING-010 — A split-off directive takes the scope's indentation
 
-When a directive that shared a line with its predecessor is moved onto a line of its own — by the RH5114 code fix or by the formatter (FMT-USING) — it MUST be placed at the indentation of the line on which the block's first directive starts. When that line begins inside a comment that started on an earlier line, the indentation of the line on which the comment starts MUST be used instead.
+When a directive that shared a line with its predecessor is moved onto a line of its own — by the RH5114 code fix or by the formatter (FMT-USING) — it MUST be placed at the indentation of the line on which the block's first directive starts. When that line begins inside a comment that started on an earlier line, the indentation of the line on which the comment starts MUST be used instead; only the code fixes meet that case, because the formatting entry points refuse an input with code behind the closing line of such a comment (FMT-UNSUP-026). In a block the formatter reorders, FMT-USING-011 states the one exception: where a line break of the formatter lets a comment start the block on a line of its own, the directive takes the whitespace of that comment.
 
 Why: The whitespace in front of a directive that did not start its line is the gap after the previous token, not an indentation, so it cannot be kept. The first directive's line is the best evidence of how the user indents the block. In the formatter's final output the indentation phase (FMT-INDENT) re-indents every line anyway, so this rule is visible only in the RH5114 code fix and in the output of the using-directive phase on its own.
 
 ### SHARED-USING-011 — A blank line may stand above a comment that leads a directive of the same group
 
-In an organized block, a directive that continues the group of its predecessor MAY be preceded by one or more blank lines when a comment leads it — any comment in its leading trivia, single-line or delimited, ordinary or documentation, on a line of its own or on the directive's line. As in SHARED-USING-008, only the line breaks in front of the first comment that leads the directive count; the blank lines between that comment and the directive, and between two of its comments, are not decided by the using rules. The same directive without a blank line above its comment is organized too. A directive without a leading comment MUST NOT be preceded by a blank line, as SHARED-USING-008 states.
+In an organized block, a directive that continues the group of its predecessor MAY be preceded by one or more blank lines when a comment leads it — any comment in its leading trivia, single-line or delimited, ordinary or documentation, on a line of its own or on the directive's line — except the comments on the previous directive's line, which trail that directive (SHARED-USING-008). As in SHARED-USING-008, only the line breaks in front of the first comment that leads the directive count; the blank lines between that comment and the directive, and between two of its comments, are not decided by the using rules. The same directive without a blank line above its comment is organized too. A directive without a leading comment MUST NOT be preceded by a blank line, as SHARED-USING-008 states.
 
 Why: A comment introduces the directive below it, and the blank line above it separates the comment from the directive above; it does not split the group. The blank-line rules ask for that blank line above a comment that starts its line, and RH5020 reports an ordinary comment without it; if the using rules rejected it, such a comment would have no layout that every rule accepts, and the formatter's phases and the code fixes would undo each other. The blank line is allowed rather than required, because whether a comment needs it is the blank-line rules' decision, not the using rules'.
 
@@ -838,5 +875,116 @@ using System.Linq;
 class C
 {
     int x;
+}
+```
+
+### SHARED-USING-012 — The code fixes are withheld for a block with another line ending
+
+The code fixes of RH7201–RH7207 MUST NOT be offered for a diagnostic in a using block whose text holds a line break other than the line ending FMT-PIPE-007 detects for the document (SHARED-FIX-008), also one inside a comment. The diagnostic is still reported, and the formatter still reorders such a block (SHARED-USING-009). The text of the block is this span:
+
+- **From** the start of the leading trivia of the block's first directive, a header that stays at the top (FMT-USING-009) included.
+- **To** the end of the trailing trivia of the block's last directive, so the line break that ends its line is included.
+- **Further, where that trailing trivia does not end the line:** a documentation comment or code then follows the directive on its line, and the span runs on to the end of the leading trivia of the token behind the block, which holds such a comment.
+
+A line break outside this span does not withhold the fix, such as one inside a comment that starts on a line below the block. It still counts for the detection, so it can decide which line ending the block has to have. In a document whose line breaks are all a lone `\r`, the detected line ending is `\n`, so the fix is withheld wherever the span holds a line break; a block without one, on a line that other code ends, keeps the fix.
+
+Why: The fixes run only the formatter's using-directive phase (FMT-PIPE-030). It writes the line breaks it creates in the detected line ending, such as the blank line between two groups and the line break of FMT-USING-013, and keeps those of the directives and comments it moves. In a block with another line ending, the result would hold two. Such a block is rare — it stands in a file with mixed line endings or with lone `\r` line breaks — so the fix is withheld with a cheap check of the block's text, as for a fix that moves code as written (SHARED-FIX-008), and formatting the file gives it one line ending. The header counts although it does not move, because telling it from the comments that do would repeat the split of FMT-USING-009. The parser gives a documentation comment behind the last directive to the token behind the block, although it can move with the directive (FMT-USING-006), so the span reaches into that token's leading trivia there, and only there: below a line that the block ends, that trivia is the next declaration's.
+
+Example — a foreign line ending in the code behind the block decides the document's (`␍` marks a `\r`: every line without it ends in LF). The seven `\r\n` inside the comment outnumber the six `\n`, so the detected line ending is `\r\n`, and the block's own line breaks are the other one:
+
+```csharp
+using {|RH7207:System.Linq|};
+using {|RH7203:System|};
+
+/* a␍
+   b␍
+   c␍
+   d␍
+   e␍
+   f␍
+   g␍
+   h */
+class C
+{
+}
+```
+
+is reported, and no code fix is offered. With one `\r\n` inside the comment, `\n` is the detected line ending, and the one `\r\n` lies outside the span, so the fix is offered:
+
+```csharp
+using System.Linq;
+using System;
+
+/* a␍
+   b */
+class C
+{
+}
+```
+
+```csharp
+using System;
+using System.Linq;
+
+/* a␍
+   b */
+class C
+{
+}
+```
+
+Every line break of the block is `\n`, and the comment stays as written.
+
+Example — the only `\r\n` stands in the header of the block, so it lies in the span:
+
+```csharp
+/* a␍
+   b */
+using {|RH7207:System.Linq|};
+using {|RH7203:System|};
+
+class C
+{
+}
+```
+
+is reported, and no code fix is offered. With every line break `\n`, the fix is offered, and the header stays at the top.
+
+Example — the only `\r\n` ends a documentation comment behind the block's last directive, on that directive's line:
+
+```csharp
+using {|RH7207:System.Linq|};
+using {|RH7203:System|}; /// s␍
+
+namespace N;
+
+class C
+{
+}
+```
+
+is reported, and no code fix is offered. On a line of its own below the block, the comment lies outside the span, and the fix is offered:
+
+```csharp
+using System.Linq;
+using System;
+/// s␍
+
+namespace N;
+
+class C
+{
+}
+```
+
+```csharp
+using System;
+using System.Linq;
+/// s␍
+
+namespace N;
+
+class C
+{
 }
 ```

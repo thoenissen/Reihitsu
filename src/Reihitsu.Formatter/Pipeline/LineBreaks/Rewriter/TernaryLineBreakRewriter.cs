@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
@@ -78,31 +79,14 @@ internal sealed class TernaryLineBreakRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Gets the conditional a branch holds as a nested conditional (FMT-BREAK-018): the branch itself, once the parenthesized
-    /// expressions that wrap it are taken away, when that is a conditional expression. A conditional anywhere else inside the
-    /// branch — in an operand, an argument, or a lambda body — is not nested in it
-    /// </summary>
-    /// <param name="branch">The true or the false branch of a conditional expression</param>
-    /// <returns>The nested conditional, or <see langword="null"/> when the branch holds none</returns>
-    private static ConditionalExpressionSyntax GetNestedConditional(ExpressionSyntax branch)
-    {
-        while (branch is ParenthesizedExpressionSyntax parenthesized)
-        {
-            branch = parenthesized.Expression;
-        }
-
-        return branch as ConditionalExpressionSyntax;
-    }
-
-    /// <summary>
-    /// Determines whether a branch of the conditional holds a nested conditional (<see cref="GetNestedConditional"/>)
+    /// Determines whether a branch of the conditional holds a nested conditional (<see cref="SyntaxNodeUtilities.GetNestedConditional"/>)
     /// </summary>
     /// <param name="node">The conditional expression node</param>
     /// <returns><see langword="true"/> if the true or the false branch holds a nested conditional; otherwise, <see langword="false"/></returns>
     private static bool HasNestedConditional(ConditionalExpressionSyntax node)
     {
-        return GetNestedConditional(node.WhenTrue) != null
-               || GetNestedConditional(node.WhenFalse) != null;
+        return SyntaxNodeUtilities.GetNestedConditional(node.WhenTrue) != null
+               || SyntaxNodeUtilities.GetNestedConditional(node.WhenFalse) != null;
     }
 
     /// <summary>
@@ -145,34 +129,32 @@ internal sealed class TernaryLineBreakRewriter : CSharpSyntaxRewriter
     }
 
     /// <summary>
-    /// Breaks the nested conditional a branch holds (<see cref="GetNestedConditional"/>) when it holds no nested conditional
-    /// of its own, rebuilding the parenthesized expressions that wrap it
+    /// Breaks the nested conditional a branch holds (<see cref="SyntaxNodeUtilities.GetNestedConditional"/>) when it holds
+    /// no nested conditional of its own, rebuilding the parenthesized expressions that wrap it
     /// </summary>
     /// <param name="branch">The true or the false branch of a conditional expression</param>
     /// <returns>The branch with its nested conditional broken, or the branch itself when there is nothing to break</returns>
     private ExpressionSyntax BreakNestedConditional(ExpressionSyntax branch)
     {
-        switch (branch)
+        var nested = SyntaxNodeUtilities.GetNestedConditional(branch);
+
+        if (nested == null
+            || HasNestedConditional(nested))
         {
-            case ParenthesizedExpressionSyntax parenthesized:
-                {
-                    var expression = BreakNestedConditional(parenthesized.Expression);
-
-                    return expression == parenthesized.Expression
-                               ? parenthesized
-                               : parenthesized.WithExpression(expression);
-                }
-
-            case ConditionalExpressionSyntax nested when HasNestedConditional(nested) == false:
-                {
-                    return BreakOperatorsOntoOwnLines(nested);
-                }
-
-            default:
-                {
-                    return branch;
-                }
+            return branch;
         }
+
+        ExpressionSyntax original = nested;
+        ExpressionSyntax broken = BreakOperatorsOntoOwnLines(nested);
+
+        while (original != branch
+               && original.Parent is ParenthesizedExpressionSyntax parenthesized)
+        {
+            original = parenthesized;
+            broken = parenthesized.WithExpression(broken);
+        }
+
+        return broken;
     }
 
     /// <summary>

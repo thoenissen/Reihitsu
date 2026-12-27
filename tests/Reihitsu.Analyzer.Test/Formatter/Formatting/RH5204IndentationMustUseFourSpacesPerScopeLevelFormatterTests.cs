@@ -69,12 +69,14 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
     }
 
     /// <summary>
-    /// Verifies that an opening brace followed by a delimited documentation comment on the same line is analyzer-clean and
-    /// formatter-stable, because the comment does not start its line and so does not decide that line's indentation
+    /// Verifies that a delimited documentation comment behind an opening brace is analyzer-clean, because it does not decide
+    /// its line's indentation, and that the formatter moves it onto a line of its own in the column of the member it
+    /// documents
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyOpeningBraceWithDelimitedDocumentationBehindItIsStable()
+    [Requirement("FMT-DOC-001")]
+    public async Task VerifyDelimitedDocumentationBehindOpeningBraceMovesOntoALineOfItsOwn()
     {
         const string source = """
                               internal class Example
@@ -82,8 +84,15 @@ public class RH5204IndentationMustUseFourSpacesPerScopeLevelFormatterTests : For
                                   internal bool Value { get; }
                               }
                               """;
+        const string fixedSource = """
+                                   internal class Example
+                                   {
+                                       /** Doc */
+                                       internal bool Value { get; }
+                                   }
+                                   """;
 
-        await VerifyFormatter(source);
+        await VerifyFormatter(source, fixedSource);
     }
 
     /// <summary>

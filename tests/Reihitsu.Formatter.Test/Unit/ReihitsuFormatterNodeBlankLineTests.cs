@@ -11,7 +11,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> writes back the leading trivia of its target as it
+/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> writes back the leading trivia of its target as it
 /// stands in the document — its blank lines, comments, directives, and documentation comments, also one written behind the
 /// code in front of the target — whatever the token in front of the target or the sibling in front of it in its list, both
 /// for an unchanged target and when a phase before the blank-line phase replaced the target with a detached node
@@ -53,11 +53,11 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the blank line above a property is kept when the documentation-comment phase rewrites a comment inside the property
+    /// Verifies that the blank line above a property is kept, and with it the text of a comment inside the property that documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
-    public async Task KeepsBlankLineAbovePropertyWhenDocumentationCommentInsideIsRewritten()
+    public async Task KeepsBlankLineAbovePropertyAndTextOfDocumentationCommentInside()
     {
         const string input = """
                              public class TestClass
@@ -74,25 +74,50 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
                                  }
                              }
                              """;
+
+        await AssertFormatsTarget(input, input, SelectSingle<PropertyDeclarationSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line above a nested type is kept when the documentation-comment phase rewrites the documentation of a
+    /// member inside the type
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    public async Task KeepsBlankLineAboveNestedTypeWhenDocumentationInsideIsRewritten()
+    {
+        const string input = """
+                             public class TestClass
+                             {
+                                 private string _d;
+
+                                 public class Inner
+                                 {
+                                     /// <summary>Holds the value</summary>
+                                     private int _e;
+                                 }
+                             }
+                             """;
         const string expected = """
                                 public class TestClass
                                 {
                                     private string _d;
 
-                                    public string Description
+                                    public class Inner
                                     {
-                                        set
-                                        {
-                                            /// <summary>
-                                            /// Assigns the value
-                                            /// </summary>
-                                            _d = value;
-                                        }
+                                        /// <summary>
+                                        /// Holds the value
+                                        /// </summary>
+                                        private int _e;
                                     }
                                 }
                                 """;
 
-        await AssertFormatsTarget(input, expected, SelectSingle<PropertyDeclarationSyntax>);
+        await AssertFormatsTarget(input,
+                                  expected,
+                                  root => root.DescendantNodes()
+                                              .OfType<ClassDeclarationSyntax>()
+                                              .Single(type => type.Identifier.ValueText == "Inner"));
     }
 
     /// <summary>
@@ -618,7 +643,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
             {
                 var project = workspace.AddProject("TestProject", LanguageNames.CSharp);
                 var document = project.AddDocument("Test.cs", SourceText.From(NormalizeLineEndings(input, endOfLine)));
-                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken)).Output;
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
                                 (await result.GetTextAsync(TestContext.CancellationToken)).ToString(),
@@ -2754,6 +2779,36 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that comments inside the target that document nothing stay behind the code they were written behind, while
+    /// the code behind them starts its own line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    public async Task KeepsDocumentationCommentsThatDocumentNothingBehindTheCodeInsideTheTarget()
+    {
+        const string input = "class C\n{\n    void M(int a)\n    { /** d */ a++; /** e */ a--;\n        a++; /// f\n        a--;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a)\n    { /** d */\n        a++; /** e */\n        a--;\n        a++; /// f\n        a--;\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, SelectSingle<MethodDeclarationSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that a comment written behind the statement in front of the target statement, which the parser puts into the
+    /// target's leading trivia, stays as written while the target is formatted
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-018")]
+    public async Task KeepsDocumentationCommentBehindTheStatementInFrontOfTheTarget()
+    {
+        const string input = "class C\n{\n    void M(int a, int b)\n    {\n        b++; /** x */\n        a  =  1;\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a, int b)\n    {\n        b++; /** x */\n        a = 1;\n    }\n}";
+
+        await AssertFormatsTarget(input, expected, static root => root.DescendantNodes().OfType<ExpressionStatementSyntax>().Last());
+    }
+
+    /// <summary>
     /// Verifies that a delimited documentation comment written behind the opening brace of a type stays exactly where it is
     /// and that a second node-level pass does not change the result
     /// </summary>
@@ -3144,7 +3199,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     /// <param name="root">The root to search</param>
     /// <param name="name">The declared name</param>
     /// <returns>The type declaration</returns>
-    private static SyntaxNode FindType(SyntaxNode root, string name)
+    private static BaseTypeDeclarationSyntax FindType(SyntaxNode root, string name)
     {
         return root.DescendantNodes().OfType<BaseTypeDeclarationSyntax>().Single(type => type.Identifier.ValueText == name);
     }
@@ -3218,7 +3273,7 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the selected target of the given source through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="source">The source text</param>
     /// <param name="selectTarget">Selects the target node from the document root</param>
@@ -3233,7 +3288,9 @@ public class ReihitsuFormatterNodeBlankLineTests : FormatterTestsBase
 
             Assert.IsNotNull(root, "Expected a syntax root in the test document.");
 
-            var formattingResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, selectTarget(root), TestContext.CancellationToken);
+            var formattingResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     selectTarget(root),
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(formattingResult.Unsupported,
                           $"The formatter must not refuse the target as unsupported: {formattingResult.Unsupported?.Reason}");

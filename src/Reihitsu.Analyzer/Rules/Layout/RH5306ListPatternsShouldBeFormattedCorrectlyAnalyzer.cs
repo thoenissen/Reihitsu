@@ -39,13 +39,23 @@ public class RH5306ListPatternsShouldBeFormattedCorrectlyAnalyzer : DiagnosticAn
     #region Methods
 
     /// <summary>
-    /// Determines whether a list pattern can be formatted safely by the formatter-backed code fix
+    /// Determines whether a list pattern can be formatted safely by the formatter-backed code fix: no comment and no
+    /// directive stands inside it, below the line of the token in front of it, or behind it on its last line, and each of
+    /// its patterns is on one line (RH5306-001). A comment on the line of the token in front belongs to that line
     /// </summary>
     /// <param name="listPattern">List pattern</param>
     /// <returns><see langword="true"/> if formatting is safe; otherwise, <see langword="false"/></returns>
     private static bool CanSafelyFormat(ListPatternSyntax listPattern)
     {
-        return SyntaxNodeUtilities.ContainsNonDocumentationCommentOrDirective(listPattern) == false
+        var openBracket = listPattern.OpenBracketToken;
+        var closeBracket = listPattern.CloseBracketToken;
+        var nextToken = closeBracket.GetNextToken();
+
+        return openBracket.LeadingTrivia.Skip(CommentLineUtilities.CountLeadingTriviaOnPreviousLine(openBracket))
+                                        .Concat(closeBracket.TrailingTrivia)
+                                        .Concat(nextToken.LeadingTrivia.Take(CommentLineUtilities.CountLeadingTriviaOnPreviousLine(nextToken)))
+                                        .Any(SyntaxNodeUtilities.IsCommentOrDirective) == false
+               && SyntaxNodeUtilities.InteriorContainsCommentOrDirective(listPattern) == false
                && SyntaxNodeUtilities.AreAllSingleLine(listPattern.Patterns);
     }
 

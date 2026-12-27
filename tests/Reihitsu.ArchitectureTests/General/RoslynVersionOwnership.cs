@@ -157,7 +157,7 @@ internal static class RoslynVersionOwnership
 
         foreach (var element in document.Descendants())
         {
-            if (_packageItemTypes.Any(itemType => IsNamed(element, itemType)))
+            if (Array.Exists(_packageItemTypes, itemType => IsNamed(element, itemType)))
             {
                 CheckPackageItem(file, element, items, violations);
             }

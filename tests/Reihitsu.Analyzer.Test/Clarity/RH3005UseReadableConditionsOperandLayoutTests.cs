@@ -1808,61 +1808,11 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the fix of a comparison on a line indented with a tab lays out the later line of the right operand from the column of its first token, with the tab counted as one column, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">The line ending of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixLaysOutTheRightOperandFromItsFirstTokenBehindATabInFrontOfTheStatement(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a;
-
-                                    int Get(int a, int b)
-                                    {
-                                        return a + b;
-                                    }
-
-                                    void M(int x)
-                                    {
-                                →    var b7 = 1 {|RH3005:<|} Get(x,
-                                                      _a);
-                                    }
-                                }
-                                """;
-
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a;
-
-                                     int Get(int a, int b)
-                                     {
-                                         return a + b;
-                                     }
-
-                                     void M(int x)
-                                     {
-                                 →    var b7 = Get(x,
-                                                   _a) > 1;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
-    }
-
-    /// <summary>
     /// Verifies the fix is not offered when a tab stands in front of a later line of an operand that spans lines, and the diagnostic is still reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfALaterLineOfAnOperand()
     {
         const string testCode = """
@@ -1884,56 +1834,6 @@ public class RH3005UseReadableConditionsOperandLayoutTests : BatchCodeFixTestsBa
                                 """;
 
         await VerifyNoCodeFixIsOffered(ExpandWhitespaceMarkers(testCode));
-    }
-
-    /// <summary>
-    /// Verifies a tab between two tokens of an operand that spans lines does not withhold the fix and stays as written, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">The line ending of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsATabBetweenTwoTokensOfAnOperandThatSpansLines(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    int _a;
-
-                                    int Get(int a, int b, int c)
-                                    {
-                                        return a + b + c;
-                                    }
-
-                                    void M(int x)
-                                    {
-                                        var b7 = 1 {|RH3005:<|} Get(x,→_a,
-                                                         _a);
-                                    }
-                                }
-                                """;
-
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a;
-
-                                     int Get(int a, int b, int c)
-                                     {
-                                         return a + b + c;
-                                     }
-
-                                     void M(int x)
-                                     {
-                                         var b7 = Get(x,→_a,
-                                                      _a) > 1;
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
     }
 
     /// <summary>

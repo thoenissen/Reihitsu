@@ -5,9 +5,9 @@
 | ID prefix | SHARED-DOC |
 | Status | Active |
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
-| Uses | FMT-DOC-013, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
+| Uses | FMT-DOC-013, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
-This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, and when a description lacks a name. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
+This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
 ## Non-goals
 
@@ -22,7 +22,7 @@ This spec covers the rules that require one kind of element to be documented. It
 
 A rule MUST check the declarations of the element kind it names wherever they are declared — in a namespace, at file level, or nested in a class, struct, interface, record, record struct, union, enum, or extension block — and MUST decide each declaration on its own: whether a containing declaration is documented MUST NOT change whether a nested one is reported.
 
-This requirement covers an element with a single declaration; a partial element declared in several parts — a type, constructor, method, property, indexer, or event — is not covered.
+This requirement covers an element with a single declaration and each part of a method, property, indexer, event, or constructor declared in a defining and an implementing part, which is a declaration of its own here and is judged as SHARED-DOC-022 specifies. A partial type declared in several parts is not covered.
 
 Why: Each element has its own entry in the generated documentation and its own tooltip in the editor. A documented container says nothing about what a nested element is for, and an undocumented container is reported by its own rule.
 
@@ -66,16 +66,17 @@ public union {|RH8035:Shape|}(int, string)
 
 ### SHARED-DOC-002 — Private and non-private groups
 
-A declaration MUST belong to exactly one of two groups, decided by its own modifiers and the kind of declaration that directly contains it:
+A declaration MUST belong to exactly one of two groups, decided by its own kind and modifiers and the kind of declaration that directly contains it:
 
+- the private group, when it is a static constructor — a constructor declaration whose modifiers include `static` — whichever kind of declaration contains it and whichever other modifiers it has;
 - the private group, when its modifiers include `private` and none of `public`, `internal`, `protected`, and `file`, or when it has none of these five modifiers and is declared directly in a class, struct, record, record struct, union, or extension block;
 - the non-private group otherwise — including a `private protected` declaration, a `file` type, and a declaration without any of these five modifiers in a namespace, at file level, or in an interface.
 
 The accessibility of the containing declarations MUST NOT change the group.
 
-This requirement covers every declaration except a static constructor declared in an interface and a partial type declared in several parts.
+This requirement covers every declaration except a partial type declared in several parts.
 
-Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public; a partial type declared in several parts is the exception, because it takes the accessibility that any of its parts declares. A static constructor of a class, struct, record, or union, which takes no access modifier, is private. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
+Why: The split separates what other code can use from the implementation details of one type, so a project can require documentation for the first and decide separately about the second. A `private protected` element is visible to derived types, so other code builds on it. Without a modifier, C# makes an element declared in a class, struct, record, union, or extension block private, and one declared in a namespace or an interface internal or public; a partial type declared in several parts is the exception, because it takes the accessibility that any of its parts declares. A static constructor cannot state an accessibility, in an interface as little as in a class, and no code can call it: it is always an implementation detail of the type that declares it, so the accessibility that other members of that type have by default says nothing about it. The group is decided from the declaration as written, so a nested element keeps its rule when its container's accessibility changes.
 
 Example — RH8001, which checks the non-private group:
 
@@ -192,6 +193,24 @@ public union Holder(int, string)
     public int Visible() => 0;
 
     union {|RH8036:Nested|}(int, long);
+}
+```
+
+Example — RH8018, which checks the constructors of the private group, and RH8020, which checks the methods of the non-private group. The static constructor of an interface is in the private group, while a static method without an access modifier next to it is in the non-private group:
+
+```csharp
+/// <summary>
+/// Contract
+/// </summary>
+public interface I
+{
+    static {|RH8018:I|}()
+    {
+    }
+
+    static void {|RH8020:Run|}()
+    {
+    }
 }
 ```
 
@@ -388,7 +407,7 @@ is reported, and no code fix is offered.
 
 A declaration MUST count as documented when its first documentation comment has a `<summary>` or an `<inheritdoc>` element at its top level, that is, not nested inside another element; an empty element (`<summary/>`) counts. A declaration without documentation comments, and one whose first documentation comment has neither element at its top level, MUST count as undocumented, unless SHARED-DOC-006 or SHARED-DOC-007 applies.
 
-This requirement covers an element with a single declaration whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary` and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace. A partial element declared in several parts — a type, constructor, method, property, indexer, or event — is not covered.
+This requirement covers a declaration whose documentation comments are placed as SHARED-DOC-004 covers and are well-formed XML, with the tag names `summary` and `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part. A partial type declared in several parts is not covered.
 
 Why: `<summary>` is the element every documentation tool shows, and `<inheritdoc>` takes the whole documentation, summary included, from the element it inherits from. Whether the summary also has text is a separate rule (RH8030). A `<summary>` nested in `<remarks>` or another element is not the element's summary, and other elements such as `<remarks>` alone do not give a reader the one-line description a tooltip shows.
 
@@ -686,7 +705,7 @@ public class H
 
 ### SHARED-DOC-011 — Parameters are checked only on documentation without `<inheritdoc>`
 
-A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies.
+A rule that requires each parameter or type parameter of an element to be documented MUST NOT report any of them when the element's declaration has no documentation comment, as SHARED-DOC-004 defines its documentation comments. It MUST NOT report any of them either when the element's documentation has an `<inheritdoc>` element at its top level, whether in its first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part.
 
 This requirement covers documentation comments placed as SHARED-DOC-004 covers that are well-formed XML, with the tag name `inheritdoc` written in lower case, without a namespace prefix, and in no XML namespace.
 
@@ -754,7 +773,7 @@ public static class Extensions
 
 ### SHARED-DOC-012 — A parameter is documented by a top-level element with its name
 
-A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count.
+A parameter MUST count as documented when the element's documentation has a `<param>` element at its top level whose `name` attribute equals the parameter's name, compared character by character and case-sensitively; a type parameter MUST count as documented when it has such a `<typeparam>` element. The parameter's name is the value of its identifier: without the `@` of a verbatim identifier, with a Unicode escape sequence decoded, and with format characters (Unicode category Cf) removed. So `name="class"` documents `@class` and `name="@class"` does not, and `name="a"` documents a parameter declared as `\u0061`. The element MUST count whether it is in the first documentation comment, in a later one, in the content that an `<include>` element brings in, or, for an extension declaration, in the documentation it shares as SHARED-DOC-013 specifies, and whether or not it has text. An element nested inside another element, and one whose `name` differs from the parameter's name, MUST NOT count. For a part of a partial member, the documentation is the one SHARED-DOC-022 gives that part.
 
 This requirement covers a parameter or type parameter with a name, a `name` attribute without white space before or after the name and without a C# Unicode escape sequence (such as `\u0061`) or a format character (Unicode category Cf, such as `&#x200B;`) in it, and documentation comments placed as SHARED-DOC-004 covers that are well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace. An included file is covered when it is well-formed XML and writes the tag names the same way.
 
@@ -1251,9 +1270,11 @@ public class C<T>
 
 A rule that checks whether the `<param>` elements of a declaration's documentation comment match the declaration's parameters, or its `<typeparam>` elements the declaration's type parameters, MUST pair the elements at the top level of the comment, as SHARED-DOC-004 defines the comment, with the parameters by position: the first element with the first parameter, the second element with the second parameter, and so on, counting every element whether or not it has a name. It MUST report an element whose `name` attribute differs from the name of the parameter in the same position, compared as SHARED-DOC-012 compares a `name` attribute with a parameter's name, and an element whose position is after the last parameter. It MUST NOT report an element that has no `name` attribute or whose `name` attribute is empty or only white space, an element nested inside another element, or a parameter that has no element.
 
-This requirement covers a declaration that declares at least one parameter, or at least one type parameter for `<typeparam>` elements, and whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, or a C# identifier that SHARED-DOC-012 covers. A `<param>` element named `value` on an indexer that has a `set` or `init` accessor is not covered.
+The parameters of a declaration are the ones its own parameter list declares, and its type parameters the ones its own type parameter list declares; for an extension block, the parameter is its receiver. A declaration without such a list has none, so every element with a name is after the last parameter and MUST be reported. This includes a part of a partial type whose parameter list another part carries, and a union, whose case types are types and not parameters. A parameter without a name — the receiver of `extension(string)`, or the `__arglist` of a parameter list — still takes its position, and every name differs from it, `__arglist` included.
 
-Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
+This requirement covers a declaration whose leading trivia has one documentation comment, placed as SHARED-DOC-004 covers and well-formed XML, with the tag names `param` and `typeparam` written in lower case, without a namespace prefix, and in no XML namespace; and a `name` attribute whose value is empty, only white space, a C# identifier that SHARED-DOC-012 covers, or `__arglist`. Whether the `value` of a `set` or `init` accessor is a parameter is specified by SHARED-DOC-021.
+
+Why: Readers and documentation tools take the descriptions in the order they are written, and a reader who scans them against the signature attaches each description to the parameter in its position. A description that names no parameter in its position, or that comes after the last one, describes something the signature does not have there. That holds just the same when the signature has no parameters at all: the description documents something that does not exist. The compiler binds no element to a parameter without a name. A partial type's documentation is read part by part in its files, and the compiler warns about a `<param>` element on the part that does not carry the parameter list, and only there. An element without a name is reported by the rule that requires the name, and a parameter without a description by the rule that requires one, so neither is reported twice.
 
 Example — RH8102 and RH8109:
 
@@ -1306,6 +1327,93 @@ public class Pair<TFirst, TSecond>
 }
 ```
 
+Example — RH8102 and RH8109, on declarations without parameters or type parameters:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+/// {|RH8102:<param name="z">Z</param>|}
+/// {|RH8109:<typeparam name="T">T</typeparam>|}
+public class Service
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8102:<param name="a">A</param>|}
+    /// {|RH8109:<typeparam name="T">T</typeparam>|}
+    public void Run()
+    {
+    }
+}
+```
+
+Example — RH8102, on the parts of a partial type; only the first part carries the parameter list:
+
+```csharp
+/// <summary>
+/// Point
+/// </summary>
+/// <param name="x">X</param>
+public partial class Point(int x)
+{
+    public int X { get; } = x;
+}
+
+/// <remarks>
+/// Second part
+/// </remarks>
+/// {|RH8102:<param name="x">X</param>|}
+public partial class Point
+{
+}
+```
+
+Example — RH8102, on extension blocks with and without a named receiver:
+
+```csharp
+/// <summary>
+/// Extensions
+/// </summary>
+public static class Extensions
+{
+    /// <summary>
+    /// Integer values
+    /// </summary>
+    /// <param name="value">Value</param>
+    extension(int value)
+    {
+    }
+
+    /// <summary>
+    /// Text values
+    /// </summary>
+    /// {|RH8102:<param name="value">Value</param>|}
+    extension(string)
+    {
+    }
+}
+```
+
+Example — RH8102, on a parameter list that ends with `__arglist`:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public static class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="a">A</param>
+    /// {|RH8102:<param name="__arglist">Arguments</param>|}
+    public static void Run(int a, __arglist)
+    {
+    }
+}
+```
+
 ### SHARED-DOC-016 — A parameter description names its parameter
 
 A rule that requires the `<param>` or `<typeparam>` elements of a declaration's documentation comment to name a parameter MUST report each such element at the top level of the comment, as SHARED-DOC-004 defines the comment, that has no `name` attribute or whose `name` attribute is empty or only white space. The attribute name MUST be matched case-sensitively, so an element that has only a `Name` attribute has no `name` attribute. An element nested inside another element MUST NOT be reported.
@@ -1344,7 +1452,7 @@ public class C<T>
 
 An XML element of a documentation comment that is written with a start tag MUST count as having an end tag of its own only when the parser closes it with an end tag that carries the name of its start tag. Such an element without an end tag, and one that the parser closes with an end tag of another name — `<returns>` in `<remarks><returns>Nothing</remarks>`, which `</remarks>` closes — has no end tag of its own. The names MUST be compared as the compiler reads XML: exactly, prefix and local name, character by character, so `</returns>` is no end tag of its own for `<Returns>`. The code fixes of RH8107, RH8202, and RH8204 MUST NOT be offered for a reported element that has no end tag of its own, and the code fix of RH8309 MUST NOT be offered when any top-level element of the reported comment has no end tag of its own, whether or not the fix would move it; the diagnostic is still reported. An empty element, such as `<returns/>`, `<value/>`, or `<placeholder/>`, needs no end tag, and this requirement does not withhold a fix for it.
 
-Why: An end tag with another name belongs to an element around the reported one, and an element without an end tag runs to the end of the comment. An empty element ends where it is written, so removing it touches nothing else. Removing or unwrapping the reported element up to where the parser ends it would also remove the end tag of the element around it, or the documentation and the code that follow it. Moving the element up to where the parser ends it would carry an end tag of another name with it, or take the documentation and the declaration that follow it into the element. A comment with a top-level element that has no end tag of its own is incomplete documentation, which the author corrects by hand and the formatter leaves as written (FMT-DOC-013), so the RH8309 fix is withheld for it even when that element would keep its position. Documentation XML is read the way the compiler reads it, and XML names are case-sensitive.
+Why: An end tag with another name belongs to an element around the reported one, and an element without an end tag runs to the end of the comment. An empty element ends where it is written, so removing it touches nothing else. Removing or unwrapping the reported element up to where the parser ends it would also remove the end tag of the element around it, or the documentation and the code that follow it. Moving the element up to where the parser ends it would carry an end tag of another name with it, or take the documentation and the declaration that follow it into the element. A comment with a top-level element that has no end tag of its own is incomplete documentation, which the author corrects by hand and the formatter does not lay out (FMT-DOC-013), so the RH8309 fix is withheld for it even when that element would keep its position. Documentation XML is read the way the compiler reads it, and XML names are case-sensitive.
 
 Example — RH8107 reports the `<returns>` element of the `void` method, which `</remarks>` closes:
 
@@ -1469,7 +1577,9 @@ public class C
 
 A code fix that removes a reported documentation element MUST remove the element. When the element occupies its lines alone — nothing but the documentation exterior (`///`, `*`) and white space before it on its first line, nothing but white space after it on its last line — the fix MUST remove those whole lines. Otherwise it MUST remove the element and the horizontal white space that separates it from the content it shares a line with, and keep that content. The code fixes of RH8107 and RH8202 remove their reported element this way.
 
-Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays.
+The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole.
+
+Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays. Another reported element is content like any other until its own fix is applied: each has its own diagnostic, and a fix corrects what its diagnostic marks.
 
 Example — the RH8107 fix:
 
@@ -1507,6 +1617,60 @@ public class C
 
     /// <summary>Runs</summary>
     public void Run2()
+    {
+    }
+}
+```
+
+Example — several reported elements, for the RH8107 fix:
+
+```csharp
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// {|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|}
+    public void Run()
+    {
+    }
+
+    /// <summary>Stops</summary> {|RH8107:<returns>First</returns>|} {|RH8107:<returns>Second</returns>|}
+    public void Stop()
+    {
+    }
+
+    /// <summary>
+    /// Pauses
+    /// </summary>
+    /// {|RH8107:<returns>Outer {|RH8107:<returns>Inner</returns>|}</returns>|}
+    public void Pause()
+    {
+    }
+}
+```
+
+The fix of the first element of `Run` leaves the line `/// <returns>Second</returns>`, the fix of the first element of `Stop` leaves `/// <summary>Stops</summary> <returns>Second</returns>`, and the fix of the inner element of `Pause` leaves `/// <returns>Outer</returns>`; what is left is still reported. The fix of the outer element of `Pause` removes the inner one with it. Fix All gives
+
+```csharp
+public class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public void Run()
+    {
+    }
+
+    /// <summary>Stops</summary>
+    public void Stop()
+    {
+    }
+
+    /// <summary>
+    /// Pauses
+    /// </summary>
+    public void Pause()
     {
     }
 }
@@ -1621,3 +1785,989 @@ public union Result<T>(T, string);
 ```
 
 is not reported: RH8035 does not report `Shape`, although it has no `<summary>`; RH8203 reports neither `<inheritdoc/>`; RH8108 reports nothing for `Result`. With the tag names in lower case the outcome is the same; without the parameter elements, RH8035 reports `Shape` and RH8203 reports the `<inheritdoc/>` of `Holder`.
+
+### SHARED-DOC-020 — Documentation elements are checked on every declaration that can be documented
+
+A rule that uses this requirement MUST check the documentation comment of every declaration for which the compiler generates a documentation entry, whatever the kind of the declaration: a class, struct, interface, record, record struct, union, enum, or delegate; a constructor, destructor, method, property, indexer, field, event, operator, or conversion operator; an enum member; and an extension block. Whether the declaration has parameters or type parameters, its accessibility, and whether it explicitly implements an interface member MUST NOT change whether it is checked. Declarations that share one entry — the parts of a partial type or member, and the extension blocks that the compiler merges as SHARED-DOC-013 states — MUST each be checked on their own, by the documentation comment each one carries. The defining part of a partial constructor is not checked, as SHARED-DIAG-013 states.
+
+A documentation comment in front of code for which the compiler generates no documentation entry — a namespace, an accessor, a parameter, or a local function — MUST NOT be reported.
+
+Why: The element describes something the declaration does not have, describes it without saying what it is, or repeats what the summary says, and that is wrong in every documentation entry a reader opens. A boundary by declaration kind would report an element on a class and pass over the same element on an interface. An explicit implementation is exempt only from having to be documented (SHARED-DOC-009); what is written on it can be wrong like any other documentation. A documentation comment without an entry never reaches the generated documentation, whatever its elements say; the compiler warns about the comment as a whole.
+
+Example — RH8102, RH8103, RH8109, RH8110, and RH8202:
+
+```csharp
+using System;
+
+/// <summary>
+/// Contract
+/// </summary>
+/// {|RH8103:<param>Unnamed</param>|}
+/// {|RH8202:<value>Contract</value>|}
+public interface IContract
+{
+    /// <summary>
+    /// Count
+    /// </summary>
+    /// {|RH8102:<param name="count">Count</param>|}
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    int Count { get; }
+}
+
+/// <summary>
+/// Color
+/// </summary>
+/// {|RH8102:<param name="shade">Shade</param>|}
+public enum Color
+{
+    /// <summary>
+    /// Red
+    /// </summary>
+    /// {|RH8102:<param name="shade">Shade</param>|}
+    /// {|RH8103:<param>Unnamed</param>|}
+    /// {|RH8109:<typeparam name="T">Type</typeparam>|}
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    /// {|RH8202:<value>Red</value>|}
+    Red
+}
+
+/// <summary>
+/// Service
+/// </summary>
+public class Service : IContract
+{
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// {|RH8109:<typeparam name="T">Type</typeparam>|}
+    private int _size;
+
+    /// <summary>
+    /// Creates the service
+    /// </summary>
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    public Service()
+    {
+        _size = 1;
+    }
+
+    /// <summary>
+    /// Releases the service
+    /// </summary>
+    /// {|RH8103:<param>Unnamed</param>|}
+    ~Service()
+    {
+    }
+
+    /// <summary>
+    /// Changed
+    /// </summary>
+    /// {|RH8102:<param name="handler">Handler</param>|}
+    public event EventHandler Changed;
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    /// {|RH8202:<value>Count</value>|}
+    int IContract.Count => _size;
+
+    /// <summary>
+    /// Raises the event
+    /// </summary>
+    public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+}
+```
+
+Example — RH8102, RH8103, RH8109, RH8110, and RH8202, on extension blocks:
+
+```csharp
+using System.Collections.Generic;
+
+/// <summary>
+/// Extensions
+/// </summary>
+public static class Extensions
+{
+    /// <summary>
+    /// Lists
+    /// </summary>
+    /// {|RH8109:<typeparam name="TItem">Element</typeparam>|}
+    /// {|RH8110:<typeparam>Unnamed</typeparam>|}
+    /// {|RH8102:<param name="list">List</param>|}
+    /// {|RH8103:<param>Unnamed</param>|}
+    /// {|RH8202:<value>Lists</value>|}
+    extension<T>(List<T> values)
+    {
+    }
+
+    /// <summary>
+    /// Sets
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="values">Values</param>
+    extension<T>(HashSet<T> values)
+    {
+    }
+}
+```
+
+Example — RH8102, on two extension blocks that the compiler merges into one entry:
+
+```csharp
+/// <summary>
+/// Extensions
+/// </summary>
+public static class Extensions
+{
+    /// <summary>
+    /// Integer values
+    /// </summary>
+    /// {|RH8102:<param name="number">Number</param>|}
+    extension(int value)
+    {
+    }
+
+    /// <remarks>
+    /// Second block
+    /// </remarks>
+    /// {|RH8102:<param name="number">Number</param>|}
+    extension(int value)
+    {
+    }
+}
+```
+
+Example — documentation comments for which the compiler generates no documentation entry:
+
+```csharp
+/// <param name="a">On a namespace</param>
+/// <value>On a namespace</value>
+namespace N
+{
+    public class C
+    {
+        public int Size
+        {
+            /// <param name="b">On an accessor</param>
+            /// <value>On an accessor</value>
+            get => 0;
+        }
+
+        public void Run(
+            /// <typeparam name="T">On a parameter</typeparam>
+            int a)
+        {
+            /// <param>On a local function</param>
+            void Local()
+            {
+            }
+
+            Local();
+        }
+    }
+}
+```
+
+is not reported.
+
+### SHARED-DOC-021 — The `value` of a setter is a parameter
+
+A rule that pairs `<param>` elements with parameters as SHARED-DOC-015 specifies MUST count the `value` of a `set` or `init` accessor as a parameter named `value` that follows the parameters of the declaration: it is the only parameter of a property that has such an accessor, and the last one of such an indexer. Its position counts like that of every other parameter: a `<param name="value">` element in that position MUST NOT be reported, one in any other position MUST be reported, and so MUST an element with another name in that position. A property or indexer without a `set` or `init` accessor, and an event, whatever its accessors, MUST NOT have this parameter, so a `<param name="value">` element behind their parameters is reported.
+
+The `value` is a parameter only for this pairing. A rule that requires each parameter to be documented, such as RH8101, MUST NOT count it, so a `value` without a `<param>` element is not reported.
+
+This requirement covers what SHARED-DOC-015 covers.
+
+Why: The setter really has a parameter named `value`, and the compiler binds the element to it, so the element describes something that exists. It is the last parameter the setter receives, so a reader who scans the descriptions against the signature expects its description last; a misplaced one misleads like any other. What `value` means follows from the summary of the property or indexer, so nobody has to describe it. Without a setter, and on an event, the compiler binds the element to nothing and warns about it.
+
+Example — RH8102:
+
+```csharp
+using System;
+
+/// <summary>
+/// Box
+/// </summary>
+public class Box
+{
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// <param name="value">New size</param>
+    public int Size { get; set; }
+
+    /// <summary>
+    /// Width
+    /// </summary>
+    /// <param name="value">Initial width</param>
+    public int Width { get; init; }
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    /// {|RH8102:<param name="value">Count</param>|}
+    public int Count { get; }
+
+    /// <summary>
+    /// Weight
+    /// </summary>
+    /// {|RH8102:<param name="other">Weight</param>|}
+    public int Weight { get; set; }
+
+    /// <summary>
+    /// Changed
+    /// </summary>
+    /// {|RH8102:<param name="value">Handler</param>|}
+    public event EventHandler Changed
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="index">Index</param>
+    /// <param name="value">New item</param>
+    public int this[int index]
+    {
+        get => index;
+        set
+        {
+        }
+    }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="index">Index</param>
+    /// {|RH8102:<param name="value">Item</param>|}
+    public int this[long index] => 0;
+}
+```
+
+Example — RH8102, on a `value` that does not stand directly behind the parameters:
+
+```csharp
+/// <summary>
+/// Grid
+/// </summary>
+public class Grid
+{
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// {|RH8102:<param name="value">New item</param>|}
+    public int this[int index] { get => index; set { } }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// {|RH8102:<param name="value">New item</param>|}
+    /// {|RH8102:<param name="index">Index</param>|}
+    public int this[long index] { get => 0; set { } }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="x">Column</param>
+    /// {|RH8102:<param name="value">New item</param>|}
+    public int this[int x, int y] { get => 0; set { } }
+
+    /// <summary>
+    /// Size
+    /// </summary>
+    /// {|RH8102:<param name="other">Other</param>|}
+    /// {|RH8102:<param name="value">New size</param>|}
+    public int Size { get; set; }
+
+    /// <summary>
+    /// Width
+    /// </summary>
+    /// <param name="value">New width</param>
+    /// {|RH8102:<param name="value">New width again</param>|}
+    public int Width { get; set; }
+
+    /// <summary>
+    /// Height
+    /// </summary>
+    /// <param>Unnamed</param>
+    /// {|RH8102:<param name="value">New height</param>|}
+    public int Height { get; set; }
+}
+```
+
+Example — RH8101, on an indexer whose `value` is not described:
+
+```csharp
+/// <summary>
+/// Grid
+/// </summary>
+public class Grid
+{
+    /// <summary>
+    /// Item
+    /// </summary>
+    /// <param name="index">Index</param>
+    public int this[int index] { get => index; set { } }
+}
+```
+
+is not reported.
+
+### SHARED-DOC-022 — A part of a partial member is judged by its own documentation
+
+A rule that reports a declaration because its documentation lacks an element the rule requires — a summary, or the description of a parameter, a type parameter, or the return value — MUST judge each part of a method, property, indexer, event, or constructor that is declared with the `partial` modifier in a defining and an implementing part by that part's own documentation, as the second paragraph of SHARED-DIAG-004 states: the documentation comments of that part, as SHARED-DOC-004 defines them, and the content their `<include>` elements bring in. A part MUST be reported exactly when the rule would report a declaration in one part that carries the same documentation. What the other part's documentation holds — every required element, only some of them, or `<inheritdoc>` — and whether the other part has a documentation comment at all MUST NOT change whether a part is reported; when both parts lack the element, both are reported, each located on itself. A part without a documentation comment is therefore undocumented for a rule that requires a summary (SHARED-DOC-005) and is not reported by a rule that requires the description of a parameter, a type parameter, or the return value. The names that a part's `<param>` and `<typeparam>` elements have to match are the names that part declares.
+
+Which parts a rule can report is not changed. The defining part of a partial constructor is not reported (SHARED-DIAG-013), and a part in generated code is not reported (SHARED-DIAG-001). When only the file that holds one part is generated, by its name or its `<auto-generated>` comment, the part in the other file is still judged as the first paragraph states. When either part carries the `[GeneratedCode]` attribute, neither part is reported, because the attribute marks the whole member as generated.
+
+This requirement covers every documentation comment that a part of a partial member carries. It decides which documentation the part is judged by, not the verdict on documentation that the rule's own requirements leave open, such as XML that is not well-formed, an element or a `name` attribute written in a form they do not cover, an included file that is not well-formed XML, or an ordinary comment, a preprocessor directive, or disabled text between two documentation comments. For such documentation, it states one thing: the part MUST be reported exactly when the rule would report a declaration in one part that has the same leading trivia, whatever the other part carries. The parts of a partial type are not covered.
+
+Why: Each part of a partial member carries a documentation comment of its own, written and read where that part stands, and both can be incomplete independently. The compiler documents the member with only one of the two comments — the implementing part's whenever that part has one — so a verdict read from the member marks a parameter as undocumented directly below the `<param>` element that describes it, stays silent about a part whose comment describes nothing, and gives the same two comments a different result when the parts swap them. Judged by its own comment, each part gets the verdict its reader can check in front of it. Where something other than white space stands between two documentation comments, the compiler reads only the comments behind it; a part whose comments were all joined would count elements that the compiler ignores, and moving a member's comment to a part would change its verdict. The compiler likewise keeps no element of documentation whose XML is not well-formed; judged by the other part's comment instead, a broken comment would be reported or not depending on what stands elsewhere, while the same comment on a declaration in one part always has the same verdict. The price is that a member that inherits no documentation needs its full description on both hand-written parts: each part needs a comment with a summary, and `<inheritdoc/>` stands for the description only where there is one to inherit (RH8203).
+
+Example — RH8101, RH8105, and RH8108:
+
+```csharp
+/// <summary>
+/// Contract
+/// </summary>
+public interface I
+{
+    /// <summary>
+    /// Reads
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    int Read<T>(int value);
+
+    /// <summary>
+    /// Writes
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    int Write<T>(int value);
+}
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C : I
+{
+    /// <summary>
+    /// Converts
+    /// </summary>
+    public partial {|RH8105:int|} Convert<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <summary>
+    /// Converts
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    public partial int Convert<T>(int value) => 0;
+
+    /// <summary>
+    /// Parses
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    public partial int Parse<T>(int value);
+
+    /// <summary>
+    /// Parses
+    /// </summary>
+    public partial {|RH8105:int|} Parse<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <summary>
+    /// Reads
+    /// </summary>
+    public partial {|RH8105:int|} Read<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <inheritdoc/>
+    public partial int Read<T>(int value) => 0;
+
+    /// <inheritdoc/>
+    public partial int Write<T>(int value);
+
+    /// <summary>
+    /// Writes
+    /// </summary>
+    public partial {|RH8105:int|} Write<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <summary>
+    /// Counts
+    /// </summary>
+    public partial {|RH8105:int|} Count<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <summary>
+    /// Counts
+    /// </summary>
+    public partial {|RH8105:int|} Count<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <summary>
+    /// Sums
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    /// <returns>Result</returns>
+    public partial int Sum<T>(int value);
+
+    public partial int Sum<T>(int value) => 0;
+}
+```
+
+Example — RH8101, RH8105, and RH8108, with a file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <members>
+        <member name="Full">
+            <summary>From the file</summary>
+            <typeparam name="T">Element</typeparam>
+            <param name="value">Value</param>
+            <returns>Result</returns>
+        </member>
+        <member name="Summary">
+            <summary>From the file</summary>
+        </member>
+    </members>
+</doc>
+```
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+    public partial int Convert<T>(int value);
+
+    /// <summary>
+    /// Converts
+    /// </summary>
+    public partial {|RH8105:int|} Convert<{|RH8108:T|}>(int {|RH8101:value|}) => 0;
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+    public partial {|RH8105:int|} Parse<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Full"]/*'/>
+    public partial int Parse<T>(int value) => 0;
+}
+```
+
+Example — RH8101, where the implementing parts of `Run` and `Stop` lie in a file that is generated by its `<auto-generated>` comment; the file with the defining parts:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="value">Value</param>
+    public partial void Run(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop(int {|RH8101:value|});
+}
+```
+
+The generated file, in which nothing is reported:
+
+```csharp
+// <auto-generated/>
+public partial class C
+{
+    /// <remarks>
+    /// Generated
+    /// </remarks>
+    public partial void Run(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    /// <param name="value">Value</param>
+    public partial void Stop(int value)
+    {
+    }
+}
+```
+
+Example — RH8101, where one part carries the `[GeneratedCode]` attribute:
+
+```csharp
+using System.CodeDom.Compiler;
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public partial void Run(int value);
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    [GeneratedCode("Generator", "1.0")]
+    public partial void Run(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    [GeneratedCode("Generator", "1.0")]
+    public partial void Stop(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop(int value)
+    {
+    }
+}
+```
+
+is not reported.
+
+Example — RH8017, RH8020, RH8022, RH8024, and RH8028; the defining part of a constructor is not reported (SHARED-DIAG-013):
+
+```csharp
+using System;
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial C(int size);
+
+    /// <summary>
+    /// Creates
+    /// </summary>
+    public partial C(int size)
+    {
+    }
+
+    /// <summary>
+    /// Creates
+    /// </summary>
+    public partial C(string name);
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial {|RH8017:C|}(string name)
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Run|}();
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    public partial void Run()
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop();
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Stop|}()
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Reset|}();
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Reset|}()
+    {
+    }
+
+    public partial void {|RH8020:Close|}();
+
+    /// <summary>
+    /// Closes
+    /// </summary>
+    public partial void Close()
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public override partial string {|RH8020:ToString|}();
+
+    /// <inheritdoc/>
+    public override partial string ToString() => "";
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial int {|RH8022:Count|} { get; }
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    public partial int Count => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial int {|RH8024:this|}[int index] { get; }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    public partial int this[int index] => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial event Action {|RH8028:Changed|};
+
+    /// <summary>
+    /// Raised after a change
+    /// </summary>
+    public partial event Action Changed
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+}
+```
+
+Example — RH8018, RH8021, RH8023, RH8025, and RH8029, the rules for the private group:
+
+```csharp
+using System;
+
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Creates
+    /// </summary>
+    private partial C(int size);
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial {|RH8018:C|}(int size)
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    partial void {|RH8021:Run|}();
+
+    /// <summary>
+    /// Runs
+    /// </summary>
+    partial void Run()
+    {
+    }
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial int {|RH8023:Count|} { get; }
+
+    /// <summary>
+    /// Count
+    /// </summary>
+    private partial int Count => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial int {|RH8025:this|}[int index] { get; }
+
+    /// <summary>
+    /// Item
+    /// </summary>
+    private partial int this[int index] => 0;
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    private partial event Action {|RH8029:Changed|};
+
+    /// <summary>
+    /// Raised after a change
+    /// </summary>
+    private partial event Action Changed
+    {
+        add
+        {
+        }
+        remove
+        {
+        }
+    }
+}
+```
+
+Example — RH8020 and RH8022, with a file `docs.xml` next to the source:
+
+```xml
+<doc>
+    <members>
+        <member name="Summary">
+            <summary>From the file</summary>
+        </member>
+        <member name="Remarks">
+            <remarks>From the file</remarks>
+        </member>
+    </members>
+</doc>
+```
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+    public partial void Run();
+
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void {|RH8020:Run|}()
+    {
+    }
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Remarks"]/*'/>
+    public partial int {|RH8022:Count|} { get; }
+
+    /// <include file='docs.xml' path='doc/members/member[@name="Summary"]/*'/>
+    public partial int Count => 0;
+}
+```
+
+Example — RH8101, with an ordinary comment between two documentation comments; each part of `Start` gets the verdict of `Run`, and each part of `Stop` the verdict of `Close`:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public void Run(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void Start(int {|RH8101:value|});
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <param name="value">Value</param>
+    // Note
+    /// <remarks>
+    /// Remarks
+    /// </remarks>
+    public partial void Start(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Closes
+    /// </summary>
+    // Note
+    /// <param name="value">Value</param>
+    public void Close(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    // Note
+    /// <param name="value">Value</param>
+    public partial void Stop(int value)
+    {
+    }
+}
+```
+
+Example — RH8101, RH8108, and RH8020, with XML that is not well-formed; the defining part of `Start` gets the verdict of `Run`, and that of `Stop`, which is complete, is not reported although the implementing part's comment is broken:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs a & b
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    public void Run<{|RH8108:T|}>(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Starts a & b
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    public partial void Start<{|RH8108:T|}>(int {|RH8101:value|});
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    public partial void Start<T>(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    public partial void Stop<T>(int value);
+
+    /// <summary>
+    /// Stops a & b
+    /// </summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="value">Value</param>
+    public partial void Stop<{|RH8108:T|}>(int {|RH8101:value|})
+    {
+    }
+
+    /// <remarks>
+    /// Closes a & b
+    /// </remarks>
+    public partial void {|RH8020:Close|}();
+
+    /// <summary>
+    /// Closes
+    /// </summary>
+    public partial void Close()
+    {
+    }
+}
+```
+
+Example — RH8101, with a `name` attribute and a tag name in a form that SHARED-DOC-012 leaves open; the defining part of `Start` gets the verdict of `Run`, and that of `Stop` the verdict of `Close`:
+
+```csharp
+/// <summary>
+/// Service
+/// </summary>
+public partial class C
+{
+    /// <summary>
+    /// Runs
+    /// </summary>
+    /// <param name=" value ">Value</param>
+    public void Run(int {|RH8101:value|})
+    {
+    }
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <param name=" value ">Value</param>
+    public partial void Start(int {|RH8101:value|});
+
+    /// <summary>
+    /// Starts
+    /// </summary>
+    /// <param name="value">Value</param>
+    public partial void Start(int value)
+    {
+    }
+
+    /// <summary>
+    /// Closes
+    /// </summary>
+    /// <Param name="value">Value</Param>
+    public void Close(int value)
+    {
+    }
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    /// <Param name="value">Value</Param>
+    public partial void Stop(int value);
+
+    /// <summary>
+    /// Stops
+    /// </summary>
+    public partial void Stop(int {|RH8101:value|})
+    {
+    }
+}
+```

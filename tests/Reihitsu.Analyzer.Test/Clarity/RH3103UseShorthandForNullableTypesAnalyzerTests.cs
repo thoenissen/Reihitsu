@@ -358,38 +358,36 @@ public class RH3103UseShorthandForNullableTypesAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifying comments inside a Nullable generic in typeof are preserved by the fix
+    /// Verifying comments inside a Nullable generic in typeof are preserved by the fix, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3103-004")]
     public async Task NullableGenericInTypeofPreservesInnerComments()
     {
-        const string testCode = """
-                                using System;
+        const string source = """"
+                              using System;
 
-                                public class Test
-                                {
-                                    public Type GetType()
-                                    {
-                                        return typeof({|#0:Nullable</* before */ int /* after */>|});
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  string M() => $"""
+                                      {typeof({|RH3103:Nullable</* before */ int /* after */>|})}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
 
-        const string fixedCode = """
-                                 using System;
+                                   class C
+                                   {
+                                       string M() => $"""
+                                           {typeof(/* before */ int /* after */?)}
+                                           """;
+                                   }
+                                   """";
 
-                                 public class Test
-                                 {
-                                     public Type GetType()
-                                     {
-                                         return typeof(/* before */ int /* after */?);
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3103UseShorthandForNullableTypesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -826,13 +824,12 @@ public class RH3103UseShorthandForNullableTypesAnalyzerTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the fix writes <c>T?</c> for unqualified and qualified names and keeps the block comments inside the
-    /// angle brackets next to the type argument
+    /// Verifies the specification example: the fix writes <c>T?</c> for unqualified and qualified names
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3103-004")]
-    public async Task FixWritesTheShorthandAndKeepsTheCommentsAroundTheTypeArgument()
+    public async Task FixWritesTheShorthand()
     {
         const string testCode = """
                                 using System;
@@ -841,7 +838,6 @@ public class RH3103UseShorthandForNullableTypesAnalyzerTests : BatchCodeFixTests
                                 {
                                     {|RH3103:Nullable<int>|} _a;
                                     {|RH3103:System.Nullable<DateTime>|} _b;
-                                    {|RH3103:Nullable</* a */ int /* b */>|} _c;
                                 }
                                 """;
 
@@ -852,11 +848,32 @@ public class RH3103UseShorthandForNullableTypesAnalyzerTests : BatchCodeFixTests
                                  {
                                      int? _a;
                                      DateTime? _b;
-                                     /* a */ int /* b */? _c;
                                  }
                                  """;
 
         await Verify(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: block comments inside the angle brackets share the line that the fix would change,
+    /// so the type is reported and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3103-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentsInsideTheAngleBracketsWithholdTheFix()
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  {|RH3103:Nullable</* a */ int /* b */>|} _c;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>

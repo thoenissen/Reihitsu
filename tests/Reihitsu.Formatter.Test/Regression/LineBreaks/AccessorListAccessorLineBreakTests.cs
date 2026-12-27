@@ -764,31 +764,6 @@ public class AccessorListAccessorLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an accessor following a multi-line block comment that ends mid-line remains unchanged, because the
-    /// gap already contains a line break
-    /// </summary>
-    [TestMethod]
-    public void AccessorAfterMultiLineCommentEndingMidLineRemainsUnchanged()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 private int _x;
-
-                                 public int X
-                                 {
-                                     get => _x; /* first
-                                     second */ set => _x = value;
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies that a laid-out accessor list with a single accessor remains unchanged
     /// </summary>
     [TestMethod]

@@ -11,7 +11,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and
+/// Tests that the node-level entry points <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> and
 /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> lay out the node they format at its own column, with
 /// every line in the column the indentation phase gives it and no line moved after the last phase, apart from the leading
 /// trivia <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> writes back as in the document
@@ -840,6 +840,67 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that a comment of the context that touches code in front of the target stays as written during the layout too: a
+    /// link of the target aligned to an anchor in front of it stands under that anchor's column in the document, while a comment
+    /// inside the target gets its missing space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task ChainTargetBehindACommentThatTouchesCodeAlignsTheWrappedLinkUnderTheWrittenAnchor()
+    {
+        const string input = "class C\n{\n    void M(A a)\n    {\n        a/* c */?.B[0/* i */]\n          .C = 5;\n    }\n}";
+        const string expected = "class C\n{\n    void M(A a)\n    {\n        a/* c */?.B[0 /* i */]\n                .C = 5;\n    }\n}";
+
+        await AssertFormatsTargetWithContext(input,
+                                             expected,
+                                             root => SelectOutermostConditionalAccess(root).WhenNotNull,
+                                             SelectOutermostConditionalAccess);
+    }
+
+    /// <summary>
+    /// Verifies that a comment of the context that touches the parameter target from the front, and one that touches the parameter
+    /// in front of it, stay as written, and that the target's wrapped binary operator stands under the value
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task ParameterTargetBehindCommentsThatTouchCodeAlignsTheWrappedOperatorUnderTheValue()
+    {
+        const string input = "class C\n{\n    void M(int a/* c */,/* d */int b =\n               1\n               + 2)\n    {\n    }\n}";
+        const string expected = "class C\n{\n    void M(int a/* c */,/* d */int b = 1\n                                       + 2)\n    {\n    }\n}";
+
+        await AssertFormatsTargetWithContext(input,
+                                             expected,
+                                             root => root.DescendantNodes().OfType<ParameterSyntax>().Last(),
+                                             SelectSingle<ParameterListSyntax>);
+    }
+
+    /// <summary>
+    /// Verifies that a comment of the context that touches the enum member target from the front, and one that touches the member
+    /// in front of it, stay as written, and that the target's wrapped binary operator stands under the value
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task EnumMemberTargetBehindCommentsThatTouchCodeAlignsTheWrappedOperatorUnderTheValue()
+    {
+        const string input = "enum E\n{\n    A = 1/* c */,/* d */B =\n        1\n        + 2\n}";
+        const string expected = "enum E\n{\n    A = 1/* c */,/* d */B = 1\n                            + 2\n}";
+
+        await AssertFormatsTargetWithContext(input,
+                                             expected,
+                                             SelectEnumMemberB,
+                                             SelectSingle<EnumDeclarationSyntax>);
+    }
+
+    /// <summary>
     /// Verifies the second way of FMT-PIPE-017 with a line break: an enum member target behind the opening brace, which the
     /// context's layout puts on a line of its own, stays on that line in its column, and its wrapped binary operator stands
     /// under the value
@@ -860,8 +921,8 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second way of FMT-PIPE-017 with spacing: a declarator target behind its type and several spaces, which
-    /// the context's layout reduces to one, keeps them, and its wrapped argument stands under the first argument
+    /// Verifies that a declarator target behind its type and several spaces keeps them, although document-level formatting
+    /// would reduce them to one, and its wrapped argument stands under the first argument
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -878,9 +939,9 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the second way of FMT-PIPE-017 with spacing: a local function target behind a label and several spaces,
-    /// with the labeled statement as context, keeps those spaces, its wrapped parameter stands under the first parameter,
-    /// and its block, which the depth places, starts in the column of the label's line
+    /// Verifies that a local function target behind a label and several spaces, with the labeled statement as context, keeps
+    /// those spaces, although document-level formatting would reduce them to one, its wrapped parameter stands under the first
+    /// parameter, and its block, which the depth places, starts in the column of the label's line
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
@@ -1113,6 +1174,16 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Selects the first conditional access in the root
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <returns>The conditional access</returns>
+    private static ConditionalAccessExpressionSyntax SelectOutermostConditionalAccess(SyntaxNode root)
+    {
+        return root.DescendantNodes().OfType<ConditionalAccessExpressionSyntax>().First();
+    }
+
+    /// <summary>
     /// Selects the enum member <c>B</c> in the root
     /// </summary>
     /// <param name="root">Syntax root</param>
@@ -1123,7 +1194,7 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> under LF and CRLF and
+    /// Formats the selected target through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> under LF and CRLF and
     /// asserts the document's text after one pass, and that a second pass leaves it unchanged
     /// </summary>
     /// <param name="inputWithLf">Input with LF line endings</param>
@@ -1229,11 +1300,13 @@ public class ReihitsuFormatterNodeColumnTests : FormatterTestsBase
 
             var target = selectTarget(root);
             var result = selectContext == null
-                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
+                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                  target,
+                                                                                  cancellationToken: TestContext.CancellationToken)).Output
                              : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                              target,
                                                                                              selectContext(root),
-                                                                                             TestContext.CancellationToken)).Output;
+                                                                                             cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

@@ -1,4 +1,6 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -147,8 +149,8 @@ public class RH5403StatementMustNotBeOnSingleLineLineEndingTests : BatchCodeFixT
     }
 
     /// <summary>
-    /// Verifies that the fix writes the line ending of the code of the document, although the line breaks inside disabled
-    /// text of the document outnumber those of the code
+    /// Verifies that the line breaks inside disabled text count for the line ending of the document: where they outnumber the line
+    /// breaks of the code, the fix writes theirs into the code it changes and keeps the line breaks outside it
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <param name="otherEndOfLine">Line break of the marked lines</param>
@@ -156,77 +158,29 @@ public class RH5403StatementMustNotBeOnSingleLineLineEndingTests : BatchCodeFixT
     [TestMethod]
     [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
     [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
+    [Requirement("FMT-PIPE-007")]
     [Requirement("SHARED-FIX-008")]
-    public async Task LineBreaksInsideDisabledTextDoNotCountForTheLineEndingOfTheDocument(string endOfLine, string otherEndOfLine)
+    public async Task LineBreaksInsideDisabledTextCountForTheLineEndingOfTheDocument(string endOfLine, string otherEndOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(bool a)
-                                    {
-                                        if (a) {|RH5403:{|} M(a); }
-                                #if NEVER
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                        M(a);¶
-                                #endif
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(bool a)
-                                     {
-                                         if (a)
-                                         {
-                                             M(a);
-                                         }
-                                 #if NEVER
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                         M(a);¶
-                                 #endif
-                                     }
-                                 }
-                                 """;
+        await VerifyFixBelowDisabledLines("M(a);", "¶", endOfLine, otherEndOfLine);
+    }
 
-        await VerifyExactCodeFix(WriteMarkedEndOfLines(testCode, endOfLine, otherEndOfLine),
-                                 WriteMarkedEndOfLines(fixedCode, endOfLine, otherEndOfLine));
+    /// <summary>
+    /// Verifies that the line breaks inside disabled text do not count for the line ending of the document where the text holds the
+    /// opening of a string that can span lines, although they outnumber the line breaks of the code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="otherEndOfLine">Line break of the marked lines</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\r\n", "\n", DisplayName = "LF in a CRLF document")]
+    [DataRow("\n", "\r\n", DisplayName = "CRLF in an LF document")]
+    [Requirement("FMT-PIPE-007")]
+    [Requirement("FMT-PIPE-043")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task LineBreaksInsideDisabledTextWithAVerbatimStringDoNotCountForTheLineEndingOfTheDocument(string endOfLine, string otherEndOfLine)
+    {
+        await VerifyFixBelowDisabledLines("N(@\"a\");", string.Empty, endOfLine, otherEndOfLine);
     }
 
     /// <summary>
@@ -310,6 +264,59 @@ public class RH5403StatementMustNotBeOnSingleLineLineEndingTests : BatchCodeFixT
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Verifies the fix of a statement above twenty lines of disabled text, which outnumber the lines of the code and end in the
+    /// other line break
+    /// </summary>
+    /// <param name="firstDisabledLine">Code on the first disabled line</param>
+    /// <param name="changedCodeMarker">Marker that ends the lines the fix writes: <c>¶</c> for the other line break, or empty</param>
+    /// <param name="endOfLine">Line break of the code</param>
+    /// <param name="otherEndOfLine">Line break of the disabled text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixBelowDisabledLines(string firstDisabledLine, string changedCodeMarker, string endOfLine, string otherEndOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void M(bool a)
+                                    {
+                                        if (a) {|RH5403:{|} M(a); }
+                                #if NEVER
+                                DISABLED
+                                #endif
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     void M(bool a)
+                                     {
+                                         if (a)CHANGED
+                                         {CHANGED
+                                             M(a);CHANGED
+                                         }CHANGED
+                                 #if NEVER
+                                 DISABLED
+                                 #endif
+                                     }
+                                 }
+                                 """;
+        var disabledText = $"        {firstDisabledLine}¶" + string.Concat(Enumerable.Repeat("\n        M(a);¶", 19));
+
+        await VerifyExactCodeFix(WriteMarkedEndOfLines(testCode.Replace("DISABLED", disabledText, StringComparison.Ordinal),
+                                                       endOfLine,
+                                                       otherEndOfLine),
+                                 WriteMarkedEndOfLines(fixedCode.Replace("DISABLED", disabledText, StringComparison.Ordinal)
+                                                                .Replace("CHANGED", changedCodeMarker, StringComparison.Ordinal),
+                                                       endOfLine,
+                                                       otherEndOfLine));
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

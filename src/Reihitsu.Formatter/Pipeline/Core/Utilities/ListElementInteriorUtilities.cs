@@ -7,9 +7,9 @@ namespace Reihitsu.Formatter.Pipeline.Core.Utilities;
 
 /// <summary>
 /// Shared decisions about the interior of an element of an argument-, parameter-, attribute-, tuple-, or
-/// type-argument-like list: which nodes are such elements, and which nested construct inside an element lays out its
-/// own lines. The line-break phase uses them to decide which interior wraps it joins, and the indentation phase uses
-/// them to decide which kept lines it aligns with the element, so both phases agree on the same boundary
+/// type-argument-like list: which nodes are such elements, and which tokens inside an element stand between the
+/// delimiters of a nested construct that lays out its own lines. The line-break phase decides with them which interior
+/// wraps it joins, for the tokens of a document and for those of a node-level formatting root alike
 /// </summary>
 internal static class ListElementInteriorUtilities
 {
@@ -38,51 +38,45 @@ internal static class ListElementInteriorUtilities
     }
 
     /// <summary>
-    /// Determines whether a node is, or lies inside, a list element (<see cref="IsListElement"/>) with no construct between
-    /// the node and that element that lays out the lines inside it (<see cref="FindOwningConstruct"/>), the node itself
-    /// included. This is the fact a node-level entry point captures for its formatting root, which has no parent, so that the
+    /// Determines whether a node is, or lies inside, a list element (<see cref="IsListElement"/>) and its
+    /// first token does not stand between the delimiters of a construct inside that element
+    /// (<see cref="StandsInsideConstruct"/>). A construct whose delimiters stand behind the first token, the node's own
+    /// included, does not count. This is the fact a node-level entry point captures for its formatting root, which has no parent, so that the
     /// interior wraps of the root are joined as they are joined in its document
     /// </summary>
     /// <param name="node">The node, still part of its document</param>
     /// <returns><see langword="true"/> if the node's interior wraps belong to the list element around it</returns>
     internal static bool LiesInListElement(SyntaxNode node)
     {
-        for (var current = node; current != null; current = current.Parent)
+        var element = node.FirstAncestorOrSelf<SyntaxNode>(IsListElement);
+
+        return element != null
+               && StandsInsideConstruct(node.GetFirstToken(), element) == false;
+    }
+
+    /// <summary>
+    /// Determines whether a token of a list element stands between the delimiters of a construct inside the element that lays
+    /// out its own lines, as decided by <see cref="ConstructDelimiterUtilities.StandsBetweenDelimiters"/>
+    /// </summary>
+    /// <param name="token">The token</param>
+    /// <param name="element">The list element containing the token, or the formatting root that stands for it and can be such a construct itself</param>
+    /// <returns><see langword="true"/> if a construct lays out the token's line; otherwise, <see langword="false"/></returns>
+    internal static bool StandsInsideConstruct(SyntaxToken token, SyntaxNode element)
+    {
+        for (var node = token.Parent; node != null; node = node.Parent)
         {
-            if (IsListElement(current))
+            if (ConstructDelimiterUtilities.StandsBetweenDelimiters(node, token))
             {
                 return true;
             }
 
-            // Every token of the node that may be joined lies behind the node's first token, so a collection expression
-            // owns it whichever token it is
-            if (SyntaxIndentationUtilities.IsOwningConstruct(current, default))
+            if (node == element)
             {
-                return false;
+                break;
             }
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// Finds the innermost construct between a token and its list element that lays out the lines inside it, as decided
-    /// by <see cref="SyntaxIndentationUtilities.IsOwningConstruct"/>
-    /// </summary>
-    /// <param name="token">The token</param>
-    /// <param name="element">The list element containing the token</param>
-    /// <returns>The innermost owning construct, or <see langword="null"/> if the element itself owns the token's line</returns>
-    internal static SyntaxNode FindOwningConstruct(SyntaxToken token, SyntaxNode element)
-    {
-        for (var node = token.Parent; node != null && node != element; node = node.Parent)
-        {
-            if (SyntaxIndentationUtilities.IsOwningConstruct(node, token))
-            {
-                return node;
-            }
-        }
-
-        return null;
     }
 
     #endregion // Methods

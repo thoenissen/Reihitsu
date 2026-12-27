@@ -157,8 +157,8 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
 
     /// <summary>
     /// Verifies that elements starting on the line where the previous top-level element ends are reported, after
-    /// nothing, after spaces, after a character reference that stands for white space, and as the second and the third
-    /// element of one line
+    /// nothing, after spaces, after a character reference that stands for white space, as the second and the third element
+    /// of one line, and behind and in front of an inline element
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -186,10 +186,15 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
 
                                     /// <summary>Count</summary>&#32;{|#4:<remarks>Remarks</remarks>|}
                                     int B;
+
+                                    /// <summary>
+                                    /// Value
+                                    /// </summary>{|#5:<c>x</c>|}{|#6:<remarks>Remarks</remarks>|}
+                                    int D;
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 5));
+        await Verify(testData, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat, 7));
     }
 
     /// <summary>
@@ -606,15 +611,15 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the tab indentation in front of the field and does not repeat the field
+    /// Verifies that the fix keeps the indentation in front of the field and does not repeat the field
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8304-004")]
-    public async Task VerifyFixKeepsTabIndentationInFrontOfCode()
+    public async Task VerifyFixKeepsTheIndentationInFrontOfCode()
     {
-        const string testData = "class C\n{\n\tint A; /// <summary>S</summary><remarks>R</remarks>\n\tint B;\n}";
-        const string fixedData = "class C\n{\n\tint A; /// <summary>S</summary>\n\t/// <remarks>R</remarks>\n\tint B;\n}";
+        const string testData = "class C\n{\n    int A; /// <summary>S</summary><remarks>R</remarks>\n    int B;\n}";
+        const string fixedData = "class C\n{\n    int A; /// <summary>S</summary>\n    /// <remarks>R</remarks>\n    int B;\n}";
 
         var actual = await ApplyCodeFixAsync(testData);
 
@@ -789,6 +794,167 @@ public class RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzerTests : 
                                 """;
 
         await Verify(testData, Diagnostics(RH8304XmlDocumentationElementsMustBeOnSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind a statement that documents nothing is not reported, also when another
+    /// statement follows it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8304-002")]
+    public async Task SpecExampleCommentBehindAStatementInFrontOfAnotherStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <summary>S</summary><remarks>R</remarks>
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the new documentation line keeps the tab in front of the later line of the comment that the element starts
+    /// on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8304-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                              →/// Stops</summary>{|RH8304:<remarks>Remarks</remarks>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                   →/// Stops</summary>
+                                   →/// <remarks>Remarks</remarks>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the new documentation line keeps the tab in front of the end of a delimited comment that the documentation
+    /// comment starts behind, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8304-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfADelimitedCommentEnd(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /* a
+                              →*/ /// <summary>S</summary>{|RH8304:<remarks>R</remarks>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /* a
+                                   →*/ /// <summary>S</summary>
+                                   →/// <remarks>R</remarks>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8304-002: a comment that documents nothing is not reported behind a statement, in front of one, and behind an attribute list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8304-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleCommentsThatDocumentNothingAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <summary>S</summary><remarks>R</remarks>
+                                        a--;
+
+                                        /// <summary>S</summary><remarks>R</remarks>
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+
+                                    /// <summary>S</summary><remarks>R</remarks>
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that an ordinary comment separates from the documentation of a field documents nothing and is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8304-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentThatAnOrdinaryCommentDetachesFromTheDocumentationIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /// <summary>A</summary><remarks>B</remarks>
+                                    // note
+                                    /// <summary>
+                                    /// Documents the field
+                                    /// </summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     #endregion // Tests

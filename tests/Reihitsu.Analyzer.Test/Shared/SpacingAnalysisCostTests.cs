@@ -191,10 +191,7 @@ public class SpacingAnalysisCostTests
                                                               endingName,
                                                               $"Analyzing inputs of size {BaseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size",
                                                               "analysis",
-                                                              MaximumCostRatio,
-                                                              MaximumRounds,
-                                                              1,
-                                                              false,
+                                                              new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, false),
                                                               () => AnalyzeAsync(analyzer, baseInput, cancellationToken),
                                                               () => AnalyzeAsync(analyzer, largeInput, cancellationToken))
                                     .ConfigureAwait(false);

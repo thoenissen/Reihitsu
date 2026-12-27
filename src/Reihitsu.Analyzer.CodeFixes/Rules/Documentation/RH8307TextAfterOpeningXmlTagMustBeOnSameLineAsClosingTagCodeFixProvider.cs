@@ -27,7 +27,7 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagCodeFixProv
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return DocumentOrderFixAllProvider.Create(new RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer());
     }
 
     #endregion // CodeFixProvider

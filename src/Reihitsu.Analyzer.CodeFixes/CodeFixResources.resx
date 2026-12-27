@@ -489,6 +489,9 @@
   <data name="RH8204Title" xml:space="preserve">
     <value>Remove &lt;placeholder&gt; tag</value>
   </data>
+  <data name="RH8205Title" xml:space="preserve">
+    <value>Write documentation tag in lower case</value>
+  </data>
   <data name="RH6001Title" xml:space="preserve">
     <value>Fix keyword spacing</value>
   </data>
@@ -564,6 +567,9 @@
   <data name="RH6024Title" xml:space="preserve">
     <value>Fix binary operator spacing</value>
   </data>
+  <data name="RH6025Title" xml:space="preserve">
+    <value>Fix comment spacing</value>
+  </data>
   <data name="RH5601Title" xml:space="preserve">
     <value>Replace tab characters</value>
   </data>
@@ -613,10 +619,10 @@
     <value>Move comment to its own line</value>
   </data>
   <data name="RH5105Title" xml:space="preserve">
-    <value>Move opening parenthesis</value>
+    <value>Move opening parenthesis or bracket</value>
   </data>
   <data name="RH5106Title" xml:space="preserve">
-    <value>Move closing parenthesis</value>
+    <value>Move closing parenthesis or bracket</value>
   </data>
   <data name="RH5107Title" xml:space="preserve">
     <value>Move comma</value>

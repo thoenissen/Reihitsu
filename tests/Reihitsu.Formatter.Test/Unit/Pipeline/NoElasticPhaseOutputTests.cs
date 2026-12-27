@@ -75,7 +75,7 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the first property of the input with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, as a code fix
+    /// Formats the first property of the input with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, as a code fix
     /// passes it, under LF and CRLF line endings, and asserts the formatted text and that the returned document carries no
     /// elastic trivia
     /// </summary>
@@ -96,7 +96,9 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
                 Assert.IsNotNull(target);
                 Assert.IsNull(PhaseTreeRoundTrip.FindElasticTrivia(root), "The parsed input must carry no elastic trivia.");
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                target,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var resultRoot = await result.GetSyntaxRootAsync(TestContext.CancellationToken);
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
                 var elastic = PhaseTreeRoundTrip.FindElasticTrivia(resultRoot);
@@ -374,7 +376,7 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, given a property parsed from text whose
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, given a property parsed from text whose
     /// setter carries two <c>param:</c> lists, as the RH5111 code fix passes it, returns a document that carries no elastic
     /// trivia, with the lists merged and the initializer joined
     /// </summary>
@@ -401,7 +403,7 @@ public class NoElasticPhaseOutputTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, given a property parsed from text whose
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, given a property parsed from text whose
     /// accessor list it lays out over several lines and whose setter carries <c>param:</c> lists, the first holding a comma,
     /// returns a document that carries no elastic trivia, with the lists split and not merged
     /// </summary>

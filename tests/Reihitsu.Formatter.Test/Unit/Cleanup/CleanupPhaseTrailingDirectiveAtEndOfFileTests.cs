@@ -1,6 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Formatter.Data;
 using Reihitsu.Formatter.Pipeline.Cleanup;
 using Reihitsu.Formatter.Test.Helpers;
 
@@ -9,7 +10,7 @@ namespace Reihitsu.Formatter.Test.Unit.Cleanup;
 /// <summary>
 /// Tests verifying that a trailing <c>#pragma</c> directive (or trailing single-line comment) at end
 /// of file is kept on its own line by <see cref="CleanupPhase"/>, instead of being merged onto the
-/// preceding closing brace line
+/// preceding closing brace line, and loses the line break behind it
 /// </summary>
 [TestClass]
 public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
@@ -35,12 +36,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange — verbatim from the reported minimal repro
         const string input = "class Foo\r\n{\r\n}\r\n#pragma warning restore CS1591\r\n";
-        const string expected = "class Foo\r\n{\r\n}\r\n#pragma warning restore CS1591\r\n";
+        const string expected = "class Foo\r\n{\r\n}\r\n#pragma warning restore CS1591";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -56,12 +59,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\n{\n}\n#pragma warning restore CS1591\n";
-        const string expected = "class Foo\n{\n}\n#pragma warning restore CS1591\n";
+        const string expected = "class Foo\n{\n}\n#pragma warning restore CS1591";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -84,7 +89,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -105,7 +112,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -123,12 +132,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\r\n{\r\n}\r\n\r\n#pragma warning restore CS1591\r\n";
-        const string expected = "class Foo\r\n{\r\n}\r\n\r\n#pragma warning restore CS1591\r\n";
+        const string expected = "class Foo\r\n{\r\n}\r\n\r\n#pragma warning restore CS1591";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -145,12 +156,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\n{\n}\n\n#pragma warning restore CS1591\n";
-        const string expected = "class Foo\n{\n}\n\n#pragma warning restore CS1591\n";
+        const string expected = "class Foo\n{\n}\n\n#pragma warning restore CS1591";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -167,12 +180,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\r\n{\r\n}\r\n#nullable restore\r\n";
-        const string expected = "class Foo\r\n{\r\n}\r\n#nullable restore\r\n";
+        const string expected = "class Foo\r\n{\r\n}\r\n#nullable restore";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -188,12 +203,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\n{\n}\n#nullable restore\n";
-        const string expected = "class Foo\n{\n}\n#nullable restore\n";
+        const string expected = "class Foo\n{\n}\n#nullable restore";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -210,12 +227,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\r\n{\r\n}\r\n#if false\r\nint ignored;\r\n#endif\r\n";
-        const string expected = "class Foo\r\n{\r\n}\r\n#if false\r\nint ignored;\r\n#endif\r\n";
+        const string expected = "class Foo\r\n{\r\n}\r\n#if false\r\nint ignored;\r\n#endif";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -231,12 +250,14 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
     {
         // Arrange
         const string input = "class Foo\n{\n}\n#if false\nint ignored;\n#endif\n";
-        const string expected = "class Foo\n{\n}\n#if false\nint ignored;\n#endif\n";
+        const string expected = "class Foo\n{\n}\n#if false\nint ignored;\n#endif";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -259,7 +280,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -280,7 +303,9 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -302,7 +327,7 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
         var node = SyntaxFactory.ParseMemberDeclaration("void M()\r\n{\r\n}\r\n");
 
         // Act
-        var result = CleanupPhase.Execute(node, TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(node, new FormattingContext("\n"), TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
@@ -311,24 +336,26 @@ public class CleanupPhaseTrailingDirectiveAtEndOfFileTests
 
     /// <summary>
     /// Verifies that a file containing nothing but a directive (no real syntax token before
-    /// <see cref="SyntaxKind.EndOfFileToken"/>) is left byte-identical — the else branch that inspects
-    /// the previous real token's trailing trivia never runs when there is no such token
+    /// <see cref="SyntaxKind.EndOfFileToken"/>) loses its final line break like a file with tokens
     /// </summary>
     [TestMethod]
     [Requirement("FMT-CLEAN-007")]
-    public void DirectiveOnlyFileIsUnchanged()
+    public void DirectiveOnlyFileLosesItsFinalLineBreak()
     {
         // Arrange
         const string input = "#pragma warning restore CS1591\r\n";
+        const string expected = "#pragma warning restore CS1591";
 
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         // Act
-        var result = CleanupPhase.Execute(tree.GetRoot(TestContext.CancellationToken), TestContext.CancellationToken);
+        var result = new CleanupPhase().Execute(tree.GetRoot(TestContext.CancellationToken),
+                                                new FormattingContext("\n"),
+                                                TestContext.CancellationToken);
         var actual = result.ToFullString();
 
         // Assert
-        Assert.AreEqual(input, actual, "A directive-only file with no real syntax token must be left unchanged.");
+        Assert.AreEqual(expected, actual, "A directive-only file with no real syntax token must lose its final line break.");
     }
 
     #endregion // Methods

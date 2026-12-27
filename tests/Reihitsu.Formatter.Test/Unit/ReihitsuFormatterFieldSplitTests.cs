@@ -263,55 +263,6 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a first field that keeps the target's line behind a comment that spans lines, with more than one space in
-    /// front of it, keeps the column of the target's first token, and that its wrapped line is laid out from that column: the
-    /// operator stands under the operand it continues
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task WrappedLineOfAFirstFieldBehindACommentThatSpansLinesIsLaidOutFromTheTargetsColumn()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _p; /* a
-                                b */      private int _x = 1 +
-                                     2, _y;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _p; /* a
-                                   b */      private int _x = 1
-                                                              + 2;
-                                    private int _y;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that the tabs in front of a first field that keeps the target's line behind a comment that spans lines count as
-    /// one column each, and that its wrapped line is laid out from that column
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task WrappedLineOfAFirstFieldBehindACommentThatSpansLinesAndTabsCountsEachTabAsOneColumn()
-    {
-        const string input = "class C\n{\n    private int _p; /* a\n   b */\t\tprivate int _x = 1 +\n        2, _y;\n}";
-        const string expected = "class C\n{\n    private int _p; /* a\n   b */\t\tprivate int _x = 1\n                          + 2;\n    private int _y;\n}";
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
     /// Verifies that a target behind the opening brace and in front of the closing brace of its type keeps its line, because
     /// neither brace is a member, and the later field stands at the member column. The input holds no line break, so the formatter
     /// writes <see cref="Environment.NewLine"/> (FMT-PIPE-007), and the test runs under that line ending only
@@ -489,224 +440,6 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example with a comment that spans lines in each gap: document-level formatting leaves the first field
-    /// behind the closing <c>*/</c> in front and the member behind the closing <c>*/</c> behind, so both keep their place and
-    /// only the later field starts a line of its own
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    [Requirement("FMT-PIPE-010")]
-    public async Task MembersBehindACommentThatSpansLinesInTheGapsKeepTheirPlace()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _p; /* a
-                                    b */ private int _x, _y; /* c
-                                    d */ private int _q;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _p; /* a
-                                       b */ private int _x;
-                                    private int _y; /* c
-                                       d */ private int _q;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that the first field keeps its place behind the closing <c>*/</c> of a comment that spans lines in the gap in
-    /// front of the target, and that the member in front keeps its trailing trivia
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    [Requirement("FMT-PIPE-010")]
-    public async Task FirstFieldBehindACommentThatSpansLinesInTheGapInFrontKeepsItsPlace()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _p; /* a
-                                    b */ private int _x, _y;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _p; /* a
-                                       b */ private int _x;
-                                    private int _y;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that a member behind the closing <c>*/</c> of a comment that spans lines behind the target keeps its place,
-    /// because document-level formatting does not start it on a new line
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    [Requirement("FMT-PIPE-010")]
-    public async Task MemberBehindACommentThatSpansLinesInTheGapBehindKeepsItsPlace()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _x, _y; /* a
-                                    b */ private int _q;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _x;
-                                    private int _y; /* a
-                                       b */ private int _q;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a documentation comment that spans lines, and that no blank line is written above it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    public async Task MemberBehindADocumentationCommentThatSpansLinesInTheGapBehindStartsTheNextLine()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _x, _y; /** c
-                                    d */ private int _q;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _x;
-                                    private int _y;
-                                    /** c
-                                       d */ private int _q;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a comment that spans lines and then a one-line documentation comment, and that no blank line is
-    /// written above it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    public async Task MemberBehindACommentThatSpansLinesAndADocumentationCommentInTheGapBehindStartsTheNextLine()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _x, _y; /* d
-                                    e */ /** f */ private int _q;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _x;
-                                    private int _y; /* d
-                                       e */
-                                    /** f */ private int _q;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a one-line comment and then a documentation comment that spans lines, and that no blank line is
-    /// written above it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    public async Task MemberBehindAOneLineCommentAndADocumentationCommentThatSpansLinesInTheGapBehindStartsTheNextLine()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _x, _y; /* d */ /** e
-                                    f */ private int _q;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _x;
-                                    private int _y; /* d */
-                                    /** e
-                                       f */ private int _q;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a comment that spans lines and then a documentation comment that spans lines, and that no blank line
-    /// is written above it
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-029")]
-    public async Task MemberBehindACommentThatSpansLinesAndADocumentationCommentThatSpansLinesInTheGapBehindStartsTheNextLine()
-    {
-        const string input = """
-                             class C
-                             {
-                                 private int _x, _y; /* e
-                                    f */ /** g
-                                    h */ private int _q;
-                             }
-                             """;
-
-        const string expected = """
-                                class C
-                                {
-                                    private int _x;
-                                    private int _y; /* e
-                                       f */
-                                    /** g
-                                       h */ private int _q;
-                                }
-                                """;
-
-        await AssertSplitsTarget(input, expected, "_x", "C");
-    }
-
-    /// <summary>
     /// Verifies the spec example on the other side of the condition: the first token of the member behind the target already
     /// starts its line, so the documentation comment that spans lines behind the target stays where it stands, although
     /// document-level formatting moves it onto a line of its own
@@ -798,6 +531,269 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
                                     /** q */ private int _q;
                                 }
                                 """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the phases remove the semicolon behind the class, and a comment starts the line in their layout,
+    /// so the first field keeps its place, and the second line of its attribute list stays aligned with the first argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    public async Task SplitFieldBehindACommentAndARemovedSemicolonKeepsItsPlace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ [System.Obsolete("a",
+                                                            false)]
+                                 private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ [System.Obsolete("a",
+                                                               false)]
+                                    private int _x;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the phases remove the semicolon behind the class, and no comment stands behind it, so the first
+    /// field starts its line in their layout and the next line in the document
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    public async Task SplitFieldBehindARemovedSemicolonStartsTheNextLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; [System.Obsolete("a",
+                                                    false)]
+                                 private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _x;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that the second argument in the value of a first field that keeps its place stays aligned with the first argument
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    public async Task ValueOfASplitFieldThatKeepsItsPlaceStaysAligned()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ private int _x = System.Math.Max(1,
+                                                                            2), _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ private int _x = System.Math.Max(1,
+                                                                               2);
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a member behind the target on its last line starts the next line, also when the first field keeps its place
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    public async Task MemberBehindASplitFieldThatKeepsItsPlaceStartsTheNextLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ [System.Obsolete("a",
+                                                            false)]
+                                 private int _x, _y; private int _q;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ [System.Obsolete("a",
+                                                               false)]
+                                    private int _x;
+                                    [System.Obsolete("a",
+                                                     false)]
+                                    private int _y;
+                                    private int _q;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a target on one line keeps its place behind a removed semicolon and a comment, when a line break stands in
+    /// front of the semicolon in the layout of the phases
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    public async Task SplitFieldOnOneLineBehindACommentAndARemovedSemicolonKeepsItsPlace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 } // c
+                                 ; /* d */ private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    } // c
+                                    ; /* d */ private int _x;
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that the first field starts the next line when the line break in front of the semicolon is removed with it, because
+    /// no comment or directive stands between the closing brace and the semicolon
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    public async Task SplitFieldBehindASemicolonRemovedWithItsLineBreakStartsTheNextLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 class D
+                                 {
+                                     int a;
+                                 }
+                                 ; /* d */ private int _x, _y;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    class D
+                                    {
+                                        int a;
+                                    }
+                                    ; /* d */
+                                    private int _x;
+                                    private int _y;
+                                }
+                                """;
+
+        await AssertSplitsTarget(input, expected, "_x", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a first field keeps its place, with the second line of its attribute list aligned with the first argument, in
+    /// every form of the gap that holds a line break only once the semicolon in front of the field is removed
+    /// </summary>
+    /// <param name="front">The type in front of the target, up to the target's first token</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n    /* c */ ; ", DisplayName = "Comment in front of the semicolon on its line")]
+    [DataRow("    class D\n    {\n        int a;\n    } /* c */\n    ; /* d */ ", DisplayName = "Delimited comment behind the brace")]
+    [DataRow("    class D\n    {\n        int a;\n    } /* c\n       e */\n    ; /* d */ ", DisplayName = "Comment over several lines behind the brace")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n    // c\n    ; /* d */ ", DisplayName = "Comment on a line of its own")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n#pragma warning disable CS0169\n    ; /* d */ ", DisplayName = "Directive in front of the semicolon")]
+    [DataRow("    class D\n    {\n    } // c\n    ; /* d */ ", DisplayName = "Empty class")]
+    [DataRow("    struct D\n    {\n        int a;\n    } // c\n    ; /* d */ ", DisplayName = "Struct")]
+    [DataRow("    enum D\n    {\n        A\n    } // c\n    ; /* d */ ", DisplayName = "Enum")]
+    public async Task SplitFieldKeepsItsPlaceInEveryGapWithALineBreakInFrontOfTheRemovedSemicolon(string front)
+    {
+        const string attributeStart = "[System.Obsolete(";
+
+        var firstLine = front.Split('\n')[^1];
+        var alignment = new string(' ', firstLine.Length + attributeStart.Length);
+        var input = $"class C\n{{\n{front}{attributeStart}\"a\",\n{alignment}false)]\n    private int _x, _y;\n}}";
+        var expected = $"class C\n{{\n{front}{attributeStart}\"a\",\n{alignment}false)]\n    private int _x;\n    {attributeStart}\"a\",\n                     false)]\n    private int _y;\n}}";
 
         await AssertSplitsTarget(input, expected, "_x", "C");
     }
@@ -1067,6 +1063,233 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spec example: the line break behind a comment that spans several lines belongs to a member left out, and the target
+    /// does not stand behind the <c>*/</c> in the document, so the input is not refused and the fields are written back
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleLineBreakOfAMemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseTheInput()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                  q */ /** e */
+                                 private int _a;
+                                 private int _b, _c;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                { /* p
+                                     q */ /** e */
+                                    private int _a;
+                                    private int _b;
+                                    private int _c;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_b", "C");
+        await AssertSplitsTarget(input, expected, "_b", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the code behind the <c>*/</c> is that of a member left out, so the input is not refused and the fields
+    /// are written back
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleCodeOfAMemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseTheInput()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                  q */ private int _a;
+                                 private int _b, _c;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                { /* p
+                                     q */ private int _a;
+                                    private int _b;
+                                    private int _c;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_b", "C");
+        await AssertSplitsTarget(input, expected, "_b", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example, the other side: no member left out stands between the comment and the target, whose code stands
+    /// behind the <c>*/</c> in the document as well, so the input is refused and returned unchanged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleTargetBehindACommentOverSeveralLinesRefusesTheInput()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                  q */ private int _b, _c;
+                             }
+                             """;
+
+        await AssertRefused(input, "_b", "C", "/* p\n     q */");
+    }
+
+    /// <summary>
+    /// Verifies that a member left out does not refuse the input when it held the line break behind a comment that spans several
+    /// lines, and that the fields are written back with the text in front of the target as it stands: the target does not stand on
+    /// the comment's closing line in the document. The last rows hold a line break of the target's own, or none of the shape
+    /// </summary>
+    /// <param name="front">The text between the type's name and the target</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-018")]
+    [DataRow("{ /* p\n   q */ /// <summary>x</summary>\n    int a;\n    ", DisplayName = "Documentation comment that ends its line")]
+    [DataRow("{ /* p\n   q */ /* r */ /** e */\n    int a;\n    ", DisplayName = "Another comment between the two")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int b;\n    ", DisplayName = "Two members left out")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n\n    ", DisplayName = "Blank line in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    // k\n    ", DisplayName = "Line comment in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n#pragma warning disable CS0169\n    ", DisplayName = "Directive in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /* d */\n    int a;\n    ", DisplayName = "Ordinary comment instead of the documentation comment")]
+    [DataRow("{ /* p */ /** e */\n    int a;\n    ", DisplayName = "First comment on one line")]
+    [DataRow("{ /** p\n    q */ /** e */\n    int a;\n    ", DisplayName = "Both comments on the member left out")]
+    [DataRow("{\n    int a; /* p\n   q */ /** e */\n    int b;\n    ", DisplayName = "Comment of a member left out")]
+    public async Task MemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseTheInput(string front)
+    {
+        var input = $"class C\n{front}int c, d;\n}}";
+        var expected = $"class C\n{front}int c;\n    int d;\n}}";
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a member left out which held the line break behind a comment that spans several lines does not refuse the input
+    /// when another member shares the target's line: neither of the two stands on the comment's closing line, and the first field
+    /// starts the next line
+    /// </summary>
+    /// <param name="front">The text between the type's name and the member on the target's line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-029")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    ", DisplayName = "Member left out on a line of its own")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a; ", DisplayName = "Three members on one line")]
+    [DataRow("{ /* p\n   q */ int a; ", DisplayName = "Three members on the comment's closing line")]
+    public async Task MemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseAMemberOnTheTargetsLine(string front)
+    {
+        var input = $"class C\n{front}int y; int c, d;\n}}";
+        var expected = $"class C\n{front}int y;\n    int c;\n    int d;\n}}";
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a member left out behind the target which held the line break behind a comment that spans several lines does not
+    /// refuse the input: the closing brace does not stand on the comment's closing line in the document
+    /// </summary>
+    /// <param name="behind">The text between the target's semicolon and the type's closing brace</param>
+    /// <param name="expectedBehind">The text between the last field's semicolon and the type's closing brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-010")]
+    [DataRow(" /* p\n       q */ /** e */\n    int a;\n", " /* p\n       q */ /** e */\n    int a;\n", DisplayName = "Comment behind the target")]
+    [DataRow(" int z; /* p\n       q */ /** e */\n    int a;\n", "\n    int z; /* p\n       q */ /** e */\n    int a;\n", DisplayName = "Comment behind a member on the target's line")]
+    [DataRow(" int z; /* p\n       q */ int a;\n", "\n    int z; /* p\n       q */ int a;\n", DisplayName = "Code of the member left out")]
+    [DataRow(" int z; /* p\n       q */ /** e */\n    int a;\n\n    // k\n", "\n    int z; /* p\n       q */ /** e */\n    int a;\n\n    // k\n", DisplayName = "Line comment in front of the closing brace")]
+    public async Task MemberLeftOutBehindTheTargetAndACommentOverSeveralLinesDoesNotRefuseTheInput(string behind, string expectedBehind)
+    {
+        var input = $"class C\n{{\n    int c, d;{behind}}}";
+        var expected = $"class C\n{{\n    int c;\n    int d;{expectedBehind}}}";
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that the target keeps its column and its value the columns below it when a member left out held the line break behind
+    /// a comment that spans several lines, and that the later field stands where the class's depth places a member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-PIPE-018")]
+    public async Task ColumnsOfTheTargetDoNotDependOnAMemberLeftOutBehindACommentOverSeveralLines()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                q */ /** e */
+                                 int a;
+                                   int c = System.Math.Max(1,
+                                                           2), d;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                { /* p
+                                   q */ /** e */
+                                    int a;
+                                      int c = System.Math.Max(1,
+                                                              2);
+                                    int d;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that another shape the formatter refuses in the target is reported where it stands in the document when a member left
+    /// out held the line break behind a comment that spans several lines: that comment is not the shape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-UNSUP-001")]
+    public async Task RefusedCommentInTheTargetIsReportedInsteadOfTheCommentInFrontOfAMemberLeftOut()
+    {
+        await AssertRefused("class C\n{ /* p\n   q */ /** e */\n    int a;\n    int /* r */ c, d;\n}", "c", "C", "/* r */");
+    }
+
+    /// <summary>
+    /// Verifies the other side: a comment that spans several lines with code behind its closing line refuses the input when that code
+    /// is the target or a member that shares a line with it, or the brace behind them, also when another such comment stands in front
+    /// of a member left out; the reported location is that of the comment with the code behind it
+    /// </summary>
+    /// <param name="members">The text between the type's name and the end of the document</param>
+    /// <param name="comment">The comment that is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-UNSUP-026")]
+    [DataRow("{\n    int a;\n    /* r\n       s */ int y; int c, d;\n}", "/* r\n       s */", DisplayName = "In front of the member on the target's line")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    /* r\n       s */ int y; int c, d;\n}", "/* r\n       s */", DisplayName = "Behind a member left out that held a line break")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int y; /* r\n       s */ int c, d;\n}", "/* r\n       s */", DisplayName = "In front of the target")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    void M()\n    {\n        /* r\n           s */ M();\n    } int c, d;\n}", "/* r\n           s */", DisplayName = "Inside the member on the target's line")]
+    [DataRow("{ /* r\n       s */ int y; int c, d;\n    int a;\n}", "/* r\n       s */", DisplayName = "Behind the opening brace")]
+    [DataRow("{\n    int c, d; /* r\n       s */ int z;\n    int a;\n}", "/* r\n       s */", DisplayName = "In front of the member behind the target")]
+    [DataRow("{\n    int a;\n    int c, d; int z; /* r\n       s */ }", "/* r\n       s */", DisplayName = "In front of the closing brace")]
+    public async Task CommentOverSeveralLinesInFrontOfCodeThatReachesThePhasesRefusesTheInput(string members, string comment)
+    {
+        await AssertRefused($"class C\n{members}", "c", "C", comment);
+    }
+
+    /// <summary>
     /// Finds the field declaration that declares the variable with the given name
     /// </summary>
     /// <param name="root">The root to search</param>
@@ -1117,13 +1340,14 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     /// <param name="inputWithLf">Input with LF line endings</param>
     /// <param name="variableName">A variable the target declares</param>
     /// <param name="typeName">The name of the context type</param>
-    /// <param name="shape">The text of the refused shape</param>
+    /// <param name="shape">The text of the refused shape, with LF line endings</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task AssertRefused(string inputWithLf, string variableName, string typeName, string shape)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var text = NormalizeLineEndings(inputWithLf, endOfLine);
+            var expectedShape = NormalizeLineEndings(shape, endOfLine);
             var (output, unsupported) = await FormatWithOutcome(text, variableName, typeName);
 
             Assert.AreEqual(text, output, $"The document must be returned unchanged under {DescribeLineEnding(endOfLine)} line endings.");
@@ -1131,7 +1355,7 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             Assert.AreEqual(text,
                             (await unsupported.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(),
                             "The location must be in the caller's syntax tree.");
-            Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length),
+            Assert.AreEqual(new TextSpan(text.IndexOf(expectedShape, StringComparison.Ordinal), expectedShape.Length),
                             unsupported.Location.SourceSpan,
                             $"The location must be the shape under {DescribeLineEnding(endOfLine)} line endings.");
         }
@@ -1160,7 +1384,7 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             var result = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                       FindField(root, variableName),
                                                                                       FindType(root, typeName),
-                                                                                      TestContext.CancellationToken);
+                                                                                      cancellationToken: TestContext.CancellationToken);
 
             return ((await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString(), result.Unsupported);
         }
@@ -1234,7 +1458,7 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             var result = (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                        FindField(root, variableName),
                                                                                        FindType(root, typeName),
-                                                                                       TestContext.CancellationToken)).Output;
+                                                                                       cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

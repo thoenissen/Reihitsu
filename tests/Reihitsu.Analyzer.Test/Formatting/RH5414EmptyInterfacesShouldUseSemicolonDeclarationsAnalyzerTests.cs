@@ -236,7 +236,7 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
 
     /// <summary>
     /// Verifies that an empty interface with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -249,13 +249,15 @@ public class RH5414EmptyInterfacesShouldUseSemicolonDeclarationsAnalyzerTests : 
         const string testData = """
                                 interface {|RH5414:I|}
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 interface E;
                                 """;
         const string fixedData = """
-                                 interface I; // note
+                                 interface I;
+                                 // note
 
                                  interface E;
                                  """;

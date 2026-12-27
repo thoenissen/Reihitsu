@@ -56,8 +56,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -83,8 +82,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.CarriageReturnLineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -125,8 +123,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -151,8 +148,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -179,8 +175,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.CarriageReturnLineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -205,8 +200,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -232,8 +226,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -263,8 +256,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   10,
                                                   "Fixture.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -291,8 +283,7 @@ public sealed class FixtureRunnerTests
                                                   FixtureLineEndings.LineFeed,
                                                   3,
                                                   "A.cs",
-                                                  LanguageVersion.Latest,
-                                                  null,
+                                                  new FixtureProjectSettings(LanguageVersion.Latest, null),
                                                   TestContext.CancellationToken);
 
         // Assert
@@ -317,8 +308,8 @@ public sealed class FixtureRunnerTests
                                                                                                                 FixtureLineEndings.LineFeed,
                                                                                                                 10,
                                                                                                                 "Mismatch.cs",
-                                                                                                                LanguageVersion.Latest,
-                                                                                                                null,
+                                                                                                                new FixtureProjectSettings(LanguageVersion.Latest,
+                                                                                                                                           null),
                                                                                                                 TestContext.CancellationToken));
 
         // Assert
@@ -344,8 +335,8 @@ public sealed class FixtureRunnerTests
                                                                                                                 FixtureLineEndings.LineFeed,
                                                                                                                 10,
                                                                                                                 "Mismatch.cs",
-                                                                                                                LanguageVersion.Latest,
-                                                                                                                null,
+                                                                                                                new FixtureProjectSettings(LanguageVersion.Latest,
+                                                                                                                                           null),
                                                                                                                 TestContext.CancellationToken));
 
         // Assert

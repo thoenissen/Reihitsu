@@ -95,7 +95,6 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -104,11 +103,6 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyCodeFixProvide
                 var formatTarget = TryGetFormatTarget(root, diagnostic);
 
                 if (formatTarget != null
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
-                                                                                    text,
-                                                                                    formatTarget,
-                                                                                    GetParts,
-                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(formatTarget) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5305Title,

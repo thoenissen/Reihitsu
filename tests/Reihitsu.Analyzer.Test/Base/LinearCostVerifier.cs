@@ -53,23 +53,17 @@ internal static class LinearCostVerifier
     }
 
     /// <summary>
-    /// Asserts that one run of the operation on the large input costs no more than <paramref name="maximumCostRatio"/> times
+    /// Asserts that one run of the operation on the large input costs no more than <see cref="LinearCostLimits.MaximumCostRatio"/> times
     /// as much as one run on the base input. A sample of the base input runs the operation <see cref="GrowthFactor"/> times
     /// as often as a sample of the large input, so both samples cover about the same size. The samples alternate in rounds;
     /// after <see cref="MinimumRounds"/>, the rounds stop once the cheaper of the two ratios is within the bound, and after
-    /// <paramref name="maximumRounds"/> at the latest. The times are written to the test context
+    /// <see cref="LinearCostLimits.MaximumRounds"/> at the latest. The times are written to the test context
     /// </summary>
     /// <param name="testContext">Test context the times are written to</param>
     /// <param name="label">Label of the times line, such as the name of the line ending</param>
     /// <param name="description">Description of the scenario, which the failure message starts with</param>
     /// <param name="unitName">Name of one run of the operation, for the ratios in the times line</param>
-    /// <param name="maximumCostRatio">
-    /// The largest accepted ratio between the cost of one run on the large input and the cost
-    /// of one run on the base input
-    /// </param>
-    /// <param name="maximumRounds">The largest number of rounds</param>
-    /// <param name="largeRepetitions">The number of runs on the large input in one sample</param>
-    /// <param name="warmUp">Whether one untimed sample of the base input runs before the rounds</param>
+    /// <param name="limits">The bound and the sampling of the measurement</param>
     /// <param name="runOnBase">Runs the operation once on the base input</param>
     /// <param name="runOnLarge">Runs the operation once on the large input</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -77,16 +71,13 @@ internal static class LinearCostVerifier
                                                         string label,
                                                         string description,
                                                         string unitName,
-                                                        double maximumCostRatio,
-                                                        int maximumRounds,
-                                                        int largeRepetitions,
-                                                        bool warmUp,
+                                                        LinearCostLimits limits,
                                                         Func<Task> runOnBase,
                                                         Func<Task> runOnLarge)
     {
-        if (warmUp)
+        if (limits.WarmUp)
         {
-            await MeasureAsync(runOnBase, largeRepetitions * GrowthFactor).ConfigureAwait(false);
+            await MeasureAsync(runOnBase, limits.LargeRepetitions * GrowthFactor).ConfigureAwait(false);
         }
 
         var baseProcessorTime = TimeSpan.MaxValue;
@@ -96,10 +87,10 @@ internal static class LinearCostVerifier
         var processorTimeRatio = double.MaxValue;
         var elapsedRatio = double.MaxValue;
 
-        for (var round = 1; round <= maximumRounds; round++)
+        for (var round = 1; round <= limits.MaximumRounds; round++)
         {
-            var baseCost = await MeasureAsync(runOnBase, largeRepetitions * GrowthFactor).ConfigureAwait(false);
-            var largeCost = await MeasureAsync(runOnLarge, largeRepetitions).ConfigureAwait(false);
+            var baseCost = await MeasureAsync(runOnBase, limits.LargeRepetitions * GrowthFactor).ConfigureAwait(false);
+            var largeCost = await MeasureAsync(runOnLarge, limits.LargeRepetitions).ConfigureAwait(false);
 
             baseProcessorTime = Min(baseProcessorTime, baseCost.ProcessorTime);
             largeProcessorTime = Min(largeProcessorTime, largeCost.ProcessorTime);
@@ -112,7 +103,7 @@ internal static class LinearCostVerifier
             elapsedRatio = (double)largeElapsed.Ticks * GrowthFactor / Math.Max(1, baseElapsed.Ticks);
 
             if (round >= MinimumRounds
-                && Math.Min(processorTimeRatio, elapsedRatio) <= maximumCostRatio)
+                && Math.Min(processorTimeRatio, elapsedRatio) <= limits.MaximumCostRatio)
             {
                 break;
             }
@@ -122,7 +113,7 @@ internal static class LinearCostVerifier
 
         testContext.WriteLine($"{label}: {times}");
 
-        Assert.IsLessThanOrEqualTo(maximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{description}: {times}.");
+        Assert.IsLessThanOrEqualTo(limits.MaximumCostRatio, Math.Min(processorTimeRatio, elapsedRatio), $"{description}: {times}.");
     }
 
     /// <summary>

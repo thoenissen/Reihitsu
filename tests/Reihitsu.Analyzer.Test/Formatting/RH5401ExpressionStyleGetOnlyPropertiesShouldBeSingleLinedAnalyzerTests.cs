@@ -356,8 +356,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
     /// <summary>
     /// Verifies the specification example: the fix is withheld, while the diagnostic stays, when the expression stays wrapped,
-    /// also behind an attribute list, when a comment in front of the arrow keeps it on a later line, and when a comment behind
-    /// the arrow, behind a modifier, or in front of the semicolon makes the formatter refuse the property
+    /// also behind an attribute list or a wrapped head, when a comment in front of the arrow keeps it on a later line, and when a comment behind
+    /// the arrow, behind a modifier, behind the type, or in front of the semicolon makes the formatter refuse the property
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -382,6 +382,13 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                     {|RH5401:public /* note */ int Commented
                                         => 1;|}
+
+                                    {|RH5401:int // note
+                                        Typed => 1;|}
+
+                                    {|RH5401:int
+                                        Wrapped => 1
+                                                   + 2;|}
 
                                     {|RH5401:int Tail
                                         => 1 /* note */;|}
@@ -899,8 +906,9 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a property whose attribute list holds a comment between its brackets gets the fix, and that the fix
-    /// places the list like every other list, on a line of its own, with the comment between the same two tokens
+    /// Verifies that a property whose attribute list holds a comment on another line than the property between its brackets
+    /// gets the fix, and that the fix places the list like every other list, on a line of its own, with the comment between the
+    /// same two tokens
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -916,7 +924,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                 class C
                                 {
-                                    {|RH5401:[Obsolete /* c */] int E
+                                    {|RH5401:[Obsolete("a", /* c */
+                                              false)] int E
                                         => 1;|}
                                 }
                                 """;
@@ -925,7 +934,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                  class C
                                  {
-                                     [Obsolete /* c */]
+                                     [Obsolete("a", /* c */
+                                               false)]
                                      int E => 1;
                                  }
                                  """;
@@ -970,8 +980,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a block comment between an attribute list and the property on one line does not keep the fix from
-    /// being offered, and that it stays behind the attribute list when the property moves onto a line of its own
+    /// Verifies that a block comment behind an attribute list, on a line the fix does not change, does not keep the fix from
+    /// being offered, and that it stays behind the attribute list
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -980,14 +990,15 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     [DataRow("\r\n")]
     [Requirement("RH5401-003")]
     [Requirement("RH5401-004")]
-    public async Task VerifyFixKeepsABlockCommentBehindAnAttributeListOnThePropertysLine(string endOfLine)
+    public async Task VerifyFixKeepsABlockCommentBetweenAnAttributeListAndTheProperty(string endOfLine)
     {
         const string testCode = """
                                 using System;
 
                                 class C
                                 {
-                                    {|RH5401:[Obsolete] /* c */ int E
+                                    {|RH5401:[Obsolete] /* c */
+                                    int E
                                         => 1;|}
                                 }
                                 """;
@@ -1006,9 +1017,8 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
     /// <summary>
     /// Verifies the specification example: a blank line that the formatter keeps behind an attribute list, in front of a
-    /// comment or of the next attribute list, a comment behind the closing bracket of an attribute list, and a comment
-    /// between the brackets of an attribute list that shares its line with code in front of it do not keep the fix from
-    /// being offered and stay as written; the list with the comment between its brackets is placed like every other list
+    /// comment or of the next attribute list, a comment behind the closing bracket of an attribute list on a line of its own,
+    /// and a comment between the brackets of such a list do not keep the fix from being offered and stay as written
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1040,9 +1050,6 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
                                     int J
                                         => 1;|}
 
-                                    {|RH5401:[Obsolete /* c */] int U
-                                        => 1;|}
-
                                     {|RH5401:[Obsolete("a" /* c */)]
                                     int V
                                         => 1;|}
@@ -1070,9 +1077,6 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
 
                                      [Obsolete] // note
                                      int J => 1;
-
-                                     [Obsolete /* c */]
-                                     int U => 1;
 
                                      [Obsolete("a" /* c */)]
                                      int V => 1;
@@ -1619,43 +1623,33 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
     }
 
     /// <summary>
-    /// Verifies that a comment behind the semicolon of the property does not keep the fix from being offered, with and
-    /// without an attribute list, and that it stays behind the semicolon
+    /// Verifies that a comment behind the semicolon of the property withholds the fix, with and without an attribute list: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH5401-004")]
-    public async Task VerifyFixIsOfferedForACommentBehindTheSemicolon(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyACommentBehindTheSemicolonWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                using System;
+        const string source = """
+                              using System;
 
-                                class C
-                                {
-                                    {|RH5401:int A
-                                        => 1;|} // a
+                              class C
+                              {
+                                  {|RH5401:int A
+                                      => 1;|} // a
 
-                                    {|RH5401:[Obsolete]
-                                    int B
-                                        => 1;|} // b
-                                }
-                                """;
-        const string fixedCode = """
-                                 using System;
+                                  {|RH5401:[Obsolete]
+                                  int B
+                                      => 1;|} // b
+                              }
+                              """;
 
-                                 class C
-                                 {
-                                     int A => 1; // a
-
-                                     [Obsolete]
-                                     int B => 1; // b
-                                 }
-                                 """;
-
-        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -2682,6 +2676,47 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedAnalyzerTe
                                  class C
                                  {
                                      List<int> B => null;
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when the line break in front of the brace of a one-line array initializer inside an
+    /// argument is all that kept the result on several lines
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5401-004")]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixIsOfferedWhenTheFormatterJoinsTheBraceOfAnArrayInitializer(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    {|RH5401:object P
+                                        => Use(new[]
+                                                   { 1 });|}
+
+                                    static object Use(params object[] values)
+                                    {
+                                        return values;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     object P => Use(new[] { 1 });
+
+                                     static object Use(params object[] values)
+                                     {
+                                         return values;
+                                     }
                                  }
                                  """;
 

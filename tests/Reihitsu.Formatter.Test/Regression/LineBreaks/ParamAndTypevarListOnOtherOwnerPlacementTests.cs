@@ -1267,12 +1267,12 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a block documentation comment behind a <c>param:</c> list on the list's line, parsed as documentation, is
-    /// moved in front of the method with a blank line in front of it, and the list keeps its own line
+    /// Verifies that a block documentation comment behind a <c>param:</c> list on the list's line, parsed as documentation,
+    /// documents nothing and stays behind the list, and the method starts the next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-027")]
-    public void BlockDocumentationCommentBehindAParamListOnItsLineMovesInFrontOfTheMethod()
+    public void BlockDocumentationCommentBehindAParamListOnItsLineStaysBehindTheList()
     {
         // Arrange
         const string input = """
@@ -1294,9 +1294,8 @@ public class ParamAndTypevarListOnOtherOwnerPlacementTests : FormatterTestsBase
 
                                 class C
                                 {
-                                    [param: A]
-
-                                    /** c3 */ void M3()
+                                    [param: A] /** c3 */
+                                    void M3()
                                     {
                                     }
                                 }

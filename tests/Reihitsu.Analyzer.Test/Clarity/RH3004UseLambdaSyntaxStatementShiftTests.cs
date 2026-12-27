@@ -1,6 +1,5 @@
 ﻿using System.Threading.Tasks;
 
-using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Clarity;
@@ -799,58 +798,12 @@ public class RH3004UseLambdaSyntaxStatementShiftTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a blank line that holds a tab among the statements the fix moves does not withhold the fix and is
-    /// written empty
+    /// Verifies a tab in front of a statement line that the block-body fix would move withholds the fix, because RH5601
+    /// reports the tab; the diagnostic stays
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixWritesABlankLineHoldingATabAmongTheMovedStatementsEmpty()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine(x);
-                                               ····→····
-                                                           Console.WriteLine(x + 1);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        const string fixedCode = """
-                                 using System;
-
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Action<int> b = (int x) =>
-                                                         {
-                                                             Console.WriteLine(x);
-
-                                                             Console.WriteLine(x + 1);
-                                                         };
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies the specification example of a tab in front of a moving statement line: the diagnostic is reported
-    /// and no code fix is offered
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixWithheldForATabInFrontOfAMovingStatementLine()
     {
         var testCode = ExpandWhitespaceMarkers("""
@@ -876,7 +829,7 @@ public class RH3004UseLambdaSyntaxStatementShiftTests : BatchCodeFixTestsBase<RH
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-006")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixWithheldForATabInFrontOfAMovingStatementLineWithCarriageReturnLineFeed()
     {
         var testCode = NormalizeToCarriageReturnLineFeed(ExpandWhitespaceMarkers("""
@@ -895,133 +848,6 @@ public class RH3004UseLambdaSyntaxStatementShiftTests : BatchCodeFixTestsBase<RH
                                                                                  """));
 
         await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies a tab in front of a later moving statement line withholds the fix, also where the first statement
-    /// line is indented with spaces only
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixWithheldForATabInFrontOfALaterMovingStatementLine()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine(x);
-                                               ········→···Console.WriteLine(x + 1);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies a tab in front of a moving comment line, a line that holds only a comment that does not start in
-    /// column 0, withholds the fix
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixWithheldForATabInFrontOfAMovingCommentLine()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine(x);
-                                               →···········// note
-                                                           Console.WriteLine(x + 1);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies a tab in front of a moving statement line withholds the fix also where the shift, counting the tab as
-    /// one column, is zero
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixWithheldForATabInFrontOfAMovingStatementLineWhoseShiftIsZero()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                               →···························Console.WriteLine(x);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        await VerifyNoCodeFixIsOffered(testCode);
-    }
-
-    /// <summary>
-    /// Verifies a tab between two tokens of a moving statement line does not withhold the fix and stays as written
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixIsOfferedForATabBetweenTwoTokensOfAMovingStatementLine()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           int y =→x;
-                                                           Console.WriteLine(y);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        var fixedCode = ExpandWhitespaceMarkers("""
-                                                using System;
-
-                                                class C
-                                                {
-                                                    void M()
-                                                    {
-                                                        Action<int> b = (int x) =>
-                                                                        {
-                                                                            int y =→x;
-                                                                            Console.WriteLine(y);
-                                                                        };
-                                                    }
-                                                }
-                                                """);
-
-        await Verify(testCode, fixedCode);
     }
 
     /// <summary>
@@ -1069,55 +895,13 @@ public class RH3004UseLambdaSyntaxStatementShiftTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies a tab in front of the anonymous method's first line does not withhold the fix: the tab stays, and the
-    /// lambda is laid out from the column of its first token with the tab counted as one column
+    /// Verifies a tab in front of the single <see langword="return"/> statement withholds the fix also where it would
+    /// write an expression body and move no line of the block, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixIsOfferedForATabInFrontOfTheFirstLineOfTheAnonymousMethod()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                               →·······Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine(x);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        var fixedCode = ExpandWhitespaceMarkers("""
-                                                using System;
-
-                                                class C
-                                                {
-                                                    void M()
-                                                    {
-                                                →·······Action<int> b = (int x) =>
-                                                                        {
-                                                                            Console.WriteLine(x);
-                                                                        };
-                                                    }
-                                                }
-                                                """);
-
-        await Verify(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies a tab in front of the single <see langword="return"/> statement does not withhold the fix where it
-    /// writes an expression body, which moves no line of the block
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixIsOfferedForATabInFrontOfASingleReturnStatementOnTheExpressionBodyPath()
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixIsWithheldForATabInFrontOfASingleReturnStatementOnTheExpressionBodyPath()
     {
         var testCode = ExpandWhitespaceMarkers("""
                                                using System;
@@ -1134,76 +918,7 @@ public class RH3004UseLambdaSyntaxStatementShiftTests : BatchCodeFixTestsBase<RH
                                                }
                                                """);
 
-        const string fixedCode = """
-                                 using System;
-
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Func<int, int> b = (int x) => x + 1;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
-    }
-
-    /// <summary>
-    /// Verifies Fix All leaves an anonymous method with a tab in front of a moving line as written and reported, and
-    /// rewrites the other anonymous method of the document
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3004-006")]
-    public async Task FixAllLeavesAnAnonymousMethodWithATabInFrontOfAMovingLineReported()
-    {
-        var testCode = ExpandWhitespaceMarkers("""
-                                               using System;
-
-                                               class C
-                                               {
-                                                   void M()
-                                                   {
-                                                       Action<int> b = {|RH3004:delegate|} (int x)
-                                                       {
-                                               →···········Console.WriteLine(x);
-                                                       };
-                                                       Action<int> c = {|RH3004:delegate|} (int x)
-                                                       {
-                                                           Console.WriteLine(x);
-                                                       };
-                                                   }
-                                               }
-                                               """);
-
-        var fixedCode = ExpandWhitespaceMarkers("""
-                                                using System;
-
-                                                class C
-                                                {
-                                                    void M()
-                                                    {
-                                                        Action<int> b = {|RH3004:delegate|} (int x)
-                                                        {
-                                                →···········Console.WriteLine(x);
-                                                        };
-                                                        Action<int> c = (int x) =>
-                                                                        {
-                                                                            Console.WriteLine(x);
-                                                                        };
-                                                    }
-                                                }
-                                                """);
-
-        await Verify(testCode,
-                     fixedCode,
-                     test =>
-                     {
-                         // The diagnostic whose fix is withheld stays and is marked in the expected source
-                         test.FixedState.MarkupHandling = MarkupMode.Allow;
-                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
-                     });
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     #endregion // Tests

@@ -778,12 +778,12 @@ public class RH7401OverrideMethodsShouldBeGroupedByBaseTypeRegionsAnalyzerTests 
     }
 
     /// <summary>
-    /// Characterizes a base type whose name starts with a lower-case letter: only the region with the exact name matches,
-    /// not the capitalized name the region formatting produces. This test pins today's behavior without stating it as
-    /// intended
+    /// Verifies the specification example of a base type whose name starts with a lower-case letter: only the region with the
+    /// exact name matches, not the capitalized name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-REGGROUP-002")]
     public async Task VerifyRegionNamedAfterLowerCaseTypeMatchesOnlyTheExactName()
     {
         const string testData = """
@@ -1139,6 +1139,112 @@ public class RH7401OverrideMethodsShouldBeGroupedByBaseTypeRegionsAnalyzerTests 
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in an expression body and ends behind the next member is no region of the type, so the
+    /// override lies in no region and is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("RH7401-001")]
+    public async Task OverrideBehindAMemberThatStartsARegionIsNotInThatRegion()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void N()
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                {
+                                    int M() =>
+                                        #region B
+                                        1;
+
+                                    public override void {|RH7401:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind the type does not enclose the regions of the
+    /// type, so an override in the region of its base type is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task OverrideInARegionInsideARegionThatStartsInTheHeaderIsNotReported()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void N()
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                #region Body
+                                {
+                                    #region B
+
+                                    public override void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a part of a <see langword="partial"/> override in a matching region that starts in the header of its type lies in
+    /// that region, so the other part, which lies in no region, is the reported one
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-DIAG-012")]
+    public async Task PartOfAPartialOverrideInARegionThatStartsInTheHeaderLiesInThatRegion()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                partial class C : B
+                                #region B
+                                {
+                                    public override partial void M();
+
+                                    #endregion
+                                }
+
+                                partial class C
+                                {
+                                    public override partial void {|RH7401:M|}()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Tests

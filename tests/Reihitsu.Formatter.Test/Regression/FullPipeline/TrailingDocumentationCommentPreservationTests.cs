@@ -642,12 +642,12 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an own-line banner comment followed by delimited documentation is left alone. Splitting the
-    /// pair is the single line documentation behavior, and reaching it from here would mean widening the relocation
-    /// filter instead of settling the boundary
+    /// Verifies that delimited documentation behind an own-line banner comment starts the line below the banner, as single-
+    /// line documentation does
     /// </summary>
     [TestMethod]
-    public void PreservesOwnLineBannerAndDelimitedDocumentationPair()
+    [Requirement("FMT-DOC-002")]
+    public void SplitsOwnLineBannerAndDelimitedDocumentationPair()
     {
         const string input = """
                              internal class TestClass
@@ -658,8 +658,18 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                                  private int _y;
                              }
                              """;
+        const string expected = """
+                                internal class TestClass
+                                {
+                                    private int _x;
 
-        AssertRuleResult(input);
+                                    /* banner */
+                                    /** doc */
+                                    private int _y;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -885,10 +895,13 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that every off-position documentation comment sharing one owner is relocated in the same pass
+    /// Verifies that of two documentation comments in front of one type, the one behind the last ordinary comment documents
+    /// the type and starts its own line, while the earlier one, which that ordinary comment detaches, stays behind its banner
     /// </summary>
     [TestMethod]
-    public void MovesDocumentationCommentsSharingOneOwnerInOnePass()
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-002")]
+    public void MovesOnlyTheDocumentationCommentThatDocumentsTheSharedOwnerInOnePass()
     {
         const string input = """
                              /* first */ /// first documentation
@@ -899,8 +912,7 @@ public class TrailingDocumentationCommentPreservationTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                /* first */
-                                /// first documentation
+                                /* first */ /// first documentation
                                 /* second */
                                 /// second documentation
                                 internal class TestClass

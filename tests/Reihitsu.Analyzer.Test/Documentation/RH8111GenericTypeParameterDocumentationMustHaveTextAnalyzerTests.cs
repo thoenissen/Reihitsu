@@ -285,5 +285,80 @@ public class RH8111GenericTypeParameterDocumentationMustHaveTextAnalyzerTests : 
         await Verify(source, UnionParameterDocumentationCompilerFailure.IgnoreCompilerDiagnostics);
     }
 
+    /// <summary>
+    /// Verifies a typeparam element without text is not reported on declarations that cannot have type parameters, nor on an extension block
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8111-001")]
+    public async Task VerifyNoDiagnosticForTypeParameterElementWithoutTextOnDeclarationsThatAreNotChecked()
+    {
+        const string source = """
+                              using System;
+
+                              /// <summary>Contract</summary>
+                              /// <remarks>Remarks</remarks>
+                              public interface IContract
+                              {
+                              }
+
+                              /// <summary>Color</summary>
+                              /// <typeparam name="T"></typeparam>
+                              public enum Color
+                              {
+                                  /// <summary>Red</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  Red
+                              }
+
+                              public class Service
+                              {
+                                  /// <summary>Limit</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  private const int Limit = 1;
+
+                                  /// <summary>Changed</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  public event EventHandler Changed;
+
+                                  /// <summary>Size</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  public int Size { get; set; }
+
+                                  /// <summary>Creates the service</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  public Service()
+                                  {
+                                  }
+
+                                  /// <summary>Item</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  public int this[int index] => Limit;
+
+                                  /// <summary>Adds</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  public static Service operator +(Service left, Service right) => left;
+
+                                  /// <summary>Releases the service</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  ~Service()
+                                  {
+                                      Changed?.Invoke(this, EventArgs.Empty);
+                                  }
+                              }
+
+                              public static class Extensions
+                              {
+                                  /// <summary>Integer values</summary>
+                                  /// <typeparam name="T"></typeparam>
+                                  extension(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
     #endregion // Tests
 }

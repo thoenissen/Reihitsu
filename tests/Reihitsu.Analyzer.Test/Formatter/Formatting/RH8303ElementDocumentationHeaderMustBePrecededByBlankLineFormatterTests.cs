@@ -386,5 +386,56 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineFormatterT
                               Diagnostics(RH8303ElementDocumentationHeaderMustBePrecededByBlankLineAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter writes no blank line above a <c>/** */</c> comment that documents nothing and shares its line with code, and
+    /// that the rule does not ask for one
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8303-001")]
+    [Requirement("FMT-BLANK-018")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task CommentThatSharesItsLineWithCodeGetsNoBlankLineAndIsNotReported()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 [Obsolete]
+                                 /** x */ void M(int a)
+                                 {
+                                     a++;
+                                     /** y */ a--;
+                                     N(a,
+                                       /** z */ 2);
+
+                                     if (a > 0)
+                                     {
+                                         a++;
+                                     /** b */ }
+                                     /** e */ else
+                                     {
+                                         a--;
+                                     }
+
+                                     a++;
+
+                                     /** f */ a--;
+                                 }
+
+                                 void N(int a, int b)
+                                 {
+                                 }
+
+                                 int _a;
+
+                                 /** documents _b */ int _b;
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

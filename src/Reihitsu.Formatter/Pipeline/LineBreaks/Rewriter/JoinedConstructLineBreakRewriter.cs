@@ -79,6 +79,8 @@ internal sealed class JoinedConstructLineBreakRewriter : CSharpSyntaxRewriter
                                                                                                                                         ],
                    TupleExpressionSyntax tuple when LineBreakTriviaUtilities.SpansMultipleLines(tuple.OpenParenToken,
                                                                                                 tuple.CloseParenToken) => tuple.Arguments.GetSeparators(),
+                   TupleTypeSyntax tupleType when LineBreakTriviaUtilities.SpansMultipleLines(tupleType.OpenParenToken,
+                                                                                              tupleType.CloseParenToken) => tupleType.Elements.GetSeparators(),
                    ParenthesizedVariableDesignationSyntax designation when LineBreakTriviaUtilities.SpansMultipleLines(designation.OpenParenToken,
                                                                                                                        designation.CloseParenToken) => designation.Variables.GetSeparators(),
                    _ => []
@@ -104,7 +106,7 @@ internal sealed class JoinedConstructLineBreakRewriter : CSharpSyntaxRewriter
     /// </summary>
     /// <param name="root">The node to rewrite</param>
     /// <returns>The gaps, none of which holds a line break</returns>
-    private IEnumerable<(SyntaxToken Left, SyntaxToken Right)> GetGapsOfStackedConstructs(SyntaxNode root)
+    private List<(SyntaxToken Left, SyntaxToken Right)> GetGapsOfStackedConstructs(SyntaxNode root)
     {
         var gaps = new List<(SyntaxToken Left, SyntaxToken Right)>();
         var pending = new Stack<(SyntaxNode Node, WidthConstructSurroundings Surroundings)>(root.DescendantNodesAndSelf()

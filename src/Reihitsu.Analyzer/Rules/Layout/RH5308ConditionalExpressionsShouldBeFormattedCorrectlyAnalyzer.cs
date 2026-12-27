@@ -2,6 +2,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.Core;
@@ -45,63 +46,91 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer : Di
     #region Methods
 
     /// <summary>
-    /// Returns the location of the first misaligned <c>?</c> or <c>:</c> token within the conditional
-    /// chain, indenting each nested level one further step just like the formatter, or
-    /// <see langword="null"/> when the whole chain is laid out correctly
+    /// Returns the location of the first misplaced <c>?</c> or <c>:</c> token of the conditional
+    /// and every conditional nested in it, in parentheses or not, or <see langword="null"/> when all of
+    /// them are laid out correctly
     /// </summary>
     /// <param name="conditional">The conditional expression to check</param>
     /// <param name="operatorColumn">The column the <c>?</c> and <c>:</c> tokens must start at</param>
-    /// <returns>The location of the first misaligned operator token, or <see langword="null"/></returns>
+    /// <returns>The location of the first misplaced operator token, or <see langword="null"/></returns>
     private static Location FindFirstMisalignment(ConditionalExpressionSyntax conditional, int operatorColumn)
     {
-        var questionMisalignment = GetMisalignment(conditional.QuestionToken, conditional.Condition.GetLastToken(), operatorColumn);
+        var questionMisalignment = GetMisalignment(conditional.QuestionToken,
+                                                   conditional.Condition.GetLastToken(),
+                                                   conditional.WhenTrue,
+                                                   operatorColumn);
 
         if (questionMisalignment != null)
         {
             return questionMisalignment;
         }
 
-        var colonMisalignment = GetMisalignment(conditional.ColonToken, conditional.WhenTrue.GetLastToken(), operatorColumn);
+        var colonMisalignment = GetMisalignment(conditional.ColonToken, conditional.WhenTrue.GetLastToken(), conditional.WhenFalse, operatorColumn);
 
         if (colonMisalignment != null)
         {
             return colonMisalignment;
         }
 
-        var nestedColumn = operatorColumn + IndentSize;
-
-        if (conditional.WhenTrue is ConditionalExpressionSyntax nestedTrue)
-        {
-            var nestedMisalignment = FindFirstMisalignment(nestedTrue, nestedColumn);
-
-            if (nestedMisalignment != null)
-            {
-                return nestedMisalignment;
-            }
-        }
-
-        if (conditional.WhenFalse is ConditionalExpressionSyntax nestedFalse)
-        {
-            return FindFirstMisalignment(nestedFalse, nestedColumn);
-        }
-
-        return null;
+        return FindFirstMisalignmentInBranch(conditional.WhenTrue, operatorColumn)
+                   ?? FindFirstMisalignmentInBranch(conditional.WhenFalse, operatorColumn);
     }
 
     /// <summary>
-    /// Returns the operator token's location when it does not start its own line or is not indented to
-    /// the expected column, otherwise <see langword="null"/>
+    /// Returns the location of the first misplaced <c>?</c> or <c>:</c> token of the conditional nested in a branch. Its
+    /// operators stand one further step to the right of those around it, or, when it is in parentheses, are indented from its
+    /// own condition, just like the formatter lays them out
+    /// </summary>
+    /// <param name="branch">The true or the false branch of a conditional expression</param>
+    /// <param name="operatorColumn">The column of the <c>?</c> and <c>:</c> tokens of the conditional that has the branch</param>
+    /// <returns>The location of the first misplaced operator token, or <see langword="null"/></returns>
+    private static Location FindFirstMisalignmentInBranch(ExpressionSyntax branch, int operatorColumn)
+    {
+        var nested = SyntaxNodeUtilities.GetNestedConditional(branch);
+
+        if (nested == null)
+        {
+            return null;
+        }
+
+        return FindFirstMisalignment(nested, nested == branch ? operatorColumn + IndentSize : GetOperatorColumn(nested));
+    }
+
+    /// <summary>
+    /// Gets the column of the <c>?</c> and <c>:</c> tokens of a conditional that is indented from its own condition: an
+    /// outermost one, or a nested one in parentheses
+    /// </summary>
+    /// <param name="conditional">The conditional expression</param>
+    /// <returns>The column the operators must start at</returns>
+    private static int GetOperatorColumn(ConditionalExpressionSyntax conditional)
+    {
+        return conditional.Condition.GetFirstToken().GetLocation().GetLineSpan().StartLinePosition.Character + IndentSize;
+    }
+
+    /// <summary>
+    /// Returns the operator token's location when it does not start its own line, is not indented to the
+    /// expected column, or does not have the start of its branch on its line, otherwise
+    /// <see langword="null"/>
     /// </summary>
     /// <param name="operatorToken">The <c>?</c> or <c>:</c> token</param>
     /// <param name="previousToken">The last token of the preceding operand</param>
+    /// <param name="branch">The branch behind the operator token</param>
     /// <param name="operatorColumn">The column the operator token must start at</param>
-    /// <returns>The misaligned token's location, or <see langword="null"/></returns>
-    private static Location GetMisalignment(SyntaxToken operatorToken, SyntaxToken previousToken, int operatorColumn)
+    /// <returns>The misplaced token's location, or <see langword="null"/></returns>
+    private static Location GetMisalignment(SyntaxToken operatorToken, SyntaxToken previousToken, ExpressionSyntax branch, int operatorColumn)
     {
         var previousEndLine = previousToken.GetLocation().GetLineSpan().EndLinePosition.Line;
-        var operatorLineSpan = operatorToken.GetLocation().GetLineSpan();
+        var operatorLine = operatorToken.GetLocation().GetLineSpan().StartLinePosition.Line;
 
-        if (operatorLineSpan.StartLinePosition.Line == previousEndLine)
+        if (operatorLine == previousEndLine)
+        {
+            return operatorToken.GetLocation();
+        }
+
+        // Only the start is read: finding a branch's end on every level of a nesting costs quadratic time
+        var branchLine = branch.SyntaxTree.GetLineSpan(new TextSpan(branch.SpanStart, 0)).StartLinePosition.Line;
+
+        if (branchLine > operatorLine)
         {
             return operatorToken.GetLocation();
         }
@@ -125,25 +154,22 @@ public class RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalyzer : Di
             return;
         }
 
-        // Only process the outermost conditional; nested conditionals are reached by recursion so the
-        // anchor column matches the formatter's stair layout regardless of dispatch order.
-        if (conditional.Parent is ConditionalExpressionSyntax)
+        // Only process the outermost conditional; nested conditionals, in parentheses or not, are reached
+        // by recursion, so they share its diagnostic and are checked even when they fit on one line.
+        if (SyntaxNodeUtilities.GetOuterConditional(conditional) != null)
         {
             return;
         }
 
-        // A conditional that fits on a single line is never reported; only multi-line layout matters.
+        // An outermost conditional that fits on a single line is never reported; only multi-line layout matters.
         if (SyntaxNodeUtilities.IsSingleLine(conditional))
         {
             return;
         }
 
-        var conditionFirstToken = conditional.Condition.GetFirstToken();
-        var conditionColumn = conditionFirstToken.GetLocation().GetLineSpan().StartLinePosition.Character;
-
-        // A single diagnostic is reported per conditional chain so the code fix can re-lay out the
+        // A single diagnostic is reported per outermost conditional so the code fix can re-lay out the
         // whole expression once without conflicting fixes for the '?' and ':' of the same expression.
-        var location = FindFirstMisalignment(conditional, conditionColumn + IndentSize);
+        var location = FindFirstMisalignment(conditional, GetOperatorColumn(conditional));
 
         if (location != null)
         {

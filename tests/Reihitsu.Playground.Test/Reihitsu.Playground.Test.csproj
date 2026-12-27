@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Reihitsu.Analyzer\Reihitsu.Analyzer.csproj" />
     <ProjectReference Include="..\..\src\Reihitsu.Playground\Reihitsu.Playground.csproj" />
   </ItemGroup>
 

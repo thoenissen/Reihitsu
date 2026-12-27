@@ -1,6 +1,8 @@
 ﻿using Microsoft.CodeAnalysis;
 
+using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 using Reihitsu.Formatter.Pipeline.UsingDirectives.Rewriter;
 
 namespace Reihitsu.Formatter.Pipeline.UsingDirectives;
@@ -12,18 +14,64 @@ namespace Reihitsu.Formatter.Pipeline.UsingDirectives;
 /// </summary>
 internal sealed class UsingDirectiveOrderingPhase : IFormattingPhase
 {
+    #region Methods
+
+    /// <summary>
+    /// Organizes the using block of one scope where it stands in its document and changes nothing else of the document
+    /// (FMT-PIPE-030), apart from the whitespace behind the token in front of the block, which the line break of FMT-USING-013
+    /// replaces. The text of every comment stays as written. Run by
+    /// <see cref="ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync"/>
+    /// </summary>
+    /// <param name="root">The root of the document</param>
+    /// <param name="scope">The compilation unit or namespace that holds the block</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The root with the block organized, or the root itself when the block does not change</returns>
+    internal static SyntaxNode OrganizeScope(SyntaxNode root, SyntaxNode scope, FormattingContext context, CancellationToken cancellationToken)
+    {
+        // A comment behind the block's last directive that documents nothing belongs to that directive, although the parser
+        // gives it to the token behind the block, so it is settled in the document before the block is replaced there
+        var blockSpan = UsingDirectiveOrderingUtilities.GetUsings(scope).FullSpan;
+        var scopeAnnotation = new SyntaxAnnotation();
+        var settledRoot = KeptDocumentationComments.Settle(root.ReplaceNode(scope, scope.WithAdditionalAnnotations(scopeAnnotation)),
+                                                           context,
+                                                           token => token.FullSpan.Start < blockSpan.Start
+                                                                    || token.FullSpan.Start > blockSpan.End,
+                                                           cancellationToken);
+        var settledScope = settledRoot.GetAnnotatedNodes(scopeAnnotation).Single();
+        var organizedScope = UsingDirectiveOrderingRewriter.OrganizeScope(settledScope, context.EndOfLine, cancellationToken);
+
+        return ReferenceEquals(organizedScope, settledScope)
+                   ? root
+                   : KeptDocumentationComments.Restore(settledRoot.ReplaceNode(settledScope, organizedScope.WithoutAnnotations(scopeAnnotation)));
+    }
+
+    /// <summary>
+    /// Organizes the using directives of every scope below a node whose comments that document nothing are settled
+    /// (<see cref="KeptDocumentationComments.Settle"/>), so a comment that documents nothing trails and travels with its directive
+    /// like an ordinary comment (FMT-USING-006)
+    /// </summary>
+    /// <param name="settledRoot">The node</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The node with its using directives organized</returns>
+    private static SyntaxNode Organize(SyntaxNode settledRoot, FormattingContext context, CancellationToken cancellationToken)
+    {
+        return new UsingDirectiveOrderingRewriter(context.EndOfLine, cancellationToken).Visit(settledRoot);
+    }
+
+    #endregion // Methods
+
     #region IFormattingPhase
 
     /// <inheritdoc/>
-    /// <remarks>
-    /// Also run on its own by <see cref="ReihitsuFormatter.OrganizeUsingDirectivesInDocumentAsync"/>, on one scope where it
-    /// stands in the document (FMT-PIPE-030)
-    /// </remarks>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        var rewriter = new UsingDirectiveOrderingRewriter(context.EndOfLine, cancellationToken);
-
-        return rewriter.Visit(root);
+        return KeptDocumentationComments.Rewrite(root,
+                                                 context,
+                                                 static _ => false,
+                                                 settledRoot => Organize(settledRoot, context, cancellationToken),
+                                                 cancellationToken);
     }
 
     #endregion // IFormattingPhase

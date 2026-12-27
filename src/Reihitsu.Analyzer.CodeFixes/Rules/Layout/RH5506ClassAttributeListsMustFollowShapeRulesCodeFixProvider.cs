@@ -3,9 +3,9 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core.Enumerations;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -22,10 +22,7 @@ public class RH5506ClassAttributeListsMustFollowShapeRulesCodeFixProvider : Targ
     protected override string DiagnosticId => RH5506ClassAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId;
 
     /// <inheritdoc/>
-    protected override AttributeTargets Target => AttributeTargets.Class;
-
-    /// <inheritdoc/>
-    protected override TargetAttributeListShapeMode ListShapeMode => TargetAttributeListShapeMode.SplitLists;
+    protected override TargetAttributeListShapeAnalyzerBase Analyzer => new RH5506ClassAttributeListsMustFollowShapeRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override string CodeFixTitle => CodeFixResources.RH5506Title;

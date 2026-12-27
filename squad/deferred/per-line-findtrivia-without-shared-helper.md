@@ -15,7 +15,7 @@ The callers that look up trivia once per line with `SyntaxNode.FindTrivia`, whic
 - `src/Reihitsu.Formatter/Pipeline/Indentation/Contributors/ContinuationLineContributor.cs`, line 195
 - `src/Reihitsu.Core/UsingDirectiveOrderingUtilities.cs`, line 283
 - `src/Reihitsu.Core/SyntaxTriviaUtilities.cs`, `IsInsideCommentOrDisabledText`, line 286
-- `src/Reihitsu.Analyzer.CodeFixes/Rules/Layout/RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider.cs`, line 114
+- `src/Reihitsu.Analyzer.CodeFixes/Rules/Layout/RH5104CommentsMustBeOnTheirOwnLineCodeFixProvider.cs`, line 115
 
 ## Output today
 
@@ -26,3 +26,4 @@ The owner returns the same trivia as `SyntaxNode.FindTrivia` without looking ins
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-11 | issue #2244 | #2223 |
+| 2026-12-23 | rh5104-comment-kinds | #2441 |

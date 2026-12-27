@@ -54,7 +54,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
     {
         var cancellationToken = TestContext.CancellationToken;
         var syntaxTree = CSharpSyntaxTree.ParseText(source, cancellationToken: cancellationToken);
-        var expectedText = await ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken)
+        var expectedText = await ReihitsuFormatter.FormatSyntaxTree(syntaxTree, cancellationToken: cancellationToken)
                                                   .Output
                                                   .GetTextAsync(cancellationToken);
         var expected = expectedText.ToString();
@@ -3071,6 +3071,82 @@ public class RH5111AssignmentsMustHaveProperLineBreaksAnalyzerTests : BatchCodeF
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, which formats the statement, joins the line break in front of the brace of a one-line array
+    /// initializer inside an argument
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BREAK-046")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixJoinsTheBraceOfAOneLineArrayInitializerInsideAnArgument(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    object M()
+                                    {
+                                        var {|RH5111:value
+                                            = Use(new[]
+                                                      { 1 })|};
+
+                                        return value;
+                                    }
+
+                                    object Use(params object[] values)
+                                    {
+                                        return values;
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     object M()
+                                     {
+                                         var value = Use(new[] { 1 });
+
+                                         return value;
+                                     }
+
+                                     object Use(params object[] values)
+                                     {
+                                         return values;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the value of an assignment withholds the fix, which would join its line with the line of
+    /// the <c>=</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnTheLineTheFixJoinsWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      {|RH5111:a =
+                                          1|}; // one
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

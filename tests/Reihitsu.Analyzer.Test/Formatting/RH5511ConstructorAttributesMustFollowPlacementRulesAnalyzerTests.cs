@@ -86,8 +86,8 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -101,7 +101,8 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5511:[A /* c */]|} C()
+                                    {|RH5511:[A // c
+                                    ]|} C()
                                     {
                                     }
                                 }
@@ -111,7 +112,8 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A // c
+                                     ]
                                      C()
                                      {
                                      }
@@ -258,20 +260,16 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix always emits spaces for the computed indentation of the attribute list and the member,
-    /// even when another declaration on the same line is itself tab-indented, and leaves that declaration's tab as written
+    /// Verifies that no fix is offered for an attribute list on a tab-indented line, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifyCodeFixUsesSpacesRegardlessOfSurroundingTabIndentation()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoCodeFixIsOfferedOnATabIndentedLine()
     {
-        const string testData = "internal class Example\n{\n\tprivate int _pad; {|#0:[First]|} internal Example() { }\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
-        const string fixedData = "internal class Example\n{\n\tprivate int _pad;\n    [First]\n    internal Example() { }\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
+        const string testData = "internal class Example\n{\n\tprivate int _pad; {|RH5511:[First]|} internal Example() { }\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -327,57 +325,6 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the specification example: on tab-indented lines, the fix starts every line it writes between the
-    /// constructor and a member on its line with spaces at the depth of the class body, in front of the list and behind the
-    /// declaration, and the lines it does not start keep their tab, one fix at a time and with Fix All, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-ATTR-026")]
-    public async Task VerifySpecificationExampleOfMembersOnATabIndentedLine(string endOfLine)
-    {
-        var testData = ExpandWhitespaceMarkers("""
-                                               class C
-                                               {
-                                               →int _x; {|RH5511:[A]|} C() { }
-                                               }
-
-                                               class D
-                                               {
-                                               →{|RH5511:[A]|} D() { } int _y;
-                                               }
-
-                                               class AAttribute : System.Attribute
-                                               {
-                                               }
-                                               """);
-        var fixedData = ExpandWhitespaceMarkers("""
-                                                class C
-                                                {
-                                                →int _x;
-                                                    [A]
-                                                    C() { }
-                                                }
-
-                                                class D
-                                                {
-                                                →[A]
-                                                    D() { }
-                                                    int _y;
-                                                }
-
-                                                class AAttribute : System.Attribute
-                                                {
-                                                }
-                                                """);
-
-        await VerifyEachCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies the specification example: on the line of a type written on one line, which begins with the type's header,
     /// the fix separates the constructor from the member in front of the list and from the member behind the declaration
     /// all the same, at the depth of the class body, one fix at a time and with Fix All, under LF and CRLF
@@ -423,9 +370,9 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the specification example: an ordinary comment in the gap on each side of the constructor stays behind the
-    /// token in front of it, and the list and the member behind the declaration start the next line at the depth of the
-    /// class body, under LF and CRLF
+    /// Verifies the specification example of an ordinary comment in the gap on each side of the constructor: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -433,34 +380,21 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("SHARED-ATTR-026")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task VerifySpecificationExampleOfACommentInTheGapOnEachSide(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfACommentInTheGapOnEachSideWithholdsTheFix(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    int _x; /* c */ {|RH5511:[A]|} C() { } /* d */ int _y;
-                                }
+        const string source = """
+                              class C
+                              {
+                                  int _x; /* c */ {|RH5511:[A]|} C() { } /* d */ int _y;
+                              }
 
-                                class AAttribute : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int _x; /* c */
-                                     [A]
-                                     C() { } /* d */
-                                     int _y;
-                                 }
+                              class AAttribute : System.Attribute
+                              {
+                              }
+                              """;
 
-                                 class AAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -600,24 +534,6 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the member behind the declaration, on a tab-indented line on which nothing stands in front of the list,
-    /// starts its line with spaces at the depth of the class body, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-ATTR-026")]
-    public async Task VerifyCodeFixIndentsTheMemberBehindTheDeclarationWithSpacesOnATabIndentedLine(string endOfLine)
-    {
-        const string testData = "internal class Example\n{\n\t{|RH5511:[First]|} internal Example() { } private int _pad;\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
-        const string fixedData = "internal class Example\n{\n\t[First]\n    internal Example() { }\n    private int _pad;\n}\nsealed class FirstAttribute : System.Attribute\n{\n}\n";
-
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that the code fix indents the member at the attribute list's syntactic nesting depth when the
     /// attribute list itself spans multiple lines, using the depth rather than the column of either line
     /// </summary>
@@ -658,39 +574,37 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix indents the member correctly when the attribute list's line is itself the
-    /// continuation of a multi-line comment that started on an earlier line. Nesting depth does not read that
-    /// line's text at all, so the comment's own internal alignment cannot influence the result
+    /// Verifies that the code fix indents the member correctly when the attribute list's line is itself the continuation of a
+    /// multi-line documentation comment that started on an earlier line. Nesting depth does not read that line's text at all,
+    /// so the comment's own internal alignment cannot influence the result
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     public async Task VerifyCodeFixIndentsCorrectlyWhenLineBeginsInsideMultiLineComment()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    /* note
-                                           continued */ {|#0:[First]|} internal Example() { }
-                                }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     /* note
-                                            continued */ [First]
-                                     internal Example() { }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              internal class Example
+                              {
+                                  /** note
+                                         continued */ {|RH5511:[First]|} internal Example() { }
+                              }
+                              sealed class FirstAttribute : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   internal class Example
+                                   {
+                                       /** note
+                                              continued */ [First]
+                                       internal Example() { }
+                                   }
+                                   sealed class FirstAttribute : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -732,38 +646,27 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that the code fix indents the member correctly when another declaration precedes a multi-line
-    /// comment on the comment's own starting line, leaving the attribute list's leading trivia empty
+    /// Verifies that a multi-line comment that starts behind another declaration and ends in front of the attribute list
+    /// withholds the fix: a comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is
+    /// reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCodeFixIndentsCorrectlyWhenTokenPrecedesMultiLineCommentOnSameLine()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyAMultiLineCommentBehindAnotherDeclarationWithholdsTheFix()
     {
-        const string testData = """
-                                internal class Example
-                                {
-                                    internal int Field; /* note
-                                       continued */ {|#0:[First]|} internal Example() { }
-                                }
-                                sealed class FirstAttribute : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 internal class Example
-                                 {
-                                     internal int Field; /* note
-                                        continued */ [First]
-                                     internal Example() { }
-                                 }
-                                 sealed class FirstAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              internal class Example
+                              {
+                                  internal int Field; /* note
+                                     continued */ {|RH5511:[First]|} internal Example() { }
+                              }
+                              sealed class FirstAttribute : System.Attribute
+                              {
+                              }
+                              """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -997,48 +900,6 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies that Fix All of the lists of two constructors on one line with a comment in the gap between them gives the
-    /// result of the single fixes one after another, in one iteration, and the comment stays behind the first constructor,
-    /// under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-ATTR-026")]
-    [Requirement("SHARED-FIX-002")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixAllOfTheListsOfTwoConstructorsOnOneLineAcrossACommentEqualsTheSingleFixesInOneIteration(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    {|RH5511:[A]|} C() { } /* c */ {|RH5511:[A]|} C(int x) { }
-                                }
-
-                                class AAttribute : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     [A]
-                                     C() { } /* c */
-                                     [A]
-                                     C(int x) { }
-                                 }
-
-                                 class AAttribute : System.Attribute
-                                 {
-                                 }
-                                 """;
-
-        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
-    }
-
-    /// <summary>
     /// Verifies that the fix, whose rule states its own shared-line handling, separates the constructor from the member in
     /// front of it and keeps the closing brace of the type behind the constructor, under LF and CRLF
     /// </summary>
@@ -1068,6 +929,19 @@ public class RH5511ConstructorAttributesMustFollowPlacementRulesAnalyzerTests : 
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every constructor, static ones
+    /// included that shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5511-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5511"));
     }
 
     #endregion // Tests

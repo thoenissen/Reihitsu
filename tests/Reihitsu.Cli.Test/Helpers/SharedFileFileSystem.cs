@@ -114,7 +114,7 @@ internal sealed class SharedFileFileSystem : IFileSystem
     /// </summary>
     /// <param name="task">The task</param>
     /// <returns>A task that completes when the wait ends</returns>
-    private Task WaitForAsync(Task task)
+    private Task<Task> WaitForAsync(Task task)
     {
         return Task.WhenAny(task, Task.Delay(_holdTimeout, CancellationToken.None));
     }

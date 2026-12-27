@@ -130,6 +130,9 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     [DataRow("class C\n{\n    int x;\n}\n\n/* end */   ")]
     [DataRow("class C\n{\n    int x;\n}\n\n/* a */\n/* b */   ")]
     [DataRow("/* only */   ")]
+    [DataRow("class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591   ")]
+    [DataRow("class C\n{\n    int x;\n}\n\n/// x")]
+    [DataRow("#nullable enable\n#pragma warning restore CS1591")]
     public void OutputWithoutFinalLineBreakEqualsOutputWithFinalLineBreak(string input)
     {
         foreach (var endOfLine in _lineEndings)
@@ -165,7 +168,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
             {
                 var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
                 var actual = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(Escape(expected), Escape(actual), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
@@ -174,7 +177,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>, which formats
+    /// Verifies that formatting the compilation unit with <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>, which formats
     /// the whole file, removes the spaces behind the last token of a document without a final line break
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -192,7 +195,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
                 var document = workspace.AddProject("TestProject", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(input));
                 var root = await document.GetSyntaxRootAsync(TestContext.CancellationToken);
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, root, cancellationToken: TestContext.CancellationToken);
                 var actual = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(Escape(expected), Escape(actual), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
@@ -255,43 +258,49 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example's other side of the condition: the spaces at the end of a single-line comment that ends the file
-    /// are part of the comment and stay
+    /// Verifies that the spaces at the end of a single-line comment that ends the file are removed, and that the spaces inside the
+    /// comment stay
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-CLEAN-004")]
     [Requirement("FMT-CLEAN-005")]
-    public void SpacesInsideASingleLineCommentThatEndsTheFileAreKept()
+    [Requirement("FMT-CLEAN-012")]
+    public void SpacesAtTheEndOfASingleLineCommentThatEndsTheFileAreRemoved()
     {
-        const string input = "class C\n{\n    int x;\n}\n\n// end   ";
-
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies the requirement's condition: a whitespace-only last line behind a directive that ends the file is removed, and the
-    /// directive keeps its line break
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-CLEAN-005")]
-    [Requirement("FMT-CLEAN-007")]
-    public void WhitespaceOnlyLastLineBehindATrailingDirectiveIsRemovedAndTheDirectiveKeepsItsLineBreak()
-    {
-        const string input = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n   ";
-        const string expected = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n";
+        const string input = "class C\n{\n    int x;\n}\n\n// the   end   ";
+        const string expected = "class C\n{\n    int x;\n}\n\n// the   end";
 
         AssertRuleResult(input, expected);
     }
 
     /// <summary>
-    /// Characterizes the whitespace behind an <c>#endif</c> that ends a file without a final line break, which is part of the
-    /// directive's structure and stays
+    /// Verifies the requirement's condition: a whitespace-only last line behind a directive that ends the file is removed together with
+    /// the directive's line break
     /// </summary>
     [TestMethod]
-    public void WhitespaceBehindAnEndIfThatEndsTheFileIsKept()
+    [Requirement("FMT-CLEAN-005")]
+    [Requirement("FMT-CLEAN-007")]
+    public void WhitespaceOnlyLastLineBehindATrailingDirectiveIsRemovedWithTheDirectivesLineBreak()
+    {
+        const string input = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591\n   ";
+        const string expected = "class C\n{\n    int x;\n}\n\n#pragma warning restore CS1591";
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the whitespace behind an <c>#endif</c> that ends a file without a final line break is removed, and so is the
+    /// whitespace at the end of the disabled text in front of it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-011")]
+    [Requirement("FMT-CLEAN-013")]
+    public void WhitespaceBehindAnEndIfThatEndsTheFileIsRemoved()
     {
         const string input = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;   \n#endif   ";
+        const string expected = "class C\n{\n    int x;\n}\n#if NEVER\nint ignored;\n#endif";
 
-        AssertRuleResult(input);
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -314,7 +323,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
                                  .OfType<FieldDeclarationSyntax>()
                                  .Single(field => field.Declaration.Variables.Single().Identifier.ValueText == "b");
 
-                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, cancellationToken: TestContext.CancellationToken);
                 var actual = (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(Escape(input), Escape(actual), $"Unexpected output under {DescribeLineEnding(endOfLine)} line endings.");
@@ -344,7 +353,7 @@ public class EndOfFileWhitespaceTests : FormatterTestsBase
     {
         var tree = CSharpSyntaxTree.ParseText(text, cancellationToken: TestContext.CancellationToken);
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.IsNull(result.Unsupported, "The formatter must not refuse the input.");
 

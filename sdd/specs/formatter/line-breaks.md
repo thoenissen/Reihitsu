@@ -5,7 +5,7 @@
 | ID prefix | FMT-BREAK |
 | Status | Active |
 | Code owners | `LineBreakPhase`, `BracePlacer`, `TokenGapNormalizer`, `LineBreakDetection`, `LineBreakTriviaUtilities`, `WidthWrapper`, `WidthConstruct`, `WidthConstructSurroundings`, `OverlongLine`, `LinePiece`, `MovedLines`, `WidthWrapMarks` |
-| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-001, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-040, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
+| Uses | FMT-BLANK-001, FMT-CLEAN-001, FMT-CLEAN-010, FMT-DOC-003, FMT-DOC-014, FMT-INDENT-016, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-008, FMT-PIPE-021, FMT-PIPE-025, FMT-PIPE-040, FMT-PIPE-042, FMT-SPACE-001, FMT-SPACE-002, FMT-SPACE-003, FMT-SPACE-008, FMT-SPACE-009, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-040, FMT-SPACE-042, FMT-SPACE-045, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-026, FMT-SWITCH-017, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-CHAIN-005, SHARED-CHAIN-006 |
 
 This spec covers `LineBreakPhase`, the phase of the pipeline that decides where lines break (its position in the phase order is FMT-PIPE-001): brace placement, one statement, one member, and one enum member per line, the line starts of extern alias directives, using directives, and file attribute lists, the layout of argument, parameter, attribute, and type-argument lists, the orderings of an `orderby` clause, initializers and patterns, the arms of switch expressions, assignments, operators, conditionals, chains, generic constraints, attribute lists, accessor lists, the lines that switch sections, their labels, and their first statements start, and `case … when` guards. The phase adds and removes line breaks and keeps the blank lines it finds (FMT-BREAK-030), and it changes tokens only where it shapes an accessor's attribute lists (FMT-BREAK-032). This spec also covers the wrap of a line that is longer than the maximum line length (FMT-BREAK-077 to FMT-BREAK-085 and FMT-BREAK-088 to FMT-BREAK-101), which reads the finished lines and after which the phases run again (FMT-PIPE-042). The columns the resulting lines start in are decided later by FMT-INDENT, and the spaces between tokens on a line by FMT-SPACE.
 
@@ -55,7 +55,7 @@ The phase MUST NOT remove whitespace trivia that stands directly in front of a l
 
 The condition is a line break that the gap holds after the phase. Where the phase joins two tokens onto one line, the gap holds no line break afterwards, and FMT-BREAK-031 decides its whitespace: the whitespace that stood in front of the removed line break goes with the join, as in an assignment whose `=` is followed by spaces and a line break in front of `Foo()`, which becomes `x =Foo()` in the phase's output and `x = Foo()` in the final output (FMT-SPACE-002). Whitespace that starts a line, in front of its first token or comment, is not decided by this requirement.
 
-Why: Whitespace at the end of a line has one owner, the cleanup phase, which removes it in front of every line break (FMT-CLEAN-010). A second removal in this phase reaches only the tokens of the node it rewrites, so the phase's output would depend on where a node starts, and two components would own one decision. Whitespace that ends a line decides nothing in the phases between: the spacing phase leaves a gap with a line break as it is (FMT-SPACE-001), and the indentation phase places lines by their first token.
+Why: Whitespace at the end of a line has one owner, the cleanup phase, which removes it in front of every line break (FMT-CLEAN-010). A second removal in this phase reaches only the tokens of the node it rewrites, so the phase's output would depend on where a node starts, and two components would own one decision. Whitespace that ends a line decides nothing in the phases between: the spacing phase leaves the whitespace of a gap with a line break as it is (FMT-SPACE-001), and the indentation phase places lines by their first token.
 
 Example — in
 
@@ -160,7 +160,7 @@ In the whole pipeline, FMT-BLANK keeps the first of these blank lines and remove
 
 Where the phase joins two tokens onto one line, it MUST leave the gap between them without whitespace, unless the two tokens written without whitespace would not parse back as the same two tokens — they would read as one token, as another pair of tokens, or as the start of a comment, or a dot that ends the first touches a dot that starts the second, and the parser composes dots across the gap: two `..` written as `....` parse with the error CS8635 (unexpected character sequence `...`); there it MUST write exactly one space. The phase MUST NOT write, remove, or change whitespace in any other gap between two tokens that are on the same line before and after the phase. The spaces of every gap on one line, a joined gap included, are decided by FMT-SPACE (FMT-SPACE-002).
 
-This holds for every join of the phase: a list element's interior wrap (FMT-BREAK-015), a list, its delimiters, and its separators (FMT-BREAK-011 to FMT-BREAK-014), an assignment's operator and value (FMT-BREAK-016), the branch behind a `?` or `:` that moves to the next line (FMT-BREAK-018), a chain's member names (FMT-BREAK-019, FMT-BREAK-020), an argument list's opening parenthesis and the token in front of it (FMT-BREAK-039), an element access, a conditional element access, or a null-forgiving operator and the token in front of it (FMT-BREAK-040), a binary operator that moves to the start of the next line and the operand behind it, a pattern combinator and the pattern behind it, and the type behind the `is` of a type test (FMT-BREAK-017), the gaps FMT-BREAK-041 joins, the gaps next to a query clause's keywords (FMT-BREAK-048), a relational pattern's operator and its value (FMT-BREAK-049), a prefix operator and its operand (FMT-BREAK-050), a statement's `;` and the token in front of it (FMT-BREAK-051), the gaps next to the `.` or `::` of a name (FMT-BREAK-052), a postfix `++` or `--` and its operand (FMT-BREAK-053), an array rank specifier and the token in front of it (FMT-BREAK-054), a declaration's type and the name it declares (FMT-BREAK-056), the `delegate`, `event`, `implicit`, `explicit`, `operator`, or `checked` keyword of a declaration head and the token behind it (FMT-BREAK-057), the keyword of a type declaration, a namespace, or a using declaration, or of a `ref` or `scoped` type, and the token behind it (FMT-BREAK-066), a recursive or list pattern and its designation (FMT-BREAK-067), the keywords of a `yield`, a `goto`, or a directive's head (FMT-BREAK-070), a range's `..` and its operands (FMT-BREAK-071), a spread element's or a slice pattern's `..` and what follows it (FMT-BREAK-072), the comma of an `orderby` clause and the tokens next to it (FMT-BREAK-075), the `?` of a nullable type, the `*` of a pointer type, or the `<` of a type argument list and the token in front of it (FMT-BREAK-076), a constraint clause's `where` keyword and its type parameter, its type parameter and its colon, two tokens of one of its constraints, and the colon and the first constraint of a wrapped clause (FMT-BREAK-037), a base list's colon and its first base type (FMT-BREAK-042), a constructor initializer's colon and its `this` or `base` keyword (FMT-BREAK-055), an accessor list and its accessors (FMT-BREAK-024), the arrow of an expression-bodied member and its expression, and the arrow and the token in front of it where that token ends no constraint clause or constructor initializer (FMT-BREAK-026), a `when` guard (FMT-BREAK-028), a declaration's or a directive's semicolon (FMT-BREAK-009), the token behind an attribute list (FMT-BREAK-027), and the gaps inside an attribute list behind its `[`, around its target's colon, and in front of its `]` (FMT-BREAK-068).
+This holds for every join of the phase: a list element's interior wrap (FMT-BREAK-015), a list, its delimiters, and its separators (FMT-BREAK-011 to FMT-BREAK-014), an assignment's operator and value (FMT-BREAK-016), the branch behind a `?` or `:` that moves to the next line (FMT-BREAK-018), a chain's member names (FMT-BREAK-019, FMT-BREAK-020), an argument list's opening parenthesis and the token in front of it (FMT-BREAK-039), an element access, a conditional element access, or a null-forgiving operator and the token in front of it (FMT-BREAK-040), a binary operator that moves to the start of the next line and the operand behind it, a pattern combinator and the pattern behind it, and the type behind the `is` of a type test (FMT-BREAK-017), the gaps FMT-BREAK-041 joins, the gaps next to a query clause's keywords (FMT-BREAK-048), a relational pattern's operator and its value (FMT-BREAK-049), a prefix operator and its operand (FMT-BREAK-050), a statement's `;` and the token in front of it (FMT-BREAK-051), the gaps next to the `.` or `::` of a name (FMT-BREAK-052), a postfix `++` or `--` and its operand (FMT-BREAK-053), an array rank specifier and the token in front of it (FMT-BREAK-054), a declaration's type and the name it declares (FMT-BREAK-056), the `delegate`, `event`, `implicit`, `explicit`, `operator`, or `checked` keyword of a declaration head and the token behind it (FMT-BREAK-057), the keyword of a type declaration, a namespace, or a using declaration, or of a `ref` or `scoped` type, and the token behind it (FMT-BREAK-066), a recursive or list pattern and its designation (FMT-BREAK-067), the keywords of a `yield`, a `goto`, or a directive's head (FMT-BREAK-070), a range's `..` and its operands (FMT-BREAK-071), a spread element's or a slice pattern's `..` and what follows it (FMT-BREAK-072), the comma of an `orderby` clause and the tokens next to it (FMT-BREAK-075), the `?` of a nullable type, the `*` of a pointer type, or the `<` of a type argument list and the token in front of it (FMT-BREAK-076), the tokens of a function-pointer type through its `<` and those between an array type's brackets (FMT-BREAK-102), a constraint clause's `where` keyword and its type parameter, its type parameter and its colon, two tokens of one of its constraints, and the colon and the first constraint of a wrapped clause (FMT-BREAK-037), a base list's colon and its first base type (FMT-BREAK-042), a constructor initializer's colon and its `this` or `base` keyword (FMT-BREAK-055), an accessor list and its accessors (FMT-BREAK-024), the arrow of an expression-bodied member and its expression, and the arrow and the token in front of it where that token ends no constraint clause or constructor initializer (FMT-BREAK-026), a `when` guard (FMT-BREAK-028), a declaration's or a directive's semicolon (FMT-BREAK-009), the token behind an attribute list (FMT-BREAK-027), and the gaps inside an attribute list behind its `[`, around its target's colon, and in front of its `]` (FMT-BREAK-068).
 
 Why: A space chosen by the kind of the joined tokens is a spacing decision, which FMT-SPACE owns; when this phase made it, the same pair was spaced one way when joined and another way when written on one line, and the phase spaced constructs such as a property's arrow even where it joined nothing. Two tokens that would read as one are the exception, because the phase's text has to be its tree (FMT-PIPE-021) and the program must not change (FMT-PIPE-003): `protected` and `internal` joined without a space read as the identifier `protectedinternal`, `-` and `-b` as `--b`, and `/` and `*p` as the start of a comment. Touching dots need the space for the same reason, because the parser composes them across the gap and the phase's text would no longer parse without a syntax error (FMT-PIPE-021): `a[1 ..⏎..2]`, whose range's `..` joins its right operand (FMT-BREAK-071), becomes `a[1 .. ..2]`, never `a[1 ....2]`; the spacing phase then removes the space in front of the first `..` and keeps the one between the two (FMT-SPACE-040), giving `a[1.. ..2]`. The structural transforms follow the same rule for the tokens they create (FMT-STRUCT-026).
 
@@ -230,19 +230,27 @@ One join is a recorded exception: where the phase merges the attribute lists of 
 When the language version is C# 10 or earlier (FMT-PIPE-008), the formatter MUST NOT write a line break between two tokens that stand, at any depth, between the braces of an interpolation of an interpolated string that is not verbatim — one whose `InterpolatedStringExpressionSyntax` starts with `$"`, not with `$@"` or `@$"`. This takes precedence over every other requirement of this spec that would break a line there, such as the braces of a lambda or an anonymous method (FMT-BREAK-002), the statements of its block (FMT-BREAK-006), or an object initializer (FMT-BREAK-021). It binds every other phase that writes a line break as well, and takes precedence over that phase's requirements:
 
 - *Structural transforms*: the brace transform of FMT-STRUCT-001 wraps no `if` or `else` body that stands there when an interpolation of a non-verbatim interpolated string that contains the body holds a documentation comment anywhere between its braces; such a body stays as written, at every depth of nesting, also when the comment stands nowhere near it. The condition is the comment in the interpolation, not a brace next to it: the separator FMT-STRUCT-026 writes between an inserted `{` or `}` and a comment behind it that leads the next token is a line break, and for a body nested in another body that next token depends on whether the outer body is wrapped, so the transform does not decide it brace by brace. Where no such interpolation holds a documentation comment, the body is braced as FMT-STRUCT-001 states, so `if (b) return 1;` is still braced there — also when only another interpolation of the same string holds one, and when the interpolation holds only ordinary comments. Any other transform that would write a line break there is not applied to that construct, which stays as written.
-- *Documentation-comment phase*: it moves no documentation comment onto a new line there (FMT-DOC-001); the comment stays where it was written.
+- *Documentation-comment phase*: it moves no documentation comment onto a new line there. This follows from FMT-DOC-003 in every language version: a comment in an interpolation documents nothing.
 - *Switch-case brace phase*: it braces no switch there (FMT-SWITCH-017).
 - *Blank-line phase*: since a blank line is written with a line break, it inserts no blank line there, and this takes precedence over every blank-line requirement that would insert one, such as the blank line in front of a `return` that is not the first statement of its block (FMT-BLANK-001), so `F(() => { var a = 1; return a; })` keeps its line.
 
-This requirement is the one statement of the structural, documentation-comment, and blank-line parts. Every other requirement still applies inside the interpolation. The conditions are each needed:
+This requirement is the one statement of the structural, documentation-comment, and blank-line parts. Apart from the spaces next to a documentation comment (below), every other requirement still applies inside the interpolation. The conditions are each needed:
 
 - *Not verbatim*: an interpolation of a verbatim interpolated string that no interpolation of a non-verbatim one contains is laid out as the other requirements state, in every language version.
 - *At any depth*: a token inside a verbatim interpolated string, a lambda, or a nested interpolated string that stands inside the interpolation of a non-verbatim one is covered as well; a token of a lambda or block that merely contains a non-verbatim interpolated string, outside its interpolations, is not.
 - *C# 10 or earlier*: with C# 11 or later, the other requirements apply inside every interpolation.
 
-This requirement only withholds line breaks; a line break the input already holds in such an interpolation is not its subject.
+A line break the input already holds in such an interpolation is not the subject of this requirement.
 
-Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break, at any depth (CS8967), and the parser does not report it as a syntax error, so a line break written there turns a compiling file into one that does not compile (FMT-PIPE-003). The interpolations of a verbatim interpolated string accept line breaks in every language version. Code that compiles before C# 11 already has each such interpolation on one line, so the phase never has to join one. In such an interpolation, a documentation comment is the only trivia that can lead a token on the line: an ordinary delimited comment trails the token in front of it, and a single-line comment, a directive, or disabled text would end the line. A `/** … */` comment there is a rare input, so the structural and documentation-comment phases leave the construct as written rather than model a layout for it; the brace transform refuses the whole interpolation by that one cheap check, instead of deciding each brace from the comment next to it.
+A documentation comment between the braces of such an interpolation documents nothing (FMT-DOC-003), but the formatter MUST NOT lay out the spaces of its gap as around an ordinary comment. It reads the comment where the parser puts it, in the trivia of the token behind it, which takes precedence over FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-045, and FMT-DOC-014:
+
+- *In front of the comments*: whitespace in front of the documentation comment, and in front of every other comment of the gap, stays as written, also behind a comma that takes no space next to code.
+- *Behind the last comment*: the spacing rule of the two tokens decides, as FMT-SPACE-014 states: `F(1    /** d */ , 2)` becomes `F(1    /** d */, 2)`. Where no rule decides the token pair, whitespace stays as written here as well.
+- *A missing space*: a comment that touches code gets its space as everywhere (FMT-SPACE-046), in front of it and behind it: `F(1/** d */, 2)` becomes `F(1 /** d */, 2)`, `F(/** d */2, 1)` becomes `F(/** d */ 2, 1)`, and `{a,  /** d */5}` becomes `{a,  /** d */ 5}`.
+
+The gap behind a label's colon is the exception; FMT-SPACE-042 decides it there too.
+
+Why: Before C# 11, an interpolation of a non-verbatim interpolated string cannot contain a line break, at any depth (CS8967), and the parser does not report it as a syntax error, so a line break written there turns a compiling file into one that does not compile (FMT-PIPE-003). The interpolations of a verbatim interpolated string accept line breaks in every language version. Code that compiles before C# 11 already has each such interpolation on one line, so the phase never has to join one. In such an interpolation, a documentation comment is the only trivia that can lead a token on the line: an ordinary delimited comment trails the token in front of it, and a single-line comment, a directive, or disabled text would end the line. A `/** … */` comment there is a rare input, so the structural phase leaves the construct as written rather than model a layout for it; the brace transform refuses the whole interpolation by that one cheap check, instead of deciding each brace from the comment next to it. For the same reason, no phase reads the comment as the ordinary comment it would be laid out as elsewhere: what FMT-DOC-014 gives, a line break between the comment and the token behind it included, is not needed on a line that must not be broken.
 
 Example — the same input under C# 10 and under C# 11:
 
@@ -340,7 +348,7 @@ class C
 }
 ```
 
-Example — a delimited documentation comment inside the interpolation, under C# 10 and under C# 11:
+Example — a delimited documentation comment inside the interpolation, under C# 10 and under C# 11; in C# 11, it is laid out as `/* c */` is (FMT-DOC-014):
 
 ```csharp
 using System;
@@ -410,15 +418,15 @@ class C
     {
         var x = $"a {F(() =>
                        {
-                           var a = 1;
+                           var a = 1; /** d */
 
-                           /** d */ return a;
+                           return a;
                        })} b";
         var y = $"a {F(() =>
                        {
-                           if (b)
+                           if (b) /** d */
                            {
-                               /** d */ return 1;
+                               return 1;
                            }
 
                            return 2;
@@ -427,10 +435,10 @@ class C
                        {
                            if (b)
                            {
-                               return 1;
+                               return 1; /** d */
                            }
 
-                           /** d */ return 2;
+                           return 2;
                        })} b";
         var u = $"a {F(() =>
                        {
@@ -438,11 +446,11 @@ class C
                            {
                                if (!b)
                                {
-                                   return 1;
+                                   return 1; /** d */
                                }
                            }
 
-                           /** d */ return 2;
+                           return 2;
                        })} b";
         var v = $"a {F(() =>
                        {
@@ -477,6 +485,60 @@ class C
 }
 ```
 
+Example — the spaces next to a documentation comment, under C# 10 and under C# 11:
+
+```csharp
+class C
+{
+    int F(int a, int b)
+    {
+        var x = $"a {F(1,    /** d */ 2)} b";
+        var y = $"a {F(1    /** d */ , 2)} b";
+        var z = $"a {F(/** d */2, 1)} b";
+        var v = $"a {F(1/** d */, 2)} b";
+        var w = $"a {F(1,    /* c */ 2)} b";
+
+        return F(1,    /** d */ 2);
+    }
+}
+```
+
+C# 10 — in `x` and `y`, the spaces in front of the comment stay, and in `z` and `v`, the comment gets the space it lacks. `w` holds an ordinary comment, and the comment behind `return` stands outside an interpolation, so both are laid out as everywhere:
+
+```csharp
+class C
+{
+    int F(int a, int b)
+    {
+        var x = $"a {F(1,    /** d */ 2)} b";
+        var y = $"a {F(1    /** d */, 2)} b";
+        var z = $"a {F(/** d */ 2, 1)} b";
+        var v = $"a {F(1 /** d */, 2)} b";
+        var w = $"a {F(1, /* c */ 2)} b";
+
+        return F(1, /** d */ 2);
+    }
+}
+```
+
+C# 11:
+
+```csharp
+class C
+{
+    int F(int a, int b)
+    {
+        var x = $"a {F(1, /** d */ 2)} b";
+        var y = $"a {F(1 /** d */, 2)} b";
+        var z = $"a {F(/** d */ 2, 1)} b";
+        var v = $"a {F(1 /** d */, 2)} b";
+        var w = $"a {F(1, /* c */ 2)} b";
+
+        return F(1, /** d */ 2);
+    }
+}
+```
+
 ### FMT-BREAK-063 — A line break a join removes counts by the construct around it
 
 Where a construct is laid out by whether it, or one of its elements, spans several lines, a line break that a join of this phase removes inside that construct MUST count by the construct's kind, whichever requirement of this phase makes the join:
@@ -484,7 +546,7 @@ Where a construct is laid out by whether it, or one of its elements, spans sever
 - **It does not count** for a list FMT-BREAK-012 lays out — an argument list, a parameter list, and an attribute argument list —, for a bracketed argument list that holds an index and an angle-bracket list FMT-BREAK-014 joins, for an indexer's parameter list FMT-BREAK-058 joins, for a conditional expression (FMT-BREAK-018), for an array initializer (FMT-BREAK-046), for a constraint clause (FMT-BREAK-037), for an `orderby` clause (FMT-BREAK-075), and for the pattern of a `case` label, whose `when` guard FMT-BREAK-028 places. The construct is judged on the lines it has once the join is made, so a construct that spans several lines only because of the removed line break is laid out as the line it becomes: a list stays single-line, a conditional expression keeps `?` and `:` on its line, an array initializer keeps its braces on the line, a constraint clause and an `orderby` clause stay unwrapped, and a `when` guard stays on its label's line. For a list this holds wherever the join stands inside an element: directly in the element, inside a nested list at every depth, and inside a construct nested in the element whose lines FMT-BREAK-015 does not join, such as an interpolation hole, a query clause after the first, or an array or `stackalloc` initializer, in a chain or not.
 - **It counts** for a construct FMT-BREAK-022 decides — a collection expression, a list pattern, a property pattern clause, a parenthesized pattern, a positional pattern clause, and a complex element initializer: one that spans several lines only because of the removed line break gets one element per line, and the join is made inside its element. Such a construct nested in a construct of the first bullet passes the count on: it spans several lines, so a list FMT-BREAK-012 lays out around it becomes one element per line (FMT-BREAK-013), a conditional expression around it gets one branch per line, and an array initializer around it puts its braces on lines of their own. A construct that stands inside a `for` header or a tuple is no construct around the joined line breaks in this sense: FMT-BREAK-099 and FMT-BREAK-100 join the line breaks inside it as well.
 
-The joins this covers are every join of this phase. Among them are a wrap inside a list element (FMT-BREAK-015), the line breaks around an assignment operator (FMT-BREAK-016, FMT-BREAK-047), a split member access (FMT-BREAK-020, SHARED-CHAIN-003, SHARED-CHAIN-006, FMT-BREAK-061), the line break behind an attribute list that FMT-BREAK-027 keeps on its owner's line (FMT-BREAK-062), the line breaks inside an attribute list behind its `[`, around its target's colon, and in front of its `]` (FMT-BREAK-068), the line break in front of the opening parenthesis of an argument list (FMT-BREAK-039) and in front of its closing parenthesis (FMT-BREAK-059), the line break in front of an element access or a null-forgiving operator (FMT-BREAK-040), the continuations of FMT-BREAK-041, a lambda's return type (FMT-BREAK-045), a query clause's keyword (FMT-BREAK-048), a relational pattern's value (FMT-BREAK-049), a prefix operator's operand (FMT-BREAK-050), a name split at its `.` or `::` (FMT-BREAK-052), a postfix `++` or `--` (FMT-BREAK-053), an array rank specifier (FMT-BREAK-054), a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` (FMT-BREAK-076), a line break next to the comma of an `orderby` clause (FMT-BREAK-075), a declaration's type and the name it declares (FMT-BREAK-056), the keyword of a type declaration, a namespace, or a using declaration, or of a `ref` or `scoped` type (FMT-BREAK-066), a pattern's designation (FMT-BREAK-067), and the join of a nested single-line list behind its opening delimiter (FMT-BREAK-012) or of a nested index or angle-bracket list onto one line (FMT-BREAK-014), and the line breaks an author wrote inside a `for` header (FMT-BREAK-099) and inside a tuple (FMT-BREAK-100).
+The joins this covers are every join of this phase. Among them are a wrap inside a list element (FMT-BREAK-015), the line break in front of the opening brace of an array initializer on one line inside a list element (FMT-BREAK-046), the line breaks around an assignment operator (FMT-BREAK-016, FMT-BREAK-047), a split member access (FMT-BREAK-020, SHARED-CHAIN-003, SHARED-CHAIN-006, FMT-BREAK-061), the line break behind an attribute list that FMT-BREAK-027 keeps on its owner's line (FMT-BREAK-062), the line breaks inside an attribute list behind its `[`, around its target's colon, and in front of its `]` (FMT-BREAK-068), the line break in front of the opening parenthesis of an argument list (FMT-BREAK-039) and in front of its closing parenthesis (FMT-BREAK-059), the line break in front of an element access or a null-forgiving operator (FMT-BREAK-040), the continuations of FMT-BREAK-041, a lambda's return type (FMT-BREAK-045), a query clause's keyword (FMT-BREAK-048), a relational pattern's value (FMT-BREAK-049), a prefix operator's operand (FMT-BREAK-050), a name split at its `.` or `::` (FMT-BREAK-052), a postfix `++` or `--` (FMT-BREAK-053), an array rank specifier (FMT-BREAK-054), a nullable type's `?`, a pointer type's `*`, or a type argument list's `<` (FMT-BREAK-076), the line breaks inside a function-pointer type and between an array type's brackets (FMT-BREAK-102), a line break next to the comma of an `orderby` clause (FMT-BREAK-075), a declaration's type and the name it declares (FMT-BREAK-056), the keyword of a type declaration, a namespace, or a using declaration, or of a `ref` or `scoped` type (FMT-BREAK-066), a pattern's designation (FMT-BREAK-067), and the join of a nested single-line list behind its opening delimiter (FMT-BREAK-012) or of a nested index or angle-bracket list onto one line (FMT-BREAK-014), and the line breaks an author wrote inside a `for` header (FMT-BREAK-099) and inside a tuple (FMT-BREAK-100).
 
 The conditions, each with both sides:
 
@@ -1308,7 +1370,7 @@ class C
 
 An argument list in parentheses and a parameter list in parentheses, each with two or more elements, are break points: the formatter MUST put every element on its own line, with the first one behind the opening parenthesis (FMT-BREAK-011, FMT-BREAK-012). The argument list may be that of a call, an object creation, a constructor initializer, or a base type; the parameter list is any that FMT-BREAK-011 names except an indexer's: a method's, a constructor's, an operator's, a delegate's, a local function's, a primary constructor's, a record's, a union's case-type list, an anonymous method's, and a parenthesized lambda's.
 
-A list with one element MUST NOT be broken because of its length; a chain or a list inside that element is a break point of its own. A list whose elements the phases join onto one line whenever a line break stands between two of them is no break point either (FMT-BREAK-077). Today these are an index list, a type argument list, a type parameter list, and a function-pointer parameter list (FMT-BREAK-014), and an indexer's parameter list (FMT-BREAK-058). An argument list inside an index is a break point like any other; an operator directly in an index or an array size is none (FMT-BREAK-101).
+A list with one element MUST NOT be broken because of its length; a chain or a list inside that element is a break point of its own. A list whose elements the phases join onto one line whenever a line break stands between two of them is no break point either (FMT-BREAK-077). Today these are an index list, a type argument list, a type parameter list, and a function-pointer parameter list (FMT-BREAK-014), the calling conventions of a function-pointer type (FMT-BREAK-102), and an indexer's parameter list (FMT-BREAK-058). An argument list inside an index is a break point like any other; an operator directly in an index or an array size is none (FMT-BREAK-101).
 
 Why: The first element stays behind the opening parenthesis, so a list with one element has no gap to break. A line break the phases remove cannot be kept by a wrap.
 
@@ -2305,11 +2367,11 @@ class LoggedOrderService(IOrderRepository orders,
 
 ### FMT-BREAK-097 — A tuple type is not broken because of its length
 
-A tuple type is no break point: the formatter MUST NOT break it because of its line's length. A break point behind it on the line breaks like any other. A line break the author wrote between two elements of a tuple type stays; FMT-BREAK-100, which joins a tuple expression, does not name the type.
+A tuple type is no break point: the formatter MUST NOT break it because of its line's length. A break point behind it on the line breaks like any other. FMT-BREAK-100 joins the line breaks an author wrote inside it.
 
 Why: A type reads as one word of its declaration, and a type argument list stays on its line as well (FMT-BREAK-083); the parameter list behind a return type usually makes the line short enough. The maintainer decided it.
 
-Example — with the maximum line length 80; the argument list of `LoadLatestEntry` has one element, so the line of `entry` stays long; the author's line break in the type of `other` stays:
+Example — with the maximum line length 80; the argument list of `LoadLatestEntry` has one element, so the line of `entry` stays long; the author's line break in the type of `other` is joined (FMT-BREAK-100):
 
 ```csharp
 class C
@@ -2334,8 +2396,7 @@ class C
     void M(dynamic access)
     {
         (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
-        (string Repository,
-         string Owner) other = access.LoadLatestEntry(2);
+        (string Repository, string Owner) other = access.LoadLatestEntry(2);
     }
 
     (string Repository, string Owner, int Revision) Find(dynamic access,

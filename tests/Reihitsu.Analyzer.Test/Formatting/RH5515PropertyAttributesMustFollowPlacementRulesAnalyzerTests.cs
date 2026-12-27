@@ -96,8 +96,8 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -111,7 +111,8 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         const string testCode = """
                                 class C
                                 {
-                                    {|RH5515:[A /* c */]|} int P { get; set; }
+                                    {|RH5515:[A // c
+                                    ]|} int P { get; set; }
                                 }
 
                                 sealed class A : System.Attribute;
@@ -119,7 +120,8 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
         const string fixedCode = """
                                  class C
                                  {
-                                     [A /* c */]
+                                     [A // c
+                                     ]
                                      int P { get; set; }
                                  }
 
@@ -276,6 +278,19 @@ public class RH5515PropertyAttributesMustFollowPlacementRulesAnalyzerTests : Bat
 
         await VerifyNoCodeFixIsOfferedWhileAnEnclosingBraceIsMissing<ClassDeclarationSyntax>(ConvertEndOfLine(testCode, endOfLine),
                                                                                              scope => scope.CloseBraceToken);
+    }
+
+    /// <summary>
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every property and indexer that
+    /// shares its line with the declaration is reported, and that no other list is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5515-001")]
+    [Requirement("SHARED-ATTR-028")]
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5515"));
     }
 
     #endregion // Tests

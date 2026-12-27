@@ -45,6 +45,9 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     [DataRow("/* a */ /* text */", DisplayName = "Two block comments")]
     [DataRow("/* text,\n   continued. */ /* more,\n   continued. */", DisplayName = "Two block comments that share a line")]
     [DataRow("/* text,\n   continued. */ // more", DisplayName = "Block comment on two lines and slash comment")]
+    [DataRow("/*** text ***/", DisplayName = "Comment that starts with three stars")]
+    [DataRow("/***/", DisplayName = "Comment of one star")]
+    [DataRow("/*** text,\n     continued. ***/", DisplayName = "Comment that starts with three stars on two lines")]
     [Requirement("RH3201-002")]
     public async Task EmptyLineNextToAnOrdinaryCommentLineIsNotReported(string neighbour)
     {
@@ -67,6 +70,9 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     [DataRow("/* a */ /* text */", DisplayName = "Two block comments")]
     [DataRow("/* text,\n   continued. */ /* more,\n   continued. */", DisplayName = "Two block comments that share a line")]
     [DataRow("/* text,\n   continued. */ // more", DisplayName = "Block comment on two lines and slash comment")]
+    [DataRow("/*** text ***/", DisplayName = "Comment that starts with three stars")]
+    [DataRow("/***/", DisplayName = "Comment of one star")]
+    [DataRow("/*** text,\n     continued. ***/", DisplayName = "Comment that starts with three stars on two lines")]
     [Requirement("RH3201-002")]
     public async Task EmptyLineBetweenTwoOrdinaryCommentLinesOfOneKindIsNotReported(string neighbour)
     {
@@ -75,14 +81,14 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
 
     /// <summary>
     /// Verifies an empty comment line next to a <c>///</c> or <c>/** */</c> comment that documents nothing, in front of a
-    /// statement, is not reported, whether or not documentation comments are parsed
+    /// statement, is not reported, whether or not documentation comments are parsed. A neighbour without text at the edge of the block is
     /// </summary>
     /// <param name="neighbour">Comment lines next to the empty comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("/// text", DisplayName = "Triple-slash comment")]
     [DataRow("/// text\n/// more", DisplayName = "Two triple-slash lines")]
-    [DataRow("///", DisplayName = "Triple-slash comment without text")]
+    [DataRow("{|RH3201:///|}", DisplayName = "Triple-slash comment without text at the edge of the block")]
     [DataRow("/** text */", DisplayName = "Delimited documentation comment")]
     [DataRow("/** text,\n    continued. */", DisplayName = "Delimited documentation comment on two lines")]
     [DataRow("/** a */ /* text */", DisplayName = "Delimited documentation comment and block comment")]
@@ -104,6 +110,25 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     public async Task EmptyLineBelowADetachedDocumentationCommentIsNotReported()
     {
         await VerifyEmptyLineIsNotReported(CreateMembers("/// <summary>Old.</summary>", "// Note.\n/// <summary>New.</summary>"));
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line next to a <c>///</c> or <c>/** */</c> comment that a comment that starts with <c>/***</c>
+    /// detaches from the declaration is not reported, whether or not documentation comments are parsed
+    /// </summary>
+    /// <param name="above">Lines above the empty comment</param>
+    /// <param name="below">Lines below the empty comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// First.", "/// <summary>Second.</summary>\n/*** Third. ***/\n/// <summary>Fourth.</summary>", DisplayName = "Detached triple-slash comment below")]
+    [DataRow("// First.", "/** <summary>Second.</summary> */\n/*** Third. ***/\n/** <summary>Fourth.</summary> */", DisplayName = "Detached delimited comment below")]
+    [DataRow("/// <summary>First.</summary>", "/*** Second. ***/\n/// <summary>Third.</summary>", DisplayName = "Detached triple-slash comment above")]
+    [DataRow("/** <summary>First.</summary> */", "/*** Second. ***/\n/** <summary>Third.</summary> */", DisplayName = "Detached delimited comment above")]
+    [Requirement("RH3201-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task EmptyLineNextToADocumentationCommentThatAThreeStarCommentDetachesIsNotReported(string above, string below)
+    {
+        await VerifyEmptyLineIsNotReported(CreateMembers(above, below));
     }
 
     /// <summary>
@@ -209,6 +234,11 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
     [DataRow("/** <summary>First,\n// continued.</summary> */", "// Second.", DisplayName = "Last line with two slashes")]
     [DataRow("/** <summary>First.</summary> */ /* More. */", "// Second.", DisplayName = "Ordinary comment behind the delimited comment above")]
     [DataRow("// First.", "/* More. */ /** <summary>Second.</summary> */", DisplayName = "Ordinary comment in front of the delimited comment below")]
+    [DataRow("/// <summary>First.</summary>", "// Second.\n/*** Third. ***/", DisplayName = "Triple-slash comment above, three-star comment further down")]
+    [DataRow("/** <summary>First.</summary> */", "// Second.\n/*** Third. ***/", DisplayName = "Delimited comment above, three-star comment further down")]
+    [DataRow("/// <summary>First.</summary>", "/*** Second. ***/", DisplayName = "Triple-slash comment above, three-star comment below")]
+    [DataRow("/*** First. ***/", "/// <summary>Second.</summary>", DisplayName = "Three-star comment above, triple-slash comment below")]
+    [DataRow("// First.", "/// <summary>Second.</summary>\n/*** Third. ***/", DisplayName = "Triple-slash comment below, three-star comment behind it")]
     [Requirement("RH3201-001")]
     public async Task EmptyLineNextToACommentThatDocumentsADeclarationIsReported(string above, string below)
     {
@@ -808,6 +838,112 @@ public class RH3201EmptyLineBetweenCommentsTests : BatchCodeFixTestsBase<RH3201C
                                  """;
 
         await VerifyFixUntilNothingIsReported(testCode, fixedCode, 3);
+    }
+
+    /// <summary>
+    /// Verifies that an empty <c>///</c> or <c>/** */</c> comment that documents nothing is a paragraph break between two comment lines of
+    /// any kind
+    /// </summary>
+    /// <param name="emptyLine">The empty line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("///", DisplayName = "Triple-slash comment")]
+    [DataRow("///  ", DisplayName = "Triple-slash comment with whitespace")]
+    [DataRow("/** */", DisplayName = "Delimited documentation comment")]
+    [DataRow("/** */ /* */", DisplayName = "Delimited documentation comment and block comment")]
+    [DataRow("/** */ //", DisplayName = "Delimited documentation comment and slash comment")]
+    [DataRow("/* */ ///", DisplayName = "Block comment and triple-slash comment")]
+    [DataRow("///\n///", DisplayName = "Two triple-slash lines")]
+    [DataRow("///\n//\n/** */", DisplayName = "Three empty lines of different kinds")]
+    [Requirement("RH3201-002")]
+    public async Task EmptyDocumentationCommentThatDocumentsNothingIsAParagraphBreak(string emptyLine)
+    {
+        foreach (var neighbour in new[] { "// text", "/// text", "/* text */", "/** text */" })
+        {
+            await VerifyDiagnostics(CreateStatements(neighbour, "/// Other.").Replace(EmptyCommentPlaceholder, emptyLine));
+            await VerifyDiagnostics(CreateStatements("// Other.", neighbour).Replace(EmptyCommentPlaceholder, emptyLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the single fixes and Fix All leave an empty line of <c>///</c> and <c>/** */</c> comments as the paragraph break
+    /// behind an empty comment that spans several lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task EmptyDocumentationCommentBehindOneOnSeveralLinesIsLeftAsTheParagraphBreak()
+    {
+        var testCode = CreateStatements("// First.", "// Second.").Replace(EmptyCommentPlaceholder, "{|RH3201:/**\n*/|} /** */");
+        var fixedCode = CreateStatements("// First.", "// Second.").Replace(EmptyCommentPlaceholder, "/** */");
+
+        await VerifySingleFixesAndFixAll(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies an empty comment line behind a documentation comment is reported and removed when a comment that starts with
+    /// <c>/***</c> stands further down, and an empty comment line between two remarks in the same class stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3201-001")]
+    [Requirement("RH3201-002")]
+    [Requirement("RH3201-005")]
+    public async Task FixRemovesTheEmptyLineBehindADocumentationCommentAboveAThreeStarComment()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    // First.
+                                    //
+                                    /*** Second. ***/
+                                    int _a;
+
+                                    /*** First. ***/
+                                    //
+                                    // Second.
+                                    int _b;
+
+                                    // First.
+                                    {|RH3201://|}
+                                    /** <summary>Second.</summary> */
+                                    int _c;
+
+                                    /// <summary>First.</summary>
+                                    {|RH3201://|}
+                                    // Second.
+                                    /*** Third. ***/
+                                    int _d;
+                                }
+                                """;
+
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     // First.
+                                     //
+                                     /*** Second. ***/
+                                     int _a;
+
+                                     /*** First. ***/
+                                     //
+                                     // Second.
+                                     int _b;
+
+                                     // First.
+                                     /** <summary>Second.</summary> */
+                                     int _c;
+
+                                     /// <summary>First.</summary>
+                                     // Second.
+                                     /*** Third. ***/
+                                     int _d;
+                                 }
+                                 """;
+
+        await VerifySingleFixesAndFixAll(testCode, fixedCode);
     }
 
     #endregion // Tests

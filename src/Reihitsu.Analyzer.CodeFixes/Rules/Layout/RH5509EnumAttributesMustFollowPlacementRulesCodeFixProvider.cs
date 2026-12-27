@@ -2,11 +2,10 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeFixes;
-using Microsoft.CodeAnalysis.Diagnostics;
 
+using Reihitsu.Analyzer.Base;
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Layout;
-using Reihitsu.Core.Enumerations;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 
@@ -23,13 +22,7 @@ public class RH5509EnumAttributesMustFollowPlacementRulesCodeFixProvider : Targe
     protected override string DiagnosticId => RH5509EnumAttributesMustFollowPlacementRulesAnalyzer.DiagnosticId;
 
     /// <inheritdoc/>
-    protected override DiagnosticAnalyzer Analyzer => new RH5509EnumAttributesMustFollowPlacementRulesAnalyzer();
-
-    /// <inheritdoc/>
-    protected override AttributeTargets Target => AttributeTargets.Enum;
-
-    /// <inheritdoc/>
-    protected override TargetAttributePlacementMode DefaultPlacementMode => TargetAttributePlacementMode.SeparateLine;
+    protected override TargetAttributePlacementAnalyzerBase Analyzer => new RH5509EnumAttributesMustFollowPlacementRulesAnalyzer();
 
     /// <inheritdoc/>
     protected override string CodeFixTitle => CodeFixResources.RH5509Title;

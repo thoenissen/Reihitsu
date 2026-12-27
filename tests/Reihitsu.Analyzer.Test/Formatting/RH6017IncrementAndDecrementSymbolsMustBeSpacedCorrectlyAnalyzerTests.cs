@@ -352,7 +352,7 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces and a tab before a postfix <c>++</c> or <c>--</c>
+    /// Verifies that the fix deletes a space and two spaces before a postfix <c>++</c> or <c>--</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -366,7 +366,7 @@ public class RH6017IncrementAndDecrementSymbolsMustBeSpacedCorrectlyAnalyzerTest
                                     void M(int a, int[] v)
                                     {
                                         a{|RH6017: |}++;
-                                        v[0]{|RH6017:→|}--;
+                                        v[0]{|RH6017:··|}--;
 
                                         for (int i = 0; i < a; i{|RH6017: |}++)
                                         {

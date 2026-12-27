@@ -29,10 +29,11 @@ class C
 
 ## Output today
 
-RH5104 reports `// a` in `O`, and neither `/** a */` in `M` nor `/// a` in `N`. Observed with `scripts/apply-fix.sh --diagnostics-only RH5104 <fixture-dir>`, under LF and CRLF.
+RH5104 reports all three comments. Observed with `scripts/apply-fix.sh --diagnostics-only RH5104 <fixture-dir>`, under LF and CRLF. The missing reports this entry was written for no longer occur.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | rh5022-comment-behind-brace | #2442 |
+| 2026-12-25 | undocumenting-comment-own-line: all three are reported | #2486 |

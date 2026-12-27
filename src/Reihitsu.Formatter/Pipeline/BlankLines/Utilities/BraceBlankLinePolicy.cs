@@ -63,18 +63,17 @@ internal static class BraceBlankLinePolicy
 
     /// <summary>
     /// Classifies the position of every comment in a token's leading trivia relative to that token (FMT-BLANK-018): the
-    /// comments from the returned index on are on the token's line, every comment in front of it is on its own line. A line
-    /// break inside the text of a delimited comment does not end a line, so a comment that starts on an earlier line and
-    /// ends on the token's line is on the token's line, and so is every comment in front of it on the line it starts on.
-    /// Every comment is on its own line in front of a token without text, such as the end of the file, which starts no line
+    /// comments from the returned index on are on the token's line, every comment in front of it is on its own line. The
+    /// comments on the token's line each start and end there, because the precheck refuses code behind the closing line of a
+    /// comment that spans several lines (FMT-UNSUP-026). Every comment is on its own line in front of a token without text, such as the end of the file, which starts no line
     /// </summary>
     /// <param name="token">The token whose leading trivia is classified</param>
     /// <returns>The index of the first content trivia on the token's line; <c>-1</c> when every comment of the gap is on its own line</returns>
     /// <remarks>
     /// FMT-BLANK-011, FMT-BLANK-018, and FMT-BLANK-020 read this one classification, so every comment shape falls into
     /// exactly one of the two positions. The line-break phase runs before the blank-line phase, so a line break it writes in
-    /// front of the token, such as the one in front of a chain link behind a multi-line comment's closing line, already
-    /// stands in the trivia and is read as written; no later phase's line break is predicted (FMT-PIPE-025)
+    /// front of the token already stands in the trivia and is read as written; no later phase's line break is predicted
+    /// (FMT-PIPE-025)
     /// </remarks>
     public static int FindTokenLineStartIndex(SyntaxToken token)
     {

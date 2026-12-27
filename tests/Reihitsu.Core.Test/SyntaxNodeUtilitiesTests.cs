@@ -532,33 +532,6 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that the narrow predicate reports an ordinary comment
-    /// </summary>
-    [TestMethod]
-    public void ContainsNonDocumentationCommentOrDirectiveReportsOrdinaryComment()
-    {
-        Assert.IsTrue(SyntaxNodeUtilities.ContainsNonDocumentationCommentOrDirective(GetArgumentList("""
-                                                                                                     Method("first", // note
-                                                                                                            "second");
-                                                                                                     """)));
-    }
-
-    /// <summary>
-    /// Verifies that the narrow predicate deliberately ignores a documentation comment, which is what lets a
-    /// guard over a reshape that preserves one avoid withholding a fix that works
-    /// </summary>
-    [TestMethod]
-    public void ContainsNonDocumentationCommentOrDirectiveIgnoresDocumentationComment()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.ContainsNonDocumentationCommentOrDirective(GetArgumentList("""
-                                                                                                      Method(
-                                                                                                          /// note
-                                                                                                          "first",
-                                                                                                          "second");
-                                                                                                      """)));
-    }
-
-    /// <summary>
     /// Verifies that a directive in front of the group refuses the fold. It lies outside the group's span so
     /// that a documentation comment does not block, but a fold would move it off its own line
     /// </summary>
@@ -1124,60 +1097,6 @@ public class SyntaxNodeUtilitiesTests
     }
 
     /// <summary>
-    /// Verifies that a signature wrapped behind its modifier cannot be joined
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindModifier()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
-                                                                                                       public
-                                                                                                           int Value
-                                                                                                       {
-                                                                                                           get;
-                                                                                                       }
-                                                                                                       """)));
-    }
-
-    /// <summary>
-    /// Verifies that a signature wrapped behind its modifier cannot be joined under CRLF line endings
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindModifierWithCrLf()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("public\r\n    int Value\r\n{\r\n    get;\r\n}")));
-    }
-
-    /// <summary>
-    /// Verifies that a signature without modifiers, wrapped behind its type, cannot be joined: the signature starts at the
-    /// type
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForSignatureWrappedBehindTypeWithoutModifiers()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
-                                                                                                       int
-                                                                                                           Value { get; }
-                                                                                                       """)));
-    }
-
-    /// <summary>
-    /// Verifies that an indexer whose parameter list wraps cannot be joined: the signature ends at the token in front of
-    /// the opening brace
-    /// </summary>
-    [TestMethod]
-    [Requirement("RH5408-002")]
-    public void CanJoinSignatureOntoAccessorListReturnsFalseForIndexerWithWrappedParameterList()
-    {
-        Assert.IsFalse(SyntaxNodeUtilities.CanJoinSignatureOntoAccessorList(GetBasePropertyDeclaration("""
-                                                                                                       public abstract int this[int first,
-                                                                                                                                int second] { get; }
-                                                                                                       """)));
-    }
-
-    /// <summary>
     /// Verifies that an end-of-line comment behind the signature, in front of an opening brace on the next line, blocks
     /// the join
     /// </summary>
@@ -1262,6 +1181,105 @@ public class SyntaxNodeUtilitiesTests
                                                                                                            get;
                                                                                                        }
                                                                                                        """)));
+    }
+
+    /// <summary>
+    /// Verifies that a branch that is a conditional is returned as the nested one, also when parentheses wrap it
+    /// </summary>
+    /// <param name="branch">Source text of the branch</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    [Requirement("RH5308-001")]
+    [DataRow("b ? 1 : 2")]
+    [DataRow("(b ? 1 : 2)")]
+    [DataRow("((b ? 1 : 2))")]
+    [DataRow("(\n(b\n? 1\n: 2))")]
+    public void GetNestedConditionalReturnsTheConditionalABranchConsistsOf(string branch)
+    {
+        var inTrueBranch = ParseConditional($"a ? {branch} : 3");
+        var inFalseBranch = ParseConditional($"a ? 3 : {branch}");
+
+        Assert.AreSame(GetConditionalWithCondition(inTrueBranch, "b"), SyntaxNodeUtilities.GetNestedConditional(inTrueBranch.WhenTrue));
+        Assert.AreSame(GetConditionalWithCondition(inFalseBranch, "b"), SyntaxNodeUtilities.GetNestedConditional(inFalseBranch.WhenFalse));
+    }
+
+    /// <summary>
+    /// Verifies that a branch without a conditional, or with one that is only a piece of it, holds no nested conditional
+    /// </summary>
+    /// <param name="branch">Source text of the branch</param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    [Requirement("RH5308-001")]
+    [DataRow("1")]
+    [DataRow("(1)")]
+    [DataRow("(b ? 1 : 2) + 1")]
+    [DataRow("((b ? 1 : 2) + 1)")]
+    [DataRow("N(b ? 1 : 2)")]
+    [DataRow("(int)(b ? 1 : 2)")]
+    [DataRow("() => b ? 1 : 2")]
+    [DataRow("delegate { return b ? 1 : 2; }")]
+    public void GetNestedConditionalReturnsNullForABranchThatIsNoConditional(string branch)
+    {
+        Assert.IsNull(SyntaxNodeUtilities.GetNestedConditional(ParseConditional($"a ? {branch} : 3").WhenTrue));
+        Assert.IsNull(SyntaxNodeUtilities.GetNestedConditional(ParseConditional($"a ? 3 : {branch}").WhenFalse));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional that is a branch of another one, with or without parentheses, is nested in that one
+    /// </summary>
+    /// <param name="source">Source text of the outer conditional, with the nested one on the condition <c>b</c></param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    [Requirement("RH5308-001")]
+    [DataRow("a ? b ? 1 : 2 : 3")]
+    [DataRow("a ? 1 : b ? 2 : 3")]
+    [DataRow("a ? (b ? 1 : 2) : 3")]
+    [DataRow("a ? 1 : (b ? 2 : 3)")]
+    [DataRow("a ? ((b ? 1 : 2)) : 3")]
+    [DataRow("a ? 1 : ((b ? 2 : 3))")]
+    public void GetOuterConditionalReturnsTheConditionalWithTheBranch(string source)
+    {
+        var outer = ParseConditional(source);
+
+        Assert.AreSame(outer, SyntaxNodeUtilities.GetOuterConditional(GetConditionalWithCondition(outer, "b")));
+    }
+
+    /// <summary>
+    /// Verifies that the conditional a nested one is directly nested in is returned, not the outermost one
+    /// </summary>
+    [TestMethod]
+    [Requirement("RH5308-001")]
+    public void GetOuterConditionalGoesOneLevelUp()
+    {
+        var outermost = ParseConditional("a ? 1 : (b ? (c ? 2 : 3) : 4)");
+        var middle = GetConditionalWithCondition(outermost, "b");
+        var innermost = GetConditionalWithCondition(outermost, "c");
+
+        Assert.AreSame(middle, SyntaxNodeUtilities.GetOuterConditional(innermost));
+        Assert.AreSame(outermost, SyntaxNodeUtilities.GetOuterConditional(middle));
+    }
+
+    /// <summary>
+    /// Verifies that a conditional that stands alone, lies in the condition of another one, or is only a piece of a
+    /// branch is an outermost one
+    /// </summary>
+    /// <param name="source">Source text of the expression, with the conditional to check on the condition <c>b</c></param>
+    [TestMethod]
+    [Requirement("FMT-BREAK-018")]
+    [Requirement("RH5308-001")]
+    [DataRow("b ? 1 : 2")]
+    [DataRow("((b ? 1 : 2))")]
+    [DataRow("(b ? c : d) ? 1 : 2")]
+    [DataRow("((b ? c : d)) ? 1 : 2")]
+    [DataRow("a ? (b ? 1 : 2) + 1 : 3")]
+    [DataRow("a ? 3 : ((b ? 1 : 2) + 1)")]
+    [DataRow("a ? N(b ? 1 : 2) : 3")]
+    [DataRow("a ? (int)(b ? 1 : 2) : 3")]
+    [DataRow("a ? () => b ? 1 : 2 : null")]
+    [DataRow("a ? delegate { return b ? 1 : 2; } : null")]
+    public void GetOuterConditionalReturnsNullForAnOutermostConditional(string source)
+    {
+        Assert.IsNull(SyntaxNodeUtilities.GetOuterConditional(GetConditionalWithCondition(SyntaxFactory.ParseExpression(source), "b")));
     }
 
     #endregion // Tests
@@ -1416,6 +1434,29 @@ public class SyntaxNodeUtilitiesTests
                  {{member}}
                  }
                  """;
+    }
+
+    /// <summary>
+    /// Parses an expression that is a conditional
+    /// </summary>
+    /// <param name="source">Source text of the conditional</param>
+    /// <returns>The conditional</returns>
+    private static ConditionalExpressionSyntax ParseConditional(string source)
+    {
+        return (ConditionalExpressionSyntax)SyntaxFactory.ParseExpression(source);
+    }
+
+    /// <summary>
+    /// Gets the single conditional with the given condition
+    /// </summary>
+    /// <param name="root">Expression to search, itself included</param>
+    /// <param name="condition">Source text of the condition</param>
+    /// <returns>The conditional</returns>
+    private static ConditionalExpressionSyntax GetConditionalWithCondition(ExpressionSyntax root, string condition)
+    {
+        return root.DescendantNodesAndSelf()
+                   .OfType<ConditionalExpressionSyntax>()
+                   .Single(conditional => conditional.Condition.ToString() == condition);
     }
 
     #endregion // Methods

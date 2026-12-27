@@ -144,7 +144,7 @@ public class LambdaArrowJoinTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the join applies in a node-level root: <see cref="ReihitsuFormatter.FormatNode"/> of the lambda and of its
-    /// statement joins the <c>=&gt;</c> onto the parameter's line, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// statement joins the <c>=&gt;</c> onto the parameter's line, and <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// of the lambda gives the document whole-document formatting gives
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -182,7 +182,9 @@ public class LambdaArrowJoinTests : FormatterTestsBase
                                                                                                .OfType<SimpleLambdaExpressionSyntax>()
                                                                                                .Single();
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     target,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(targetResult.Unsupported);
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),

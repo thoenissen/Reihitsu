@@ -452,7 +452,7 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
         foreach (var endOfLine in _lineEndings)
         {
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
@@ -477,7 +477,7 @@ public class UsingDirectiveCommentTextTests : FormatterTestsBase
                                   tree.GetDiagnostics(TestContext.CancellationToken),
                                   "The fixture must parse without an error.");
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported);
             Assert.AreEqual(text,

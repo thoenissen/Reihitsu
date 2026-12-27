@@ -715,6 +715,89 @@ public class RH5529GenericParameterAttributeListsMustFollowShapeRulesAnalyzerTes
         await Verify(testData);
     }
 
+    /// <summary>
+    /// Verifies that one Fix All application merges the lists of every target on one type parameter, also where the lists of
+    /// the targets alternate, and gives the result of the single fixes applied one after another, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">Attribute lists, with markup for every expected diagnostic</param>
+    /// <param name="fixedLists">Attribute lists after one Fix All application</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5529-003")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[typevar: A] [field: A] {|RH5529:[typevar: B]|} {|RH5529:[field: B]|}", "[typevar: A, B] [field: A, B]")]
+    [DataRow("[typevar: A][field: A]{|RH5529:[typevar: B]|}{|RH5529:[field: B]|}", "[typevar: A, B] [field: A, B]")]
+    public async Task VerifyFixAllMergesTheListsOfSeveralTargetsInOneIteration(string lists, string fixedLists)
+    {
+        const string source = """
+                              class C<LISTS T>;
+
+                              sealed class A : System.Attribute
+                              {
+                              }
+
+                              sealed class B : System.Attribute
+                              {
+                              }
+
+                              sealed class D : System.Attribute
+                              {
+                              }
+
+                              sealed class F : System.Attribute
+                              {
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAllInOneIterationWithEndOfLine(source.Replace("LISTS", lists), source.Replace("LISTS", fixedLists), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application merges the alternating lists of two targets on one type parameter when a target
+    /// has more than two lists, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">Attribute lists, with markup for every expected diagnostic</param>
+    /// <param name="fixedLists">Attribute lists after one Fix All application</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5529-003")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[typevar: A] [field: A] {|RH5529:[B]|} {|RH5529:[typevar: D]|} {|RH5529:[field: B]|} {|RH5529:[F]|}", "[typevar: A, B, D, F] [field: A, B]")]
+    public async Task VerifyFixAllMergesAlternatingGroupsOfThreeOrMoreListsInOneIteration(string lists, string fixedLists)
+    {
+        const string source = """
+                              class C<LISTS T>;
+
+                              sealed class A : System.Attribute
+                              {
+                              }
+
+                              sealed class B : System.Attribute
+                              {
+                              }
+
+                              sealed class D : System.Attribute
+                              {
+                              }
+
+                              sealed class F : System.Attribute
+                              {
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source.Replace("LISTS", lists), endOfLine),
+                         ConvertEndOfLine(source.Replace("LISTS", fixedLists), endOfLine),
+                         test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -7,21 +7,21 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Core;
 using Reihitsu.Formatter.Data;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.BlankLines.Rewriter;
 using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.DocumentationComments;
 
 /// <summary>
-/// Starts a new line in front of a documentation comment written behind the code in front of it when the comment documents
-/// the code following it (FMT-DOC-001): a single-line comment in every position, a delimited comment only as the first
-/// comment of its token's leading trivia and not behind an opening brace or the colon of a switch label; a comment inside
-/// a hole of a non-verbatim interpolated string below C# 11 stays where it is written (FMT-BREAK-044). It also
+/// Starts a new line in front of a documentation comment written behind other source text when the comment documents a
+/// declaration (FMT-DOC-001). One that documents nothing stays there (FMT-DOC-003), and so does a comment inside a hole of a
+/// non-verbatim interpolated string below C# 11 (FMT-BREAK-044). It also
 /// normalizes XML documentation comments to repository-specific layout rules. Element-level layout
 /// decisions live in <see cref="DocCommentElementNormalizer"/>; this phase locates the candidate
-/// elements, splices in their normalized text — repeating until no candidate is left, because only
-/// the outermost ones can be rebuilt per round — and fixes the <c>///</c> line prefixes. A comment stranded behind
-/// code, or one that holds an element without an end tag of its own, keeps its text as written. <see cref="LayOutElement"/>
+/// elements, splices in their normalized text and a new line between adjacent elements of which one spans
+/// lines (FMT-DOC-020) — repeating until no change is left, because only
+/// the outermost candidates can be rebuilt per round — and fixes the <c>///</c> line prefixes. A comment that documents nothing,
+/// on a line of its own as behind code, or that holds an element without an end tag of its own, keeps its text as written. <see cref="LayOutElement"/>
 /// applies the same element layout to one element alone, for <see cref="ReihitsuFormatter.FormatDocumentationElementInDocumentAsync"/>
 /// </summary>
 internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
@@ -30,10 +30,11 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
 
     /// <summary>
     /// Upper bound on the rebuild rounds a single comment may take. Each round resolves one nesting
-    /// level, so real documentation finishes in one or two; the bound only guards against a rebuild
-    /// that would otherwise keep reporting the same element as a candidate
+    /// level, separating adjacent elements may take one more, and so may every rebuilt element whose tag spans lines and
+    /// which others on its last line wait for. Real documentation finishes in two or three; the bound only guards against a
+    /// rebuild that would otherwise keep reporting the same element as a candidate
     /// </summary>
-    private const int MaximumNormalizationRounds = 16;
+    private const int MaximumNormalizationRounds = 64;
 
     #endregion // Constants
 
@@ -42,32 +43,41 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <summary>
     /// Lays out one element of a single-line documentation comment where it stands in its syntax tree, as this phase lays
     /// out that element when it formats the comment, and changes nothing outside the element (FMT-PIPE-032). The element's
-    /// nested candidates are rebuilt in further rounds, as the phase rebuilds them; every line the element gains starts
-    /// with the indentation in front of the <c>///</c> on the line of the element's start tag
+    /// nested candidates are rebuilt in further rounds, as the phase rebuilds them, while the element and the one behind it
+    /// stay on their lines and the element's own line is read as it is written; every line the element gains starts
+    /// with the indentation in front of the <c>///</c> on the line of the element's start tag. The element's lines lose the
+    /// whitespace at their end first, because the cleanup phase, which removes it from an element that is not rebuilt, does not
+    /// run here
     /// </summary>
     /// <param name="syntaxTree">Syntax tree holding the element</param>
     /// <param name="element">The element, closed by an end tag of its own</param>
-    /// <param name="endOfLine">The document's line ending, written between the lines of an expanded element</param>
+    /// <param name="endOfLine">The document's line ending, written in front of every line the element gains</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The syntax tree with the element laid out, or the unchanged tree when the element is already canonical</returns>
+    /// <returns>The syntax tree with the element laid out, or the unchanged tree when the element is already canonical and none of its lines ends in whitespace</returns>
     internal static SyntaxTree LayOutElement(SyntaxTree syntaxTree, XmlElementSyntax element, string endOfLine, CancellationToken cancellationToken)
     {
         var elementStart = element.SpanStart;
+        var writtenText = syntaxTree.GetText(cancellationToken);
+        var writtenElement = writtenText.ToString(element.Span);
+        var trimmedElement = LineEndingUtilities.TrimLineEnds(writtenElement);
+
+        if (trimmedElement != writtenElement)
+        {
+            syntaxTree = syntaxTree.WithChangedText(writtenText.Replace(element.Span, trimmedElement));
+            element = GetElementStartingAt(syntaxTree.GetRoot(cancellationToken), elementStart);
+        }
 
         for (var round = 0; round < MaximumNormalizationRounds && element != null; round++)
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
-            var replacements = BuildOutermostReplacements(element.DescendantNodesAndSelf().OfType<XmlElementSyntax>(),
-                                                          sourceText,
-                                                          endOfLine,
-                                                          cancellationToken);
+            var changes = BuildChanges(element.DescendantNodesAndSelf(), sourceText, endOfLine, cancellationToken);
 
-            if (replacements.Count == 0)
+            if (changes.Count == 0)
             {
                 break;
             }
 
-            syntaxTree = syntaxTree.WithChangedText(sourceText.WithChanges(replacements));
+            syntaxTree = syntaxTree.WithChangedText(sourceText.WithChanges(changes));
             element = GetElementStartingAt(syntaxTree.GetRoot(cancellationToken), elementStart);
         }
 
@@ -75,107 +85,91 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Determines whether significant trivia owned by the following token precedes documentation on its physical line
-    /// </summary>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
-    /// <param name="sourceText">Source text</param>
-    /// <returns><see langword="true"/> when the owning token carries same-line source before the documentation comment</returns>
-    private static bool HasOwningLeadingSourceOnSameLine(SyntaxTrivia documentationCommentTrivia, SourceText sourceText)
-    {
-        var line = sourceText.Lines.GetLineFromPosition(documentationCommentTrivia.FullSpan.Start);
-
-        foreach (var leadingSpan in documentationCommentTrivia.Token.LeadingTrivia.Select(static leadingTrivia => leadingTrivia.FullSpan))
-        {
-            var overlapStart = Math.Max(line.Start, leadingSpan.Start);
-            var overlapEnd = Math.Min(documentationCommentTrivia.FullSpan.Start, leadingSpan.End);
-
-            if (overlapStart >= overlapEnd)
-            {
-                continue;
-            }
-
-            var overlap = sourceText.ToString(TextSpan.FromBounds(overlapStart, overlapEnd));
-
-            if (overlap.Any(character => char.IsWhiteSpace(character) == false && character != '\uFEFF'))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Inserts line breaks before documentation trivia in their owning token's leading trivia. Whitespace in front of a
-    /// comment stays in front of the inserted line break; the cleanup phase removes it (FMT-CLEAN-010)
-    /// </summary>
-    /// <param name="token">Owning token</param>
-    /// <param name="documentationCommentTrivia">Documentation comment trivia owned by the token</param>
-    /// <param name="endOfLine">Line-ending sequence</param>
-    /// <returns>The token with each documentation comment moved onto a new line</returns>
-    private static SyntaxToken MoveBeforeOwningToken(SyntaxToken token,
-                                                     IReadOnlyCollection<SyntaxTrivia> documentationCommentTrivia,
-                                                     string endOfLine)
-    {
-        var leadingTrivia = token.LeadingTrivia;
-        var documentationIndices = documentationCommentTrivia.Select(trivia => leadingTrivia.IndexOf(trivia))
-                                                             .Where(index => index >= 0)
-                                                             .OrderByDescending(index => index)
-                                                             .ToList();
-
-        foreach (var documentationIndex in documentationIndices)
-        {
-            leadingTrivia = leadingTrivia.Insert(documentationIndex, SyntaxFactory.EndOfLine(endOfLine));
-        }
-
-        return token.WithLeadingTrivia(leadingTrivia);
-    }
-
-    /// <summary>
-    /// Starts a new line in front of every documentation comment written behind code that documents the code following
-    /// it: single-line comments in every position, delimited comments in the positions
-    /// <see cref="IsMovableDelimitedDocumentation"/> admits; a comment inside a hole of a non-verbatim interpolated string
-    /// below C# 11 stays where it is written (FMT-BREAK-044)
+    /// Normalizes the text of every single-line documentation comment of a root that documents a declaration: its elements and
+    /// the separators behind its <c>///</c> exteriors
     /// </summary>
     /// <param name="root">Root node</param>
-    /// <param name="sourceText">Source text</param>
     /// <param name="context">The formatting context</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The root with documentation comments written behind code moved onto a new line before their Roslyn owner</returns>
-    private static SyntaxNode RelocateOffPositionDocumentationComments(SyntaxNode root,
-                                                                       SourceText sourceText,
-                                                                       FormattingContext context,
-                                                                       CancellationToken cancellationToken)
+    /// <returns>The root with the comments normalized</returns>
+    private static SyntaxNode NormalizeDocumentationText(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        var owningRelocations = new Dictionary<SyntaxToken, List<SyntaxTrivia>>();
-        var previousTokenRelocationCounts = new Dictionary<SyntaxToken, int>();
+        var sourceText = root.SyntaxTree?.GetText(cancellationToken) ?? SourceText.From(root.ToFullString());
+        var replacements = new Dictionary<SyntaxTrivia, SyntaxTrivia>();
 
         foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            RegisterRelocation(root, trivia, sourceText, context.LanguageVersion, owningRelocations, previousTokenRelocationCounts);
-        }
 
-        var replacements = new Dictionary<SyntaxToken, SyntaxToken>();
-
-        foreach (var owningRelocation in owningRelocations)
-        {
-            replacements[owningRelocation.Key] = MoveBeforeOwningToken(owningRelocation.Key, owningRelocation.Value, context.EndOfLine);
-        }
-
-        foreach (var previousTokenRelocation in previousTokenRelocationCounts)
-        {
-            var currentPreviousToken = replacements.TryGetValue(previousTokenRelocation.Key, out var replacement)
-                                           ? replacement
-                                           : previousTokenRelocation.Key;
-            var trailingTrivia = currentPreviousToken.TrailingTrivia;
-
-            for (var relocationIndex = 0; relocationIndex < previousTokenRelocation.Value; relocationIndex++)
+            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false
+                || trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
             {
-                trailingTrivia = trailingTrivia.Add(SyntaxFactory.EndOfLine(context.EndOfLine));
+                continue;
             }
 
-            replacements[previousTokenRelocation.Key] = currentPreviousToken.WithTrailingTrivia(trailingTrivia);
+            // A comment that documents nothing is an ordinary comment to its reader, wherever it stands, and one that holds
+            // an element without an end tag of its own is incomplete documentation whose intended element end is unknown:
+            // rebuilding it would guess that end or pull the code that follows into the comment. Both keep their text as
+            // written, every line of it, including their complete elements and their separators
+            if (DocumentationCommentUtilities.IsLeftAsWritten(trivia))
+            {
+                continue;
+            }
+
+            var updatedCommentText = NormalizeDocumentationComment(trivia, documentationComment, sourceText, context.EndOfLine, cancellationToken);
+
+            if (updatedCommentText == null)
+            {
+                continue;
+            }
+
+            var leadingTrivia = SyntaxFactory.ParseLeadingTrivia(updatedCommentText);
+
+            if (leadingTrivia.Count > 0)
+            {
+                replacements[trivia] = leadingTrivia[0];
+            }
+        }
+
+        return replacements.Count == 0 ? root : root.ReplaceTrivia(replacements.Keys, (oldTrivia, _) => replacements[oldTrivia]);
+    }
+
+    /// <summary>
+    /// Starts a new line in front of every documentation comment that is written behind other source text and documents a
+    /// declaration (FMT-DOC-001, FMT-DOC-002). Whitespace in front of an inserted line break stays there; the cleanup phase
+    /// removes it (FMT-CLEAN-010). The blank lines directly below an opening brace go with a comment that moves off the brace's
+    /// line, because the comment's new line hides from the blank-line phase that they stood there (FMT-BLANK-007). Runs behind
+    /// the structural transforms, whose rewrites decide what a comment documents
+    /// </summary>
+    /// <param name="root">Root node</param>
+    /// <param name="context">The formatting context</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The root with the comments moved, or the root itself when it holds none</returns>
+    private static SyntaxNode MoveDocumentationToItsOwnLine(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
+    {
+        var replacements = new Dictionary<SyntaxToken, SyntaxToken>();
+
+        foreach (var token in root.DescendantTokens(static node => node.HasStructuredTrivia))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var documentingIndex = DocumentingCommentUtilities.GetDeclarationStartingWith(token) == null
+                                       ? -1
+                                       : DocumentingCommentUtilities.GetFirstDocumentingIndex(token.LeadingTrivia,
+                                                                                              SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+
+            if (documentingIndex < 0
+                || StringInterpolationUtilities.IsInsideSingleLineInterpolation(token.Parent, context.LanguageVersion))
+            {
+                continue;
+            }
+
+            var leadingTrivia = StartLinesOfDocumentation(token, documentingIndex, context.EndOfLine);
+
+            if (leadingTrivia != token.LeadingTrivia)
+            {
+                replacements[token] = token.WithLeadingTrivia(leadingTrivia);
+            }
         }
 
         return replacements.Count == 0
@@ -184,214 +178,174 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Classifies and registers one off-position documentation comment relocation
+    /// Starts a new line in front of every documentation comment in front of a declaration that documents it and does not start
+    /// its line. When the first one moves off the line of an opening brace, the blank lines directly below that line go
+    /// (FMT-BLANK-007)
     /// </summary>
-    /// <param name="root">Root node</param>
-    /// <param name="trivia">Trivia candidate</param>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="languageVersion">The language version the source targets</param>
-    /// <param name="owningRelocations">Relocations that split the owning token's leading trivia</param>
-    /// <param name="previousTokenRelocationCounts">
-    /// Line breaks to append to previous tokens, behind the whitespace that ends their trailing trivia, which the cleanup
-    /// phase removes (FMT-CLEAN-010)
-    /// </param>
-    private static void RegisterRelocation(SyntaxNode root,
-                                           SyntaxTrivia trivia,
-                                           SourceText sourceText,
-                                           LanguageVersion languageVersion,
-                                           IDictionary<SyntaxToken, List<SyntaxTrivia>> owningRelocations,
-                                           Dictionary<SyntaxToken, int> previousTokenRelocationCounts)
+    /// <param name="token">The first token of the declaration</param>
+    /// <param name="documentingIndex">The index of the first comment that documents the declaration</param>
+    /// <param name="endOfLine">The detected line ending</param>
+    /// <returns>The leading trivia of the token with the comments moved, or the token's own when none moves</returns>
+    private static SyntaxTriviaList StartLinesOfDocumentation(SyntaxToken token, int documentingIndex, string endOfLine)
     {
-        if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(trivia) == false
-            || DocumentationCommentUtilities.IsWrittenBehindSource(trivia, sourceText) == false)
+        var previousToken = SyntaxTokenNavigationUtilities.GetPreviousToken(token);
+        var hasPreviousToken = previousToken.IsKind(SyntaxKind.None) == false;
+
+        if (previousToken.IsKind(SyntaxKind.OpenBraceToken)
+            && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, documentingIndex) == false)
         {
-            return;
+            // The removed lines stand behind the comment, so its index stays the same
+            token = BlankLineTokenCleanupRewriter.RemoveBlankLinesBelowOpeningBrace(token, previousToken.TrailingTrivia);
         }
 
-        // An interpolation that cannot hold a line break in the target language version keeps the comment where it was
-        // written (FMT-BREAK-044)
-        if (StringInterpolationUtilities.IsInsideSingleLineInterpolation(trivia.Token.Parent, languageVersion))
+        var leadingTrivia = token.LeadingTrivia;
+
+        for (var triviaIndex = leadingTrivia.Count - 1; triviaIndex >= documentingIndex; triviaIndex--)
         {
-            return;
+            if (SyntaxTriviaUtilities.IsDocumentationCommentTrivia(token.LeadingTrivia[triviaIndex])
+                && TokenGapAnalysis.StartsLineAtLeadingTriviaIndex(token, triviaIndex, hasPreviousToken, previousToken.TrailingTrivia) == false)
+            {
+                leadingTrivia = leadingTrivia.Insert(triviaIndex, SyntaxFactory.EndOfLine(endOfLine));
+            }
         }
 
-        if (trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
-            && IsMovableDelimitedDocumentation(trivia) == false)
-        {
-            return;
-        }
-
-        // Relocating the comment above its owning token is what makes it document that token. When the owner
-        // does not open a node there is nothing to document - the comment is stranded before a ';' or a closing
-        // '}' - so moving it changes the author's layout without making the comment mean anything, and the
-        // compiler reports CS1587 either way. Leave it where it was written.
-        if (DocumentationCommentUtilities.DocumentsFollowingCode(trivia.Token) == false)
-        {
-            return;
-        }
-
-        var owningToken = trivia.Token;
-
-        // A delimited comment is the first comment of its owning token's leading trivia here, so its line break goes
-        // in front of it in that leading trivia, and the token in front keeps its trailing trivia. That token then does
-        // not end its line in the trivia, so a later phase that reads whether it does - the line placement of a
-        // conditional operator reads it - sees the same trivia as before the move.
-        if (trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
-        {
-            AddOwningRelocation(owningRelocations, owningToken, trivia);
-
-            return;
-        }
-
-        var previousToken = GetPreviousPresentToken(owningToken);
-        var isPreviousTokenInRoot = previousToken.RawKind != 0
-                                    && TokenContainmentUtilities.ContainsToken(root, previousToken);
-
-        if (HasOwningLeadingSourceOnSameLine(trivia, sourceText)
-            || isPreviousTokenInRoot == false)
-        {
-            AddOwningRelocation(owningRelocations, owningToken, trivia);
-
-            return;
-        }
-
-        previousTokenRelocationCounts.TryGetValue(previousToken, out var relocationCount);
-        previousTokenRelocationCounts[previousToken] = relocationCount + 1;
+        return leadingTrivia;
     }
 
     /// <summary>
-    /// Determines whether a delimited documentation comment written behind code is one this phase starts a new line in
-    /// front of. FMT-DOC-001 leaves a delimited comment undecided when it stands behind an earlier comment of the same
-    /// leading trivia, behind an opening brace, or behind the colon of a switch label, so only the first comment of its
-    /// token's leading trivia is moved, and only when the token in front of it neither opens a block nor ends a switch
-    /// label (<see cref="TriviaListUtilities.IndexOfFirstComment"/>, <see cref="BlockStartUtilities.IsFirstInBlock(PrecedingTokenFacts)"/>).
-    /// A comment written behind an opening parenthesis, bracket, or <c>&lt;</c> is moved, although the blank-line boundary
-    /// in front of it then inserts no blank line (<see cref="BlockStartUtilities.IsFirstBehindOpeningToken(PrecedingTokenFacts)"/>)
+    /// Builds the changes of one round: the replacements of the outermost normalization candidates among the specified nodes,
+    /// and a new line in front of an element that starts directly behind another one when one of the two spans lines
+    /// (FMT-DOC-020). Everything inside a candidate waits for the next round, because rebuilding the candidate already
+    /// replaces its text. An element that is a candidate itself does not count as spanning lines yet, because the rebuild may
+    /// collapse it onto one line; one that is no candidate and spans lines keeps doing so. The line on which a change ends
+    /// starts with the indentation of the changed element's own line afterwards, so the elements behind the change on that
+    /// line take this indentation (FMT-DOC-019). Behind a rebuilt element with a tag that spans lines, that line may start with a
+    /// later line of the tag instead, so the elements that start on it wait for the next round, which reads the line again.
+    /// So do the elements that start on the line on which a waiting element ends, because its rebuild may move that line
     /// </summary>
-    /// <param name="trivia">Delimited documentation trivia written behind code</param>
-    /// <returns><see langword="true"/> if the comment starts a new line; otherwise, <see langword="false"/></returns>
-    private static bool IsMovableDelimitedDocumentation(SyntaxTrivia trivia)
-    {
-        var owningToken = trivia.Token;
-
-        var commentIndex = TriviaListUtilities.IndexOfFirstComment(owningToken.LeadingTrivia);
-
-        if (commentIndex < 0
-            || owningToken.LeadingTrivia[commentIndex] != trivia)
-        {
-            return false;
-        }
-
-        var previousTokenFacts = PrecedingTokenFacts.From(SyntaxTokenNavigationUtilities.GetPreviousToken(owningToken));
-
-        return BlockStartUtilities.IsFirstInBlock(previousTokenFacts) == false;
-    }
-
-    /// <summary>
-    /// Locates the previous non-missing token
-    /// </summary>
-    /// <param name="owningToken">Token that owns the documentation trivia</param>
-    /// <returns>The previous non-missing token, or the default token when none exists</returns>
-    private static SyntaxToken GetPreviousPresentToken(SyntaxToken owningToken)
-    {
-        var previousToken = owningToken.GetPreviousToken(includeZeroWidth: true);
-
-        while (previousToken.RawKind != 0 && previousToken.IsMissing)
-        {
-            previousToken = previousToken.GetPreviousToken(includeZeroWidth: true);
-        }
-
-        return previousToken;
-    }
-
-    /// <summary>
-    /// Adds a documentation trivia item to the relocations for its owning token
-    /// </summary>
-    /// <param name="owningRelocations">Relocations grouped by owning token</param>
-    /// <param name="owningToken">Owning token</param>
-    /// <param name="trivia">Documentation trivia</param>
-    private static void AddOwningRelocation(IDictionary<SyntaxToken, List<SyntaxTrivia>> owningRelocations,
-                                            SyntaxToken owningToken,
-                                            SyntaxTrivia trivia)
-    {
-        if (owningRelocations.TryGetValue(owningToken, out var documentationTrivia) == false)
-        {
-            documentationTrivia = [];
-            owningRelocations[owningToken] = documentationTrivia;
-        }
-
-        documentationTrivia.Add(trivia);
-    }
-
-    /// <summary>
-    /// Builds the replacements of the outermost normalization candidates among the specified elements. A candidate nested
-    /// inside another candidate is skipped, because rebuilding the outer element already replaces the text the inner one
-    /// occupies and both replacements would overwrite each other
-    /// </summary>
-    /// <param name="elements">Elements to inspect</param>
-    /// <param name="sourceText">Source text the elements belong to</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="nodes">Nodes to inspect, in document order</param>
+    /// <param name="sourceText">Source text the nodes belong to</param>
+    /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The replacements, ordered from the last element to the first, or an empty list if no element required rebuilding</returns>
-    private static List<TextChange> BuildOutermostReplacements(IEnumerable<XmlElementSyntax> elements,
-                                                               SourceText sourceText,
-                                                               string endOfLine,
-                                                               CancellationToken cancellationToken)
+    /// <returns>The changes in document order, or an empty list if no element required one</returns>
+    private static List<TextChange> BuildChanges(IEnumerable<SyntaxNode> nodes,
+                                                 SourceText sourceText,
+                                                 string endOfLine,
+                                                 CancellationToken cancellationToken)
     {
-        var candidates = elements.Where(obj => DocCommentElementNormalizer.RequiresNormalization(obj, sourceText))
-                                 .ToList();
-        var candidateSet = new HashSet<XmlElementSyntax>(candidates);
-        var replacements = new List<TextChange>();
+        var changes = new List<TextChange>();
+        var lineIndentations = new Dictionary<int, string>();
+        var elementsByEnd = new Dictionary<int, (string Indentation, bool SpansLines)>();
+        var handledEnd = 0;
+        var waitingLine = -1;
 
-        foreach (var element in candidates.Where(obj => obj.Ancestors().OfType<XmlElementSyntax>().Any(candidateSet.Contains) == false)
-                                          .OrderByDescending(obj => obj.Span.Start))
+        foreach (var element in nodes.OfType<XmlNodeSyntax>().Where(DocCommentElementNormalizer.IsLaidOutElement))
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            replacements.Add(new TextChange(element.Span, DocCommentElementNormalizer.BuildReplacement(element, sourceText, endOfLine)));
+            if (element.SpanStart < handledEnd)
+            {
+                continue;
+            }
+
+            var startLine = sourceText.Lines.GetLineFromPosition(element.SpanStart);
+            var endLine = sourceText.Lines.GetLineFromPosition(element.Span.End);
+
+            if (startLine.LineNumber == waitingLine)
+            {
+                waitingLine = endLine.LineNumber;
+                handledEnd = element.Span.End;
+
+                continue;
+            }
+
+            var candidate = GetCandidate(element, sourceText);
+            var spansLines = candidate == null && startLine != endLine;
+            var gapStart = GetGapStart(sourceText, startLine, element.SpanStart);
+
+            if (elementsByEnd.TryGetValue(gapStart, out var previousElement)
+                && (previousElement.SpansLines || spansLines))
+            {
+                var documentationPrefix = DocumentationCommentUtilities.GetContinuationPrefix(sourceText, startLine);
+
+                changes.Add(new TextChange(TextSpan.FromBounds(gapStart, element.SpanStart),
+                                           $"{endOfLine}{documentationPrefix}{previousElement.Indentation}"));
+                lineIndentations[startLine.LineNumber] = previousElement.Indentation;
+            }
+
+            var indentation = GetLaidOutIndentation(element, sourceText, startLine.LineNumber, lineIndentations);
+
+            if (candidate != null)
+            {
+                changes.Add(new TextChange(element.Span,
+                                           DocCommentElementNormalizer.BuildReplacement(candidate, sourceText, endOfLine, indentation)));
+                lineIndentations[endLine.LineNumber] = indentation;
+                handledEnd = element.Span.End;
+
+                if (DocCommentElementNormalizer.HasTagSpanningLines(candidate, sourceText))
+                {
+                    waitingLine = endLine.LineNumber;
+                }
+            }
+
+            elementsByEnd[element.Span.End] = (indentation, spansLines);
         }
 
-        return replacements;
+        return changes;
     }
 
     /// <summary>
-    /// Rebuilds the outermost normalization candidates of a documentation comment
+    /// Gets a laid-out element as a normalization candidate
     /// </summary>
-    /// <param name="commentText">Text of the documentation comment</param>
-    /// <param name="commentSpan">Span the comment text occupies in <paramref name="sourceText"/></param>
-    /// <param name="documentationComment">Structured documentation comment</param>
-    /// <param name="sourceText">Source text</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The rebuilt comment text, or <see langword="null"/> if no element required rebuilding</returns>
-    private static string NormalizeOutermostElements(string commentText,
-                                                     TextSpan commentSpan,
-                                                     DocumentationCommentTriviaSyntax documentationComment,
-                                                     SourceText sourceText,
-                                                     string endOfLine,
-                                                     CancellationToken cancellationToken)
+    /// <param name="element">The element</param>
+    /// <param name="sourceText">Source text the element belongs to</param>
+    /// <returns>The element, or <see langword="null"/> if it has no end tag of its own or needs no rebuild</returns>
+    private static XmlElementSyntax GetCandidate(XmlNodeSyntax element, SourceText sourceText)
     {
-        var replacements = BuildOutermostReplacements(documentationComment.DescendantNodes().OfType<XmlElementSyntax>(),
-                                                      sourceText,
-                                                      endOfLine,
-                                                      cancellationToken);
+        return element is XmlElementSyntax elementWithEndTag
+               && DocCommentElementNormalizer.RequiresNormalization(elementWithEndTag, sourceText)
+                   ? elementWithEndTag
+                   : null;
+    }
 
-        if (replacements.Count == 0)
+    /// <summary>
+    /// Gets the indentation of the line on which an element starts, as the round lays that line out
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <param name="sourceText">Source text the element belongs to</param>
+    /// <param name="lineNumber">Number of the line on which the element starts</param>
+    /// <param name="lineIndentations">Indentations by line number; a line that is missing is read as written and added</param>
+    /// <returns>The indentation</returns>
+    private static string GetLaidOutIndentation(XmlNodeSyntax element,
+                                                SourceText sourceText,
+                                                int lineNumber,
+                                                Dictionary<int, string> lineIndentations)
+    {
+        if (lineIndentations.TryGetValue(lineNumber, out var indentation) == false)
         {
-            return null;
+            indentation = DocCommentElementNormalizer.GetLineIndentation(element, sourceText);
+            lineIndentations[lineNumber] = indentation;
         }
 
-        var normalizedCommentText = commentText;
+        return indentation;
+    }
 
-        foreach (var replacement in replacements)
+    /// <summary>
+    /// Gets the start of the white space directly in front of a position, without leaving the line of that position
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="line">Line holding the position</param>
+    /// <param name="position">Position behind the white space</param>
+    /// <returns>The start of the white space, or the position itself when no white space precedes it</returns>
+    private static int GetGapStart(SourceText sourceText, TextLine line, int position)
+    {
+        while (position > line.Start
+               && char.IsWhiteSpace(sourceText[position - 1]))
         {
-            var relativeStart = replacement.Span.Start - commentSpan.Start;
-            var relativeEnd = replacement.Span.End - commentSpan.Start;
-
-            normalizedCommentText = $"{normalizedCommentText.Substring(0, relativeStart)}{replacement.NewText}{normalizedCommentText.Substring(relativeEnd)}";
+            position--;
         }
 
-        return normalizedCommentText;
+        return position;
     }
 
     /// <summary>
@@ -440,18 +394,18 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Rebuilds normalization candidates until none is left. Only the outermost candidates can be
+    /// Rebuilds normalization candidates and separates adjacent elements until no change is left. Only the outermost candidates can be
     /// rebuilt in one round, so a <c>&lt;code&gt;</c> that needs alignment inside a <c>&lt;remarks&gt;</c>
     /// that needs alignment used to be reached by the next pipeline run instead, which broke the
     /// two-run convergence invariant. A round that changes nothing ends the loop, so the
-    /// cost is one extra parse per nesting level and none at all for the common single-candidate comment
+    /// cost is one extra parse per nesting level and per rebuilt element whose tag spans lines and which others wait for
     /// </summary>
     /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
     /// <param name="documentationComment">Structured documentation comment</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The rebuilt comment text, or <see langword="null"/> if no element required rebuilding</returns>
+    /// <returns>The changed comment text, or <see langword="null"/> if no element required rebuilding or a line of its own</returns>
     private static string NormalizeElementsUntilStable(SyntaxTrivia documentationCommentTrivia,
                                                        DocumentationCommentTriviaSyntax documentationComment,
                                                        SourceText sourceText,
@@ -461,19 +415,21 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         var currentComment = documentationComment;
         var currentSourceText = sourceText;
         var currentSpan = documentationCommentTrivia.FullSpan;
-        var currentText = sourceText.ToString(currentSpan);
         string normalizedCommentText = null;
 
         for (var round = 0; round < MaximumNormalizationRounds; round++)
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var roundText = NormalizeOutermostElements(currentText, currentSpan, currentComment, currentSourceText, endOfLine, cancellationToken);
+            var changes = BuildChanges(currentComment.DescendantNodes(), currentSourceText, endOfLine, cancellationToken);
 
-            if (roundText == null)
+            if (changes.Count == 0)
             {
                 break;
             }
+
+            var changedText = currentSourceText.WithChanges(changes);
+            var roundText = changedText.ToString(new TextSpan(currentSpan.Start, currentSpan.Length + changedText.Length - currentSourceText.Length));
 
             normalizedCommentText = roundText;
 
@@ -484,19 +440,19 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
 
             currentSourceText = SourceText.From(roundText);
             currentSpan = roundTrivia.FullSpan;
-            currentText = roundText;
         }
 
         return normalizedCommentText;
     }
 
     /// <summary>
-    /// Normalizes a documentation comment if any supported XML element requires it
+    /// Normalizes a documentation comment if an XML element has to be rebuilt or needs a line of its own (FMT-DOC-020), or if a
+    /// line prefix is not canonical
     /// </summary>
     /// <param name="documentationCommentTrivia">Documentation comment trivia</param>
     /// <param name="documentationComment">Structured documentation comment</param>
     /// <param name="sourceText">Source text</param>
-    /// <param name="endOfLine">The detected line ending, written between the lines of an expanded element</param>
+    /// <param name="endOfLine">The detected line ending, written in front of every line a change adds</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The normalized comment text, or <see langword="null"/> if no change is required</returns>
     private static string NormalizeDocumentationComment(SyntaxTrivia documentationCommentTrivia,
@@ -535,52 +491,9 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
     /// <inheritdoc/>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        var sourceText = root.SyntaxTree?.GetText(cancellationToken) ?? SourceText.From(root.ToFullString());
-        var relocatedRoot = RelocateOffPositionDocumentationComments(root, sourceText, context, cancellationToken);
+        var movedRoot = MoveDocumentationToItsOwnLine(root, context, cancellationToken);
 
-        if (ReferenceEquals(relocatedRoot, root) == false)
-        {
-            root = relocatedRoot;
-            sourceText = SourceText.From(root.ToFullString());
-        }
-
-        var replacements = new Dictionary<SyntaxTrivia, SyntaxTrivia>();
-
-        foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false
-                || trivia.GetStructure() is not DocumentationCommentTriviaSyntax documentationComment)
-            {
-                continue;
-            }
-
-            // A comment stranded behind code is an ordinary comment to the compiler, and one that holds an element
-            // without an end tag of its own is incomplete documentation whose intended element end is unknown:
-            // rebuilding it would guess that end or pull the code that follows into the comment. Both keep their
-            // text as written, every line of it, including their complete elements and their separators
-            if (DocumentationCommentUtilities.IsLeftAsWritten(trivia, sourceText))
-            {
-                continue;
-            }
-
-            var updatedCommentText = NormalizeDocumentationComment(trivia, documentationComment, sourceText, context.EndOfLine, cancellationToken);
-
-            if (updatedCommentText == null)
-            {
-                continue;
-            }
-
-            var leadingTrivia = SyntaxFactory.ParseLeadingTrivia(updatedCommentText);
-
-            if (leadingTrivia.Count > 0)
-            {
-                replacements[trivia] = leadingTrivia[0];
-            }
-        }
-
-        return replacements.Count == 0 ? root : root.ReplaceTrivia(replacements.Keys, (oldTrivia, _) => replacements[oldTrivia]);
+        return NormalizeDocumentationText(movedRoot, context, cancellationToken);
     }
 
     #endregion // IFormattingPhase

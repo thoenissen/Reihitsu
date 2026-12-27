@@ -149,14 +149,15 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-024")]
-    public void ListBehindADelimitedCommentSpanningLinesStaysOnTheCommentsLastLine()
+    public void ListBehindParametersWithACommentSpanningLinesStaysOnTheDeclarationsLastLine()
     {
         // Arrange
         const string input = """
                              interface I
                              {
-                                 int this[int a /* x
-                                                y */] { get; }
+                                 int this[int a, /* x
+                                                y */
+                                          int b] { get; }
                              }
                              """;
 
@@ -534,7 +535,7 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> joins the wrapped parameter list of the target
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> joins the wrapped parameter list of the target
     /// indexer and its expanded accessor list onto one line, and leaves both lists of the indexer behind the target as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -583,7 +584,9 @@ public class WrappedDeclarationAccessorListLayoutTests : FormatterTestsBase
 
                 Assert.IsNotNull(target);
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                target,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var resultText = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),

@@ -159,37 +159,6 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
                && SyntaxTriviaUtilities.AreSeparatedByEndOfLine(lastClauseToken, openBrace) == false;
     }
 
-    /// <summary>
-    /// Determines whether a part that spans lines holds a tab on the line of its first token, in front of that token, where
-    /// the fix is withheld (RH5110-003): the later lines keep their offset to the first token, and a tab in front of it on
-    /// its line, whatever starts that line and also inside a comment or a literal, makes that offset depend on how many
-    /// columns the tab counts. A part on one line has no later line, so no tab withholds its fix. A tab in front of a later
-    /// line is decided by <see cref="ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart"/>
-    /// </summary>
-    /// <param name="text">Text of the document</param>
-    /// <param name="declaration">The declaration</param>
-    /// <returns><see langword="true"/> if such a part has a tab in front of its first token on that token's line</returns>
-    private static bool HoldsTabOnFirstLineOfAPartThatSpansLines(SourceText text, SyntaxNode declaration)
-    {
-        foreach (var part in GetParts(declaration))
-        {
-            if (part.IsEmpty)
-            {
-                continue;
-            }
-
-            var firstLine = text.Lines.GetLineFromPosition(part.Start);
-
-            if (text.Lines.GetLineFromPosition(part.End).LineNumber > firstLine.LineNumber
-                && text.ToString(TextSpan.FromBounds(firstLine.Start, part.Start)).IndexOf('\t') >= 0)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
     #endregion // Methods
 
     #region CodeFixProvider
@@ -220,14 +189,10 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineCodeFixProvider :
             return;
         }
 
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
-
         foreach (var diagnostic in context.Diagnostics)
         {
             if (FindDeclaration(root, diagnostic.Location.SourceSpan) is { } declaration
                 && (HasOpeningBraceOnLastClauseLine(declaration)
-                    || ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root, text, declaration, GetParts, keepsLinesAboveParts: false)
-                    || HoldsTabOnFirstLineOfAPartThatSpansLines(text, declaration)
                     || ReihitsuFormatter.FindUnsupportedSyntax(declaration) != null))
             {
                 continue;

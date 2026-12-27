@@ -70,33 +70,25 @@ public class RH6015NullableTypeSymbolsMustNotBePrecededBySpaceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that a tab before a nullable type symbol is detected and fixed
+    /// Verifies that a tab before a nullable type symbol is reported, and that no fix is offered, because RH5601
+    /// reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6015-001")]
-    [Requirement("RH6015-004")]
-    [Requirement("SHARED-WS-001")]
-    public async Task VerifyTabBeforeNullableTypeSymbolIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyTabBeforeNullableTypeSymbolIsDetectedAndNotFixed()
     {
         const string testData = """
                                 internal class TestClass
                                 {
-                                    void Method(int{|#0:	|}? value)
+                                    void Method(int{|RH6015:	|}? value)
                                     {
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 internal class TestClass
-                                 {
-                                     void Method(int? value)
-                                     {
-                                     }
-                                 }
-                                 """;
 
-        await Verify(testData, fixedData, Diagnostics(RH6015NullableTypeSymbolsMustNotBePrecededBySpaceAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -402,7 +394,7 @@ public class RH6015NullableTypeSymbolsMustNotBePrecededBySpaceAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces and a tab before the <c>?</c> of a nullable type
+    /// Verifies that the fix deletes a space and two spaces before the <c>?</c> of a nullable type
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -416,7 +408,7 @@ public class RH6015NullableTypeSymbolsMustNotBePrecededBySpaceAnalyzerTests : Ba
                                 class C
                                 {
                                     int{|RH6015: |}? _a;
-                                    string{|RH6015:→|}? _b;
+                                    string{|RH6015:··|}? _b;
 
                                     void M(int{|RH6015: |}? a, object o)
                                     {
@@ -452,7 +444,7 @@ public class RH6015NullableTypeSymbolsMustNotBePrecededBySpaceAnalyzerTests : Ba
         const string testData = """
                                 internal class TestClass
                                 {
-                                    void Method(int{|#0: |}? first, long{|#1:	|}? second)
+                                    void Method(int{|#0: |}? first, long{|#1:  |}? second)
                                     {
                                     }
                                 }

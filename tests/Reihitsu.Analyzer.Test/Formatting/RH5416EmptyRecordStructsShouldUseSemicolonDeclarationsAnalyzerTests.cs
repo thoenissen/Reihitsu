@@ -291,8 +291,8 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
     }
 
     /// <summary>
-    /// Verifies that an empty record struct with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// Verifies that an empty record struct with a line comment between its closing brace and the semicolon behind it is fixed,
+    /// and that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -305,13 +305,15 @@ public class RH5416EmptyRecordStructsShouldUseSemicolonDeclarationsAnalyzerTests
         const string testData = """
                                 record struct {|RH5416:S|}(int Value)
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 record struct E;
                                 """;
         const string fixedData = """
-                                 record struct S(int Value); // note
+                                 record struct S(int Value);
+                                 // note
 
                                  record struct E;
                                  """;

@@ -226,101 +226,58 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     [TestMethod]
     public async Task NotOperatorTriviaIsPreserved()
     {
-        const string testCode = """
-                                public class Test
-                                {
-                                    private bool _field;
+        const string source = """
+                              public class Test
+                              {
+                                  private bool _field;
 
-                                    public bool GetField()
-                                    {
-                                        return /* comment */ {|#0:!|}_field;
-                                    }
-                                }
-                                """;
+                                  public bool GetField()
+                                  {
+                                      return
+                                          /* comment */
+                                          {|RH3001:!|}_field;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class Test
+                                   {
+                                       private bool _field;
 
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     private bool _field;
+                                       public bool GetField()
+                                       {
+                                           return
+                                               /* comment */
+                                               _field == false;
+                                       }
+                                   }
+                                   """;
 
-                                     public bool GetField()
-                                     {
-                                         return /* comment */ _field == false;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3001NotOperatorShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies a comment between a not operator and its operand survives the code fix
+    /// Verifies the specification example: a comment behind the operator shares its line with it, so the negation is reported
+    /// and no fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH3001-005")]
-    public async Task CommentBetweenNotOperatorAndOperandIsPreserved()
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentBetweenTheNotOperatorAndItsOperandWithholdsTheFix()
     {
-        const string testCode = """
-                                public class Test
-                                {
-                                    private bool _field;
+        const string source = """
+                              class C
+                              {
+                                  bool M(bool a, bool b)
+                                  {
+                                      var x = {|RH3001:!|} /* first */ a;
+                                      return {|RH3001:!|} // second
+                                          b;
+                                  }
+                              }
+                              """;
 
-                                    public bool GetField()
-                                    {
-                                        return {|#0:!|} /* Keep. */ _field;
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     private bool _field;
-
-                                     public bool GetField()
-                                     {
-                                         return /* Keep. */ _field == false;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3001NotOperatorShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies an end-of-line comment between a not operator and its operand survives the code fix
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH3001-005")]
-    public async Task EndOfLineCommentBetweenNotOperatorAndOperandIsPreserved()
-    {
-        const string testCode = """
-                                public class Test
-                                {
-                                    private bool _field;
-
-                                    public bool GetField()
-                                    {
-                                        return {|#0:!|} // Keep.
-                                               _field;
-                                    }
-                                }
-                                """;
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     private bool _field;
-
-                                     public bool GetField()
-                                     {
-                                         return // Keep.
-                                                _field == false;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3001NotOperatorShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -550,39 +507,36 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies a block comment and an end-of-line comment after the operator move in front of the operand without
-    /// the whitespace that separated them from the operator
+    /// Verifies the specification example: in an interpolated string that spans lines, a block comment and an end-of-line
+    /// comment after the operator move in front of the operand without the whitespace that separated them from the operator
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3001-005")]
     public async Task CommentsAfterTheOperatorMoveInFrontOfTheOperand()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    bool M(bool a, bool b)
-                                    {
-                                        var x = {|RH3001:!|} /* first */ a;
-                                        return {|RH3001:!|} // second
-                                            b;
-                                    }
-                                }
-                                """;
+        const string source = """"
+                              class C
+                              {
+                                  string M(bool a, bool b) => $"""
+                                      {{|RH3001:!|} /* first */ a}
+                                      {{|RH3001:!|} // second
+                                          b}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       string M(bool a, bool b) => $"""
+                                           {/* first */ a == false}
+                                           {// second
+                                               b == false}
+                                           """;
+                                   }
+                                   """";
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     bool M(bool a, bool b)
-                                     {
-                                         var x = /* first */ a == false;
-                                         return // second
-                                             b == false;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1756,7 +1710,8 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies a comment between the operator and the operand of a whole argument moves in front of the operand
+    /// Verifies a comment between the operator and the operand of a whole argument moves in front of the operand, in an
+    /// interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1764,35 +1719,28 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     [Requirement("RH3001-005")]
     public async Task CommentAfterTheOperatorOfAWholeArgumentMovesInFrontOfTheOperand()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(bool b)
-                                    {
-                                    }
+        const string source = """"
+                              class C
+                              {
+                                  static bool N(bool b) => b;
 
-                                    void Run(bool x)
-                                    {
-                                        M({|RH3001:!|} /* c */ x);
-                                    }
-                                }
-                                """;
+                                  string M(bool x) => $"""
+                                      {N({|RH3001:!|} /* c */ x)}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       static bool N(bool b) => b;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M(bool b)
-                                     {
-                                     }
+                                       string M(bool x) => $"""
+                                           {N(/* c */ x == false)}
+                                           """;
+                                   }
+                                   """";
 
-                                     void Run(bool x)
-                                     {
-                                         M(/* c */ x == false);
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -1826,8 +1774,8 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the fix of a whole argument led by a comment on the line after <c>(</c> keeps every line break as it
-    /// was, under LF and CRLF
+    /// Verifies the fix of a whole argument below a comment on a line of its own keeps every line break as it was, under LF and
+    /// CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1848,7 +1796,8 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
                                     void Run(bool x)
                                     {
                                         M(
-                                            /* x */ {|RH3001:!|}x);
+                                            /* x */
+                                            {|RH3001:!|}x);
                                     }
                                 }
                                 """;
@@ -1863,7 +1812,8 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
                                      void Run(bool x)
                                      {
                                          M(
-                                             /* x */ x == false);
+                                             /* x */
+                                             x == false);
                                      }
                                  }
                                  """;
@@ -2526,48 +2476,45 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies the specified example: with a space or a comment between the negation and the word, the fix is offered
+    /// Verifies the specified example: with a space between the negation and the word, the fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3001-009")]
-    public async Task NegationsSeparatedFromAWordBySpaceOrCommentAreFixed()
+    public async Task NegationsSeparatedFromAWordBySpaceAreFixed()
     {
-        const string testCode = """
-                                using System.Linq;
+        const string source = """
+                              using System.Linq;
 
-                                class C
-                                {
-                                    bool M(bool a, bool b, bool[] v)
-                                    {
-                                        var q = from w in v
-                                                where {|RH3001:!|}(w) select w;
+                              class C
+                              {
+                                  bool M(bool a, bool b, bool[] v)
+                                  {
+                                      var q = from w in v
+                                              where {|RH3001:!|}(w) select w;
 
-                                        if (b) return {|RH3001:!|}a;
-                                        if (a) return/* c */{|RH3001:!|}b;
-                                        return a;
-                                    }
-                                }
-                                """;
+                                      if (b) return {|RH3001:!|}a;
+                                      return a;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Linq;
 
-        const string fixedCode = """
-                                 using System.Linq;
+                                   class C
+                                   {
+                                       bool M(bool a, bool b, bool[] v)
+                                       {
+                                           var q = from w in v
+                                                   where (w) == false select w;
 
-                                 class C
-                                 {
-                                     bool M(bool a, bool b, bool[] v)
-                                     {
-                                         var q = from w in v
-                                                 where (w) == false select w;
+                                           if (b) return a == false;
+                                           return a;
+                                       }
+                                   }
+                                   """;
 
-                                         if (b) return a == false;
-                                         if (a) return/* c */b == false;
-                                         return a;
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2906,41 +2853,42 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies a negation whose last token is separated from <c>select</c> behind it by a comment keeps its fix, and
-    /// the comment stays where it is
+    /// Verifies a negation whose last token is separated from <c>select</c> behind it by a comment keeps its fix, and the
+    /// comment stays where it is, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3001-009")]
     public async Task NegationWhoseOperandIsSeparatedFromSelectByACommentIsFixed()
     {
-        const string testCode = """
-                                using System.Linq;
+        const string source = """"
+                              using System.Collections.Generic;
+                              using System.Linq;
 
-                                class C
-                                {
-                                    void Run(bool[] v)
-                                    {
-                                        var q = from w in v
-                                                where {|RH3001:!|}(w)/* c */select w;
-                                    }
-                                }
-                                """;
+                              class C
+                              {
+                                  static int N(IEnumerable<bool> a) => 1;
 
-        const string fixedCode = """
-                                 using System.Linq;
+                                  string M(bool[] v) => $"""
+                                      {N(from w in v where {|RH3001:!|}(w)/* c */select w)}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.Collections.Generic;
+                                   using System.Linq;
 
-                                 class C
-                                 {
-                                     void Run(bool[] v)
-                                     {
-                                         var q = from w in v
-                                                 where (w) == false/* c */select w;
-                                     }
-                                 }
-                                 """;
+                                   class C
+                                   {
+                                       static int N(IEnumerable<bool> a) => 1;
 
-        await Verify(testCode, fixedCode);
+                                       string M(bool[] v) => $"""
+                                           {N(from w in v where (w) == false/* c */select w)}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2977,37 +2925,40 @@ public class RH3001NotOperatorShouldNotBeUsedAnalyzerTests : BatchCodeFixTestsBa
     }
 
     /// <summary>
-    /// Verifies a negation separated from <c>return</c> by a comment and no whitespace keeps its fix, and the comment
-    /// stays where it is
+    /// Verifies a negation separated from <c>return</c> by a comment and no whitespace keeps its fix, and the comment stays
+    /// where it is, in an interpolated string that spans lines
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH3001-009")]
     public async Task NegationSeparatedFromReturnByACommentIsFixed()
     {
-        const string testCode = """
-                                class C
-                                {
-                                    bool Run(bool a, bool b)
-                                    {
-                                        if (b) return/* c */{|RH3001:!|}a;
-                                        return a;
-                                    }
-                                }
-                                """;
+        const string source = """"
+                              using System;
 
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     bool Run(bool a, bool b)
-                                     {
-                                         if (b) return/* c */a == false;
-                                         return a;
-                                     }
-                                 }
-                                 """;
+                              class C
+                              {
+                                  static bool N(Func<bool> f) => f();
 
-        await Verify(testCode, fixedCode);
+                                  string M(bool a) => $"""
+                                      {N(() => { return/* c */{|RH3001:!|}a; })}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System;
+
+                                   class C
+                                   {
+                                       static bool N(Func<bool> f) => f();
+
+                                       string M(bool a) => $"""
+                                           {N(() => { return/* c */a == false; })}
+                                           """;
+                                   }
+                                   """";
+
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

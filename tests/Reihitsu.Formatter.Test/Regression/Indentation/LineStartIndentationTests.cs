@@ -137,11 +137,12 @@ public class LineStartIndentationTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a documentation comment behind an opening brace stays there while the member below it is re-indented
+    /// Verifies that a documentation comment behind an opening brace that documents the member below it starts its own line,
+    /// in the column of the re-indented member
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-006")]
-    public void DelimitedDocumentationBehindOpeningBraceStaysInPlace()
+    public void DelimitedDocumentationBehindOpeningBraceTakesTheColumnOfTheMember()
     {
         const string input = """
                              public class TestClass
@@ -151,7 +152,8 @@ public class LineStartIndentationTests : FormatterTestsBase
                              """;
         const string expected = """
                                 public class TestClass
-                                { /** Doc */
+                                {
+                                    /** Doc */
                                     public string Description { get; set; }
                                 }
                                 """;

@@ -238,5 +238,61 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFormatterTests : Formatter
                               ExpectedDiagnostic(RH5111AssignmentsMustHaveProperLineBreaksAnalyzer.DiagnosticId, 11, 25, 14, 26, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins compound assignments and assignments that are the value of a declaration's <c>=</c>, which clears their diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5111-001")]
+    [Requirement("RH5111-002")]
+    [Requirement("FMT-BREAK-016")]
+    public async Task VerifyFormatterJoinsCompoundAssignmentsAndAssignmentsInDeclarations()
+    {
+        const string input = """
+                             class C
+                             {
+                                 static int s;
+                                 static int F = {|RH5111:s
+                                     = 1|};
+
+                                 int P { get; } = {|RH5111:s =
+                                     2|};
+
+                                 void M(int x, int? n)
+                                 {
+                                     {|RH5111:x
+                                         += 1|};
+                                     {|RH5111:n ??=
+                                         1|};
+
+                                     var b = {|RH5111:x =
+                                         4|};
+                                     var c = {|RH5111:x
+                                         -= 1|};
+                                 }
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     static int s;
+                                     static int F = s = 1;
+
+                                     int P { get; } = s = 2;
+
+                                     void M(int x, int? n)
+                                     {
+                                         x += 1;
+                                         n ??= 1;
+
+                                         var b = x = 4;
+                                         var c = x -= 1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

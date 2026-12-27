@@ -525,10 +525,10 @@ internal static class WidthWrapper
     /// <param name="root">The root of the document</param>
     /// <param name="lines">The lines of the document</param>
     /// <returns>The constructs</returns>
-    private static IEnumerable<SyntaxNode> GetMovedNodes(List<SyntaxNode> markedNodes,
-                                                         List<WidthConstruct> breakPoints,
-                                                         SyntaxNode root,
-                                                         TextLineCollection lines)
+    private static List<SyntaxNode> GetMovedNodes(List<SyntaxNode> markedNodes,
+                                                  List<WidthConstruct> breakPoints,
+                                                  SyntaxNode root,
+                                                  TextLineCollection lines)
     {
         if (markedNodes.Count == 0)
         {

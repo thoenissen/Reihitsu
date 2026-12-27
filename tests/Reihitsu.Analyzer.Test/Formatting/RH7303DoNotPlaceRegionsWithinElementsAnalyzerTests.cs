@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
@@ -71,14 +72,14 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifies that region directives in an accessor list, a lambda body, and an excluded branch of a method body are each reported
+    /// Verifies that region directives in an accessor list, a lambda body, an excluded branch of a method body, and a parameter list are each reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH7303-001")]
     [Requirement("RH7303-003")]
     [Requirement("SHARED-TYPEREGION-005")]
-    public async Task RegionDirectivesInsideExecutableCodeAreReported()
+    public async Task RegionDirectivesInsideAnElementAreReported()
     {
         const string testData = """
                                 class C
@@ -103,6 +104,14 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                                         {|RH7303:#region Inactive|}
                                         {|RH7303:#endregion|}
                                 #endif
+                                    }
+
+                                    void N(int a,
+                                           {|RH7303:#region Optional|}
+                                           int b
+                                           {|RH7303:#endregion|}
+                                           )
+                                    {
                                     }
                                 }
                                 """;
@@ -289,6 +298,8 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
                                       N();
                                   }
 
+                                  int _a;
+
                                   #endregion
                               }
                               """;
@@ -321,28 +332,39 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifying that no code fix is offered for a <c>#region</c> in a body whose <c>#endregion</c> lies between
-    /// declarations
+    /// Verifies that a region that starts in a body and ends directly behind the member is reported with both directives, and that
+    /// the fix removes both lines and the blank line this leaves in front of the closing brace
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH7303-005")]
-    public async Task NoCodeFixForARegionInABodyWhoseEndRegionLiesBetweenDeclarations()
+    [Requirement("RH7303-004")]
+    [Requirement("SHARED-TYPEREGION-007")]
+    public async Task CodeFixRemovesARegionInABodyThatEndsDirectlyBehindItsMember()
     {
-        const string source = """
-                              class C
-                              {
-                                  void M()
-                                  {
-                                      {|RH7303:#region Work|}
-                                      M();
-                                  }
+        const string testData = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        {|RH7303:#region Work|}
+                                        M();
+                                    }
 
-                                  #endregion
-                              }
-                              """;
+                                    {|RH7303:#endregion|}
+                                }
+                                """;
 
-        await VerifyNoCodeFixIsOffered(source);
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         M();
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
     }
 
     /// <summary>
@@ -919,6 +941,163 @@ public class RH7303DoNotPlaceRegionsWithinElementsAnalyzerTests : BatchCodeFixTe
 
         await Verify(ConvertEndOfLine(testData, "\n"), ConvertEndOfLine(fixedData, "\n"));
         await Verify(ConvertEndOfLine(testData, "\r\n"), ConvertEndOfLine(fixedData, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in the code, which RH5601 reports, withholds the fix, also on a line the fix does not remove and on the
+    /// line of a region directive, whose name and comment are code for RH5601
+    /// </summary>
+    /// <param name="written">Text of the document that the row changes</param>
+    /// <param name="withTab">The same text with <c>→</c> for each tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("    int _x;", "→int _x;", DisplayName = "In another member")]
+    [DataRow("        var text", "→→var text", DisplayName = "On a line in the region")]
+    [DataRow("S|}\n\n        var", "S|}\n→\n        var", DisplayName = "On a blank line the fix removes")]
+    [DataRow("        {|RH7303:#region", "→→{|RH7303:#region", DisplayName = "In front of the region directive")]
+    [DataRow("#region R", "#region→R", DisplayName = "Behind the region keyword")]
+    [DataRow("#region R S", "#region R→S", DisplayName = "In the region name")]
+    [DataRow("// R S", "// R→S", DisplayName = "In the comment of the end-region directive")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInTheCodeWithholdsTheFix(string written, string withTab)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _x;
+
+                                  void M()
+                                  {
+                                      {|RH7303:#region R S|}
+
+                                      var text = "a b"; // c d
+
+                                      {|RH7303:#endregion // R S|}
+                                  }
+                              }
+                              """;
+
+        var sourceWithTab = ExpandWhitespaceMarkers(source.Replace("\r\n", "\n").Replace(written, withTab));
+
+        Assert.Contains("\t", sourceWithTab, "The row must put a tab into the document.");
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithTab, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(sourceWithTab, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that a tab in a literal or in a comment that is on no directive's line, which RH5601 does not report, does not
+    /// withhold the single fix or Fix All, and that both keep the tab
+    /// </summary>
+    /// <param name="written">Text of the document that the row changes</param>
+    /// <param name="withTab">The same text with <c>→</c> for the tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("a b", "a→b", DisplayName = "In a literal")]
+    [DataRow("c d", "c→d", DisplayName = "In a comment")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ATabInALiteralOrACommentKeepsTheFix(string written, string withTab)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _x;
+
+                                  void M()
+                                  {
+                                      {|RH7303:#region R S|}
+
+                                      var text = "a b"; // c d
+
+                                      {|RH7303:#endregion // R S|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _x;
+
+                                       void M()
+                                       {
+                                           var text = "a b"; // c d
+                                       }
+                                   }
+                                   """;
+
+        var sourceWithTab = ExpandWhitespaceMarkers(source.Replace(written, withTab));
+        var fixedSourceWithTab = ExpandWhitespaceMarkers(fixedSource.Replace(written, withTab));
+
+        Assert.Contains("\t", sourceWithTab, "The row must put a tab into the document.");
+
+        await VerifyCodeFixWithEndOfLine(sourceWithTab, fixedSourceWithTab, "\n");
+        await VerifyCodeFixWithEndOfLine(sourceWithTab, fixedSourceWithTab, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All over several documents corrects the document without a tab and leaves the one that holds a tab
+    /// in the code unchanged, with its diagnostics still reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-015")]
+    public async Task FixAllLeavesADocumentWithATabInTheCodeUnchanged()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      {|RH7303:#region R S|}
+
+                                      var text = "a b"; // c d
+
+                                      {|RH7303:#endregion // R S|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           var text = "a b"; // c d
+                                       }
+                                   }
+                                   """;
+        const string otherSource = """
+                                   class D
+                                   {
+                                   →int _x;
+
+                                       void M()
+                                       {
+                                           {|RH7303:#region R S|}
+
+                                           var text = "a b"; // c d
+
+                                           {|RH7303:#endregion // R S|}
+                                       }
+                                   }
+                                   """;
+
+        var otherSourceWithTab = ExpandWhitespaceMarkers(otherSource);
+
+        await Verify(source,
+                     fixedSource,
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", otherSourceWithTab));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", otherSourceWithTab));
+
+                         // The diagnostics in the document that holds the tab stay and are marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     });
     }
 
     #endregion // Tests

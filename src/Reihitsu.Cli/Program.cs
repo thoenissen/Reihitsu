@@ -65,16 +65,16 @@ internal static class Program
     internal static FormatCommandHandler CreateHandler(ParseResult result, string[] paths, FormatCommandDependencies dependencies)
     {
         return new FormatCommandHandler(paths,
-                                        result.CheckOnly,
-                                        result.DryRun,
-                                        result.Verbose,
-                                        result.Force,
-                                        result.Utf8Bom,
-                                        result.LanguageVersion,
-                                        dependencies,
-                                        result.SuppressUnsupported,
-                                        result.MaxParallelism,
-                                        result.MaxLineLength);
+                                        new FormatCommandOptions(result.CheckOnly,
+                                                                 result.DryRun,
+                                                                 result.Verbose,
+                                                                 result.Force,
+                                                                 result.Utf8Bom,
+                                                                 result.LanguageVersion,
+                                                                 result.SuppressUnsupported,
+                                                                 result.MaxParallelism,
+                                                                 result.MaxLineLength),
+                                        dependencies);
     }
 
     /// <summary>

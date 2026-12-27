@@ -875,14 +875,12 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example: a documentation comment between a glued comment and the brace does not change what the
-    /// comment is glued to, so the author's blank line above it is removed, while a documentation comment that starts the
-    /// brace's line is not glued and is separated by a blank line
+    /// Verifies the spec example: a <c>/** */</c> comment in front of a brace documents nothing, so it is glued to the brace
+    /// behind another comment and as the first comment of the line, and the author's blank line above it is removed
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-BLANK-011")]
     [Requirement("FMT-BLANK-018")]
-    public void RemovesBlankLineAboveCommentGluedThroughDocumentationCommentAndSeparatesDocumentationCommentLeadingBraceLine()
+    public void RemovesBlankLineAboveDocumentationCommentGluedToBraceBehindAnotherCommentAndAsFirstComment()
     {
         const string input = """
                              public class TestClass
@@ -891,6 +889,7 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                              }
 
                              public class TestClass2
+
                              /** Doc */ {
                              }
                              """;
@@ -900,7 +899,6 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                                 }
 
                                 public class TestClass2
-
                                 /** Doc */ {
                                 }
                                 """;
@@ -1416,6 +1414,318 @@ public class GluedCommentBlankLineTests : FormatterTestsBase
                              """;
 
         AssertBlankLinesAbove(input, ("/* c */", false));
+    }
+
+    /// <summary>
+    /// Verifies the example of the comment-position classification: comments that end on the token's line get no blank
+    /// line, while a comment in front of the end of the file gets the blank line of a comment on its own line
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-BLANK-018")]
+    public void ClassifiesCommentsEndingOnTokenLineAsGluedAndOthersAsOwnLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M()
+                                 {
+                                     M();
+                                     /* a */ M();
+                                     /* b */ /* c */ M();
+                                 }
+
+                                 void N(int a)
+
+                                 /* d */ {
+                                     a++;
+
+                                     /* e */ /* f */ }
+                             }
+                             // trailing
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        M();
+                                        /* a */ M();
+                                        /* b */ /* c */ M();
+                                    }
+
+                                    void N(int a)
+                                    /* d */ {
+                                        a++;
+                                    /* e */ /* f */ }
+                                }
+
+                                // trailing
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the author's blank line above a comment glued to a method body's opening brace is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void RemovesAuthorBlankLineAboveCommentGluedToMethodBodyBrace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int a)
+
+                                 /* x */ {
+                                     a++;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a)
+                                    /* x */ {
+                                        a++;
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the author's blank line above a comment glued to a type's opening brace is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void RemovesAuthorBlankLineAboveCommentGluedToTypeBrace()
+    {
+        const string input = """
+                             class C
+
+                             /* x */ {
+                                 int F;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                /* x */ {
+                                    int F;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that no blank line is inserted above a comment glued to the closing bracket of a collection
+    /// expression
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void InsertsNoBlankLineAboveCommentGluedToCollectionExpressionBracket()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int[] F = [
+                                               1
+                                           /* x */ ];
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int[] F = [
+                                                  1
+                                              /* x */ ];
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the author's blank line above a comment glued to the closing bracket of a collection
+    /// expression is removed
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void RemovesAuthorBlankLineAboveCommentGluedToCollectionExpressionBracket()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int[] F = [
+                                               1
+
+                                           /* x */ ];
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int[] F = [
+                                                  1
+                                              /* x */ ];
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line a statement rule asks for goes above a comment glued to the statement: a
+    /// <c>return</c> after another statement and a <c>case</c> label after <c>break</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void InsertsStatementBlankLineAboveCommentGluedToReturnOrCaseLabel()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int M(dynamic a, int b)
+                                 {
+                                     switch (b)
+                                     {
+                                         case 1:
+                                             a.B();
+                                             break;
+                                         /* y */ case 2:
+                                             a.C();
+                                             break;
+                                     }
+
+                                     a.B();
+                                     /* x */ return 1;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int M(dynamic a, int b)
+                                    {
+                                        switch (b)
+                                        {
+                                            case 1:
+                                                a.B();
+                                                break;
+
+                                            /* y */ case 2:
+                                                a.C();
+                                                break;
+                                        }
+
+                                        a.B();
+
+                                        /* x */ return 1;
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line after <c>break</c> goes above a comment glued to the brace of a block
+    /// statement that follows the <c>break</c>
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-017")]
+    [Requirement("FMT-BLANK-018")]
+    public void InsertsBlankLineAfterBreakAboveCommentGluedToBlockStatementBrace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void M(int a)
+                                 {
+                                     while (a > 0)
+                                     {
+                                         break;
+                                         /* c */ {
+                                             a++;
+                                         }
+                                     }
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        while (a > 0)
+                                        {
+                                            break;
+
+                                            /* c */ {
+                                                a++;
+                                            }
+                                        }
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited documentation comment that starts the line of a method body's opening brace documents
+    /// nothing and is glued to the brace, so no blank line is inserted above it
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-011")]
+    [Requirement("FMT-BLANK-018")]
+    public void InsertsNoBlankLineAboveDelimitedDocumentationCommentStartingBraceLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void N(int a)
+                                 /** d */ {
+                                     a++;
+                                 }
+                             }
+                             """;
+
+        AssertRuleResult(input);
+    }
+
+    /// <summary>
+    /// Verifies that the blank line above a delimited documentation comment that starts the line of a method body's
+    /// opening brace is removed, as directly above the brace
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public void RemovesBlankLineAboveDelimitedDocumentationCommentStartingBraceLine()
+    {
+        const string input = """
+                             class C
+                             {
+                                 void N(int a)
+
+                                 /** d */ {
+                                     a++;
+                                 }
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    void N(int a)
+                                    /** d */ {
+                                        a++;
+                                    }
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     #endregion // Methods

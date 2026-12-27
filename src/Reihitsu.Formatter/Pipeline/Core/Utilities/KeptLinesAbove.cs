@@ -178,7 +178,7 @@ internal static class KeptLinesAbove
     /// <returns><see langword="true"/> if the line is blank</returns>
     private static bool IsBlank((SyntaxKind Kind, string Text)[] line)
     {
-        return line.All(static trivia => trivia.Kind is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia);
+        return Array.TrueForAll(line, static trivia => trivia.Kind is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia);
     }
 
     /// <summary>

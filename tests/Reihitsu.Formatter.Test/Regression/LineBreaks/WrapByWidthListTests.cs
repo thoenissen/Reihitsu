@@ -360,11 +360,11 @@ public class WrapByWidthListTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a tuple type is neither broken nor joined, and the parameter list behind one breaks
+    /// Verifies the specification example: a tuple type is not broken, the author's line break in one is joined, and the parameter list behind one breaks
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-097")]
-    public void SpecExampleATupleTypeStays()
+    public void SpecExampleATupleTypeIsNotBroken()
     {
         // Arrange
         const string input = """
@@ -389,8 +389,7 @@ public class WrapByWidthListTests : FormatterTestsBase
                                     void M(dynamic access)
                                     {
                                         (string Repository, string Owner, int Revision) entry = access.LoadLatestEntry(1);
-                                        (string Repository,
-                                         string Owner) other = access.LoadLatestEntry(2);
+                                        (string Repository, string Owner) other = access.LoadLatestEntry(2);
                                     }
 
                                     (string Repository, string Owner, int Revision) Find(dynamic access,

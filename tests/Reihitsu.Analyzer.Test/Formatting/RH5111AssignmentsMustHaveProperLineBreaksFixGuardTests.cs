@@ -43,7 +43,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
 
                                     int X { get; set; }
 
-                                    {|RH5111:int P { get; /* c */ set; }
+                                    {|RH5111:int P { get;
+                                        /* c */
+                                        set; }
                                         = 5;|}
 
                                     void M()
@@ -51,12 +53,15 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                         var c = new C
                                         {
                                             {|RH5111:Inner =
-                                            { // c
+                                            {
+                                                // c
                                                 X = 1
                                             }|}
                                         };
 
-                                        {|RH5111:A[/* i */ 0]
+                                        {|RH5111:A[
+                                            /* i */
+                                            0]
                                             = 1|};
 
                                         var {|RH5111:x =
@@ -81,7 +86,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
 
                                      int P
                                      {
-                                         get; /* c */
+                                         get;
+
+                                         /* c */
                                          set;
                                      } = 5;
 
@@ -89,12 +96,15 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                      {
                                          var c = new C
                                          {
-                                             Inner = { // c
+                                             Inner = {
+                                                         // c
                                                          X = 1
                                                      }
                                          };
 
-                                         A[/* i */ 0] = 1;
+                                         A[
+                                           /* i */
+                                           0] = 1;
 
                                          var x = N(1,
                                  #if NEVER
@@ -111,8 +121,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies the change doc's first example: a comment inside an initializer that is the value of a member setting does not
-    /// withhold the fix, which joins the initializer's brace onto the <c>=</c> and keeps the comment behind it, under LF and CRLF
+    /// Verifies that a comment on a line of its own inside an initializer that is the value of a member setting does not
+    /// withhold the fix, which joins the initializer's brace onto the <c>=</c> and keeps the comment below it, under LF and
+    /// CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -133,7 +144,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                         var c = new C
                                         {
                                             {|RH5111:Inner =
-                                            { // c
+                                            {
+                                                // c
                                                 X = 1
                                             }|}
                                         };
@@ -150,7 +162,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                      {
                                          var c = new C
                                          {
-                                             Inner = { // c
+                                             Inner = {
+                                                         // c
                                                          X = 1
                                                      }
                                          };
@@ -211,8 +224,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies the spec example: a comment behind the <c>;</c>, outside the construct, does not withhold the fix of an
-    /// assignment, under LF and CRLF
+    /// Verifies the spec example: a comment on a line of its own below the <c>;</c>, outside the construct, does not withhold
+    /// the fix of an assignment, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -220,7 +233,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     [Requirement("RH5111-005")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyCommentBehindTheSemicolonDoesNotWithholdTheFix(string endOfLine)
+    public async Task VerifyCommentBelowTheSemicolonDoesNotWithholdTheFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -229,7 +242,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                     {
                                         int x;
                                         {|RH5111:x =
-                                            1|}; // c
+                                            1|};
+                                        // c
                                     }
                                 }
                                 """;
@@ -239,12 +253,40 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                      void M()
                                      {
                                          int x;
-                                         x = 1; // c
+                                         x = 1;
+                                         // c
                                      }
                                  }
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind the <c>;</c> of an assignment withholds the fix, because the fix would change the line
+    /// the comment stands on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentBehindTheSemicolonWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      int x;
+                                      {|RH5111:x =
+                                          1|}; // c
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -523,8 +565,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a comment between a property's attribute list and its type does not withhold the fix, which lays the
-    /// property out as formatting the document does, under LF and CRLF
+    /// Verifies that a comment on a line of its own between a property's attribute list and its type does not withhold the fix,
+    /// which lays the property out as formatting the document does, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -537,14 +579,18 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
         const string testData = """
                                 class C
                                 {
-                                    {|RH5111:[System.Obsolete] /* c */ int P { get; set; }
+                                    {|RH5111:[System.Obsolete]
+                                    /* c */
+                                    int P { get; set; }
                                         = 5;|}
                                 }
                                 """;
         const string fixedData = """
                                  class C
                                  {
-                                     [System.Obsolete] /* c */
+                                     [System.Obsolete]
+
+                                     /* c */
                                      int P { get; set; } = 5;
                                  }
                                  """;
@@ -646,8 +692,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a comment inside a parameter's attribute list does not withhold the fix of its default value, under LF and
-    /// CRLF
+    /// Verifies that a comment on a line of its own inside a parameter's attribute list does not withhold the fix of its
+    /// default value, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -662,7 +708,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
 
                                 class C
                                 {
-                                    void M({|RH5111:[N /* c */] string a
+                                    void M({|RH5111:[N
+                                            /* c */
+                                            ] string a
                                                = ""|})
                                     {
                                     }
@@ -673,7 +721,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
 
                                  class C
                                  {
-                                     void M([N /* c */] string a = "")
+                                     void M([N
+
+                                             /* c */
+                                             ] string a = "")
                                      {
                                      }
                                  }
@@ -750,8 +801,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a comment inside an enum member's attribute list does not withhold the fix, and that the formatted enum
-    /// member starts its own line behind that list, as behind every other list, under LF and CRLF
+    /// Verifies that a comment on a line of its own inside an enum member's attribute list does not withhold the fix, and that
+    /// the formatted enum member starts its own line behind that list, as behind every other list, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -764,7 +815,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
         const string testData = """
                                 enum E
                                 {
-                                    {|RH5111:[System.Obsolete /* c */] A
+                                    {|RH5111:[System.Obsolete
+                                        /* c */
+                                    ] A
                                         = 1|},
                                     B
                                 }
@@ -772,7 +825,10 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
         const string fixedData = """
                                  enum E
                                  {
-                                     [System.Obsolete /* c */]
+                                     [System.Obsolete
+
+                                      /* c */
+                                      ]
                                      A = 1,
                                      B
                                  }
@@ -782,8 +838,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
     }
 
     /// <summary>
-    /// Verifies that a comment inside an enum member's value, behind its first token, does not withhold the fix, under LF and
-    /// CRLF
+    /// Verifies that a comment on a line of its own inside an enum member's value, behind its first token, does not withhold
+    /// the fix, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -797,14 +853,19 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                 enum E
                                 {
                                     {|RH5111:A
-                                        = 1 /* c */ | 2|},
+                                        = 1
+                                            /* c */
+                                            | 2|},
                                     B
                                 }
                                 """;
         const string fixedData = """
                                  enum E
                                  {
-                                     A = 1 /* c */ | 2,
+                                     A = 1
+
+                                         /* c */
+                                         | 2,
                                      B
                                  }
                                  """;
@@ -971,7 +1032,7 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
 
     /// <summary>
     /// Verifies that one application of the fix of an assignment also lays out a nested member setting whose value holds a
-    /// comment, so neither diagnostic stays, under LF and CRLF
+    /// comment on a line of its own, so neither diagnostic stays, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -991,7 +1052,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                         C c;
                                         {|RH5111:c
                                             = new C { {|RH5111:P
-                                                = F(1, // c
+                                                = F(1,
+                                                    // c
                                                     2)|} }|};
                                     }
 
@@ -1011,7 +1073,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                          C c;
                                          c = new C
                                              {
-                                                 P = F(1, // c
+                                                 P = F(1,
+
+                                                       // c
                                                        2)
                                              };
                                      }
@@ -1131,7 +1195,8 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                         C c;
                                         {|#0:c
                                             = new C { {|#1:P
-                                                = F(1, // c
+                                                = F(1,
+                                                    // c
                                                     2)|} }|};
                                     }
 
@@ -1151,7 +1216,9 @@ public class RH5111AssignmentsMustHaveProperLineBreaksFixGuardTests : BatchCodeF
                                          C c;
                                          c = new C
                                              {
-                                                 P = F(1, // c
+                                                 P = F(1,
+
+                                                       // c
                                                        2)
                                              };
                                      }

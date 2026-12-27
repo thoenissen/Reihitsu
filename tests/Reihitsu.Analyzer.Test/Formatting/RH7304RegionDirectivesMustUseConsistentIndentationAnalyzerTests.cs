@@ -964,6 +964,105 @@ public class RH7304RegionDirectivesMustUseConsistentIndentationAnalyzerTests : B
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a region in front of the first top-level statement lies between declarations, so its
+    /// misaligned directives are reported and fixed
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH7304-001")]
+    [Requirement("RH7304-004")]
+    [Requirement("SHARED-TYPEREGION-008")]
+    public async Task MisalignedRegionAroundTheUsingsOfAFileWithTopLevelStatementsIsReportedAndFixed(string endOfLine)
+    {
+        const string testData = """
+                                  {|RH7304:#region Usings|}
+                                using System;
+                                  {|RH7304:#endregion|}
+
+                                Console.WriteLine(1);
+                                """;
+
+        const string fixedData = """
+                                 #region Usings
+                                 using System;
+                                 #endregion
+
+                                 Console.WriteLine(1);
+                                 """;
+
+        await Verify(ConvertEndOfLine(testData, endOfLine),
+                     ConvertEndOfLine(fixedData, endOfLine),
+                     static test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in an expression body and ends behind the member, the region around
+    /// that member, and a region in a parameter list are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7304-005")]
+    [Requirement("SHARED-TYPEREGION-005")]
+    [Requirement("SHARED-TYPEREGION-007")]
+    public async Task RegionsWithADirectiveInAnExpressionBodyOrAParameterListAreNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                  #region Outer
+                                    int F() =>
+                                      #region Value
+                                        1;
+                                      #endregion
+                                  #endregion
+
+                                    void M(int a,
+                                        #region Optional
+                                           int b
+                                        #endregion
+                                           )
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a misaligned region that holds a top-level statement and a type is inside an element with both directives, so
+    /// it is not reported, while a misaligned region behind the last statement is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7304-005")]
+    [Requirement("SHARED-TYPEREGION-008")]
+    public async Task RegionAroundATopLevelStatementIsNotReported()
+    {
+        const string testData = """
+                                  #region Setup
+                                System.Console.WriteLine(1);
+
+                                class D
+                                {
+                                }
+                                  #endregion
+
+                                class F
+                                {
+                                  {|RH7304:#region Fields|}
+                                    int _a;
+                                  {|RH7304:#endregion|}
+                                }
+                                """;
+
+        await Verify(testData, static test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+    }
+
     #endregion // Tests
 
     #region Methods

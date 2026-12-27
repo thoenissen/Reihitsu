@@ -46,11 +46,12 @@ public class RH6021ColonsMustBeSpacedCorrectlyFormatterTests : FormatterTestsBas
 
     /// <summary>
     /// Verifies that the formatter's output for a constructor-initializer colon directly followed by a documentation comment
-    /// stays unchanged and raises no diagnostic
+    /// gets one space between them, and that neither the source nor the output raises a diagnostic
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH6021-002")]
+    [Requirement("FMT-SPACE-046")]
     public async Task VerifyFormatterOutputWithStrayDocumentationCommentBehindColonIsNotReported()
     {
         const string testData = """
@@ -70,8 +71,25 @@ public class RH6021ColonsMustBeSpacedCorrectlyFormatterTests : FormatterTestsBas
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 internal class B
+                                 {
+                                     public B(int a)
+                                     {
+                                     }
+                                 }
 
-        await VerifyFormatter(testData);
+                                 internal class C : B
+                                 {
+                                     public C()
+                                         : /// x
+                                             base(1)
+                                     {
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(testData, fixedData);
     }
 
     #endregion // Tests

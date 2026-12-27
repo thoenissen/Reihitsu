@@ -1025,6 +1025,487 @@ public class RH7308StandardRegionsShouldContainOnlyMatchingMemberKindAnalyzerTes
         await Verify(testCode);
     }
 
+    /// <summary>
+    /// Verifies the specification example: no member of a region named after the base type <c>Event</c> of an override
+    /// is reported, while the region is a label in a type that overrides nothing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    public async Task MembersInARegionWithAPrescribedNameAreNotReported()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Event
+
+                                    public override string Name => "";
+
+                                    int _a;
+
+                                    #endregion
+                                }
+
+                                abstract class Moved : Event
+                                {
+                                    #region Event
+
+                                    public string {|RH7308:Path|} => "";
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a label that differs from the prescribed name, in its number or only in its
+    /// casing, stays a label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    public async Task LabelThatDiffersFromThePrescribedNameIsChecked()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Events
+
+                                    public override string {|RH7308:Name|} => "";
+
+                                    #endregion
+
+                                    #region event
+
+                                    int {|RH7308:_a|};
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region named after an interface that a member of the type implements is not checked, also when
+    /// an override or implementation in another part prescribes the name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task RegionNamedAfterAnImplementedInterfaceIsNotChecked()
+    {
+        const string testData = """
+                                interface Methods
+                                {
+                                    int P { get; }
+                                }
+
+                                partial class C : Methods
+                                {
+                                    #region Methods
+
+                                    int Methods.P => 1;
+
+                                    #endregion
+                                }
+
+                                partial class C
+                                {
+                                    #region Methods
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the innermost region decides: a label nested in a region with a prescribed name is checked, and a
+    /// region with a prescribed name nested in a label is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    public async Task InnermostRegionDecidesWhetherTheNameIsPrescribed()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Event
+
+                                    public override string Name => "";
+
+                                    #region Fields
+
+                                    public string {|RH7308:Path|} => "";
+
+                                    #endregion
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    #region Event
+
+                                    int _a;
+
+                                    #endregion
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the property of a positional record parameter prescribes no name, so the region named after its
+    /// base record stays a label
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-007")]
+    public async Task RegionNamedAfterTheBaseRecordOfAPositionalPropertyIsChecked()
+    {
+        const string testData = """
+                                abstract record Event
+                                {
+                                    public abstract string Name { get; init; }
+                                }
+
+                                record Created(string Name) : Event
+                                {
+                                    #region Event
+
+                                    int {|RH7308:_a|};
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a member in a region with a prescribed name that opens in the header of the type
+    /// is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionWithAPrescribedNameInTheHeaderIsNotChecked()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                #region Event
+                                {
+                                    public override string Name => "";
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that opens in the header of a nested type is judged by the nested type, which overrides
+    /// nothing, and not by the type around it, whose override asks for the name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-007")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionInTheHeaderOfANestedTypeIsJudgedByTheNestedType()
+    {
+        const string testData = """
+                                abstract class Event
+                                {
+                                    public abstract string Name { get; }
+                                }
+
+                                class Created : Event
+                                {
+                                    public override string Name => "";
+
+                                    class Nested
+                                    #region Event
+                                    {
+                                        int {|RH7308:_a|};
+
+                                        #endregion
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an override in an excluded branch inside the region prescribes no name, so a
+    /// member of another kind that the build compiles is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7308-004")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task RegionAroundAnExcludedOverrideIsChecked()
+    {
+        const string testData = """
+                                class Event
+                                {
+                                    public virtual string Name => "";
+                                }
+
+                                class Created : Event
+                                {
+                                    #region Event
+
+                                #if FEATURE
+                                    public override string Name => "a";
+                                #else
+                                    public string {|RH7308:Path|} => "";
+                                #endif
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in an expression body and ends behind the next member is no region of the type, so its
+    /// description does not judge that member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MemberBehindAMemberThatStartsARegionIsNotInThatRegion()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int M() =>
+                                        #region Fields
+                                        1;
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind the type does not enclose the regions of the
+    /// type, so a method in its region <c>Fields</c> is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("RH7308-001")]
+    public async Task MemberInARegionInsideARegionThatStartsInTheHeaderIsJudged()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Fields
+
+                                    public void {|RH7308:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends between its members judges the
+    /// method in it, and one that ends behind the type does not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MemberInARegionThatStartsInTheHeaderIsJudgedOnlyWhenTheRegionEndsInTheBody()
+    {
+        const string testData = """
+                                class C
+                                #region Fields
+                                {
+                                    void {|RH7308:M|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+
+                                class D
+                                #region Fields
+                                {
+                                    void M()
+                                    {
+                                    }
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts at any place behind the start of the type's first token and in front of its opening brace
+    /// judges the member in front of its end, and not the member behind it
+    /// </summary>
+    /// <param name="header">Header of the type, in which the region starts</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [DataRow("[System.Serializable\n#region Fields\n]\nclass C", DisplayName = "in an attribute list")]
+    [DataRow("sealed\n#region Fields\nclass C", DisplayName = "between a modifier and the keyword")]
+    [DataRow("class C<T\n#region Fields\n>", DisplayName = "in the type parameters")]
+    [DataRow("class C(int value\n#region Fields\n)", DisplayName = "in the primary-constructor parameters")]
+    [DataRow("class C :\n#region Fields\nobject", DisplayName = "in the base list")]
+    [DataRow("class C<T>\n#region Fields\nwhere T : class", DisplayName = "in front of the constraints")]
+    public async Task RegionThatStartsAnywhereInTheHeaderJudgesTheMembersInFrontOfItsEnd(string header)
+    {
+        const string testData = """
+                                HEADER
+                                {
+                                    void {|RH7308:M|}()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await Verify(testData.Replace("HEADER", header));
+    }
+
+    /// <summary>
+    /// Verifies that a member in a region nested in one that starts in the header is judged by the nested region, and a member beside
+    /// the nested region by the one that starts in the header
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task InnermostRegionJudgesAMemberInsideARegionThatStartsInTheHeader()
+    {
+        const string testData = """
+                                class C
+                                #region Fields
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    void {|RH7308:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends among the members of its nested type is no region of the
+    /// type, and neither is one that starts in the header of the nested type and ends among the members of the type around it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionWithADirectiveInAHeaderAndOneInAnotherDeclarationJudgesNoMember()
+    {
+        const string testData = """
+                                class C
+                                #region Fields
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                    class D
+                                    {
+                                        #endregion
+
+                                        void N()
+                                        {
+                                        }
+                                    }
+                                }
+
+                                class E
+                                {
+                                    class F
+                                    #region Fields
+                                    {
+                                        void O()
+                                        {
+                                        }
+                                    }
+
+                                    void P()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Tests
 
     #region Methods

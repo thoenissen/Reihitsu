@@ -100,41 +100,28 @@ public class RH5411FinalCollectionInitializerItemsMustNotHaveTrailingCommasAnaly
     }
 
     /// <summary>
-    /// Verifies that a same-line comment after the final collection initializer item is preserved by the code fix
+    /// Verifies that a same-line comment after the final collection initializer item withholds the fix: a comment that RH5104
+    /// reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-TRAIL-003")]
-    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedAndFixed()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyTrailingCommaWithSameLineCommentIsDetectedWithoutAFix()
     {
-        const string testData = """
-                                using System.Collections.Generic;
+        const string source = """
+                              using System.Collections.Generic;
 
-                                internal class Example
-                                {
-                                    private static readonly List<int> Values = new()
-                                                                          {
-                                                                              1,
-                                                                              2{|#0:,|} // Final value
-                                                                          };
-                                }
-                                """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
+                              internal class Example
+                              {
+                                  private static readonly List<int> Values = new()
+                                                                        {
+                                                                            1,
+                                                                            2{|RH5411:,|} // Final value
+                                                                        };
+                              }
+                              """;
 
-                                 internal class Example
-                                 {
-                                     private static readonly List<int> Values = new()
-                                                                           {
-                                                                               1,
-                                                                               2 // Final value
-                                                                           };
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5411FinalCollectionInitializerItemsMustNotHaveTrailingCommasAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -551,6 +538,45 @@ public class RH5411FinalCollectionInitializerItemsMustNotHaveTrailingCommasAnaly
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the closing brace that takes the place of the comma starts behind one space where the line of the
+    /// opening brace begins inside a comment, behind a tab, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-TRAIL-003")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task TheBraceCopiesATabInsideACommentAsASpace(string endOfLine)
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              class C
+                              {
+                                  /* a
+                              →*/ List<int> _x = new List<int> {
+                                      1
+                                      {|RH5411:,|} };
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Collections.Generic;
+
+                                   class C
+                                   {
+                                       /* a
+                                   →*/ List<int> _x = new List<int> {
+                                           1
+                                    };
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

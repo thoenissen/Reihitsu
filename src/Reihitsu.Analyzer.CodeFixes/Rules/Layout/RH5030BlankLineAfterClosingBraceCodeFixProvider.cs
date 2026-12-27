@@ -59,8 +59,8 @@ public class RH5030BlankLineAfterClosingBraceCodeFixProvider : ReihitsuCodeFixPr
     }
 
     /// <summary>
-    /// Determines whether the code fix can be offered. The blank line goes at the start of the next statement's leading
-    /// trivia (SHARED-AFTERBRACE-001), which separates the statements only when a line break outside any comment already ends
+    /// Determines whether the code fix can be offered. The blank line goes below the line of the closing brace, behind
+    /// any directive (SHARED-AFTERBRACE-001), which separates the statements only when a line break outside any comment already ends
     /// the line in front of the statement. When every line break between the closing brace and the next statement lies
     /// inside a comment, the statement starts behind the comment on its last line, and the fix is withheld (RH5030-003)
     /// </summary>

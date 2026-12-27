@@ -135,7 +135,7 @@ public class RH6022NoSpaceAfterNewForImplicitlyTypedArraysAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces, a tab, and a run at the end of the line after the <c>new</c> of an implicitly
+    /// Verifies that the fix deletes a space, two spaces, and a run at the end of the line after the <c>new</c> of an implicitly
     /// typed array creation
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -150,7 +150,7 @@ public class RH6022NoSpaceAfterNewForImplicitlyTypedArraysAnalyzerTests : BatchC
                                     void M()
                                     {
                                         var a = new{|RH6022: |}[] { 1 };
-                                        var c = new{|RH6022:→|}[,] { { 1 } };
+                                        var c = new{|RH6022:··|}[,] { { 1 } };
                                         var d = new{|RH6022:·|}
                                             [] { 1 };
                                     }
@@ -187,7 +187,7 @@ public class RH6022NoSpaceAfterNewForImplicitlyTypedArraysAnalyzerTests : BatchC
                                     void M()
                                     {
                                         var a = new{|RH6022: |}[] { 1 };
-                                        var c = new{|RH6022:→|}[,] { { 1 } };
+                                        var c = new{|RH6022:··|}[,] { { 1 } };
                                         var d = new{|RH6022:·|}
                                             [] { 1 };
                                     }

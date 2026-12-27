@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
@@ -347,6 +348,30 @@ public class RH5502AssemblyAttributeListsMustFollowShapeRulesAnalyzerTests : Bat
                                 """;
 
         await VerifyNoCodeFixIsOffered(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the fix, applied alone and with Fix All, splits the <c>assembly:</c> lists of statements, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-017")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("SHARED-FIX-005")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSplitsTheListsOfStatements(string endOfLine)
+    {
+        await VerifyEachCodeFixWithEndOfLine(StatementAttributeListSources.CreateReported("RH5502", "assembly"),
+                                             StatementAttributeListSources.CreateFixed("assembly"),
+                                             endOfLine,
+                                             test =>
+                                             {
+                                                 // An attribute list on a statement does not compile
+                                                 test.CompilerDiagnostics = CompilerDiagnostics.None;
+                                                 test.NumberOfFixAllIterations = 1;
+                                             });
     }
 
     #endregion // Tests

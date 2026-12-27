@@ -11,15 +11,6 @@ namespace Reihitsu.Analyzer.Base;
 /// </summary>
 public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRuleAnalyzerBase
 {
-    #region Fields
-
-    /// <summary>
-    /// Default placement policy
-    /// </summary>
-    private readonly TargetAttributePlacementMode _defaultPlacementMode;
-
-    #endregion // Fields
-
     #region Constructor
 
     /// <summary>
@@ -27,45 +18,27 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID</param>
     /// <param name="target">Target analyzed by this rule</param>
-    /// <param name="defaultPlacementMode">Default placement mode</param>
+    /// <param name="placementMode">Placement mode</param>
     protected TargetAttributePlacementAnalyzerBase(string diagnosticId,
                                                    AttributeTargets target,
-                                                   TargetAttributePlacementMode defaultPlacementMode)
+                                                   TargetAttributePlacementMode placementMode)
         : base(diagnosticId, target)
     {
-        _defaultPlacementMode = defaultPlacementMode;
+        PlacementMode = placementMode;
     }
 
     #endregion // Constructor
 
+    #region Properties
+
+    /// <summary>
+    /// Placement the rule requires, which its code fix writes
+    /// </summary>
+    internal TargetAttributePlacementMode PlacementMode { get; }
+
+    #endregion // Properties
+
     #region Methods
-
-    /// <summary>
-    /// Resolves the expected placement mode for an attribute list
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns>Expected placement mode</returns>
-    protected virtual TargetAttributePlacementMode ResolvePlacementMode(AttributeListSyntax attributeList)
-    {
-        return _defaultPlacementMode;
-    }
-
-    /// <summary>
-    /// Resolves the placement mode that is actually enforced for an attribute list. The formatter keeps every
-    /// attribute list of an inline auto-property accessor on the property's line, whatever its explicit target, so a
-    /// separate-line placement is never enforced there
-    /// </summary>
-    /// <param name="attributeList">Attribute list</param>
-    /// <returns>Enforced placement mode</returns>
-    private TargetAttributePlacementMode ResolveEnforcedPlacementMode(AttributeListSyntax attributeList)
-    {
-        var placementMode = ResolvePlacementMode(attributeList);
-
-        return placementMode == TargetAttributePlacementMode.SeparateLine
-               && AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList)
-                   ? TargetAttributePlacementMode.SingleLine
-                   : placementMode;
-    }
 
     /// <summary>
     /// Analyzes an attribute list. A list that has to stand on its own line is not reported inside an interpolation that
@@ -76,8 +49,7 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
     {
         var attributeList = (AttributeListSyntax)context.Node;
 
-        if (AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target) == false
-            || IsAttributeListInScope(attributeList, target) == false
+        if (IsAttributeListInScope(attributeList) == false
             || AttributeTargetUtilities.TryGetTokenAfterAttributeList(attributeList, out var tokenAfter) == false)
         {
             return;
@@ -85,8 +57,7 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
 
         var closeLine = attributeList.GetLocation().GetLineSpan().EndLinePosition.Line;
         var nextLine = tokenAfter.GetLocation().GetLineSpan().StartLinePosition.Line;
-        var expectedMode = ResolveEnforcedPlacementMode(attributeList);
-        var hasViolation = expectedMode == TargetAttributePlacementMode.SeparateLine
+        var hasViolation = PlacementMode == TargetAttributePlacementMode.SeparateLine
                                ? closeLine == nextLine
                                  && StringInterpolationUtilities.IsInsideSingleLineInterpolation(attributeList) == false
                                : closeLine != nextLine;
@@ -103,6 +74,21 @@ public abstract class TargetAttributePlacementAnalyzerBase : AttributeTargetRule
     }
 
     #endregion // Methods
+
+    #region AttributeTargetRuleAnalyzerBase
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The formatter keeps every attribute list of an inline auto-property accessor on the property's line, whatever its
+    /// explicit target, so no placement is required there (SHARED-ATTR-006)
+    /// </remarks>
+    protected internal override bool IsAttributeListInScope(AttributeListSyntax attributeList)
+    {
+        return base.IsAttributeListInScope(attributeList)
+               && AttributeTargetUtilities.IsAttributeListOnInlineAutoPropertyAccessor(attributeList) == false;
+    }
+
+    #endregion // AttributeTargetRuleAnalyzerBase
 
     #region DiagnosticAnalyzer
 

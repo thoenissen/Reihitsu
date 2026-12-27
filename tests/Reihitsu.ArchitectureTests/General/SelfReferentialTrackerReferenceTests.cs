@@ -629,7 +629,7 @@ public sealed class SelfReferentialTrackerReferenceTests
     private static bool IsExcludedFromScan(string rootDirectory, string filePath)
     {
         return BuildOutputDirectories.Contains(rootDirectory, filePath)
-               || _generatedFileSuffixes.Any(suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
+               || Array.Exists(_generatedFileSuffixes, suffix => filePath.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>

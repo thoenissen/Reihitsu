@@ -78,7 +78,6 @@ public class RH5101FirstArgumentShouldBeOnSameLineCodeFixProvider : ReihitsuCode
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root != null)
         {
@@ -93,11 +92,6 @@ public class RH5101FirstArgumentShouldBeOnSameLineCodeFixProvider : ReihitsuCode
                 // when the token does not start a line.
                 if (argumentList != null
                     && SyntaxNodeUtilities.LeadingAndInteriorContainsCommentOrDirective(argumentList) == false
-                    && ConstructPartsCodeFixUtilities.HoldsTabInFrontOfALineOfAPart(root,
-                                                                                    text,
-                                                                                    argumentList,
-                                                                                    GetParts,
-                                                                                    keepsLinesAboveParts: true) == false
                     && ReihitsuFormatter.FindUnsupportedSyntax(argumentList) == null)
                 {
                     context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH5101Title,

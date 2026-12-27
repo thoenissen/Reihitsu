@@ -67,7 +67,7 @@ public class RH5415EmptyRecordsShouldUseSemicolonDeclarationsFormatterTests : Fo
                                 }
                                 """;
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
-        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                       .Output
                                       .GetRoot(TestContext.CancellationToken)
                                       .ToFullString();

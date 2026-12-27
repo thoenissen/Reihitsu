@@ -4,7 +4,9 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.Rules.Organization;
 
@@ -61,7 +63,7 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzer : DiagnosticAn
     }
 
     /// <summary>
-    /// Analyzes start-region directives
+    /// Analyzes start-region directives. A region name that a grouping rule prescribes is not reported (RH7302-006)
     /// </summary>
     /// <param name="context">Context</param>
     private void OnStartRegion(SyntaxNodeAnalysisContext context)
@@ -70,7 +72,11 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzer : DiagnosticAn
         {
             var endText = node.ParentTrivia.ToString().AsSpan().Slice(7);
 
-            if (IsRegionNameValid(endText) == false)
+            if (IsRegionNameValid(endText) == false
+                && PrescribedRegionNameUtilities.IsPrescribedInAnyBranch(node,
+                                                                         RegionDirectiveUtilities.GetRegionDescription(node),
+                                                                         context.SemanticModel,
+                                                                         context.CancellationToken) == false)
             {
                 context.ReportDiagnostic(CreateDiagnostic(node.GetLocation()));
             }

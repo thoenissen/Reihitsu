@@ -841,6 +841,310 @@ public class RH5205StatementLambdaOpeningBraceShouldBeAlignedAnalyzerTests : Bat
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that in the body of a lambda the fix lays out, a directive in front of a switch section behind a section that ends with a
+    /// closing brace gets the blank line on the side away from the code it is about
+    /// </summary>
+    /// <param name="endOfLine">Line break of the source and the expected result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-026")]
+    [Requirement("FMT-BLANK-025")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixWritesTheBlankLinesNextToDirectivesBetweenSwitchSectionsInTheLambdaBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action<int> a = x =>
+                                            {|RH5205:{|}
+                                                switch (x)
+                                                {
+                                                    case 1:
+                                                        {
+                                                            break;
+                                                        }
+                                #pragma warning disable CS0162
+                                                    case 2:
+                                                        {
+                                                            break;
+                                                        }
+                                #pragma warning restore CS0162
+                                                    default:
+                                                        {
+                                                            break;
+                                                        }
+                                                }
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action<int> a = x =>
+                                                         {
+                                                             switch (x)
+                                                             {
+                                                                 case 1:
+                                                                     {
+                                                                         break;
+                                                                     }
+
+                                 #pragma warning disable CS0162
+                                                                 case 2:
+                                                                     {
+                                                                         break;
+                                                                     }
+                                 #pragma warning restore CS0162
+
+                                                                 default:
+                                                                     {
+                                                                         break;
+                                                                     }
+                                                             }
+                                                         };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the directive lines in the body of a lambda the fix formats lose the whitespace at their end, a comment on such
+    /// a line included, while the disabled text between them stays as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-CLEAN-011")]
+    public async Task FixRemovesTheWhitespaceAtTheEndOfTheDirectiveLinesInTheLambdaBody(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action a = () =>
+                                            {|RH5205:{|}
+                                #if NEVER···
+                                                M();···
+                                #endif···
+                                #pragma warning disable CS0168 // c···
+                                                M();
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action a = () =>
+                                                    {
+                                 #if NEVER
+                                                 M();···
+                                 #endif
+                                 #pragma warning disable CS0168 // c
+                                                        M();
+                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testCode), ExpandWhitespaceMarkers(fixedCode), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix places a <c>///</c> comment below a blank line behind <c>{ /// one</c> with the code of the lambda
+    /// </summary>
+    /// <param name="endOfLine">Line ending of the source</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("FMT-DOC-014")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixPlacesADocumentationCommentBelowTheOneBehindTheBraceWithTheCode(string endOfLine)
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Func<int, int> a = x =>
+                                        {|RH5205:{|} /// one
+
+                                            /// lead
+                                            var y = x;
+
+                                            return y;
+                                        };
+                                    }
+                                }
+                                """;
+        const string fixedCode = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Func<int, int> a = x =>
+                                                            { /// one
+                                                                /// lead
+                                                                var y = x;
+
+                                                                return y;
+                                                            };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes a comment in front of a local function inside the lambda as the formatter does: the comment
+    /// documents nothing, so its text stays as written, an end tag behind the last content line included
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-DOC-003")]
+    public async Task FixKeepsTheTextOfCommentsInFrontOfLocalFunctionsInsideTheLambda(string endOfLine)
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      Action a = () =>
+                                      {|RH5205:{|}
+                                          /// <remarks>
+                                          /// First line.
+                                          /// Second line.</remarks>
+                                          void L()
+                                          {
+                                          }
+
+                                          /// <remarks>
+                                          /// Text <b>bold
+                                          /// still bold</b>
+                                          /// </remarks>
+                                          void N()
+                                          {
+                                          }
+
+                                          L();
+                                          N();
+                                      };
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   class C
+                                   {
+                                       void M()
+                                       {
+                                           Action a = () =>
+                                                      {
+                                                          /// <remarks>
+                                                          /// First line.
+                                                          /// Second line.</remarks>
+                                                          void L()
+                                                          {
+                                                          }
+
+                                                          /// <remarks>
+                                                          /// Text <b>bold
+                                                          /// still bold</b>
+                                                          /// </remarks>
+                                                          void N()
+                                                          {
+                                                          }
+
+                                                          L();
+                                                          N();
+                                                      };
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of the change: the fix removes the whitespace at the end of the comments inside the lambda it aligns
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    public async Task FixRemovesTheWhitespaceAtTheEndOfTheCommentsInsideTheLambda(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    void M()
+                                    {
+                                        Action a = () =>
+                                            {|RH5205:{|}
+                                                // one···
+                                                M(); // two···
+                                            };
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 using System;
+
+                                 class C
+                                 {
+                                     void M()
+                                     {
+                                         Action a = () =>
+                                                    {
+                                                        // one
+                                                        M(); // two
+                                                    };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

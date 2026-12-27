@@ -50,7 +50,7 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
             var tree = CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine), cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(new LinePosition(6, 24),
-                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                            ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                              .Unsupported
                                              .Location
                                              .GetLineSpan()
@@ -141,7 +141,7 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
                                                   cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(new LinePosition(7, 0),
-                            ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+                            ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                              .Unsupported
                                              .Location
                                              .GetLineSpan()
@@ -334,13 +334,13 @@ public class UnsupportedSwitchArmExpressionCommentTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                           TestContext.CancellationToken);
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings: {first.Unsupported?.Reason}");
 
             var output = first.Output.ToString();
             var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken);
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

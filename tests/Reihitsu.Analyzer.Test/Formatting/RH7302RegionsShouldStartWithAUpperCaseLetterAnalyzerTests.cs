@@ -858,6 +858,83 @@ public class RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzerTests : BatchCo
         await Verify(testData, Diagnostics(RH7302RegionsShouldStartWithAUpperCaseLetterAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the code fix and Fix All capitalize the other names of a type and leave the name of its base type
+    /// unchanged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7302-006")]
+    [Requirement("RH7302-004")]
+    public async Task CodeFixAndFixAllLeaveAPrescribedNameUnchanged()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                class C : myBase
+                                {
+                                    #region myBase
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion // myBase
+
+                                    {|RH7302:#region fields|}
+
+                                    int _a;
+
+                                    #endregion // fields
+
+                                    {|RH7302:#region values|}
+
+                                    int _b;
+
+                                    #endregion // values
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class myBase
+                                 {
+                                     public virtual void M()
+                                     {
+                                     }
+                                 }
+
+                                 class C : myBase
+                                 {
+                                     #region myBase
+
+                                     public override void M()
+                                     {
+                                     }
+
+                                     #endregion // myBase
+
+                                     #region Fields
+
+                                     int _a;
+
+                                     #endregion // Fields
+
+                                     #region Values
+
+                                     int _b;
+
+                                     #endregion // Values
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

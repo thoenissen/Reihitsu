@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
+using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Organization;
@@ -24,47 +25,72 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
     #region Methods
 
     /// <summary>
-    /// Applies the code fix: the lines of the reported directive and its partner are removed, together with the blank
-    /// lines the removal leaves at the edge of a body or doubled (SHARED-FIX-007)
+    /// Applies the code fix: the lines of each reported directive and its partner are removed, together with the blank
+    /// lines the removal leaves at the edge of a body or of the file, or doubled (SHARED-FIX-007)
     /// </summary>
     /// <param name="document">Document</param>
-    /// <param name="directiveTrivia">Directive trivia</param>
+    /// <param name="diagnostics">Diagnostics to correct</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, SyntaxTrivia directiveTrivia, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          ImmutableArray<Diagnostic> diagnostics,
+                                                          CancellationToken cancellationToken)
     {
         var syntaxRoot = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
 
-        if (syntaxRoot == null
-            || TryFindRemovablePartner(syntaxRoot, directiveTrivia, out var matchingDirectiveTrivia) == false)
+        if (syntaxRoot == null)
         {
             return document;
         }
 
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var removedLines = new HashSet<int>
-                           {
-                               sourceText.Lines.GetLineFromPosition(directiveTrivia.SpanStart).LineNumber,
-                               sourceText.Lines.GetLineFromPosition(matchingDirectiveTrivia.SpanStart).LineNumber
-                           };
-        var updatedText = RegionDirectiveBlankLineUtilities.RemoveDirectiveLines(syntaxRoot, sourceText, removedLines);
+        var reportedPositions = new HashSet<int>(diagnostics.Select(static diagnostic => diagnostic.Location.SourceSpan.Start));
+        var removedLines = new HashSet<int>();
 
-        return document.WithText(updatedText);
+        var reportedRegions = GetRemovableRegions(syntaxRoot, sourceText).Where(pair => reportedPositions.Contains(pair.Region.SpanStart)
+                                                                                        || reportedPositions.Contains(pair.EndRegion.SpanStart));
+
+        foreach (var (regionTrivia, endRegionTrivia) in reportedRegions)
+        {
+            removedLines.Add(sourceText.Lines.GetLineFromPosition(regionTrivia.SpanStart).LineNumber);
+            removedLines.Add(sourceText.Lines.GetLineFromPosition(endRegionTrivia.SpanStart).LineNumber);
+        }
+
+        return document.WithText(RegionDirectiveBlankLineUtilities.RemoveDirectiveLines(syntaxRoot, sourceText, removedLines));
     }
 
     /// <summary>
-    /// Tries to find the partner of the reported directive that the fix removes with it. The partner must lie inside
-    /// executable code as well, so it is reported too: a partner between declarations stands where regions belong,
-    /// and removing it would drop a directive the diagnostic is not about
+    /// Gets the region pairs whose two lines the fix can remove. Both directives must lie inside an element, so both are
+    /// reported: a partner between declarations stands where regions belong, and removing it would drop a directive the
+    /// diagnostic is not about (RH7303-005). A pair is left out as well when nothing but lines of region directives separates a
+    /// comment from the code behind its <c>#endregion</c>, which the comment would stand directly above (RH7303-006)
     /// </summary>
     /// <param name="syntaxRoot">Syntax root</param>
-    /// <param name="directiveTrivia">Reported directive trivia</param>
-    /// <param name="matchingDirectiveTrivia">Partner directive trivia</param>
-    /// <returns><see langword="true"/> if the partner exists and lies inside executable code</returns>
-    private static bool TryFindRemovablePartner(SyntaxNode syntaxRoot, SyntaxTrivia directiveTrivia, out SyntaxTrivia matchingDirectiveTrivia)
+    /// <param name="sourceText">Source text</param>
+    /// <returns>The removable region pairs</returns>
+    private static List<(SyntaxTrivia Region, SyntaxTrivia EndRegion)> GetRemovableRegions(SyntaxNode syntaxRoot, SourceText sourceText)
     {
-        return RegionDirectiveUtilities.TryFindMatchingDirective(syntaxRoot, directiveTrivia, out matchingDirectiveTrivia)
-               && RegionDirectiveUtilities.IsWithinElementBody(matchingDirectiveTrivia);
+        var pairs = RegionDirectiveUtilities.GetRegionPairs(syntaxRoot, includeDirective: null);
+        var insideDirectives = RegionDirectiveUtilities.GetDirectivesInsideElements(syntaxRoot, pairs);
+
+        return pairs.Where(pair => insideDirectives.Contains(pair.Region)
+                                   && insideDirectives.Contains(pair.EndRegion)
+                                   && WouldLeaveCommentAboveCode(sourceText, pair.EndRegion) == false)
+                    .ToList();
+    }
+
+    /// <summary>
+    /// Determines whether nothing but lines of region directives separates a comment from the code behind the region's
+    /// <c>#endregion</c>, so the comment would stand directly above that code without them (RH7303-006)
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <param name="endRegionTrivia">End-region directive trivia of the region</param>
+    /// <returns><see langword="true"/> if the fix has to be withheld for the comment</returns>
+    private static bool WouldLeaveCommentAboveCode(SourceText sourceText, SyntaxTrivia endRegionTrivia)
+    {
+        var (firstDirective, lastDirective) = RegionDirectiveBlankLineUtilities.GetAdjacentRegionDirectives(endRegionTrivia);
+
+        return RegionDirectiveBlankLineUtilities.WouldRemovalLeaveCommentAboveCode(sourceText, firstDirective, lastDirective);
     }
 
     #endregion // Methods
@@ -77,7 +103,9 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
     /// <inheritdoc/>
     public sealed override FixAllProvider GetFixAllProvider()
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        // Which blank lines and line breaks several removals leave is known only for all of them together, so one removal takes
+        // the lines of every region (SHARED-FIX-002, SHARED-FIX-007)
+        return CreateFixAllProvider(static (context, document, diagnostics) => ApplyCodeFixAsync(document, diagnostics, context.CancellationToken));
     }
 
     #endregion // CodeFixProvider
@@ -94,17 +122,20 @@ public class RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider : ReihitsuCode
             return;
         }
 
-        foreach (var diagnostic in context.Diagnostics)
-        {
-            var directiveTrivia = syntaxRoot.FindTrivia(diagnostic.Location.SourceSpan.Start);
+        var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
-            if (TryFindRemovablePartner(syntaxRoot, directiveTrivia, out _))
-            {
-                context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7303Title,
-                                                          token => ApplyCodeFixAsync(context.Document, directiveTrivia, token),
-                                                          nameof(RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider)),
-                                        diagnostic);
-            }
+        var removablePositions = new HashSet<int>(GetRemovableRegions(syntaxRoot, sourceText).SelectMany(static pair => new[]
+                                                                                                                        {
+                                                                                                                            pair.Region.SpanStart,
+                                                                                                                            pair.EndRegion.SpanStart
+                                                                                                                        }));
+
+        foreach (var diagnostic in context.Diagnostics.Where(diagnostic => removablePositions.Contains(diagnostic.Location.SourceSpan.Start)))
+        {
+            context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH7303Title,
+                                                      token => ApplyCodeFixAsync(context.Document, [diagnostic], token),
+                                                      nameof(RH7303DoNotPlaceRegionsWithinElementsCodeFixProvider)),
+                                    diagnostic);
         }
     }
 

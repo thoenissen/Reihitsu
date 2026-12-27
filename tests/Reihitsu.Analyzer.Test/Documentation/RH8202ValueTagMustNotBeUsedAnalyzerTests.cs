@@ -1,5 +1,10 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Linq;
+using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
@@ -884,14 +889,14 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     }
 
     /// <summary>
-    /// Verifies the specification example with several elements: the first top-level element is reported, and one
-    /// application of the fix removes every reported element, top-level and nested, and keeps the one in a code sample
+    /// Verifies the specification example with several elements: each element is reported, top-level and nested,
+    /// and one Fix All application removes them all and keeps the one in a code sample
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8202-001")]
     [Requirement("RH8202-003")]
-    public async Task VerifySpecificationExampleRemovesSeveralValueElementsInOneApplication()
+    public async Task VerifySpecificationExampleFixAllRemovesSeveralValueElementsInOneApplication()
     {
         const string source = """
                               /// <summary>
@@ -900,10 +905,10 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                               public class C
                               {
                                   /// <summary>
-                                  /// Gets the size <value>First</value>
+                                  /// Gets the size {|RH8202:<value>First</value>|}
                                   /// </summary>
-                                  /// <remarks><value>Second</value></remarks>
-                                  /// {|#0:<value>Third</value>|}
+                                  /// <remarks>{|RH8202:<value>Second</value>|}</remarks>
+                                  /// {|RH8202:<value>Third</value>|}
                                   /// <example><code><value>Sample</value></code></example>
                                   public int Size { get; }
                               }
@@ -923,7 +928,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                    }
                                    """;
 
-        await Verify(source, fixedSource, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n");
     }
 
     /// <summary>
@@ -932,7 +937,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8202-003")]
-    public async Task VerifySpecificationExampleRemovesSeveralValueElementsInCarriageReturnLineFeedDocument()
+    public async Task VerifySpecificationExampleFixAllRemovesSeveralValueElementsInCarriageReturnLineFeedDocument()
     {
         var source = NormalizeToCarriageReturnLineFeed("""
                                                        /// <summary>
@@ -941,10 +946,10 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                                        public class C
                                                        {
                                                            /// <summary>
-                                                           /// Gets the size <value>First</value>
+                                                           /// Gets the size {|RH8202:<value>First</value>|}
                                                            /// </summary>
-                                                           /// <remarks><value>Second</value></remarks>
-                                                           /// {|#0:<value>Third</value>|}
+                                                           /// <remarks>{|RH8202:<value>Second</value>|}</remarks>
+                                                           /// {|RH8202:<value>Third</value>|}
                                                            /// <example><code><value>Sample</value></code></example>
                                                            public int Size { get; }
                                                        }
@@ -964,16 +969,16 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                                             }
                                                             """);
 
-        await Verify(source, fixedSource, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\r\n");
     }
 
     /// <summary>
-    /// Verifies that one application of the fix removes two top-level elements
+    /// Verifies that two top-level elements are each reported and that one Fix All application removes both
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8202-003")]
-    public async Task VerifyCodeFixRemovesTwoTopLevelValueElementsInOneApplication()
+    public async Task VerifyFixAllRemovesTwoTopLevelValueElementsInOneApplication()
     {
         const string source = """
                               /// <summary>
@@ -984,8 +989,8 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                   /// <summary>
                                   /// Gets the size
                                   /// </summary>
-                                  /// {|#0:<value>First</value>|}
-                                  /// <value>Second</value>
+                                  /// {|RH8202:<value>First</value>|}
+                                  /// {|RH8202:<value>Second</value>|}
                                   public int Size { get; }
                               }
                               """;
@@ -1002,18 +1007,18 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                    }
                                    """;
 
-        await Verify(source, fixedSource, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n");
     }
 
     /// <summary>
-    /// Verifies that one application of the fix removes two elements nested in different elements, and the first nested
-    /// one is reported when no element stands at the top level
+    /// Verifies that two elements nested in different elements are each reported when none stands at the top level, and that
+    /// one Fix All application removes both
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8202-001")]
     [Requirement("RH8202-003")]
-    public async Task VerifyCodeFixRemovesValueElementsNestedInDifferentElementsInOneApplication()
+    public async Task VerifyFixAllRemovesValueElementsNestedInDifferentElementsInOneApplication()
     {
         const string source = """
                               /// <summary>
@@ -1021,8 +1026,8 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                               /// </summary>
                               public class C
                               {
-                                  /// <summary>S {|#0:<value>First</value>|}</summary>
-                                  /// <remarks><value>Second</value></remarks>
+                                  /// <summary>S {|RH8202:<value>First</value>|}</summary>
+                                  /// <remarks>{|RH8202:<value>Second</value>|}</remarks>
                                   public int Size { get; }
                               }
                               """;
@@ -1038,18 +1043,18 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                    }
                                    """;
 
-        await Verify(source, fixedSource, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n");
     }
 
     /// <summary>
-    /// Verifies that one application of the fix removes a top-level element and an element nested in another element
-    /// that stands before it
+    /// Verifies that a top-level element and an element nested in another element that stands before it are each reported,
+    /// and that one Fix All application removes both
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8202-001")]
     [Requirement("RH8202-003")]
-    public async Task VerifyCodeFixRemovesNestedAndTopLevelValueElementsInOneApplication()
+    public async Task VerifyFixAllRemovesNestedAndTopLevelValueElementsInOneApplication()
     {
         const string source = """
                               /// <summary>
@@ -1060,8 +1065,8 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                   /// <summary>
                                   /// Gets the size
                                   /// </summary>
-                                  /// <remarks><value>Nested</value></remarks>
-                                  /// {|#0:<value>Top</value>|}
+                                  /// <remarks>{|RH8202:<value>Nested</value>|}</remarks>
+                                  /// {|RH8202:<value>Top</value>|}
                                   public int Size { get; }
                               }
                               """;
@@ -1079,10 +1084,1757 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
                                    }
                                    """;
 
-        await Verify(source, fixedSource, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n");
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a value element is reported on declarations of further kinds and removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("RH8202-002")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifySpecificationExampleReportsValueElementsOnFurtherDeclarations()
+    {
+        const string source = """
+                              /// <summary>
+                              /// Contract
+                              /// </summary>
+                              /// {|#0:<value>Contract</value>|}
+                              public interface INotifier
+                              {
+                                  /// <summary>
+                                  /// Count
+                                  /// </summary>
+                                  int Count { get; }
+                              }
+
+                              /// <summary>
+                              /// Notifier
+                              /// </summary>
+                              public class Notifier : INotifier
+                              {
+                                  /// <summary>
+                                  /// Limit
+                                  /// </summary>
+                                  /// {|#1:<value>Limit</value>|}
+                                  private const int Limit = 1;
+
+                                  /// <summary>
+                                  /// Count
+                                  /// </summary>
+                                  /// {|#2:<value>Count</value>|}
+                                  int INotifier.Count => Limit;
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|#3:<value>Not a property</value>|}
+                                  public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Contract
+                                   /// </summary>
+                                   public interface INotifier
+                                   {
+                                       /// <summary>
+                                       /// Count
+                                       /// </summary>
+                                       int Count { get; }
+                                   }
+
+                                   /// <summary>
+                                   /// Notifier
+                                   /// </summary>
+                                   public class Notifier : INotifier
+                                   {
+                                       /// <summary>
+                                       /// Limit
+                                       /// </summary>
+                                       private const int Limit = 1;
+
+                                       /// <summary>
+                                       /// Count
+                                       /// </summary>
+                                       int INotifier.Count => Limit;
+
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifies the shared specification example: a value element is reported on types, members, enum members, and explicit interface implementations alike
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifySpecificationExampleReportsElementsOnEveryDocumentableDeclaration()
+    {
+        const string source = """
+                              using System;
+
+                              /// <summary>
+                              /// Contract
+                              /// </summary>
+                              /// <param>Unnamed</param>
+                              /// {|#0:<value>Contract</value>|}
+                              public interface IContract
+                              {
+                                  /// <summary>
+                                  /// Count
+                                  /// </summary>
+                                  /// <param name="count">Count</param>
+                                  /// <typeparam>Unnamed</typeparam>
+                                  int Count { get; }
+                              }
+
+                              /// <summary>
+                              /// Color
+                              /// </summary>
+                              /// <param name="shade">Shade</param>
+                              public enum Color
+                              {
+                                  /// <summary>
+                                  /// Red
+                                  /// </summary>
+                                  /// <param name="shade">Shade</param>
+                                  /// <param>Unnamed</param>
+                                  /// <typeparam name="T">Type</typeparam>
+                                  /// <typeparam>Unnamed</typeparam>
+                                  /// {|#1:<value>Red</value>|}
+                                  Red
+                              }
+
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class Service : IContract
+                              {
+                                  /// <summary>
+                                  /// Size
+                                  /// </summary>
+                                  /// <typeparam name="T">Type</typeparam>
+                                  private int _size;
+
+                                  /// <summary>
+                                  /// Creates the service
+                                  /// </summary>
+                                  /// <typeparam>Unnamed</typeparam>
+                                  public Service()
+                                  {
+                                      _size = 1;
+                                  }
+
+                                  /// <summary>
+                                  /// Releases the service
+                                  /// </summary>
+                                  /// <param>Unnamed</param>
+                                  ~Service()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Changed
+                                  /// </summary>
+                                  /// <param name="handler">Handler</param>
+                                  public event EventHandler Changed;
+
+                                  /// <summary>
+                                  /// Count
+                                  /// </summary>
+                                  /// {|#2:<value>Count</value>|}
+                                  int IContract.Count => _size;
+
+                                  /// <summary>
+                                  /// Raises the event
+                                  /// </summary>
+                                  public void Raise() => Changed?.Invoke(this, EventArgs.Empty);
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the shared specification example: a value element that does not belong there is reported on an extension block and removed by the code fix, and correct elements are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifySpecificationExampleReportsElementsOnExtensionBlocks()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              /// <summary>
+                              /// Extensions
+                              /// </summary>
+                              public static class Extensions
+                              {
+                                  /// <summary>
+                                  /// Lists
+                                  /// </summary>
+                                  /// <typeparam name="TItem">Element</typeparam>
+                                  /// <typeparam>Unnamed</typeparam>
+                                  /// <param name="list">List</param>
+                                  /// <param>Unnamed</param>
+                                  /// {|#0:<value>Lists</value>|}
+                                  extension<T>(List<T> values)
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Sets
+                                  /// </summary>
+                                  /// <typeparam name="T">Element</typeparam>
+                                  /// <param name="values">Values</param>
+                                  extension<T>(HashSet<T> values)
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.Collections.Generic;
+
+                                   /// <summary>
+                                   /// Extensions
+                                   /// </summary>
+                                   public static class Extensions
+                                   {
+                                       /// <summary>
+                                       /// Lists
+                                       /// </summary>
+                                       /// <typeparam name="TItem">Element</typeparam>
+                                       /// <typeparam>Unnamed</typeparam>
+                                       /// <param name="list">List</param>
+                                       /// <param>Unnamed</param>
+                                       extension<T>(List<T> values)
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Sets
+                                       /// </summary>
+                                       /// <typeparam name="T">Element</typeparam>
+                                       /// <param name="values">Values</param>
+                                       extension<T>(HashSet<T> values)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies the shared specification example: documentation comments on a namespace, an accessor, a parameter, and a local function are not judged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifySpecificationExampleIgnoresCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <param name="a">On a namespace</param>
+                              /// <value>On a namespace</value>
+                              namespace N
+                              {
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <param name="b">On an accessor</param>
+                                          /// <value>On an accessor</value>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <typeparam name="T">On a parameter</typeparam>
+                                          int a)
+                                      {
+                                          /// <param>On a local function</param>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported on a class, but not in front of a namespace, an accessor, a parameter, or a local function
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyValueElementIsNotReportedInCommentsWithoutDocumentationEntry()
+    {
+        const string source = """
+                              /// <value>Value</value>
+                              namespace N
+                              {
+                                  /// {|#0:<value>Value</value>|}
+                                  public class C
+                                  {
+                                      public int Size
+                                      {
+                                          /// <value>Value</value>
+                                          get => 0;
+                                      }
+
+                                      public void Run(
+                                          /// <value>Value</value>
+                                          int a)
+                                      {
+                                          /// <value>Value</value>
+                                          void Local()
+                                          {
+                                          }
+
+                                          Local();
+                                      }
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported once on every kind of type, nested and file-local types included, and is removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnEveryKindOfType()
+    {
+        const string source = """
+                              /// <summary>Class</summary>
+                              /// {|#0:<value>Value</value>|}
+                              public class PlainClass
+                              {
+                                  /// <summary>Nested class</summary>
+                                  /// {|#1:<value>Value</value>|}
+                                  private class NestedClass
+                                  {
+                                  }
+                              }
+
+                              /// <summary>Class with an empty parameter list</summary>
+                              /// {|#2:<value>Value</value>|}
+                              public class ClassWithEmptyParameterList();
+
+                              /// <summary>File-local class</summary>
+                              /// {|#3:<value>Value</value>|}
+                              file class FileLocalClass
+                              {
+                                  /// <summary>Runs</summary>
+                                  /// {|#4:<value>Value</value>|}
+                                  public void Run()
+                                  {
+                                  }
+                              }
+
+                              /// <summary>Struct</summary>
+                              /// {|#5:<value>Value</value>|}
+                              public struct PlainStruct
+                              {
+                              }
+
+                              /// <summary>Interface</summary>
+                              /// {|#6:<value>Value</value>|}
+                              public interface IPlainInterface
+                              {
+                              }
+
+                              /// <summary>Record</summary>
+                              /// {|#7:<value>Value</value>|}
+                              public record PlainRecord;
+
+                              /// <summary>Record struct</summary>
+                              /// {|#8:<value>Value</value>|}
+                              public record struct PlainRecordStruct;
+
+                              /// <summary>Delegate</summary>
+                              /// {|#9:<value>Value</value>|}
+                              public delegate void PlainDelegate();
+                              """;
+        const string fixedSource = """
+                                   /// <summary>Class</summary>
+                                   public class PlainClass
+                                   {
+                                       /// <summary>Nested class</summary>
+                                       private class NestedClass
+                                       {
+                                       }
+                                   }
+
+                                   /// <summary>Class with an empty parameter list</summary>
+                                   public class ClassWithEmptyParameterList();
+
+                                   /// <summary>File-local class</summary>
+                                   file class FileLocalClass
+                                   {
+                                       /// <summary>Runs</summary>
+                                       public void Run()
+                                       {
+                                       }
+                                   }
+
+                                   /// <summary>Struct</summary>
+                                   public struct PlainStruct
+                                   {
+                                   }
+
+                                   /// <summary>Interface</summary>
+                                   public interface IPlainInterface
+                                   {
+                                   }
+
+                                   /// <summary>Record</summary>
+                                   public record PlainRecord;
+
+                                   /// <summary>Record struct</summary>
+                                   public record struct PlainRecordStruct;
+
+                                   /// <summary>Delegate</summary>
+                                   public delegate void PlainDelegate();
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 10));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported on an enum and on each of its members and removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnEveryEnumMember()
+    {
+        const string source = """
+                              /// <summary>Enum</summary>
+                              /// {|#0:<value>Value</value>|}
+                              public enum PlainEnum
+                              {
+                                  /// <summary>Red</summary>
+                                  /// {|#1:<value>Value</value>|}
+                                  Red,
+
+                                  /// <summary>Green</summary>
+                                  /// {|#2:<value>Value</value>|}
+                                  Green = 5,
+
+                                  /// <summary>Blue</summary>
+                                  /// {|#3:<value>Value</value>|}
+                                  Blue
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>Enum</summary>
+                                   public enum PlainEnum
+                                   {
+                                       /// <summary>Red</summary>
+                                       Red,
+
+                                       /// <summary>Green</summary>
+                                       Green = 5,
+
+                                       /// <summary>Blue</summary>
+                                       Blue
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 4));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported once on every kind of field, constructor, destructor, and event declaration, also on a field declaration with several variables, and is removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnFieldsConstructorsAndEvents()
+    {
+        const string source = """
+                              using System;
+
+                              public class Service
+                              {
+                                  /// <summary>Limit</summary>
+                                  /// {|#0:<value>Value</value>|}
+                                  private const int Limit = 1;
+
+                                  /// <summary>Fields</summary>
+                                  /// {|#1:<value>Value</value>|}
+                                  public static int A, B;
+
+                                  /// <summary>Creates the static state</summary>
+                                  /// {|#2:<value>Value</value>|}
+                                  static Service()
+                                  {
+                                  }
+
+                                  /// <summary>Creates the service</summary>
+                                  /// {|#3:<value>Value</value>|}
+                                  public Service()
+                                  {
+                                  }
+
+                                  /// <summary>Releases the service</summary>
+                                  /// {|#4:<value>Value</value>|}
+                                  ~Service()
+                                  {
+                                  }
+
+                                  /// <summary>Changed</summary>
+                                  /// {|#5:<value>Value</value>|}
+                                  public event EventHandler Changed;
+
+                                  /// <summary>Closed</summary>
+                                  /// {|#6:<value>Value</value>|}
+                                  public event EventHandler Closed
+                                  {
+                                      add
+                                      {
+                                      }
+                                      remove
+                                      {
+                                      }
+                                  }
+
+                                  private void Raise()
+                                  {
+                                      Changed?.Invoke(this, EventArgs.Empty);
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   public class Service
+                                   {
+                                       /// <summary>Limit</summary>
+                                       private const int Limit = 1;
+
+                                       /// <summary>Fields</summary>
+                                       public static int A, B;
+
+                                       /// <summary>Creates the static state</summary>
+                                       static Service()
+                                       {
+                                       }
+
+                                       /// <summary>Creates the service</summary>
+                                       public Service()
+                                       {
+                                       }
+
+                                       /// <summary>Releases the service</summary>
+                                       ~Service()
+                                       {
+                                       }
+
+                                       /// <summary>Changed</summary>
+                                       public event EventHandler Changed;
+
+                                       /// <summary>Closed</summary>
+                                       public event EventHandler Closed
+                                       {
+                                           add
+                                           {
+                                           }
+                                           remove
+                                           {
+                                           }
+                                       }
+
+                                       private void Raise()
+                                       {
+                                           Changed?.Invoke(this, EventArgs.Empty);
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 7));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported once on every kind of property, indexer, method, and operator declaration and removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnPropertiesMethodsAndOperators()
+    {
+        const string source = """
+                              public class Service
+                              {
+                                  /// <summary>Size</summary>
+                                  /// {|#0:<value>Value</value>|}
+                                  public int Size { get; }
+
+                                  /// <summary>Item</summary>
+                                  /// {|#1:<value>Value</value>|}
+                                  public int this[int index] => 0;
+
+                                  /// <summary>Adds</summary>
+                                  /// {|#2:<value>Value</value>|}
+                                  public static Service operator +(Service left, Service right) => left;
+
+                                  /// <summary>Converts</summary>
+                                  /// {|#3:<value>Value</value>|}
+                                  public static explicit operator int(Service service) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// {|#4:<value>Value</value>|}
+                                  protected internal void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class Service
+                                   {
+                                       /// <summary>Size</summary>
+                                       public int Size { get; }
+
+                                       /// <summary>Item</summary>
+                                       public int this[int index] => 0;
+
+                                       /// <summary>Adds</summary>
+                                       public static Service operator +(Service left, Service right) => left;
+
+                                       /// <summary>Converts</summary>
+                                       public static explicit operator int(Service service) => 0;
+
+                                       /// <summary>Runs</summary>
+                                       protected internal void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 5));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported on every kind of explicit interface implementation and removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnEveryKindOfExplicitImplementation()
+    {
+        const string source = """
+                              using System;
+
+                              public interface IContract<T>
+                                  where T : IContract<T>
+                              {
+                                  event EventHandler Changed;
+
+                                  int Size { get; }
+
+                                  int this[int index] { get; }
+
+                                  static abstract T operator +(T left, T right);
+
+                                  static abstract explicit operator int(T value);
+
+                                  void Run();
+                              }
+
+                              public class Service : IContract<Service>
+                              {
+                                  /// <summary>Changed</summary>
+                                  /// {|#0:<value>Value</value>|}
+                                  event EventHandler IContract<Service>.Changed
+                                  {
+                                      add
+                                      {
+                                      }
+                                      remove
+                                      {
+                                      }
+                                  }
+
+                                  /// <summary>Size</summary>
+                                  /// {|#1:<value>Value</value>|}
+                                  int IContract<Service>.Size => 0;
+
+                                  /// <summary>Item</summary>
+                                  /// {|#2:<value>Value</value>|}
+                                  int IContract<Service>.this[int index] => 0;
+
+                                  /// <summary>Adds</summary>
+                                  /// {|#3:<value>Value</value>|}
+                                  static Service IContract<Service>.operator +(Service left, Service right) => left;
+
+                                  /// <summary>Converts</summary>
+                                  /// {|#4:<value>Value</value>|}
+                                  static explicit IContract<Service>.operator int(Service value) => 0;
+
+                                  /// <summary>Runs</summary>
+                                  /// {|#5:<value>Value</value>|}
+                                  void IContract<Service>.Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System;
+
+                                   public interface IContract<T>
+                                       where T : IContract<T>
+                                   {
+                                       event EventHandler Changed;
+
+                                       int Size { get; }
+
+                                       int this[int index] { get; }
+
+                                       static abstract T operator +(T left, T right);
+
+                                       static abstract explicit operator int(T value);
+
+                                       void Run();
+                                   }
+
+                                   public class Service : IContract<Service>
+                                   {
+                                       /// <summary>Changed</summary>
+                                       event EventHandler IContract<Service>.Changed
+                                       {
+                                           add
+                                           {
+                                           }
+                                           remove
+                                           {
+                                           }
+                                       }
+
+                                       /// <summary>Size</summary>
+                                       int IContract<Service>.Size => 0;
+
+                                       /// <summary>Item</summary>
+                                       int IContract<Service>.this[int index] => 0;
+
+                                       /// <summary>Adds</summary>
+                                       static Service IContract<Service>.operator +(Service left, Service right) => left;
+
+                                       /// <summary>Converts</summary>
+                                       static explicit IContract<Service>.operator int(Service value) => 0;
+
+                                       /// <summary>Runs</summary>
+                                       void IContract<Service>.Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 6));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported on each part of a partial type and of partial members, and on each of two extension blocks that the compiler merges, and is removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DIAG-004")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnEachPartAndMergedExtensionBlock()
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              /// {|#0:<value>Value</value>|}
+                              public partial class Service
+                              {
+                                  /// <summary>Size</summary>
+                                  /// {|#1:<value>Value</value>|}
+                                  public partial int Size { get; }
+
+                                  /// <summary>Runs</summary>
+                                  /// {|#2:<value>Value</value>|}
+                                  public partial void Run();
+                              }
+
+                              /// <remarks>Second part</remarks>
+                              /// {|#3:<value>Value</value>|}
+                              public partial class Service
+                              {
+                                  /// <remarks>Second part</remarks>
+                                  /// {|#4:<value>Value</value>|}
+                                  public partial int Size => 0;
+
+                                  /// <remarks>Second part</remarks>
+                                  /// {|#5:<value>Value</value>|}
+                                  public partial void Run()
+                                  {
+                                  }
+                              }
+
+                              public static class Extensions
+                              {
+                                  /// <summary>Integer values</summary>
+                                  /// {|#6:<value>Value</value>|}
+                                  extension(int value)
+                                  {
+                                  }
+
+                                  /// <remarks>Second block</remarks>
+                                  /// {|#7:<value>Value</value>|}
+                                  extension(int value)
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>Service</summary>
+                                   public partial class Service
+                                   {
+                                       /// <summary>Size</summary>
+                                       public partial int Size { get; }
+
+                                       /// <summary>Runs</summary>
+                                       public partial void Run();
+                                   }
+
+                                   /// <remarks>Second part</remarks>
+                                   public partial class Service
+                                   {
+                                       /// <remarks>Second part</remarks>
+                                       public partial int Size => 0;
+
+                                       /// <remarks>Second part</remarks>
+                                       public partial void Run()
+                                       {
+                                       }
+                                   }
+
+                                   public static class Extensions
+                                   {
+                                       /// <summary>Integer values</summary>
+                                       extension(int value)
+                                       {
+                                       }
+
+                                       /// <remarks>Second block</remarks>
+                                       extension(int value)
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 8));
+    }
+
+    /// <summary>
+    /// Verifies a value element is reported on each part of a partial union, also on the part without the case types, and is removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DIAG-004")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnEachPartOfPartialUnion()
+    {
+        const string source = """
+                              /// <summary>Holder</summary>
+                              /// {|#0:<value>Value</value>|}
+                              public partial union Holder(int, string);
+
+                              /// <remarks>Second part</remarks>
+                              /// {|#1:<value>Value</value>|}
+                              public partial union Holder;
+                              """;
+        const string fixedSource = """
+                                   /// <summary>Holder</summary>
+                                   public partial union Holder(int, string);
+
+                                   /// <remarks>Second part</remarks>
+                                   public partial union Holder;
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the code fix removes a value element from the documentation of a method and an enum member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleRemovesValueElementOnMethodAndEnumMember()
+    {
+        const string source = """
+                              /// <summary>
+                              /// Mode
+                              /// </summary>
+                              public enum Mode
+                              {
+                                  /// <summary>
+                                  /// Fast
+                                  /// </summary>
+                                  /// {|#0:<value>Fast</value>|}
+                                  Fast
+                              }
+
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|#1:<value>Nothing</value>|}
+                                  public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Mode
+                                   /// </summary>
+                                   public enum Mode
+                                   {
+                                       /// <summary>
+                                       /// Fast
+                                       /// </summary>
+                                       Fast
+                                   }
+
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the code fix removes a value element from the documentation of a method and an enum member in a document whose line breaks are CRLF
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleRemovesValueElementOnMethodAndEnumMemberInCarriageReturnLineFeedDocument()
+    {
+        var source = NormalizeToCarriageReturnLineFeed("""
+                                                       /// <summary>
+                                                       /// Mode
+                                                       /// </summary>
+                                                       public enum Mode
+                                                       {
+                                                           /// <summary>
+                                                           /// Fast
+                                                           /// </summary>
+                                                           /// {|#0:<value>Fast</value>|}
+                                                           Fast
+                                                       }
+
+                                                       /// <summary>
+                                                       /// Service
+                                                       /// </summary>
+                                                       public class C
+                                                       {
+                                                           /// <summary>
+                                                           /// Runs
+                                                           /// </summary>
+                                                           /// {|#1:<value>Nothing</value>|}
+                                                           public void Run()
+                                                           {
+                                                           }
+                                                       }
+                                                       """);
+        var fixedSource = NormalizeToCarriageReturnLineFeed("""
+                                                            /// <summary>
+                                                            /// Mode
+                                                            /// </summary>
+                                                            public enum Mode
+                                                            {
+                                                                /// <summary>
+                                                                /// Fast
+                                                                /// </summary>
+                                                                Fast
+                                                            }
+
+                                                            /// <summary>
+                                                            /// Service
+                                                            /// </summary>
+                                                            public class C
+                                                            {
+                                                                /// <summary>
+                                                                /// Runs
+                                                                /// </summary>
+                                                                public void Run()
+                                                                {
+                                                                }
+                                                            }
+                                                            """);
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 2));
+    }
+
+    /// <summary>
+    /// Verifies a value element on a union is reported and removed by the code fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-020")]
+    public async Task VerifyDiagnosticForValueElementOnUnion()
+    {
+        const string source = """
+                              /// <summary>Shape</summary>
+                              /// {|#0:<value>Shape</value>|}
+                              public union Shape(int, string);
+                              """;
+        const string fixedSource = """
+                                   /// <summary>Shape</summary>
+                                   public union Shape(int, string);
+                                   """;
+
+        await Verify(source,
+                     fixedSource,
+                     Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies each top-level value element of a method and a nested one is reported, and one in a code sample is not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8202-001")]
+    public async Task VerifyEachValueElementOnMethodIsReportedOutsideSamples()
+    {
+        const string source = """
+                              public class Service
+                              {
+                                  /// <summary>Runs</summary>
+                                  /// {|#0:<value>First</value>|}
+                                  /// {|#1:<value>Second</value>|}
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>Saves</summary>
+                                  /// <remarks>{|#2:<value>Nested</value>|}</remarks>
+                                  public void Save()
+                                  {
+                                  }
+
+                                  /// <summary>Loads</summary>
+                                  /// <example><code><value>Sample</value></code></example>
+                                  public void Load()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source, Diagnostics(RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
+    /// <summary>
+    /// Verifies the specification example with several elements for the single fix: the fix of the third element removes only
+    /// that one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleSingleFixRemovesOnlyItsOwnElement(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Gets the size <value>First</value>
+                                  /// </summary>
+                                  /// <remarks><value>Second</value></remarks>
+                                  /// <value>Third</value>
+                                  /// <example><code><value>Sample</value></code></example>
+                                  public int Size { get; }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Gets the size <value>First</value>
+                                       /// </summary>
+                                       /// <remarks><value>Second</value></remarks>
+                                       /// <example><code><value>Sample</value></code></example>
+                                       public int Size { get; }
+                                   }
+                                   """;
+
+        Assert.AreEqual(ConvertEndOfLine(fixedSource, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(source, endOfLine),
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>Third</value>")));
+    }
+
+    /// <summary>
+    /// Verifies that a nested <c>value</c> element is reported next to top-level ones and inside another <c>value</c>
+    /// element, that a sample is not, and that one Fix All application removes every reported one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-002")]
+    public async Task VerifySpecificationExampleReportsNestedElementsNextToTopLevelOnes(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8202:<value>First</value>|}
+                                  /// {|RH8202:<value/>|}
+                                  /// <remarks>{|RH8202:<value>Nested</value>|}</remarks>
+                                  /// <example><code><value>Sample</value></code></example>
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Stops
+                                  /// </summary>
+                                  /// {|RH8202:<value>Outer {|RH8202:<value>Inner</value>|}</value>|}
+                                  public void Stop()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// <remarks></remarks>
+                                       /// <example><code><value>Sample</value></code></example>
+                                       public void Run()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Stops
+                                       /// </summary>
+                                       public void Stop()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine, 4);
+    }
+
+    /// <summary>
+    /// Verifies that the fix of the first, the middle, and the last of three <c>value</c> elements removes only its own element
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifyCodeFixRemovesOnlyItsOwnOfSeveralElements(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <value>First</value>
+                                  /// <value>Second</value>
+                                  /// <value>Third</value>
+                                  public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string withoutFirst = """
+                                    /// <summary>
+                                    /// Service
+                                    /// </summary>
+                                    public class C
+                                    {
+                                        /// <summary>
+                                        /// Runs
+                                        /// </summary>
+                                        /// <value>Second</value>
+                                        /// <value>Third</value>
+                                        public void Run()
+                                        {
+                                        }
+                                    }
+                                    """;
+        const string withoutSecond = """
+                                     /// <summary>
+                                     /// Service
+                                     /// </summary>
+                                     public class C
+                                     {
+                                         /// <summary>
+                                         /// Runs
+                                         /// </summary>
+                                         /// <value>First</value>
+                                         /// <value>Third</value>
+                                         public void Run()
+                                         {
+                                         }
+                                     }
+                                     """;
+        const string withoutThird = """
+                                    /// <summary>
+                                    /// Service
+                                    /// </summary>
+                                    public class C
+                                    {
+                                        /// <summary>
+                                        /// Runs
+                                        /// </summary>
+                                        /// <value>First</value>
+                                        /// <value>Second</value>
+                                        public void Run()
+                                        {
+                                        }
+                                    }
+                                    """;
+
+        var plainSource = ConvertEndOfLine(source, endOfLine);
+
+        Assert.AreEqual(ConvertEndOfLine(withoutFirst, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>First</value>")));
+        Assert.AreEqual(ConvertEndOfLine(withoutSecond, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>Second</value>")));
+        Assert.AreEqual(ConvertEndOfLine(withoutThird, endOfLine),
+                        await TryApplyCodeFixAtAsync(plainSource,
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>Third</value>")));
+    }
+
+    /// <summary>
+    /// Verifies the shared example of several reported elements that share a line or lie inside each other: one Fix All
+    /// application gives the result of the single fixes applied one after another
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-018")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifySpecificationExampleFixAllRemovesElementsSharingALineOrNested(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8202:<value>First</value>|} {|RH8202:<value>Second</value>|}
+                                  public void Run()
+                                  {
+                                  }
+
+                                  /// <summary>Stops</summary> {|RH8202:<value>First</value>|} {|RH8202:<value>Second</value>|}
+                                  public void Stop()
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Pauses
+                                  /// </summary>
+                                  /// {|RH8202:<value>Outer {|RH8202:<value>Inner</value>|}</value>|}
+                                  public void Pause()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       public void Run()
+                                       {
+                                       }
+
+                                       /// <summary>Stops</summary>
+                                       public void Stop()
+                                       {
+                                       }
+
+                                       /// <summary>
+                                       /// Pauses
+                                       /// </summary>
+                                       public void Pause()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine, 5);
+    }
+
+    /// <summary>
+    /// Verifies the shared example of several reported elements for the single fixes: the fix of one element keeps the other
+    /// one on its line and the element around it, and the fix of an outer element removes the inner one with it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-003")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleSingleFixKeepsOtherElements(string endOfLine)
+    {
+        const string runSource = """
+                                 /// <summary>
+                                 /// Service
+                                 /// </summary>
+                                 public class C
+                                 {
+                                     /// <summary>
+                                     /// Runs
+                                     /// </summary>
+                                     /// <value>First</value> <value>Second</value>
+                                     public void Run()
+                                     {
+                                     }
+                                 }
+                                 """;
+        const string runFixed = """
+                                /// <summary>
+                                /// Service
+                                /// </summary>
+                                public class C
+                                {
+                                    /// <summary>
+                                    /// Runs
+                                    /// </summary>
+                                    /// <value>Second</value>
+                                    public void Run()
+                                    {
+                                    }
+                                }
+                                """;
+        const string stopSource = """
+                                  /// <summary>
+                                  /// Service
+                                  /// </summary>
+                                  public class C
+                                  {
+                                      /// <summary>Stops</summary> <value>First</value> <value>Second</value>
+                                      public void Stop()
+                                      {
+                                      }
+                                  }
+                                  """;
+        const string stopFixed = """
+                                 /// <summary>
+                                 /// Service
+                                 /// </summary>
+                                 public class C
+                                 {
+                                     /// <summary>Stops</summary> <value>Second</value>
+                                     public void Stop()
+                                     {
+                                     }
+                                 }
+                                 """;
+        const string pauseSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Pauses
+                                       /// </summary>
+                                       /// <value>Outer <value>Inner</value></value>
+                                       public void Pause()
+                                       {
+                                       }
+                                   }
+                                   """;
+        const string innerFixed = """
+                                  /// <summary>
+                                  /// Service
+                                  /// </summary>
+                                  public class C
+                                  {
+                                      /// <summary>
+                                      /// Pauses
+                                      /// </summary>
+                                      /// <value>Outer</value>
+                                      public void Pause()
+                                      {
+                                      }
+                                  }
+                                  """;
+        const string outerFixed = """
+                                  /// <summary>
+                                  /// Service
+                                  /// </summary>
+                                  public class C
+                                  {
+                                      /// <summary>
+                                      /// Pauses
+                                      /// </summary>
+                                      public void Pause()
+                                      {
+                                      }
+                                  }
+                                  """;
+
+        Assert.AreEqual(ConvertEndOfLine(runFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(runSource, endOfLine),
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>First</value>")));
+        Assert.AreEqual(ConvertEndOfLine(stopFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(stopSource, endOfLine),
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>First</value>")));
+        Assert.AreEqual(ConvertEndOfLine(innerFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(pauseSource, endOfLine),
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>Inner</value>")));
+        Assert.AreEqual(ConvertEndOfLine(outerFixed, endOfLine),
+                        await TryApplyCodeFixAtAsync(ConvertEndOfLine(pauseSource, endOfLine),
+                                                     RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                     static root => GetElementLocation(root, "<value>Outer <value>Inner</value></value>")));
+    }
+
+    /// <summary>
+    /// Verifies, under both line endings, that one Fix All application removes every reported element of a comment and gives
+    /// the result of the single fixes applied one after another, whatever the elements share a line with or lie in
+    /// </summary>
+    /// <param name="comment">Documentation comment with markup, without its indentation</param>
+    /// <param name="fixedComment">The comment once every fix is applied, empty when nothing is left</param>
+    /// <param name="singleFixCount">Number of single fixes that give the same result</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// {|RH8202:<value>A</value>|}{|RH8202:<value>B</value>|}", "", 2)]
+    [DataRow("/// {|RH8202:<value>A</value>|} {|RH8202:<value>B</value>|}", "", 2)]
+    [DataRow("/// {|RH8202:<value>A</value>|} {|RH8202:<value>B</value>|} {|RH8202:<value>C</value>|}", "", 3)]
+    [DataRow("/// {|RH8202:<value>\n/// A\n/// </value>|} {|RH8202:<value>B</value>|}", "", 2)]
+    [DataRow("/// Text {|RH8202:<value>A\n/// </value>|} {|RH8202:<value>B\n/// </value>|} tail", "/// Text tail", 2)]
+    [DataRow("/// {|RH8202:<value>O {|RH8202:<value>I</value>|}</value>|} {|RH8202:<value>B</value>|}", "", 2)]
+    [DataRow("/// {|RH8202:<value>O {|RH8202:<value>I</value>|} {|RH8202:<value>J</value>|}</value>|}", "", 1)]
+    [DataRow("/// {|RH8202:<value>O {|RH8202:<value>M {|RH8202:<value>I</value>|}</value>|}</value>|}", "", 1)]
+    [DataRow("/// {|RH8202:<value>\n/// O\n/// {|RH8202:<value>I</value>|}\n/// </value>|}\n/// <remarks>R</remarks>", "/// <remarks>R</remarks>", 1)]
+    [DataRow("/// {|RH8202:<value>O <code><value>S</value></code> {|RH8202:<value>I</value>|}</value>|}", "", 1)]
+    [DataRow("/** <summary>S</summary> {|RH8202:<value>A</value>|} {|RH8202:<value>B</value>|} */", "/** <summary>S</summary> */", 2)]
+    [DataRow("/**\n * <summary>S</summary>\n * {|RH8202:<value>A</value>|}\n * {|RH8202:<value>B</value>|}\n */", "/**\n * <summary>S</summary>\n */", 2)]
+    [DataRow("/** {|RH8202:<value>A</value>|}\n * {|RH8202:<value>B</value>|}\n * <summary>S</summary>\n */", "/**\n * <summary>S</summary>\n */", 2)]
+    [Requirement("SHARED-DOC-018")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifyFixAllRemovesSeveralElementsOfOneComment(string comment, string fixedComment, int singleFixCount)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\n", singleFixCount);
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, "\r\n", singleFixCount);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a closed <c>value</c> element inside one without an end tag is reported next to it
+    /// and keeps its fix, which removes only the closed element, while no fix is offered for the other one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-004")]
+    [Requirement("SHARED-DOC-017")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifySpecificationExampleFixesOnlyTheClosedElementInsideAnUnclosedOne(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8202:<value>First
+                                  /// {|RH8202:<value>Second</value>|}
+                              |}    public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// {|RH8202:<value>First
+                                   |}    public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
+                            });
+
+        var actions = await GetCodeFixActionsAsync(RemoveMarkup(sourceWithEndOfLine),
+                                                   RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                   static root => GetUnclosedElementLocation(root, "<value>First"));
+
+        Assert.IsEmpty(actions, "No code fix may be offered for the element without an end tag of its own.");
+    }
+
+    /// <summary>
+    /// Verifies that a closed <c>value</c> element inside two without an end tag keeps its fix, and that the two are
+    /// reported without one
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8202-001")]
+    [Requirement("RH8202-004")]
+    public async Task VerifyCodeFixForClosedElementInsideTwoUnclosedOnes(string endOfLine)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// {|RH8202:<value>First
+                                  /// {|RH8202:<value>Second
+                                  /// {|RH8202:<value>Third</value>|}
+                              |}|}    public void Run()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   /// <summary>
+                                   /// Service
+                                   /// </summary>
+                                   public class C
+                                   {
+                                       /// <summary>
+                                       /// Runs
+                                       /// </summary>
+                                       /// {|RH8202:<value>First
+                                       /// {|RH8202:<value>Second
+                                   |}|}    public void Run()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        var sourceWithEndOfLine = ConvertEndOfLine(source, endOfLine);
+
+        await Verify(sourceWithEndOfLine,
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     static test =>
+                            {
+                                // The diagnostic whose fix is withheld stays and is marked in the expected source
+                                test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                test.NumberOfIncrementalIterations = 1;
+                                test.NumberOfFixAllIterations = 1;
+                            });
+
+        var actions = await GetCodeFixActionsAsync(RemoveMarkup(sourceWithEndOfLine),
+                                                   RH8202ValueTagMustNotBeUsedAnalyzer.DiagnosticId,
+                                                   static root => GetUnclosedElementLocation(root, "<value>Second"));
+
+        Assert.IsEmpty(actions, "No code fix may be offered for the element without an end tag of its own.");
     }
 
     #endregion // Tests
+
+    #region Methods
+
+    /// <summary>
+    /// Creates a class with one method behind a documentation comment
+    /// </summary>
+    /// <param name="comment">Documentation comment without its indentation, or an empty text for no comment</param>
+    /// <returns>The source, with LF line endings</returns>
+    private static string CreateMethodWithComment(string comment)
+    {
+        var indentedComment = comment.Length == 0
+                                  ? string.Empty
+                                  : $"    {comment.Replace("\n", "\n    ")}\n";
+
+        return $"public class C\n{{\n{indentedComment}    public void Run()\n    {{\n    }}\n}}";
+    }
+
+    /// <summary>
+    /// Gets the location of the first element that is written as the given text
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="elementText">Text of the element</param>
+    /// <returns>The location</returns>
+    private static Location GetElementLocation(SyntaxNode root, string elementText)
+    {
+        return root.DescendantNodes(descendIntoTrivia: true)
+                   .First(node => node is XmlElementSyntax or XmlEmptyElementSyntax
+                                  && node.ToString() == elementText)
+                   .GetLocation();
+    }
+
+    /// <summary>
+    /// Gets the location of the first element whose text starts with the given one, which runs to the end of the comment
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="elementStart">Text the element starts with</param>
+    /// <returns>The location</returns>
+    private static Location GetUnclosedElementLocation(SyntaxNode root, string elementStart)
+    {
+        return root.DescendantNodes(descendIntoTrivia: true)
+                   .OfType<XmlElementSyntax>()
+                   .First(node => node.EndTag.IsMissing
+                                  && node.ToString().StartsWith(elementStart, StringComparison.Ordinal))
+                   .GetLocation();
+    }
+
+    #endregion // Methods
 
     #region BatchCodeFixTestsBase
 

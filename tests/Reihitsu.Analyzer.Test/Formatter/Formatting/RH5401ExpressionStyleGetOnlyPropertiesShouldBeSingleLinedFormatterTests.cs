@@ -70,5 +70,47 @@ public class RH5401ExpressionStyleGetOnlyPropertiesShouldBeSingleLinedFormatterT
         await VerifyFormatter(input, fixedData);
     }
 
+    /// <summary>
+    /// Verifies that the formatter joins every line break of a wrapped head the rule reports, so its output is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5401-001")]
+    [Requirement("SHARED-JOIN-003")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterJoinsAWrappedHead()
+    {
+        const string input = """
+                             unsafe class C
+                             {
+                                 {|RH5401:int
+                                     A => 1;|}
+
+                                 {|RH5401:(int X,
+                                  int Y) B => (1, 2);|}
+
+                                 {|RH5401:int[
+                                     ] D => null;|}
+
+                                 {|RH5401:delegate*
+                                     <int, void> E => null;|}
+                             }
+                             """;
+        const string fixedData = """
+                                 unsafe class C
+                                 {
+                                     int A => 1;
+
+                                     (int X, int Y) B => (1, 2);
+
+                                     int[] D => null;
+
+                                     delegate*<int, void> E => null;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData, static test => test.SolutionTransforms.Add(ApplyAllowUnsafeToTestProject));
+    }
+
     #endregion // Tests
 }

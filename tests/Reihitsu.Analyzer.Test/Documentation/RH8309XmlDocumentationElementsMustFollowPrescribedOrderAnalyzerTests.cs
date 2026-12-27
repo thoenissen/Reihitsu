@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -426,14 +427,15 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that a non-standard custom element between canonical elements stays pinned while the canonical elements are reordered around it
+    /// Verifies that a custom element between two elements moves with the element before it when they are reordered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8309-001")]
     [Requirement("RH8309-003")]
     [Requirement("RH8309-004")]
-    public async Task VerifyCustomElementBetweenCanonicalElementsStaysPinnedWhileCanonicalElementsAreReordered()
+    [Requirement("RH8309-009")]
+    public async Task VerifyCustomElementBetweenCanonicalElementsMovesWithTheElementBeforeIt()
     {
         const string testData = """
                                 internal class TestClass
@@ -455,8 +457,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                      /// <summary>
                                      /// Provides a value.
                                      /// </summary>
-                                     /// <custom>Note.</custom>
                                      /// <returns>The value.</returns>
+                                     /// <custom>Note.</custom>
                                      public int GetValue()
                                      {
                                          return 0;
@@ -787,12 +789,14 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     }
 
     /// <summary>
-    /// Verifies that the fix sorts the elements into the prescribed order while a custom element keeps its position
+    /// Verifies the specification example: the fix sorts the elements into the prescribed order, and a custom element moves
+    /// with the element before it
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8309-004")]
-    public async Task VerifyFixSortsTheElementsAroundACustomElement()
+    [Requirement("RH8309-009")]
+    public async Task VerifySpecificationExampleSortsElementsAndMovesCustomElement()
     {
         const string testData = """
                                 class C
@@ -817,9 +821,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                      /// Adds
                                      /// </summary>
                                      /// <param name="a">First</param>
-                                     /// <custom>Custom</custom>
                                      /// <returns>Sum</returns>
                                      /// <remarks>Remarks</remarks>
+                                     /// <custom>Custom</custom>
                                      int Add(int a)
                                      {
                                          return a;
@@ -1018,6 +1022,11 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                   /// S
                                   /// </summary>|}
                                   int H;
+
+                                  /** <remarks>R</remarks>
+                                   * Text between
+                                   * {|RH8309:<summary>S</summary>|} */
+                                  int I;
                               }
                               """;
 
@@ -1953,6 +1962,1199 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
         await Verify(testData, Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies the specification example: an element out of order in a <c>/** */</c> comment is reported, whether the
+    /// elements stand on one line or on several, and whether the comment starts its line or stands behind code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8309-001")]
+    public async Task VerifySpecificationExampleReportsDelimitedComments()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks>
+                                   * {|RH8309:<summary>E</summary>|} */
+                                  int A;
+
+                                  /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                                  int B;
+
+                                  int D; /** <remarks>R</remarks>
+                                   * {|RH8309:<summary>E</summary>|} */
+                                  int E;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that elements in order, elements of one kind in any order among themselves, a custom element, and a nested
+    /// element of a <c>/** */</c> comment are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8309-002")]
+    public async Task VerifyDelimitedCommentsInOrderProduceNoDiagnostics()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <summary>S</summary> <remarks>R</remarks> */
+                                  int A;
+
+                                  /**
+                                   * <custom>Custom</custom>
+                                   * <summary>Adds</summary>
+                                   * <param name="b">Second</param>
+                                   * <param name="a">First</param>
+                                   * <custom>Custom</custom>
+                                   * <returns>Sum</returns>
+                                   * <remarks><returns>Nested</returns></remarks>
+                                   */
+                                  int Add(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that only the first element out of order of a <c>/** */</c> comment is reported, across all of its lines,
+    /// even when later elements are out of order too
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8309-003")]
+    public async Task VerifyOnlyTheFirstElementOutOfOrderOfADelimitedCommentIsReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <exception cref="System.Exception">Fails</exception>
+                                   * {|RH8309:<returns>
+                                   * Value
+                                   * </returns>|}
+                                   * <example>Example</example> <value>Value</value> */
+                                  int A => 0;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that an element out of order in a <c>/** */</c> comment is reported once on a type, a type with a primary
+    /// constructor, a positional record, a delegate, an enum, and an enum member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8309-001")]
+    [Requirement("RH8309-003")]
+    public async Task VerifyElementOutOfOrderInTheDelimitedCommentOfEachKindOfDeclarationIsReportedOnce()
+    {
+        const string source = """
+                              /** <remarks>R</remarks> {|RH8309:<param name="value">Value</param>|} */
+                              public class Service(int value)
+                              {
+                                  public int Value => value;
+                              }
+
+                              /** <remarks>R</remarks> {|RH8309:<param name="A">First</param>|} */
+                              public record Point(int A);
+
+                              /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                              [System.Obsolete]
+                              public interface IService
+                              {
+                                  /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                                  void Run();
+                              }
+
+                              /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                              public delegate void Handler();
+
+                              /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                              public enum Color
+                              {
+                                  /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                                  Red,
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment is not reported when documentation mode is none
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-008")]
+    public async Task VerifyNoDiagnosticsForDelimitedCommentWhenDocumentationModeIsNone()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks> <summary>E</summary> */
+                                  int A;
+                              }
+                              """;
+
+        await Verify(source, test => test.SolutionTransforms.Add(ApplyDocumentationModeNoneToTestProject));
+    }
+
+    /// <summary>
+    /// Verifies that a tag name in another letter case or with a namespace prefix counts in a <c>/** */</c> comment as it
+    /// does in a <c>///</c> comment, for the diagnostic and for the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-001")]
+    public async Task VerifyTagNamesAreComparedAlikeInBothCommentForms(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <Remarks>R</Remarks> {|RH8309:<summary>E</summary>|} */
+                                  int A;
+
+                                  /** <x:remarks xmlns:x="u">R</x:remarks> {|RH8309:<summary>E</summary>|} */
+                                  int B;
+
+                                  /// <Remarks>R</Remarks>
+                                  /// {|RH8309:<summary>E</summary>|}
+                                  int D;
+
+                                  /// <x:remarks xmlns:x="u">R</x:remarks>
+                                  /// {|RH8309:<summary>E</summary>|}
+                                  int E;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** <summary>E</summary> <Remarks>R</Remarks> */
+                                       int A;
+
+                                       /** <summary>E</summary> <x:remarks xmlns:x="u">R</x:remarks> */
+                                       int B;
+
+                                       /// <summary>E</summary>
+                                       /// <Remarks>R</Remarks>
+                                       int D;
+
+                                       /// <summary>E</summary>
+                                       /// <x:remarks xmlns:x="u">R</x:remarks>
+                                       int E;
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix sorts the elements of <c>/** */</c> comments on one line, on several
+    /// lines, over several lines each, and on lines without a leading <c>*</c>, and one Fix All sorts them all
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-004")]
+    public async Task VerifySpecificationExampleSortsDelimitedComments(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks>
+                                   * {|RH8309:<summary>E</summary>|} */
+                                  int A;
+
+                                  /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                                  int B;
+
+                                  /**
+                                   * <remarks>
+                                   * R
+                                   * </remarks>
+                                   * {|RH8309:<summary>
+                                   * E
+                                   * </summary>|}
+                                   */
+                                  int D;
+
+                                  /**
+                                     <remarks>R</remarks>
+                                     {|RH8309:<summary>E</summary>|}
+                                  */
+                                  int E;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** <summary>E</summary>
+                                        * <remarks>R</remarks> */
+                                       int A;
+
+                                       /** <summary>E</summary> <remarks>R</remarks> */
+                                       int B;
+
+                                       /**
+                                        * <summary>
+                                        * E
+                                        * </summary>
+                                        * <remarks>
+                                        * R
+                                        * </remarks>
+                                        */
+                                       int D;
+
+                                       /**
+                                          <summary>E</summary>
+                                          <remarks>R</remarks>
+                                       */
+                                       int E;
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix sorts several elements of a <c>/** */</c> comment, among them elements that touch each other,
+    /// and keeps elements of the same kind in the order they are written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-004")]
+    public async Task VerifyFixSortsManyElementsOfADelimitedComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks>{|RH8309:<returns>Sum</returns>|}
+                                   * <param name="b">Second</param> <param name="a">First</param>
+                                   * <summary>Adds</summary> */
+                                  int Add(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** <summary>Adds</summary><param name="b">Second</param>
+                                        * <param name="a">First</param> <returns>Sum</returns>
+                                        * <remarks>R</remarks> */
+                                       int Add(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that text, an XML comment, a CDATA section, a processing instruction, and an entity reference for a character
+    /// that is not white space withhold the fix in a <c>/** */</c> comment, between, before, and after the elements
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-005")]
+    public async Task VerifyNoCodeFixForNodesBesideTheElementsOfADelimitedComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** Intro <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */
+                                  int A;
+
+                                  /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} Outro */
+                                  int B;
+
+                                  /** <remarks>R</remarks>
+                                   * <!-- c -->
+                                   * {|RH8309:<summary>S</summary>|} */
+                                  int D;
+
+                                  /** <remarks>R</remarks> <![CDATA[x]]> {|RH8309:<summary>S</summary>|} */
+                                  int E;
+
+                                  /** <remarks>R</remarks> <?pi x?> {|RH8309:<summary>S</summary>|} */
+                                  int F;
+
+                                  /** <remarks>R</remarks> &amp; {|RH8309:<summary>S</summary>|} */
+                                  int G;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the boundary: a line that holds only a <c>*</c>, a character reference for a space, and a
+    /// closing <c>**/</c> on a line of its own do not withhold the fix of a <c>/** */</c> comment and stay where they are
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-005")]
+    [Requirement("RH8309-004")]
+    public async Task VerifyFixSortsADelimitedCommentWithOnlyWhiteSpaceBetweenTheElements(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /**
+                                   * <remarks>R</remarks>
+                                   *
+                                   * &#32;
+                                   * {|RH8309:<summary>S</summary>|}
+                                   **/
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /**
+                                        * <summary>S</summary>
+                                        *
+                                        * &#32;
+                                        * <remarks>R</remarks>
+                                        **/
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a <c>/** */</c> comment when an element is closed by an end tag of another name
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-DOC-017")]
+    public async Task VerifyNoCodeFixForDelimitedCommentWithAnElementWithoutAnEndTagOfItsOwn(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <returns>R</returns> {|RH8309:<summary>S</returns>|} */
+                                  int A() => 0;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that text between an element and the custom element behind it, or between two custom elements, withholds the
+    /// fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-005")]
+    public async Task VerifyNoCodeFixForTextBesideACustomElement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>R</remarks>
+                                  /// Text
+                                  /// <custom>X</custom>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int A;
+
+                                  /// <remarks>R</remarks>
+                                  /// <custom>X</custom>
+                                  /// Text
+                                  /// <other/>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int B;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>///</c> or <c>/** */</c> comment behind code, or behind an ordinary comment
+    /// on its line, is reported, and no fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-006")]
+    public async Task VerifySpecificationExampleWithholdsFixForCommentsThatDoNotStartTheirOwnLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int A; /// <remarks>R</remarks>
+                                  /// {|RH8309:<summary>
+                                  /// S
+                                  /// </summary>|}
+                                  int B;
+
+                                  int D; /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */ int E;
+
+                                  /* c */ /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */
+                                  int F;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a <c>///</c> comment behind an ordinary comment on its line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-006")]
+    public async Task VerifyNoCodeFixForTripleSlashCommentBehindAnOrdinaryComment(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /* c */ /// <remarks>R</remarks>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int A;
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: code only behind a <c>/** */</c> comment on its line does not withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-006")]
+    [Requirement("RH8309-004")]
+    public async Task VerifySpecificationExampleSortsDelimitedCommentInFrontOfCodeOnItsLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */ int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** <summary>S</summary> <remarks>R</remarks> */ int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: no fix is offered for a <c>/** */</c> comment behind a <c>///</c> comment, and for
+    /// a comment behind one that documents nothing
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-007")]
+    public async Task VerifySpecificationExampleWithholdsFixForLaterDelimitedCommentAndBehindCommentThatDocumentsNothing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Adds</summary>
+                                  /** <remarks>R</remarks> {|RH8309:<param name="a">First</param>|} */
+                                  int Add(int a)
+                                  {
+                                      return a;
+                                  }
+
+                                  /// <summary>Subtracts</summary>
+                                  // An ordinary comment
+                                  /// <remarks>Remarks</remarks>
+                                  /// {|RH8309:<param name="a">First</param>|}
+                                  int Subtract(int a)
+                                  {
+                                      return -a;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that both documentation comments of a declaration are reported, and that fixing every diagnostic sorts the
+    /// first and leaves the later one reported and unchanged, for each pairing of the comment forms that holds a
+    /// <c>/** */</c> comment
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-001")]
+    [Requirement("RH8309-007")]
+    public async Task VerifyFixAllSortsTheFirstOfTwoReportedCommentsAndLeavesTheLaterOne(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */
+
+                                  /// <returns>Sum</returns>
+                                  /// {|RH8309:<param name="a">First</param>|}
+                                  int Add(int a) => a;
+
+                                  /// <remarks>R</remarks>
+                                  /// {|RH8309:<summary>S</summary>|}
+
+                                  /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                  int Subtract(int a) => -a;
+
+                                  /** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} */
+
+                                  /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                  int Negate(int a) => -a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /** <summary>S</summary> <remarks>R</remarks> */
+
+                                       /// <returns>Sum</returns>
+                                       /// {|RH8309:<param name="a">First</param>|}
+                                       int Add(int a) => a;
+
+                                       /// <summary>S</summary>
+                                       /// <remarks>R</remarks>
+
+                                       /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                       int Subtract(int a) => -a;
+
+                                       /** <summary>S</summary> <remarks>R</remarks> */
+
+                                       /** <returns>Sum</returns> {|RH8309:<param name="a">First</param>|} */
+                                       int Negate(int a) => -a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>///</c> or <c>/** */</c> comment on an accessor, in its body, behind an
+    /// attribute list, or detached by an ordinary comment is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8309-008")]
+    public async Task VerifySpecificationExampleDoesNotReportCommentsThatDocumentNothing()
+    {
+        const string source = """
+                              using System;
+
+                              class C
+                              {
+                                  int A
+                                  {
+                                      /** <remarks>R</remarks> <summary>E</summary> */
+                                      get
+                                      {
+                                          /// <remarks>R</remarks>
+                                          /// <summary>E</summary>
+                                          return 1;
+                                      }
+
+                                      /// <remarks>R</remarks>
+                                      /// <summary>E</summary>
+                                      set
+                                      {
+                                          /** <remarks>R</remarks> <summary>E</summary> */
+                                      }
+                                  }
+
+                                  [Obsolete]
+                                  /** <remarks>R</remarks> <summary>E</summary> */
+                                  int B;
+
+                                  [Obsolete]
+                                  /// <remarks>R</remarks>
+                                  /// <summary>E</summary>
+                                  int D;
+
+                                  /** <remarks>R</remarks> <summary>E</summary> */
+                                  // An ordinary comment detaches the comment above it
+                                  /** <summary>Documents E</summary> */
+                                  int E;
+
+                                  /// <remarks>R</remarks>
+                                  /// <summary>E</summary>
+                                  // An ordinary comment detaches the comment above it
+                                  /// <summary>Documents F</summary>
+                                  int F;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an ordinary comment that only follows a <c>/** */</c> comment, and a blank line in
+    /// front of the next documentation comment, do not detach it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8309-008")]
+    public async Task VerifySpecificationExampleReportsCommentsThatAreNotDetached()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                                  // An ordinary comment
+                                  int A;
+
+                                  /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+
+                                  /** <example>X</example> */
+                                  int B;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of a namespace, a parameter, a local function, an argument, or a later modifier, and
+    /// one behind the last member are not reported
+    /// </summary>
+    /// <param name="comment">Documentation comment whose second element is out of order</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <remarks>R</remarks> <summary>E</summary>")]
+    [DataRow("/** <remarks>R</remarks> <summary>E</summary> */")]
+    [Requirement("RH8309-008")]
+    public async Task VerifyCommentsAtPlacesThatTakeNoDocumentationAreNotReported(string comment)
+    {
+        var source = $$"""
+                       {{comment}}
+                       namespace N
+                       {
+                           class C
+                           {
+                               internal
+                               {{comment}}
+                               static int A;
+
+                               int M(
+                                   {{comment}}
+                                   int a)
+                               {
+                                   {{comment}}
+                                   int Local(int b) => b;
+
+                                   return Local(
+                                       {{comment}}
+                                       a);
+                               }
+
+                               {{comment}}
+                           }
+                       }
+                       """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that a comment in front of a top-level statement is not reported
+    /// </summary>
+    /// <param name="comment">Documentation comment whose second element is out of order</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <remarks>R</remarks> <summary>E</summary>")]
+    [DataRow("/** <remarks>R</remarks> <summary>E</summary> */")]
+    [Requirement("RH8309-008")]
+    public async Task VerifyCommentOnATopLevelStatementIsNotReported(string comment)
+    {
+        var source = $$"""
+                       {{comment}}
+                       System.Console.WriteLine();
+                       """;
+
+        await Verify(source, test => test.TestState.OutputKind = OutputKind.ConsoleApplication);
+    }
+
+    /// <summary>
+    /// Verifies both sides of the boundary for a preprocessor directive: it detaches a comment when a later documentation
+    /// comment follows it, and does not when only the declaration follows
+    /// </summary>
+    /// <param name="comment">Documentation comment whose second element is out of order</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// <remarks>R</remarks> <summary>E</summary>")]
+    [DataRow("/** <remarks>R</remarks> <summary>E</summary> */")]
+    [Requirement("RH8309-008")]
+    public async Task VerifyDirectiveDetachesACommentOnlyInFrontOfALaterDocumentationComment(string comment)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           {{comment}}
+                           #pragma warning disable CS0169
+                           /// <summary>Documents A</summary>
+                           int A;
+
+                           /** <remarks>R</remarks> {|RH8309:<summary>E</summary>|} */
+                           #pragma warning restore CS0169
+                           int B;
+                       }
+                       """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a custom element does not separate the parameters written together, one behind a
+    /// parameter stays behind it, and two in a row stay together
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifySpecificationExampleMovesCustomElementsWithTheElementBeforeThem(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Adds
+                                  /// </summary>
+                                  /// <remarks>Remarks</remarks>
+                                  /// <custom>Custom</custom>
+                                  /// {|RH8309:<param name="b">Second</param>|}
+                                  /// <param name="a">First</param>
+                                  /// <returns>Sum</returns>
+                                  int Add(int a, int b)
+                                  {
+                                      return a + b;
+                                  }
+
+                                  /// <returns>Difference</returns>
+                                  /// <first>First</first>
+                                  /// <second/>
+                                  /// {|RH8309:<param name="a">First</param>|}
+                                  /// <custom>Custom</custom>
+                                  /// <param name="b">Second</param>
+                                  int Subtract(int a, int b)
+                                  {
+                                      return a - b;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Adds
+                                       /// </summary>
+                                       /// <param name="b">Second</param>
+                                       /// <param name="a">First</param>
+                                       /// <returns>Sum</returns>
+                                       /// <remarks>Remarks</remarks>
+                                       /// <custom>Custom</custom>
+                                       int Add(int a, int b)
+                                       {
+                                           return a + b;
+                                       }
+
+                                       /// <param name="a">First</param>
+                                       /// <custom>Custom</custom>
+                                       /// <param name="b">Second</param>
+                                       /// <returns>Difference</returns>
+                                       /// <first>First</first>
+                                       /// <second/>
+                                       int Subtract(int a, int b)
+                                       {
+                                           return a - b;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a custom element behind the reported element moves up with it, one that opens the
+    /// comment stays there, a blank line between two blocks stays, and a blank line inside a block moves with it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifySpecificationExampleKeepsLeadingCustomElementAndBlankLinesBetweenBlocks(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>R</remarks>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  /// <custom>X</custom>
+                                  int A;
+
+                                  /// <custom>X</custom>
+                                  /// <remarks>R</remarks>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int B;
+
+                                  /// <remarks>R</remarks>
+                                  /// <custom>X</custom>
+                                  ///
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int D;
+
+                                  /// <remarks>R</remarks>
+                                  ///
+                                  /// <custom>X</custom>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int E;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>S</summary>
+                                       /// <custom>X</custom>
+                                       /// <remarks>R</remarks>
+                                       int A;
+
+                                       /// <custom>X</custom>
+                                       /// <summary>S</summary>
+                                       /// <remarks>R</remarks>
+                                       int B;
+
+                                       /// <summary>S</summary>
+                                       ///
+                                       /// <remarks>R</remarks>
+                                       /// <custom>X</custom>
+                                       int D;
+
+                                       /// <summary>S</summary>
+                                       /// <remarks>R</remarks>
+                                       ///
+                                       /// <custom>X</custom>
+                                       int E;
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a custom element of a <c>/** */</c> comment moves with the element before it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifySpecificationExampleMovesCustomElementsOfDelimitedComments(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /**
+                                   * <remarks>R</remarks>
+                                   * <custom>X</custom>
+                                   *
+                                   * {|RH8309:<summary>S</summary>|}
+                                   */
+                                  int A;
+
+                                  /** <remarks>R</remarks> <custom>X</custom> {|RH8309:<summary>S</summary>|} */
+                                  int B;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /**
+                                        * <summary>S</summary>
+                                        *
+                                        * <remarks>R</remarks>
+                                        * <custom>X</custom>
+                                        */
+                                       int A;
+
+                                       /** <summary>S</summary> <remarks>R</remarks> <custom>X</custom> */
+                                       int B;
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a custom element written last moves with the last parameter and does not stay last
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifyFixMovesTheLastCustomElementWithTheElementBeforeIt(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>S</summary>
+                                  /// <returns>R</returns>
+                                  /// {|RH8309:<param name="a">A</param>|}
+                                  /// <param name="b">B</param>
+                                  /// <threadsafety static="true"/>
+                                  int Subtract(int a, int b) => a - b;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>S</summary>
+                                       /// <param name="a">A</param>
+                                       /// <param name="b">B</param>
+                                       /// <threadsafety static="true"/>
+                                       /// <returns>R</returns>
+                                       int Subtract(int a, int b) => a - b;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that custom elements with the same text each move with the element before them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifyFixMovesIdenticalCustomElementsWithTheirOwnElement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>R</remarks>
+                                  /// <custom>X</custom>
+                                  /// <custom>X</custom>
+                                  /// {|RH8309:<param name="a">A</param>|}
+                                  /// <custom>X</custom>
+                                  /// <summary>S</summary>
+                                  int Negate(int a) => -a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>S</summary>
+                                       /// <param name="a">A</param>
+                                       /// <custom>X</custom>
+                                       /// <remarks>R</remarks>
+                                       /// <custom>X</custom>
+                                       /// <custom>X</custom>
+                                       int Negate(int a) => -a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a custom element that spans several lines moves with all of its lines, as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifyFixMovesACustomElementOverSeveralLinesAsWritten(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <returns>
+                                  /// R
+                                  /// </returns>
+                                  /// <custom>
+                                  ///   X
+                                  /// </custom>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int A() => 0;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>S</summary>
+                                       /// <returns>
+                                       /// R
+                                       /// </returns>
+                                       /// <custom>
+                                       ///   X
+                                       /// </custom>
+                                       int A() => 0;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the custom elements that open the comment stay there while a further one moves with the element before
+    /// it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifyFixKeepsOnlyTheLeadingCustomElementsInPlace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <first/>
+                                  /// <second/>
+                                  /// <remarks>R</remarks>
+                                  /// <custom>X</custom>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <first/>
+                                       /// <second/>
+                                       /// <summary>S</summary>
+                                       /// <remarks>R</remarks>
+                                       /// <custom>X</custom>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line or a character reference for a space between an element and its custom element moves with
+    /// the two, while the blank line behind the custom element stays between the blocks
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-009")]
+    public async Task VerifyFixMovesOnlyTheWhiteSpaceInsideABlock(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>R</remarks>
+                                  ///
+                                  /// <custom>X</custom>
+                                  ///
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int A;
+
+                                  /// <remarks>R</remarks>
+                                  /// &#32;
+                                  /// <custom>X</custom>
+                                  /// {|RH8309:<summary>S</summary>|}
+                                  int B;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>S</summary>
+                                       ///
+                                       /// <remarks>R</remarks>
+                                       ///
+                                       /// <custom>X</custom>
+                                       int A;
+
+                                       /// <summary>S</summary>
+                                       /// <remarks>R</remarks>
+                                       /// &#32;
+                                       /// <custom>X</custom>
+                                       int B;
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
@@ -1982,6 +3184,14 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                   {
                                       return -b;
                                   }
+
+                                  /** <returns>The negated sum.</returns> <custom>Note.</custom>
+                                   * {|#2:<param name="a">First value.</param>|}
+                                   * <param name="b">Second value.</param> */
+                                  public int Negate(int a, int b)
+                                  {
+                                      return -a - b;
+                                  }
                               }
                               """;
         const string fixedSource = """
@@ -2006,14 +3216,23 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
                                        {
                                            return -b;
                                        }
+
+                                       /** <param name="a">First value.</param>
+                                        * <param name="b">Second value.</param>
+                                        * <returns>The negated sum.</returns> <custom>Note.</custom> */
+                                       public int Negate(int a, int b)
+                                       {
+                                           return -a - b;
+                                       }
                                    }
                                    """;
 
-        // The two members are directly adjacent and each reorders around the one blank line separating them,
-        // which is where a rewrite of one declaration could reach into the other's leading trivia
+        // The members are directly adjacent and each reorders around the one blank line separating them, which is where a
+        // rewrite of one declaration could reach into the other's leading trivia. The last one brings the other comment
+        // form and a custom element, which moves with the element before it
         return new FixAllScenario(source,
                                   fixedSource,
-                                  Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat, 2));
+                                  Diagnostics(RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer.DiagnosticId, MessageFormat, 3));
     }
 
     #endregion // BatchCodeFixTestsBase

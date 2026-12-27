@@ -1,5 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -39,32 +38,22 @@ public class RH8202ValueTagMustNotBeUsedAnalyzer : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Analyzes a declaration
+    /// Analyzes a declaration and reports each of its <c>&lt;value&gt;</c> elements
     /// </summary>
     /// <param name="context">Analysis context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not MemberDeclarationSyntax declaration
-            || DocumentationAnalysisUtilities.NeedsDocumentation(declaration) == false)
+        if (context.Node is not MemberDeclarationSyntax declaration)
         {
             return;
         }
 
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
 
-        if (documentationComment == null)
+        foreach (var valueNode in DirectDocumentationSyntaxChecker.GetDocumentingTags(documentationComment, "value"))
         {
-            return;
+            context.ReportDiagnostic(CreateDiagnostic(valueNode.GetLocation()));
         }
-
-        var valueNode = DirectDocumentationSyntaxChecker.GetFirstDocumentingTag(documentationComment, "value");
-
-        if (valueNode == null)
-        {
-            return;
-        }
-
-        context.ReportDiagnostic(CreateDiagnostic(valueNode.GetLocation()));
     }
 
     #endregion // Methods
@@ -76,7 +65,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzer : DiagnosticAnalyzerBase
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, SyntaxKind.PropertyDeclaration, SyntaxKind.IndexerDeclaration);
+        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.DocumentationEntryKinds);
     }
 
     #endregion // DiagnosticAnalyzer

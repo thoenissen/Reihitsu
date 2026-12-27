@@ -56,8 +56,8 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = a    /** c */.B()
-                                                             .C();
+                                        var x = a /** c */.B()
+                                                          .C();
                                     }
                                 }
                                 """;
@@ -93,10 +93,10 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var s = x    /** d */.Foo("""
-                                                                  a
-                                                                  """.Trim()
-                                                                     .ToUpper());
+                                        var s = x /** d */.Foo("""
+                                                               a
+                                                               """.Trim()
+                                                                  .ToUpper());
                                     }
                                 }
                                 """";
@@ -127,9 +127,7 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Call(a,
-
-                                             /** c */ b);
+                                        Call(a, /** c */ b);
                                     }
                                 }
                                 """;
@@ -160,12 +158,7 @@ public class TabReplacementTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        var x = new[]
-                                                {
-                                                    a,
-
-                                                    /** c */ b
-                                                };
+                                        var x = new[] { a, /** c */ b };
                                     }
                                 }
                                 """;
@@ -213,7 +206,7 @@ public class TabReplacementTests : FormatterTestsBase
     public void FormatNodeAlignsChainLinkBehindTabAndDelimitedDocumentationCommentInOnePass()
     {
         const string input = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B()\n.C();\n    }\n}";
-        const string expected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B()\n                             .C();\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B()\n                          .C();\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -238,7 +231,7 @@ public class TabReplacementTests : FormatterTestsBase
     public async Task FormatNodeInDocumentAlignsChainLinkBehindTabAndDelimitedDocumentationCommentInOnePass()
     {
         const string input = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B()\n.C();\n    }\n}";
-        const string expected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B()\n                             .C();\n    }\n}";
+        const string expected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B()\n                          .C();\n    }\n}";
 
         foreach (var endOfLine in _lineEndings)
         {
@@ -254,7 +247,9 @@ public class TabReplacementTests : FormatterTestsBase
                     Assert.Fail("Expected a method declaration in the test document.");
                 }
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                method,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var actual = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
@@ -283,15 +278,16 @@ public class TabReplacementTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the spec example: the four spaces that replace the tab between <c>#region</c> and its description do not reach
-    /// the output; the line is written with one space, whether or not the description is capitalized
+    /// the output; the line is written with one space, and the description keeps its casing
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
     [Requirement("FMT-REGION-007")]
+    [Requirement("FMT-REGION-008")]
     public void TabBetweenRegionKeywordAndDescriptionBecomesOneSpace()
     {
         const string input = "class C\n{\n    #region\tBar\n\n    int y;\n\n    #endregion\n\n    #region\tfoo\n\n    int x;\n\n    #endregion\n}";
-        const string expected = "class C\n{\n    #region Bar\n\n    int y;\n\n    #endregion // Bar\n\n    #region Foo\n\n    int x;\n\n    #endregion // Foo\n}";
+        const string expected = "class C\n{\n    #region Bar\n\n    int y;\n\n    #endregion // Bar\n\n    #region foo\n\n    int x;\n\n    #endregion // foo\n}";
 
         AssertRuleResult(input, expected);
     }

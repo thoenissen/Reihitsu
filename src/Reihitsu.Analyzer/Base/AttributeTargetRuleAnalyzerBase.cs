@@ -38,15 +38,17 @@ public abstract class AttributeTargetRuleAnalyzerBase : DiagnosticAnalyzerBase
     #region Methods
 
     /// <summary>
-    /// Determines whether the attribute list is in scope for this analyzer: it resolves to the rule's target and is none of
-    /// a lambda's own lists, which no attribute-target rule checks, whatever their target (SHARED-ATTR-027)
+    /// Determines whether the attribute list is in scope for this rule: its layout target
+    /// (<see cref="AttributeTargetUtilities.TryResolveLayoutTarget"/>) is the rule's target, and it is none of a lambda's own
+    /// lists, which no attribute-target rule checks, whatever their target (SHARED-ATTR-027). The rule's code fix asks the
+    /// same method
     /// </summary>
     /// <param name="attributeList">Attribute list</param>
-    /// <param name="target">Resolved layout target (see <see cref="Reihitsu.Core.AttributeTargetUtilities.TryResolveLayoutTarget"/>)</param>
-    /// <returns><see langword="true"/> when the attribute list should be analyzed</returns>
-    protected virtual bool IsAttributeListInScope(AttributeListSyntax attributeList, AttributeTargets target)
+    /// <returns><see langword="true"/> when the rule checks the attribute list</returns>
+    protected internal virtual bool IsAttributeListInScope(AttributeListSyntax attributeList)
     {
-        return target == _target
+        return AttributeTargetUtilities.TryResolveLayoutTarget(attributeList, out var target)
+               && target == _target
                && AttributeTargetUtilities.IsLambdaAttributeList(attributeList) == false;
     }
 

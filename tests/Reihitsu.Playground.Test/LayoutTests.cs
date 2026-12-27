@@ -115,9 +115,12 @@ public class LayoutTests
             {
                 var document = PlaygroundStyles.CreateDocument(page.Markup, false, narrow);
 
-                foreach (var (name, selector) in new[] { ("input", ".playground-editor"), ("output", "#playground-output") })
+                foreach (var (name, pane) in new[]
+                                             {
+                                                 ("input", document.QuerySelector(".playground-editor")),
+                                                 ("output", PlaygroundMarkup.GetOutputPane(document))
+                                             })
                 {
-                    var pane = document.QuerySelector(selector);
                     var growth = PlaygroundWidths.FindWidthFromText(document, pane);
 
                     Assert.IsNull(growth,
@@ -169,9 +172,9 @@ public class LayoutTests
                 var narrow = PlaygroundStyles.CreateDocument(page.Markup, dark, narrow: true);
                 var wideHeight = PlaygroundStyles.GetComputed(wide, wide.QuerySelector(".playground-editor"), "height");
                 var editorHeight = PlaygroundStyles.GetComputed(narrow, narrow.QuerySelector(".playground-editor"), "height");
-                var outputHeight = PlaygroundStyles.GetComputed(narrow, narrow.QuerySelector("#playground-output"), "height");
+                var outputHeight = PlaygroundStyles.GetComputed(narrow, PlaygroundMarkup.GetOutputPane(narrow), "height");
 
-                Assert.AreEqual(PlaygroundStyles.GetComputed(wide, wide.QuerySelector("#playground-output"), "height"),
+                Assert.AreEqual(PlaygroundStyles.GetComputed(wide, PlaygroundMarkup.GetOutputPane(wide), "height"),
                                 wideHeight,
                                 "On a wide screen both panes must have one height.");
                 Assert.HasCount(1,

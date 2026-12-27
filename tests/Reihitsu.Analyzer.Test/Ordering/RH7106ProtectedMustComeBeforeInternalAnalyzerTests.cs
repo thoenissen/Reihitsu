@@ -364,8 +364,8 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
     }
 
     /// <summary>
-    /// Verifying that a comment in front of the first modifier does not withhold the fix and stays in front of the new
-    /// first modifier
+    /// Verifying that a documentation comment in front of the first modifier does not withhold the fix and stays in front of
+    /// the new first modifier
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -376,14 +376,14 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
         const string source = """
                               class C
                               {
-                                  /* lead */ internal {|RH7106:protected|} int A;
+                                  /** lead */ internal {|RH7106:protected|} int A;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       /* lead */ protected internal int A;
+                                       /** lead */ protected internal int A;
                                    }
                                    """;
 
@@ -1210,7 +1210,8 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
                                   {
                                       get;
                                       // the setter
-                                      /** c */ internal {|RH7106:protected|} set;
+                                      /** c */
+                                      internal {|RH7106:protected|} set;
                                   }
                               }
                               """;
@@ -1235,7 +1236,8 @@ public class RH7106ProtectedMustComeBeforeInternalAnalyzerTests : BatchCodeFixTe
                                        {
                                            get;
                                            // the setter
-                                           /** c */ protected internal set;
+                                           /** c */
+                                           protected internal set;
                                        }
                                    }
                                    """;

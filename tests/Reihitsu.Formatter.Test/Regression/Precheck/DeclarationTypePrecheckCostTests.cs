@@ -221,7 +221,7 @@ public class DeclarationTypePrecheckCostTests : FormatterTestsBase
 
             stopwatch.Restart();
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(withShape, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(withShape, cancellationToken: TestContext.CancellationToken);
 
             stopwatch.Stop();
 

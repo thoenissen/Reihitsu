@@ -2,6 +2,7 @@
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.Testing;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Rules.Organization;
@@ -1247,6 +1248,531 @@ public class RH7311RegionDescriptionsMustBeUniqueWithinATypeAnalyzerTests : Anal
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: two prescribed names that differ in casing are not compared, while an exact
+    /// repeat of a prescribed name is reported, and so is a pair of which only one name is prescribed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7311-004")]
+    public async Task PrescribedNamesThatDifferInCasingAreNotCompared()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+
+                                    public virtual void O()
+                                    {
+                                    }
+                                }
+
+                                interface MyBase
+                                {
+                                    void N();
+                                }
+
+                                class C : myBase, MyBase
+                                {
+                                    #region MyBase
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region myBase
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region myBase|}
+
+                                    public override void O()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+
+                                class D : myBase
+                                {
+                                    #region MyBase
+
+                                    int _a;
+
+                                    #endregion
+
+                                    {|RH7311:#region myBase|}
+
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that three regions whose names differ at most in casing are compared pair by pair, where <c>myBase</c>
+    /// and <c>MyBase</c> are prescribed and <c>MYBASE</c> is not, whatever their order
+    /// </summary>
+    /// <param name="first">Directive of the first region</param>
+    /// <param name="second">Directive of the second region</param>
+    /// <param name="third">Directive of the third region</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("#region myBase", "#region MyBase", "{|RH7311:#region myBase|}")]
+    [DataRow("#region MyBase", "#region myBase", "{|RH7311:#region MyBase|}")]
+    [DataRow("#region myBase", "#region MyBase", "{|RH7311:#region MYBASE|}")]
+    [DataRow("#region MYBASE", "{|RH7311:#region myBase|}", "{|RH7311:#region MyBase|}")]
+    [DataRow("#region myBase", "{|RH7311:#region MYBASE|}", "{|RH7311:#region MyBase|}")]
+    [DataRow("#region myBase", "{|RH7311:#region myBase|}", "#region MyBase")]
+    [Requirement("RH7311-004")]
+    [Requirement("RH7311-001")]
+    public async Task ThreeRegionsAreComparedPairByPair(string first, string second, string third)
+    {
+        var testData = $$"""
+                         class myBase
+                         {
+                             public virtual void M()
+                             {
+                             }
+                         }
+
+                         interface MyBase
+                         {
+                             void N();
+                         }
+
+                         class C : myBase, MyBase
+                         {
+                             public override void M()
+                             {
+                             }
+
+                             public void N()
+                             {
+                             }
+
+                             {{first}}
+
+                             int _a;
+
+                             #endregion
+
+                             {{second}}
+
+                             int _b;
+
+                             #endregion
+
+                             {{third}}
+
+                             int _c;
+
+                             #endregion
+                         }
+                         """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region around an excluded branch that is named after a base type counts as one
+    /// with a prescribed name, and a region without an excluded branch does not when no compiled member asks for its name
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7311-004")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task NameOfARegionAroundAnExcludedBranchCountsAsPrescribed()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface MyBase
+                                {
+                                    void N();
+                                }
+
+                                class C : myBase, MyBase
+                                {
+                                    #region MyBase
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region myBase
+
+                                #if FEATURE
+                                    public override void M()
+                                    {
+                                    }
+                                #endif
+
+                                    #endregion
+                                }
+
+                                class D : myBase, MyBase
+                                {
+                                    #region MyBase
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region myBase|}
+
+                                    int _a;
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an exact repeat of a prescribed name stays reported when the regions enclose an excluded branch, and
+    /// that two names no base type has are still compared ignoring case
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7311-004")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task ExactRepeatAndOtherNamesAroundAnExcludedBranchAreReported()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface MyBase
+                                {
+                                    void N();
+                                }
+
+                                class C : myBase, MyBase
+                                {
+                                    public void N()
+                                    {
+                                    }
+
+                                    #region myBase
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    #region MyBase
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    {|RH7311:#region myBase|}
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    #region fields
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    {|RH7311:#region Fields|}
+                                #if FEATURE
+                                #endif
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that each region is judged on its own: the same name counts as prescribed only for the region that encloses
+    /// an excluded branch, so a later region is reported because of the one that encloses none
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7311-004")]
+    [Requirement("SHARED-REGGROUP-008")]
+    public async Task ExcludedBranchInOneRegionDoesNotCountForAnotherRegionWithTheSameName()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface MyBase
+                                {
+                                    void N();
+                                }
+
+                                class C : myBase, MyBase
+                                {
+                                    #region myBase
+                                    #endregion
+
+                                    {|RH7311:#region myBase|}
+                                #if FEATURE
+                                #endif
+                                    #endregion
+
+                                    {|RH7311:#region MyBase|}
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that opens in the header of the type is one of the type, so its name is
+    /// prescribed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7311-004")]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task PrescribedNameInTheHeaderIsNotCompared()
+    {
+        const string testData = """
+                                class myBase
+                                {
+                                    public virtual void M()
+                                    {
+                                    }
+                                }
+
+                                interface MyBase
+                                {
+                                    void N();
+                                }
+
+                                class C : myBase, MyBase
+                                #region myBase
+                                {
+                                    public override void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region MyBase
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the regions inside two initializers are no regions of the type, so their equal
+    /// descriptions are not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsInsideTheInitializersOfTwoFieldsAreNotCompared()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    int[] _a =
+                                    [
+                                        #region Values
+                                        1,
+                                        2
+                                        #endregion
+                                    ];
+
+                                    int[] _b =
+                                    [
+                                        #region Values
+                                        3,
+                                        4
+                                        #endregion
+                                    ];
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends behind the type does not enclose
+    /// the regions of the type, so the second one with the same description is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionsInsideARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region Methods|}
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends in its body encloses the first region
+    /// with the same description, which is then no top-level region, so the second one is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionNestedInARegionThatStartsInTheHeaderIsNotComparedWithTheRegionBehind()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #endregion
+
+                                    #region Methods
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a region that starts in the header of a type and ends in its body is a top-level region, so
+    /// the region behind it with the same description is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task RegionThatStartsInTheHeaderIsComparedWithTheRegionBehind()
+    {
+        const string testData = """
+                                class C
+                                #region Methods
+                                {
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region Methods|}
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and that nothing closes encloses no region of the type, so the second
+    /// one with the same description is reported. Only an unclosed region inside the braces encloses the regions behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task UnclosedRegionInTheHeaderDoesNotEncloseTheRegionsOfTheType()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region Methods
+
+                                    void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    {|RH7311:#region Methods|}
+
+                                    void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData,
+                     static test => test.CompilerDiagnostics = CompilerDiagnostics.None);
     }
 
     #endregion // Tests

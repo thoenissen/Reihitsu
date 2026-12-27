@@ -100,7 +100,7 @@ public class WrapByWidthNestingCostTests : FormatterTestsBase
 
         using (FormattingPipeline.ObserveContexts(_ => phases++))
         {
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken, MaximumLineLength);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, MaximumLineLength, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported, $"The input must not be refused: {result.Unsupported?.Reason}");
 

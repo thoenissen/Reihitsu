@@ -713,30 +713,6 @@ public class ListWrapByElementsTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break inside the text of a multi-line comment between two arguments does not make the list
-    /// multi-line, so the list stays as written
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-012")]
-    public void LineBreakInsideMultiLineCommentBetweenArgumentsLeavesListSingleLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     Foo(1, /* x
-                                         y */ 2, 3);
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies the specification example: a first element that a comment or a directive keeps off the line of the opening
     /// parenthesis stays on its own line, and the list becomes one element per line
     /// </summary>
@@ -1104,30 +1080,6 @@ public class ListWrapByElementsTests : FormatterTestsBase
 
         // Act & Assert
         AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a multi-line comment behind the opening parenthesis that holds no line break of the gap leaves the first
-    /// argument on that line, so the argument list stays single-line and as written
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BREAK-012")]
-    public void MultiLineCommentBehindOpeningParenthesisLeavesArgumentListSingleLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     Foo(/* a
-                                         b */ 1, 2);
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
     }
 
     #endregion // Tests

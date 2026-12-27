@@ -97,8 +97,8 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, joins the parameter onto the line of the list,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, joins the
+    /// parameter onto the line of the list, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -112,7 +112,8 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         const string testCode = """
                                 class C
                                 {
-                                    void M({|RH5523:[A /* c */]|}
+                                    void M({|RH5523:[A // c
+                                           ]|}
                                            int value)
                                     {
                                     }
@@ -123,7 +124,8 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         const string fixedCode = """
                                  class C
                                  {
-                                     void M([A /* c */] int value)
+                                     void M([A // c
+                                            ] int value)
                                      {
                                      }
                                  }
@@ -689,9 +691,9 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies the SHARED-ATTR-029 example: the code fix is offered for a parameter's list with a block comment and for one
-    /// whose line comment keeps its <c>]</c> on a later line; each fix joins the parameter onto the line of the <c>]</c>, Fix
-    /// All corrects both in one iteration, and the comments stay between the same two tokens, under LF and CRLF
+    /// Verifies the SHARED-ATTR-029 example: the code fix is offered for a parameter's list whose line comment keeps its
+    /// <c>]</c> on a later line; the fix joins the parameter onto the line of the <c>]</c>, and the comment stays between the
+    /// same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -705,35 +707,56 @@ public class RH5523ParameterAttributesMustFollowPlacementRulesAnalyzerTests : Ba
         const string testCode = """
                                 class C
                                 {
-                                    void M({|RH5523:[A /* c */]|}
-                                           int a,
-                                           {|RH5523:[B // c
+                                    void M({|RH5523:[B // c
                                            ]|}
                                            int b)
                                     {
                                     }
                                 }
 
-                                sealed class A : System.Attribute;
-
                                 sealed class B : System.Attribute;
                                 """;
         const string fixedCode = """
                                  class C
                                  {
-                                     void M([A /* c */] int a,
-                                            [B // c
+                                     void M([B // c
                                             ] int b)
                                      {
                                      }
                                  }
 
-                                 sealed class A : System.Attribute;
-
                                  sealed class B : System.Attribute;
                                  """;
 
-        await VerifyFixAllInOneIterationWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-ATTR-029 example: a block comment between the brackets of a parameter's list, on the line that the
+    /// fix would join, withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-ATTR-029")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecificationExampleACommentOnTheLineOfTheClosingBracketWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M({|RH5523:[A /* c */]|}
+                                         int a)
+                                  {
+                                  }
+                              }
+
+                              sealed class A : System.Attribute;
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     #endregion // Tests

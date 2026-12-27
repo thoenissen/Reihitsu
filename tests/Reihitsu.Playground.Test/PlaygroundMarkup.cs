@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 using AngleSharp.Dom;
 
@@ -38,6 +40,12 @@ namespace Reihitsu.Playground.Test;
 /// </description>
 /// </item>
 /// <item><description>The message box is <c>.playground-message</c>; each of its lines is one of its child elements.</description></item>
+/// <item>
+/// <description>
+/// The "Format" button is the first <c>button</c> of the page. It stands directly below the editors, by itself or in a row
+/// with the controls next to it, and the message box follows directly below the button or that row.
+/// </description>
+/// </item>
 /// </list>
 /// </summary>
 internal static class PlaygroundMarkup
@@ -237,6 +245,124 @@ internal static class PlaygroundMarkup
     }
 
     /// <summary>
+    /// Gets the row of the "Format" button: the button itself, or the box around it that holds the controls next to it
+    /// </summary>
+    /// <param name="button">The button</param>
+    /// <returns>The box that is a sibling of the editors</returns>
+    internal static IElement GetFormatRow(IElement button)
+    {
+        var row = button;
+
+        while (row.ParentElement != null
+               && row.ParentElement.QuerySelector("#playground-input") == null)
+        {
+            row = row.ParentElement;
+        }
+
+        return row;
+    }
+
+    /// <summary>
+    /// Asserts that a box stands directly below the "Format" button: it follows the button, or the row that holds the button
+    /// and the controls next to it
+    /// </summary>
+    /// <param name="box">The box</param>
+    internal static void AssertBelowFormatButton(IElement box)
+    {
+        var previous = box.PreviousElementSibling;
+
+        Assert.IsTrue(previous != null
+                      && (previous.TagName == "BUTTON" || previous.QuerySelector("button") != null)
+                      && previous.QuerySelector("#playground-input") == null,
+                      "The box must appear directly below the \"Format\" button.");
+    }
+
+    /// <summary>
+    /// Gets the output pane: the box that shows the output and scrolls it up and down, the output itself or a box around it
+    /// inside its column
+    /// </summary>
+    /// <param name="document">The styled document</param>
+    /// <returns>The output pane</returns>
+    internal static IElement GetOutputPane(IDocument document)
+    {
+        var pane = document.QuerySelector("#playground-output");
+
+        while (PlaygroundStyles.GetComputed(document, pane, "overflow-y") is not ("auto" or "scroll"))
+        {
+            pane = pane.ParentElement;
+
+            Assert.IsFalse(pane == null || pane.ClassList.Contains("playground-column"), "A box inside the output's column must scroll the output.");
+        }
+
+        return pane;
+    }
+
+    /// <summary>
+    /// Checks whether an element is a stop in the keyboard's tab order: a control or an element with a <c>tabindex</c>, unless
+    /// that is negative
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <returns><see langword="true"/> when the element is a stop</returns>
+    internal static bool IsTabStop(IElement element)
+    {
+        return int.TryParse(element.GetAttribute("tabindex"), out var index)
+                   ? index >= 0
+                   : element.Matches("a[href], button, input, textarea, select");
+    }
+
+    /// <summary>
+    /// Gets the accessible name of an element from the attributes and labels a name is computed from: the text of the elements
+    /// <c>aria-labelledby</c> names, else <c>aria-label</c>, else the text of a <c>label</c> whose <c>for</c> names the element
+    /// when the element is labelable. The two ARIA attributes count only when the element's role may be named: ARIA 1.2
+    /// prohibits naming the roles in <see cref="IsNamingProhibited"/>, and assistive technology may ignore such a name
+    /// </summary>
+    /// <param name="page">The rendered page</param>
+    /// <param name="element">The element</param>
+    /// <returns>The accessible name, or an empty string when it has none</returns>
+    internal static string GetAccessibleName(IRenderedComponent<Home> page, IElement element)
+    {
+        if (IsNamingProhibited(element) == false)
+        {
+            var labelledBy = element.GetAttribute("aria-labelledby");
+
+            if (string.IsNullOrWhiteSpace(labelledBy) == false)
+            {
+                return string.Join(" ",
+                                   labelledBy.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                                             .Select(id => NormalizeWhitespace(page.Find($"[id='{id}']").TextContent)));
+            }
+
+            var label = element.GetAttribute("aria-label");
+
+            if (string.IsNullOrWhiteSpace(label) == false)
+            {
+                return NormalizeWhitespace(label);
+            }
+        }
+
+        var labelable = element.LocalName is "button" or "input" or "meter" or "output" or "progress" or "select" or "textarea";
+
+        if (labelable && string.IsNullOrEmpty(element.Id) == false)
+        {
+            var labels = page.FindAll($"label[for='{element.Id}']");
+
+            return string.Join(" ", labels.Select(item => NormalizeWhitespace(item.TextContent)));
+        }
+
+        return string.Empty;
+    }
+
+    /// <summary>
+    /// Collapses every run of whitespace to one space, so text split across markup lines compares as rendered
+    /// </summary>
+    /// <param name="text">The text to normalize</param>
+    /// <returns>The normalized text</returns>
+    internal static string NormalizeWhitespace(string text)
+    {
+        return Regex.Replace(text, @"\s+", " ", RegexOptions.None, Regex.InfiniteMatchTimeout).Trim();
+    }
+
+    /// <summary>
     /// Enters a text into the input and presses "Format", and waits until the page has finished the work both started
     /// </summary>
     /// <param name="page">The rendered page</param>
@@ -315,6 +441,32 @@ internal static class PlaygroundMarkup
             .GetResult();
 
         return states;
+    }
+
+    /// <summary>
+    /// Determines whether ARIA 1.2 prohibits naming the element's role by <c>aria-label</c> or <c>aria-labelledby</c>. The role
+    /// is the first token of an explicit <c>role</c>; without one, HTML-AAM maps <c>div</c>, <c>pre</c>, and <c>span</c> to
+    /// <c>generic</c>
+    /// </summary>
+    /// <param name="element">The element</param>
+    /// <returns><see langword="true"/> when a name from <c>aria-label</c> or <c>aria-labelledby</c> is prohibited</returns>
+    private static bool IsNamingProhibited(IElement element)
+    {
+        var explicitRole = element.GetAttribute("role")?.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        var role = explicitRole ?? (element.LocalName is "div" or "pre" or "span" ? "generic" : null);
+
+        return role is "caption"
+                    or "code"
+                    or "deletion"
+                    or "emphasis"
+                    or "generic"
+                    or "insertion"
+                    or "none"
+                    or "paragraph"
+                    or "presentation"
+                    or "strong"
+                    or "subscript"
+                    or "superscript";
     }
 
     /// <summary>

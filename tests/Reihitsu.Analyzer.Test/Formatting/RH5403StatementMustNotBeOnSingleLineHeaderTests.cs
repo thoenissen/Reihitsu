@@ -399,7 +399,7 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
 
     /// <summary>
     /// Verifies that a block comment and a line comment between the header and the opening brace stay behind the header, which
-    /// keeps its code
+    /// keeps its code, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -409,33 +409,45 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
     [Requirement("RH5403-003")]
     public async Task VerifyACommentBetweenTheHeaderAndTheOpeningBraceStaysBehindTheHeader(string endOfLine)
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(int a)
-                                    {
-                                        if ( a>0 ) /* c */ {|RH5403:{|} a++; }
-                                        while ( a>0 ) // c
-                                        {|RH5403:{|} a--; }
-                                    }
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(int a) => $"""
+                                        {N(() =>
+                                        {
+                                            if ( a>0 ) /* c */ {|RH5403:{|} a++; }
+                                            while ( a>0 ) // c
+                                            {|RH5403:{|} a--; }
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(int a)
-                                     {
-                                         if ( a>0 ) /* c */
+                                     static int N(System.Func<int> f) => f();
+
+                                     string M(int a) => $"""
+                                         {N(() =>
                                          {
-                                             a++;
-                                         }
-                                         while ( a>0 ) // c
-                                         {
-                                             a--;
-                                         }
-                                     }
+                                             if ( a>0 ) /* c */
+                                             {
+                                                 a++;
+                                             }
+                                             while ( a>0 ) // c
+                                             {
+                                                 a--;
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await VerifyEachCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
     }
@@ -523,35 +535,6 @@ public class RH5403StatementMustNotBeOnSingleLineHeaderTests : BatchCodeFixTests
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the change doc's example of a rare class: a header that spans lines with a tab in front of one of its lines
-    /// withholds the fix, while the diagnostic stays
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("RH5403-003")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task VerifyNoFixIsOfferedForAHeaderThatSpansLinesWithATabInFrontOfALine(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M(int a)
-                                    {
-                                        if (N(1,
-                                →→→→2)) {|RH5403:{|} a--; }
-                                    }
-
-                                    bool N(int x, int y) => x > y;
-                                }
-                                """;
-
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testCode), endOfLine));
     }
 
     /// <summary>

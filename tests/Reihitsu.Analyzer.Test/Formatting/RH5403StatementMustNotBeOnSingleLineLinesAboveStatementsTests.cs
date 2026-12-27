@@ -118,6 +118,52 @@ public class RH5403StatementMustNotBeOnSingleLineLinesAboveStatementsTests : Bat
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind a statement of the else block is no line above the next statement: the fix
+    /// leaves it behind the statement in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("FMT-DOC-014")]
+    public async Task FixKeepsADocumentationCommentThatDocumentsNothingBehindTheStatementInFrontOfIt()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(bool b, int x)
+                                    {
+                                        if (b) {|RH5403:{|} x++; }
+                                        else
+                                        {
+                                            x--; /// c
+                                            x++;
+                                        }
+                                    }
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M(bool b, int x)
+                                     {
+                                         if (b)
+                                         {
+                                             x++;
+                                         }
+                                         else
+                                         {
+                                             x--; /// c
+                                             x++;
+                                         }
+                                     }
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

@@ -729,30 +729,35 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnonymousMemberTests : Ba
     }
 
     /// <summary>
-    /// Verifies that the fix keeps the comments in front of and behind a member whose name it writes where they were
+    /// Verifies that the fix keeps the comments in front of and behind a member whose name it writes where they were, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH2001-012")]
     public async Task VerifyFixKeepsTheCommentsAroundAMemberWhoseNameItWrites()
     {
-        const string testData = """
+        const string testData = """"
                                 class Sample
                                 {
                                     private int {|RH2001:Value|} { get; set; }
 
-                                    object Get() => new { /* a */ Value /* b */ };
+                                    string Get() => $"""
+                                        {new { /* a */ Value /* b */ }}
+                                        """;
                                 }
-                                """;
+                                """";
 
-        const string resultData = """
+        const string resultData = """"
                                   class Sample
                                   {
                                       private int _value;
 
-                                      object Get() => new { /* a */ Value = _value /* b */ };
+                                      string Get() => $"""
+                                          {new { /* a */ Value = _value /* b */ }}
+                                          """;
                                   }
-                                  """;
+                                  """";
 
         await Verify(testData, resultData);
     }

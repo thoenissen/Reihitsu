@@ -497,7 +497,7 @@ internal sealed class KeptParts
         for (var partIndex = 0; partIndex < _parts.Length; partIndex++)
         {
             if (counts[partIndex] != tokens[partIndex].Length
-                || tokens[partIndex].Any(static token => token.IsKind(SyntaxKind.None)))
+                || Array.Exists(tokens[partIndex], static token => token.IsKind(SyntaxKind.None)))
             {
                 tokens[partIndex] = null;
             }

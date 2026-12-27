@@ -480,33 +480,36 @@ public class RH3002StatementMustNotUseUnnecessaryParenthesesReceiverTests : Batc
     [TestMethod]
     public async Task NestedParenthesesAroundConditionalAccessWithCommentInsideTheOuterPairAreFixed()
     {
-        const string testCode = """
-                                public class Test
-                                {
-                                    private Test _o;
-                                    private int _f;
+        const string source = """
+                              public class Test
+                              {
+                                  private Test _o;
+                                  private int _f;
 
-                                    public string Run()
-                                    {
-                                        return (/* note */ {|#0:(_o?._f)|}).ToString();
-                                    }
-                                }
-                                """;
+                                  public string Run()
+                                  {
+                                      return (
+                                          /* note */
+                                          {|RH3002:(_o?._f)|}).ToString();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   public class Test
+                                   {
+                                       private Test _o;
+                                       private int _f;
 
-        const string fixedCode = """
-                                 public class Test
-                                 {
-                                     private Test _o;
-                                     private int _f;
+                                       public string Run()
+                                       {
+                                           return (
+                                               /* note */
+                                               _o?._f).ToString();
+                                       }
+                                   }
+                                   """;
 
-                                     public string Run()
-                                     {
-                                         return (/* note */ _o?._f).ToString();
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testCode, fixedCode, Diagnostics(RH3002StatementMustNotUseUnnecessaryParenthesesAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>

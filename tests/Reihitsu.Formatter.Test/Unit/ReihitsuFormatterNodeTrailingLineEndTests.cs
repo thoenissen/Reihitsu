@@ -10,7 +10,7 @@ using Reihitsu.Formatter.Test.Helpers;
 namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
-/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> and
+/// Tests that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> and
 /// <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> end the target's last line as document formatting does:
 /// the line break that ends the target's trailing trivia in the detected line ending, without whitespace in front of it
 /// </summary>
@@ -79,18 +79,183 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a line break inside the text of a delimited comment behind the target keeps its characters, while the line
-    /// break that ends the trailing trivia is written in the detected line ending
+    /// Verifies the spec example's prose: a line break inside the text of a delimited comment behind the target is written in the
+    /// detected line ending, like the line break that ends the trailing trivia
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-EOL-005")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task LineBreakInsideACommentBehindTheTargetIsWrittenInTheDetectedLineEnding()
+    {
+        const string input = "class C\r\n{\r\n    int P { get { return 1; } } /* a\n       b */\n    int Q { get { return 2; } }\r\n}\r\n";
+        const string expected = "class C\r\n{\r\n    int P\r\n    {\r\n        get\r\n        {\r\n            return 1;\r\n        }\r\n    } /* a\r\n       b */\r\n    int Q { get { return 2; } }\r\n}\r\n";
+
+        await AssertFormatsExactly(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment behind the target loses the whitespace at the end of each of its lines and keeps the whitespace
+    /// in front of its closing <c>*/</c>, and that the whitespace behind it goes as well
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task WhitespaceAtTheEndOfTheLinesOfADelimitedCommentBehindTheTargetIsRemoved()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int P { get { return 1; } } /* c···
+                             ···
+                                    d··· */···
+                                 int Q { get { return 2; } }
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get
+                                        {
+                                            return 1;
+                                        }
+                                    } /* c
+
+                                       d··· */
+                                    int Q { get { return 2; } }
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a comment behind a target that ends the document loses the whitespace at the end of its line, and that no line break
+    /// is added
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task WhitespaceAtTheEndOfACommentBehindATargetThatEndsTheDocumentIsRemoved()
+    {
+        const string input = """
+                             using System;
+
+                             class C { int _a; } // c···
+                             """;
+
+        const string expected = """
+                                using System;
+
+                                class C
+                                {
+                                    int _a;
+                                } // c
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "C", null, expected);
+        await AssertFormatsUnderEveryLineEnding(input.Replace("// c···", "/* c···\n   d */", StringComparison.Ordinal),
+                                                "C",
+                                                null,
+                                                expected.Replace("// c", "/* c\n   d */", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited comment behind the target with code behind it on its line keeps the whitespace at the end of its lines
+    /// and its line break, which is not the document's line ending
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
     [Requirement("FMT-PIPE-010")]
-    public async Task LineBreakInsideACommentBehindTheTargetKeepsItsCharacters()
+    public async Task DelimitedCommentBehindTheTargetWithCodeBehindItIsKeptAsItStands()
     {
-        const string input = "class C\r\n{\r\n    int P { get { return 1; } } /* a\n       b */\n    int Q { get { return 2; } }\r\n}\r\n";
-        const string expected = "class C\r\n{\r\n    int P\r\n    {\r\n        get\r\n        {\r\n            return 1;\r\n        }\r\n    } /* a\n       b */\r\n    int Q { get { return 2; } }\r\n}\r\n";
+        const string input = "class C\r\n{\r\n    int P { get { return 1; } } /* c   \n       d */ int Q { get { return 2; } }\r\n}\r\n";
+        const string expected = "class C\r\n{\r\n    int P\r\n    {\r\n        get\r\n        {\r\n            return 1;\r\n        }\r\n    } /* c   \n       d */ int Q { get { return 2; } }\r\n}\r\n";
 
         await AssertFormatsExactly(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind a target loses the whitespace at its end when the line below it holds a directive, whose own
+    /// whitespace is outside the target and stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    public async Task CommentBehindTheTargetInFrontOfADirectiveLineIsCleanedAndTheDirectiveIsKept()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int P { get { return 1; } } // c···
+                             #pragma warning disable CS0169···
+                                 // d···
+                                 int _q;
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    int P
+                                    {
+                                        get
+                                        {
+                                            return 1;
+                                        }
+                                    } // c
+                                #pragma warning disable CS0169···
+                                    // d···
+                                    int _q;
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "P", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the comment behind a field that the split makes several fields of loses the whitespace at the end of its lines, and
+    /// that its line break is written in the detected line ending
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-PIPE-029")]
+    public async Task CommentBehindASplitFieldLosesTheWhitespaceAtTheEndOfItsLines()
+    {
+        const string input = """
+                             class C
+                             {
+                                 private int _x, _y; /* c···
+                                    d */···
+                                 private int _z; // e···
+                             }
+
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    private int _x;
+                                    private int _y; /* c
+                                       d */
+                                    private int _z; // e···
+                                }
+
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "_y", "C", expected);
     }
 
     /// <summary>
@@ -266,13 +431,13 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec example's prose: whitespace behind a single-line comment behind the target is the comment's text and
-    /// stays
+    /// Verifies the spec example's prose: whitespace at the end of a single-line comment behind the target is removed
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
     [TestMethod]
+    [Requirement("FMT-CLEAN-012")]
     [Requirement("FMT-PIPE-010")]
-    public async Task WhitespaceInsideASingleLineCommentBehindTheTargetStays()
+    public async Task WhitespaceAtTheEndOfASingleLineCommentBehindTheTargetIsRemoved()
     {
         const string input = """
                              class C
@@ -292,7 +457,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
                                         {
                                             return 1;
                                         }
-                                    } // c···
+                                    } // c
                                     int Q { get { return 2; } }
                                 }
 
@@ -443,7 +608,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> leaves no whitespace at the end of a line inside
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> leaves no whitespace at the end of a line inside
     /// its target when a run of spaces stood in front of a single-line documentation comment that the documentation-comment
     /// phase moves onto a line of its own
     /// </summary>
@@ -476,7 +641,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> leaves no whitespace at the end of a line inside
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> leaves no whitespace at the end of a line inside
     /// its target when a run of spaces stood behind the parameter list of a converted method, in front of <c>=&gt;</c>
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
@@ -511,13 +676,88 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies that comments that touch the target in front of it and behind it, and one elsewhere in the document, stay as
+    /// written, while a comment inside the target gets its missing space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task CommentThatTouchesTheTargetStaysAndOneInsideItGetsItsSpace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int _a;
+
+                                 /* b */int N(int a){return N(a/* c */);}// d
+
+                                 int _z;/* e */
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /* b */int N(int a)
+                                    {
+                                        return N(a /* c */);
+                                    }// d
+
+                                    int _z;/* e */
+                                }
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "N", null, expected);
+    }
+
+    /// <summary>
+    /// Verifies that <see cref="ReihitsuFormatter.FormatNodeInDocumentWithContextAsync"/> keeps comments that touch its
+    /// target from outside and comments elsewhere in the context as written, while a comment inside the target gets its
+    /// missing space
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-010")]
+    [Requirement("FMT-SPACE-046")]
+    public async Task WithContextCommentThatTouchesTheTargetStaysAndOneInsideItGetsItsSpace()
+    {
+        const string input = """
+                             class C
+                             {
+                                 int _a;
+
+                                 /* b */int N(int a){return N(a/* c */);}// d
+
+                                 int _z;/* e */
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /* b */int N(int a)
+                                    {
+                                        return N(a /* c */);
+                                    }// d
+
+                                    int _z;/* e */
+                                }
+                                """;
+
+        await AssertFormatsUnderEveryLineEnding(input, "N", "C", expected);
+    }
+
+    /// <summary>
     /// Finds the member declaration that declares the given name: a method, property, type, enum member, or a field that
     /// declares a variable of that name
     /// </summary>
     /// <param name="root">The root to search</param>
     /// <param name="name">The declared name</param>
     /// <returns>The declaration</returns>
-    private static SyntaxNode FindDeclaration(SyntaxNode root, string name)
+    private static MemberDeclarationSyntax FindDeclaration(SyntaxNode root, string name)
     {
         return root.DescendantNodes()
                    .OfType<MemberDeclarationSyntax>()
@@ -559,7 +799,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// </summary>
     /// <param name="inputWithLf">The document text with LF line endings, <c>·</c> marking a space</param>
     /// <param name="targetName">The name the target declares</param>
-    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/></param>
+    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/></param>
     /// <param name="expectedWithLf">The expected text with LF line endings, <c>·</c> marking a space</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task AssertFormatsUnderEveryLineEnding(string inputWithLf, string targetName, string contextName, string expectedWithLf)
@@ -579,7 +819,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// </summary>
     /// <param name="input">The exact document text</param>
     /// <param name="targetName">The name the target declares</param>
-    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/></param>
+    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/></param>
     /// <param name="expected">The exact expected text</param>
     /// <param name="assertsSecondPass">Whether a second pass is asserted to change nothing</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -606,7 +846,7 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
     /// </summary>
     /// <param name="text">The exact document text</param>
     /// <param name="targetName">The name the target declares</param>
-    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/></param>
+    /// <param name="contextName">The name of the context type, or <see langword="null"/> for <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/></param>
     /// <returns>The document's text after formatting</returns>
     private async Task<string> Format(string text, string targetName, string contextName)
     {
@@ -623,11 +863,13 @@ public class ReihitsuFormatterNodeTrailingLineEndTests : FormatterTestsBase
 
             var target = FindDeclaration(root, targetName);
             var result = contextName == null
-                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output
+                             ? (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                  target,
+                                                                                  cancellationToken: TestContext.CancellationToken)).Output
                              : (await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                              target,
                                                                                              FindDeclaration(root, contextName),
-                                                                                             TestContext.CancellationToken)).Output;
+                                                                                             cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }

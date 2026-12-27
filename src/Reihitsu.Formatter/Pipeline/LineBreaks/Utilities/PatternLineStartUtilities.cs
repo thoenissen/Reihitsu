@@ -25,7 +25,7 @@ internal static class PatternLineStartUtilities
     /// <param name="node">The pattern</param>
     /// <param name="rootConstruct">The facts about the construct the node without a parent stands in</param>
     /// <returns><see langword="true"/> if the pattern is introduced by a case label; otherwise, <see langword="false"/></returns>
-    public static bool IsIntroducedByCaseLabel(SyntaxNode node, RootConstruct rootConstruct)
+    public static bool IsIntroducedByCaseLabel(SyntaxNode node, RootConstructs rootConstruct)
     {
         var current = node;
 
@@ -35,7 +35,7 @@ internal static class PatternLineStartUtilities
         }
 
         return current.Parent is CasePatternSwitchLabelSyntax
-               || rootConstruct.IsRootIn(current, RootConstruct.CaseLabelPattern);
+               || rootConstruct.IsRootIn(current, RootConstructs.CaseLabelPattern);
     }
 
     /// <summary>
@@ -68,7 +68,7 @@ internal static class PatternLineStartUtilities
     /// <param name="node">The pattern</param>
     /// <param name="rootConstruct">The facts about the construct the node without a parent stands in</param>
     /// <returns><see langword="true"/> if the pattern keeps its opening delimiter on its line; otherwise, <see langword="false"/></returns>
-    public static bool KeepsOpeningDelimiterOnItsLine(SyntaxNode node, RootConstruct rootConstruct)
+    public static bool KeepsOpeningDelimiterOnItsLine(SyntaxNode node, RootConstructs rootConstruct)
     {
         return StartsSlicePattern(node)
                || IsIntroducedByCaseLabel(node, rootConstruct);
@@ -82,7 +82,7 @@ internal static class PatternLineStartUtilities
     /// <param name="token">The token behind the gap</param>
     /// <param name="rootConstruct">The facts about the construct the node without a parent, reached from the token, stands in</param>
     /// <returns><see langword="true"/> if the token keeps its own line; otherwise, <see langword="false"/></returns>
-    public static bool StartsOwnLine(SyntaxToken token, RootConstruct rootConstruct)
+    public static bool StartsOwnLine(SyntaxToken token, RootConstructs rootConstruct)
     {
         return token.Kind() switch
                {

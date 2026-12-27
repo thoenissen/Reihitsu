@@ -389,7 +389,7 @@ public static class OrderingMoveSafety
     /// </summary>
     /// <param name="directives">Directives of one kind, in the order of the text</param>
     /// <returns><see langword="true"/> if the directives form closed pairs, also when there is none</returns>
-    private static bool FormClosedPairs(IReadOnlyList<DirectiveTriviaSyntax> directives)
+    private static bool FormClosedPairs(List<DirectiveTriviaSyntax> directives)
     {
         if (directives.Count % 2 != 0)
         {
@@ -450,8 +450,8 @@ public static class OrderingMoveSafety
         var between = TextSpan.FromBounds(opening.Span.End, closing.SpanStart);
 
         return ConditionalGroupUnitUtilities.GetConditionalDirectives(opening.SyntaxTree.GetRoot(), between)
-                                            .Any(directive => directive.GetRelatedDirectives()
-                                                                       .Any(related => between.Contains(related.SpanStart) == false));
+                                            .Exists(directive => directive.GetRelatedDirectives()
+                                                                          .Exists(related => between.Contains(related.SpanStart) == false));
     }
 
     #endregion // Methods

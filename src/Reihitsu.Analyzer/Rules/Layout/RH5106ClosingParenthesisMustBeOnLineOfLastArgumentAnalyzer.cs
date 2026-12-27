@@ -1,5 +1,4 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -11,7 +10,7 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Rules.Layout;
 
 /// <summary>
-/// RH5106: Closing parenthesis must be on line of last argument
+/// RH5106: Closing parenthesis or bracket must be on line of last argument
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : DiagnosticAnalyzerBase
@@ -40,30 +39,32 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : Diagno
     #region Methods
 
     /// <summary>
-    /// Checks a parameter list and reports diagnostics when required
+    /// Reports a diagnostic when the closing parenthesis or bracket of a parameter list is not on the line on which the last
+    /// parameter ends, or, in a list without parameters, on the line of the opening one
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="parameterList">Parameter list</param>
-    private void AnalyzeParameterList(SyntaxNodeAnalysisContext context, ParameterListSyntax parameterList)
+    private void AnalyzeParameterList(SyntaxNodeAnalysisContext context, BaseParameterListSyntax parameterList)
     {
-        var closeParenLine = parameterList.CloseParenToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+        var closingToken = SyntaxNodeUtilities.GetClosingToken(parameterList);
+        var closingLine = closingToken.GetLocation().GetLineSpan().StartLinePosition.Line;
         var expectedLine = parameterList.Parameters.Count > 0
                                ? parameterList.Parameters[parameterList.Parameters.Count - 1].GetLocation().GetLineSpan().EndLinePosition.Line
-                               : parameterList.OpenParenToken.GetLocation().GetLineSpan().StartLinePosition.Line;
+                               : SyntaxNodeUtilities.GetOpeningToken(parameterList).GetLocation().GetLineSpan().StartLinePosition.Line;
 
-        if (closeParenLine == expectedLine)
+        if (closingLine == expectedLine)
         {
             return;
         }
 
-        // The formatter refuses to pull the closing parenthesis onto the last argument's line when a comment or
+        // The formatter refuses to pull the closing token onto the last argument's line when a comment or
         // directive sits in the gap, so flagging that shape would leave a permanent diagnostic.
-        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(parameterList.CloseParenToken.GetPreviousToken(), parameterList.CloseParenToken))
+        if (SyntaxTriviaUtilities.WouldJoinAcrossUnjoinableTrivia(closingToken.GetPreviousToken(), closingToken))
         {
             return;
         }
 
-        context.ReportDiagnostic(CreateDiagnostic(parameterList.CloseParenToken.GetLocation()));
+        context.ReportDiagnostic(CreateDiagnostic(closingToken.GetLocation()));
     }
 
     /// <summary>
@@ -73,8 +74,9 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : Diagno
     /// <param name="errorVerdicts">Syntax error verdict per tree</param>
     private void OnParameterList(SyntaxNodeAnalysisContext context, SyntaxTreeErrorVerdictCache errorVerdicts)
     {
-        if (context.Node is not ParameterListSyntax parameterList
-            || ParameterListParentPolicy.IsClosingParenthesisCovered(parameterList) == false)
+        var parameterList = ParameterListLayoutPolicy.GetCheckedParameterList(context.Node);
+
+        if (parameterList == null)
         {
             return;
         }
@@ -97,7 +99,7 @@ public class RH5106ClosingParenthesisMustBeOnLineOfLastArgumentAnalyzer : Diagno
     {
         var errorVerdicts = new SyntaxTreeErrorVerdictCache();
 
-        context.RegisterSyntaxNodeAction(nodeContext => OnParameterList(nodeContext, errorVerdicts), SyntaxKind.ParameterList);
+        context.RegisterSyntaxNodeAction(nodeContext => OnParameterList(nodeContext, errorVerdicts), ParameterListLayoutPolicy.ParameterListKinds);
     }
 
     #endregion // Methods

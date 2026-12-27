@@ -23,7 +23,9 @@ internal static class UsingLeadingTriviaBuilder
     /// <param name="current">Current using directive</param>
     /// <param name="firstLeadingTriviaPrefix">
     /// Trivia that starts the block: the whitespace prefix of the original first using directive, followed by the header
-    /// kept at the top and, when that header ends its line, by the whitespace of the original first directive's line
+    /// kept at the top and, when that header ends its line, by the whitespace of the original first directive's line. Where a
+    /// comment has to start its line behind text that does not end its own, it ends in the line break and the comment's
+    /// whitespace instead (FMT-USING-013)
     /// </param>
     /// <param name="startsNewGroup"><see langword="true"/> if the using starts a new group</param>
     /// <param name="isFirst"><see langword="true"/> if the using is the first directive in the block</param>
@@ -136,6 +138,57 @@ internal static class UsingLeadingTriviaBuilder
     }
 
     /// <summary>
+    /// Inserts documentation comments, each on a line of its own, directly above the line of a using directive and at the
+    /// directive's indentation, below the comments on lines of their own that already lead it (FMT-USING-006)
+    /// </summary>
+    /// <param name="leadingTrivia">Leading trivia of the directive</param>
+    /// <param name="documentationComments">The settled comments, in the order of their lines</param>
+    /// <param name="lineIndentation">The indentation of a directive that did not start its line, or <see langword="null"/> to keep the directive's own</param>
+    /// <param name="endOfLine">Preferred end-of-line sequence</param>
+    /// <param name="isLedByInsertedLine">Whether the first inserted comment is the first trivia that leads the directive</param>
+    /// <returns>The leading trivia with the comments</returns>
+    public static SyntaxTriviaList InsertDocumentationLines(SyntaxTriviaList leadingTrivia,
+                                                            IReadOnlyList<SyntaxTrivia> documentationComments,
+                                                            SyntaxTriviaList? lineIndentation,
+                                                            string endOfLine,
+                                                            out bool isLedByInsertedLine)
+    {
+        var lineStartIndex = leadingTrivia.Count;
+
+        while (lineStartIndex > 0
+               && SyntaxTriviaUtilities.EndsLine(leadingTrivia[lineStartIndex - 1]) == false)
+        {
+            lineStartIndex--;
+        }
+
+        var linesAbove = leadingTrivia.Take(lineStartIndex).ToList();
+        var directiveLine = leadingTrivia.Skip(lineStartIndex).ToList();
+        var indentation = lineIndentation
+                              ?? SyntaxFactory.TriviaList(directiveLine.TakeWhile(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)));
+
+        isLedByInsertedLine = linesAbove.Exists(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia) == false
+                                                                 && trivia.IsKind(SyntaxKind.EndOfLineTrivia) == false) == false;
+
+        // The line break in front of the first line keeps it off the line of the directive in front, also where that
+        // directive's own line does not end: UsingTrailingTriviaBuilder.RequiresSeparatingLineBreak then ends that line
+        var result = isLedByInsertedLine
+                         ? [SyntaxFactory.EndOfLine(endOfLine)]
+                         : linesAbove;
+
+        foreach (var comment in documentationComments)
+        {
+            result.AddRange(indentation);
+            result.Add(comment);
+            result.Add(SyntaxFactory.EndOfLine(endOfLine));
+        }
+
+        result.AddRange(indentation);
+        result.AddRange(directiveLine.SkipWhile(static trivia => trivia.IsKind(SyntaxKind.WhitespaceTrivia)));
+
+        return SyntaxFactory.TriviaList(result);
+    }
+
+    /// <summary>
     /// Gets the whitespace-only prefix from the start of the trivia list
     /// </summary>
     /// <param name="triviaList">Trivia list</param>
@@ -150,6 +203,16 @@ internal static class UsingLeadingTriviaBuilder
         }
 
         return SyntaxFactory.TriviaList(triviaList.Take(firstSignificantTriviaIndex));
+    }
+
+    /// <summary>
+    /// Gets the whitespace at the start of the line on which the first significant trivia of a leading trivia list starts
+    /// </summary>
+    /// <param name="leadingTrivia">Leading trivia that holds significant trivia, which starts its line</param>
+    /// <returns>Trivia list containing only the whitespace</returns>
+    public static SyntaxTriviaList GetFirstLineIndentation(SyntaxTriviaList leadingTrivia)
+    {
+        return GetIndentationTriviaBefore(leadingTrivia, SyntaxTriviaUtilities.FindFirstSignificantTriviaIndex(leadingTrivia));
     }
 
     /// <summary>

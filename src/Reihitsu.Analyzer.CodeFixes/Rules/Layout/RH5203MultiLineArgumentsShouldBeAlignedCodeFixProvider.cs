@@ -53,13 +53,16 @@ public class RH5203MultiLineArgumentsShouldBeAlignedCodeFixProvider : ReihitsuCo
         var alignWhitespace = new string(' ', alignColumn);
 
         var firstToken = argument.GetFirstToken();
-        var newLeadingTrivia = default(SyntaxTriviaList);
-        var startsLine = firstToken.GetPreviousToken().TrailingTrivia.Any(SyntaxKind.EndOfLineTrivia);
+        var previousToken = firstToken.GetPreviousToken();
+        var previousLineCount = CommentLineUtilities.CountLeadingTriviaOnPreviousLine(firstToken);
+        var newLeadingTrivia = SyntaxFactory.TriviaList(firstToken.LeadingTrivia.Take(previousLineCount));
+        var startsLine = CommentLineUtilities.GetPreviousLineEnd(previousToken, firstToken) != null;
         var pendingWhitespace = default(SyntaxTrivia?);
 
-        // A comment that starts its own line in front of the argument moves into the alignment column with it; the
-        // whitespace of every other line, blank lines and directives included, stays as written (RH5203-003)
-        foreach (var trivia in firstToken.LeadingTrivia)
+        // A comment that starts its own line in front of the argument moves into the alignment column with it, a ///
+        // comment with each of its lines; the comments on the line of the token in front and the whitespace of every other
+        // line, blank lines and directives included, stay as written (RH5203-003)
+        foreach (var trivia in firstToken.LeadingTrivia.Skip(previousLineCount))
         {
             if (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
                 && startsLine)
@@ -70,7 +73,7 @@ public class RH5203MultiLineArgumentsShouldBeAlignedCodeFixProvider : ReihitsuCo
             }
 
             if (startsLine
-                && (trivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)))
+                && SyntaxTriviaUtilities.IsCommentTrivia(trivia))
             {
                 newLeadingTrivia = newLeadingTrivia.Add(SyntaxFactory.Whitespace(alignWhitespace));
             }
@@ -80,7 +83,9 @@ public class RH5203MultiLineArgumentsShouldBeAlignedCodeFixProvider : ReihitsuCo
             }
 
             pendingWhitespace = null;
-            newLeadingTrivia = newLeadingTrivia.Add(trivia);
+            newLeadingTrivia = newLeadingTrivia.Add(startsLine && trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                                                        ? DocumentationCommentUtilities.AlignContinuationExteriorMarkers(trivia, alignColumn)
+                                                        : trivia);
             startsLine = trivia.IsKind(SyntaxKind.EndOfLineTrivia)
                          || trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
                          || trivia.IsDirective;

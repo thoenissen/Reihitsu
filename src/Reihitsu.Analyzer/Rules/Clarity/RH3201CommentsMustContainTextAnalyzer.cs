@@ -47,16 +47,14 @@ public class RH3201CommentsMustContainTextAnalyzer : DiagnosticAnalyzerBase
 
         foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true))
         {
-            if (CommentBlockLines.IsEmptyComment(trivia) == false)
+            foreach (var emptyComment in CommentBlockLines.GetEmptyComments(trivia))
             {
-                continue;
-            }
+                lines ??= new CommentBlockLines(root, context.Tree.GetText(context.CancellationToken), context.CancellationToken);
 
-            lines ??= new CommentBlockLines(root, context.Tree.GetText(context.CancellationToken), context.CancellationToken);
-
-            if (lines.IsParagraphBreak(trivia) == false)
-            {
-                context.ReportDiagnostic(CreateDiagnostic(trivia.GetLocation()));
+                if (lines.IsParagraphBreak(emptyComment) == false)
+                {
+                    context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, emptyComment)));
+                }
             }
         }
     }

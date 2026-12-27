@@ -205,6 +205,10 @@ The **cost tests** are the tests of the `Cost` test category (`[TestCategory("Co
 
 `test.sh` passes `--filter "TestCategory!=Cost"` to every project of the default run and to `--project analyzer` and `--project formatter`, and `--project cost` runs `Reihitsu.Analyzer.Test` and then `Reihitsu.Formatter.Test` with `--filter "TestCategory=Cost"`. A caller's `--filter <expression>` narrows either selection: `test.sh` passes `(<expression>)&TestCategory!=Cost`, or `(<expression>)&TestCategory=Cost` under `cost`. The other named selections pass a caller's filter unchanged. A focused run of a cost test therefore goes through `--project cost --filter <expression>`; under `--project analyzer` or `--project formatter` the same filter selects none. CI runs the cost tests on every pull request in their own workflow (`.github/workflows/CostTests.yml`), and the SonarCloud workflow's test loop leaves them out with the same filter.
 
+### The tooling tests in CI
+
+`Reihitsu.Tooling.Test` belongs to the default run, but the SonarCloud workflow leaves it out: many of its tests build and run the repository scripts one after another, which takes several minutes, and the coverage of `Reihitsu.Tooling`, which does not ship, is not measured. CI runs the project on every pull request in its own workflow (`.github/workflows/ToolingTests.yml`) through `scripts/test.sh --project tooling`, and the SonarCloud workflow excludes `src/Reihitsu.Tooling` from its coverage.
+
 ### The line-count rows
 
 The solution build passes the root `reihitsu.json` to the analyzers it loads from `binaries/` (`Directory.Build.props`), so a Release build — `scripts/build.sh`, and the default run, which builds in Release — fails on the repository's own line limits, RH2008 for a method and RH2111 for a type, with test code judged as test code, as the self-hosting scan does. The build runs the analyzers of the last version bump, the scan those built from source, so a change to either rule reaches the build only with the next rebuild of `binaries/`. The **line-count rows** are the self-hosting rows whose name contains `RH2008` or `RH2111`:
@@ -223,7 +227,7 @@ scripts/test.sh --no-build --project selfhosting --filter "Name~RH2008|Name~RH21
 
 `test.sh` runs every test host under a hang timeout of **10 minutes**: when no test in a host starts or finishes for that long, the host is ended and its project fails with `The active Test Run was aborted`, naming the test that was running. A test that blocks forever therefore fails the run about 10 minutes after the last test in its host started or finished — its own start when the host runs tests one at a time, or a later test's when it runs them in parallel — whatever the blocked code checks; a test's own `[Timeout]` with cooperative cancellation stops only code that observes its token. No dump is written. The limit is the VSTest blame collector's (`--blame-hang-timeout 10min --blame-hang-dump-type none`), so it bounds a hang, not the length of a run, and it sits far above the longest single test, the self-hosting rows included.
 
-CI applies the same limit: the build, self-hosting, and cost workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
+CI applies the same limit: the build, self-hosting, cost, and tooling workflows run `test.sh`, and the SonarCloud workflow, which calls `dotnet test` itself to collect coverage, passes the same two arguments to it. Each job also carries a `timeout-minutes` backstop well above its normal duration, for a hang outside a test host.
 
 ## Test-host memory
 
@@ -255,10 +259,10 @@ On Linux, `dotnet test` creates a private directory for each run under `/run/use
 | `configuration` | `Release` or `Debug` |
 | `scope` | `full` for a whole test project, `focused` with `--filter`; `-` for a build |
 | `result` | `success` when `dotnet` exited with 0, otherwise `failure` |
-| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile, and always `-` for a build |
+| `passed`, `failed`, `skipped` | The counts of the `dotnet test` summary line, whatever its indicator (`Passed!`, `Failed!`, or `Skipped!`); `-` when the run printed none, such as a test project that does not compile or a run with `--logger "console;verbosity=normal"`, and always `-` for a build |
 | `role` | The value of `SQUAD_ROLE` |
 
-With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
+With the log on, `test.sh` reads the test output line by line to find the summary, so `dotnet test` writes to a pipe rather than a terminal; standard error and the exit code are unchanged. At `normal` and `detailed` verbosity, whether of the console logger or of `dotnet test`, the run prints a `Total tests:` block instead of the summary line; `test.sh` then logs `-` and never the numbers of a summary-shaped line in a test's own output. One limit remains: when the test host crashes and the run ends with neither, such a line that starts in the first column is still taken for the summary; `result` is `failure` then. The squad points the log into the run's working folder ([`squad/README.md`](../squad/README.md#rules-for-every-role)).
 
 ## The text-only proof
 

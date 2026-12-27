@@ -234,21 +234,20 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     }
 
     /// <summary>
-    /// Verifies that the whitespace of the line on which the owner of a moved brace starts is repeated as written, a tab
-    /// included, for each brace of a chain, under LF and CRLF
+    /// Verifies that no fix is offered for a method in code indented with tabs, because RH5601 reports the tab, under
+    /// LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixRepeatsATabInFrontOfTheOwnersLineForTheMovedBrace(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task NoFixIsOfferedForAMethodIndentedWithTabs(string endOfLine)
     {
         const string testCode = "namespace N\n{\n\tclass C\n\t{\n\t\tvoid M() {|RH5417:{|} } } }";
-        const string fixedCode = "namespace N\n{\n\tclass C\n\t{\n\t\tvoid M()\n  {\n  }\n\t}\n}";
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>
@@ -401,94 +400,51 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     }
 
     /// <summary>
-    /// Verifies the SHARED-FIX-007 example of an ordinary comment in the gap: it belongs to the member's closing brace and
-    /// stays behind it, and the type's closing brace starts the next line, under LF and CRLF
+    /// Verifies the SHARED-FIX-007 example of an ordinary comment in the gap between the member and the type's closing brace: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsACommentInTheGapBehindTheMemberAndMovesTheClosingBrace(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleACommentInTheGapBehindTheMemberWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M() {|RH5417:{|} } /* c */ }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                     } /* c */
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M() {|RH5417:{|} } /* c */ }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that an end-of-line comment behind the moved closing brace stays behind it, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsAnEndOfLineCommentBehindTheMovedClosingBrace(string endOfLine)
-    {
-        const string testCode = """
-                                class C
-                                {
-                                    void M() {|RH5417:{|} } } // c
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                     }
-                                 } // c
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies that a <c>/** */</c> comment in the gap goes with the closing brace to the next line where the document is
-    /// parsed with documentation comments, since it is that brace's leading trivia, and stays behind the member where it is
-    /// not, since it is then an ordinary comment that the member's closing brace owns, under LF and CRLF
+    /// Verifies that a <c>/** */</c> comment in the gap between the member and the closing brace of the type, which documents
+    /// nothing, withholds the fix whether the document is parsed with documentation comments or not, under LF and CRLF
     /// </summary>
     /// <param name="documentationMode">The documentation mode the source is parsed with</param>
     /// <param name="endOfLine">Line break of the document</param>
-    /// <param name="fixedLastLines">The expected last two lines of the result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow(DocumentationMode.Parse, "\n", "    }\n/** c */ }", DisplayName = "Parse, LF")]
-    [DataRow(DocumentationMode.Parse, "\r\n", "    }\n/** c */ }", DisplayName = "Parse, CRLF")]
-    [DataRow(DocumentationMode.Diagnose, "\n", "    }\n/** c */ }", DisplayName = "Diagnose, LF")]
-    [DataRow(DocumentationMode.None, "\n", "    } /** c */\n}", DisplayName = "None, LF")]
-    [DataRow(DocumentationMode.None, "\r\n", "    } /** c */\n}", DisplayName = "None, CRLF")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixPlacesTheLineBreakInFrontOfTheBraceByTheOwnerOfADelimitedDocumentationComment(DocumentationMode documentationMode,
-                                                                                                       string endOfLine,
-                                                                                                       string fixedLastLines)
+    [DataRow(DocumentationMode.Parse, "\n", DisplayName = "Parse, LF")]
+    [DataRow(DocumentationMode.Parse, "\r\n", DisplayName = "Parse, CRLF")]
+    [DataRow(DocumentationMode.Diagnose, "\n", DisplayName = "Diagnose, LF")]
+    [DataRow(DocumentationMode.None, "\n", DisplayName = "None, LF")]
+    [DataRow(DocumentationMode.None, "\r\n", DisplayName = "None, CRLF")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADelimitedDocumentationCommentInFrontOfTheClosingBraceWithholdsTheFix(DocumentationMode documentationMode,
+                                                                                            string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M() {|RH5417:{|} } /** c */ }
-                                """;
-        var fixedCode = "class C\n{\n    void M()\n    {\n" + fixedLastLines;
+        const string source = """
+                              class C
+                              {
+                                  void M() {|RH5417:{|} } /** c */ }
+                              """;
 
-        await Verify(ConvertEndOfLine(testCode, endOfLine),
-                     ConvertEndOfLine(fixedCode, endOfLine),
-                     test => test.SolutionTransforms.Add((solution, projectId) => ApplyDocumentationModeToTestProject(solution,
-                                                                                                                      projectId,
-                                                                                                                      documentationMode)));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
     }
 
     /// <summary>
@@ -583,63 +539,49 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineClosingBraceTest
     }
 
     /// <summary>
-    /// Verifies the SHARED-FIX-007 example on the other side: across a gap whose only line break lies inside a multi-line
-    /// comment, the closing brace does not share the member's line and stays, under LF and CRLF
+    /// Verifies the SHARED-FIX-007 example of a gap whose only line break lies inside a multi-line comment: a comment that
+    /// RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered,
+    /// under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsAClosingBraceBehindAMultiLineComment(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleAMultiLineCommentInFrontOfTheClosingBraceWithholdsTheFix(string endOfLine)
     {
-        const string testCode = """
-                                class C
-                                {
-                                    void M() {|RH5417:{|} } /* a
-                                    b */ }
-                                """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                     } /* a
-                                     b */ }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M() {|RH5417:{|} } /* a
+                                  b */ }
+                              """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies that where the fixed member's chain starts on a line that begins with the tail of a multi-line comment, the
-    /// closing brace stays behind the member, as the members on its lines do, under LF and CRLF
+    /// Verifies that a member behind the closing line of a comment that spans several lines is reported where the closing brace of its type shares
+    /// its line, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-FIX-007")]
-    public async Task FixKeepsTheClosingBraceWhereTheChainStartsOnTheTailOfAComment(string endOfLine)
+    public async Task MemberBehindTheTailOfACommentInFrontOfTheClosingBraceOfItsTypeIsReportedWithoutFix(string endOfLine)
     {
         const string testCode = """
                                 class C
                                 {
-                                    /* a
+                                    /** a
                                     b */ void M() {|RH5417:{|} } }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     /* a
-                                     b */ void M()
-                                     {
-                                     } }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>

@@ -281,9 +281,9 @@ public sealed class BuildConfigurationTests
     {
         // Arrange
         var repositoryRoot = RepositoryRoot.Find();
-        var projectSettings = LoadBuildPropertySettings(repositoryRoot).Where(setting => RepositoryRoot.GetProjectContainerDirectories(repositoryRoot)
-                                                                                                       .Any(directory => IsInDirectory(setting.Path,
-                                                                                                                                       directory)))
+        var projectSettings = LoadBuildPropertySettings(repositoryRoot).Where(setting => Array.Exists(RepositoryRoot.GetProjectContainerDirectories(repositoryRoot),
+                                                                                                      directory => IsInDirectory(setting.Path,
+                                                                                                                                 directory)))
                                                                        .ToList();
 
         // Act
@@ -314,8 +314,8 @@ public sealed class BuildConfigurationTests
                                                                         .ToList();
 
         // Act
-        var configurationsWithoutDocumentation = configurations.Where(configuration => documentationProperties.Any(property => AppliesToConfiguration(property,
-                                                                                                                                                      configuration)) == false)
+        var configurationsWithoutDocumentation = configurations.Where(configuration => documentationProperties.Exists(property => AppliesToConfiguration(property,
+                                                                                                                                                         configuration)) == false)
                                                                .ToList();
 
         // Assert
@@ -485,7 +485,7 @@ public sealed class BuildConfigurationTests
         var appsWithoutOneImport = importsByApp.Where(app => app.Imports.Count != 1)
                                                .Select(app => $"{Path.GetRelativePath(repositoryRoot, app.Directory)} ({app.Imports.Count} imports)")
                                                .ToList();
-        var conditionedImports = importsByApp.Where(app => app.Imports.Any(import => IsConditioned(import.Element)))
+        var conditionedImports = importsByApp.Where(app => app.Imports.Exists(import => IsConditioned(import.Element)))
                                              .Select(app => Path.GetRelativePath(repositoryRoot, app.Directory))
                                              .ToList();
         var importedFiles = importsByApp.SelectMany(app => app.Imports.Select(import => import.Path))
@@ -549,8 +549,8 @@ public sealed class BuildConfigurationTests
         var appDirectories = FindScriptAppDirectories(repositoryRoot);
 
         // Act
-        var violations = LoadBuildPropertySettings(repositoryRoot).Where(setting => appDirectories.Any(directory => IsInDirectory(setting.Path,
-                                                                                                                                  directory))
+        var violations = LoadBuildPropertySettings(repositoryRoot).Where(setting => appDirectories.Exists(directory => IsInDirectory(setting.Path,
+                                                                                                                                     directory))
                                                                                     && IsOwnedByTheSharedBuildFiles(setting.Name))
                                                                   .Select(setting => $"{Path.GetRelativePath(repositoryRoot, setting.Path)}: {setting.Name}")
                                                                   .ToList();
@@ -792,7 +792,7 @@ public sealed class BuildConfigurationTests
                                         .Where(path => RepositoryRoot.IsInBuildOutputPath(repositoryRoot, path) == false);
 
         return rootFiles.Concat(nestedFiles)
-                        .Where(path => extensions.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
+                        .Where(path => Array.Exists(extensions, extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
                         .Select(Path.GetFullPath)
                         .OrderBy(path => path, StringComparer.Ordinal)
                         .ToList();
@@ -810,7 +810,7 @@ public sealed class BuildConfigurationTests
         var buildFileSettings = FindRepositoryFiles(repositoryRoot, _buildFileExtensions).SelectMany(path => XDocument.Load(path)
                                                                                                                       .Descendants()
                                                                                                                       .Where(element => element.HasElements == false)
-                                                                                                                      .Select(element => (Path: path, Name: element.Name.LocalName, Value: element.Value)));
+                                                                                                                      .Select(element => (Path: path, Name: element.Name.LocalName, element.Value)));
         var directiveSettings = FindScriptAppDirectories(repositoryRoot).SelectMany(directory => Directory.EnumerateFiles(directory,
                                                                                                                           "*.cs",
                                                                                                                           SearchOption.TopDirectoryOnly))
@@ -1005,7 +1005,7 @@ public sealed class BuildConfigurationTests
 
         return pattern.StartsWith("*.{", StringComparison.Ordinal)
                && pattern.EndsWith('}')
-               && pattern[3..^1].Split(',').Any(extension => string.Equals(extension.Trim(), "cs", StringComparison.Ordinal));
+               && Array.Exists(pattern[3..^1].Split(','), extension => string.Equals(extension.Trim(), "cs", StringComparison.Ordinal));
     }
 
     /// <summary>

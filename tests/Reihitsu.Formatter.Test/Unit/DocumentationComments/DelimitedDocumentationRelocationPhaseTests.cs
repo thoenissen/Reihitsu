@@ -9,10 +9,10 @@ namespace Reihitsu.Formatter.Test.Unit.DocumentationComments;
 
 /// <summary>
 /// Tests that <see cref="DocumentationCommentFormattingPhase"/>, run on its own, decides where a delimited documentation
-/// comment written behind code starts its line: it starts a new line in front of every such comment that is moved
-/// today, keeps the whitespace in front of it at the end of the line it leaves, which only the cleanup phase removes
+/// comment written behind code starts its line: it starts a new line in front of every such comment that documents
+/// a declaration, keeps the whitespace in front of it at the end of the line it leaves, which only the cleanup phase removes
 /// (FMT-CLEAN-010), keeps the code behind it and its text, inserts no blank line, and leaves every delimited comment
-/// that stays today where it was written. The column of the moved comment belongs to
+/// that documents nothing where it was written. The column of the moved comment belongs to
 /// the indentation phase, so the line comparison ignores the whitespace at the start of each line
 /// </summary>
 [TestClass]
@@ -123,15 +123,16 @@ public class DelimitedDocumentationRelocationPhaseTests
     }
 
     /// <summary>
-    /// Verifies that only the first of two delimited documentation comments behind a field starts a new line, and the
-    /// second stays behind the first
+    /// Verifies that each of two delimited documentation comments behind a field starts a new line, and the documented field
+    /// stays behind the second
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-002")]
     [Requirement("FMT-DOC-001")]
-    public void StartsNewLineOnlyInFrontOfFirstOfTwoDelimitedDocumentationComments()
+    public void StartsNewLineInFrontOfEachOfTwoDelimitedDocumentationComments()
     {
         const string input = "class C\n{\n    int A; /** a */ /** b */ int B;\n}";
-        const string expected = "class C\n{\n    int A; \n    /** a */ /** b */ int B;\n}";
+        const string expected = "class C\n{\n    int A; \n    /** a */ \n    /** b */ int B;\n}";
 
         AssertMoves(input, expected);
     }
@@ -218,29 +219,25 @@ public class DelimitedDocumentationRelocationPhaseTests
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a statement, before the next statement, starts a new line,
-    /// as it does today; no requirement decides this position yet
+    /// Verifies that a delimited documentation comment behind a statement, before the next statement, stays where it was
+    /// written
     /// </summary>
     [TestMethod]
-    public void StartsNewLineInFrontOfDelimitedDocumentationBehindStatement()
+    [Requirement("FMT-DOC-003")]
+    public void KeepsDelimitedDocumentationBehindStatement()
     {
-        const string input = "class C\n{\n    void M(int a)\n    {\n        a = 1; /** d */ a = 2;\n    }\n}";
-        const string expected = "class C\n{\n    void M(int a)\n    {\n        a = 1; \n        /** d */ a = 2;\n    }\n}";
-
-        AssertMoves(input, expected);
+        AssertUnchanged("class C\n{\n    void M(int a)\n    {\n        a = 1; /** d */ a = 2;\n    }\n}");
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a using directive, before the next using directive, starts
-    /// a new line, as it does today; no requirement decides this position yet
+    /// Verifies that a delimited documentation comment behind a using directive, before the next using directive, stays where
+    /// it was written
     /// </summary>
     [TestMethod]
-    public void StartsNewLineInFrontOfDelimitedDocumentationBehindUsingDirective()
+    [Requirement("FMT-DOC-003")]
+    public void KeepsDelimitedDocumentationBehindUsingDirective()
     {
-        const string input = "using System; /** doc */\nusing System.IO;\n\nclass C\n{\n    int A;\n}";
-        const string expected = "using System; \n/** doc */\nusing System.IO;\n\nclass C\n{\n    int A;\n}";
-
-        AssertMoves(input, expected);
+        AssertUnchanged("using System; /** doc */\nusing System.IO;\n\nclass C\n{\n    int A;\n}");
     }
 
     /// <summary>
@@ -277,51 +274,69 @@ public class DelimitedDocumentationRelocationPhaseTests
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment that ends the line of an opening brace stays where it is
+    /// Verifies that a delimited documentation comment that ends the line of an opening brace and documents the member below
+    /// it starts a new line
     /// </summary>
     [TestMethod]
-    [Requirement("FMT-INDENT-006")]
-    public void KeepsDelimitedDocumentationEndingOpeningBraceLine()
+    [Requirement("FMT-DOC-001")]
+    public void StartsNewLineInFrontOfDelimitedDocumentationEndingOpeningBraceLine()
     {
-        AssertUnchanged("class C\n{ /** doc */\n    void M()\n    {\n    }\n}");
+        const string input = "class C\n{ /** doc */\n    void M()\n    {\n    }\n}";
+        const string expected = "class C\n{ \n    /** doc */\n    void M()\n    {\n    }\n}";
+
+        AssertMoves(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind an opening brace with code behind it on the brace's line is
-    /// not moved by the documentation-comment phase
+    /// Verifies that a delimited documentation comment behind an opening brace, with the documented member behind it on the
+    /// brace's line, starts a new line and keeps the member behind it
     /// </summary>
     [TestMethod]
-    public void KeepsDelimitedDocumentationBehindOpeningBraceWithCodeBehindIt()
+    [Requirement("FMT-DOC-001")]
+    public void StartsNewLineInFrontOfDelimitedDocumentationBehindOpeningBraceWithCodeBehindIt()
     {
-        AssertUnchanged("class C { /** d */ void M() { } }");
+        const string input = "class C { /** d */ void M() { } }";
+        const string expected = "class C { \n/** d */ void M() { } }";
+
+        AssertMoves(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a case label stays where it is
+    /// Verifies that a delimited documentation comment behind a case label, which documents nothing, stays where it is
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-003")]
     public void KeepsDelimitedDocumentationBehindCaseLabel()
     {
         AssertUnchanged("class C\n{\n    void M(int v)\n    {\n        switch (v)\n        {\n            case 1: /** d */\n                M(2);\n                break;\n        }\n    }\n}");
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a block comment on a line of its own stays behind that
-    /// comment
+    /// Verifies that a delimited documentation comment behind a block comment on a line of its own, in front of the member it
+    /// documents, starts a new line
     /// </summary>
     [TestMethod]
-    public void KeepsDelimitedDocumentationBehindBlockCommentOnItsOwnLine()
+    [Requirement("FMT-DOC-002")]
+    public void StartsNewLineInFrontOfDelimitedDocumentationBehindBlockCommentOnItsOwnLine()
     {
-        AssertUnchanged("class C\n{\n    int A;\n\n    /* c */ /** d */\n    int B;\n}");
+        const string input = "class C\n{\n    int A;\n\n    /* c */ /** d */\n    int B;\n}";
+        const string expected = "class C\n{\n    int A;\n\n    /* c */ \n    /** d */\n    int B;\n}";
+
+        AssertMoves(input, expected);
     }
 
     /// <summary>
-    /// Verifies that a delimited documentation comment behind a banner comment at the start of the file stays behind it
+    /// Verifies that a delimited documentation comment behind a banner comment at the start of the file, in front of the type
+    /// it documents, starts a new line
     /// </summary>
     [TestMethod]
-    public void KeepsDelimitedDocumentationBehindBannerCommentAtFileStart()
+    [Requirement("FMT-DOC-002")]
+    public void StartsNewLineInFrontOfDelimitedDocumentationBehindBannerCommentAtFileStart()
     {
-        AssertUnchanged("/* banner */ /** doc */\nclass C\n{\n    int A;\n}");
+        const string input = "/* banner */ /** doc */\nclass C\n{\n    int A;\n}";
+        const string expected = "/* banner */ \n/** doc */\nclass C\n{\n    int A;\n}";
+
+        AssertMoves(input, expected);
     }
 
     /// <summary>

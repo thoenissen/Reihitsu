@@ -96,5 +96,80 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagFormatterTe
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter keeps the text of comments on lines of their own that document nothing, and that the rule reports nothing on
+    /// the output
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    [Requirement("FMT-DOC-003")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task TextOfACommentThatDocumentsNothingStaysAndIsNotReported()
+    {
+        const string input = """
+                             using System;
+
+                             class C
+                             {
+                                 void M(int a)
+                                 {
+                                     a++;
+
+                                     ///w
+                                     a--;
+
+                                     ///<summary>Local.</summary>
+                                     a++;
+
+                                     /// <summary>One.</summary><remarks>Two
+                                     /// three</remarks>
+                                     a--;
+                                 }
+
+                                 [Obsolete]
+
+                                 /// <summary>Behind the attribute list.</summary>
+                                 void A()
+                                 {
+                                 }
+
+                                 /// <summary>
+                                 /// Documents _b.
+                                 /// </summary>
+                                 int _b;
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
+    /// <summary>
+    /// Verifies that an inline element that wraps at the top level of a comment is neither reported nor changed by the
+    /// formatter, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("RH8307-002")]
+    public async Task VerifyFormatterLeavesTopLevelInlineElementsUnchanged()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets A
+                                 /// </summary>
+                                 /// <b>Bold
+                                 /// text</b>
+                                 /// <see cref="C">The
+                                 /// </see>
+                                 int A;
+                             }
+                             """;
+
+        await VerifyFormatter(input);
+    }
+
     #endregion // Tests
 }

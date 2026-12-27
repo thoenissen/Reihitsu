@@ -375,7 +375,7 @@ internal static class SpecCatalog
                 continue;
             }
 
-            if (line.StartsWith("#", StringComparison.Ordinal))
+            if (line.StartsWith('#'))
             {
                 current = null;
             }

@@ -11,7 +11,9 @@ namespace Reihitsu.Formatter.Pipeline.HorizontalSpacing.Rewriter;
 /// between adjacent tokens on the same line. It delegates every spacing decision to <see cref="SpacingPolicy"/>, and the
 /// trivia edit to <see cref="TrailingWhitespaceWriter"/> for every gap except the one behind a label's colon: there the
 /// decided count applies to every run of whitespace in the gap, also in front of and between comments (FMT-SPACE-042), so
-/// the rewriter rebuilds that gap's trivia itself
+/// the rewriter rebuilds that gap's trivia itself. The space a comment lacks next to code is no decision about the gap, but
+/// about the comment and the token it touches, so <see cref="CommentSpaceWriter"/> inserts it last (FMT-SPACE-046).
+/// The gaps between the tokens in front of the first token the entry point writes back stay as written
 /// </summary>
 internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
 {
@@ -22,6 +24,12 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     /// </summary>
     private readonly CancellationToken _cancellationToken;
 
+    /// <summary>
+    /// The first token the entry point writes back, or <see langword="default"/> when it writes back everything. The text in
+    /// front of it, its leading trivia included, stays as it stands in the document
+    /// </summary>
+    private readonly SyntaxToken _firstWrittenToken;
+
     #endregion // Fields
 
     #region Constructor
@@ -29,9 +37,14 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Constructor
     /// </summary>
+    /// <param name="firstWrittenToken">
+    /// The first token the entry point writes back, or <see langword="default"/> when it writes back everything. The tokens
+    /// in front of it keep their spacing, and a comment in its leading trivia gets no missing space (FMT-PIPE-010)
+    /// </param>
     /// <param name="cancellationToken">Cancellation token</param>
-    public HorizontalSpacingRewriter(CancellationToken cancellationToken)
+    public HorizontalSpacingRewriter(SyntaxToken firstWrittenToken, CancellationToken cancellationToken)
     {
+        _firstWrittenToken = firstWrittenToken;
         _cancellationToken = cancellationToken;
     }
 
@@ -165,34 +178,16 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
         return token.WithLeadingTrivia(newLeadingTrivia);
     }
 
-    #endregion // Methods
-
-    #region CSharpSyntaxRewriter
-
-    /// <inheritdoc/>
-    public override SyntaxToken VisitToken(SyntaxToken token)
+    /// <summary>
+    /// Applies the spacing decision for the gap behind a token to the whitespace in the token's trailing trivia. A gap with a
+    /// line break stays as it is (FMT-SPACE-001)
+    /// </summary>
+    /// <param name="token">The token to edit</param>
+    /// <param name="originalToken">The same token as it stands in the tree</param>
+    /// <param name="nextToken">The token behind the gap in the tree</param>
+    /// <returns>The token with the gap behind it normalized</returns>
+    private static SyntaxToken NormalizeGapBehindToken(SyntaxToken token, SyntaxToken originalToken, SyntaxToken nextToken)
     {
-        _cancellationToken.ThrowIfCancellationRequested();
-
-        token = base.VisitToken(token);
-
-        if (token.RawKind == 0)
-        {
-            return token;
-        }
-
-        // The gap behind the token is decided from the token as it stands in the tree: a rewritten token is detached, so
-        // it has no parent and no next token for the rules to inspect
-        var originalToken = token;
-        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(originalToken);
-
-        token = NormalizeGapBehindLeadingComment(token);
-
-        if (nextToken.RawKind == 0)
-        {
-            return token;
-        }
-
         if (SyntaxTriviaUtilities.AreSeparatedByEndOfLine(originalToken, nextToken))
         {
             return token;
@@ -228,6 +223,50 @@ internal sealed class HorizontalSpacingRewriter : CSharpSyntaxRewriter
 
         // Collapse multiple consecutive spaces to a single space
         return TrailingWhitespaceWriter.CollapseMultipleTrailingSpaces(token);
+    }
+
+    #endregion // Methods
+
+    #region CSharpSyntaxRewriter
+
+    /// <inheritdoc/>
+    public override SyntaxToken VisitToken(SyntaxToken token)
+    {
+        _cancellationToken.ThrowIfCancellationRequested();
+
+        token = base.VisitToken(token);
+
+        // The entry point keeps the text in front of its first written token as it stands in the document, so a gap changed
+        // there would only move the tokens the indentation phase aligns the written lines to
+        if (token.RawKind == 0
+            || token.SpanStart < _firstWrittenToken.SpanStart)
+        {
+            return token;
+        }
+
+        // The gap behind the token is decided from the token as it stands in the tree: a rewritten token is detached, so
+        // it has no parent and no next token for the rules to inspect
+        var originalToken = token;
+        var nextToken = SyntaxTokenNavigationUtilities.GetNextToken(originalToken);
+
+        token = NormalizeGapBehindLeadingComment(token);
+
+        if (originalToken != _firstWrittenToken)
+        {
+            token = CommentSpaceWriter.InsertMissingSpaceInFront(token, originalToken);
+        }
+
+        if (nextToken.RawKind == 0)
+        {
+            // Behind the last token with text, only the end of the file can still carry a comment that touches the token
+            nextToken = originalToken.GetNextToken(includeZeroWidth: true);
+        }
+        else
+        {
+            token = NormalizeGapBehindToken(token, originalToken, nextToken);
+        }
+
+        return CommentSpaceWriter.InsertMissingSpacesBehind(token, originalToken, nextToken);
     }
 
     #endregion // CSharpSyntaxRewriter

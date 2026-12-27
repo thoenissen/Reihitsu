@@ -1,9 +1,8 @@
 ﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
 using Reihitsu.Analyzer.Base;
+using Reihitsu.Analyzer.Core;
 using Reihitsu.Analyzer.Enumerations;
 using Reihitsu.Core;
 
@@ -44,7 +43,9 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer : Diagnosti
     /// <param name="context">Context</param>
     private void OnParameterList(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not ParameterListSyntax parameterList)
+        var parameterList = ParameterListLayoutPolicy.GetCheckedParameterList(context.Node);
+
+        if (parameterList == null)
         {
             return;
         }
@@ -57,10 +58,10 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer : Diagnosti
         }
 
         // The parameters alone decide whether the list is multi-line; a line break behind the opening or in front of the
-        // closing parenthesis does not (RH5109-001)
+        // closing token does not (RH5109-001)
         if (SyntaxNodeUtilities.IsPartlyWrapped(parameterList.Parameters))
         {
-            context.ReportDiagnostic(CreateDiagnostic(parameterList.OpenParenToken.GetLocation()));
+            context.ReportDiagnostic(CreateDiagnostic(SyntaxNodeUtilities.GetOpeningToken(parameterList).GetLocation()));
         }
     }
 
@@ -73,7 +74,7 @@ public class RH5109ParametersMustBeOnSameLineOrSeparateLinesAnalyzer : Diagnosti
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeAction(OnParameterList, SyntaxKind.ParameterList);
+        context.RegisterSyntaxNodeAction(OnParameterList, ParameterListLayoutPolicy.ParameterListKinds);
     }
 
     #endregion // DiagnosticAnalyzer

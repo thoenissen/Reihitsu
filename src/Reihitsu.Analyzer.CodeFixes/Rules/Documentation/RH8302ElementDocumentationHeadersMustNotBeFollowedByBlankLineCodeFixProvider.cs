@@ -1,15 +1,12 @@
-﻿using System.Collections.Immutable;
-using System.Composition;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using System.Composition;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Documentation;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
 
@@ -18,54 +15,27 @@ namespace Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
 /// </summary>
 [Shared]
 [ExportCodeFixProvider(LanguageNames.CSharp, Name = nameof(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider))]
-public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider : ReihitsuCodeFixProviderBase
+public class RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider : BlankLineSpanRemovalCodeFixProviderBase
 {
-    #region Methods
+    #region Constructor
 
     /// <summary>
-    /// Applies the code fix
+    /// Constructor
     /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="diagnosticSpan">Diagnostic span</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
+    public RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider()
+        : base(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId, CodeFixResources.RH8302Title, removesRun: false)
     {
-        var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-
-        return document.WithText(sourceText.Replace(diagnosticSpan, string.Empty));
     }
 
-    #endregion // Methods
+    #endregion // Constructor
 
-    #region CodeFixProvider
-
-    /// <inheritdoc/>
-    public sealed override ImmutableArray<string> FixableDiagnosticIds => [RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineAnalyzer.DiagnosticId];
+    #region WhitespaceSpanRemovalCodeFixProviderBase
 
     /// <inheritdoc/>
-    public sealed override FixAllProvider GetFixAllProvider()
+    private protected override bool CanOfferFix(SyntaxNode root, TextSpan diagnosticSpan)
     {
-        return WellKnownFixAllProviders.BatchFixer;
+        return FormattingTextAnalysisUtilities.IsBlankLineRequiredForDirective(root, diagnosticSpan.Start, diagnosticSpan.Start) == false;
     }
 
-    #endregion // CodeFixProvider
-
-    #region ReihitsuCodeFixProviderBase
-
-    /// <inheritdoc/>
-    protected sealed override Task RegisterCodeFixesCoreAsync(CodeFixContext context)
-    {
-        foreach (var diagnostic in context.Diagnostics)
-        {
-            context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH8302Title,
-                                                      token => ApplyCodeFixAsync(context.Document, diagnostic.Location.SourceSpan, token),
-                                                      nameof(RH8302ElementDocumentationHeadersMustNotBeFollowedByBlankLineCodeFixProvider)),
-                                    diagnostic);
-        }
-
-        return Task.CompletedTask;
-    }
-
-    #endregion // ReihitsuCodeFixProviderBase
+    #endregion // WhitespaceSpanRemovalCodeFixProviderBase
 }

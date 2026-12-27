@@ -343,7 +343,7 @@ internal sealed class DocumentOrderFixAllProvider : FixAllProvider
                             FixAllScope.Document when context.Document != null => [context.Document],
                             FixAllScope.Project when context.Project != null => context.Project.Documents.ToList(),
                             FixAllScope.Solution => context.Solution.Projects.SelectMany(static project => project.Documents).ToList(),
-                            _ => new List<Document>()
+                            _ => []
                         };
         var solution = context.Solution;
 

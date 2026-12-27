@@ -142,40 +142,6 @@ public class CommentLedLineAlignmentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that the last line of a multi-line comment in front of the call is counted, and the wrapped argument aligns to
-    /// the first argument where that line puts it
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-030")]
-    public void ArgumentAlignsToFirstArgumentBehindTheLastLineOfAMultiLineComment()
-    {
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     /* a
-                                     b */ Call(1,
-                             2);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        /* a
-                                        b */ Call(1,
-                                                  2);
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies the spec sentence: behind a delimited comment that leads the line, a wrapped chain link aligns to the first
     /// link behind the comment
     /// </summary>

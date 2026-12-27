@@ -63,14 +63,14 @@ internal sealed class AccessorListLayout
             return node;
         }
 
-        if (LineBreakDetection.ShouldNormalizeAccessorListBraces(accessorList) == false)
+        if (SyntaxNodeUtilities.IsJoinedAccessorList(accessorList))
         {
-            return SyntaxNodeUtilities.HasAttributedAccessor(accessorList)
-                       ? node
-                       : CollapseAutoAccessorList(node);
+            return CollapseAutoAccessorList(node);
         }
 
-        return LayOutOverSeveralLines(node);
+        return LineBreakDetection.ShouldNormalizeAccessorListBraces(accessorList)
+                   ? LayOutOverSeveralLines(node)
+                   : node;
     }
 
     /// <summary>

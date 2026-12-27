@@ -728,17 +728,17 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     }
 
     /// <summary>
-    /// Verifies that an assignment whose complex element's opening brace stands behind the last line of a multi-line comment is
-    /// reported, and that the fix lays out the code as the formatter lays out the whole document
+    /// Verifies that an assignment whose complex element's opening brace stands behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5304-004")]
-    [Requirement("FMT-PIPE-017")]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-INIT-002")]
     [Requirement("RH5304-002")]
     [Requirement("RH5304-003")]
-    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentIsDetectedAndFixedAsTheFormatterLaysItOut()
+    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -765,20 +765,20 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
-    /// Verifies that a split assignment next to a complex element behind the last line of a multi-line comment is reported, and
-    /// that the fix lays out the code as the formatter lays out the whole document
+    /// Verifies that a split assignment next to a complex element behind the closing line of a comment that spans several lines is
+    /// reported and fixed: the assignment the fix formats does not hold the comment, and the complex element stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5304-001")]
     [Requirement("RH5304-003")]
     [Requirement("RH5304-004")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifySplitAssignmentNextToComplexElementBehindTheLastLineOfAMultiLineCommentIsDetectedAndFixedAsTheFormatterLaysItOut()
+    public async Task VerifySplitAssignmentNextToComplexElementBehindTheLastLineOfAMultiLineCommentIsDetectedAndFixed()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -808,8 +808,36 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                     }
                                 }
                                 """;
+        const string fixedData = """
+                                 using System.Collections.Generic;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+                                 class C
+                                 {
+                                     Dictionary<int, int> D { get; } = new Dictionary<int, int>();
+
+                                     List<int> E { get; } = new List<int>();
+
+                                     void M()
+                                     {
+                                         var a = new C
+                                                 {
+                                                     D = {
+                                                             /* a
+                                                                b */ {
+                                                                         1,
+                                                                         2
+                                                                     }
+                                                         },
+                                                     E = {
+                                                             1
+                                                         }
+                                                 };
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
     }
 
     /// <summary>
@@ -1075,14 +1103,15 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     }
 
     /// <summary>
-    /// Verifies that the fix lays out a split assignment whose object creation element stands behind the last line of a
-    /// multi-line comment as the formatter lays out the whole document
+    /// Verifies that a split assignment whose object creation element stands behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5304-004")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifySplitAssignmentWithObjectCreationElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
+    [Requirement("RH5304-001")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task VerifySplitAssignmentWithObjectCreationElementBehindTheLastLineOfAMultiLineCommentIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -1113,7 +1142,8 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -1260,16 +1290,18 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
     }
 
     /// <summary>
-    /// Verifies that a shifted multi-line comment before an assignment-owned complex expression reports and is fixed
+    /// Verifies that an assignment whose complex element's first expression stands behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-INIT-001")]
     [Requirement("SHARED-INIT-002")]
     [Requirement("RH5304-002")]
     [Requirement("RH5304-003")]
-    [Requirement("RH5304-004")]
-    public async Task VerifyMultilineCommentBeforeAssignmentOwnedComplexExpressionIsDetectedAndFixed()
+    public async Task VerifyMultilineCommentBeforeAssignmentOwnedComplexExpressionIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -1284,7 +1316,7 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                     {
                                         var value = new Example
                                                     {
-                                                        {|#0:Values = {
+                                                        {|RH5304:Values = {
                                                                      {
                                                                      /*
                                                                          Keep key.
@@ -1296,35 +1328,9 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
 
-                                 internal class Data;
-
-                                 internal class Example
-                                 {
-                                     public Dictionary<Data, Data> Values { get; } = [];
-
-                                     private static void Method(Data existingKey, Data existingValue)
-                                     {
-                                         var value = new Example
-                                                     {
-                                                         Values = {
-                                                                      {
-                                                                          /*
-                                                                          Keep key.
-                                                                          */ existingKey,
-                                                                          existingValue
-                                                                      }
-                                                                  }
-                                                     };
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -2774,6 +2780,49 @@ public class RH5304NestedCollectionInitializerAssignmentsShouldBeFormattedCorrec
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an element is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              using System.Collections.Generic;
+
+                              class C { List<string> L { get; } = new();
+                              C _x = new C { {|RH5304:L = { "abcdef", """
+                              →→a
+                              →→  b
+                              →→""" }|} }; }
+                              """";
+        const string fixedSource = """"
+                                   using System.Collections.Generic;
+
+                                   class C { List<string> L { get; } = new();
+                                   C _x = new C { L = {
+                                                          "abcdef",
+                                                          """
+                                                          a
+                                                            b
+                                                          """
+                                                      } }; }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
     #endregion // Tests

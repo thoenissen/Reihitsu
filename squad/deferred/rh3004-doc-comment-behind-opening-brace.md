@@ -43,3 +43,4 @@ Observed with `scripts/apply-fix.sh RH3004 <fixture-dir>` (`fixed`, 1 iteration,
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | rh5022-comment-behind-brace | #2442 |
+| 2026-12-25 | undocumenting-comment-own-line: same output | #2486 |

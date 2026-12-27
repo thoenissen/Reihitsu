@@ -408,6 +408,47 @@ public static class FormattingTextAnalysisUtilities
     }
 
     /// <summary>
+    /// Gets the tabs in a span that RH5601 reports (RH5601-001, RH5601-002): every tab outside the text of a string or
+    /// character literal (<see cref="IsInsideLiteralText"/>), a comment, and disabled text. This is the one statement of which
+    /// tab the rule reports, for its analyzer, its code fix, and the condition that withholds every other code fix
+    /// (SHARED-FIX-015). The trivia of a token is walked once, however many tabs it holds, so the cost is in proportion to the
+    /// length of the text; the tabs are found one after another, so a caller that needs only the first stops there
+    /// </summary>
+    /// <param name="root">Root of the document</param>
+    /// <param name="sourceText">Text of the document</param>
+    /// <param name="span">Span to search</param>
+    /// <returns>The positions of the tabs, in the order of the text</returns>
+    public static IEnumerable<int> GetReportedTabs(SyntaxNode root, SourceText sourceText, TextSpan span)
+    {
+        var position = span.Start;
+
+        while (position < span.End)
+        {
+            if (sourceText[position] != '\t')
+            {
+                position++;
+
+                continue;
+            }
+
+            var token = root.FindToken(position);
+
+            foreach (var codeSpan in GetCodeSpans(token))
+            {
+                for (var index = System.Math.Max(position, codeSpan.Start); index < System.Math.Min(span.End, codeSpan.End); index++)
+                {
+                    if (sourceText[index] == '\t')
+                    {
+                        yield return index;
+                    }
+                }
+            }
+
+            position = token.FullSpan.End;
+        }
+    }
+
+    /// <summary>
     /// Determines whether the specified line is blank
     /// </summary>
     /// <param name="sourceText">Source text</param>
@@ -440,6 +481,31 @@ public static class FormattingTextAnalysisUtilities
 
         return IsOperatorGapViolation(sourceText, previousToken.Span.End, operatorToken.SpanStart)
                || IsOperatorGapViolation(sourceText, operatorToken.Span.End, nextToken.SpanStart);
+    }
+
+    /// <summary>
+    /// Gets the spans of a token and its trivia that are code: the token, unless it is the text of a literal
+    /// (<see cref="IsInsideLiteralText"/>), and each trivia that is neither a comment nor disabled text
+    /// </summary>
+    /// <param name="token">Token to inspect</param>
+    /// <returns>The spans, in the order of the text</returns>
+    private static IEnumerable<TextSpan> GetCodeSpans(SyntaxToken token)
+    {
+        IEnumerable<TextSpan> tokenSpans = IsInsideLiteralText(token, token.SpanStart) ? [] : [token.Span];
+
+        return GetCodeSpans(token.LeadingTrivia).Concat(tokenSpans)
+                                                .Concat(GetCodeSpans(token.TrailingTrivia));
+    }
+
+    /// <summary>
+    /// Gets the spans of the trivia in a list that are neither a comment nor disabled text
+    /// </summary>
+    /// <param name="triviaList">Trivia list to inspect</param>
+    /// <returns>The spans, in the order of the text</returns>
+    private static IEnumerable<TextSpan> GetCodeSpans(SyntaxTriviaList triviaList)
+    {
+        return triviaList.Where(static trivia => SyntaxTriviaUtilities.IsCommentOrDisabledTextTrivia(trivia) == false)
+                         .Select(static trivia => trivia.FullSpan);
     }
 
     /// <summary>

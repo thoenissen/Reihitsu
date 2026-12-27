@@ -83,7 +83,7 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsFormatterTests : Fo
                              }
                              """;
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
-        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                       .Output
                                       .GetRoot(TestContext.CancellationToken)
                                       .ToFullString();
@@ -111,7 +111,7 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsFormatterTests : Fo
                                 }
                                 """;
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
-        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                       .Output
                                       .GetRoot(TestContext.CancellationToken)
                                       .ToFullString();
@@ -133,7 +133,7 @@ public class RH5412EmptyClassesShouldUseSemicolonDeclarationsFormatterTests : Fo
         var tree = CSharpSyntaxTree.ParseText(input,
                                               new CSharpParseOptions(LanguageVersion.CSharp11),
                                               cancellationToken: TestContext.CancellationToken);
-        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken)
+        var actual = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken)
                                       .Output
                                       .GetRoot(TestContext.CancellationToken)
                                       .ToFullString();

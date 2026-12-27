@@ -274,150 +274,172 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies the example of RH5201-002 for a comment that starts its own line: the links behind its closing <c>*/</c> in
-    /// the anchor column are reported — a later call, a link of a chain without a call, and a prefix link together with
-    /// the first call behind it — while a link behind the <c>*/</c> of a comment that starts behind code is the anchor; the
-    /// fix starts every reported link on its own line in one application
+    /// Verifies the shapes of RH5201-002 for a comment that starts its own line: the links behind its closing <c>*/</c> in the
+    /// anchor column are reported — a later call, a link of a chain without a call, and a prefix link together with the first
+    /// call behind it — while a link behind the <c>*/</c> of a comment that starts behind code is the anchor; no code fix is
+    /// offered, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
     [Requirement("RH5201-006")]
-    [Requirement("RH5201-005")]
     [Requirement("SHARED-COMMENT-012")]
-    public async Task VerifyLinksBehindOwnLineCommentTailInAnchorColumnAreReportedAndFixed(string endOfLine)
+    public async Task VerifyLinksBehindOwnLineCommentTailInAnchorColumnAreReportedWithoutFix(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    C Next { get; set; }
-                                    C Self() => this;
+        const string source = """"
+                              class C
+                              {
+                                  C Next { get; set; }
 
-                                    void M(C c)
-                                    {
-                                        var a = c.Self()
-                                                 .Self()
+                                  C Self() => this;
 
-                                                 /* x
-                                                 */ {|#0:.|}Self();
-                                        var b = c.Next
-                                                 .Next
+                                  string M(C c) => $"""
+                                      {c.Self()
+                                        .Self()
 
-                                                 /* x
-                                                 */ {|#1:.|}Next;
-                                        var d = c.Next
+                                        /* x
+                                        */ {|RH5201:.|}Self()}
+                                      {c.Next
+                                        .Next
 
-                                                 /* x
-                                                 */ {|#2:.|}Next{|#3:.|}Self();
-                                        var e = c.Next /* x
-                                            */.Next
-                                              .Self();
-                                    }
-                                }
-                                """;
-        const string resultData = """
-                                  class C
+                                        /* x
+                                        */ {|RH5201:.|}Next}
+                                      {c.Next
+
+                                        /* x
+                                        */ {|RH5201:.|}Next{|RH5201:.|}Self()}
+                                      {c.Next /* x
+                                   */.Next
+                                     .Self()}
+                                      """;
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5201-002: the links behind the closing <c>*/</c> of a comment that starts its own line are
+    /// reported, and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5201-002")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task SpecExampleLinksBehindOwnLineCommentTailOutsideAnInterpolatedStringAreReportedWithoutAFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  C Next { get; set; }
+                                  C Self() => this;
+
+                                  void M(C c)
                                   {
-                                      C Next { get; set; }
-                                      C Self() => this;
+                                      var a = c.Self()
+                                               .Self()
 
-                                      void M(C c)
-                                      {
-                                          var a = c.Self()
-                                                   .Self()
+                                               /* x
+                                               */ {|RH5201:.|}Self();
+                                      var b = c.Next
+                                               .Next
 
-                                                   /* x
-                                                   */
-                                                   .Self();
-                                          var b = c.Next
-                                                   .Next
+                                               /* x
+                                               */ {|RH5201:.|}Next;
+                                      var d = c.Next
 
-                                                   /* x
-                                                   */
-                                                   .Next;
-                                          var d = c.Next
+                                               /* x
+                                               */ {|RH5201:.|}Next{|RH5201:.|}Self();
+                                      var e = c.Next /* x
+                                          */.Next
+                                            .Self();
+                                      var f = c.Self()
+                                               .Self()
 
-                                                   /* x
-                                                   */
-                                                   .Next
-                                                   .Self();
-                                          var e = c.Next /* x
-                                              */.Next
-                                                .Self();
-                                      }
+                                               /* x
+                                               */ /* y */ {|RH5201:.|}Self();
+                                      var g = c.Self()
+                                               .Self()
+
+                                               /* w */ /* x
+                                               */ {|RH5201:.|}Self();
                                   }
-                                  """;
+                              }
+                              """;
 
-        await VerifyFix(ConvertEndOfLine(testData, endOfLine), ConvertEndOfLine(resultData, endOfLine), 4, 3);
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
-    /// Verifies the example of RH5201-002 for a second comment between the closing <c>*/</c> of a comment that starts its
-    /// own line and the link: the link is reported although the <c>*/</c> stands in the anchor column, and the fix starts
-    /// it on its own line behind both comments
+    /// Verifies the example of RH5201-002 for a second comment between the closing <c>*/</c> of a comment that starts its own
+    /// line and the link: the link is reported although the <c>*/</c> stands in the anchor column, and no code fix is offered,
+    /// in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
-    [Requirement("RH5201-005")]
-    public async Task VerifyLinkBehindSecondCommentBehindOwnLineCommentTailInAnchorColumnIsReportedAndFixed(string endOfLine)
+    public async Task VerifyLinkBehindSecondCommentBehindOwnLineCommentTailInAnchorColumnIsReportedWithoutFix(string endOfLine)
     {
-        const string body = """
-                                    var f = c.Self()
-                                             .Self()
+        const string source = """"
+                              class C
+                              {
+                                  C Next { get; set; }
 
-                                             /* x
-                                             */ /* y */ {|#0:.|}Self();
-                            """;
-        const string fixedBody = """
-                                         var f = c.Self()
-                                                  .Self()
+                                  C Self() => this;
 
-                                                  /* x
-                                                  */ /* y */
-                                                  .Self();
-                                 """;
+                                  string M(C c) => $"""
+                                      {c.Self()
+                                        .Self()
 
-        await VerifyFix(InChainClass(body, endOfLine), InChainClass(fixedBody, endOfLine), 1, 1);
+                                        /* x
+                                        */ /* y */ {|RH5201:.|}Self()}
+                                      """;
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
-    /// Verifies the example of RH5201-002 for a comment that starts behind another comment on its own line: the link behind
-    /// its closing <c>*/</c> is reported although the <c>*/</c> stands in the anchor column, and the fix starts it on its
-    /// own line
+    /// Verifies the example of RH5201-002 for a comment that starts behind another comment on its own line: the link behind its
+    /// closing <c>*/</c> is reported although the <c>*/</c> stands in the anchor column, and no code fix is offered, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
-    [Requirement("RH5201-005")]
-    public async Task VerifyLinkBehindTailOfCommentStartingBehindOwnLineCommentInAnchorColumnIsReportedAndFixed(string endOfLine)
+    public async Task VerifyLinkBehindTailOfCommentStartingBehindOwnLineCommentInAnchorColumnIsReportedWithoutFix(string endOfLine)
     {
-        const string body = """
-                                    var g = c.Self()
-                                             .Self()
+        const string source = """"
+                              class C
+                              {
+                                  C Next { get; set; }
 
-                                             /* w */ /* x
-                                             */ {|#0:.|}Self();
-                            """;
-        const string fixedBody = """
-                                         var g = c.Self()
-                                                  .Self()
+                                  C Self() => this;
 
-                                                  /* w */ /* x
-                                                  */
-                                                  .Self();
-                                 """;
+                                  string M(C c) => $"""
+                                      {c.Self()
+                                        .Self()
 
-        await VerifyFix(InChainClass(body, endOfLine), InChainClass(fixedBody, endOfLine), 1, 1);
+                                        /* w */ /* x
+                                        */ {|RH5201:.|}Self()}
+                                      """;
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -447,8 +469,9 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
     }
 
     /// <summary>
-    /// Verifies that the first call behind a first link that a block comment in front of it holds below the root is
-    /// reported, and that the fix starts it on its own line in the column the comment's line starts in
+    /// Verifies that the first call behind a first link that a block comment in front of it holds below the root is reported,
+    /// and that the fix starts it on its own line in the column the comment's line starts in, in an interpolated string that
+    /// spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -459,50 +482,71 @@ public class RH5201MethodChainsShouldBeAlignedFirstCallTests : BatchCodeFixTests
     [Requirement("RH5201-005")]
     public async Task VerifyFirstCallBehindFirstLinkHeldByBlockCommentInFrontOfItIsReportedAndFixed(string endOfLine)
     {
-        const string body = """
-                                    var a = c
-                                            /* x */ .Next{|#0:.|}Self();
-                            """;
-        const string fixedBody = """
-                                         var a = c
-                                                 /* x */ .Next
-                                                 .Self();
-                                 """;
+        const string source = """"
+                              class C
+                              {
+                                  C Next { get; set; }
 
-        await VerifyFix(InChainClass(body, endOfLine), InChainClass(fixedBody, endOfLine), 1, 1);
+                                  C Self() => this;
+
+                                  string M(C c) => $"""
+                                      {c
+                                       /* x */ .Next{|RH5201:.|}Self()}
+                                      """;
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       C Next { get; set; }
+
+                                       C Self() => this;
+
+                                       string M(C c) => $"""
+                                           {c
+                                            /* x */ .Next
+                                            .Self()}
+                                           """;
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     /// <summary>
-    /// Verifies that the chain's first link behind the closing <c>*/</c> of a comment that starts its own line below the
-    /// root, with the <c>*/</c> in the root's column, is not reported, because the rule leaves the first link to the rules
-    /// that govern it; only the first call behind it is reported, and the fix starts that call on its own line and keeps the
-    /// first link behind the <c>*/</c>
+    /// Verifies that the chain's first link behind the closing <c>*/</c> of a comment that starts its own line below the root,
+    /// with the <c>*/</c> in the root's column, is not reported, because the rule leaves the first link to the rules that
+    /// govern it; only the first call behind it is reported, and no code fix is offered, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-006")]
-    [Requirement("RH5201-005")]
     [Requirement("RH5201-002")]
     [Requirement("SHARED-CHAIN-004")]
     [Requirement("SHARED-CHAIN-005")]
     public async Task VerifyFirstLinkBehindOwnLineCommentTailInRootColumnIsNotReported(string endOfLine)
     {
-        const string body = """
-                                    var a = c
-                                            /* x
-                                            */ .Next{|#0:.|}Self();
-                            """;
-        const string fixedBody = """
-                                         var a = c
-                                                 /* x
-                                                 */ .Next
-                                                 .Self();
-                                 """;
+        const string source = """"
+                              class C
+                              {
+                                  C Next { get; set; }
 
-        await VerifyFix(InChainClass(body, endOfLine), InChainClass(fixedBody, endOfLine), 1, 1);
+                                  C Self() => this;
+
+                                  string M(C c) => $"""
+                                      {c
+                                       /* x
+                                       */ .Next{|RH5201:.|}Self()}
+                                      """;
+                              }
+                              """";
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>

@@ -266,12 +266,12 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
                                    "\n",
                                    "internal class TestClass\n",
                                    "{\n",
-                                   "\t///  spaced /// content\n",
+                                   "    ///  spaced /// content\n",
                                    "    internal void TestMethod()\n",
                                    "    {\n",
                                    "    }\n",
                                    "}\n");
-        var expected = source.Replace("\t///  spaced", "\t//  spaced");
+        var expected = source.Replace("    ///  spaced", "    //  spaced");
 
         var actual = await ApplyCodeFixAsync(source);
 
@@ -740,6 +740,39 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer
                                    "}\n");
 
         await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered for a <c>///</c> comment behind code
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentBehindCodeIsNotWithheldForItself(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M(int a)
+                                  {
+                                      a++; {|RH8401:///|} slashes
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(int a)
+                                       {
+                                           a++; // slashes
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

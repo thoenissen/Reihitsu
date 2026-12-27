@@ -76,20 +76,19 @@ internal static class CasingRenameSafetyUtilities
     }
 
     /// <summary>
-    /// Determines whether a rename changes the projects it reaches unsafely: a document it changes holds code that
-    /// another build configuration hides (SHARED-FIX-012), or a project it changes, or one that depends on such a
-    /// project, gains a compile error or a change to the properties the compiler declares for positional record parameters
+    /// Determines whether a rename changes a document that holds code another build configuration hides (SHARED-FIX-012)
     /// </summary>
     /// <param name="solution">Solution before the rename</param>
     /// <param name="renamedSolution">Solution after the rename</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the rename changes the projects unsafely; otherwise, <see langword="false"/></returns>
-    internal static async Task<bool> ChangesProjectsUnsafelyAsync(Solution solution, Solution renamedSolution, CancellationToken cancellationToken)
+    /// <returns><see langword="true"/> if a changed document holds a hiding carrier; otherwise, <see langword="false"/></returns>
+    internal static async Task<bool> ChangesDocumentWithHidingCarrierAsync(Solution solution,
+                                                                           Solution renamedSolution,
+                                                                           CancellationToken cancellationToken)
     {
-        var projectChanges = renamedSolution.GetChanges(solution).GetProjectChanges().ToList();
-
-        // No document the rename changes may hold code that another build configuration hides (SHARED-FIX-012)
-        foreach (var changedDocumentId in projectChanges.SelectMany(static changes => changes.GetChangedDocuments()))
+        foreach (var changedDocumentId in renamedSolution.GetChanges(solution)
+                                                         .GetProjectChanges()
+                                                         .SelectMany(static changes => changes.GetChangedDocuments()))
         {
             var document = solution.GetDocument(changedDocumentId);
 
@@ -100,7 +99,24 @@ internal static class CasingRenameSafetyUtilities
             }
         }
 
-        var affectedProjectIds = ExcludedCodeUtilities.GetDependentProjectIds(solution, projectChanges.Select(static changes => changes.ProjectId));
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether a rename changes the projects it reaches unsafely: a project it changes, or one that depends on
+    /// such a project, gains a compile error or a change to the properties the compiler declares for positional record
+    /// parameters
+    /// </summary>
+    /// <param name="solution">Solution before the rename</param>
+    /// <param name="renamedSolution">Solution after the rename</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the rename changes the projects unsafely; otherwise, <see langword="false"/></returns>
+    internal static async Task<bool> ChangesProjectsUnsafelyAsync(Solution solution, Solution renamedSolution, CancellationToken cancellationToken)
+    {
+        var affectedProjectIds = ExcludedCodeUtilities.GetDependentProjectIds(solution,
+                                                                              renamedSolution.GetChanges(solution)
+                                                                                             .GetProjectChanges()
+                                                                                             .Select(static changes => changes.ProjectId));
 
         return await HasAddedCompileErrorsAsync(solution, renamedSolution, affectedProjectIds, cancellationToken).ConfigureAwait(false)
                || await ChangesPositionalPropertiesAsync(solution, renamedSolution, affectedProjectIds, cancellationToken).ConfigureAwait(false);

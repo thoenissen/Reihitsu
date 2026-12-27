@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -384,33 +385,59 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
     }
 
     /// <summary>
-    /// Verifying the specification example: a raw string literal whose content line and closing quotes are indented with
-    /// tabs moves with the statements, so the tabs in front of its lines withhold the fix
+    /// Verifies the specification example: a raw string literal indented with tabs moves four columns with its opening quotes
+    /// and keeps its value, and the later line of a verbatim string keeps its column and its tab, under LF and CRLF
     /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("RH7004-007")]
-    public async Task NoCodeFixForAMovingRawStringIndentedWithTabs()
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleTabsInFrontOfTheLinesOfAStringKeepTheFix(string endOfLine)
     {
-        var source = ExpandWhitespaceMarkers(""""
-                                             using System.IO;
+        const string source = """"
+                              using System.IO;
 
-                                             class C
-                                             {
-                                                 string M()
-                                                 {
-                                                     {|RH7004:using|} var s = new MemoryStream();
-                                                     var t = """
-                                             →→a
-                                             →→""";
+                              class C
+                              {
+                                  string M()
+                                  {
+                                      {|RH7004:using|} var s = new MemoryStream();
+                                      var t = """
+                              →→a
+                              →→""";
+                                      var u = @"b
+                              →c";
 
-                                                     return t;
-                                                 }
-                                             }
-                                             """");
+                                      return t + u;
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   using System.IO;
 
-        await VerifyNoCodeFixIsOffered(source);
-        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source));
+                                   class C
+                                   {
+                                       string M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                               var t = """
+                                       →→a
+                                       →→""";
+                                               var u = @"b
+                                   →c";
+
+                                               return t + u;
+                                           }
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
@@ -422,7 +449,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH7004-007")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
     public async Task TabInFrontOfTheLinesOfARawStringThatKeepsItsLinesKeepsTheFix(string endOfLine)
     {
         var source = ExpandWhitespaceMarkers(""""
@@ -473,7 +501,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH7004-007")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
     public async Task TabInFrontOfTheLaterLineOfAVerbatimStringKeepsTheFix(string endOfLine)
     {
         var source = ExpandWhitespaceMarkers("""
@@ -520,7 +549,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH7004-007")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("SHARED-FIX-015")]
     public async Task TabInFrontOfTheLaterLineOfACommentKeepsTheFix(string endOfLine)
     {
         var source = ExpandWhitespaceMarkers("""
@@ -1293,8 +1323,8 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH7004-007")]
     [Requirement("RH7004-008")]
+    [Requirement("SHARED-FIX-015")]
     public async Task WhitespaceOnlyContentLineOfAMovingRawStringWithATabMovesWithIt(string endOfLine)
     {
         var source = ExpandWhitespaceMarkers(""""
@@ -1908,6 +1938,38 @@ public class RH7004UsingDeclarationsShouldNotBeUsedMovedStringsAndCommentsTests 
                                                   """");
 
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifying that a <c>///</c> or <c>/** */</c> comment behind a using declaration that is the last statement of a block in a hole
+    /// of an interpolated string that spans lines, where RH5104 does not report the comment, withholds the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Comment under test</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// r")]
+    [DataRow("/** r */")]
+    [Requirement("RH7004-007")]
+    public async Task DocumentationCommentBehindALastUsingDeclarationInAnInterpolationWithholdsTheFix(string comment)
+    {
+        const string testCode = """"
+                                using System;
+                                using System.IO;
+
+                                class C
+                                {
+                                    static string Run(Action f) => "";
+
+                                    string M() => $"""
+                                        {Run(() =>
+                                        {
+                                            {|RH7004:using|} var s = new MemoryStream(); COMMENT
+                                        })}
+                                        """;
+                                }
+                                """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode.Replace("COMMENT", comment, StringComparison.Ordinal));
     }
 
     #endregion // Tests

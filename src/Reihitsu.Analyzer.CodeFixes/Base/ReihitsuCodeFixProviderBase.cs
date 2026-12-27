@@ -1,11 +1,15 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeActions;
 using Microsoft.CodeAnalysis.CodeFixes;
 
+using Reihitsu.Analyzer.CodeFixes.Core;
+using Reihitsu.Core;
 using Reihitsu.Formatter;
 using Reihitsu.Formatter.Utilities;
 
@@ -14,10 +18,15 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// <summary>
 /// The base of every code-fix provider and the one owner of whether a document lets a fix be offered at all: it decides it
 /// before any fix registers, and a Fix All that does not register its fixes asks it for each document through
-/// <see cref="CreateFixAllProvider"/>, or, for the casing Fix All, which changes several documents per fix, through
+/// <c>CreateFixAllProvider</c>, or, for the casing Fix All, which changes several documents per fix, through
+/// <c>MayOfferFixesAsync</c> for the document of each diagnostic, <c>ChangesCommentLineAsync</c> for the fix of each diagnostic, and
 /// <c>HoldsHidingCarrierAsync</c> for each changed document. No fix is offered in a document that holds code another build configuration hides
-/// (SHARED-FIX-012), and no fix whose result the formatter lays out is offered in a document the formatter declines because of
-/// a syntax error (SHARED-FIX-011). Both answers are the formatter's own
+/// (SHARED-FIX-012), no fix but the one of RH5601 is offered in a document that holds a tab RH5601 reports (SHARED-FIX-015), and
+/// no fix whose result the formatter lays out is offered in a document the formatter declines because of a syntax error
+/// (SHARED-FIX-011). The first and the last answer are the formatter's own; the second is
+/// <see cref="FormattingTextAnalysisUtilities.GetReportedTabs"/>, which RH5601's analyzer reports from. It also withholds each
+/// single fix, but those of five rules, whose result changes a line on which a comment stands that RH5104 reports
+/// (SHARED-FIX-017)
 /// </summary>
 public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 {
@@ -33,6 +42,16 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// </summary>
     private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _syntaxErrorVerdicts = new();
 
+    /// <summary>
+    /// Whether a syntax tree holds a tab RH5601 reports, computed once per tree
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _reportedTabVerdicts = new();
+
+    /// <summary>
+    /// The blocks of lines of a syntax tree on which a comment stands that RH5104 reports, computed once per tree
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<ImmutableArray<(int Start, int End)>>> _commentLineBlocks = new();
+
     #endregion // Fields
 
     #region Properties
@@ -42,6 +61,18 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// error (FMT-PIPE-005), so that the fix is not offered in such a document (SHARED-FIX-011)?
     /// </summary>
     protected virtual bool FormatsThroughFormatter => false;
+
+    /// <summary>
+    /// Is the fix not offered in a document that holds a tab RH5601 reports (SHARED-FIX-015)? Only the fix of RH5601, which
+    /// removes these tabs, says no
+    /// </summary>
+    protected virtual bool IsWithheldForReportedTabs => true;
+
+    /// <summary>
+    /// Is the fix not offered when it would change a line on which a comment stands that RH5104 reports (SHARED-FIX-017)? Only
+    /// the fixes that correct or move such a comment, and the fix of RH5601, which has to run first, say no
+    /// </summary>
+    protected virtual bool IsWithheldForCommentsOnChangedLines => true;
 
     #endregion // Properties
 
@@ -65,11 +96,26 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
     /// <summary>
     /// Creates a Fix All provider that applies the provider's fixes to one document at a time without registering them, and
-    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012)
+    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). When the
+    /// result for all diagnostics changes a line of a comment that RH5104 reports, the diagnostics whose own fix is withheld
+    /// for it are left out (SHARED-FIX-017)
     /// </summary>
     /// <param name="fixAllAsync">Applies every fix of the given diagnostics to a document in which a fix may be offered</param>
-    /// <returns>The Fix All provider</returns>
+    /// <returns>The Fix All provider, for the scopes document, project, and solution</returns>
     protected FixAllProvider CreateFixAllProvider(Func<FixAllContext, Document, ImmutableArray<Diagnostic>, Task<Document>> fixAllAsync)
+    {
+        return CreateFixAllProvider(fixAllAsync, [FixAllScope.Document, FixAllScope.Project, FixAllScope.Solution]);
+    }
+
+    /// <summary>
+    /// Creates a Fix All provider as <see cref="CreateFixAllProvider(Func{FixAllContext, Document, ImmutableArray{Diagnostic}, Task{Document}})"/>
+    /// does, for the given scopes
+    /// </summary>
+    /// <param name="fixAllAsync">Applies every fix of the given diagnostics to a document in which a fix may be offered</param>
+    /// <param name="supportedScopes">Scopes the Fix All is offered for</param>
+    /// <returns>The Fix All provider</returns>
+    protected FixAllProvider CreateFixAllProvider(Func<FixAllContext, Document, ImmutableArray<Diagnostic>, Task<Document>> fixAllAsync,
+                                                  ImmutableArray<FixAllScope> supportedScopes)
     {
         return FixAllProvider.Create(async (context, document, diagnostics) =>
                                      {
@@ -78,8 +124,26 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
                                              return document;
                                          }
 
-                                         return await fixAllAsync(context, document, diagnostics).ConfigureAwait(false);
-                                     });
+                                         var changedDocument = await fixAllAsync(context, document, diagnostics).ConfigureAwait(false);
+
+                                         // Each diagnostic costs an application of its own fix, so they are told apart only when there is something to leave out
+                                         if (IsWithheldForCommentsOnChangedLines == false
+                                             || await ChangesCommentLineAsync(document,
+                                                                              changedDocument.Project.Solution,
+                                                                              context.CancellationToken).ConfigureAwait(false) == false)
+                                         {
+                                             return changedDocument;
+                                         }
+
+                                         var fixableDiagnostics = await GetDiagnosticsWithoutCommentLineChangeAsync(document,
+                                                                                                                    diagnostics,
+                                                                                                                    context.CancellationToken).ConfigureAwait(false);
+
+                                         return fixableDiagnostics.IsEmpty
+                                                    ? document
+                                                    : await fixAllAsync(context, document, fixableDiagnostics).ConfigureAwait(false);
+                                     },
+                                     supportedScopes);
     }
 
     /// <summary>
@@ -89,6 +153,100 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// <param name="context">The code-fix context</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     protected abstract Task RegisterCodeFixesCoreAsync(CodeFixContext context);
+
+    /// <summary>
+    /// Determines whether a changed solution changes a line of the document on which a comment stands that RH5104 reports, so
+    /// that the fix may not be offered (SHARED-FIX-017). A comment in another document does not count, and neither does one in
+    /// a document that the fix only renames
+    /// </summary>
+    /// <param name="document">Document of the diagnostic</param>
+    /// <param name="changedSolution">Solution the fix gives</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if such a line is changed; otherwise, <see langword="false"/></returns>
+    private protected static async Task<bool> ChangesCommentLineAsync(Document document,
+                                                                      Solution changedSolution,
+                                                                      CancellationToken cancellationToken)
+    {
+        var blocks = await GetCommentLineBlocksAsync(document, cancellationToken).ConfigureAwait(false);
+
+        if (blocks.IsEmpty
+            || changedSolution.GetDocument(document.Id) is not { } changedDocument)
+        {
+            return false;
+        }
+
+        // A document that holds such a comment has a syntax tree, and the fix does not change its language
+        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+        var changedSyntaxTree = await changedDocument.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+
+        return ReportedCommentLineUtilities.ChangesBlock(ReportedCommentLineUtilities.GetComparedText(syntaxTree, cancellationToken),
+                                                         blocks,
+                                                         ReportedCommentLineUtilities.GetComparedText(changedSyntaxTree, cancellationToken));
+    }
+
+    /// <summary>
+    /// Determines whether a document holds a comment that RH5104 reports, whatever the configuration of the rule
+    /// </summary>
+    /// <param name="document">The document</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the document holds such a comment; otherwise, <see langword="false"/></returns>
+    private protected static async Task<bool> HoldsReportedCommentAsync(Document document, CancellationToken cancellationToken)
+    {
+        return (await GetCommentLineBlocksAsync(document, cancellationToken).ConfigureAwait(false)).IsEmpty == false;
+    }
+
+    /// <summary>
+    /// Determines whether the provider's fixes may be offered for the diagnostics of a document: not in a document that holds a
+    /// hiding carrier (SHARED-FIX-012), not in one that holds a tab RH5601 reports, except for the fix of RH5601
+    /// (SHARED-FIX-015), and, for a fix whose result the formatter lays out, not in a document with a syntax error
+    /// (SHARED-FIX-011)
+    /// </summary>
+    /// <param name="document">The document</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if a fix may be offered in the document; otherwise, <see langword="false"/></returns>
+    private protected async Task<bool> MayOfferFixesAsync(Document document, CancellationToken cancellationToken)
+    {
+        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+
+        return syntaxTree != null
+               && HoldsHidingCarrier(syntaxTree, cancellationToken) == false
+               && (IsWithheldForReportedTabs == false || HoldsReportedTab(syntaxTree, cancellationToken) == false)
+               && (FormatsThroughFormatter == false || HasSyntaxErrors(syntaxTree) == false);
+    }
+
+    /// <summary>
+    /// Gets the blocks of lines of a document on which a comment stands that RH5104 reports, reusing them for a tree that was
+    /// asked before
+    /// </summary>
+    /// <param name="document">The document</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The first and the last line of each block</returns>
+    private static async Task<ImmutableArray<(int Start, int End)>> GetCommentLineBlocksAsync(Document document, CancellationToken cancellationToken)
+    {
+        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+
+        return syntaxTree == null
+                   ? []
+                   : _commentLineBlocks.GetValue(syntaxTree,
+                                                 tree => new StrongBox<ImmutableArray<(int Start, int End)>>(ReportedCommentLineUtilities.GetCommentLineBlocks(tree,
+                                                                                                                                                               cancellationToken))).Value;
+    }
+
+    /// <summary>
+    /// Determines whether applying a code action changes a line of the document on which a comment stands that RH5104 reports.
+    /// The action is applied and its result compared, so the answer needs no knowledge of the fix
+    /// </summary>
+    /// <param name="document">Document of the diagnostic</param>
+    /// <param name="action">Code action</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if such a line is changed; otherwise, <see langword="false"/></returns>
+    private static async Task<bool> ActionChangesCommentLineAsync(Document document, CodeAction action, CancellationToken cancellationToken)
+    {
+        var operations = await action.GetOperationsAsync(cancellationToken).ConfigureAwait(false);
+
+        return operations.OfType<ApplyChangesOperation>().FirstOrDefault() is { } operation
+               && await ChangesCommentLineAsync(document, operation.ChangedSolution, cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Determines whether a syntax tree holds a hiding carrier, reusing the verdict for a tree that was asked before
@@ -114,20 +272,72 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     }
 
     /// <summary>
-    /// Determines whether the provider's fixes may be offered in a document: not in a document that holds a hiding carrier
-    /// (SHARED-FIX-012), and, for a fix whose result the formatter lays out, not in a document with a syntax error
-    /// (SHARED-FIX-011)
+    /// Determines whether a syntax tree holds a tab RH5601 reports, whatever the configuration of the rule, reusing the verdict
+    /// for a tree that was asked before
     /// </summary>
-    /// <param name="document">The document</param>
+    /// <param name="syntaxTree">The syntax tree</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if a fix may be offered in the document; otherwise, <see langword="false"/></returns>
-    private async Task<bool> MayOfferFixesAsync(Document document, CancellationToken cancellationToken)
+    /// <returns><see langword="true"/> if the tree holds such a tab; otherwise, <see langword="false"/></returns>
+    private static bool HoldsReportedTab(SyntaxTree syntaxTree, CancellationToken cancellationToken)
     {
-        var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
+        return _reportedTabVerdicts.GetValue(syntaxTree,
+                                             tree =>
+                                             {
+                                                 var root = tree.GetRoot(cancellationToken);
 
-        return syntaxTree != null
-               && HoldsHidingCarrier(syntaxTree, cancellationToken) == false
-               && (FormatsThroughFormatter == false || HasSyntaxErrors(syntaxTree) == false);
+                                                 return new StrongBox<bool>(FormattingTextAnalysisUtilities.GetReportedTabs(root,
+                                                                                                                            tree.GetText(cancellationToken),
+                                                                                                                            root.FullSpan)
+                                                                                                           .Any());
+                                             }).Value;
+    }
+
+    /// <summary>
+    /// Gets the first fix the provider registers for a diagnostic, before any fix is withheld for a comment
+    /// </summary>
+    /// <param name="document">Document of the diagnostic</param>
+    /// <param name="diagnostic">Diagnostic</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The first registered action, or <see langword="null"/> when the provider registers none</returns>
+    private async Task<CodeAction> GetFirstActionAsync(Document document, Diagnostic diagnostic, CancellationToken cancellationToken)
+    {
+        var actions = new List<CodeAction>();
+
+        await RegisterCodeFixesCoreAsync(new CodeFixContext(document,
+                                                            diagnostic,
+                                                            (action, _) => actions.Add(action),
+                                                            cancellationToken)).ConfigureAwait(false);
+
+        return actions.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Leaves out the diagnostics whose own fix is withheld because it would change a line on which a comment stands that
+    /// RH5104 reports (SHARED-FIX-017). A diagnostic for which the provider registers no fix at all stays, because the Fix All
+    /// decides about it itself
+    /// </summary>
+    /// <param name="document">Document of the diagnostics</param>
+    /// <param name="diagnostics">Diagnostics</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The remaining diagnostics</returns>
+    private async Task<ImmutableArray<Diagnostic>> GetDiagnosticsWithoutCommentLineChangeAsync(Document document,
+                                                                                               ImmutableArray<Diagnostic> diagnostics,
+                                                                                               CancellationToken cancellationToken)
+    {
+        var remaining = ImmutableArray.CreateBuilder<Diagnostic>(diagnostics.Length);
+
+        foreach (var diagnostic in diagnostics)
+        {
+            var action = await GetFirstActionAsync(document, diagnostic, cancellationToken).ConfigureAwait(false);
+
+            if (action == null
+                || await ActionChangesCommentLineAsync(document, action, cancellationToken).ConfigureAwait(false) == false)
+            {
+                remaining.Add(diagnostic);
+            }
+        }
+
+        return remaining.ToImmutable();
     }
 
     #endregion // Methods
@@ -136,14 +346,41 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
     /// <inheritdoc/>
     /// <remarks>
-    /// Registers nothing in a document that holds a hiding carrier (SHARED-FIX-012), or, for a fix whose result the formatter
-    /// lays out, in a document with a syntax error (SHARED-FIX-011); the diagnostics stay reported
+    /// Registers nothing in a document that holds a hiding carrier (SHARED-FIX-012), or a tab RH5601 reports, except for the
+    /// fix of RH5601 (SHARED-FIX-015), or, for a fix whose result the formatter lays out, in a document with a syntax error
+    /// (SHARED-FIX-011). In a document that holds a comment RH5104 reports, a fix is registered only when its result leaves the
+    /// lines of these comments as they are, except for the five fixes the comments do not withhold (SHARED-FIX-017). The
+    /// diagnostics stay reported
     /// </remarks>
     public sealed override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
-        if (await MayOfferFixesAsync(context.Document, context.CancellationToken).ConfigureAwait(false))
+        if (await MayOfferFixesAsync(context.Document, context.CancellationToken).ConfigureAwait(false) == false)
+        {
+            return;
+        }
+
+        if (IsWithheldForCommentsOnChangedLines == false
+            || await HoldsReportedCommentAsync(context.Document, context.CancellationToken).ConfigureAwait(false) == false)
         {
             await RegisterCodeFixesCoreAsync(context).ConfigureAwait(false);
+
+            return;
+        }
+
+        var registrations = new List<(CodeAction Action, ImmutableArray<Diagnostic> Diagnostics)>();
+
+        await RegisterCodeFixesCoreAsync(new CodeFixContext(context.Document,
+                                                            context.Span,
+                                                            context.Diagnostics,
+                                                            (action, diagnostics) => registrations.Add((action, diagnostics)),
+                                                            context.CancellationToken)).ConfigureAwait(false);
+
+        foreach (var (action, diagnostics) in registrations)
+        {
+            if (await ActionChangesCommentLineAsync(context.Document, action, context.CancellationToken).ConfigureAwait(false) == false)
+            {
+                context.RegisterCodeFix(action, diagnostics);
+            }
         }
     }
 

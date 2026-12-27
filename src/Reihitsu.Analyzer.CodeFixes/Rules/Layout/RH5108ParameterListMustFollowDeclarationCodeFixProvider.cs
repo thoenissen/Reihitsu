@@ -33,7 +33,9 @@ public class RH5108ParameterListMustFollowDeclarationCodeFixProvider : ReihitsuC
     /// <param name="parameterList">Parameter list that holds the reported parameter</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, ParameterListSyntax parameterList, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document,
+                                                          BaseParameterListSyntax parameterList,
+                                                          CancellationToken cancellationToken)
     {
         return await ConstructPartsCodeFixUtilities.FormatAroundPartsAsync(document,
                                                                            parameterList,
@@ -67,7 +69,6 @@ public class RH5108ParameterListMustFollowDeclarationCodeFixProvider : ReihitsuC
     protected sealed override async Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
         var root = await context.Document.GetSyntaxRootAsync(context.CancellationToken).ConfigureAwait(false);
-        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
         if (root == null)
         {
@@ -77,10 +78,10 @@ public class RH5108ParameterListMustFollowDeclarationCodeFixProvider : ReihitsuC
         foreach (var diagnostic in context.Diagnostics)
         {
             var token = root.FindToken(diagnostic.Location.SourceSpan.Start);
-            var parameterList = token.Parent?.FirstAncestorOrSelf<ParameterListSyntax>();
+            var parameterList = token.Parent?.FirstAncestorOrSelf<BaseParameterListSyntax>();
 
             if (parameterList == null
-                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(root, text, parameterList) == false)
+                || ConstructPartsCodeFixUtilities.MayLayOutParameterList(parameterList) == false)
             {
                 continue;
             }

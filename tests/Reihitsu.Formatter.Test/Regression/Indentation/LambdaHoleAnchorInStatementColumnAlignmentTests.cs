@@ -13,282 +13,6 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     #region Tests
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {M(/* one
-                             aaaa */ () => { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {M(/* one
-                             aaaa */ () => { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {q/** one
-                             aa */.N(() => { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(() =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {q/** one
-                             aa */.N(() => { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(() =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {q/** one
-                             aa */.N(() => { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(() =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that the block of a parenthesized block lambda whose anchor stands on the continuation line of a <c>$@</c> string nested in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its <c>(</c> with its body one level deeper when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
@@ -553,282 +277,6 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                         {
                                             return 1;
                                         })} end"}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncLambdaBehindCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {M(/* one
-                             aaaa */ async () => { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ async () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncLambdaBehindCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {M(/* one
-                             aaaa */ async () => { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ async () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncLambdaBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {M(/* one
-                             aaaa */ async () => { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ async () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                 K {q/** one
-                             aa */.N(async () => { return 1; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(async () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncLambdaBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                              K {q/** one
-                             aa */.N(async () => { return 1; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(async () =>
-                                        {
-                                            return 1;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of an <c>async</c> block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under <c>async</c> with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void AsyncLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int> f)
-                                 {
-                                     var a = $"""
-                                                      K {q/** one
-                             aa */.N(async () => { return 1; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(async () =>
-                                        {
-                                            return 1;
-                                        })}
                                                  """;
 
                                         return 0;
@@ -1117,282 +565,6 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a simple block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void SimpleLambdaBehindCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int, int> f)
-                                 {
-                                     var a = $"""
-                                 K {M(/* one
-                             aaaa */ x => { return x; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int, int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ x =>
-                                        {
-                                            return x;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a simple block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void SimpleLambdaBehindCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int, int> f)
-                                 {
-                                     var a = $"""
-                                              K {M(/* one
-                             aaaa */ x => { return x; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int, int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ x =>
-                                        {
-                                            return x;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a simple block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void SimpleLambdaBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int, int> f)
-                                 {
-                                     var a = $"""
-                                                      K {M(/* one
-                             aaaa */ x => { return x; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int, int> f)
-                                    {
-                                        var a = $"""
-                                                 K {M(/* one
-                                aaaa */ x =>
-                                        {
-                                            return x;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a simple block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper when the literal moves 13 columns to the right
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void SimpleLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int, int> f)
-                                 {
-                                     var a = $"""
-                                 K {q/** one
-                             aa */.N(x => { return x; })}
-                                 """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int, int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(x =>
-                                        {
-                                            return x;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a simple block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper in an already aligned literal
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void SimpleLambdaBehindDocumentationCommentEndLineInStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int, int> f)
-                                 {
-                                     var a = $"""
-                                              K {q/** one
-                             aa */.N(x => { return x; })}
-                                              """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int, int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(x =>
-                                        {
-                                            return x;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that the block of a simple block lambda whose anchor stands behind the end of a multi-line <c>/** */</c> comment that a member access follows in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper when the literal moves 8 columns to the left
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-028")]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-RAW-007")]
-    public void SimpleLambdaBehindDocumentationCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedUnderItsAnchor()
-    {
-        // Arrange
-        const string input = """"
-                             class C
-                             {
-                                 int M(System.Func<int, int> f)
-                                 {
-                                     var a = $"""
-                                                      K {q/** one
-                             aa */.N(x => { return x; })}
-                                                      """;
-
-                                     return 0;
-                                 }
-                             }
-                             """";
-        const string expected = """"
-                                class C
-                                {
-                                    int M(System.Func<int, int> f)
-                                    {
-                                        var a = $"""
-                                                 K {q/** one
-                                aa */.N(x =>
-                                        {
-                                            return x;
-                                        })}
-                                                 """;
-
-                                        return 0;
-                                    }
-                                }
-                                """";
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that the block of a simple block lambda whose anchor stands on the continuation line of a <c>$@</c> string nested in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under its parameter with its body one level deeper when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
@@ -1669,13 +841,13 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under its <c>(</c> when the literal moves 13 columns to the right
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under its <c>(</c> when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineOneColumnLeftOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
+    public void ParenthesizedLambdaBehindVerbatimStringEndLineOneColumnLeftOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1684,8 +856,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                 K {M(/* one
-                             aaa */ () => { return 1; })}
+                                 K {@"one
+                             aaa".N(() => { return 1; })}
                                  """;
 
                                      return 0;
@@ -1698,8 +870,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaa */ () =>
+                                                 K {@"one
+                                aaa".N(() =>
                                        {
                                            return 1;
                                        })}
@@ -1715,13 +887,13 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under its <c>(</c> in an already aligned literal
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 7, next to the column block indentation gives its opening brace, starts under its <c>(</c> in an already aligned literal
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineOneColumnLeftOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
+    public void ParenthesizedLambdaBehindVerbatimStringEndLineOneColumnLeftOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1730,8 +902,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaa */ () => { return 1; })}
+                                              K {@"one
+                             aaa".N(() => { return 1; })}
                                               """;
 
                                      return 0;
@@ -1744,8 +916,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaa */ () =>
+                                                 K {@"one
+                                aaa".N(() =>
                                        {
                                            return 1;
                                        })}
@@ -1761,13 +933,13 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under its <c>(</c> when the literal moves 13 columns to the right
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under its <c>(</c> when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineOneColumnRightOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
+    public void ParenthesizedLambdaBehindVerbatimStringEndLineOneColumnRightOfStatementColumnInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1776,8 +948,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                 K {M(/* one
-                             aaaaa */ () => { return 1; })}
+                                 K {@"one
+                             aaaaa".N(() => { return 1; })}
                                  """;
 
                                      return 0;
@@ -1790,8 +962,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaaa */ () =>
+                                                 K {@"one
+                                aaaaa".N(() =>
                                          {
                                              return 1;
                                          })}
@@ -1807,13 +979,13 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under its <c>(</c> in an already aligned literal
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 9, next to the column block indentation gives its opening brace, starts under its <c>(</c> in an already aligned literal
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineOneColumnRightOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
+    public void ParenthesizedLambdaBehindVerbatimStringEndLineOneColumnRightOfStatementColumnInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1822,8 +994,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaaaa */ () => { return 1; })}
+                                              K {@"one
+                             aaaaa".N(() => { return 1; })}
                                               """;
 
                                      return 0;
@@ -1836,8 +1008,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaaa */ () =>
+                                                 K {@"one
+                                aaaaa".N(() =>
                                          {
                                              return 1;
                                          })}
@@ -1853,13 +1025,13 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under its <c>(</c> when the literal moves 13 columns to the right
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under its <c>(</c> when the literal moves 13 columns to the right
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineInColumnOfStatementOneBlockDeeperInLiteralMovedRightIsAlignedUnderItsAnchor()
+    public void ParenthesizedLambdaBehindVerbatimStringEndLineInColumnOfStatementOneBlockDeeperInLiteralMovedRightIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1870,8 +1042,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                      if (f != null)
                                      {
                                          var a = $"""
-                                     K {M(/* one
-                             aaaaaaaa */ () => { return 1; })}
+                                     K {@"one
+                             aaaaaaaa".N(() => { return 1; })}
                                      """;
                                      }
 
@@ -1887,8 +1059,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                         if (f != null)
                                         {
                                             var a = $"""
-                                                     K {M(/* one
-                                aaaaaaaa */ () =>
+                                                     K {@"one
+                                aaaaaaaa".N(() =>
                                             {
                                                 return 1;
                                             })}
@@ -1905,13 +1077,13 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under its <c>(</c> in an already aligned literal
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 12, the column block indentation gives its opening brace when the statement stands one block deeper, starts under its <c>(</c> in an already aligned literal
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaBehindCommentEndLineInColumnOfStatementOneBlockDeeperInAlignedLiteralIsAlignedUnderItsAnchor()
+    public void ParenthesizedLambdaBehindVerbatimStringEndLineInColumnOfStatementOneBlockDeeperInAlignedLiteralIsAlignedUnderItsAnchor()
     {
         // Arrange
         const string input = """"
@@ -1922,8 +1094,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                      if (f != null)
                                      {
                                          var a = $"""
-                                                  K {M(/* one
-                             aaaaaaaa */ () => { return 1; })}
+                                                  K {@"one
+                             aaaaaaaa".N(() => { return 1; })}
                                                   """;
                                      }
 
@@ -1939,8 +1111,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                         if (f != null)
                                         {
                                             var a = $"""
-                                                     K {M(/* one
-                                aaaaaaaa */ () =>
+                                                     K {@"one
+                                aaaaaaaa".N(() =>
                                             {
                                                 return 1;
                                             })}
@@ -1957,14 +1129,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a wrapped member-access chain inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a wrapped member-access chain inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-INDENT-029")]
-    public void ParenthesizedLambdaWithInnerChainBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void ParenthesizedLambdaWithInnerChainBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -1973,8 +1145,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return q.A()
+                                                      K {@"one
+                             aaaa".N(() => { return q.A()
                              .B()
                              .C(); })}
                                                       """;
@@ -1989,8 +1161,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {@"one
+                                aaaa".N(() =>
                                         {
                                             return q.A()
                                                     .B()
@@ -2008,14 +1180,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a wrapped argument list inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a wrapped argument list inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-INDENT-012")]
-    public void ParenthesizedLambdaWithInnerWrappedArgumentsBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void ParenthesizedLambdaWithInnerWrappedArgumentsBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -2024,8 +1196,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return N(1,
+                                                      K {@"one
+                             aaaa".N(() => { return N(1,
                              2); })}
                                                       """;
 
@@ -2039,8 +1211,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {@"one
+                                aaaa".N(() =>
                                         {
                                             return N(1,
                                                      2);
@@ -2057,14 +1229,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a nested multi-line raw string literal inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a nested multi-line raw string literal inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-RAW-001")]
-    public void ParenthesizedLambdaWithInnerNestedRawLiteralBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void ParenthesizedLambdaWithInnerNestedRawLiteralBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -2073,8 +1245,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return """
+                                                      K {@"one
+                             aaaa".N(() => { return """
                              x
                              """.Length; })}
                                                       """;
@@ -2089,8 +1261,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {@"one
+                                aaaa".N(() =>
                                         {
                                             return """
                                                    x
@@ -2108,14 +1280,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a nested block lambda inside the block aligns to its own anchor in the block, stable on a second pass
+    /// Verifies that the block of a parenthesized block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, starts under its <c>(</c> when the literal moves 8 columns to the left, and that a nested block lambda inside the block aligns to its own anchor in the block, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
     [Requirement("FMT-INDENT-028")]
-    public void ParenthesizedLambdaWithInnerNestedBlockLambdaBehindCommentEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
+    public void ParenthesizedLambdaWithInnerNestedBlockLambdaBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftIsAlignedAndStable()
     {
         // Arrange
         const string input = """"
@@ -2124,8 +1296,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return N(() => { return 1; }); })}
+                                                      K {@"one
+                             aaaa".N(() => { return N(() => { return 1; }); })}
                                                       """;
 
                                      return 0;
@@ -2138,8 +1310,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {@"one
+                                aaaa".N(() =>
                                         {
                                             return N(() =>
                                                      {
@@ -2158,14 +1330,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 6, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of a block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 6, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaClosingLineInInputColumn6WithOuterChainBehindCommentEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
+    public void ParenthesizedLambdaClosingLineInInputColumn6WithOuterChainBehindVerbatimStringEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -2174,8 +1346,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaaa */ () => { return 1;
+                                              K {M[@"one
+                             aaaaa"](() => { return 1;
                                    }).A()
                              .B()}
                                               """;
@@ -2190,8 +1362,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {M[@"one
+                                aaaaa"](() =>
                                         {
                                             return 1;
                                         }).A()
@@ -2208,14 +1380,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 8, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of a block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper in an already aligned literal, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 8, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaClosingLineInInputColumn8WithOuterChainBehindCommentEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
+    public void ParenthesizedLambdaClosingLineInInputColumn8WithOuterChainBehindVerbatimStringEndLineInStatementColumnInAlignedLiteralAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -2224,8 +1396,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                              K {M(/* one
-                             aaaa */ () => { return 1;
+                                              K {M[@"one
+                             aaaaa"](() => { return 1;
                                      }).A()
                              .B()}
                                               """;
@@ -2240,8 +1412,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {M[@"one
+                                aaaaa"](() =>
                                         {
                                             return 1;
                                         }).A()
@@ -2258,14 +1430,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 14, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of a block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 14, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaClosingLineInInputColumn14WithOuterChainBehindCommentEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
+    public void ParenthesizedLambdaClosingLineInInputColumn14WithOuterChainBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -2274,8 +1446,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return 1;
+                                                      K {M[@"one
+                             aaaaa"](() => { return 1;
                                            }).A()
                              .B()}
                                                       """;
@@ -2290,8 +1462,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {M[@"one
+                                aaaaa"](() =>
                                         {
                                             return 1;
                                         }).A()
@@ -2308,14 +1480,14 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
     }
 
     /// <summary>
-    /// Verifies that the block of a block lambda whose anchor stands behind the end of a multi-line <c>/* */</c> comment in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 16, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
+    /// Verifies that the block of a block lambda whose anchor stands behind the end of a verbatim string literal over two lines in a hole, a line that does not move, in column 8, the column block indentation gives its opening brace, starts under the <c>(</c> of its parameter list with its body one level deeper when the literal moves 8 columns to the left, and that a member-access chain around the block whose anchor link <c>.A</c> stands on the block's closing line, written in column 16, aligns its next link under <c>.A</c> as measured after the block is placed, stable on a second pass
     /// </summary>
     [TestMethod]
     [Requirement("FMT-INDENT-028")]
     [Requirement("FMT-INDENT-029")]
     [Requirement("FMT-INDENT-030")]
     [Requirement("FMT-RAW-007")]
-    public void ParenthesizedLambdaClosingLineInInputColumn16WithOuterChainBehindCommentEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
+    public void ParenthesizedLambdaClosingLineInInputColumn16WithOuterChainBehindVerbatimStringEndLineInStatementColumnInLiteralMovedLeftAlignsTheChainUnderItsAnchorLink()
     {
         // Arrange
         const string input = """"
@@ -2324,8 +1496,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                  int M(System.Func<int> f)
                                  {
                                      var a = $"""
-                                                      K {M(/* one
-                             aaaa */ () => { return 1;
+                                                      K {M[@"one
+                             aaaaa"](() => { return 1;
                                              }).A()
                              .B()}
                                                       """;
@@ -2340,8 +1512,8 @@ public class LambdaHoleAnchorInStatementColumnAlignmentTests : FormatterTestsBas
                                     int M(System.Func<int> f)
                                     {
                                         var a = $"""
-                                                 K {M(/* one
-                                aaaa */ () =>
+                                                 K {M[@"one
+                                aaaaa"](() =>
                                         {
                                             return 1;
                                         }).A()

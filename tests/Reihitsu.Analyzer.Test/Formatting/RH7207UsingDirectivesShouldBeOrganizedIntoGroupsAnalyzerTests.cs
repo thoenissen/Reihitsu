@@ -1041,19 +1041,19 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
     }
 
     /// <summary>
-    /// Verifies that reordering a block keeps a delimited documentation comment on the line of the directive
-    /// it trails when a paragraph separator already ends that line
+    /// Verifies that no code fix is offered for a block in which a paragraph separator ends the line of a directive
+    /// in a document whose other line breaks are line feeds
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task ReorderKeepsDelimitedDocumentationCommentBeforeParagraphSeparatorOnItsLine()
+    [Requirement("RH7207-004")]
+    [Requirement("SHARED-USING-012")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task BlockWithParagraphSeparatorBehindDirectiveIsReportedWithoutCodeFix()
     {
-        const string testCode = "using System.Text;\nusing System; /** first */\u2029using System.Linq;\n";
-        const string expected = "using System; /** first */\u2029using System.Linq;\nusing System.Text;\n";
+        const string testCode = "using {|RH7207:System.Text|};\nusing System; /** first */\u2029using System.Linq;\n";
 
-        var actual = await ApplyCodeFixAsync(testCode);
-
-        Assert.AreEqual(expected, actual);
+        await VerifyNoCodeFixIsOffered(testCode);
     }
 
     /// <summary>
@@ -3517,6 +3517,153 @@ public class RH7207UsingDirectivesShouldBeOrganizedIntoGroupsAnalyzerTests : Bat
                                  """;
 
         await Verify(testCode, fixedCode, test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line inside a group is reported also when a documentation comment stands behind the first
+    /// directive, which it trails, and that the fix removes the blank line and keeps the comment there
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-008")]
+    [Requirement("FMT-USING-005")]
+    public async Task BlankLineInsideAGroupBehindATrailingDocumentationCommentIsReportedAndFixed()
+    {
+        const string testData = """
+                                using {|RH7207:System|}; /// x
+
+                                using System.Linq;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System; /// x
+                                 using System.Linq;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line between two groups behind a documentation comment that trails the directive in front of it is
+    /// not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-002")]
+    [Requirement("SHARED-USING-008")]
+    public async Task NoDiagnosticForGroupsBehindTrailingDocumentationComments()
+    {
+        const string testData = """
+                                using System; /// x
+                                using System.Linq; /** y */
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a missing blank line between two groups is reported when a delimited documentation comment stands behind
+    /// the first group's directive, and that the fix inserts the blank line behind the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-008")]
+    [Requirement("FMT-USING-005")]
+    public async Task MissingBlankLineBetweenGroupsBehindATrailingDocumentationCommentIsReportedAndFixed()
+    {
+        const string testData = """
+                                using {|RH7207:System|}; /** x */
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 using System; /** x */
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies the change of a block with a documentation comment behind each directive: the blank line inside the first group
+    /// is what the rule reports, and the fix removes it, while the one between the groups stays
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7207-001")]
+    [Requirement("SHARED-USING-008")]
+    public async Task BlankLineInsideAGroupIsReportedNextToAGroupBehindATrailingDocumentationComment()
+    {
+        const string testData = """
+                                using {|RH7207:System|}; /// x
+
+                                using System.Linq; /** y */
+
+                                using Microsoft.Win32;
+
+                                class C
+                                {
+                                    int _a;
+                                }
+                                """;
+        const string fixedData = """
+                                 using System; /// x
+                                 using System.Linq; /** y */
+
+                                 using Microsoft.Win32;
+
+                                 class C
+                                 {
+                                     int _a;
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData);
+    }
+
+    /// <summary>
+    /// Verifies that documentation comments around an ordinary comment behind a directive that becomes the last one in front of
+    /// a type withhold the fix, which would place them above the directive: a comment that RH5104 reports stands on a line that
+    /// the fix would change, so the diagnostic is reported and no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CommentsTheFixWouldTakeApartWithholdTheFix()
+    {
+        const string source = """
+                              using {|RH7207:System.Text|}; /** a */ /* b */ /// c
+                              using System.Linq;
+
+                              class C
+                              {
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     #endregion // Tests

@@ -44,18 +44,33 @@ public sealed class CostTestCategoryTests
     /// </summary>
     private static readonly string[] _expectedCostClasses = [
                                                                 "Reihitsu.Analyzer.Test.Base.ChainedMemberFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Base.CommentOnChangedLineCheckCostTests",
                                                                 "Reihitsu.Analyzer.Test.Base.CommentPositionAnalyzerBaseCostTests",
+                                                                "Reihitsu.Analyzer.Test.Base.ReportedTabCheckCostTests",
                                                                 "Reihitsu.Analyzer.Test.Base.TargetAttributePlacementCodeFixProviderBaseCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3002StatementMustNotUseUnnecessaryParenthesesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3004UseLambdaSyntaxCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Clarity.RH3201CommentsMustContainTextCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.DocumentationElementRemovalRulesAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.RH8203InheritdocMustBeUsedWithInheritingClassBaseConstructorCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.RH8205XmlDocumentationTagsMustBeLowerCaseAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.ParameterListLayoutCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5101FirstArgumentShouldBeOnSameLineCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineAnalysisCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5104CommentsMustBeOnTheirOwnLineCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5107CommaMustBeOnSameLineAsPreviousParameterCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5109ParametersMustBeOnSameLineOrSeparateLinesCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH5308ConditionalExpressionsShouldBeFormattedCorrectlyAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH5404ElementMustNotBeOnSingleLineCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RH6025CommentsMustNotTouchCodeCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.RH7004UsingDeclarationsShouldNotBeUsedCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Formatting.RegionDirectivePlacementCostTests",
+                                                                "Reihitsu.Analyzer.Test.Shared.RegionNameAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Shared.SpacingAnalysisCostTests",
                                                                 "Reihitsu.Formatter.Test.Regression.FullPipeline.LongExpressionCostTests"
                                                             ];
@@ -229,7 +244,9 @@ public sealed class CostTestCategoryTests
 
         Assert.IsTrue(File.Exists(assemblyPath), $"The test assembly '{assemblyPath}' is not built; build the solution first.");
 
+#pragma warning disable S3885 // Assembly.Load cannot load by path, and LoadFrom also finds the dependencies next to the assembly
         return Assembly.LoadFrom(assemblyPath);
+#pragma warning restore S3885
     }
 
     /// <summary>

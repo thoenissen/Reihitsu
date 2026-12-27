@@ -1,4 +1,6 @@
-﻿using Microsoft.CodeAnalysis;
+﻿using System.Collections.Generic;
+
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -15,9 +17,9 @@ namespace Reihitsu.Formatter.Pipeline.UsingDirectives.Utilities;
 /// two, the whitespace run at the end of the trailing trivia is replaced by exactly one line break, so a
 /// block comment stays on the directive's line and no trailing whitespace is left behind; otherwise the
 /// trailing trivia is left untouched. A directive that ends up last needs none of that — nothing follows
-/// it within the block — except that an unterminated single-line comment it already carries must still be closed before the
-/// block's own original closing shape (whitespace and/or a line break, transplanted rather than reduced
-/// to a single flag) is appended after it
+/// it within the block — except that an unterminated single-line comment it already carries, or a comment that spans several
+/// lines when code follows the block, must still be closed before the block's own original closing shape
+/// (whitespace and/or a line break, transplanted rather than reduced to a single flag) is appended after it
 /// </summary>
 internal static class UsingTrailingTriviaBuilder
 {
@@ -32,15 +34,16 @@ internal static class UsingTrailingTriviaBuilder
     /// <see langword="true"/> if the directive is not the last one and must gain a line break before its
     /// successor, as decided by <see cref="RequiresSeparatingLineBreak"/>
     /// </param>
-    /// <param name="originalBlockTerminalTrivia">
-    /// The layout trivia (whitespace and end-of-line) that trailed the original, pre-reorder block
+    /// <param name="originalBlockEnd">
+    /// The layout trivia (whitespace and end-of-line) that trailed the original, pre-reorder block, and whether code
+    /// follows the block on the line of its last directive
     /// </param>
     /// <param name="endOfLine">Preferred end-of-line sequence</param>
     /// <returns>The trailing trivia to apply</returns>
     public static SyntaxTriviaList CreateTrailingTrivia(UsingDirectiveSyntax current,
                                                         bool isLast,
                                                         bool requiresSeparatingLineBreak,
-                                                        SyntaxTriviaList originalBlockTerminalTrivia,
+                                                        (SyntaxTriviaList TerminalTrivia, bool IsFollowedByCode) originalBlockEnd,
                                                         string endOfLine)
     {
         var trailingTrivia = current.GetTrailingTrivia();
@@ -49,17 +52,53 @@ internal static class UsingTrailingTriviaBuilder
         {
             var contentPrefix = StripTrailingLayoutTrivia(trailingTrivia);
 
-            if (EndsInUnterminatedSingleLineComment(contentPrefix) && ContainsLineBreak(originalBlockTerminalTrivia) == false)
+            // Code behind the closing line of a comment that spans several lines is a shape the formatter refuses (FMT-UNSUP-005)
+            if ((EndsInUnterminatedSingleLineComment(contentPrefix) && ContainsLineBreak(originalBlockEnd.TerminalTrivia) == false)
+                || (originalBlockEnd.IsFollowedByCode && SyntaxTriviaUtilities.EndsOnClosingLineOfComment(contentPrefix)))
             {
-                return contentPrefix.Add(SyntaxFactory.EndOfLine(endOfLine)).AddRange(originalBlockTerminalTrivia);
+                return contentPrefix.Add(SyntaxFactory.EndOfLine(endOfLine)).AddRange(originalBlockEnd.TerminalTrivia);
             }
 
-            return contentPrefix.AddRange(originalBlockTerminalTrivia);
+            return contentPrefix.AddRange(originalBlockEnd.TerminalTrivia);
         }
 
         return requiresSeparatingLineBreak
                    ? StripTrailingLayoutTrivia(trailingTrivia).Add(SyntaxFactory.EndOfLine(endOfLine))
                    : trailingTrivia;
+    }
+
+    /// <summary>
+    /// Removes comments that leave the line of their directive. The whitespace in front of such a comment goes with it: only the
+    /// whitespace behind it stays, or one space where none stood there (FMT-USING-006)
+    /// </summary>
+    /// <param name="trailingTrivia">Trailing trivia of the directive</param>
+    /// <param name="comments">The comments to remove</param>
+    /// <returns>The trailing trivia without the comments</returns>
+    public static SyntaxTriviaList RemoveComments(SyntaxTriviaList trailingTrivia, IReadOnlyCollection<SyntaxTrivia> comments)
+    {
+        var result = SyntaxFactory.TriviaList();
+
+        foreach (var trivia in trailingTrivia)
+        {
+            var isRemoved = comments.Contains(trivia);
+            var isBehindWhitespace = result.Count > 0 && result[result.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia);
+
+            if (isBehindWhitespace && (isRemoved || trivia.IsKind(SyntaxKind.WhitespaceTrivia)))
+            {
+                result = result.RemoveAt(result.Count - 1);
+            }
+
+            if (isRemoved == false)
+            {
+                result = result.Add(trivia);
+            }
+            else if (isBehindWhitespace)
+            {
+                result = result.Add(SyntaxFactory.Space);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>
@@ -74,16 +113,29 @@ internal static class UsingTrailingTriviaBuilder
     }
 
     /// <summary>
+    /// Removes the trailing run of whitespace and end-of-line trivia from a trivia list, keeping any
+    /// content — such as a comment — that precedes it
+    /// </summary>
+    /// <param name="trivia">Trivia list to strip</param>
+    /// <returns>The trivia list without its trailing layout trivia</returns>
+    public static SyntaxTriviaList StripTrailingLayoutTrivia(SyntaxTriviaList trivia)
+    {
+        return SyntaxFactory.TriviaList(trivia.Take(FindTrailingLayoutSplitIndex(trivia)));
+    }
+
+    /// <summary>
     /// Determines whether a directive must gain a line break before its successor in the rebuilt block.
     /// That is the case when its trailing trivia ends in an unterminated single-line comment, which would
     /// otherwise swallow whatever follows it, and when its trailing trivia contains no end-of-line trivia
     /// while the successor would otherwise not start a line of its own. A successor that starts a new group
     /// always needs the line break, because its blank-line separator only forms a blank line after trailing
-    /// trivia that ends in an end-of-line trivia. For a successor of the same group, a line break inside a
-    /// comment already places it on a later line: when both directives were neighbors in the source, any
-    /// line break in the gap between them does — the same rule the analyzer applies — and when the rebuild
-    /// made them neighbors, the gap was written for other neighbors, so only a block comment in the
-    /// trailing trivia or a documentation comment leading the successor that spans lines does
+    /// trivia that ends in an end-of-line trivia. So does a successor whose first comment got a line of its own
+    /// from the rebuild (<see cref="UsingLeadingTriviaBuilder.InsertDocumentationLines"/>), which its leading trivia
+    /// shows by a line break in front of that comment: in the source, that line break ends the directive's
+    /// trailing trivia. For any other successor of the same group that directly followed the directive in the
+    /// source, a line break inside a comment in the gap between them already places it on a later line — the
+    /// same rule the analyzer applies. When the rebuild made the two neighbors, no line break inside a comment
+    /// counts, because the successor would be put behind the comment's closing line (FMT-USING-005, FMT-UNSUP-005)
     /// </summary>
     /// <param name="trailingTrivia">Trailing trivia of the directive</param>
     /// <param name="successorLeadingTrivia">Leading trivia of the directive that follows it</param>
@@ -105,19 +157,14 @@ internal static class UsingTrailingTriviaBuilder
             return false;
         }
 
-        if (successorStartsNewGroup)
+        if (successorStartsNewGroup
+            || UsingLeadingTriviaBuilder.HasLineBreakBeforeSignificantTrivia(successorLeadingTrivia))
         {
             return true;
         }
 
-        if (SpansLine(trailingTrivia))
-        {
-            return false;
-        }
-
-        return wereSourceNeighbors
-                   ? SpansLine(successorLeadingTrivia) == false
-                   : LeadingDocumentationCommentSpansLine(successorLeadingTrivia) == false;
+        return wereSourceNeighbors == false
+               || (SpansLine(trailingTrivia) == false && SpansLine(successorLeadingTrivia) == false);
     }
 
     /// <summary>
@@ -153,7 +200,7 @@ internal static class UsingTrailingTriviaBuilder
 
         var lastTrivia = trivia[trivia.Count - 1];
 
-        return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia) || lastTrivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia);
+        return lastTrivia.IsKind(SyntaxKind.SingleLineCommentTrivia);
     }
 
     /// <summary>
@@ -165,55 +212,6 @@ internal static class UsingTrailingTriviaBuilder
     private static bool SpansLine(SyntaxTriviaList trivia)
     {
         return LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString());
-    }
-
-    /// <summary>
-    /// Determines whether the documentation comments at the start of a successor's leading trivia already
-    /// end the line they start on. Whitespace and documentation comments are walked from the first
-    /// significant trivia on: a single-line documentation comment, or a delimited documentation comment
-    /// whose text spans lines, separates the successor from the line; any other trivia — an ordinary
-    /// comment or an end-of-line trivia that a reorder carried in front of the successor — or the end of
-    /// the list does not
-    /// </summary>
-    /// <param name="leadingTrivia">Leading trivia to inspect</param>
-    /// <returns><see langword="true"/> if a leading documentation comment spans a line; otherwise, <see langword="false"/></returns>
-    private static bool LeadingDocumentationCommentSpansLine(SyntaxTriviaList leadingTrivia)
-    {
-        foreach (var trivia in leadingTrivia)
-        {
-            if (trivia.IsKind(SyntaxKind.WhitespaceTrivia))
-            {
-                continue;
-            }
-
-            if (trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia))
-            {
-                return true;
-            }
-
-            if (trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia) == false)
-            {
-                return false;
-            }
-
-            if (SpansLine(SyntaxFactory.TriviaList(trivia)))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>
-    /// Removes the trailing run of whitespace and end-of-line trivia from a trivia list, keeping any
-    /// content — such as a comment — that precedes it
-    /// </summary>
-    /// <param name="trivia">Trivia list to strip</param>
-    /// <returns>The trivia list without its trailing layout trivia</returns>
-    private static SyntaxTriviaList StripTrailingLayoutTrivia(SyntaxTriviaList trivia)
-    {
-        return SyntaxFactory.TriviaList(trivia.Take(FindTrailingLayoutSplitIndex(trivia)));
     }
 
     /// <summary>

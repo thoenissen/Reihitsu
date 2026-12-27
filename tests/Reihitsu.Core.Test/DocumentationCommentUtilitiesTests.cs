@@ -3,6 +3,7 @@ using System.Linq;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -446,6 +447,125 @@ public class DocumentationCommentUtilitiesTests
     {
         Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.ConvertDocumentationExteriorsToComments(null,
                                                                                                                                 TestContext.CancellationToken));
+    }
+
+    /// <summary>
+    /// Verifies that an element is an inline element exactly when its name has no prefix and is one of the listed names,
+    /// in any casing
+    /// </summary>
+    /// <param name="name">Name of the element</param>
+    /// <param name="expected">Whether the element is an inline element</param>
+    [TestMethod]
+    [DataRow("a", true)]
+    [DataRow("b", true)]
+    [DataRow("c", true)]
+    [DataRow("em", true)]
+    [DataRow("i", true)]
+    [DataRow("paramref", true)]
+    [DataRow("see", true)]
+    [DataRow("strong", true)]
+    [DataRow("tt", true)]
+    [DataRow("typeparamref", true)]
+    [DataRow("u", true)]
+    [DataRow("B", true)]
+    [DataRow("ParamRef", true)]
+    [DataRow("seealso", false)]
+    [DataRow("code", false)]
+    [DataRow("para", false)]
+    [DataRow("summary", false)]
+    [DataRow("bold", false)]
+    [DataRow("x:b", false)]
+    [Requirement("FMT-DOC-017")]
+    public void IsInlineElementDecidesByTheName(string name, bool expected)
+    {
+        // Arrange
+        var element = ParseElement($"/// <{name}>Text</{name}>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.IsInlineElement(element);
+
+        // Assert
+        Assert.AreEqual(expected, result);
+    }
+
+    /// <summary>
+    /// Verifies that a null element is rejected
+    /// </summary>
+    [TestMethod]
+    public void IsInlineElementRejectsNullElement()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.IsInlineElement(null));
+    }
+
+    /// <summary>
+    /// Verifies that the content span reaches from the first to the last content of the element: a character that is not
+    /// white space or another XML node, without the white space and the documentation exteriors around it
+    /// </summary>
+    /// <param name="content">Text between the tags of the element</param>
+    /// <param name="expected">Text of the content span</param>
+    [TestMethod]
+    [DataRow("Text", "Text")]
+    [DataRow("  First second \t", "First second")]
+    [DataRow("\n/// First.\n///\n///   Second.\n/// ", "First.\n///\n///   Second.")]
+    [DataRow("\r\n/// First.\r\n/// Second.\r\n/// ", "First.\r\n/// Second.")]
+    [DataRow("\n///   <para>\n/// Text\n/// </para> \n/// ", "<para>\n/// Text\n/// </para>")]
+    [DataRow(" <see cref=\"C\"/> text <br/> ", "<see cref=\"C\"/> text <br/>")]
+    [DataRow("\n/// <!-- c -->\n/// ", "<!-- c -->")]
+    [DataRow("\n/// <![CDATA[ x ]]>\n/// ", "<![CDATA[ x ]]>")]
+    [DataRow("/// First.\n/// ", "/// First.")]
+    public void GetContentSpanReachesFromTheFirstToTheLastContent(string content, string expected)
+    {
+        // Arrange
+        var element = ParseElement($"/// <remarks>{content}</remarks>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.GetContentSpan(element);
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual(expected, element.SyntaxTree.GetText(TestContext.CancellationToken).ToString(result.Value));
+    }
+
+    /// <summary>
+    /// Verifies that an element that holds nothing or only white space has no content span
+    /// </summary>
+    /// <param name="content">Text between the tags of the element</param>
+    [TestMethod]
+    [DataRow("")]
+    [DataRow(" \t ")]
+    [DataRow("\n///\n/// ")]
+    public void GetContentSpanReturnsNullWithoutContent(string content)
+    {
+        // Arrange
+        var element = ParseElement($"/// <remarks>{content}</remarks>\n");
+
+        // Act
+        var result = DocumentationCommentUtilities.GetContentSpan(element);
+
+        // Assert
+        Assert.IsNull(result);
+    }
+
+    /// <summary>
+    /// Verifies that a null element is rejected
+    /// </summary>
+    [TestMethod]
+    public void GetContentSpanRejectsNullElement()
+    {
+        Assert.ThrowsExactly<ArgumentNullException>(() => DocumentationCommentUtilities.GetContentSpan(null));
+    }
+
+    /// <summary>
+    /// Parses a documentation comment and returns its first XML element with a start and an end tag
+    /// </summary>
+    /// <param name="text">Documentation comment text</param>
+    /// <returns>The first element</returns>
+    private XmlElementSyntax ParseElement(string text)
+    {
+        return ParseDocumentationTrivia(text).GetStructure()
+                                             .DescendantNodes()
+                                             .OfType<XmlElementSyntax>()
+                                             .First();
     }
 
     /// <summary>

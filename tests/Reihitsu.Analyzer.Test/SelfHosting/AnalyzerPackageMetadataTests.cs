@@ -22,8 +22,9 @@ public class AnalyzerPackageMetadataTests
     /// ignored, so equalizing it with the title would remove information or force ungrammatical wording
     /// rather than removing redundancy
     /// </summary>
-    private static readonly HashSet<string> _messageFormatIntentionallyDiffersFromTitle = new(StringComparer.Ordinal)
-                                                                                          {
+    private static readonly HashSet<string> _messageFormatIntentionallyDiffersFromTitle = [
+                                                                                              with(StringComparer.Ordinal),
+
                                                                                               // Message states a concrete remediation step or configuration pointer the title omits
                                                                                               "RH0002",
                                                                                               "RH2109",
@@ -71,7 +72,7 @@ public class AnalyzerPackageMetadataTests
                                                                                               // Message names the actual, narrower element kind the analyzer checks; the title matches the rule
                                                                                               // document's own heading, which is outside the scope of this test to rewrite
                                                                                               "RH7109"
-                                                                                          };
+                                                                                          ];
 
     #endregion // Fields
 

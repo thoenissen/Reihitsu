@@ -200,7 +200,7 @@ public class RH6018NegativeSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces, a tab, and a run at the end of the line after a unary minus
+    /// Verifies that the fix deletes a space, two spaces, and a run at the end of the line after a unary minus
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -214,7 +214,7 @@ public class RH6018NegativeSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                     void M(int a)
                                     {
                                         var x = -{|RH6018: |}1;
-                                        var y = -{|RH6018:→|}a;
+                                        var y = -{|RH6018:··|}a;
                                         var u = -{|RH6018: |}(-a);
                                         var r = -{|RH6018:···|}
                                             a;
@@ -253,7 +253,7 @@ public class RH6018NegativeSignsMustBeSpacedCorrectlyAnalyzerTests : BatchCodeFi
                                     void M(int a)
                                     {
                                         var x = -{|RH6018: |}1;
-                                        var y = -{|RH6018:→|}a;
+                                        var y = -{|RH6018:··|}a;
                                         var u = -{|RH6018: |}(-a);
                                         var r = -{|RH6018:···|}
                                             a;

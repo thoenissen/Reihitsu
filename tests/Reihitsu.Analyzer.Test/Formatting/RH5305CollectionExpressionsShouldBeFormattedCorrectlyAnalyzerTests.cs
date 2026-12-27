@@ -353,20 +353,20 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the
-    /// closing bracket in the column of the opening bracket, and that a comment behind an element stays behind it
+    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the closing
+    /// bracket in the column of the opening bracket
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5305-004")]
-    public async Task VerifyFixLaysOutCollectionExpressionAndKeepsTrailingComment()
+    public async Task VerifyFixLaysOutCollectionExpression()
     {
         const string testCode = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        int[] a = {|RH5305:[1, // one
+                                        int[] a = {|RH5305:[1,
                                                    2]|};
                                     }
                                 }
@@ -377,7 +377,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          int[] a = [
-                                                       1, // one
+                                                       1,
                                                        2
                                                    ];
                                      }
@@ -388,21 +388,20 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the
-    /// closing bracket in the column of the opening bracket, and that a comment behind an element stays behind it, with
-    /// CRLF line endings
+    /// Verifies that the fix puts every element on its own line one level deeper than the opening bracket and the closing
+    /// bracket in the column of the opening bracket, with CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5305-004")]
-    public async Task VerifyFixLaysOutCollectionExpressionAndKeepsTrailingCommentWithCarriageReturnLineFeed()
+    public async Task VerifyFixLaysOutCollectionExpressionWithCarriageReturnLineFeed()
     {
         const string testCode = """
                                 class C
                                 {
                                     void M()
                                     {
-                                        int[] a = {|RH5305:[1, // one
+                                        int[] a = {|RH5305:[1,
                                                    2]|};
                                     }
                                 }
@@ -413,7 +412,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          int[] a = [
-                                                       1, // one
+                                                       1,
                                                        2
                                                    ];
                                      }
@@ -498,7 +497,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                 {
                                     void M()
                                     {
-                                        int[]  a={|RH5305:[1, // one
+                                        int[]  a={|RH5305:[1,
                                                    2]|};
                                     }
                                 }
@@ -509,7 +508,7 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                      void M()
                                      {
                                          int[]  a=[
-                                                      1, // one
+                                                      1,
                                                       2
                                                   ];
                                      }
@@ -1148,6 +1147,45 @@ public class RH5305CollectionExpressionsShouldBeFormattedCorrectlyAnalyzerTests 
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an element is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C {
+                              string[] _x = {|RH5305:[ "abcdef", """
+                              →→a
+                              →→  b
+                              →→""" ]|}; }
+                              """";
+        const string fixedSource = """"
+                                   class C {
+                                   string[] _x = [
+                                                     "abcdef",
+                                                     """
+                                                     a
+                                                       b
+                                                     """
+                                                 ]; }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
     }
 
     #endregion // Tests

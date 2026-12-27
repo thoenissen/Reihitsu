@@ -498,6 +498,30 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzerTests : AnalyzerTe
         await Verify(testCode, Diagnostics(RH7110MembersMustBeOrderedByAccessibilityAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type does not count, so a public field behind its end is compared with the
+    /// field in front of it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MembersOnBothSidesOfTheEndOfARegionThatStartsInTheHeaderAreCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Members
+                                {
+                                    private int _a;
+
+                                    #endregion
+
+                                    public int {|RH7110:B|};
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
     #endregion // Diagnostic cases
 
     #region Non-diagnostic cases
@@ -679,6 +703,109 @@ public class RH7110MembersMustBeOrderedByAccessibilityAnalyzerTests : AnalyzerTe
                                 """;
 
         await Verify(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in an expression body and ends behind the next member is no scope of its own, so both
+    /// members lie outside every region and the later public one is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("RH7110-001")]
+    public async Task MembersThatARegionStartingInAMemberCrossesAreCompared()
+    {
+        const string testData = """
+                                class B
+                                {
+                                    public virtual void N()
+                                    {
+                                    }
+                                }
+
+                                class C : B
+                                {
+                                    int M() =>
+                                        #region B
+                                        1;
+
+                                    public override void {|RH7110:N|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that the <c>#endregion</c> of a region that starts in a body and ends directly behind the member does not close the
+    /// region around it, so the members in front of it and behind it are compared
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    [Requirement("SHARED-TYPEREGION-007")]
+    [Requirement("RH7110-001")]
+    public async Task RegionThatEndsDirectlyBehindItsMemberDoesNotCloseTheRegionAroundIt()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region Members
+
+                                    private void M()
+                                    {
+                                        #region Work
+                                    }
+                                    #endregion
+
+                                    public void {|RH7110:O|}()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that a region that starts in the header of a type and ends behind the type does not enclose the regions of the
+    /// type, so the members of two of them are not compared
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-TYPEREGION-006")]
+    public async Task MembersOfTwoRegionsInsideARegionThatStartsInTheHeaderAreNotCompared()
+    {
+        const string testData = """
+                                class C
+                                #region Body
+                                {
+                                    #region First
+
+                                    private void M()
+                                    {
+                                    }
+
+                                    #endregion
+
+                                    #region Second
+
+                                    public void N()
+                                    {
+                                    }
+
+                                    #endregion
+                                }
+                                #endregion
+                                """;
+
+        await Verify(testData);
     }
 
     #endregion // Non-diagnostic cases

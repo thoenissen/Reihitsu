@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
@@ -387,7 +388,7 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
 
     /// <summary>
     /// Verifies that an empty struct with a line comment between its closing brace and the semicolon behind it is fixed, and
-    /// that the comment stays behind the new semicolon, under LF and CRLF
+    /// that the comment stays behind the new semicolon, under LF and CRLF; the comment stands on a line of its own
     /// </summary>
     /// <param name="endOfLine">Line break of the source and the expected result</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -400,13 +401,15 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
         const string testData = """
                                 struct {|RH5413:S|}
                                 {
-                                } // note
+                                }
+                                // note
                                 ;
 
                                 struct E;
                                 """;
         const string fixedData = """
-                                 struct S; // note
+                                 struct S;
+                                 // note
 
                                  struct E;
                                  """;
@@ -471,6 +474,38 @@ public class RH5413EmptyStructsShouldUseSemicolonDeclarationsAnalyzerTests : Bat
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind the semicolon that documents the declaration below it, so that RH5104 does not
+    /// report it, withholds the fix where a comment or a directive lies in front of the semicolon, in every documentation mode, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="gap">Line between the closing brace and the semicolon</param>
+    /// <param name="comment">Documentation comment behind the semicolon</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("// note", "/// <summary>d</summary>")]
+    [DataRow("// note", "/** <summary>d</summary> */")]
+    [DataRow("#pragma warning disable CS0169", "/// <summary>d</summary>")]
+    [Requirement("SHARED-EMPTY-012")]
+    public async Task VerifyDocumentationOfTheNextDeclarationBehindTheSemicolonWithholdsTheFix(string gap, string comment)
+    {
+        const string testCode = """
+                                struct {|RH5413:S|}
+                                {
+                                }
+                                GAP
+                                ; COMMENT
+                                class E;
+                                """;
+
+        var source = testCode.Replace("GAP", gap, StringComparison.Ordinal)
+                             .Replace("COMMENT", comment, StringComparison.Ordinal);
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+        await VerifyNoCodeFixIsOffered(source, DocumentationMode.None);
+        await VerifyNoCodeFixIsOffered(NormalizeToCarriageReturnLineFeed(source), DocumentationMode.None);
     }
 
     #endregion // Tests

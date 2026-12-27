@@ -1703,7 +1703,7 @@ class C
 
 The formatter MUST remove the line breaks, and the blank lines with them, in front of the `[` of every array rank specifier, so that it stands on the line of the token in front of it — the last token of the element type, or the `]` of the rank specifier in front of it — wherever the array type stands: an array creation, a `stackalloc` array creation, the type of a field, a local, a parameter, or a member, a cast, `typeof`, `default`, a pattern, a type argument, and everywhere else.
 
-No other `[` is this requirement's: the `[` of `new[]` and of `stackalloc []` belongs to the creation and FMT-BREAK-041 joins it, the `[` of an element access is FMT-BREAK-040's, and an attribute list, a collection expression, and a list pattern are not array types. Neither are the gaps inside a rank specifier (`[,⏎]`), or the other parts of a type: in front of the `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list, FMT-BREAK-076 joins.
+No other `[` is this requirement's: the `[` of `new[]` and of `stackalloc []` belongs to the creation and FMT-BREAK-041 joins it, the `[` of an element access is FMT-BREAK-040's, and an attribute list, a collection expression, and a list pattern are not array types. Neither are the gaps between the brackets of a rank specifier (`[,⏎]`), which FMT-BREAK-102 joins where the brackets hold no size, or the other parts of a type: in front of the `?` of a nullable type, the `*` of a pointer type, and the `<` of a type argument list, FMT-BREAK-076 joins.
 
 The join writes the minimal separator (FMT-BREAK-031) and never meets a comment, a directive, or disabled text: the formatter refuses an input that holds one in the gap (FMT-UNSUP-017), so FMT-BREAK-001 never has to refuse it.
 
@@ -1762,14 +1762,14 @@ The formatter MUST remove the line breaks, and the blank lines with them, from t
 The conditions, each with both sides:
 
 - **The first declarator.** The gap in front of a variable declaration's first declarator is joined. The gap in front of a later declarator stands behind a `,`; it is not this requirement's, and `int⏎x1 = 1,⏎x2 = 2;` becomes `int x1 = 1,⏎x2 = 2;`, the later declarator on its line; in the header of a `for` statement, FMT-BREAK-099 joins it.
-- **A type in front of the name.** The token in front of the gap is the last token of the declaration's type, or the `var` of a `var` pattern. A designation behind a pattern that is no type — behind a recursive pattern (`o is { }⏎r`) or a list pattern (`o is [1]⏎f`) — is FMT-BREAK-067's. A parameter's type and its name, and a tuple element's type and its name in a tuple type, are wraps inside a list element that FMT-BREAK-015 joins; a type declaration's keyword and its name (`class⏎C`) are FMT-BREAK-066's.
-- **Only this gap.** The gaps in front of the type are other requirements': an attribute list (FMT-BREAK-027), a modifier (FMT-BREAK-041), the keyword of a delegate, an event, or an operator head (FMT-BREAK-057), and the `using` of a using declaration (FMT-BREAK-066). The gaps inside the type are decided as anywhere else, such as the gaps behind the keywords of a `ref` or `scoped` type (FMT-BREAK-066), the gap in front of an array rank specifier (FMT-BREAK-054), next to the `.` of a qualified name (FMT-BREAK-052), or in front of a `?`, a `*`, or a type argument list (FMT-BREAK-076), and a comment, a directive, or disabled text inside the type refuses the input (FMT-UNSUP-024); the gaps behind the name are decided as anywhere else as well, such as the one in front of a parameter list (FMT-BREAK-011).
+- **A type in front of the name.** The token in front of the gap is the last token of the declaration's type, or the `var` of a `var` pattern. A designation behind a pattern that is no type — behind a recursive pattern (`o is { }⏎r`) or a list pattern (`o is [1]⏎f`) — is FMT-BREAK-067's. A parameter's type and its name are a wrap inside a list element that FMT-BREAK-015 joins, and the type and the name of an element of a tuple type are FMT-BREAK-100's; a type declaration's keyword and its name (`class⏎C`) are FMT-BREAK-066's.
+- **Only this gap.** The gaps in front of the type are other requirements': an attribute list (FMT-BREAK-027), a modifier (FMT-BREAK-041), the keyword of a delegate, an event, or an operator head (FMT-BREAK-057), and the `using` of a using declaration (FMT-BREAK-066). The gaps inside the type are decided as anywhere else, such as the gaps behind the keywords of a `ref` or `scoped` type (FMT-BREAK-066), the gap in front of an array rank specifier (FMT-BREAK-054) or between its brackets (FMT-BREAK-102), next to the `.` of a qualified name (FMT-BREAK-052), or in front of a `?`, a `*`, or a type argument list (FMT-BREAK-076), and a comment, a directive, or disabled text inside the type refuses the input (FMT-UNSUP-024); the gaps behind the name are decided as anywhere else as well, such as the one in front of a parameter list (FMT-BREAK-011).
 
 A comment, a directive, or disabled text in the gap refuses the input (FMT-UNSUP-017), on a line of its own and on one line alike, so the join never meets one and leaves no continuation line behind the type. Inside a variable declaration, a comment in the gap gives FMT-UNSUP-004's reason, and a directive or disabled text in a field declaration with several declarators FMT-UNSUP-010's.
 
 The join writes the minimal separator (FMT-BREAK-031): no whitespace behind a type that ends in `?`, `]`, `>`, `*`, or `)`, and one space behind a type that ends in an identifier or a keyword. The space between the type and the name is then FMT-SPACE-021's, the space between the `var` of a `var` pattern and an identifier written with `@` FMT-SPACE-031's, and the space between `var` and a parenthesized designation FMT-SPACE-024's, as when the declaration is written on one line. The join removes only the line breaks of the gap: the declaration is then laid out by the requirements that lay it out when it is written on one line, which this requirement does not override, so the accessor list of a simple auto-property joins the property's line (FMT-BREAK-024), and every field that the field split creates from one declaration (FMT-STRUCT-021) is joined as a field written alone. This requirement is the one owner of these gaps wherever they stand: inside a list element, FMT-BREAK-015 leaves them to it. The removed line break counts for a construct around the declaration as FMT-BREAK-063 states: a construct FMT-BREAK-022 decides still counts it, so `[Ov(out int⏎z), 2]` gets one element per line, and a list FMT-BREAK-012 lays out and a conditional expression (FMT-BREAK-018) are judged as the line they become, so `N(Ov(out int⏎z), 2)` becomes `N(Ov(out int z), 2)`.
 
-Why: A declaration's type and its name are the head of one declaration. The formatter already joined the gaps around them — every modifier gap in front of the type (FMT-BREAK-041), the type and the name of a parameter and of a tuple element (FMT-BREAK-015) — so the gap behind the type was the one place where a head stayed split, and the line it left behind read as a statement of its own. The maintainer decided to join it on every declaration kind, a long type included: the formatter has no line-length rule, and a long parameter type is joined as well. The maintainer first kept a comment in the gap, which the join did not cross (FMT-BREAK-001), and later declared a comment, a directive, or disabled text there unsupported for every declaration this requirement names (FMT-UNSUP-017): it keeps the head from being formatted as one line, and it is no place for a comment; with it refused, the join needs no refusal of its own. A later declarator is a declaration of its own, separated from the one in front by a `,`; this requirement joins the head, not the list of declarators.
+Why: A declaration's type and its name are the head of one declaration. The formatter already joined the gaps around them — every modifier gap in front of the type (FMT-BREAK-041), the type and the name of a parameter (FMT-BREAK-015) and of a tuple element (FMT-BREAK-100) — so the gap behind the type was the one place where a head stayed split, and the line it left behind read as a statement of its own. The maintainer decided to join it on every declaration kind, a long type included: the formatter has no line-length rule, and a long parameter type is joined as well. The maintainer first kept a comment in the gap, which the join did not cross (FMT-BREAK-001), and later declared a comment, a directive, or disabled text there unsupported for every declaration this requirement names (FMT-UNSUP-017): it keeps the head from being formatted as one line, and it is no place for a comment; with it refused, the join needs no refusal of its own. A later declarator is a declaration of its own, separated from the one in front by a `,`; this requirement joins the head, not the list of declarators.
 
 Example:
 
@@ -2003,7 +2003,7 @@ Where a construct around the argument list is laid out by whether it spans sever
 
 A comment, a preprocessor directive, or disabled text in the gap between the token in front of the parenthesis and the parenthesis keeps the line break (FMT-BREAK-001): the parenthesis stays at the start of its line. That gap holds a `//` or a `/* */` comment behind the last argument on its line, and a comment or a directive on a line of its own in front of the parenthesis. A comment in front of the last argument, or inside it, is not in the gap and does not keep the parenthesis on its own line.
 
-The bracketed argument list of an element access is joined by FMT-BREAK-014, and the closing parenthesis or bracket of a parameter list is placed by FMT-BREAK-011. This requirement specifies the closing parenthesis only of the argument lists it names and leaves every other parenthesized construct as the requirements that name it decide, such as FMT-BREAK-099 for the closing parenthesis of a `for` header and FMT-BREAK-100 for that of a tuple expression.
+The bracketed argument list of an element access is joined by FMT-BREAK-014, and the closing parenthesis or bracket of a parameter list is placed by FMT-BREAK-011. This requirement specifies the closing parenthesis only of the argument lists it names and leaves every other parenthesized construct as the requirements that name it decide, such as FMT-BREAK-099 for the closing parenthesis of a `for` header and FMT-BREAK-100 for that of a tuple expression or a tuple type.
 
 Why: A closing parenthesis alone on a line carries nothing and makes a call look unfinished on the line above it. A parameter list keeps its closing parenthesis on the line of the last parameter (FMT-BREAK-011), and the commas of an argument list already follow the parameter list (FMT-BREAK-012); the closing parenthesis follows them, so an argument list and a parameter list end alike. A `//` comment ends its line, and a directive must start one, so the parenthesis cannot join across either; a block comment in the gap stays where the author put it, as everywhere else this phase joins (FMT-BREAK-001). The removed line break counts for a surrounding construct as every join's does (FMT-BREAK-063), so an argument list split in front of either of its parentheses lays out alike; the maintainer decided this for the list around the argument list, at every depth. RH5102 does not report a closing parenthesis on its own line, and no rule reports it; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
@@ -3246,7 +3246,7 @@ The formatter MUST remove the line breaks, and the blank lines with them, from e
 
 The conditions, each with both sides:
 
-- **The node that owns the token decides.** The `?` is that of a nullable type, the `*` that of a pointer type, and the `<` that of a type argument list. The `?` of a conditional expression (`o is int⏎? 1 : 2`, FMT-BREAK-018), the `?` of a conditional access, and the `*` of a multiplication are not. Neither are the `*` and the `<` of a function-pointer type (`delegate⏎*<int, void>`) or the `<` of a type parameter list (`class G⏎<T>`): the list of the three gaps is complete, and no join of this requirement reaches another one.
+- **The node that owns the token decides.** The `?` is that of a nullable type, the `*` that of a pointer type, and the `<` that of a type argument list. The `?` of a conditional expression (`o is int⏎? 1 : 2`, FMT-BREAK-018), the `?` of a conditional access, and the `*` of a multiplication are not. Neither are the `*` and the `<` of a function-pointer type (`delegate⏎*<int, void>`), whose gaps FMT-BREAK-102 joins, or the `<` of a type parameter list (`class G⏎<T>`): the list of the three gaps is complete, and no join of this requirement reaches another one.
 - **Wherever the type or the name stands.** The type of a field, a local, a parameter, or a member, a cast, a `typeof`, a `sizeof`, a `default`, an `as`, a pattern, an object or array creation, a base type, a constraint, a type argument, an attribute's name, an explicit interface specifier, and a using directive join alike. So does the type argument list of a method's name in an invocation or a member access: `Array.Empty⏎<int>()` becomes `Array.Empty<int>()`. Inside a documentation comment none of the three gaps is joined or refused: nothing in the comment is code to this phase, so a `?`, a `*`, or a type argument list in a `cref` stays as written.
 - **In front of the token.** The gap behind the `?` or the `*` and the gaps inside the type argument list are other requirements', such as FMT-BREAK-056 between a declaration's type and its name, FMT-BREAK-054 in front of an array rank specifier, and FMT-BREAK-014 inside the list. A gap on one line is not joined, and its space is FMT-SPACE's.
 
@@ -3320,16 +3320,14 @@ class C : List<int>
 }
 ```
 
-Example — the other side: the `?` of a conditional expression behind a type test is laid out by FMT-BREAK-018, and the line breaks in front of a type parameter list's `<` and of a function-pointer type's `*` are not joined:
+Example — the other side: the `?` of a conditional expression behind a type test is laid out by FMT-BREAK-018, and the line break in front of a type parameter list's `<` is not joined:
 
 ```csharp
 class C
     <T>
 {
-    unsafe void M(object o)
+    void M(object o)
     {
-        delegate
-            *<int, void> p = null;
         var a = o is int
             ? 1 : 2;
     }
@@ -3340,10 +3338,8 @@ class C
 class C
     <T>
 {
-    unsafe void M(object o)
+    void M(object o)
     {
-        delegate
-            *<int, void> p = null;
         var a = o is int
                     ? 1
                     : 2;
@@ -4094,16 +4090,17 @@ class C
 
 ### FMT-BREAK-100 — A tuple is on one line or one element per line
 
-A tuple expression and the parenthesized names behind a `var` — in a deconstruction, a `foreach` statement, or a pattern — MUST stand on one line when it can, however long that line is, and MUST get one element per line when it cannot. From the opening through the closing parenthesis, every line break between two tokens MUST be removed, and the blank lines of its gap with it, and the formatter MUST NOT break a line there because of its length (FMT-BREAK-077), neither between two elements nor inside one, at any depth, apart from the code between braces the last bullet names. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside an element, as in a `for` header (FMT-BREAK-099).
+A tuple expression, a tuple type, and the parenthesized names behind a `var` — in a deconstruction, a `foreach` statement, or a pattern — MUST stand on one line when it can, however long that line is, and MUST get one element per line when it cannot. From the opening through the closing parenthesis, every line break between two tokens MUST be removed, and the blank lines of its gap with it, and the formatter MUST NOT break a line there because of its length (FMT-BREAK-077), neither between two elements nor inside one, at any depth, apart from the code between braces the last bullet names. The join takes precedence over every requirement that keeps or completes a line break the author wrote inside an element, as in a `for` header (FMT-BREAK-099).
 
 - **Wherever the tuple stands.** The tuple may be a value, an argument, an operand, or the target of a deconstruction, whether its elements are existing variables (`(first, second) = …`) or declare them (`(string first, string second) = …`). The names behind a `var` are those of `var (first, second) = …`, `foreach (var (first, second) in …)`, and `is var (first, second)`.
-- **A tuple expression, not a tuple type.** `(string First, string Second) pair` is a type, which FMT-BREAK-097 leaves as written, and a positional pattern (`is (1, 2)`) is FMT-BREAK-022's and FMT-BREAK-093's.
+- **A tuple type, wherever it stands.** The type `(string First, string Second)` is joined as the type of a member, a parameter, a local, or a loop variable, as a return type, as a type argument, a base type, or a part of a constraint, in a cast, a `typeof`, a `default`, an object or array creation, or a using alias, and inside every other type, another tuple type included. A positional pattern (`is (1, 2)`) is no tuple; it is FMT-BREAK-022's and FMT-BREAK-093's.
+- **A comment in a tuple type.** The line break of a gap that holds a comment, a directive, or disabled text stays (FMT-BREAK-001), as in `new List<(int A, // c⏎int B)>()`, and the type then gets one element per line, as the bullet on a tuple that cannot stand on one line states; `new List<(int A, /* c */ int B,⏎int D)>()`, whose comment stands in a gap without a line break, stands on one line. Where the tuple type is the type of a declaration or a parameter, or a part of one, the formatter refuses the input instead (FMT-UNSUP-004, FMT-UNSUP-024), as for `(int X, // c⏎int Y) A { get; set; }`.
 - **A construct around the tuple.** It is a break point like any other, and it counts a line break the join removes as FMT-BREAK-063 states: an argument list, an array initializer, and a conditional expression are judged on the line the tuple becomes, and a collection expression gets one element per line.
-- **A tuple that cannot stand on one line.** Every element behind the first MUST start a line of its own — under the first one in a tuple expression (FMT-INDENT-012), and as a continuation line, one level deeper than the line its construct starts on, for the names behind a `var` (FMT-INDENT-034) — however the author wrote the tuple, when a line break is left between its parentheses after the joins: the line break of a gap that holds a comment, a directive, or disabled text, a line break of a construct that spans several lines also when it is written on one line, or one inside the text of a string or of a comment, as FMT-BREAK-099 names them. The other line breaks inside the elements are still removed, but in a tuple inside a `for` header, a construct that holds a line break which has to stay is stacked as FMT-BREAK-099 states. A construct around the tuple counts it as one that spans several lines (FMT-BREAK-013).
+- **A tuple that cannot stand on one line.** Every element behind the first MUST start a line of its own — under the first one in a tuple expression and in a tuple type (FMT-INDENT-012), and as a continuation line, one level deeper than the line its construct starts on, for the names behind a `var` (FMT-INDENT-034) — however the author wrote the tuple, when a line break is left between its parentheses after the joins: the line break of a gap that holds a comment, a directive, or disabled text, a line break of a construct that spans several lines also when it is written on one line, or one inside the text of a string or of a comment, as FMT-BREAK-099 names them. The other line breaks inside the elements are still removed, but in a tuple inside a `for` header, a construct that holds a line break which has to stay is stacked as FMT-BREAK-099 states. A construct around the tuple counts it as one that spans several lines (FMT-BREAK-013), and so does a tuple around it: with a line break left in `(int A, // c⏎int B)`, the elements of `((int A, // c⏎int B) X, int Y)` start lines of their own as well.
 - **The other side of a deconstruction.** What stands behind the `=` of a deconstruction and is no tuple is laid out as on the right side of any other assignment: a wrap the author wrote there stays, and a break point on a line that is too long is broken. The same holds for the collection a `foreach` statement iterates.
 - **Code between braces.** The code between the braces of a block, of an initializer FMT-BREAK-021 always lays out over several lines, or of a switch expression inside the tuple is laid out as anywhere else: a wrap the author wrote there stays, and a line that is too long is wrapped.
 
-Why: The elements of a tuple are read as one value, and the names of a deconstruction as one target. The maintainer decided that a tuple and a deconstruction are not on several lines because of an authored wrap or their length, also when the line becomes too long, and that nothing inside a tuple is wrapped because of its length. A tuple that has to span lines is stacked like the arguments of a call, since a mix of one line and stacked is neither. Code between braces has lines of its own, so a wrap there does not split the tuple, and what stands behind the `=` is no part of the names in front of it. No rule reports a wrapped tuple; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
+Why: The elements of a tuple are read as one value, and the names of a deconstruction as one target. The maintainer decided that a tuple and a deconstruction are not on several lines because of an authored wrap or their length, also when the line becomes too long, and that nothing inside a tuple is wrapped because of its length. The maintainer decided the same for a tuple type, wherever it stands and however long its line becomes: a type reads as one word of its declaration (FMT-BREAK-097), and tuples are not wrapped in general. A tuple that has to span lines is stacked like the arguments of a call, since a mix of one line and stacked is neither; the maintainer decided that a tuple type a comment keeps on several lines is stacked as a tuple value is. Code between braces has lines of its own, so a wrap there does not split the tuple, and what stands behind the `=` is no part of the names in front of it. No rule reports a wrapped tuple; the formatter may do more than the rules ([P11](../../README.md#the-formatter-may-do-more-than-the-analyzers-p11)).
 
 Example — with the maximum line length 80; the tuples of the first two statements and those of `entry` and `found` stay long, and every wrapped one is joined, the call inside `other` included:
 
@@ -4225,7 +4222,7 @@ class C
 }
 ```
 
-Example — constructs around a wrapped tuple, and a tuple type that keeps its line break:
+Example — constructs around a wrapped tuple, and the tuple type of a local:
 
 ```csharp
 class C
@@ -4263,12 +4260,152 @@ class C
                                 (height, width)
                             ];
         var size = isWide ? (width, height) : (height, width);
-        (int Width,
-         int Height) box = (width, height);
+        (int Width, int Height) box = (width, height);
     }
 
     void Register((int, int) size, bool isWide)
     {
+    }
+}
+```
+
+Example — tuple types in the positions a type can take; the parameter list of `M` is judged on the line its first parameter becomes (FMT-BREAK-063), and the blank line in the type of `_first` goes with the join:
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+using Pair = (int First,
+              int Second);
+
+class Base<T>
+{
+    protected T Value;
+}
+
+class C : Base<(int A,
+                int B)>
+{
+    private (int X,
+
+             int Y) _first;
+    private (
+        int X, int Y
+        )[] _second;
+
+    public (int X,
+            int Y) A
+    {
+        get;
+        set;
+    }
+
+    (int X,
+     int Y) M((int A,
+               int B) p, int q)
+    {
+        (int L,
+         (int M,
+          int N) K) t = default;
+        var list = new List<(int A,
+                             int B)>();
+        var type = typeof((int,
+                           int));
+
+        foreach ((int A,
+                  int B) item in list)
+        {
+        }
+
+        return ((int A,
+                 int B))p;
+    }
+}
+
+delegate (int A,
+          int B) Handler<T>()
+    where T : Base<(int,
+                    int)>;
+```
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+using Pair = (int First, int Second);
+
+class Base<T>
+{
+    protected T Value;
+}
+
+class C : Base<(int A, int B)>
+{
+    private (int X, int Y) _first;
+    private (int X, int Y)[] _second;
+
+    public (int X, int Y) A { get; set; }
+
+    (int X, int Y) M((int A, int B) p, int q)
+    {
+        (int L, (int M, int N) K) t = default;
+        var list = new List<(int A, int B)>();
+        var type = typeof((int, int));
+
+        foreach ((int A, int B) item in list)
+        {
+        }
+
+        return ((int A, int B))p;
+    }
+}
+
+delegate (int A, int B) Handler<T>()
+    where T : Base<(int, int)>;
+```
+
+Example — a comment keeps its line break in a tuple type inside an expression, which then gets one element per line, and so does the tuple type around it; the comment of `f` keeps no line break:
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var a = new List<(int A, // c
+                          int B)>();
+        var b = new List<(int A, // c
+                          int B, int D)>();
+        var d = new List<(int A, int B, // c
+                          int D)>();
+        var e = new List<((int A, // c
+                           int B) X, int Y)>();
+        var f = new List<(int A, /* c */ int B,
+                          int D)>();
+    }
+}
+```
+
+```csharp
+using System.Collections.Generic;
+
+class C
+{
+    void M()
+    {
+        var a = new List<(int A, // c
+                          int B)>();
+        var b = new List<(int A, // c
+                          int B,
+                          int D)>();
+        var d = new List<(int A,
+                          int B, // c
+                          int D)>();
+        var e = new List<((int A, // c
+                           int B) X,
+                          int Y)>();
+        var f = new List<(int A, /* c */ int B, int D)>();
     }
 }
 ```
@@ -4451,6 +4588,183 @@ class C
         {
             access.Find(name + owner, first + second + key + value, 1);
         }
+    }
+}
+```
+
+### FMT-BREAK-102 — A function-pointer type and the brackets of an array type hold no line break
+
+The formatter MUST remove the line breaks, and the blank lines with them, from each of these gaps, so that the token behind the gap stands on the line of the token in front of it:
+
+- every gap of a function-pointer type from its `delegate` through the `<` of its parameter list: on either side of the `*`, behind `managed` or `unmanaged`, between the brackets of its calling conventions, and in front of the `<`;
+- every gap between the `[` and the `]` of an array rank specifier that holds no size, such as `int[⏎]` and `int[,⏎]`.
+
+The conditions, each with both sides:
+
+- **Wherever the type stands.** The type of a field, a local, a parameter, or a member, a type argument, a cast, a `typeof`, a type test, and an array creation join alike.
+- **Through the `<`.** The gaps behind the `<`, through the `>`, are those of the function-pointer type's parameter list, which FMT-BREAK-014 and FMT-BREAK-015 join.
+- **No size.** The brackets of `new int[⏎3]` hold a size and are not this requirement's; a line break there stays, as the maintainer decided, except in a `for` header (FMT-BREAK-099) and in a tuple (FMT-BREAK-100), which are joined whatever stands in them. Each rank specifier of an array type is judged on its own: in `new int[3][⏎]`, the second one holds no size and is joined.
+- **A comment in the gap.** The line break of a gap that holds a comment, a directive, or disabled text stays (FMT-BREAK-001), as in `typeof(int[ // c⏎])`, and the gaps in front of it and behind it are joined all the same. Where the type is the type of a declaration or a parameter, or a part of one, the formatter refuses the input instead (FMT-UNSUP-004, FMT-UNSUP-024), as for `int[ // c⏎] A { get; set; }`.
+- **A comment in one of the two lists.** When a gap between the brackets of the calling conventions holds a comment, a directive, or disabled text, every line break between these brackets stays, and the formatter adds none there; the same holds for the line breaks between the elements of the parameter list, which FMT-BREAK-014 then does not join. The gaps of the type outside that list are joined all the same. In a `for` header (FMT-BREAK-099) and in a tuple (FMT-BREAK-100), only the line break of the comment's own gap stays.
+
+The join writes the minimal separator (FMT-BREAK-031). This requirement is the owner of these gaps also inside a list element (FMT-BREAK-015), and a construct around the type counts a removed line break as FMT-BREAK-063 states: a type argument list and an argument list are judged on the line the type becomes, and a collection expression gets one element per line.
+
+Why: A type reads as one word of its declaration (FMT-BREAK-097), and the formatter joins every other part of it: in front of a `?`, a `*`, a `<`, and a `[`, next to a `.`, and inside a type argument list and a tuple type. A line break left inside a function-pointer type or between the brackets of an array type was the one that kept a declaration's head on several lines, so the maintainer decided to join it wherever such a type stands. The size of an array creation is an expression with a layout of its own, not a part of the type's name, and the maintainer decided that its brackets stay as written. A comment in one of the two lists of a function-pointer type is a rare input, and only in a type inside an expression does the formatter not refuse it, so the list is left as written instead of getting a layout of its own (`sdd/policy.md`, *Code-fix coverage*).
+
+Example:
+
+```csharp
+using System;
+
+unsafe class C
+{
+    public int[
+        ] A { get; set; }
+
+    delegate*
+        <int, void> B { get; set; }
+
+    delegate* unmanaged[Cdecl,
+                        SuppressGCTransition]<int, void> D { get; set; }
+
+    Func<int[
+         ],
+         string> E { get; set; }
+
+    void M(void* p)
+    {
+        int[,
+
+            ] a = null;
+        var b = new int[3][
+            ];
+        var d = (delegate
+            * unmanaged
+            [Cdecl]
+            <int, void>)p;
+
+        N(new int[
+          ] { 1 }, 2);
+
+        object[] e = [new int[
+                          ] { 1 }, 2];
+    }
+
+    void N(int[] a, int b)
+    {
+    }
+}
+```
+
+```csharp
+using System;
+
+unsafe class C
+{
+    public int[] A { get; set; }
+
+    delegate*<int, void> B { get; set; }
+
+    delegate* unmanaged[Cdecl, SuppressGCTransition]<int, void> D { get; set; }
+
+    Func<int[], string> E { get; set; }
+
+    void M(void* p)
+    {
+        int[,] a = null;
+        var b = new int[3][];
+        var d = (delegate* unmanaged[Cdecl]<int, void>)p;
+
+        N(new int[] { 1 }, 2);
+
+        object[] e = [
+                         new int[] { 1 },
+                         2
+                     ];
+    }
+
+    void N(int[] a, int b)
+    {
+    }
+}
+```
+
+Example — the other side: brackets that hold a size, and a line break behind a comment; the bare line break behind `unmanaged` is joined:
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = new int[
+            3];
+        var b = typeof(int[ // c
+            ]);
+        var d = (delegate* // c
+            unmanaged
+            <int, void>)p;
+    }
+}
+```
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = new int[
+            3];
+        var b = typeof(int[ // c
+            ]);
+        var d = (delegate* // c
+            unmanaged<int, void>)p;
+    }
+}
+```
+
+Example — a comment in the calling conventions or in the parameter list: the list stays as written, with one element per line or not, and the line breaks outside it are joined:
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = (delegate*
+            unmanaged[Cdecl, // c
+                      SuppressGCTransition,
+                      MemberFunction]
+            <int, void>)p;
+        var b = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition, MemberFunction]<int, void>)p;
+        var d = (delegate*
+            <int, // c
+             int,
+             void>)p;
+        var e = (delegate*<int, // c
+                           int, void>)p;
+        var f = (delegate*<int, // c
+                           void>)p;
+    }
+}
+```
+
+```csharp
+unsafe class C
+{
+    void M(void* p)
+    {
+        var a = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition,
+                                     MemberFunction]<int, void>)p;
+        var b = (delegate* unmanaged[Cdecl, // c
+                                     SuppressGCTransition, MemberFunction]<int, void>)p;
+        var d = (delegate*<int, // c
+                           int,
+                           void>)p;
+        var e = (delegate*<int, // c
+                           int, void>)p;
+        var f = (delegate*<int, // c
+                           void>)p;
     }
 }
 ```

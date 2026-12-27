@@ -76,8 +76,8 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the code fix is offered for a list with a comment between its brackets, moves the token behind the list onto the next line,
-    /// and leaves the comment between the same two tokens, under LF and CRLF
+    /// Verifies that the code fix is offered for a list whose line comment keeps its <c>]</c> on the next line, moves the token
+    /// behind the list onto the next line, and leaves the comment between the same two tokens, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the source</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -89,14 +89,16 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     public async Task VerifyCodeFixKeepsACommentBetweenTheListsBrackets(string endOfLine)
     {
         const string testCode = """
-                                {|RH5505:[A /* c */]|} class C
+                                {|RH5505:[A // c
+                                ]|} class C
                                 {
                                 }
 
                                 sealed class A : System.Attribute;
                                 """;
         const string fixedCode = """
-                                 [A /* c */]
+                                 [A // c
+                                 ]
                                  class C
                                  {
                                  }
@@ -808,76 +810,58 @@ public class RH5505ClassAttributesMustFollowPlacementRulesAnalyzerTests : BatchC
     }
 
     /// <summary>
-    /// Verifies that the rule of the owner's own target reports no <c>param:</c> or <c>typevar:</c> list on a type, a
-    /// delegate, a member, an enum member, a local function, or an accessor, wherever the list stands, however many
-    /// attributes it holds, and whether another list of the owner has the same specifier
+    /// Verifies the example of SHARED-ATTR-028: a <c>param:</c> or <c>typevar:</c> list of every class and record that shares
+    /// its line with the declaration is reported, and that no other list is
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("RH5505-001")]
     [Requirement("SHARED-ATTR-028")]
-    public async Task VerifyNoDiagnosticForParamAndTypevarListsOnEveryOtherOwner()
+    public async Task VerifyDiagnosticForParamAndTypevarListsOnTheDeclarationsOfTheRule()
+    {
+        await Verify(ParamAndTypevarAttributeListSources.MarkedFor(ParamAndTypevarAttributeListSources.Placement, "RH5505"));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All places the <c>param:</c> lists of two classes on one line on lines of their own and separates
+    /// the classes, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-026")]
+    [Requirement("SHARED-ATTR-028")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixAllSeparatesTwoClassesWithParamListsOnOneLine(string endOfLine)
     {
         const string testData = """
-                                using System;
+                                {|RH5505:[param: A]|} class N1 { } {|RH5505:[param: B]|} class N2 { }
 
-                                class A : Attribute;
-                                class B : Attribute;
-                                class F : Attribute;
-
-                                [typevar: A] [typevar: B] class D<T>;
-
-                                [typevar: A, B]
-                                [typevar: F]
-                                interface I<T>;
-
-                                [param: A, B]
-                                [param: F]
-                                delegate void E(int x);
-
-                                enum G
+                                sealed class A : System.Attribute
                                 {
-                                    [param: A] [param: B] X,
-                                    [param: A]
-                                    Y
                                 }
 
-                                class C
+                                sealed class B : System.Attribute
                                 {
-                                    private int _v;
-
-                                    [param: A] [param: B] C()
-                                    {
-                                    }
-
-                                    [param: A]
-                                    [param: B]
-                                    private int _f;
-
-                                    [typevar: A, B] [typevar: F] void M<T>()
-                                    {
-                                        [param: A]
-                                        [param: B] void L()
-                                        {
-                                        }
-                                    }
-
-                                    [param: A] event Action Ev { [param: A] [param: B] add { } [param: A]
-                                        remove { } }
-
-                                    [param: A] int this[int i] { get => i; [param: A] [param: B] set { } }
-
-                                    int P { get; [param: A] [param: B] set; }
-
-                                    int Q
-                                    {
-                                        get => _v;
-                                        [param: A]
-                                        [param: B] set => _v = value;
-                                    }
                                 }
                                 """;
+        const string fixedData = """
+                                 [param: A]
+                                 class N1 { }
+                                 [param: B]
+                                 class N2 { }
 
-        await Verify(testData);
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

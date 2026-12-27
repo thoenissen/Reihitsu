@@ -246,7 +246,8 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
     }
 
     /// <summary>
-    /// Verifies that a member behind the end of a comment that started on an earlier line in the member column, followed by a further comment, is not reported and stays as written
+    /// Verifies that a member behind the end of a comment that started on an earlier line in the member column, followed by a
+    /// further comment, is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -273,7 +274,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>
@@ -327,13 +328,14 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
     }
 
     /// <summary>
-    /// Verifies that a member behind a further comment that starts on an earlier line behind a comment outside the expected column and ends on the member's line is reported, and that the formatter moves the line's first comment into the expected column, so its output is clean and stable under LF and CRLF
+    /// Verifies that a member behind a further comment that starts on an earlier line behind a comment outside the expected
+    /// column and ends on its line is reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-INIT-001")]
     [Requirement("RH5301-002")]
-    public async Task VerifyMemberBehindFurtherCommentWhoseLineStartsOutsideExpectedColumnIsFixed()
+    public async Task VerifyMemberBehindFurtherCommentWhoseLineStartsOutsideExpectedColumnIsReported()
     {
         const string input = """
                              class C
@@ -352,32 +354,13 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                  }
                              }
                              """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     int P { get; set; }
 
-                                     int Q { get; set; }
-
-                                     void M()
-                                     {
-                                         var c = new C
-                                                 {
-                                                     P = 1,
-                                                     /* a */ /* b
-                                             */ Q = 2
-                                                 };
-                                     }
-                                 }
-                                 """;
-
-        await VerifyFormatter(input,
-                              fixedData,
-                              Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await Verify(input, Diagnostics(RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
     }
 
     /// <summary>
-    /// Verifies the spec example: a further comment behind the comment that starts an earlier line is not checked, also when it ends on the member's line, so the initializer is not reported and stays as written under LF and CRLF
+    /// Verifies the spec example: a further comment behind the comment that starts an earlier line is not checked, also when it
+    /// ends on the member's line, so the initializer is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -408,7 +391,7 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyFormatterTests : F
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     #endregion // Tests

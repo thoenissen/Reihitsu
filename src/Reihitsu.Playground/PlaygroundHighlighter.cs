@@ -540,15 +540,13 @@ public static class PlaygroundHighlighter
                                                               IReadOnlyList<TextSpan> marks)
     {
         // A longer mark encloses the shorter ones that start with it
-        var orderedMarks = marks.OrderBy(mark => mark.Start)
-                                .ThenByDescending(mark => mark.Length)
-                                .ToList();
+        var orderedMarks = new Queue<TextSpan>(marks.OrderBy(mark => mark.Start)
+                                                    .ThenByDescending(mark => mark.Length));
 
         var markup = new StringBuilder(text.Length * 2);
         var frames = HoldsNullCharacter(text, 0, text.Length) ? new List<Action<RenderTreeBuilder>>() : null;
-        var markIndex = 0;
 
-        RenderRange(markup, frames, text, categories, orderedMarks, ref markIndex, 0, text.Length, true);
+        RenderRange(markup, frames, text, categories, orderedMarks, new TextSpan(0, text.Length), true);
 
         return CreateLine(text.Length, markup, frames);
     }
@@ -632,49 +630,43 @@ public static class PlaygroundHighlighter
     /// <param name="frames">The frames being written instead of markup, or <see langword="null"/></param>
     /// <param name="text">The text</param>
     /// <param name="categories">The coloured spans of the text</param>
-    /// <param name="marks">The marks, ordered by start and, at one start, from the longest</param>
-    /// <param name="markIndex">Index of the next mark to render</param>
-    /// <param name="start">Start of the range</param>
-    /// <param name="end">End of the range</param>
+    /// <param name="marks">The marks still to render, ordered by start and, at one start, from the longest</param>
+    /// <param name="range">The range</param>
     /// <param name="isTopLevel">Whether the range is the whole text, which takes every remaining mark</param>
     private static void RenderRange(StringBuilder markup,
                                     List<Action<RenderTreeBuilder>> frames,
                                     string text,
                                     List<(TextSpan Span, string ClassName)> categories,
-                                    List<TextSpan> marks,
-                                    ref int markIndex,
-                                    int start,
-                                    int end,
+                                    Queue<TextSpan> marks,
+                                    TextSpan range,
                                     bool isTopLevel)
     {
-        var position = start;
+        var position = range.Start;
 
-        while (markIndex < marks.Count)
+        while (marks.TryPeek(out var mark))
         {
-            var mark = marks[markIndex];
-
-            if (isTopLevel == false && mark.Start >= end)
+            if (isTopLevel == false && mark.Start >= range.End)
             {
                 break;
             }
 
-            var markStart = Math.Clamp(mark.Start, position, end);
-            var markEnd = Math.Clamp(mark.End, markStart, end);
+            var markStart = Math.Clamp(mark.Start, position, range.End);
+            var markEnd = Math.Clamp(mark.End, markStart, range.End);
 
             RenderText(markup, frames, text, categories, position, markStart);
 
-            markIndex++;
+            marks.Dequeue();
 
             OpenSpan(markup, frames, MarkClass);
 
-            RenderRange(markup, frames, text, categories, marks, ref markIndex, markStart, markEnd, false);
+            RenderRange(markup, frames, text, categories, marks, TextSpan.FromBounds(markStart, markEnd), false);
 
             CloseSpan(markup, frames);
 
             position = markEnd;
         }
 
-        RenderText(markup, frames, text, categories, position, end);
+        RenderText(markup, frames, text, categories, position, range.End);
     }
 
     /// <summary>

@@ -462,11 +462,12 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/* */</c> comment written directly behind the directive's <c>;</c> stays on the directive's line, and the
-    /// attribute list starts the next line
+    /// Verifies that a <c>/* */</c> comment written directly behind the directive's <c>;</c> stays on the directive's line,
+    /// one space behind the <c>;</c>, and the attribute list starts the next line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
+    [Requirement("FMT-SPACE-046")]
     public void CommentDirectlyBehindDirectiveStaysOnTheDirectivesLine()
     {
         const string input = """
@@ -477,7 +478,7 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                              }
                              """;
         const string expected = """
-                                using System;/* c */
+                                using System; /* c */
 
                                 [assembly: CLSCompliant(true)]
                                 class C
@@ -561,12 +562,15 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that an attribute list behind a <c>#pragma</c> directive on the line between it and the using directive already
-    /// starts its line and is not changed
+    /// Verifies that an attribute list behind a <c>#pragma</c> directive on the line between it and the using directive
+    /// already starts its line, and that only the blank line behind the using block is inserted, in front of the
+    /// directive
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-064")]
-    public void AttributeListBehindPragmaDirectiveIsUnchanged()
+    [Requirement("FMT-BLANK-023")]
+    [Requirement("FMT-BLANK-026")]
+    public void AttributeListBehindPragmaDirectiveStaysOnItsLine()
     {
         const string input = """
                              using System;
@@ -577,8 +581,18 @@ public class HeaderElementLineStartTests : FormatterTestsBase
                                  int x;
                              }
                              """;
+        const string expected = """
+                                using System;
 
-        AssertRuleResult(input);
+                                #pragma warning disable CS3021
+                                [assembly: CLSCompliant(true)]
+                                class C
+                                {
+                                    int x;
+                                }
+                                """;
+
+        AssertRuleResult(input, expected);
     }
 
     /// <summary>
@@ -608,16 +622,17 @@ public class HeaderElementLineStartTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment between the directive and the attribute list on its line does not keep the attribute
-    /// list on the directive's line: the directive's line ends behind its <c>;</c>, the comment's text survives exactly once
-    /// between the directive and the attribute list with nothing but whitespace between it and the list, and the output is a fixed
-    /// point. No requirement decides on which line the documentation comment ends up or the blank lines around it, so those stay
-    /// unasserted
+    /// Verifies that a <c>/** */</c> comment between the directive and the attribute list on its line, which documents
+    /// nothing, stays on the directive's line with the space it lacks and does not keep the attribute list there: the
+    /// comment's text survives exactly once, and the output is a fixed point
     /// </summary>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
+    [Requirement("FMT-DOC-003")]
     [Requirement("FMT-BREAK-064")]
     [Requirement("FMT-PIPE-002")]
-    public void DelimitedDocumentationCommentInFrontOfAttributeListLeavesTheDirectivesLine()
+    [Requirement("FMT-SPACE-046")]
+    public void AttributeListBehindDelimitedDocumentationCommentLeavesTheDirectivesLine()
     {
         const string input = """
                              using System;/** c */[assembly: CLSCompliant(true)]
@@ -636,9 +651,9 @@ public class HeaderElementLineStartTests : FormatterTestsBase
             Assert.IsGreaterThanOrEqualTo(0,
                                           index,
                                           $"The output under {DescribeLineEnding(endOfLine)} line endings lost the using directive:{endOfLine}{output}");
-            Assert.AreEqual("using System;",
+            Assert.AreEqual("using System; /** c */",
                             lines[index],
-                            $"The using directive's line must end behind its ';' under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
+                            $"The using directive's line must end behind the documentation comment under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");
             Assert.IsGreaterThan(index,
                                  Array.FindIndex(lines, line => line.Contains("[assembly: CLSCompliant(true)]", StringComparison.Ordinal)),
                                  $"The attribute list must follow the directive's line under {DescribeLineEnding(endOfLine)} line endings:{endOfLine}{output}");

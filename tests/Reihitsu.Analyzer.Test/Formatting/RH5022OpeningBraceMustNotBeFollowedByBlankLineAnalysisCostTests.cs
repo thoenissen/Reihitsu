@@ -233,10 +233,7 @@ public class RH5022OpeningBraceMustNotBeFollowedByBlankLineAnalysisCostTests
                                                               endingName,
                                                               $"Analyzing inputs of size {baseSize} and {largeSize} under {endingName} line endings must take time in proportion to the size",
                                                               "analysis",
-                                                              MaximumCostRatio,
-                                                              MaximumRounds,
-                                                              1,
-                                                              true,
+                                                              new LinearCostLimits(MaximumCostRatio, MaximumRounds, 1, true),
                                                               () => AnalyzeAsync(baseInput, cancellationToken),
                                                               () => AnalyzeAsync(largeInput, cancellationToken))
                                     .ConfigureAwait(false);

@@ -584,7 +584,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#if SYMBOL\n2,\n#endif\n};\n";
 
-        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -595,7 +595,7 @@ public class SyntaxTriviaUtilitiesTests
     public void ContainsConditionalCompilationBoundaryReturnsTrueForBareEndIf()
     {
         const string source = "var a = new[] { 1,\n#if SYMBOL\n2,\n#else\n3,\n#endif\n};\n";
-        var start = source.LastIndexOf(",", StringComparison.Ordinal) + 1;
+        var start = source.LastIndexOf(',') + 1;
 
         Assert.IsTrue(ContainsConditionalCompilationBoundary(source, start, source.Length));
     }
@@ -608,7 +608,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#if true\n2,\n#endif\n};\n";
 
-        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -619,7 +619,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#if SYMBOL\n#endif\n};\n";
 
-        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsTrue(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -630,7 +630,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#region Values\n#endregion\n};\n";
 
-        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -641,7 +641,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n#pragma warning disable CS0169\n};\n";
 
-        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>
@@ -652,7 +652,7 @@ public class SyntaxTriviaUtilitiesTests
     {
         const string source = "var a = new[] { 1,\n2 };\n";
 
-        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(",", StringComparison.Ordinal) + 1, source.Length));
+        Assert.IsFalse(ContainsConditionalCompilationBoundary(source, source.IndexOf(',') + 1, source.Length));
     }
 
     /// <summary>

@@ -84,7 +84,7 @@ internal static class RuleDocumentationExampleDiscovery
     /// <returns>The diagnostic ID</returns>
     private static string ParseDiagnosticId(string path, string[] lines)
     {
-        var titleLine = lines.FirstOrDefault(line => _titleRegex.IsMatch(line))
+        var titleLine = Array.Find(lines, line => _titleRegex.IsMatch(line))
                             ?? throw new InvalidOperationException($"Rule document '{path}' has no '# RH#### — Title' heading.");
 
         return _titleRegex.Match(titleLine).Groups["diagnosticId"].Value;

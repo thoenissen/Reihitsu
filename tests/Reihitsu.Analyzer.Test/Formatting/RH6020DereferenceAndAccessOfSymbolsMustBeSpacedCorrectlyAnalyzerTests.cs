@@ -217,7 +217,7 @@ public class RH6020DereferenceAndAccessOfSymbolsMustBeSpacedCorrectlyAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that the fix deletes spaces and a tab after an address-of or a pointer indirection
+    /// Verifies that the fix deletes a space and two spaces after an address-of or a pointer indirection
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -231,7 +231,7 @@ public class RH6020DereferenceAndAccessOfSymbolsMustBeSpacedCorrectlyAnalyzerTes
                                     void M(int a, int* p, int** pp)
                                     {
                                         int* x = &{|RH6020: |}a;
-                                        int z = *{|RH6020:→|}p;
+                                        int z = *{|RH6020:··|}p;
                                         int w = *{|RH6020: |}*pp;
                                     }
                                 }

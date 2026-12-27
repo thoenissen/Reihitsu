@@ -7,6 +7,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Pipeline.Core.Rewriter;
 using Reihitsu.Formatter.Pipeline.Core.Utilities;
+using Reihitsu.Formatter.Pipeline.DocumentationComments.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 
@@ -160,19 +161,24 @@ internal static class IndentationRewriter
                                                      Dictionary<int, int> placedColumns)
     {
         if (WriteLineStart(result, whitespace, lineNumber, model, placedColumns, IsNonRegionDirectiveTrivia(triviaItem)) is not { } column
-            || triviaItem.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia) == false)
+            || KeptDocumentationComments.IsSingleLineDocumentationComment(triviaItem) == false)
         {
             return triviaItem;
         }
 
         var lastLine = lineStarts.GetLine(triviaItem.Span.End - 1);
 
+        if (lastLine == lineNumber)
+        {
+            return triviaItem;
+        }
+
         for (var continuationLine = lineNumber + 1; continuationLine <= lastLine; continuationLine++)
         {
             placedColumns[continuationLine] = column;
         }
 
-        return DocumentationCommentUtilities.AlignContinuationExteriorMarkers(triviaItem, column);
+        return KeptDocumentationComments.AlignLaterLines(triviaItem, column);
     }
 
     /// <summary>

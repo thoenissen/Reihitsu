@@ -62,13 +62,13 @@ public class RawStringOtherLineTerminatorAlignmentTests
             var expected = $"class C{endOfLine}{{{endOfLine}    void M(){endOfLine}    {{{endOfLine}        var a = \"\"\"{terminator}                Hello{terminator}                \"\"\";{endOfLine}    }}{endOfLine}}}";
 
             var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken).Output;
+                                                            cancellationToken: TestContext.CancellationToken).Output;
             var actual = output.ToString();
 
             Assert.AreEqual(Escape(expected), Escape(actual));
 
             var secondPass = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(actual, cancellationToken: TestContext.CancellationToken),
-                                                                TestContext.CancellationToken)
+                                                                cancellationToken: TestContext.CancellationToken)
                                               .Output
                                               .ToString();
 

@@ -553,14 +553,14 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
         const string source = """
                               class C
                               {
-                                  /* lead */ {|RH7105:static|}   public int A;
+                                  /** lead */ {|RH7105:static|}   public int A;
                               }
                               """;
 
         const string fixedSource = """
                                    class C
                                    {
-                                       /* lead */ public static int A;
+                                       /** lead */ public static int A;
                                    }
                                    """;
 
@@ -985,24 +985,24 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
     }
 
     /// <summary>
-    /// Verifies that the fix of a type that holds a region pair with a tab behind each region keyword reorders only the
-    /// modifiers and keeps both region directives as written, tabs included (<c>→</c> stands for a tab)
+    /// Verifies that the fix of a type that holds a region pair with two spaces behind each region keyword reorders
+    /// only the modifiers and keeps both region directives as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-FIX-006")]
-    public async Task FixOfTypeWithRegionPairKeepsTabsBehindRegionKeywords()
+    public async Task FixOfTypeWithRegionPairKeepsTheSpacesBehindRegionKeywords()
     {
         const string testCode = """
                                 namespace N
                                 {
                                     {|#0:static|} public class C
                                     {
-                                        #region→bar
+                                        #region  bar
 
                                         private static int _a;
 
-                                        #endregion→// Stale
+                                        #endregion  // Stale
                                     }
                                 }
                                 """;
@@ -1012,17 +1012,17 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                  {
                                      public static class C
                                      {
-                                         #region→bar
+                                         #region  bar
 
                                          private static int _a;
 
-                                         #endregion→// Stale
+                                         #endregion  // Stale
                                      }
                                  }
                                  """;
 
-        await Verify(testCode.Replace("→", "\t"),
-                     fixedCode.Replace("→", "\t"),
+        await Verify(testCode,
+                     fixedCode,
                      Diagnostics(RH7105DeclarationKeywordsMustFollowOrderAnalyzer.DiagnosticId, MessageFormat));
     }
 
@@ -3010,7 +3010,8 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                       }
 
                                       [A]
-                                      /** c */ {|RH7105:async|} static Task L4()
+                                      /** c */
+                                      {|RH7105:async|} static Task L4()
                                       {
                                           await Task.Yield();
                                       }
@@ -3064,7 +3065,8 @@ public class RH7105DeclarationKeywordsMustFollowOrderAnalyzerTests : BatchCodeFi
                                            }
 
                                            [A]
-                                           /** c */ static async Task L4()
+                                           /** c */
+                                           static async Task L4()
                                            {
                                                await Task.Yield();
                                            }

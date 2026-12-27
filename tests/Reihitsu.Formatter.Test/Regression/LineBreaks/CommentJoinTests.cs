@@ -64,7 +64,7 @@ public class CommentJoinTests
     {
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
-        var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(input, result.Output.ToString(), "The formatter must return a refused input unchanged.");
         Assert.AreEqual(reason, result.Unsupported?.Reason);

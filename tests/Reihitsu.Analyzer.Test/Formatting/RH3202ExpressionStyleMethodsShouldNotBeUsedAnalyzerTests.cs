@@ -253,52 +253,26 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that the fix asks the formatter about the method it converts only: of two methods on one line, the one with a
-    /// comment behind its arrow gets no fix and stays reported, and the one beside it gets a fix that converts it and gives
-    /// the other method a line of its own, leaving its text as written
+    /// Verifies that of two methods on one line, neither gets a fix when a comment stands behind the arrow of one of them: a
+    /// comment that RH5104 reports stands on a line that the fix would change, so the diagnostic is reported and no code fix is
+    /// offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    public async Task VerifyFixIsOfferedForAMethodBesideAMethodWithACommentBehindItsArrow(string endOfLine)
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyNoFixIsOfferedForAMethodBesideAMethodWithACommentOnTheirLine(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    int A() => 1; int B() => /* c */ 2;
-                                }
-                                """;
+        const string source = """
+                              class C
+                              {
+                                  int A() {|RH3202:=> 1|}; int B() {|RH3202:=> /* c */ 2|};
+                              }
+                              """;
 
-        const string resultData = """
-                                  class C
-                                  {
-                                      int A()
-                                      {
-                                          return 1;
-                                      }
-                                      int B() {|RH3202:=> /* c */ 2|};
-                                  }
-                                  """;
-
-        var source = ConvertEndOfLine(testData, endOfLine);
-        var refused = await GetCodeFixActionsAsync(source,
-                                                   RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId,
-                                                   root => FindArrow(root, "B").GetLocation());
-
-        Assert.IsEmpty(refused, "The fix must not be offered for the method with the comment behind its arrow.");
-
-        var expected = ConvertEndOfLine(resultData, endOfLine);
-        var actual = await TryApplyCodeFixAtAsync(source,
-                                                  RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId,
-                                                  root => FindArrow(root, "A").GetLocation());
-
-        Assert.IsNotNull(actual, "The fix must be offered for the method without the comment.");
-        Assert.AreEqual(RemoveMarkup(expected), actual, "The fix must convert the method without the comment and leave the other method as written.");
-
-        await Verify(expected);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -472,6 +446,62 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment behind the semicolon that documents the next member stays behind the
+    /// created closing brace, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-BODY-003")]
+    public async Task VerifyDocumentationCommentBehindTheSemicolonFollowsTheCreatedClosingBrace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Get() {|RH3202:=> 42|}; /// <summary>The value</summary>
+                                  int _value;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int Get()
+                                       {
+                                           return 42;
+                                       } /// <summary>The value</summary>
+                                       int _value;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment behind the semicolon that documents nothing shares the line that the fix
+    /// would change, so the method is reported and no code fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-BODY-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentTrailingTheSemicolonWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int Get() {|RH3202:=> 42|}; // why
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -1075,41 +1105,16 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
-    /// Verifies that the fix of a method indented with tabs keeps the tabs in front of the signature, which it does not
-    /// replace, and lays out the new block from the column of the method's first token, each tab counted as one column
+    /// Verifies that no fix is offered for a method in a document indented with tabs, because RH5601 reports the tab
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-FIX-006")]
-    [Requirement("SHARED-FIX-007")]
-    [Requirement("SHARED-BODY-003")]
-    public async Task VerifyFixKeepsTheTabsInFrontOfTheSignatureOfAMethodIndentedWithTabs()
+    [Requirement("SHARED-FIX-015")]
+    public async Task VerifyNoFixIsOfferedForAMethodIndentedWithTabs()
     {
-        const string testData = "namespace N\n{\n\tclass C\n\t{\n\t\tint Get() {|#0:=> 1|};\n\t}\n}";
-        const string fixedData = "namespace N\n{\n\tclass C\n\t{\n\t\tint Get()\n  {\n      return 1;\n  }\n\t}\n}";
+        const string testData = "namespace N\n{\n\tclass C\n\t{\n\t\tint Get() {|RH3202:=> 1|};\n\t}\n}";
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
-    }
-
-    /// <summary>
-    /// Verifies that the fix of a method indented with tabs keeps the tabs in front of the signature, lays out the new block
-    /// from the column of the method's first token, each tab counted as one column, and moves the content line and the closing
-    /// marker of a raw string under its opening quotes
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("FMT-PIPE-017")]
-    [Requirement("FMT-RAW-001")]
-    public async Task VerifyFixMovesRawStringOfMethodIndentedWithTabsUnderTheOpeningQuotes()
-    {
-        const string testData = "namespace N\n{\n\tclass C\n\t{\n\t\tstring Get() {|#0:=> \"\"\"\n                a\n                \"\"\"|};\n\t}\n}";
-        const string fixedData = "namespace N\n{\n\tclass C\n\t{\n\t\tstring Get()\n  {\n      return \"\"\"\n             a\n             \"\"\";\n  }\n\t}\n}";
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(testData);
     }
 
     /// <summary>
@@ -1727,6 +1732,42 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
     }
 
     /// <summary>
+    /// Verifies that a comment that starts on the label's line of a switch section and ends in front of the section's block, in a
+    /// lambda of the method body, withholds the fix, because the fix would split the line on which the comment ends, under LF and
+    /// CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyCommentThatEndsInFrontOfASwitchSectionBlockInLambdaOfMethodWithholdsTheFix(string endOfLine)
+    {
+        const string testData = """
+                                using System;
+
+                                class C
+                                {
+                                    Action<int> M() {|RH3202:=> x =>
+                                    {
+                                        switch (x)
+                                        {
+                                            case 1: /* a
+                                                b */ { A(); break; }
+                                        }
+                                    }|};
+
+                                    static void A()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies that no fix is offered for a method whose body holds a comment inside a variable declaration, which the
     /// formatter refuses
     /// </summary>
@@ -1815,42 +1856,6 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                       {
                                           return _value;
                                       }
-                                  }
-                                  """;
-
-        await VerifyCodeFixWithEndOfLine(testData.Replace('·', ' '), resultData, endOfLine);
-    }
-
-    /// <summary>
-    /// Verifies the change doc's example: the fix removes the whitespace behind a delimited comment behind the converted method
-    /// and keeps the space in front of the comment, under LF and CRLF
-    /// </summary>
-    /// <param name="endOfLine">The line ending of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n")]
-    [DataRow("\r\n")]
-    [Requirement("FMT-PIPE-010")]
-    public async Task FixRemovesWhitespaceBehindADelimitedCommentBehindTheConvertedMethod(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    private int _value;
-
-                                    public int GetValue() {|RH3202:=> _value|}; /* c */···
-                                }
-                                """;
-
-        const string resultData = """
-                                  class C
-                                  {
-                                      private int _value;
-
-                                      public int GetValue()
-                                      {
-                                          return _value;
-                                      } /* c */
                                   }
                                   """;
 
@@ -3247,6 +3252,257 @@ public class RH3202ExpressionStyleMethodsShouldNotBeUsedAnalyzerTests : BatchCod
                                  """;
 
         await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix keeps the signature of the method as written, a line break inside a tuple type and between the brackets of an
+    /// array type included
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyFixKeepsAWrappedTupleTypeAndArrayBracketsOfTheSignature(string endOfLine)
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    private (int X,
+                                             int Y) M(int a) {|RH3202:=> (1, 2)|};
+
+                                    private int[
+                                        ] N((int A,
+                                             int B) p) {|RH3202:=> null|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     private (int X,
+                                              int Y) M(int a)
+                                     {
+                                         return (1, 2);
+                                     }
+
+                                     private int[
+                                         ] N((int A,
+                                              int B) p)
+                                     {
+                                         return null;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a comment on another line of the method does not withhold the fix, and one on the
+    /// line that the fix rewrites does
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnAnotherLineOfTheMethodDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int N(int a, // first
+                                        int b) {|RH3202:=> a|};
+
+                                  int O(int a) {|RH3202:=> a|}; // whole
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int N(int a, // first
+                                             int b)
+                                       {
+                                           return a;
+                                       }
+
+                                       int O(int a) {|RH3202:=> a|}; // whole
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                     });
+    }
+
+    /// <summary>
+    /// Verifies the specification example: where two lines with a comment have the same text, the fix of each is withheld,
+    /// although the result still holds the other line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentOnALineWithTheSameTextAsAnotherLineWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M(int a) {|RH3202:=> a|}; // same
+
+                                  class D
+                                  {
+                                      int M(int a) {|RH3202:=> a|}; // same
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a documentation comment behind the method that documents the next member does not
+    /// withhold the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatDocumentsTheNextMemberDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int A() {|RH3202:=> 1|}; /// <summary>B</summary>
+                                  int _b;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int A()
+                                       {
+                                           return 1;
+                                       } /// <summary>B</summary>
+                                       int _b;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts with three stars withholds the fix in front of the method on its line and in front of the
+    /// next member, where a comment that starts with two stars documents that declaration, in every documentation mode, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="documentationMode">Documentation mode of the syntax tree</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow(DocumentationMode.None)]
+    [DataRow(DocumentationMode.Parse)]
+    [Requirement("SHARED-FIX-017")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task ACommentThatStartsWithThreeStarsInFrontOfADeclarationWithholdsTheFix(DocumentationMode documentationMode)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /*** a ***/ int A() {|RH3202:=> 1|};
+
+                                  int B() {|RH3202:=> 2|}; /*** b ***/
+                                  int _b;
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine), documentationMode);
+        }
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a <c>///</c> comment behind the last member documents nothing and withholds the fix
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ADocumentationCommentBehindTheLastMemberWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int B() {|RH3202:=> 2|}; /// last
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a comment that starts on the line of another member and ends on the line of the method withholds the fix,
+    /// which rewrites its last line
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task ACommentThatEndsOnTheLineOfTheMethodWithholdsTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  int _a; /* a
+                                  b */ int Get() {|RH3202:=> _a|};
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment in front of an argument on its line is laid out as a <c>/* */</c> comment there: the fix inserts no
+    /// blank line above it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-BLANK-018")]
+    public async Task CommentThatDocumentsNothingInTheMovedExpressionGetsNoBlankLineAbove()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int N(int a, int b) {|RH3202:=> N(1,
+                                        /** x */ 2)|};
+                                }
+                                """;
+        const string fixedCode = """
+                                 class C
+                                 {
+                                     int N(int a, int b)
+                                     {
+                                         return N(1,
+                                                  /** x */ 2);
+                                     }
+                                 }
+                                 """;
+
+        await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
     #endregion // Tests

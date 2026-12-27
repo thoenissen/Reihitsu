@@ -260,7 +260,6 @@ public class EmptyTypeDeclarationTrailingSemicolonTests : FormatterTestsBase
                                 class A;
                                 #if X
                                 #endif
-
                                 """;
 
         AssertRuleResult(input, expected);

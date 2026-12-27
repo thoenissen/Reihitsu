@@ -228,7 +228,8 @@ public class InitializerLeadingCommaTests : FormatterTestsBase
                                  {
                                      var b = new D { X = 3
                                          , /* a
-                                         b */ Y = 4 };
+                                         b */
+                                             Y = 4 };
                                  }
                              }
                              """;

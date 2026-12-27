@@ -1,6 +1,4 @@
-﻿using System.Collections.Immutable;
-
-using Microsoft.CodeAnalysis;
+﻿using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -40,7 +38,7 @@ public class RH8102ElementParameterDocumentationMustMatchElementParametersAnalyz
     #region Methods
 
     /// <summary>
-    /// Analyze a parameter-bearing declaration
+    /// Analyze the parameter descriptions of a declaration
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
@@ -50,38 +48,19 @@ public class RH8102ElementParameterDocumentationMustMatchElementParametersAnalyz
             return;
         }
 
-        var parameters = DocumentationAnalysisUtilities.GetParameters(declaration);
         var documentationComment = DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration);
-
-        if (parameters.IsDefaultOrEmpty
-            || documentationComment == null)
-        {
-            return;
-        }
-
         var paramNodes = DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, "param");
 
-        if (paramNodes.IsDefaultOrEmpty)
+        if (paramNodes.IsEmpty)
         {
             return;
         }
 
-        var declaredParameterNames = parameters.Select(obj => obj.Identifier.ValueText).ToImmutableArray();
+        var declaredNames = DocumentationAnalysisUtilities.GetDescribableParameterNames(declaration);
 
-        for (var parameterIndex = 0; parameterIndex < paramNodes.Length; parameterIndex++)
+        foreach (var paramNode in DocumentationAnalysisUtilities.GetMismatchedElements(paramNodes, declaredNames))
         {
-            var documentedParameterName = DocumentationAnalysisUtilities.GetNameAttributeValue(paramNodes[parameterIndex]);
-
-            if (string.IsNullOrWhiteSpace(documentedParameterName))
-            {
-                continue;
-            }
-
-            if (parameterIndex >= declaredParameterNames.Length
-                || string.Equals(declaredParameterNames[parameterIndex], documentedParameterName, StringComparison.Ordinal) == false)
-            {
-                context.ReportDiagnostic(CreateDiagnostic(paramNodes[parameterIndex].GetLocation()));
-            }
+            context.ReportDiagnostic(CreateDiagnostic(paramNode.GetLocation()));
         }
     }
 
@@ -94,7 +73,7 @@ public class RH8102ElementParameterDocumentationMustMatchElementParametersAnalyz
     {
         base.Initialize(context);
 
-        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.ParameterOwnerKinds);
+        context.RegisterSyntaxNodeActionWithDocumentationModeCheck(OnDeclaration, DocumentationAnalysisUtilities.DocumentationEntryKinds);
     }
 
     #endregion // DiagnosticAnalyzer

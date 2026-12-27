@@ -540,7 +540,7 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
             {
                 var document = CreateDocument(workspace, text);
 
-                var result = await ReihitsuFormatter.FormatDocumentAsync(document, TestContext.CancellationToken);
+                var result = await ReihitsuFormatter.FormatDocumentAsync(document, cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await result.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsShape(result.Unsupported, text, "#if DEBUG");
@@ -575,7 +575,9 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
                 Assert.AreEqual(field.ToFullString(), nodeResult.Output.ToFullString());
                 AssertReportsShape(nodeResult.Unsupported, text, "#if DEBUG");
 
-                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, field, TestContext.CancellationToken);
+                var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     field,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await targetResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsShape(targetResult.Unsupported, text, "#if DEBUG");
@@ -583,12 +585,14 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
                 var contextResult = await ReihitsuFormatter.FormatNodeInDocumentWithContextAsync(document,
                                                                                                  method,
                                                                                                  type,
-                                                                                                 TestContext.CancellationToken);
+                                                                                                 cancellationToken: TestContext.CancellationToken);
 
                 Assert.AreEqual(text, (await contextResult.Output.GetTextAsync(TestContext.CancellationToken)).ToString());
                 AssertReportsShape(contextResult.Unsupported, text, "#if DEBUG");
 
-                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken);
+                var besideResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                     method,
+                                                                                     cancellationToken: TestContext.CancellationToken);
 
                 Assert.IsNull(besideResult.Unsupported);
                 Assert.AreNotEqual(text,
@@ -625,7 +629,9 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
 
                 foreach (var part in parts)
                 {
-                    var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document, part, TestContext.CancellationToken);
+                    var targetResult = await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                         part,
+                                                                                         cancellationToken: TestContext.CancellationToken);
 
                     Assert.IsNull(targetResult.Unsupported, $"The {part.Kind()} target must not be refused: {targetResult.Unsupported?.Reason}");
 
@@ -721,7 +727,7 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
         var tree = CSharpSyntaxTree.ParseText(input, cancellationToken: TestContext.CancellationToken);
 
         var found = ReihitsuFormatter.FindUnsupportedSyntax(tree.GetRoot(TestContext.CancellationToken));
-        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+        var formatted = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
         Assert.AreEqual(formatted.Unsupported?.Reason, found?.Reason);
         Assert.AreEqual(formatted.Unsupported?.Location.SourceSpan, found?.Location.SourceSpan);
@@ -748,13 +754,13 @@ public class UnsupportedFieldDeclarationDirectiveTests : FormatterTestsBase
             var endingName = DescribeLineEnding(endOfLine);
             var first = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(NormalizeLineEndings(input, endOfLine),
                                                                                       cancellationToken: TestContext.CancellationToken),
-                                                           TestContext.CancellationToken);
+                                                           cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(first.Unsupported, $"The input must be formatted under {endingName} line endings.");
 
             var output = first.Output.ToString();
             var second = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(output, cancellationToken: TestContext.CancellationToken),
-                                                            TestContext.CancellationToken);
+                                                            cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(second.Unsupported, $"The formatted output must not be refused under {endingName} line endings:{endOfLine}{output}");
             Assert.AreEqual(output, second.Output.ToString(), $"The formatted output must be stable under {endingName} line endings.");

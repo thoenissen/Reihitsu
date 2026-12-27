@@ -25,10 +25,10 @@ public class PrefixChainAnchorTests : FormatterTestsBase
     private const string TabPrefixInput = "class C\n{\n    void M()\n    {\n        var x = a\t/** c */.B.B\n.G();\n    }\n}";
 
     /// <summary>
-    /// Expected result of formatting <see cref="TabPrefixInput"/>: the tab becomes four spaces and the wrapped link stands
+    /// Expected result of formatting <see cref="TabPrefixInput"/>: the tab becomes one space and the wrapped link stands
     /// under the second <c>.B</c>
     /// </summary>
-    private const string TabPrefixExpected = "class C\n{\n    void M()\n    {\n        var x = a    /** c */.B.B\n                               .G();\n    }\n}";
+    private const string TabPrefixExpected = "class C\n{\n    void M()\n    {\n        var x = a /** c */.B.B\n                            .G();\n    }\n}";
 
     #endregion // Constants
 
@@ -575,52 +575,6 @@ public class PrefixChainAnchorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a link behind the closing <c>*/</c> of a comment that starts its own line starts a line, so the link in
-    /// front of the comment stays the anchor
-    /// </summary>
-    [TestMethod]
-    [Requirement("SHARED-CHAIN-007")]
-    public void LinkBehindCommentThatStartsItsOwnLineStartsALineForTheAnchor()
-    {
-        // Arrange
-        const string input = """
-                             public class Sample
-                             {
-                                 public object M(dynamic x)
-                                 {
-                                     var a = x.Next
-
-                                              /* c
-                                     */ .Next
-                                         .Self();
-
-                                     return a;
-                                 }
-                             }
-                             """;
-
-        const string expected = """
-                                public class Sample
-                                {
-                                    public object M(dynamic x)
-                                    {
-                                        var a = x.Next
-
-                                                 /* c
-                                        */
-                                                 .Next
-                                                 .Self();
-
-                                        return a;
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies that a chain behind a prefix of property reads aligns under the last of them inside a lambda body and inside
     /// an argument
     /// </summary>
@@ -716,7 +670,9 @@ public class PrefixChainAnchorTests : FormatterTestsBase
                     Assert.Fail("Expected a method declaration in the test document.");
                 }
 
-                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, method, TestContext.CancellationToken)).Output;
+                var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                                method,
+                                                                                cancellationToken: TestContext.CancellationToken)).Output;
                 var actual = (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
 
                 Assert.AreEqual(NormalizeLineEndings(TabPrefixExpected, endOfLine),

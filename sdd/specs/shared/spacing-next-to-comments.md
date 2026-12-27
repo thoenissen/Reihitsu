@@ -5,7 +5,7 @@
 | ID prefix | SHARED-SPACING |
 | Status | Active |
 | Code owners | `AdjacentTokenSpacingUtilities`, `SameLinePrecedingWhitespaceAnalysis` |
-| Uses | SHARED-OPSPACE-001 |
+| Uses | RH5104-002, SHARED-FIX-017, SHARED-OPSPACE-001 |
 
 This spec covers the spacing rules that check the whitespace directly next to a token — whitespace that must not be there, a missing space, or both — where a comment stands next to that token on its line: what such a rule does not report, and what it still reports and fixes on the token's other side. Each rule that uses this spec states which tokens and which sides it checks; it names the requirements of this spec it follows.
 
@@ -15,9 +15,9 @@ In the examples, `·` marks a space at the end of a line.
 
 - The operators of RH6023 and RH6024 — SHARED-OPSPACE-001 leaves a gap that holds a comment alone.
 - A comment or a directive on another line of the gap, which does not touch the checked whitespace — SHARED-WS-002 and SHARED-GAP-001 decide when it withholds a fix.
-- Whether a comment stands too close to the code next to it. That is a question about the comment, and no rule that uses this spec answers it.
+- Whether a comment stands too close to the code next to it. That is a question about the comment, which RH6025 answers and no rule that uses this spec does.
 - The indentation in front of a directive — RH6004. No comment can stand on the line in front of a directive.
-- What the formatter writes next to a comment — FMT-SPACE-013, FMT-SPACE-014, and FMT-SPACE-042.
+- What the formatter writes next to a comment — FMT-SPACE-013, FMT-SPACE-014, FMT-SPACE-042, and FMT-SPACE-046.
 
 ## Requirements
 
@@ -62,7 +62,7 @@ class C :/* c */ B
 }
 ```
 
-is not reported by any spacing rule. The other side of the boundary, where no comment touches the whitespace:
+is not reported by any rule that uses this spec. The other side of the boundary, where no comment touches the whitespace:
 
 ```csharp
 class C
@@ -84,7 +84,35 @@ An analyzer that uses this requirement checks both sides of its token and MUST d
 
 Why: The side without the comment asks the same question as in code without comments, and correcting it touches neither the comment nor the whitespace next to it. SHARED-OPSPACE-001 decides the two sides of an operator the same way.
 
-Example — RH6002, RH6016, and RH6021:
+Example — RH6002 and RH6016, in an interpolated string that spans lines, where RH5104 does not report a comment (RH5104-002):
+
+```csharp
+class C
+{
+    static int N(int a, int b) => a;
+
+    string M(string s, int a, int b) => $"""
+        {N(a {|RH6002:,|}/* c */b)}
+        {N(a /* c */ {|RH6002:,|}b)}
+        {s {|RH6016:.|} /* c */ Length}
+        """;
+}
+```
+
+```csharp
+class C
+{
+    static int N(int a, int b) => a;
+
+    string M(string s, int a, int b) => $"""
+        {N(a,/* c */b)}
+        {N(a /* c */ , b)}
+        {s. /* c */ Length}
+        """;
+}
+```
+
+Outside such a string, the comments share the lines the fixes change:
 
 ```csharp
 class B
@@ -97,25 +125,9 @@ class C{|RH6021::|}/* c */ B
     {
         M(s {|RH6002:,|}/* c */a);
         M(s /* c */ {|RH6002:,|}a);
-
         return s {|RH6016:.|} /* c */ Length;
     }
 }
 ```
 
-```csharp
-class B
-{
-}
-
-class C :/* c */ B
-{
-    int M(string s, int a)
-    {
-        M(s,/* c */a);
-        M(s /* c */ , a);
-
-        return s. /* c */ Length;
-    }
-}
-```
+is reported, and no code fix is offered: the fix would change a line that the comment shares with code (SHARED-FIX-017).

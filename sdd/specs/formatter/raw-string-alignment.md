@@ -5,7 +5,7 @@
 | ID prefix | FMT-RAW |
 | Status | Active |
 | Code owners | `RawStringLineShifts`, `RawStringLiteral`, `RawStringLiteralUtilities` |
-| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-035, FMT-CLEAN-009, FMT-INDENT-002, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-011, FMT-INDENT-012, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-031, FMT-TAB-001 |
+| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-035, FMT-CLEAN-009, FMT-CLEAN-012, FMT-EOL-005, FMT-INDENT-002, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-011, FMT-INDENT-012, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-031, FMT-TAB-001 |
 
 This spec covers how the indentation phase moves the lines of a multi-line raw string literal: once the phase has placed the line of the opening quotes, it moves the literal's content lines, the lines of its interpolation holes, and its closing marker so the closing marker starts in the column of the opening quotes. The move belongs to the indentation phase (FMT-PIPE-001), so every alignment of that phase is measured after it (FMT-INDENT-030). The literal's value never changes.
 
@@ -618,7 +618,7 @@ class C
 
 ### FMT-RAW-009 — Text nested in a hole keeps its lines
 
-For a multi-line interpolated raw string, the formatter MUST leave a line as written when the line starts inside the text of a literal other than a raw string, or inside a comment, that began on an earlier line within one of the literal's interpolation holes — the continuation line of a verbatim string (`@"…"` or `$@"…"`), or a following line of a `/* */` comment. This holds also when the literal around the hole moves.
+For a multi-line interpolated raw string, the formatter MUST leave a line as written when the line starts inside the text of a literal other than a raw string, or inside a comment, that began on an earlier line within one of the literal's interpolation holes — the continuation line of a verbatim string (`@"…"` or `$@"…"`), or a following line of a `/* */` comment. Only the end of a comment's line is not kept: FMT-CLEAN-012 and FMT-EOL-005 decide it. This holds also when the literal around the hole moves.
 
 Why: The start of such a line is part of the nested literal's text or of the comment's text (FMT-PIPE-002, FMT-INDENT-007, FMT-INDENT-011). Shifting it with the outer literal would change the value of the nested string or the text of the comment.
 
@@ -695,7 +695,7 @@ The conditions, each with a case on the other side:
 
 - **A tab in front of the closing marker.** Once it holds one tab, every whitespace character in front of the closing marker becomes a space, a no-break space among them. When it holds no tab, nothing is rewritten, also when a content line holds a tab behind that width; the literal moves as FMT-RAW-002 states, and a no-break space in front of the closing marker stays.
 - **Within the width.** Whitespace at the start of a content line behind that width is part of the literal's value and stays, a tab included. A content line that holds only whitespace and less of it than the width — the compiler accepts one when its whitespace is a start of the closing line's — becomes as many spaces as it has characters after the move.
-- **Starts in the literal's own text.** A line that starts inside an interpolation hole starts with whitespace trivia, which holds no tab (FMT-TAB-001), and moves as FMT-RAW-007 states. A line that starts inside the text of a nested literal other than a raw string, or inside a comment, stays as written (FMT-RAW-009). The lines of a raw string literal nested in a hole start in that literal's own text and are decided by the whitespace in front of its own closing marker.
+- **Starts in the literal's own text.** A line that starts inside an interpolation hole starts with whitespace trivia, which holds no tab (FMT-TAB-001), and moves as FMT-RAW-007 states. A line that starts inside the text of a nested literal other than a raw string, or inside a comment, keeps its start as written (FMT-RAW-009). The lines of a raw string literal nested in a hole start in that literal's own text and are decided by the whitespace in front of its own closing marker.
 - **After the move.** On a line the literal moves to the left, the characters the move removes are gone first (FMT-RAW-002); the rest within the width becomes spaces.
 
 Why: The compiler strips exactly the whitespace in front of the closing marker from every content line, so that whitespace is no part of the literal's value, and writing it as spaces keeps the value (FMT-PIPE-002). Kept as tabs behind the spaces a move adds, it gives the literal mixed indentation, and in an editor that renders a tab wider than one column the content and the closing marker stand beside the opening quotes, and a hole line aligned to a token on a content line stands beside that token. One space for each character keeps every column the move computed, so the formatter and RH5202 keep one measure. Whitespace behind the stripped width is the literal's value and cannot change.

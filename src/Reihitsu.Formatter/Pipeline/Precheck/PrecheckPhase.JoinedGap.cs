@@ -17,7 +17,9 @@ internal sealed partial class PrecheckPhase
     /// <see cref="JoinedGapUtilities.GetGap"/>): in the trailing trivia of the token in front of the gap or in the leading
     /// trivia of the token behind it. In the gaps in front of a statement's <c>;</c>, of the <c>;</c> of an expression body, and of the
     /// <c>;</c> that ends a declaration or a directive only a comment counts: a directive or disabled text there is supported.
-    /// The gap behind the <c>is</c> of a type test is FMT-UNSUP-011's and is not looked at here. The gap lies between two
+    /// The gap behind the <c>is</c> of a type test is FMT-UNSUP-011's and is not looked at here. Neither are the other gaps
+    /// without a reason of FMT-UNSUP-017: those inside a <c>ref</c> or <c>scoped</c> type, those of a function-pointer type, and
+    /// those between the brackets of an array rank specifier that holds no size (FMT-BREAK-102). The gap lies between two
     /// tokens, so a gap whose token in front lies outside the node is not looked at (FMT-UNSUP-003). The node's tokens are
     /// walked once in text order
     /// </summary>
@@ -89,7 +91,10 @@ internal sealed partial class PrecheckPhase
 
     /// <summary>
     /// Gets the reason the precheck gives for a joined gap (FMT-UNSUP-017). The gaps inside a <c>ref</c> or <c>scoped</c> type
-    /// have none: they are refused as the inside of a declaration's type (FMT-UNSUP-024)
+    /// have none: they are refused as the inside of a declaration's type (FMT-UNSUP-024). Neither have the gaps of a
+    /// function-pointer type and between the brackets of an array rank specifier that holds no size (FMT-BREAK-102): they are
+    /// refused only by a requirement about the code around them, as inside a declaration's type (FMT-UNSUP-024) or a variable
+    /// declaration (FMT-UNSUP-004)
     /// </summary>
     /// <param name="gap">The gap</param>
     /// <returns>The reason, or <see langword="null"/> for a gap FMT-UNSUP-017 does not refuse</returns>

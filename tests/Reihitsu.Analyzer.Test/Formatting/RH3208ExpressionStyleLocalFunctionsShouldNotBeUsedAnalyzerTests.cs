@@ -825,40 +825,27 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that a comment trailing the semicolon survives the fix
+    /// Verifies that a comment trailing the semicolon of a local function withholds the fix: a comment that RH5104 reports
+    /// stands on a line that the fix would change, so the diagnostic is reported and no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    public async Task VerifyCommentTrailingTheSemicolonSurvivesFix()
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifyCommentTrailingTheSemicolonWithholdsTheFix()
     {
-        const string testData = """
-                                internal class RH3208
-                                {
-                                    public int Calculate()
-                                    {
-                                        return Triple(1);
-
-                                        int Triple(int x) {|#0:=> x * 3|}; // because
-                                    }
-                                }
-                                """;
-
-        const string resultData = """
-                                  internal class RH3208
+        const string source = """
+                              internal class RH3208
+                              {
+                                  public int Calculate()
                                   {
-                                      public int Calculate()
-                                      {
-                                          return Triple(1);
+                                      return Triple(1);
 
-                                          int Triple(int x)
-                                          {
-                                              return x * 3;
-                                          } // because
-                                      }
+                                      int Triple(int x) {|RH3208:=> x * 3|}; // because
                                   }
-                                  """;
+                              }
+                              """;
 
-        await Verify(testData, resultData, Diagnostics(RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(source);
     }
 
     /// <summary>
@@ -1545,8 +1532,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the RH3208-003 case of a comment on one line between the label's colon and the local function: the local function
-    /// stands on the line of the colon, so the block is laid out from the label
+    /// Verifies the RH3208-003 case of a comment on one line between the label's colon and the local function: the local
+    /// function stands on the line of the colon, so the block is laid out from the label; the expression body starts on the
+    /// next line, so the fix does not change the line of the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1563,7 +1551,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                     int M()
                                     {
                                         goto L;
-                                        L: /* a */ int F() {|RH3208:=> 1|};
+                                        L: /* a */ int F()
+                                                 {|RH3208:=> 1|};
                                         return F();
                                     }
                                 }
@@ -1882,8 +1871,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies the RH3208-003 example of a comment behind the first label on the line, between two labels: the fix is offered
-    /// and lays out the block from the first label, and formatting the result changes nothing
+    /// Verifies the RH3208-003 example of a comment behind the first label on the line, between two labels, with the expression
+    /// body on the next line: the fix is offered and lays out the block from the first label, and formatting the result changes
+    /// nothing
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1899,7 +1889,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                     int M()
                                     {
                                         goto A;
-                                        A: /* x */ B: int F() {|RH3208:=> 1|};
+                                        A: /* x */ B: int F()
+                                            {|RH3208:=> 1|};
                                         goto B;
                                     }
                                 }
@@ -1926,9 +1917,34 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
+    /// Verifies the RH3208-003 example of a comment between two labels with the expression body on their line: the fix would
+    /// change a line that the comment shares with code, so none is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH3208-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task FixIsWithheldForACommentBetweenTwoLabelsOnTheLineOfTheExpressionBody()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int M()
+                                  {
+                                      goto A;
+                                      A: /* x */ B: int F() {|RH3208:=> 1|};
+                                      goto B;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
     /// Verifies the RH3208-003 case of a comment that ends on the label's line with a statement between it and the label: the
     /// comment does not stand in the gap directly in front of the label, so the fix is offered and lays out the block from the
-    /// label
+    /// label; the expression body starts on the next line, so the fix does not change the line of the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -1944,7 +1960,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                     int M(int c)
                                     {
                                         goto L;
-                                        /* x */ c++; L: int F() {|RH3208:=> 1|};
+                                        /* x */ c++; L: int F()
+                                                 {|RH3208:=> 1|};
                                         return F();
                                     }
                                 }
@@ -2272,7 +2289,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     /// <summary>
     /// Verifies the spec example: when every line break between the new closing brace and the next statement lies inside a
     /// comment, one application of the fix moves the statement below the comment with one blank line, at the column of the
-    /// block's statements, and leaves no whitespace at the end of the comment's last line
+    /// block's statements, and leaves no whitespace at the end of the comment's last line, in an interpolated string that spans
+    /// lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2280,31 +2298,37 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("RH3208-002")]
     public async Task VerifyStatementBehindCommentHoldingEveryLineBreakMovesBelowComment()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        int L() {|RH3208:=> 1|}; /* a
-                                        b */ L();
-                                    }
+                                    static int N(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {N(() => { int L() {|RH3208:=> 1|}; /* a
+                                        b */ return L(); })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         int L()
-                                         {
-                                             return 1;
-                                         } /* a
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N(() => { int L()
+                                                    {
+                                                        return 1;
+                                                    } /* a
                                          b */
 
-                                         L();
-                                     }
+                                             return L(); })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2316,8 +2340,32 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies one application of the fix moves a statement behind a comment that holds every line break below the
-    /// comment under CRLF line endings
+    /// Verifies the specification example: outside an interpolated string, the comment that holds every line break shares its
+    /// last line with the statement that the fix would move, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-002")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task VerifySpecificationExampleOfAStatementBehindACommentHoldingEveryLineBreakWithholdsTheFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  void M()
+                                  {
+                                      int L() {|RH3208:=> 1|}; /* a
+                                      b */ L();
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(source);
+    }
+
+    /// <summary>
+    /// Verifies one application of the fix moves a statement behind a comment that holds every line break below the comment
+    /// under CRLF line endings, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2325,31 +2373,37 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("RH3208-002")]
     public async Task VerifyStatementBehindCommentHoldingEveryLineBreakMovesBelowCommentWithCarriageReturnLineFeed()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        int L() {|RH3208:=> 1|}; /* a
-                                        b */ L();
-                                    }
+                                    static int N(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {N(() => { int L() {|RH3208:=> 1|}; /* a
+                                        b */ return L(); })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         int L()
-                                         {
-                                             return 1;
-                                         } /* a
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N(() => { int L()
+                                                    {
+                                                        return 1;
+                                                    } /* a
                                          b */
 
-                                         L();
-                                     }
+                                             return L(); })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(NormalizeToCarriageReturnLineFeed(testCode),
                      NormalizeToCarriageReturnLineFeed(fixedCode),
@@ -2361,8 +2415,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies one Fix All application converts two local functions of one document and moves the statement behind the
-    /// comment that follows each below that comment
+    /// Verifies one Fix All application converts two local functions of one document and moves the statement behind the comment
+    /// that follows each below that comment, in an interpolated string that spans lines, where RH5104 does not report the
+    /// comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2370,48 +2425,58 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("RH3208-002")]
     public async Task VerifyFixAllMovesStatementsBehindCommentsHoldingEveryLineBreakInOneIteration()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        int L() {|RH3208:=> 1|}; /* a
-                                        b */ L();
-                                    }
+                                    static int N(Func<int> f) => f();
 
-                                    void N()
-                                    {
-                                        int K() {|RH3208:=> 2|}; /* c
-                                        d */ K();
-                                    }
+                                    string M() => $"""
+                                        {N(() =>
+                                        {
+                                            int L() {|RH3208:=> 1|}; /* a
+                                            b */ return L();
+                                        })}
+                                        {N(() =>
+                                        {
+                                            int K() {|RH3208:=> 2|}; /* c
+                                            d */ return K();
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         int L()
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N(() =>
                                          {
-                                             return 1;
-                                         } /* a
-                                         b */
+                                             int L()
+                                             {
+                                                 return 1;
+                                             } /* a
+                                             b */
 
-                                         L();
-                                     }
-
-                                     void N()
-                                     {
-                                         int K()
+                                             return L();
+                                         })}
+                                         {N(() =>
                                          {
-                                             return 2;
-                                         } /* c
-                                         d */
+                                             int K()
+                                             {
+                                                 return 2;
+                                             } /* c
+                                             d */
 
-                                         K();
-                                     }
+                                             return K();
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2423,8 +2488,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies one application of the fix moves a statement of a switch section that stands behind a comment holding
-    /// every line break below the comment, at the column of the section's statements
+    /// Verifies one application of the fix moves a statement of a switch section that stands behind a comment holding every
+    /// line break below the comment, at the column of the section's statements, in an interpolated string that spans lines,
+    /// where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2432,41 +2498,53 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("RH3208-002")]
     public async Task VerifyStatementBehindCommentHoldingEveryLineBreakMovesBelowCommentInSwitchSection()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M(int value)
-                                    {
-                                        switch (value)
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M(int value) => $"""
+                                        {N(() =>
                                         {
-                                            case 1:
-                                                int L() {|RH3208:=> 1|}; /* a
-                                                b */ L();
-                                                break;
-                                        }
-                                    }
+                                            switch (value)
+                                            {
+                                                case 1:
+                                                    int L() {|RH3208:=> 1|}; /* a
+                                                    b */ L();
+                                                    break;
+                                            }
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M(int value)
-                                     {
-                                         switch (value)
-                                         {
-                                             case 1:
-                                                 int L()
-                                                 {
-                                                     return 1;
-                                                 } /* a
-                                                 b */
+                                     static int N(System.Func<int> f) => f();
 
-                                                 L();
-                                                 break;
-                                         }
-                                     }
+                                     string M(int value) => $"""
+                                         {N(() =>
+                                         {
+                                             switch (value)
+                                             {
+                                                 case 1:
+                                                     int L()
+                                                     {
+                                                         return 1;
+                                                     } /* a
+                                                     b */
+
+                                                     L();
+                                                     break;
+                                             }
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2478,8 +2556,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that when a line break outside the comment ends the comment's last line, one application of the fix
-    /// inserts one blank line in front of the next statement and moves nothing
+    /// Verifies that when a line break outside the comment ends the comment's last line, one application of the fix inserts one
+    /// blank line in front of the next statement and moves nothing, in an interpolated string that spans lines, where RH5104
+    /// does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2487,32 +2566,44 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("RH3208-002")]
     public async Task VerifyStatementBelowCommentEndingItsLineGetsOneBlankLine()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        int L() {|RH3208:=> 1|}; /* a
-                                        b */
-                                        L();
-                                    }
+                                    static int N(System.Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {N(() =>
+                                        {
+                                            int L() {|RH3208:=> 1|}; /* a
+                                            b */
+                                            L();
+
+                                            return 0;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         int L()
-                                         {
-                                             return 1;
-                                         } /* a
-                                         b */
+                                     static int N(System.Func<int> f) => f();
 
-                                         L();
-                                     }
+                                     string M() => $"""
+                                         {N(() =>
+                                         {
+                                             int L()
+                                             {
+                                                 return 1;
+                                             } /* a
+                                             b */
+
+                                             L();
+
+                                             return 0;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2524,34 +2615,42 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Characterizes that a statement behind a comment on the line of the local function, with no line break in front of
-    /// it, stays on the line of the new closing brace
+    /// Verifies the specification example: a statement behind a comment on the line of the local function, with no line break
+    /// in front of it, stays on the line of the new closing brace, in an interpolated string that spans lines, where RH5104
+    /// does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-AFTERBRACE-002")]
     public async Task VerifyStatementBehindSingleLineCommentStaysOnClosingBraceLine()
     {
-        const string testCode = """
+        const string testCode = """"
+                                using System;
+
                                 class C
                                 {
-                                    void M()
-                                    {
-                                        int L() {|RH3208:=> 1|}; /* a */ L();
-                                    }
+                                    static int N(Func<int> f) => f();
+
+                                    string M() => $"""
+                                        {N(() => { int L() {|RH3208:=> 1|}; /* a */ return L(); })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
+                                 using System;
+
                                  class C
                                  {
-                                     void M()
-                                     {
-                                         int L()
-                                         {
-                                             return 1;
-                                         } /* a */ L();
-                                     }
+                                     static int N(Func<int> f) => f();
+
+                                     string M() => $"""
+                                         {N(() => { int L()
+                                                    {
+                                                        return 1;
+                                                    } /* a */ return L(); })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2603,7 +2702,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break, on the
-    /// continuation line of a multi-line case label, moves to the column one level below the line on which that label starts
+    /// continuation line of a multi-line case label, moves to the column one level below the line on which that label starts,
+    /// in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2611,22 +2711,28 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyStatementBehindCommentOnLabelContinuationLineTakesColumnBelowLabelLine()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH3208
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
+                                        Handler = value => $"""
+                                            {N(() =>
                                             {
-                                                case 2 when
-                                                Check(value): int M() {|RH3208:=> 1|}; /* a
-                                                b */ M();
-                                                    break;
-                                            }
-                                        }
+                                                switch (value)
+                                                {
+                                                    case 2 when
+                                                    Check(value): int M() {|RH3208:=> 1|}; /* a
+                                                    b */ M();
+                                                        break;
+                                                }
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static bool Check(int value)
                                     {
@@ -2635,30 +2741,36 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  internal class RH3208
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
+                                         Handler = value => $"""
+                                             {N(() =>
                                              {
-                                                 case 2 when
-                                                 Check(value): int M()
-                                                               {
-                                                                   return 1;
-                                                               } /* a
-                                                 b */
+                                                 switch (value)
+                                                 {
+                                                     case 2 when
+                                                     Check(value): int M()
+                                                                   {
+                                                                       return 1;
+                                                                   } /* a
+                                                     b */
 
-                                                     M();
-                                                     break;
-                                             }
-                                         }
+                                                         M();
+                                                         break;
+                                                 }
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static bool Check(int value)
                                      {
@@ -2667,9 +2779,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2682,7 +2794,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
 
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves to the
-    /// column one level below the line of the block's opening brace when the local function in front of it starts its own line
+    /// column one level below the line of the block's opening brace when the local function in front of it starts its own line,
+    /// in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2690,18 +2803,24 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyStatementBehindCommentTakesColumnBelowOpeningBraceLineWhenLocalFunctionStartsItsLineInsideObjectInitializer()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH3208
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            var a = value;
-                                            int M() {|RH3208:=> 1|}; /* a
-                                            b */ M();
-                                        }
+                                        Handler = value => $"""
+                                            {N(() =>
+                                            {
+                                                var a = value;
+                                                int M() {|RH3208:=> 1|}; /* a
+                                                b */ M();
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static int Add(int left, int right)
                                     {
@@ -2710,26 +2829,32 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  internal class RH3208
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             var a = value;
-                                             int M()
+                                         Handler = value => $"""
+                                             {N(() =>
                                              {
-                                                 return 1;
-                                             } /* a
-                                             b */
+                                                 var a = value;
+                                                 int M()
+                                                 {
+                                                     return 1;
+                                                 } /* a
+                                                 b */
 
-                                             M();
-                                         }
+                                                 M();
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static int Add(int left, int right)
                                      {
@@ -2738,9 +2863,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2754,7 +2879,8 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     /// <summary>
     /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves to the
     /// column one level below the line of the block's opening brace when the local function in front of it shares the line of
-    /// an earlier statement, not to the column of the local function
+    /// an earlier statement, not to the column of the local function, in an interpolated string that spans lines, where RH5104
+    /// does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -2762,17 +2888,23 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     [Requirement("SHARED-STMT-007")]
     public async Task VerifyStatementBehindCommentTakesColumnBelowOpeningBraceLineWhenLocalFunctionSharesEarlierStatementsLineInsideObjectInitializer()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH3208
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            var a = value; int M() {|RH3208:=> 1|}; /* a
-                                            b */ M();
-                                        }
+                                        Handler = value => $"""
+                                            {N(() =>
+                                            {
+                                                var a = value; int M() {|RH3208:=> 1|}; /* a
+                                                b */ M();
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static int Add(int left, int right)
                                     {
@@ -2781,25 +2913,31 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  internal class RH3208
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             var a = value; int M()
-                                                            {
-                                                                return 1;
-                                                            } /* a
-                                             b */
+                                         Handler = value => $"""
+                                             {N(() =>
+                                             {
+                                                 var a = value; int M()
+                                                                {
+                                                                    return 1;
+                                                                } /* a
+                                                 b */
 
-                                             M();
-                                         }
+                                                 M();
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static int Add(int left, int right)
                                      {
@@ -2808,9 +2946,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,
@@ -2822,29 +2960,36 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
     }
 
     /// <summary>
-    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves one
-    /// level deeper than the case label when the local function in front of it shares the label's line
+    /// Verifies that inside an object initializer, the statement behind a comment that holds every line break moves one level
+    /// deeper than the case label when the local function in front of it shares the label's line, in an interpolated string
+    /// that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-AFTERBRACE-002")]
     public async Task VerifyStatementBehindCommentTakesSectionColumnWhenLocalFunctionSharesCaseLabelLineInsideObjectInitializer()
     {
-        const string testCode = """
+        const string testCode = """"
                                 internal class RH3208
                                 {
                                     private readonly Config _config = new Config
                                     {
-                                        Handler = value =>
-                                        {
-                                            switch (value)
+                                        Handler = value => $"""
+                                            {N(() =>
                                             {
-                                                case 1: int M() {|RH3208:=> 1|}; /* a
-                                                b */ M();
-                                                    break;
-                                            }
-                                        }
+                                                switch (value)
+                                                {
+                                                    case 1: int M() {|RH3208:=> 1|}; /* a
+                                                    b */ M();
+                                                        break;
+                                                }
+
+                                                return 0;
+                                            })}
+                                            """
                                     };
+
+                                    private static int N(System.Func<int> f) => f();
 
                                     private static int Add(int left, int right)
                                     {
@@ -2853,29 +2998,35 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                 }
                                 internal sealed class Config
                                 {
-                                    public System.Action<int> Handler { get; set; }
+                                    public System.Func<int, string> Handler { get; set; }
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  internal class RH3208
                                  {
                                      private readonly Config _config = new Config
                                      {
-                                         Handler = value =>
-                                         {
-                                             switch (value)
+                                         Handler = value => $"""
+                                             {N(() =>
                                              {
-                                                 case 1: int M()
-                                                         {
-                                                             return 1;
-                                                         } /* a
-                                                 b */
+                                                 switch (value)
+                                                 {
+                                                     case 1: int M()
+                                                             {
+                                                                 return 1;
+                                                             } /* a
+                                                     b */
 
-                                                     M();
-                                                     break;
-                                             }
-                                         }
+                                                         M();
+                                                         break;
+                                                 }
+
+                                                 return 0;
+                                             })}
+                                             """
                                      };
+
+                                     private static int N(System.Func<int> f) => f();
 
                                      private static int Add(int left, int right)
                                      {
@@ -2884,9 +3035,9 @@ public class RH3208ExpressionStyleLocalFunctionsShouldNotBeUsedAnalyzerTests : B
                                  }
                                  internal sealed class Config
                                  {
-                                     public System.Action<int> Handler { get; set; }
+                                     public System.Func<int, string> Handler { get; set; }
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode,
                      fixedCode,

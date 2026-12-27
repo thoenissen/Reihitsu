@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
+using Reihitsu.Analyzer.CodeFixes.Core;
 using Reihitsu.Analyzer.Rules.Documentation;
 using Reihitsu.Core;
 using Reihitsu.Formatter.Utilities;
@@ -54,8 +55,7 @@ public class RH8303ElementDocumentationHeaderMustBePrecededByBlankLineCodeFixPro
         // A comment written behind code moves onto a line of its own, with one empty line above it, in the column of
         // the declaration it documents; the white space between the code and the comment goes away
         var declarationLine = sourceText.Lines.GetLineFromPosition(root.FindTrivia(diagnosticSpan.Start).Token.SpanStart);
-        var indentation = FormattingTextAnalysisUtilities.GetLeadingWhitespace(FormattingTextAnalysisUtilities.GetLineText(sourceText,
-                                                                                                                           declarationLine));
+        var indentation = BlankLineCodeFixUtilities.CopyLineIndentation(sourceText, declarationLine);
 
         return document.WithText(sourceText.Replace(TextSpan.FromBounds(whiteSpaceStart, diagnosticSpan.Start),
                                                     $"{endOfLine}{endOfLine}{indentation}"));

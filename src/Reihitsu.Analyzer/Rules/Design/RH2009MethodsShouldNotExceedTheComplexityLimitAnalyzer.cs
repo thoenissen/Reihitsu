@@ -29,6 +29,15 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
 
     #endregion // Constants
 
+    #region Fields
+
+    /// <summary>
+    /// Receives each judged member, reported or not, or <see langword="null"/>
+    /// </summary>
+    private readonly Action<CognitiveComplexityJudgment> _onJudged;
+
+    #endregion // Fields
+
     #region Constructor
 
     /// <summary>
@@ -39,9 +48,32 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     {
     }
 
+    /// <summary>
+    /// Constructor. The analyzer also hands over each member it judges, so a caller that shows the cognitive complexity
+    /// takes from the rule itself which members it judges and what it decides about them
+    /// </summary>
+    /// <param name="onJudged">Receives each judged member, reported or not</param>
+    internal RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer(Action<CognitiveComplexityJudgment> onJudged)
+        : this()
+    {
+        _onJudged = onJudged;
+    }
+
     #endregion // Constructor
 
     #region Methods
+
+    /// <summary>
+    /// Determines whether a node is a member that has a body or an initializer to judge (RH2009-002, RH2009-005,
+    /// RH2009-007). The compiler can still keep the analyzer from judging it, as code it treats as generated
+    /// </summary>
+    /// <param name="node">Node</param>
+    /// <returns><see langword="true"/> when the member has a body or an initializer to judge; otherwise <see langword="false"/></returns>
+    internal static bool HasJudgedPart(SyntaxNode node)
+    {
+        return MemberBodyUtilities.TryGetBody(node, out _, out _, out _)
+               || TryGetInitializer(node, out _, out _);
+    }
 
     /// <summary>
     /// Tries to get the initializer of a field (a <c>const</c> field included), of a field-like event, or of a property,
@@ -85,7 +117,7 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     }
 
     /// <summary>
-    /// Judges a body and reports the member when its cognitive complexity exceeds the limit
+    /// Judges a body, reports the member when its cognitive complexity exceeds the limit, and hands the judgment over
     /// </summary>
     /// <param name="context">Context</param>
     /// <param name="body">Block body, the expression of an expression body, or the value of an initializer</param>
@@ -94,17 +126,15 @@ public class RH2009MethodsShouldNotExceedTheComplexityLimitAnalyzer : Diagnostic
     /// <param name="limit">Limit that applies</param>
     private void Judge(SyntaxNodeAnalysisContext context, SyntaxNode body, IMethodSymbol member, SyntaxToken nameToken, int limit)
     {
-        var complexity = CognitiveComplexityWalker.Compute(body,
-                                                           context.SemanticModel,
-                                                           member,
-                                                           context.CancellationToken,
-                                                           out var hasNestedStructure);
+        var complexity = CognitiveComplexityWalker.Compute(body, context.SemanticModel, member, context.CancellationToken);
+        var judgment = new CognitiveComplexityJudgment(nameToken, body, member, context.SemanticModel, complexity, limit);
 
-        if (hasNestedStructure
-            && ConfiguredLimitUtilities.ExceedsLimit(complexity, limit))
+        if (judgment.IsReported)
         {
-            context.ReportDiagnostic(CreateDiagnostic(nameToken.GetLocation(), complexity, limit));
+            context.ReportDiagnostic(CreateDiagnostic(nameToken.GetLocation(), complexity.Total, limit));
         }
+
+        _onJudged?.Invoke(judgment);
     }
 
     /// <summary>

@@ -179,10 +179,8 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Ensures a line break in front of a token. An existing line break in the gap is kept as it is; otherwise one is
     /// appended to the previous token's trailing trivia, behind any block comment that sits there
-    /// (<see cref="LineBreakTriviaUtilities.EndLineInFrontOf"/>). A token behind the closing line of a multi-line comment
-    /// does not start its line although the gap holds a line break, so a line break is appended to its leading trivia,
-    /// behind that comment. Each edit is computed from the original token and writes only the trailing trivia of the
-    /// token in front of a link operator or the leading trivia of the operator, a side no gap the chain closes writes
+    /// (<see cref="LineBreakTriviaUtilities.EndLineInFrontOf"/>). Each edit is computed from the original token and writes
+    /// only the trailing trivia of the token in front of a link operator, a side no gap the chain closes writes
     /// </summary>
     /// <param name="previousToken">The token in front of the gap</param>
     /// <param name="nextToken">The token that must start a line</param>
@@ -193,13 +191,6 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
     {
         if (HasLineBreak(previousToken, nextToken))
         {
-            if (SyntaxTokenPositionUtilities.IsBehindMultiLineCommentTail(nextToken))
-            {
-                var leadingTrivia = LineBreakTriviaUtilities.RemoveTrailingWhitespace(nextToken.LeadingTrivia);
-
-                edits[nextToken] = nextToken.WithLeadingTrivia(LineBreakTriviaUtilities.AppendEndOfLine(leadingTrivia, _context.EndOfLine));
-            }
-
             return;
         }
 
@@ -213,7 +204,7 @@ internal sealed class ChainLineBreakRewriter : CSharpSyntaxRewriter
     /// </summary>
     /// <param name="node">The outermost chain node</param>
     /// <returns>The node with normalized chain line breaks</returns>
-    private SyntaxNode NormalizeChain(ExpressionSyntax node)
+    private ExpressionSyntax NormalizeChain(ExpressionSyntax node)
     {
         var chain = FluentChain.Create(node);
 

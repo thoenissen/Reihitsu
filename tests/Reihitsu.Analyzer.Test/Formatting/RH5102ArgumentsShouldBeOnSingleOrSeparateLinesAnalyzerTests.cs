@@ -707,37 +707,50 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifying that a comment on the line of the token in front of the opening parenthesis does not withhold the
-    /// code fix
+    /// Verifying the specification example: comments outside the parentheses, on lines the fix does not change, do not withhold
+    /// the code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5102-004")]
     public async Task VerifyCommentBehindTokenBeforeOpeningParenthesisIsOfferedACodeFix()
     {
-        const string testData = """
-                                internal class TestClass
-                                {
-                                    private static int Add(int x, int y, int z) => x + y + z;
+        const string source = """
+                              class C
+                              {
+                                  void N()
+                                  {
+                                      M{|RH5102:(1, 2,
+                                        3)|};
+                                      // note
+                                      _ = // note
+                                          M{|RH5102:(1, 2,
+                                          3)|};
+                                  }
 
-                                    private static int Use()
-                                    {
-                                        return Add /* note */ {|#0:(1, 2,
-                                            3)|};
-                                    }
-                                }
-                                """;
+                                  int M(params int[] values) => 0;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N()
+                                       {
+                                           M(1,
+                                             2,
+                                             3);
+                                           // note
+                                           _ = // note
+                                               M(1,
+                                                 2,
+                                                 3);
+                                       }
 
-        await Verify(testData, Diagnostics(RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer.DiagnosticId, MessageFormat));
+                                       int M(params int[] values) => 0;
+                                   }
+                                   """;
 
-        var actions = await GetCodeFixActionsAsync(testData.Replace("{|#0:", string.Empty).Replace("|}", string.Empty),
-                                                   RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzer.DiagnosticId,
-                                                   root => root.DescendantNodes()
-                                                               .OfType<ArgumentListSyntax>()
-                                                               .First()
-                                                               .GetLocation());
-
-        Assert.IsNotEmpty(actions);
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
@@ -2644,7 +2657,7 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     [TestMethod]
     [DataRow("\n", DisplayName = "LF")]
     [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
     public async Task FixIsWithheldForATabInFrontOfALaterLineOfAnArgument(string endOfLine)
     {
         const string testData = """
@@ -2666,79 +2679,51 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
     }
 
     /// <summary>
-    /// Verifies that the fix is withheld when a verbatim string argument has a tab in front of its later line, and that the
-    /// diagnostic is still reported
+    /// Verifies the SHARED-FIX-013 example of a tab in front of a later line of a verbatim string argument: the fix is
+    /// offered and the line stays as written, under LF and CRLF
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
     [Requirement("SHARED-FIX-013")]
-    public async Task FixIsWithheldForATabInFrontOfALaterLineOfAVerbatimStringArgument(string endOfLine)
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInFrontOfALaterLineOfAVerbatimStringArgumentStaysAsWritten(string endOfLine)
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(int a, string b, int c)
-                                    {
-                                    }
+        const string source = """
+                              class C
+                              {
+                                  void N(int a, string s, int b)
+                                  {
+                                  }
 
-                                    void N()
-                                    {
-                                        M{|RH5102:(1, @"x
-                                →y",
-                                            3)|};
-                                    }
-                                }
-                                """;
+                                  void M()
+                                  {
+                                      N{|RH5102:(1, @"x
+                              →y",
+                                                   3)|};
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void N(int a, string s, int b)
+                                       {
+                                       }
 
-        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(testData), endOfLine));
-    }
+                                       void M()
+                                       {
+                                           N(1,
+                                             @"x
+                                   →y",
+                                             3);
+                                       }
+                                   }
+                                   """;
 
-    /// <summary>
-    /// Verifies that a tab between two tokens of an argument on one line is the argument's code: the fix is offered and keeps
-    /// it
-    /// </summary>
-    /// <param name="endOfLine">Line break of the document</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("\n", DisplayName = "LF")]
-    [DataRow("\r\n", DisplayName = "CRLF")]
-    [Requirement("SHARED-FIX-013")]
-    public async Task FixKeepsATabBetweenTwoTokensOfAnArgumentOnOneLine(string endOfLine)
-    {
-        const string testData = """
-                                class C
-                                {
-                                    void N()
-                                    {
-                                        M{|RH5102:(1+→2, 3,
-                                          4)|};
-                                    }
-
-                                    void M(params int[] values)
-                                    {
-                                    }
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void N()
-                                     {
-                                         M(1+→2,
-                                           3,
-                                           4);
-                                     }
-
-                                     void M(params int[] values)
-                                     {
-                                     }
-                                 }
-                                 """;
-
-        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(testData), ExpandWhitespaceMarkers(fixedData), endOfLine);
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     /// <summary>
@@ -3118,6 +3103,237 @@ public class RH5102ArgumentsShouldBeOnSingleOrSeparateLinesAnalyzerTests : Batch
                                  """;
 
         await Verify(ConvertEndOfLine(testCode, endOfLine), ConvertEndOfLine(fixedCode, endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the SHARED-FIX-013 example of a raw string literal indented with tabs: it moves with its argument, its
+    /// indentation is written as spaces, and its value stays, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleARawStringArgumentIndentedWithTabsIsWrittenWithSpaces(string endOfLine)
+    {
+        const string source = """"
+                              class C
+                              {
+                                  void N(int a, string s, int b)
+                                  {
+                                  }
+
+                                  void M()
+                                  {
+                                      N{|RH5102:(1, """
+                              →→x
+                              →→""",
+                                                   3)|};
+                                  }
+                              }
+                              """";
+        const string fixedSource = """"
+                                   class C
+                                   {
+                                       void N(int a, string s, int b)
+                                       {
+                                       }
+
+                                       void M()
+                                       {
+                                           N(1,
+                                             """
+                                             x
+                                             """,
+                                             3);
+                                       }
+                                   }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that an argument is laid out as formatting lays it out where the target's line starts in column 0 and the
+    /// lines of the raw string literal would start left of it, so the literal keeps its value, with the literal indented with
+    /// spaces and with tabs, under LF and CRLF
+    /// </summary>
+    /// <param name="indentation">The whitespace in front of the content and the closing quotes of the raw string literal</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("  ", "\n")]
+    [DataRow("  ", "\r\n")]
+    [DataRow("\t\t", "\n")]
+    [DataRow("\t\t", "\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task ARawStringThatWouldStartLeftOfColumnZeroKeepsItsValue(string indentation, string endOfLine)
+    {
+        const string source = """"
+                              class C { static string F(int a, int b, string c) => c;
+                              string _x = F{|RH5102:(1, 2, """
+                              →→a
+                              →→  b
+                              →→""")|}; }
+                              """";
+        const string fixedSource = """"
+                                   class C { static string F(int a, int b, string c) => c;
+                                   string _x = F(1,
+                                                 2,
+                                                 """
+                                                 a
+                                                   b
+                                                 """); }
+                                   """";
+
+        await VerifyCodeFixWithEndOfLine(source.Replace("→→", indentation), fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5102-004: a <c>/** */</c> comment in front of the opening parenthesis withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M /** note */ {|RH5102:(1, 2,
+                                            3)|};
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment behind the name, in front of an opening parenthesis on the next line, withholds the fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task SingleLineDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFix()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M /// note
+                                            {|RH5102:(1, 2,
+                                            3)|};
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment between the token in front of the opening parenthesis and the parenthesis withholds the fix in every
+    /// documentation mode, as a <c>/* */</c> comment does, because the fix would change the line that the comment shares with code
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task DelimitedDocumentationCommentInFrontOfTheOpeningParenthesisWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M /** note */ {|RH5102:(1, 2,
+                                            3)|};
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH5102-004: inside an interpolated string that spans lines, where RH5104 does not report the comment, a
+    /// <c>/** */</c> comment in front of the opening parenthesis withholds the fix where documentation comments are parsed, and keeps it where they are
+    /// not
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task SpecExampleDocumentationCommentInFrontOfTheOpeningParenthesisInsideAnInterpolatedStringFollowsTheDocumentationMode()
+    {
+        const string testCode = """"
+                                class C
+                                {
+                                    static int M(params int[] values) => 0;
+
+                                    string N() => $"""
+                                        {M /** note */ {|RH5102:(1, 2,
+                                            3)|}}
+                                        """;
+                                }
+                                """";
+
+        const string fixedCode = """"
+                                 class C
+                                 {
+                                     static int M(params int[] values) => 0;
+
+                                     string N() => $"""
+                                         {M /** note */ (1,
+                                                         2,
+                                                         3)}
+                                         """;
+                                 }
+                                 """";
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(testCode);
+        await VerifyCodeFixWhereDocumentationIsNotParsed(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>/** */</c> comment inside the list, and one on a line of its own in front of the opening parenthesis, withholds the fix in
+    /// every documentation mode, as a <c>/* */</c> comment does
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5102-004")]
+    public async Task DocumentationCommentInTheListOrOnItsOwnLineWithholdsTheFixInEveryDocumentationMode()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    void N()
+                                    {
+                                        _ = M{|RH5102:(1, /** note */ 2,
+                                            3)|};
+                                        _ = M
+                                            /** note */
+                                            {|RH5102:(1, 2,
+                                            3)|};
+                                    }
+
+                                    int M(params int[] values) => 0;
+                                }
+                                """;
+
+        await VerifyNoCodeFixIsOfferedInEveryDocumentationMode(testCode);
     }
 
     #endregion // Tests

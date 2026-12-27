@@ -1504,7 +1504,8 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the first list and a comment after the token that follows the last list do not withhold the code fix
+    /// Verifies that a comment in front of the first list and a comment on the line below the last list do not withhold the
+    /// code fix
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1514,48 +1515,49 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     [Requirement("SHARED-ATTR-020")]
     public async Task VerifyCodeFixIsOfferedWhenCommentsLieOutsideTheGroup()
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(
-                                           // c
-                                           [A] {|#0:[B]|} int a,
-                                           [A] {|#1:[B]|} int b /* c */)
-                                    {
-                                    }
-                                }
-                                sealed class A : System.Attribute
-                                {
-                                }
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(
-                                            // c
-                                            [A, B] int a,
-                                            [A, B] int b /* c */)
-                                     {
-                                     }
-                                 }
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M(
+                                         // c
+                                         [A] {|RH5524:[B]|} int a,
+                                         [A] {|RH5524:[B]|} int b
+                                         /* c */)
+                                  {
+                                  }
+                              }
+                              sealed class A : System.Attribute
+                              {
+                              }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(
+                                              // c
+                                              [A, B] int a,
+                                              [A, B] int b
+                                              /* c */)
+                                       {
+                                       }
+                                   }
+                                   sealed class A : System.Attribute
+                                   {
+                                   }
+                                   sealed class B : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(source, fixedSource);
     }
 
     /// <summary>
-    /// Verifies that a comment in front of the first list and a comment after the token that follows the last list do not withhold the code fix, under CRLF line endings
+    /// Verifies that a comment in front of the first list and a comment on the line below the last list do not withhold the
+    /// code fix, under CRLF line endings
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1565,44 +1567,44 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
     [Requirement("SHARED-ATTR-020")]
     public async Task VerifyCodeFixIsOfferedWhenCommentsLieOutsideTheGroupWithCarriageReturnLineFeed()
     {
-        const string testData = """
-                                class C
-                                {
-                                    void M(
-                                           // c
-                                           [A] {|#0:[B]|} int a,
-                                           [A] {|#1:[B]|} int b /* c */)
-                                    {
-                                    }
-                                }
-                                sealed class A : System.Attribute
-                                {
-                                }
-                                sealed class B : System.Attribute
-                                {
-                                }
-                                """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(
-                                            // c
-                                            [A, B] int a,
-                                            [A, B] int b /* c */)
-                                     {
-                                     }
-                                 }
-                                 sealed class A : System.Attribute
-                                 {
-                                 }
-                                 sealed class B : System.Attribute
-                                 {
-                                 }
-                                 """;
+        const string source = """
+                              class C
+                              {
+                                  void M(
+                                         // c
+                                         [A] {|RH5524:[B]|} int a,
+                                         [A] {|RH5524:[B]|} int b
+                                         /* c */)
+                                  {
+                                  }
+                              }
+                              sealed class A : System.Attribute
+                              {
+                              }
+                              sealed class B : System.Attribute
+                              {
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       void M(
+                                              // c
+                                              [A, B] int a,
+                                              [A, B] int b
+                                              /* c */)
+                                       {
+                                       }
+                                   }
+                                   sealed class A : System.Attribute
+                                   {
+                                   }
+                                   sealed class B : System.Attribute
+                                   {
+                                   }
+                                   """;
 
-        await Verify(NormalizeToCarriageReturnLineFeed(testData),
-                     NormalizeToCarriageReturnLineFeed(fixedData),
-                     Diagnostics(RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat, 2));
+        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
     }
 
     /// <summary>
@@ -2048,6 +2050,142 @@ public class RH5524ParameterAttributeListsMustFollowShapeRulesAnalyzerTests : Ba
                                 """;
 
         await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application merges the lists of every target on one parameter, also where the lists of the
+    /// targets alternate, and gives the result of the single fixes applied one after another, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">Attribute lists, with markup for every expected diagnostic</param>
+    /// <param name="fixedLists">Attribute lists after one Fix All application</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5524-003")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[property: A] [field: A] {|RH5524:[property: B]|} {|RH5524:[field: B]|}", "[property: A, B] [field: A, B]")]
+    [DataRow("[property: A] [B] {|RH5524:[property: D]|} {|RH5524:[F]|}", "[property: A, D] [B, F]")]
+    [DataRow("[property: A][field: A]{|RH5524:[property: B]|}{|RH5524:[field: B]|}", "[property: A, B] [field: A, B]")]
+    [DataRow("[property: A] {|RH5524:[property: B]|} [field: A] {|RH5524:[field: B]|}", "[property: A, B] [field: A, B]")]
+    public async Task VerifyFixAllMergesTheListsOfSeveralTargetsInOneIteration(string lists, string fixedLists)
+    {
+        const string source = """
+                              record R(LISTS int X);
+
+                              sealed class A : System.Attribute
+                              {
+                              }
+
+                              sealed class B : System.Attribute
+                              {
+                              }
+
+                              sealed class D : System.Attribute
+                              {
+                              }
+
+                              sealed class F : System.Attribute
+                              {
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyFixAllInOneIterationWithEndOfLine(source.Replace("LISTS", lists), source.Replace("LISTS", fixedLists), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All application merges the alternating lists of two targets on one parameter when a target has
+    /// more than two lists, under LF and CRLF
+    /// </summary>
+    /// <param name="lists">Attribute lists, with markup for every expected diagnostic</param>
+    /// <param name="fixedLists">Attribute lists after one Fix All application</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5524-003")]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("[param: A] [property: A] {|RH5524:[B]|} {|RH5524:[param: D]|} {|RH5524:[property: B]|} {|RH5524:[F]|}", "[param: A, B, D, F] [property: A, B]")]
+    public async Task VerifyFixAllMergesAlternatingGroupsOfThreeOrMoreListsInOneIteration(string lists, string fixedLists)
+    {
+        const string source = """
+                              record R(LISTS int X);
+
+                              sealed class A : System.Attribute
+                              {
+                              }
+
+                              sealed class B : System.Attribute
+                              {
+                              }
+
+                              sealed class D : System.Attribute
+                              {
+                              }
+
+                              sealed class F : System.Attribute
+                              {
+                              }
+                              """;
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source.Replace("LISTS", lists), endOfLine),
+                         ConvertEndOfLine(source.Replace("LISTS", fixedLists), endOfLine),
+                         test => test.NumberOfFixAllIterations = 1);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the merge fix is offered for a list whose line begins inside a list with several attributes, because only
+    /// a split is withheld there, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-ATTR-018")]
+    [Requirement("SHARED-ATTR-030")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task VerifyMergeFixIsOfferedOnALineThatBeginsInsideAListWithSeveralAttributes(string endOfLine)
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M([A,
+                                            B] int x, [A] {|RH5524:[B]|} int y)
+                                    {
+                                    }
+                                }
+
+                                sealed class A : System.Attribute
+                                {
+                                }
+
+                                sealed class B : System.Attribute
+                                {
+                                }
+                                """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     void M([A,
+                                             B] int x, [A, B] int y)
+                                     {
+                                     }
+                                 }
+
+                                 sealed class A : System.Attribute
+                                 {
+                                 }
+
+                                 sealed class B : System.Attribute
+                                 {
+                                 }
+                                 """;
+
+        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
     }
 
     #endregion // Tests

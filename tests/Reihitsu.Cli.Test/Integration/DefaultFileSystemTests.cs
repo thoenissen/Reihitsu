@@ -125,15 +125,16 @@ public sealed class DefaultFileSystemTests
                                                              new DefaultSourceFormatter(),
                                                              new DefaultDiffGenerator());
             var handler = new FormatCommandHandler([tempDirectory.Path],
-                                                   checkOnly: false,
-                                                   dryRun: false,
-                                                   verbose: false,
-                                                   force: false,
-                                                   utf8Bom: true,
-                                                   LanguageVersionResolver.MaxSupportedLanguageVersion,
-                                                   dependencies,
-                                                   suppressUnsupported: false,
-                                                   maxParallelism: 4);
+                                                   new FormatCommandOptions(CheckOnly: false,
+                                                                            DryRun: false,
+                                                                            Verbose: false,
+                                                                            Force: false,
+                                                                            Utf8Bom: true,
+                                                                            LanguageVersionResolver.MaxSupportedLanguageVersion,
+                                                                            SuppressUnsupported: false,
+                                                                            MaxParallelism: 4,
+                                                                            MaxLineLength: null),
+                                                   dependencies);
 
             var exitCode = await handler.ExecuteAsync(TestContext.CancellationToken);
 

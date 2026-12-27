@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -1115,46 +1116,702 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that an element in a documentation comment inside the parameter list of an ordinary method is reported
-    /// once
+    /// Verifies that an element in a comment inside the parameter list of an ordinary method is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8307-003")]
-    public async Task VerifyElementInsideParameterListOfMethodIsReportedOnce()
+    [Requirement("RH8307-002")]
+    public async Task VerifyElementInsideParameterListOfMethodIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public class C
                                 {
                                     public void M(
-                                        /// {|#0:<summary>A
-                                        /// </summary>|}
+                                        /// <summary>A
+                                        /// </summary>
                                         int a)
                                     {
                                     }
                                 }
                                 """;
 
-        await Verify(testData, Diagnostics(RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
     }
 
     /// <summary>
-    /// Verifies that an element in a documentation comment inside the parameter list of a positional record is reported
-    /// once, like the same comment in the parameter list of a method
+    /// Verifies that an element in a comment inside the parameter list of a positional record is not reported, because the comment
+    /// documents nothing
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH8307-003")]
-    public async Task VerifyElementInsideParameterListOfPositionalRecordIsReportedOnce()
+    [Requirement("RH8307-002")]
+    public async Task VerifyElementInsideParameterListOfPositionalRecordIsNotReported()
     {
-        const string testData = """
+        const string testCode = """
                                 public record R(
-                                    /// {|#0:<summary>A
-                                    /// </summary>|}
+                                    /// <summary>A
+                                    /// </summary>
                                     int A);
                                 """;
 
-        await Verify(testData, Diagnostics(RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a documentation comment behind a statement that documents nothing is not reported, also when another
+    /// statement follows it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    public async Task SpecExampleCommentBehindAStatementInFrontOfAnotherStatementIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <remarks>R
+                                        /// S</remarks>
+                                        a--;
+                                    }
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that every line the fix writes keeps the tab in front of the later line of the comment that the element starts
+    /// on, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    [Requirement("SHARED-FIX-016")]
+    public async Task VerifyFixKeepsATabInFrontOfALaterDocumentationLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Summary
+                                  /// </summary>
+                              →/// {|RH8307:<remarks>Stops
+                              →/// it</remarks>|}
+                                  void N()
+                                  {
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Summary
+                                       /// </summary>
+                                   →/// <remarks>
+                                   →/// Stops
+                                   →/// it
+                                   →/// </remarks>
+                                       void N()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the example of RH8307-002: a comment that documents nothing is not reported behind a statement, in front of one, and behind an attribute list
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task SpecExampleCommentsThatDocumentNothingAreNotReported()
+    {
+        const string testCode = """
+                                using System;
+
+                                class C
+                                {
+                                    void M(int a)
+                                    {
+                                        a++; /// <remarks>R
+                                        /// S</remarks>
+                                        a--;
+
+                                        /// <remarks>R
+                                        /// S</remarks>
+                                        a++;
+                                    }
+
+                                    [Obsolete]
+
+                                    /// <remarks>R
+                                    /// S</remarks>
+                                    void N()
+                                    {
+                                    }
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>///</c> comment that an ordinary comment separates from the documentation of a field documents nothing and is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    [Requirement("SHARED-COMMENT-001")]
+    public async Task CommentThatAnOrdinaryCommentDetachesFromTheDocumentationIsNotReported()
+    {
+        const string testCode = """
+                                class C
+                                {
+                                    int _a;
+
+                                    /// <remarks>A
+                                    /// B</remarks>
+                                    // note
+                                    /// <summary>
+                                    /// Documents the field
+                                    /// </summary>
+                                    int _b;
+                                }
+                                """;
+
+        await VerifyInParsingDocumentationModes(testCode);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: content beside the end of a start tag that spans lines does not start on the
+    /// line on which that tag starts, so it is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-001")]
+    [Requirement("RH8307-002")]
+    public async Task VerifySpecificationExampleContentBesideTheEndOfAStartTagThatSpansLinesIsNotReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param
+                                  /// name="a">First
+                                  /// second
+                                  /// </param>
+                                  /// <param
+                                  /// name="b">Only
+                                  /// </param>
+                                  void M(int a, int b)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an inline element at the top level is not reported, and an element that is not
+    /// an inline element is
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-001")]
+    [Requirement("RH8307-002")]
+    public async Task VerifySpecificationExampleTopLevelInlineElementIsNotReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// <b>Bold
+                                  /// text</b>
+                                  /// {|RH8307:<note>First
+                                  /// second</note>|}
+                                  int A;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that no inline element is reported at the top level, whatever its name and also in another casing
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    public async Task VerifyNoTopLevelInlineElementIsReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// <a>First
+                                  /// second</a>
+                                  /// <b>First
+                                  /// second</b>
+                                  /// <c>First
+                                  /// second</c>
+                                  /// <em>First
+                                  /// second</em>
+                                  /// <i>First
+                                  /// second</i>
+                                  /// <paramref>First
+                                  /// second</paramref>
+                                  /// <see>First
+                                  /// second</see>
+                                  /// <strong>First
+                                  /// second</strong>
+                                  /// <tt>First
+                                  /// second</tt>
+                                  /// <typeparamref>First
+                                  /// second</typeparamref>
+                                  /// <u>First
+                                  /// second</u>
+                                  /// <B>First
+                                  /// second</B>
+                                  int A;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that an element whose local name is that of an inline element but whose name has a prefix is reported and
+    /// fixed, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-001")]
+    [Requirement("RH8307-004")]
+    public async Task VerifyTopLevelElementWithAPrefixIsReportedAndFixed(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// {|RH8307:<x:b xmlns:x="urn:x">Bold
+                                  /// text</x:b>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Value
+                                       /// </summary>
+                                       /// <x:b xmlns:x="urn:x">
+                                       /// Bold
+                                       /// text
+                                       /// </x:b>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix keeps the line breaks of a nested inline element and moves the end tag
+    /// of a nested element that stands behind its last content line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    public async Task VerifySpecificationExampleFixLaysOutNestedElements(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// {|RH8307:<remarks>Text <b>bold
+                                  /// still bold</b>
+                                  /// <para>
+                                  /// First line.
+                                  /// Second line.</para>
+                                  /// </remarks>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Value
+                                       /// </summary>
+                                       /// <remarks>
+                                       /// Text <b>bold
+                                       /// still bold</b>
+                                       /// <para>
+                                       /// First line.
+                                       /// Second line.
+                                       /// </para>
+                                       /// </remarks>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the lines the fix moves take the indentation of the start tag, and an element
+    /// inside a code element stays as written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    public async Task VerifySpecificationExampleFixKeepsIndentationAndElementsInsideCode(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  ///   {|RH8307:<remarks>Text
+                                  ///   <para>First line.
+                                  ///   Second line.</para>
+                                  ///   <code>
+                                  ///   <Text>Hello
+                                  ///   world</Text></code>
+                                  ///   </remarks>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Value
+                                       /// </summary>
+                                       ///   <remarks>
+                                       ///   Text
+                                       ///   <para>
+                                       ///   First line.
+                                       ///   Second line.
+                                       ///   </para>
+                                       ///   <code>
+                                       ///   <Text>Hello
+                                       ///   world</Text>
+                                       ///   </code>
+                                       ///   </remarks>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: nested elements behind each other are separated when one of them spans lines, and
+    /// the element behind the reported one stays on its line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    public async Task VerifySpecificationExampleFixSeparatesNestedElements(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// {|RH8307:<remarks><para>First line.
+                                  /// Second line.</para><para>Third line.</para>
+                                  /// </remarks>|}<example>Example</example>
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Value
+                                       /// </summary>
+                                       /// <remarks>
+                                       /// <para>
+                                       /// First line.
+                                       /// Second line.
+                                       /// </para>
+                                       /// <para>Third line.</para>
+                                       /// </remarks><example>Example</example>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the lines of a reported element behind the end tag of another element are indented
+    /// as the line on which it starts is written, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    public async Task VerifySpecificationExampleFixKeepsTheIndentationOfTheLineAsWritten(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   <remarks>
+                                  ///       First line.
+                                  ///       Second line.</remarks>{|RH8307:<example>Third line.
+                                  ///   Fourth line.</example>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <remarks>
+                                       ///       First line.
+                                       ///       Second line.</remarks><example>
+                                       ///       Third line.
+                                       ///   Fourth line.
+                                       ///       </example>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that two reported elements behind each other are both laid out, one by one and by Fix All, and stay on one
+    /// line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    public async Task VerifyReportedElementsBehindEachOtherAreFixed(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8307:<remarks>First line.
+                                  /// Second line.</remarks>|}{|RH8307:<example>Third line.
+                                  /// Fourth line.</example>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <remarks>
+                                       /// First line.
+                                       /// Second line.
+                                       /// </remarks><example>
+                                       /// Third line.
+                                       /// Fourth line.
+                                       /// </example>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All gives two reported elements behind each other, of which the first ends on a deeper indented
+    /// line, the indentation they get when they are fixed one after another, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-002")]
+    [Requirement("RH8307-004")]
+    public async Task VerifyFixAllIndentsElementsBehindEachOtherAsFixingThemOneByOne(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///   {|RH8307:<remarks>First line.
+                                  ///       Second line.</remarks>|}{|RH8307:<example>Third line.
+                                  ///   Fourth line.</example>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       ///   <remarks>
+                                       ///   First line.
+                                       ///       Second line.
+                                       ///   </remarks><example>
+                                       ///   Third line.
+                                       ///   Fourth line.
+                                       ///   </example>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix indents the lines of a nested element behind a joined element whose start tag spans lines as
+    /// the later line of that start tag, to which the end tag moves, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-DOC-019")]
+    [Requirement("RH8307-004")]
+    public async Task VerifyFixIndentsANestedElementBehindAJoinedStartTagThatSpansLinesAsItIsLaidOut(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8307:<remarks>Intro.
+                                  /// <note
+                                  ///      type="tip">Only.
+                                  /// </note> and <note>First.
+                                  /// Second.</note>
+                                  /// </remarks>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <remarks>
+                                       /// Intro.
+                                       /// <note
+                                       ///      type="tip">Only.</note> and <note>
+                                       ///      First.
+                                       /// Second.
+                                       ///      </note>
+                                       /// </remarks>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> or a <c>U+001A</c> behind the start tag is content like a letter: the element is reported, and
+    /// the fix puts the character on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\uFEFF")]
+    [DataRow("\r\n", "\uFEFF")]
+    [DataRow("\n", "\u001A")]
+    [DataRow("\r\n", "\u001A")]
+    [Requirement("RH8307-001")]
+    [Requirement("RH8307-004")]
+    public async Task VerifyFixKeepsAnInvisibleCharacterBehindTheStartTagAsContent(string endOfLine, string character)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8307:<remarks>¤
+                                  /// Only line.
+                                  /// </remarks>|}
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <remarks>
+                                       /// ¤
+                                       /// Only line.
+                                       /// </remarks>
+                                       int _a;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ShowCharacter(source, character), ShowCharacter(fixedSource, character), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that white space as Unicode classifies it behind the start tag is not reported
+    /// </summary>
+    /// <param name="character">The character written for the marker</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\u00A0", DisplayName = "No-break space")]
+    [DataRow("  ", DisplayName = "Two spaces")]
+    [Requirement("RH8307-002")]
+    public async Task VerifyWhiteSpaceBehindTheStartTagDoesNotProduceDiagnostics(string character)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <remarks>¤
+                                  /// Only line.
+                                  /// </remarks>
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(ShowCharacter(source, character));
+    }
+
+    /// <summary>
+    /// Writes a character for every <c>¤</c>, so an invisible character stays visible in the source of a test
+    /// </summary>
+    /// <param name="text">Text with markers</param>
+    /// <param name="character">The character to write</param>
+    /// <returns>The text with the character</returns>
+    private static string ShowCharacter(string text, string character)
+    {
+        return text.Replace("¤", character, StringComparison.Ordinal);
     }
 
     #endregion // Tests

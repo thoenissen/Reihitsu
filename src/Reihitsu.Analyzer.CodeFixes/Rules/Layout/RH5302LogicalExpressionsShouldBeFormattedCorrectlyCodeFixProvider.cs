@@ -36,7 +36,10 @@ public class RH5302LogicalExpressionsShouldBeFormattedCorrectlyCodeFixProvider :
                                                           BinaryExpressionSyntax formattingNode,
                                                           CancellationToken cancellationToken)
     {
-        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, formattingNode, cancellationToken, CodeFixLineLength.NoLimit)
+        return (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                  formattingNode,
+                                                                  CodeFixLineLength.NoLimit,
+                                                                  cancellationToken: cancellationToken)
                                        .ConfigureAwait(false)).Output;
     }
 

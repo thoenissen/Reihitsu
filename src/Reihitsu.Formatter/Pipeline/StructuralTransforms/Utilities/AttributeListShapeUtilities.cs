@@ -120,7 +120,7 @@ internal static class AttributeListShapeUtilities
 
         // A list of a part that keeps its code in the layout-only mode, such as a list in the header of the target, is
         // neither merged nor merged into, so a group that holds one is not merged (FMT-PIPE-035)
-        if (candidates.Any(KeptParts.IsKeptNode))
+        if (Array.Exists(candidates, KeptParts.IsKeptNode))
         {
             return [];
         }

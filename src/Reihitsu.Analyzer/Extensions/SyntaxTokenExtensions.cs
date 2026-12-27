@@ -16,7 +16,7 @@ internal static class SyntaxTokenExtensions
     /// <param name="node">Node</param>
     /// <param name="kinds">Kinds</param>
     /// <returns>Is the node any of the given kinds?</returns>
-    public static bool IsAnyKindOf(this SyntaxToken node, params Span<SyntaxKind> kinds)
+    public static bool IsAnyKindOf(this SyntaxToken node, params ReadOnlySpan<SyntaxKind> kinds)
     {
         foreach (var kind in kinds)
         {

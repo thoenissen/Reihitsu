@@ -30,7 +30,7 @@ internal static class JoinedLineStarts
     /// <returns>The marked token</returns>
     public static SyntaxToken Mark(SyntaxToken token)
     {
-        var whitespace = token.LeadingTrivia.LastOrDefault();
+        var whitespace = token.LeadingTrivia.Count > 0 ? token.LeadingTrivia[token.LeadingTrivia.Count - 1] : default;
 
         return token.WithAdditionalAnnotations(new SyntaxAnnotation(AnnotationKind,
                                                                     whitespace.IsKind(SyntaxKind.WhitespaceTrivia)
@@ -61,7 +61,7 @@ internal static class JoinedLineStarts
 
         return startsLine
                && string.IsNullOrEmpty(whitespace) == false
-               && token.LeadingTrivia.LastOrDefault().IsKind(SyntaxKind.WhitespaceTrivia) == false
+               && (token.LeadingTrivia.Count == 0 || token.LeadingTrivia[token.LeadingTrivia.Count - 1].IsKind(SyntaxKind.WhitespaceTrivia) == false)
                    ? unmarked.WithLeadingTrivia(unmarked.LeadingTrivia.Add(SyntaxFactory.Whitespace(whitespace)))
                    : unmarked;
     }

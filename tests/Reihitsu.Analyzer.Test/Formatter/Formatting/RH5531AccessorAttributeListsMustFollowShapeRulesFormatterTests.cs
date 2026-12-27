@@ -92,5 +92,59 @@ public class RH5531AccessorAttributeListsMustFollowShapeRulesFormatterTests : Fo
                               Diagnostics(RH5531AccessorAttributeListsMustFollowShapeRulesAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter merges the lists of one target on an auto-property on one line whatever the target is,
+    /// splits a list of an accessor with a body, keeps separate lists there apart, and that the analyzer reports nothing on
+    /// the result
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5531-001")]
+    [Requirement("RH5531-002")]
+    [Requirement("SHARED-DIAG-010")]
+    public async Task VerifyFormatterClearsTheDiagnosticsOfListsOfEveryTargetAndOfAccessorsWithBodies()
+    {
+        const string input = """
+                             sealed class A : System.Attribute;
+
+                             sealed class B : System.Attribute;
+
+                             class C
+                             {
+                                 int T { [return: A] {|RH5531:[return: B]|} get; [param: A] {|RH5531:[param: B]|} set; }
+
+                                 int R { {|RH5531:[A, B]|} get => 1; }
+
+                                 int S { [A] [B] get => 1; }
+                             }
+                             """;
+        const string fixedData = """
+                                 sealed class A : System.Attribute;
+
+                                 sealed class B : System.Attribute;
+
+                                 class C
+                                 {
+                                     int T { [return: A, B] get; [param: A, B] set; }
+
+                                     int R
+                                     {
+                                         [A]
+                                         [B]
+                                         get => 1;
+                                     }
+
+                                     int S
+                                     {
+                                         [A]
+                                         [B]
+                                         get => 1;
+                                     }
+                                 }
+                                 """;
+
+        await VerifyFormatter(input, fixedData);
+    }
+
     #endregion // Tests
 }

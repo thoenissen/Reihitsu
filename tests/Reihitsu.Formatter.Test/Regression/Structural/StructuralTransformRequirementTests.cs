@@ -724,7 +724,7 @@ public class StructuralTransformRequirementTests : FormatterTestsBase
         var output = ReihitsuFormatter.FormatSyntaxTree(CSharpSyntaxTree.ParseText(input,
                                                                                    parseOptions,
                                                                                    cancellationToken: TestContext.CancellationToken),
-                                                        TestContext.CancellationToken).Output;
+                                                        cancellationToken: TestContext.CancellationToken).Output;
         var method = output.GetRoot(TestContext.CancellationToken).DescendantNodes().OfType<MethodDeclarationSyntax>().Single();
 
         // Assert

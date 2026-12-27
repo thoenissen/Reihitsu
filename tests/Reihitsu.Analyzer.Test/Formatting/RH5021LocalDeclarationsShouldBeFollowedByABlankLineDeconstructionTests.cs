@@ -511,7 +511,8 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineDeconstructionTe
     /// <summary>
     /// Verifies the analyzer side of the line-break example: an expression statement on the line of a deconstruction
     /// declaration's closing line, and one behind the closing line of a multi-line comment that starts behind a deconstruction
-    /// declaration, are reported, and the fixes move the one behind the comment to a line of its own below a blank line
+    /// declaration, are reported, and the fixes move the one behind the comment to a line of its own below a blank line, in an
+    /// interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -519,37 +520,57 @@ public class RH5021LocalDeclarationsShouldBeFollowedByABlankLineDeconstructionTe
     [Requirement("SHARED-BLANK-009")]
     public async Task VerifyFixMovesExpressionStatementBehindCommentTailOfDeconstructionDeclarationToItsOwnLine()
     {
-        const string testCode = """
+        const string testCode = """"
                                 class C
                                 {
+                                    static int N(System.Func<int> f) => f();
+
                                     void M(int a, (int, int) t)
                                     {
                                         a++;
                                         ; var (b, c) = t;
-                                        {|RH5021:a|}++; /* x
-                                        */ var (d, e) = t;
-                                        var (f, g) = t; /* y
-                                        */ {|RH5021:M|}(a + b + c + d + e + f + g, t);
+                                        {|RH5021:a|}++;
+                                        _ = b + c;
                                     }
+
+                                    string P(int a, (int, int) t) => $"""
+                                        {N(() =>
+                                        {
+                                            var (f, g) = t; /* y
+                                            */ {|RH5021:a|}++;
+
+                                            return f + g;
+                                        })}
+                                        """;
                                 }
-                                """;
-        const string fixedCode = """
+                                """";
+        const string fixedCode = """"
                                  class C
                                  {
+                                     static int N(System.Func<int> f) => f();
+
                                      void M(int a, (int, int) t)
                                      {
                                          a++;
                                          ; var (b, c) = t;
 
-                                         a++; /* x
-                                         */ var (d, e) = t;
-                                         var (f, g) = t; /* y
-                                         */
-
-                                         M(a + b + c + d + e + f + g, t);
+                                         a++;
+                                         _ = b + c;
                                      }
+
+                                     string P(int a, (int, int) t) => $"""
+                                         {N(() =>
+                                         {
+                                             var (f, g) = t; /* y
+                                             */
+
+                                             a++;
+
+                                             return f + g;
+                                         })}
+                                         """;
                                  }
-                                 """;
+                                 """";
 
         await Verify(testCode, fixedCode);
     }

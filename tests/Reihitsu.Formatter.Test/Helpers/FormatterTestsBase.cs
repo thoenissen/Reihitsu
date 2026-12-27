@@ -316,6 +316,12 @@ public abstract class FormatterTestsBase
     /// </summary>
     protected const string AccessorListGapCommentReason = "a comment or directive in front of the { of an accessor list";
 
+    /// <summary>
+    /// The reason the formatter gives for code on the line on which a comment that spans several lines ends, behind the comment
+    /// (FMT-UNSUP-026)
+    /// </summary>
+    protected const string CommentClosingLineCodeReason = "code behind the closing line of a comment that spans several lines";
+
     #endregion // Constants
 
     #region Fields
@@ -592,7 +598,7 @@ public abstract class FormatterTestsBase
             var text = NormalizeLineEndings(input, endOfLine);
             var tree = CSharpSyntaxTree.ParseText(text, parseOptions, cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.AreEqual(text,
                             result.Output.GetText(TestContext.CancellationToken).ToString(),
@@ -620,7 +626,7 @@ public abstract class FormatterTestsBase
                                                   parseOptions,
                                                   cancellationToken: TestContext.CancellationToken);
 
-            var result = ReihitsuFormatter.FormatSyntaxTree(tree, TestContext.CancellationToken);
+            var result = ReihitsuFormatter.FormatSyntaxTree(tree, cancellationToken: TestContext.CancellationToken);
 
             Assert.IsNull(result.Unsupported,
                           $"The formatter must not refuse the input under {DescribeLineEnding(endOfLine)} line endings: {result.Unsupported?.Reason}");

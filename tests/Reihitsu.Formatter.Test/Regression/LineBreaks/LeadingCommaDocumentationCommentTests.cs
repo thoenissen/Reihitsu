@@ -8,10 +8,10 @@ namespace Reihitsu.Formatter.Test.Regression.LineBreaks;
 
 /// <summary>
 /// Full-pipeline tests for a documentation-comment syntax (<c>/** */</c>, <c>///</c>) behind a comma that starts a line, in an
-/// argument list (FMT-BREAK-012) and in an initializer or a collection expression (FMT-BREAK-038). In the documentation mode
-/// <c>None</c> the comment trails the comma and moves with it; in the documentation modes <c>Parse</c> and <c>Diagnose</c> it is
-/// a documentation comment, which goes onto a line of its own in front of the element behind the comma, as for the same code
-/// written comma-last
+/// argument list (FMT-BREAK-012) and in an initializer or a collection expression (FMT-BREAK-038). It documents nothing there,
+/// so it trails the comma and moves with it in every documentation mode: in the mode <c>None</c>, where it is an ordinary
+/// comment, and in the modes <c>Parse</c> and <c>Diagnose</c>, where the parser makes it the leading trivia of the element
+/// behind the comma
 /// </summary>
 [TestClass]
 public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
@@ -19,15 +19,16 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies that a <c>/** */</c> comment behind an argument comma that starts a line goes onto a line of its own in front
-    /// of the argument behind the comma, with a blank line above it, in the documentation modes that parse documentation
+    /// Verifies that a <c>/** */</c> comment behind an argument comma that starts a line moves with the comma and stays
+    /// behind it, and the argument behind it starts its own line, in the documentation modes that parse documentation
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-012")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
-    public void DelimitedDocumentationCommentBehindALeadingArgumentCommaLeadsTheArgument(DocumentationMode documentationMode)
+    public void DelimitedDocumentationCommentBehindALeadingArgumentCommaMovesWithTheComma(DocumentationMode documentationMode)
     {
         // Arrange
         const string input = """
@@ -45,9 +46,8 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Foo(1,
-
-                                            /** c */ 2);
+                                        Foo(1, /** c */
+                                            2);
                                     }
                                 }
                                 """;
@@ -57,15 +57,16 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>///</c> comment behind an argument comma that starts a line stays on a line of its own in front of
-    /// the argument behind the comma, with a blank line above it, in the documentation modes that parse documentation
+    /// Verifies that a <c>///</c> comment behind an argument comma that starts a line moves with the comma and stays behind
+    /// it, and the argument behind it starts its own line, in the documentation modes that parse documentation
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-012")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
-    public void SingleLineDocumentationCommentBehindALeadingArgumentCommaLeadsTheArgument(DocumentationMode documentationMode)
+    public void SingleLineDocumentationCommentBehindALeadingArgumentCommaMovesWithTheComma(DocumentationMode documentationMode)
     {
         // Arrange
         const string input = """
@@ -84,9 +85,7 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Foo(1,
-
-                                            /// c
+                                        Foo(1, /// c
                                             2);
                                     }
                                 }
@@ -113,9 +112,8 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                 {
                                     void M()
                                     {
-                                        Foo(1,
-
-                                            /** c */ 2,
+                                        Foo(1, /** c */
+                                            2,
                                             3);
                                     }
                                 }
@@ -195,16 +193,16 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the example of FMT-BREAK-038 for the documentation modes that parse documentation: a <c>/** */</c> comment
-    /// behind an object-initializer comma that starts a line goes onto the line of the member behind the comma, with a blank
-    /// line above it
+    /// Verifies that a <c>/** */</c> comment behind an object-initializer comma that starts a line moves with the comma and
+    /// stays behind it, and the member behind it starts its own line, in the documentation modes that parse documentation
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-038")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
-    public void DelimitedDocumentationCommentBehindALeadingInitializerCommaLeadsTheMember(DocumentationMode documentationMode)
+    public void DelimitedDocumentationCommentBehindALeadingInitializerCommaMovesWithTheComma(DocumentationMode documentationMode)
     {
         // Arrange
         const string input = """
@@ -224,9 +222,8 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                     {
                                         var b = new D
                                                 {
-                                                    X = 3,
-
-                                                    /** c */ Y = 4
+                                                    X = 3, /** c */
+                                                    Y = 4
                                                 };
                                     }
                                 }
@@ -237,15 +234,16 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a <c>///</c> comment behind an object-initializer comma that starts a line stays on a line of its own in
-    /// front of the member behind the comma, with a blank line above it, in the documentation modes that parse documentation
+    /// Verifies that a <c>///</c> comment behind an object-initializer comma that starts a line moves with the comma and
+    /// stays behind it, and the member behind it starts its own line, in the documentation modes that parse documentation
     /// </summary>
     /// <param name="documentationMode">The documentation mode the input is parsed with</param>
     [TestMethod]
+    [Requirement("FMT-DOC-014")]
     [Requirement("FMT-BREAK-038")]
     [DataRow(DocumentationMode.Parse, DisplayName = "Parse")]
     [DataRow(DocumentationMode.Diagnose, DisplayName = "Diagnose")]
-    public void SingleLineDocumentationCommentBehindALeadingInitializerCommaLeadsTheMember(DocumentationMode documentationMode)
+    public void SingleLineDocumentationCommentBehindALeadingInitializerCommaMovesWithTheComma(DocumentationMode documentationMode)
     {
         // Arrange
         const string input = """
@@ -266,9 +264,7 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                     {
                                         var e = new D
                                                 {
-                                                    X = 3,
-
-                                                    /// c
+                                                    X = 3, /// c
                                                     Y = 4
                                                 };
                                     }
@@ -288,7 +284,7 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-038")]
     [DataRow("new D { X = 3\n            , /** c */ Y = 4 };", "[1\n            , /** c */ 2];", DisplayName = "Comma-first")]
-    [DataRow("new D { X = 3, /** c */ Y = 4 };", "[1, /** c */ 2];", DisplayName = "Comma-last")]
+    [DataRow("new D { X = 3, /** c */ Y = 4 };", "[1, /** c */\n            2];", DisplayName = "Comma-last")]
     public void DelimitedDocumentationCommentBehindAnInitializerCommaIsPlacedAsForCommaLastCode(string initializer, string collection)
     {
         // Arrange
@@ -299,14 +295,12 @@ public class LeadingCommaDocumentationCommentTests : FormatterTestsBase
                                     {
                                         var b = new D
                                                 {
-                                                    X = 3,
-
-                                                    /** c */ Y = 4
+                                                    X = 3, /** c */
+                                                    Y = 4
                                                 };
                                         int[] d = [
-                                                      1,
-
-                                                      /** c */ 2
+                                                      1, /** c */
+                                                      2
                                                   ];
                                     }
                                 }

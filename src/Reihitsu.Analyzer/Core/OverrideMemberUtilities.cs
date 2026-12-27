@@ -29,6 +29,31 @@ internal static class OverrideMemberUtilities
     }
 
     /// <summary>
+    /// Gets the names of the regions the overrides among the given members belong in: the names of the types that introduced
+    /// a member that one of them overrides, whatever the member's kind. For all members of a type, these are the names of
+    /// its override regions (SHARED-REGGROUP-006)
+    /// </summary>
+    /// <param name="members">Members of one type; those the compiler synthesizes and methods that are no ordinary methods, such as accessors, are left out</param>
+    /// <returns>The region names</returns>
+    internal static HashSet<string> GetOverrideRegionNames(IEnumerable<ISymbol> members)
+    {
+        var overrideRegionNames = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var member in members)
+        {
+            if (member.IsImplicitlyDeclared
+                || member is IMethodSymbol { MethodKind: not MethodKind.Ordinary })
+            {
+                continue;
+            }
+
+            overrideRegionNames.UnionWith(GetOverrideRegionNames(member));
+        }
+
+        return overrideRegionNames;
+    }
+
+    /// <summary>
     /// Gets the type name that introduced the original method in the override chain
     /// </summary>
     /// <param name="methodSymbol">Method symbol</param>

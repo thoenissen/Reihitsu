@@ -99,10 +99,7 @@ public class RH5101FirstArgumentShouldBeOnSameLineCodeFixCostTests
                                                                   endingName,
                                                                   $"Applying the fix to lists of {BaseLength} and {BaseLength * LinearCostVerifier.GrowthFactor} arguments under {endingName} line endings must take time in proportion to the number of arguments",
                                                                   "application",
-                                                                  MaximumCostRatio,
-                                                                  MaximumRounds,
-                                                                  LongRepetitions,
-                                                                  true,
+                                                                  new LinearCostLimits(MaximumCostRatio, MaximumRounds, LongRepetitions, true),
                                                                   () => ApplyAsync(baseInput),
                                                                   () => ApplyAsync(longInput))
                                         .ConfigureAwait(false);

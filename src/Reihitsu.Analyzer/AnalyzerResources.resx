@@ -1066,10 +1066,10 @@
     <value>Summary element must span at least three lines</value>
   </data>
   <data name="RH8306MessageFormat" xml:space="preserve">
-    <value>Property summary must use a noun phrase instead of a sentence</value>
+    <value>Property or indexer summary must use a noun phrase instead of a sentence</value>
   </data>
   <data name="RH8306Title" xml:space="preserve">
-    <value>Property summary must use a noun phrase instead of a sentence</value>
+    <value>Property or indexer summary must use a noun phrase instead of a sentence</value>
   </data>
   <data name="RH8307MessageFormat" xml:space="preserve">
     <value>Content after opening XML tag must be on same line as closing tag</value>
@@ -1239,6 +1239,12 @@
   <data name="RH6024Title" xml:space="preserve">
     <value>Binary operators must be spaced correctly</value>
   </data>
+  <data name="RH6025MessageFormat" xml:space="preserve">
+    <value>Comments must not touch code</value>
+  </data>
+  <data name="RH6025Title" xml:space="preserve">
+    <value>Comments must not touch code</value>
+  </data>
   <data name="RH5601MessageFormat" xml:space="preserve">
     <value>Tab characters must not be used</value>
   </data>
@@ -1336,16 +1342,16 @@
     <value>Comments must be on their own line</value>
   </data>
   <data name="RH5105MessageFormat" xml:space="preserve">
-    <value>Opening parenthesis must be on declaration line</value>
+    <value>Opening parenthesis or bracket must be on declaration line</value>
   </data>
   <data name="RH5105Title" xml:space="preserve">
-    <value>Opening parenthesis must be on declaration line</value>
+    <value>Opening parenthesis or bracket must be on declaration line</value>
   </data>
   <data name="RH5106MessageFormat" xml:space="preserve">
-    <value>Closing parenthesis must be on line of last argument</value>
+    <value>Closing parenthesis or bracket must be on line of last argument</value>
   </data>
   <data name="RH5106Title" xml:space="preserve">
-    <value>Closing parenthesis must be on line of last argument</value>
+    <value>Closing parenthesis or bracket must be on line of last argument</value>
   </data>
   <data name="RH5107MessageFormat" xml:space="preserve">
     <value>Comma must be on same line as previous parameter</value>
@@ -1561,7 +1567,7 @@
     <value>Assignments must have proper line breaks</value>
   </data>
   <data name="RH5111MessageFormat" xml:space="preserve">
-    <value>Assignment target and equals operator must be on the same line, and the equals operator and the start of the value must be on the same line.</value>
+    <value>Assignment target and assignment operator must be on the same line, and the assignment operator and the start of the value must be on the same line.</value>
   </data>
   <data name="RH5205Title" xml:space="preserve">
     <value>Statement lambda opening braces should be aligned</value>
@@ -2012,6 +2018,12 @@
   </data>
   <data name="RH8204Title" xml:space="preserve">
     <value>Do not use placeholder elements</value>
+  </data>
+  <data name="RH8205MessageFormat" xml:space="preserve">
+    <value>XML documentation tags must be written in lower case</value>
+  </data>
+  <data name="RH8205Title" xml:space="preserve">
+    <value>XML documentation tags must be written in lower case</value>
   </data>
   <data name="RH1001MessageFormat" xml:space="preserve">
     <value>Types used as dictionary keys or in hash sets must implement equality members</value>

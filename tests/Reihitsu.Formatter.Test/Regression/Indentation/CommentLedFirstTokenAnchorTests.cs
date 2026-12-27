@@ -80,104 +80,6 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the spec sentence on a token behind the last line of a multi-line comment: the complex element's brace is
-    /// measured where that line puts it, and the expressions and the closing brace follow the brace
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-INDENT-023")]
-    public void ComplexElementAlignsToItsBraceBehindTheLastLineOfAMultiLineComment()
-    {
-        const string input = """
-                             using System.Collections.Generic;
-
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     var d = new Dictionary<int, int>
-                                             {
-                                                 /* a
-                                                    b */ {
-                                                     1,
-                                                     2
-                                                 }
-                                             };
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System.Collections.Generic;
-
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        var d = new Dictionary<int, int>
-                                                {
-                                                    /* a
-                                                       b */ {
-                                                                1,
-                                                                2
-                                                            }
-                                                };
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
-    /// Verifies that a complex element whose brace stands behind the last line of a multi-line comment is measured from that
-    /// brace also when the collection initializer's opening brace moves
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-INDENT-030")]
-    [Requirement("FMT-INDENT-023")]
-    public void ComplexElementAlignsToItsBraceBehindTheLastLineOfAMultiLineCommentWhenTheInitializerBraceMoves()
-    {
-        const string input = """
-                             using System.Collections.Generic;
-
-                             class C
-                             {
-                                 void M()
-                                 {
-                                     var d = new Dictionary<int, int>
-                                           {
-                                                 /* a
-                                                    b */ {
-                                                     1,
-                                                     2
-                                                 }
-                                             };
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                using System.Collections.Generic;
-
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        var d = new Dictionary<int, int>
-                                                {
-                                                    /* a
-                                                       b */ {
-                                                                1,
-                                                                2
-                                                            }
-                                                };
-                                    }
-                                }
-                                """;
-
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies the spec example: a comment leads the line of a complex element initializer's opening brace, takes the
     /// element's column, 33, the brace stands in column 41, and the elements and the closing brace follow the brace
     /// </summary>
@@ -871,7 +773,7 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
 
     /// <summary>
     /// Formats the only local declaration statement of the input, and then the equals-value clause of its declarator, through
-    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/> under LF and CRLF, and asserts the document's text after one and
+    /// <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/> under LF and CRLF, and asserts the document's text after one and
     /// after two applications of each
     /// </summary>
     /// <param name="input">Input document text</param>
@@ -900,7 +802,7 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Formats the only node of the given kind in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, System.Threading.CancellationToken, int)"/>
+    /// Formats the only node of the given kind in the given text through <see cref="ReihitsuFormatter.FormatNodeInDocumentAsync(Microsoft.CodeAnalysis.Document, Microsoft.CodeAnalysis.SyntaxNode, int, System.Threading.CancellationToken)"/>
     /// </summary>
     /// <param name="text">Document text</param>
     /// <param name="targetKind">Syntax type of the node to format</param>
@@ -919,7 +821,9 @@ public class CommentLedFirstTokenAnchorTests : FormatterTestsBase
                 Assert.Fail($"Expected a {targetKind.Name} in the test document.");
             }
 
-            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document, target, TestContext.CancellationToken)).Output;
+            var result = (await ReihitsuFormatter.FormatNodeInDocumentAsync(document,
+                                                                            target,
+                                                                            cancellationToken: TestContext.CancellationToken)).Output;
 
             return (await result.GetTextAsync(TestContext.CancellationToken)).ToString();
         }
