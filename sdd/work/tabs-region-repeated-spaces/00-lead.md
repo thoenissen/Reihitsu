@@ -35,4 +35,4 @@ _None yet._
 ## State
 
 - Audited SHA: —
-- Last step: claim, intake check, lane. Next: spec author.
+- Last step: spec author returned `shape question` (01-spec-author.md). First batch asked: 1 RH5601, 2 RH6005, 3 RH6021 as in the handover (2 gained option C, unchanged from today, and covers two spaces too); 4 RH6004 and 5 RH7302 `# region` (A as the issue proposes, B unchanged), asked now to save a stop. Next: record the answers, continue the spec author for the full draft, then the skeptic.
