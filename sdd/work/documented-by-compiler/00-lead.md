@@ -64,6 +64,9 @@ Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of 
 | 8 | After skeptic | Internal choices 1 to 8 of 03 | Adopt all as recommended; 4 and 7 follow the answers to batch 2. RH8101 on a partial type keeps its output | They remove contradictions with accepted requirements and add missing rows | No output beyond the listed answers; the nested rows (5) are decided by documentation-tag-casing.md | amendment |
 | 9 | After skeptic | Architecture findings of 03: several owners of "which comments count" and of the exact tag-name comparison | Change the structure in this run: one owner each, `DocumentingCommentUtilities` for the first; the case-insensitive comparison stays for SHARED-DOC-019 and sample tags | The run changes every copy anyway, and a narrow fix would add more | Structure only; analysis code, so outside escalation 9 | implementation |
 | 10 | After skeptic | RH8309 across joined comments fixed in one application (issue goal) | Dropped | RH8309-007 withholds the fix for a later comment; formatting joins the comments first | Unchanged requirement decides it | none |
+| 11 | Amendment | A part marked `[GeneratedCode]` counts as generated for answer 7 of batch 2 | Yes; goes under the PR's Review notes with input and output | SHARED-DIAG-001 counts it as generated code, and the answer's reason (nobody documented the class) is the same | Decided by the pattern of answer 7 | e6991b4 |
+| 12 | Amendment | The rule pages RH8001 to RH8010, RH8035, RH8036 say the summary can be on any part | Say that it is a hand-written part | Answer 7 of batch 2 | Decided by answer 7 | next commit |
+| 13 | Amendment | `squad/deferred/documentation-element-in-second-comment-unreported.md` | The lead deletes it with the run's note | Answered by answer 1 of batch 2 | Internal | publishing |
 
 ## Follow-up candidates
 
@@ -71,13 +74,16 @@ Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of 
 
 - RH8203 reports twice on a partial type (02-spec-author.md) — undecided
 
+- RH8203 reports the name of a hand-written part when only a generated part carries `<inheritdoc/>` and the type has no base list (04-spec-author.md); exists on `main`, damages no code, no corpus hit named — register
+- The two RH8203 candidates above: skeptic found no corpus hit in `src/` or Scruffy, no damage — register
+
 ## Watch
 
 thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag matching; shared code `XmlDocumentationElementOrderingUtilities`.
 
 ## State
 
-Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Next: amendment by the spec author (04), then the test implementer.
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Next: test implementer (05), then implementer.
 
 ## Batch 2 labels
 
