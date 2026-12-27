@@ -47,6 +47,7 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 | 6 | skeptic | Ask the second batch before the skeptic's spec amendment is written | Yes; one spec author carries out the amendment and the answers together | Saves a spawn; the findings are wording of decided outputs | Internal | — |
 | 7 | implementer | Scope: four new public members in `Reihitsu.Core` | Accept | Analyzer, code fix, and formatter share the decisions; a private copy per consumer would drift | Internal | 907d38b |
 | 8 | implementer | Adjacent fix: a later `///` line keeps a wrong column when an attribute value breaks across lines at its first space | Not in this run; register | A different component (`GetContinuationExteriorMarkers`), a rare shape, no user code damaged | The run does not change this output | — |
+| 9 | publish | `main` moved by #2512 and #2513 after the audit; both touch files this PR changes, and two spec files conflict | Merge; the spec author resolves the conflicts keeping both sides, the cleaner builds and runs focused tests, CI runs the full set; no second audit | In `DocumentationCommentUtilities.cs`, the code fix spec, and the two test classes both sides add separate parts; the changes decide different things (names and namespaces of elements; tabs in front of `///`) | Both sides' outputs are decided and pinned by tests | merge commit |
 
 ## Follow-up candidates
 
@@ -57,4 +58,4 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 ## State
 
 - Audited SHA: 0ead4c4ad3b4a3481fa81f6ca69ae056e2439d0a (full audit, pass)
-- Last step: auditor (09-auditor.md, pass). Next: validator (10), then publish: note, register (3 candidates, no issue manager), delete sdd/work, trigger commit, PR text.
+- Last step: validator (10-validator.md, pass on 7fa4fba); register inputs run (RH8305, RH8307 no-fix-offered behind `*/`; `/// B"` stays in column 2). Next: merge of origin/main by the spec author (11), cleaner (12), then publish.
