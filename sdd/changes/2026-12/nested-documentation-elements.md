@@ -289,6 +289,31 @@ The maintainer chose option A of the first question: a new rule, RH8310, a warni
 
 The maintainer chose option A of the second question: every nested element is checked except the inline elements, whose existing list is complete, and everything inside `<code>`. The rule then reports the same elements as RH8307 does at the top level, and no second list of names has to be kept.
 
+This answer also decides a checked element whose only content is a character reference to white space, such as `&#32;`, beside the start tag, with the end tag on a later line. The formatter lays this element out, because it takes the reference as text the author wrote and not as white space, and RH8307 reports the same shape at the top level. RH8310 therefore reports it:
+
+```csharp
+class C
+{
+    /// <remarks>
+    /// {|RH8310:<para>&#32;
+    /// </para>|}
+    /// </remarks>
+    int A;
+}
+```
+
+Fixed:
+
+```csharp
+class C
+{
+    /// <remarks>
+    /// <para>&#32;</para>
+    /// </remarks>
+    int A;
+}
+```
+
 ### Each element is judged on its own
 
 The maintainer chose option A of the third question: a reported element inside another reported one is reported too. Each has the wrong shape by itself, and turning off or fixing the outer one must neither hide nor reveal the inner one.
