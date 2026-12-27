@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | implementer (06), then the cleaner (07) and the spec checker (08); merge origin/main before the auditor; the cost class needs its own run |
+| Next step | test implementer (07) repairs the two disputed tests of `06-implementer.md`; then the cleaner (08), the spec checker (09), the merge of origin/main, the auditor; the cost class needs its own run |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -48,6 +48,9 @@ Batch 2 (the questions and option labels of `03-skeptic.md`). The maintainer too
 | 5 | Skeptic | The five wording repairs of `03-skeptic.md` | All taken: restore the lost word in the FMT-TAB scope; a tab at the end of a region's text is replaced, stated once; RH5601-002 states the cause instead of a list; the RH5111-007 status note; the change doc's affected requirements | They remove contradictions between requirements | The skeptic checked that no output changes | – |
 | 6 | Skeptic | Issue goals: the FMT-CLEAN-003 reference, the SHARED-FIX-003 exception, "one application" | FMT-TAB-002 instead; no exception; Fix All is the one application | The requirement is retired; decision 1; the fix reports one diagnostic per tab | No output differs | – |
 | 7 | Spec author | Accept the change doc | Accepted | Each of its six visible output changes has an answer of batch 1 or 2 | All answered | 7c9921c |
+| 8 | Implementer | Disputed test: the file-based-program rows of `RH5601UseTabsCorrectlyDirectiveTests` fail in the test library's suppression check | The test changes | The library writes a `#pragma` above `#!`, which cannot compile; the expected diagnostics are met | The asserted diagnostics stay | – |
+| 9 | Implementer | Disputed test: two tests of `TabReplacementPhaseWholeFileTests` expect a kept tab in a region name | The test changes | FMT-TAB-002 on answer 1A of batch 1 | Answered | – |
+| 10 | Implementer | A new public method in `Reihitsu.Core` | Kept | The analyzer side and the formatter need one owner of the decision; no new type | Internal API | 96eaf35 |
 
 ## Follow-up candidates
 
