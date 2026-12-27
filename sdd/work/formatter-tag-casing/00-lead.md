@@ -40,6 +40,12 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 |---|---|---|---|---|---|---|
 | 1 | Spec author | Does RH8305 join the change? | Yes, as an adjacent fix: `<x:summary xmlns:x="urn:x">` and `<summary xmlns="urn:x">` are no longer reported | Otherwise its fix would change nothing once the formatter keeps both | The maintainer decided "not reported" on thoenissen/Reihitsu#1310 Q1 | pending |
 | 2 | Spec author | One or several change docs? | One, for the formatter, RH8305, and RH8307 | One decision | Text only | pending |
+| 3 | Spec author | Accept the change doc? | Yes, once the skeptic's text findings are written | Skeptic: proceed | Its outputs follow the answers, see the rows below | pending |
+| 4 | Spec author | `<x:summary …>` and `<summary xmlns="urn:x">` on several lines | Laid out like every other element | Answered pattern: the reason of answer 3 | Covered by answer 3 | pending |
+| 5 | Spec author | `<Code xmlns="urn:x">` | An unknown element, its content is laid out | Answered pattern: the reason of answer 4 (one rule for every tag, the one of a prefix) | Covered by answers 2 and 4 | pending |
+| 6 | Spec author | An empty `<Summary>`, and elements beside `<Summary>` or `<B>` | As FMT-DOC-010 and FMT-DOC-020 state for every element | Unchanged requirements | Demanded by unchanged requirements | pending |
+| 7 | Skeptic | Architecture finding: the namespace test is private to RH8205 | One owner in `Reihitsu.Core`, used by RH8205, RH8305, and the formatter, in this run | A second copy would state one rule twice | Internal structure | pending |
+| 8 | Skeptic | Architecture finding: RH8305 and the formatter each decide what a `<summary>` is | One shared decision for RH8305 and the formatter, in this run | The two disagree today, and the change touches both | The outputs are the specs' | pending |
 
 ## Follow-up candidates
 
@@ -47,6 +53,6 @@ None yet.
 
 ## State
 
-First batch answered. Next step: spec author, full draft.
+Next step: spec author corrects the three text findings of `03-skeptic.md` and sets `Status: Accepted`; then the test implementer.
 
-To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it.
+To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
