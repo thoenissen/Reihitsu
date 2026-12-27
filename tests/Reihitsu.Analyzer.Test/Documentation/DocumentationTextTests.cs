@@ -63,6 +63,8 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                                 "<see cref=\"string\">\n/// </see>",
                                                                 "<see cref=\"string\">&#x200B;</see>",
                                                                 "<see cref=\"string\"><!-- c --></see>",
+                                                                "<see cref=\"string\"><?pi ?></see>",
+                                                                "<see cref=\"string\" xml:space=\"preserve\"> </see>",
                                                                 "<see cref=\"string\"><c></c></see>",
                                                                 "<seealso/>",
                                                                 "<seealso cref=\"string\"> </seealso>",

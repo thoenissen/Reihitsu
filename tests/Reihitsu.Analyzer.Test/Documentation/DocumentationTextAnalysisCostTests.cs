@@ -25,10 +25,10 @@ public class DocumentationTextAnalysisCostTests
     private const int BaseSize = 1000;
 
     /// <summary>
-    /// The nesting depth of the base input on an extension declaration. The compiler writes the documentation of a deeper nesting,
-    /// which the analyzer reads there, in more than linear time itself
+    /// The nesting depth of the base input on an extension declaration, where the analyzer reads the XML the compiler writes. At a
+    /// much smaller depth, the other work of the analysis hides a reading time that grows with the square of the depth
     /// </summary>
-    private const int BaseExtensionDepth = 250;
+    private const int BaseExtensionDepth = 1000;
 
     /// <summary>
     /// The number of include elements of the base input, each of which the compiler looks up
