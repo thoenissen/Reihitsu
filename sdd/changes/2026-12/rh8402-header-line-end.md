@@ -9,7 +9,7 @@
 ## What
 
 - **RH8402-003**: a file is reported when its text continues behind the configured header on the header's last line. Before, the header was compared as a prefix, and the requirement did not cover such a file. White space there stays without effect, and a configured header that ends with a line break brings the required line break itself.
-- **RH8402-006** now also states what the fix already does for a run of leading comments in which only some contain the word `copyright`: it replaces the whole run. This is a clarification; the output does not change. **SHARED-FIX-003**, which keeps a fix from dropping a comment, names this run as an exception.
+- **RH8402-006** now also states what the fix already does for a run of leading comments in which only some contain the word `copyright`: it replaces the whole run. This is a clarification; the output does not change. It also states the line break the fix already writes between the header and a documentation comment on the line of the run's last comment. **SHARED-FIX-003**, which keeps a fix from dropping a comment, names this run as an exception.
 
 ## Why
 
@@ -88,6 +88,25 @@ Before: not reported. After: reported, and the fix gives
 ```csharp
 /* Copyright (c) Example. */
 namespace N;
+```
+
+A documentation comment there is kept:
+
+```csharp
+/* Copyright (c) Example. */ /// <summary>Type</summary>
+class C
+{
+}
+```
+
+Before: not reported. After: reported, and the fix, which already does this for every old header (RH8402-006), gives
+
+```csharp
+/* Copyright (c) Example. */
+/// <summary>Type</summary>
+class C
+{
+}
 ```
 
 ### 4. A header that does not contain the word `copyright`
