@@ -69,4 +69,9 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 
 Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open.
 
-Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Next step: test implementer (`05-test-implementer.md`), then the implementer.
+Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Next step: implementer (`06-implementer.md`), then batch 3, cleaner, spec checker, merge of `main`, auditor.
+
+Open for batch 3, before the auditor (*Not covered, and why* in `05-test-implementer.md`); nothing is written for them until answered:
+
+- An included `<see cref=""/>`, for which the compiler writes `cref="!:"`: does it count as text?
+- `<see xmlns="..."/>`-like elements whose only attribute is a namespace declaration: does that attribute count?
