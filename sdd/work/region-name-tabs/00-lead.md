@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | spec author: full draft on the answers 1A, 2A, 3A; then the skeptic |
+| Next step | skeptic (03); then the second question batch, before the test implementer: the `#:` / `#!` question of `02-spec-author.md` plus the skeptic's |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -39,6 +39,7 @@ Batch 1 (the shape questions of `01-spec-author.md`, whose option labels these a
 | 1 | Spec author | Exception to SHARED-FIX-003 for the region name | None | The fix changes only what its own rule reports | Spec wording only | – |
 | 2 | Spec author | Text behind the `#endregion` of an unnamed region | Like a region name | Answer 1A | Answered by the maintainer | – |
 | 3 | Spec author | RH5601 rule page | Unchanged, unless the full draft shows a sentence of it to be wrong | Proposed by the spec author | A changed page would be listed in the change doc and asked | – |
+| 4 | Spec author | A tab in front of a `#warning` message or of skipped text; a tab in front of a `//` behind skipped text | The first stays reported, the second is not reported | Answer 2A: RH5601 reports exactly the tabs the formatter replaces | Covered by the answered pattern of 2A; listed in the PR | b727f2e |
 
 ## Follow-up candidates
 
