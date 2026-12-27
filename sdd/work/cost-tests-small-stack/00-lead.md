@@ -23,7 +23,14 @@ _None._
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | after skeptic | Which tests of `LongExpressionCostTests` the change covers | Every formatting test of the class, at one place, not a list of 8; input sizes and bounds stay unchanged | The depth that fits varies between runs (4 against 8 failures) | Test code only | |
+| 2 | after skeptic | Own thread code per class, or shared | One shared owner in the test helpers for running work on a large stack, which `DeepSourceParser` uses too; no further copy | A third copy would add to a known cleanup | Test code only | |
+| 3 | after skeptic | Replace the four private `Parse` copies of `squad/deferred/analyzer-cost-test-setup-copies.md` in this run | No, they stay in the register | Four files the run does not otherwise touch, and they pass at this stack size | Test code only | |
 
 ## Follow-up candidates
 
-_None._
+- `register` (passes no condition of the filter): the formatter throws `InsufficientExecutionStackException` on deep call chains, conditional chains, and nested `orderby` queries at 1.5 MB. A sighting for `squad/deferred/formatter-insufficient-stack-very-long-binary-chain.md`. From `01-skeptic.md`.
+
+## Done-when checks
+
+Each class as a whole, in one run at `ulimit -s 1536`, and again at the default stack.
