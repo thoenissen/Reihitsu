@@ -33,12 +33,20 @@ First batch (2026-12-27), answered "as recommended", so option A for every quest
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | spec | RH8304 writes one space instead of a copied tab for a new `///` line below a line such as `→*/ /// …` | Take it | The unchanged main sentence of SHARED-FIX-016 and the recorded answer "A fix writes a copied tab as one space" give exactly this output | Decided by a recorded maintainer answer; listed in the PR | 69d065f |
+| 2 | spec | Does "exactly one space" of RH6005 cover other whitespace, such as a no-break space? | Yes | Answer 2A leaves only exactly one space, a line break, or a comment unreported; RH6021 judges it the same way | Follows answer 2A; listed in the PR | 69d065f |
+| 3 | spec | Continue or respawn the spec author for the full draft | Fresh | Its context had grown by 163k tokens | Internal | — |
+
+## Open output questions (second batch, before the test implementer)
+
+- RH5601 and the formatter: tab in front of a later line of a `///` comment that starts behind code and documents nothing (02-spec-author.md).
+- RH6005 rule page, *How to fix it*: new wording (02-spec-author.md).
 
 ## Follow-up candidates
 
-_None yet._
+- 02-spec-author.md: the formatter reports `startIndex cannot be larger than length of string` for a two-line `///` comment behind code in a raw-string hole; file unchanged, no corpus hit — `register` (sighting of `doc-comment-in-lambda-in-nested-interpolation-hole.md`).
 
 ## State
 
 - Audited SHA: —
-- Last step: spec author returned `shape question` (01-spec-author.md). First batch asked: 1 RH5601, 2 RH6005, 3 RH6021 as in the handover (2 gained option C, unchanged from today, and covers two spaces too); 4 RH6004 and 5 RH7302 `# region` (A as the issue proposes, B unchanged), asked now to save a stop. Answered: all A. Next: the spec author for the full draft, then the skeptic.
+- Last step: spec author drafted (02-spec-author.md, 69d065f). Next: skeptic (03), then the second question batch, then the test implementer.
