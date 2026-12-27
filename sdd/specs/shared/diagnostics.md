@@ -94,7 +94,7 @@ class C
 An analyzer rule MUST treat the text of a literal and the text of a comment as content and MUST NOT report anything inside it. Only that text is content; the code around a literal and inside an interpolated string MUST be checked like any other code:
 
 - the text of a literal is the text of a string literal of any kind — regular, verbatim, raw, or UTF-8 —, the text of an interpolated string between and around its holes, the text of an interpolation's format clause, and the text of a character or numeric literal; a line inside that text, even an empty one, is part of the literal's text;
-- the text of a comment is the text of a `//`, `/* */`, `///`, or `/** */` comment; a line inside a multi-line comment, even an empty one, is part of the comment's text;
+- the text of a comment is the text of a `//`, `/* */`, `///`, or `/** */` comment; a line inside a multi-line comment, even an empty one, is part of the comment's text; the whitespace in front of the `///` of a line of a `///` comment that starts its line or documents a declaration is code, on a later line as on the first, because the text of that line starts behind its marker;
 - in a Razor file, the text of a Razor comment `@* … *@` and of an HTML comment `<!-- … -->` is the text of a comment, and an escaped `@@` is text as well; an `@` that directly follows a letter or a digit, as in `user@code`, is text and starts no Razor code;
 - the whitespace before and after a literal is code, so the spaces at the end of the line `string s = "a";` are trailing whitespace like after any other token;
 - an interpolation hole is code apart from the text of its format clause: its expression and its alignment clause, such as the braces of `new int[]{1}` in `$"{new int[]{1}.Length}"`.
@@ -124,12 +124,13 @@ class C
 }
 ```
 
-Example — `→` marks a tab character. A tab in the text of each kind of literal and comment, the format clause of a hole included, is content and is not reported; a tab in a hole's expression or alignment clause is code and is reported:
+Example — `→` marks a tab character. A tab in the text of each kind of literal and comment, the format clause of a hole included, is content and is not reported; a tab in a hole's expression or alignment clause, and one in front of the `///` of a later line, is code and is reported:
 
 ```csharp
 class C
 {
-    /// <summary>a→b</summary>
+    /// <summary>a→b
+{|RH5601:→|}/// </summary>
     void M()
     {
         var a = "a→b";
