@@ -1087,23 +1087,26 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that an empty summary is not reported on a part of a union next to a malformed part when the documentation of
-    /// the union also holds a parameter element
+    /// Verifies the specification example: an empty summary of a union that is not judged because of its parameter element is
+    /// reported next to a malformed part, because no rule reports the union as undocumented
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8030")]
+    [DataRow("RH8035")]
     [Requirement("RH8030-001")]
-    public async Task VerifyEmptySummaryOfUnionWithParameterElementNextToMalformedPartIsNotReported(string diagnosticId)
+    public async Task VerifySpecificationExampleEmptySummaryOfUnjudgedUnionNextToMalformedPartIsReported(string diagnosticId)
     {
         const string source = """
-                              /// <summary></summary>
+                              /// {|RH8030:<summary></summary>|}
                               /// <param name="value">Value</param>
                               public partial union Shape(int, string);
 
                               /// <remarks>a & b</remarks>
-                              public partial union Shape { }
+                              public partial union Shape
+                              {
+                              }
                               """;
 
         await VerifyRule(diagnosticId, source);
