@@ -8,7 +8,7 @@ The prompt carried no intended fix, suspected cause, or hoped-for verdict.
 
 Full audit. Head `6e6390a`, `origin/main` `09564af` (read again with `git ls-remote`), which is the merge base. The diff is what the handovers describe: one production file, one test file, two specs, one change doc, the work folder. `scripts/lane-check.sh behavior-change`: confirmed. The run edits nothing outside its scope.
 
-Own runs: `scripts/apply-fix.sh RH8402`, 25 fixtures over 7 configuration runs, LF and CRLF arms. Every reported file was `fixed` in one iteration; no `not-converged`, `no-progress`, `invalid-result`, or `line-ending-drift`. No test was re-run.
+Own runs: `scripts/apply-fix.sh RH8402`, 25 fixtures over 7 configuration runs, LF and CRLF arms. Every reported file was `fixed` in one iteration; no `not-converged`, `no-progress`, or `invalid-result`. One CRLF arm showed `line-ending-drift`, as RH8402-005 requires: its file has two U+2028 and one `\r\n`, so FMT-PIPE-007 detects `\n`. No test was re-run.
 
 ## Findings
 | # | Severity | Location | Failure class | Repeats | Scope relation | What goes wrong | Suggested change |
