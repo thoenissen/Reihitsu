@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | spec author (04): answers of batch 2 plus the five wording repairs (decision 5); then the test implementer (05) |
+| Next step | test implementer (05), then the implementer (06) |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -47,6 +47,7 @@ Batch 2 (the questions and option labels of `03-skeptic.md`). The maintainer too
 | 4 | Spec author | A tab in front of a `#warning` message or of skipped text; a tab in front of a `//` behind skipped text | The first stays reported, the second is not reported | Answer 2A: RH5601 reports exactly the tabs the formatter replaces | Covered by the answered pattern of 2A; listed in the PR | b727f2e |
 | 5 | Skeptic | The five wording repairs of `03-skeptic.md` | All taken: restore the lost word in the FMT-TAB scope; a tab at the end of a region's text is replaced, stated once; RH5601-002 states the cause instead of a list; the RH5111-007 status note; the change doc's affected requirements | They remove contradictions between requirements | The skeptic checked that no output changes | – |
 | 6 | Skeptic | Issue goals: the FMT-CLEAN-003 reference, the SHARED-FIX-003 exception, "one application" | FMT-TAB-002 instead; no exception; Fix All is the one application | The requirement is retired; decision 1; the fix reports one diagnostic per tab | No output differs | – |
+| 7 | Spec author | Accept the change doc | Accepted | Each of its six visible output changes has an answer of batch 1 or 2 | All answered | 7c9921c |
 
 ## Follow-up candidates
 
