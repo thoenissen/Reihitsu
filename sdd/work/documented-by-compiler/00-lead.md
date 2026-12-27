@@ -40,11 +40,17 @@ None in this run yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Intake | The issue asks that partial methods, properties, indexers, events, and constructors are decided on merged documentation, and that the defining part of a partial constructor is checked | Dropped from the run; SHARED-DOC-022, SHARED-DIAG-004, and SHARED-DIAG-013 stay as they are. The PR states the difference | `sdd/changes/2026-12/partial-member-part-documentation.md` (thoenissen/Reihitsu#2458), later than the issue, records the maintainer's answers that each part is judged by its own comment and that a partial constructor keeps its result. Partial types are not covered by it and stay in the run | An accepted change doc's `Decisions` section decides the outputs; they do not change | this commit |
+| 2 | Shape questions | Take the open part of thoenissen/Reihitsu#1092 (the group of a partial type comes from all its parts) into the run | Yes, with the sentences about parts on the pages RH8001 to RH8016; the PR says `Refs #1092` | One report per type needs one group per type, and SHARED-DIAG-004 already judges by the type's accessibility | Its output is shown in question 3 and decided there | the draft |
+| 3 | Shape questions | `<Param>`/`<Typeparam>` as the description of a parameter; `<Code>`/`<Example>` protecting their content | As the spec author proposes in 01: the first stays with thoenissen/Reihitsu#1449, the second is unchanged | #1449 owns the binding of parameters; RH8107-003 decides the second | No output changes | none |
 
 ## Follow-up candidates
 
-None yet.
+- RH8203 on `<inheritdoc/>` of a partial type whose base list is on another part (01-spec-author.md) — undecided; corpus hit in Scruffy not searched
+
+## Watch
+
+thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag matching; shared code `XmlDocumentationElementOrderingUtilities`.
 
 ## State
 
-Last step finished: intake. Next: spec author.
+Last step finished: spec author's shape questions (01). Next: maintainer's answers to batch 1, then the full draft.
