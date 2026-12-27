@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
 | Affected requirements | FMT-DOC-008, FMT-DOC-017, FMT-DOC-018, RH8205-003, RH8305-001, RH8305-002, RH8307-002, RH8307-004, SHARED-DOC-023 |
 | Depends on | [A new rule reports documentation tags that are not written in lower case](documentation-tag-casing.md) |
@@ -503,7 +503,7 @@ class C
 }
 ```
 
-The diagnostics on the two elements below are the same as before; the results of the fix change. A `<Summary>` with one content line:
+RH8307 reports the elements in the next two examples as before; the results of its fix change. The first example shows elements that are not a `<summary>`, with one content line. RH8305 reported `B` and `D` as well and no longer does, so RH8307 alone reports them.
 
 Input:
 
@@ -513,6 +513,14 @@ class C
     /// <Summary>Only line.
     /// </Summary>
     int A;
+
+    /// <x:summary xmlns:x="urn:x">Only line.
+    /// </x:summary>
+    int B;
+
+    /// <summary xmlns="urn:x">Only line.
+    /// </summary>
+    int D;
 }
 ```
 
@@ -525,6 +533,16 @@ class C
     /// Only line.
     /// </Summary>
     int A;
+
+    /// <x:summary xmlns:x="urn:x">
+    /// Only line.
+    /// </x:summary>
+    int B;
+
+    /// <summary xmlns="urn:x">
+    /// Only line.
+    /// </summary>
+    int D;
 }
 ```
 
@@ -535,6 +553,12 @@ class C
 {
     /// <Summary>Only line.</Summary>
     int A;
+
+    /// <x:summary xmlns:x="urn:x">Only line.</x:summary>
+    int B;
+
+    /// <summary xmlns="urn:x">Only line.</summary>
+    int D;
 }
 ```
 
