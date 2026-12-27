@@ -35,6 +35,10 @@ Batch 2: the maintainer chose the recommended option of all five.
 4. 2-4A — an unreadable `.editorconfig` and a faulty `reihitsu.json` are both reported in one run, all lines sorted by path, also across directories (`03-skeptic.md`, question 4).
 5. 2-5A — a directory named `.editorconfig` is passed over (`03-skeptic.md`, question 5).
 
+Batch 3: the maintainer chose the recommended option.
+
+1. 3-1A — two unreadable `.editorconfig` files above one another, where the nearer one might hold `root = true`: both are reported, one line each, in path order; exit code 2 (`04-spec-author.md`, *Output questions*).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -52,4 +56,4 @@ None yet.
 
 ## State
 
-Spec amended and accepted (3b235f0). Batch 3 is asked in the chat, one question: two unreadable `.editorconfig` files above one another (`04-spec-author.md`; A: a line for each, B: only the nearer). Next: record the answer, have the spec author write it, then the test implementer (`05`).
+Batch 3 answered. Next: spec author writes 3-1A (`05-spec-author.md`), then the test implementer (`06`).
