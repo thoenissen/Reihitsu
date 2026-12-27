@@ -80,4 +80,4 @@ Audited d5e08a84 (`12-auditor.md`): findings. Open worklist, repair round 2 of 3
 1. High, same requirement (CLI-028, CLI-007): the cache of `EditorConfigLookup` ignores casing on Windows. Test implementer, then implementer.
 2. Medium: an `.editorconfig` section header that the matcher cannot turn into a pattern (`[[z-a].txt]`). Answered: 4-1A. Then spec author, test implementer, implementer.
 
-Spec amended (b26dbd8, `13`). Tests written (097716c, `14`; 32 red). Repaired (c809e0a, `15`). Cleaner and spec checker passed (`16`, `17`). `main` at 46e2083 merged without a conflict; only `requirement-ids.txt` was changed on both sides. Next: auditor on the repair since d5e08a84 (`18`), validator (`19`).
+Spec amended (b26dbd8, `13`). Tests written (097716c, `14`; 32 red). Repaired (c809e0a, `15`). Cleaner and spec checker passed (`16`, `17`). `main` at 46e2083 merged without a conflict; only `requirement-ids.txt` was changed on both sides. Audit passed at b9f4ef3f (`18`). Next: validator (`19`), then publishing; no follow-up candidate, no escalation 10.
