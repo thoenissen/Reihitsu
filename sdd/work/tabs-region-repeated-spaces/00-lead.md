@@ -45,12 +45,15 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 | 4 | skeptic | Architecture finding: RH7302's analyzer cuts the region description at a fixed offset while its fix and the other region rules read `RegionDirectiveUtilities.GetRegionDescription` | Change the structure in this run: the analyzer reads the shared helper | It is the cause of the issue's RH7302 part, removes a copy, and is smaller than repairing the offset | The output is answer 5A | — |
 | 5 | skeptic | RH6004: identify a region directive by its kind or by its text | By its kind | They differ only for text that does not compile | Internal | — |
 | 6 | skeptic | Ask the second batch before the skeptic's spec amendment is written | Yes; one spec author carries out the amendment and the answers together | Saves a spawn; the findings are wording of decided outputs | Internal | — |
+| 7 | implementer | Scope: four new public members in `Reihitsu.Core` | Accept | Analyzer, code fix, and formatter share the decisions; a private copy per consumer would drift | Internal | 907d38b |
+| 8 | implementer | Adjacent fix: a later `///` line keeps a wrong column when an attribute value breaks across lines at its first space | Not in this run; register | A different component (`GetContinuationExteriorMarkers`), a rare shape, no user code damaged | The run does not change this output | — |
 
 ## Follow-up candidates
 
 - 02-spec-author.md: the formatter reports `startIndex cannot be larger than length of string` for a two-line `///` comment behind code in a raw-string hole; file unchanged, no corpus hit — `register` (sighting of `doc-comment-in-lambda-in-nested-interpolation-hole.md`).
+- 06-implementer.md: the formatter leaves a later `///` line in its wrong column when an attribute value breaks across lines at its first space (FMT-INDENT-008); damages no user code, no hit in `src/`, Scruffy not searched — `register`.
 
 ## State
 
 - Audited SHA: —
-- Last step: test implementer (05-test-implementer.md, 7396494; 124 rows fail, 72 pass). Next: implementer (06), then cleaner (07).
+- Last step: implementer (06-implementer.md, 907d38b). Next: cleaner (07), spec checker (08), auditor (09), validator (10).
