@@ -47,4 +47,4 @@ Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Next step: implementer.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Next step: cleaner, then spec checker.
