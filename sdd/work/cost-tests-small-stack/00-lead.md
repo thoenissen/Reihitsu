@@ -28,6 +28,8 @@ _None._
 | 3 | after skeptic | Replace the four private `Parse` copies of `squad/deferred/analyzer-cost-test-setup-copies.md` in this run | No, they stay in the register | Four files the run does not otherwise touch, and they pass at this stack size | Test code only | |
 | 4 | after test implementer | RH8205 reads the action's result through an `UnsafeAccessor` on a protected Roslyn member, so the test no longer measures Roslyn's cleanup | Accept | The cleanup parses on a thread pool thread whose stack a test cannot choose; the cleanup is Roslyn's cost, not the fix's; smaller inputs miss quadratic costs | Test code only | 13e1b59 |
 | 5 | after test implementer | Output checks of `LongExpressionCostTests` still format base-size inputs on the test thread | Accept | 125 calls, where 500 passed 60 times at 1536 KB; both classes pass at 1536 KB | Test code only | 13e1b59 |
+| 6 | repair round 1 | Who repairs the one spec-checker finding (summary of `FixBaseDepth`, `04-spec-checker.md`) | A fresh cleaner, not the test implementer | Comment only, and the test implementer's context is large; the text-only proof covers it | Test code only | |
+| 7 | repair round 1 | The validator had started next to the spec checker | Stopped during its first build and run afresh after the repair | The repair changes a path under `tests/`, so its result would not have counted | Test code only | |
 
 ## Follow-up candidates
 
