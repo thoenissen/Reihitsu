@@ -1677,7 +1677,7 @@ public class C
 
 A code fix that removes a reported documentation element MUST remove the element. When the element occupies its lines alone — nothing but the documentation exterior (`///`, `*`) and white space before it on its first line, nothing but white space after it on its last line — the fix MUST remove those whole lines. Otherwise it MUST remove the element and the horizontal white space that separates it from the content it shares a line with, and keep that content. The code fixes of RH8107 and RH8202 remove their reported element this way.
 
-The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-028 states when the fix is withheld because of another comment in front of the declaration.
+The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-028 states when the fix is withheld because of another comment in front of the declaration or of the character behind the element.
 
 Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays. Another reported element is content like any other until its own fix is applied: each has its own diagnostic, and a fix corrects what its diagnostic marks.
 
@@ -1778,7 +1778,7 @@ public class C
 
 ### SHARED-DOC-019 — A union whose documentation holds a parameter element is not judged
 
-A rule that uses this requirement MUST NOT report anything for a union, written with the `union` keyword, when a documentation comment of one of its declarations — the one SHARED-DOC-004 defines, or a later one that SHARED-DOC-006 counts — holds a parameter element at any depth: neither the union, nor an element of its documentation, nor one of its type parameters. A parameter element is an element whose tag name, without a namespace prefix it may carry, is `param` or `paramref` in any letter case: `<param>`, `<Param>`, `<PARAMREF/>`, and `<x:param/>` are parameter elements. For a partial union declared in several parts, this holds for every part when the documentation of any one part holds such an element. This holds in every documentation mode in which the rule runs (SHARED-DOC-008), whatever else the documentation holds.
+A rule that uses this requirement, except RH8030, which judges such a union like any other declaration (RH8030-001), MUST NOT report anything for a union, written with the `union` keyword, when a documentation comment of one of its declarations — the one SHARED-DOC-004 defines, or a later one that SHARED-DOC-006 counts — holds a parameter element at any depth: neither the union, nor an element of its documentation, nor one of its type parameters. A parameter element is an element whose tag name, without a namespace prefix it may carry, is `param` or `paramref` in any letter case: `<param>`, `<Param>`, `<PARAMREF/>`, and `<x:param/>` are parameter elements. For a partial union declared in several parts, this holds for every part when the documentation of any one part holds such an element. This holds in every documentation mode in which the rule runs (SHARED-DOC-008), whatever else the documentation holds.
 
 Independently of which elements the documentation holds, the rule MUST NOT fail with an exception on any union because the compiler's expansion of the union's documentation fails: when that expansion fails for a union, the rule reports nothing for that union — for a partial union, for none of its parts — as for a union with a parameter element. This covers content that only an `<include>` element brings in as well as any other documentation the compiler cannot expand for a union.
 
@@ -3050,7 +3050,7 @@ RH8030 reports nothing here, also not the empty summary of `Count`.
 
 ### SHARED-DOC-026 — A partial type has one documentation and one report
 
-The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it — in a generated file, or marked with `[GeneratedCode]` itself — is not hand-written: neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: nothing is reported for it, also when only a generated part holds the parameter element.
+The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it — in a generated file, or marked with `[GeneratedCode]` itself — is not hand-written: neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: RH8035, RH8036, and RH8108 report nothing for it, also when only a generated part holds the parameter element.
 
 The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
 
@@ -3361,16 +3361,16 @@ public class C
 }
 ```
 
-### SHARED-DOC-028 — No element is removed next to an ignored or a `/** */` comment
+### SHARED-DOC-028 — No element is removed where that can change what the compiler reads as documentation
 
-A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when the leading trivia of the declaration holds more than one `///` or `/** */` comment and at least one of them
+A code fix that removes a reported documentation element (SHARED-DOC-018) MUST NOT be offered when at least one of these two conditions holds:
 
-- does not document the declaration (SHARED-COMMENT-001), or
-- is a `/** */` comment.
+- **Another comment.** The leading trivia of the declaration holds more than one `///` or `/** */` comment, and at least one of them does not document the declaration (SHARED-COMMENT-001) or is a `/** */` comment. Which of the comments holds the reported element does not matter.
+- **The character behind the element.** The first character behind the element on the line it ends on, spaces and tabs left out, is a `/` or a `*`, unless that `*` starts the `*/` that ends the comment. What stands in front of the element does not matter, and neither does the number of comments.
 
-Which of the comments holds the reported element, and what its removal would leave, does not matter. The diagnostic is still reported. This requirement withholds the fix in no other case: not for a declaration with a single `///` or `/** */` comment, and not for several `///` comments that all document the declaration.
+What the removal would leave does not matter for either condition. The diagnostic is still reported. This requirement withholds the fix in no other case: when no `/` or `*` stands behind the element in this way, it is offered for a declaration with a single `///` or `/** */` comment, and for several `///` comments that all document the declaration.
 
-Why: Next to such a comment, the removal can change which comments the compiler reads as documentation. When it takes all the documentation below an ordinary comment, the ignored comment above becomes the documentation, and a remark is published. When the element is all of a `/** */` comment, `/***/` can be left, which is an ordinary comment, so a summary above it documents nothing any more. Telling the harmless removals from these would mean predicting how the compiler reads the text that is left. The input is rare, so its elements are removed by hand.
+Why: Next to another comment that the first condition names, the removal can change which comments the compiler reads as documentation. When it takes all the documentation below an ordinary comment, the ignored comment above becomes the documentation, and a remark is published. When the element is all of a `/** */` comment, `/***/` can be left, which is an ordinary comment, so a summary above it documents nothing any more. A `/` or `*` behind the element can move up to the characters in front of it: a `/` behind `///` and a `*` behind `/**` make an ordinary comment that starts with `////` or `/***`, and a `/` behind a `*`, such as the one that starts a line of a `/** */` comment, ends the comment there, so the rest of it becomes code. Spaces between the element and the character do not prevent this, because the removal can take them with the element, and neither does another element in front, which another fix can remove. Telling the harmless removals from these would mean predicting how the compiler reads the text that is left. The input is rare, so its elements are removed by hand.
 
 Example — RH8107; a comment does not document the declaration, whether or not other documentation would be left:
 
@@ -3420,7 +3420,40 @@ class C
 
 is reported, and no code fix is offered.
 
-Example — `///` comments that all document the declaration, a single `/** */` comment, and an ordinary comment that detaches no documentation; the fix is offered:
+Example — RH8107; a `/` or `*` stands behind the element. The removal would leave `////` on `Run`, `/***` on `Stop`, and `*/` in the middle of the comment on `Pause`; on `Wait` it would be harmless:
+
+```csharp
+class C
+{
+    /// <summary>Runs</summary>
+    ///{|RH8107:<returns>Nothing</returns>|} /
+    /// <remarks>Slow</remarks>
+    void Run()
+    {
+    }
+
+    /**{|RH8107:<returns>Nothing</returns>|}* <summary>Stops</summary> */
+    void Stop()
+    {
+    }
+
+    /** <summary>Pauses</summary>
+     *{|RH8107:<returns>Nothing</returns>|}/ <remarks>Slow</remarks> */
+    void Pause()
+    {
+    }
+
+    /// <summary>Waits</summary>
+    /// {|RH8107:<returns>Nothing</returns>|} /
+    void Wait()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — `///` comments that all document the declaration, a single `/** */` comment, whose `*/` is all that stands behind the element, and an ordinary comment that detaches no documentation; the fix is offered:
 
 ```csharp
 class C

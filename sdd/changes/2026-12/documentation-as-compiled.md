@@ -642,7 +642,7 @@ class C
 |---|---|---|
 | RH8107 on both `<returns>` elements | not reported | reported, no fix offered |
 
-For an element in the first comment, a fix that was offered is withheld. This is the only class of declarations that loses a fix, for RH8107 and RH8202 alike:
+For an element in the first comment, a fix that was offered is withheld. Together with the elements of entry 11, these are the only ones that lose a fix, for RH8107 and RH8202 alike:
 
 ```csharp
 class C
@@ -667,7 +667,7 @@ class C
 }
 ```
 
-After, no fix is offered. When all the comments are `///` comments, or the declaration has a single `/** */` comment, the fix stays offered.
+After, no fix is offered. When all the comments are `///` comments that document the declaration, or the declaration has a single `/** */` comment, the fix stays offered, except for the elements of entry 11.
 
 ### 7. RH8309 across documentation comments
 
@@ -816,6 +816,64 @@ public static class Extensions
 >
 > The documentation rules (`RH8###`) read the documentation the compiler writes. A `///` or `/** */` comment does not count as documentation when its XML is not well-formed, for example because of `&` instead of `&amp;` or `List<T>` instead of `List&lt;T&gt;`, or when an ordinary comment or a directive such as `#region` stands between it and a later documentation comment. A declaration without any other documentation is then reported as undocumented. When the XML of one comment is not well-formed, the other comments of the declaration do not count either.
 
+### 11. A `/` or `*` behind the element that a fix removes
+
+The RH8107 and RH8202 fixes are not offered when the first character behind the element on its line, spaces and tabs left out, is a `/` or a `*`, unless that `*` starts the `*/` that ends the comment:
+
+```csharp
+class C
+{
+    /// <summary>Runs</summary>
+    ///<returns>Nothing</returns> /
+    /// <remarks>Slow</remarks>
+    void Run() { }
+
+    /**<returns>Nothing</returns>* <summary>Stops</summary> */
+    void Stop() { }
+
+    /** <summary>Pauses</summary>
+     *<returns>Nothing</returns>/ <remarks>Slow</remarks> */
+    void Pause() { }
+
+    /// <summary>Waits</summary>
+    /// <returns>Nothing</returns> /
+    void Wait() { }
+
+    /** <summary>Resumes</summary> <returns>Nothing</returns> */
+    void Resume() { }
+}
+```
+
+RH8107 is reported on every `<returns>` before and after. Before, the fixes gave
+
+```csharp
+class C
+{
+    /// <summary>Runs</summary>
+    ////
+    /// <remarks>Slow</remarks>
+    void Run() { }
+
+    /*** <summary>Stops</summary> */
+    void Stop() { }
+
+    /** <summary>Pauses</summary>
+     */ <remarks>Slow</remarks> */
+    void Pause() { }
+
+    /// <summary>Waits</summary>
+    /// /
+    void Wait() { }
+
+    /** <summary>Resumes</summary> */
+    void Resume() { }
+}
+```
+
+so the summaries of `Run` and `Stop` no longer documented anything, and the result of `Pause` did not compile. After, only the fix of `Resume` is offered, with the same result. The fix of `Wait` was harmless and is withheld as well.
+
+An element of this kind in a later documentation comment was not reported before (entry 6). It is now reported, and no fix is offered.
+
 ## Decisions
 
 ### Malformed XML documents nothing
@@ -830,9 +888,15 @@ Decided by the maintainer, wherever the comment stands, RH8204 included: such a 
 
 Two cases follow from this reason and the one about malformed XML — what the compiler does not write documents nothing. A summary, an `<inheritdoc/>`, or a description that stands only in such a comment does not count, so the declarations of entry 5 are reported. And a parameter element that stands only in such a comment no longer leaves a union unjudged.
 
-### The fixes of RH8107 and RH8202 are withheld next to an ignored or a `/** */` comment
+### The fixes of RH8107 and RH8202 are withheld where the removal can change what counts as documentation
 
-Not asked, because the input is rare, and a rare input is left to manual correction. When a declaration has several documentation comments and one of them is ignored or is a `/** */` comment, removing an element can turn an ignored comment into documentation, or leave the ordinary comment `/***/`, which takes the summary above it out of the documentation. The fix is withheld for every such declaration (SHARED-DOC-028), also where the removal would be harmless, because telling the two apart means predicting how the compiler reads the text that is left.
+Not asked, because the inputs are rare, and a rare input is left to manual correction. There are two such classes (SHARED-DOC-028), and the diagnostic stays for both.
+
+When a declaration has several documentation comments and one of them is ignored or is a `/** */` comment, removing an element can turn an ignored comment into documentation, or leave the ordinary comment `/***/`, which takes the summary above it out of the documentation. The fix is withheld for every such declaration.
+
+When a `/` or a `*` stands behind the element, the removal can move it up to the characters in front of the element. That can make an ordinary comment out of documentation, or end a `/** */` comment too early, so that the result does not compile. The fix is withheld whatever stands in front of the element, because another fix can remove that first.
+
+Both hold also where the removal would be harmless, because telling the two apart means predicting how the compiler reads the text that is left.
 
 ### A partial type has one report
 
