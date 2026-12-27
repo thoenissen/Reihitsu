@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | SHARED-GEN-001 (new), SHARED-GEN-002 (new), SHARED-GEN-003 (new), SHARED-DIAG-001, FMT-PIPE-006, CLI-007, CLI-008, CLI-017, CLI-018, CLI-027, CLI-028 (new), CLI-029 (new), PLAY-015; the non-goals of `formatter/pipeline.md` and `cli/reihitsu-format.md` |
+| Affected requirements | SHARED-GEN-001 (new), SHARED-GEN-002 (new), SHARED-GEN-003 (new), SHARED-DIAG-001, FMT-PIPE-006, FMT-PIPE-027, CLI-007, CLI-008, CLI-017, CLI-018, CLI-027, CLI-028 (new), CLI-029 (new), PLAY-015; the non-goals of `formatter/pipeline.md` and `cli/reihitsu-format.md` |
 
 ## What
 
