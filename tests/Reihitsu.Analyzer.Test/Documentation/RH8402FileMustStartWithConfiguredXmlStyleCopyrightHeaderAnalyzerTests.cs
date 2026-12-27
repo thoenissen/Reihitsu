@@ -1049,6 +1049,92 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that a line terminator of a single character behind the replaced comments stays as it is, and that the fix writes no
+    /// line break in front of it, so no blank line appears
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("\r", DisplayName = "Lone CR")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixKeepsTheLineTerminatorBehindAContinuedHeader(string terminator)
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"{SpecificationHeader} extra{terminator}namespace N;",
+                                                          $"{SpecificationHeader}{terminator}namespace N;",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that the Unicode line terminator behind an old header stays as it is, and that the fix writes no line break in front
+    /// of it
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixKeepsTheUnicodeLineTerminatorBehindAnOldHeader(string terminator)
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"// Copyright (c) Old Corp.{terminator}namespace N;\n",
+                                                          $"{SpecificationHeader}{terminator}namespace N;\n",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line made of Unicode line terminators behind the replaced comments stays exactly one blank line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    public async Task FixKeepsOneBlankLineOfUnicodeLineTerminatorsBehindAContinuedHeader()
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"{SpecificationHeader} extra\u2028\u2028namespace N;",
+                                                          $"{SpecificationHeader}\u2028\u2028namespace N;",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that the Unicode line terminator behind a comment on the line of a delimited header stays as it is when the fix removes
+    /// the comment
+    /// </summary>
+    /// <param name="comment">Comment behind the header</param>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("// note", "\u2028", DisplayName = "Line comment, U+2028")]
+    [DataRow("/* n */", "\u0085", DisplayName = "Delimited comment, U+0085")]
+    public async Task FixKeepsTheUnicodeLineTerminatorBehindACommentOnTheLineOfADelimitedHeader(string comment, string terminator)
+    {
+        await VerifySpecificationFileFix($"{DelimitedHeader} {comment}{terminator}namespace N;",
+                                         $"{DelimitedHeader}{terminator}namespace N;",
+                                         DelimitedHeader);
+    }
+
+    /// <summary>
+    /// Verifies that a Unicode line terminator that starts the file in front of a comment without the word copyright is the line break
+    /// behind the inserted header, so the fix writes none of its own
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixInsertsHeaderInFrontOfAUnicodeLineTerminatorAndAComment(string terminator)
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"{terminator}// File note\nnamespace N;\n",
+                                                          $"{SpecificationHeader}{terminator}// File note\nnamespace N;\n",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
     /// Verifies the specification example that a comment on the line behind the header is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
