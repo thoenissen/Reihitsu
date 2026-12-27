@@ -8,13 +8,17 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Decisions
 
+- 2026-12-27 #2514, #2515, #2516: placed in 1.11.0 (triage 1A). #2514 and #2515 are runs of their own with no predecessors; #2516 runs after #2515.
+
 ## Plan
 
-Open issues (10): #1091, #1449, #1092, #1341, #1444, #1083, #1355, #1585, #1450, #1712. Runs in progress: none.
+Open issues (10 at start, plus #2514, #2515, #2516 from triage): #1091, #1449, #1092, #1341, #1444, #1083, #1355, #1585, #1450, #1712, #2514, #2515, #2516. Runs in progress: none.
 
 Graph re-derived against `origin/main` 09564af0 in `inventory/plan-1.11.0.md` (all singletons).
 
 Start-now set (given 2026-12-27): `/squad #1091`, `/squad #1341`, `/squad #1444`, `/squad #1355`, `/squad #1585`, `/squad #1450`.
+
+Added by triage (not yet given as start-now): `/squad #2514` (no predecessors); `/squad #2515` (no predecessors); after #2515 merges → `/squad #2516`.
 
 After-merge list:
 - after #1091 merges → `/squad #1449` (`element-documentation.md` SHARED-DOC-010…015, `DocumentationAnalysisUtilities`, RH8030–RH8033, RH8101, RH8105, RH8108, RH8306)
@@ -26,6 +30,8 @@ Notes: #1341 is largely done on main (PR #2486, PR #2457); the RH8401 instance a
 
 ## Status
 
+Status 2026-12-27 (d): triage answered 1A; milestones set and comments posted on #2514, #2515, #2516.
+
 Status 2026-12-27 (c): triage asked (question 1, placements): #2514 → 1.11.0, own run, no predecessors; #2515 (OQ) → 1.11.0, own run, no predecessors; #2516 (OQ) → 1.11.0, own run after #2515 (both name the RH8402 code fix and `RH8402.md`). Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (b) — #2512 (#1450), #2513 (#1355), #2510 (#1585), #2509 (#1341), #2508 (#1444); #1091 in progress (PR #2511) — `batch` applies them.
 
 Status 2026-12-27 (b): planning done; start-now set of six runs given; after-merge list in Plan.
@@ -34,4 +40,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-Apply the maintainer's answer to triage question 1 (milestones, comments, `Decisions`, `Plan`); then `/coordinator batch`.
+`/coordinator batch`: apply the merges since (b) (#2508, #2509, #2510, #2512, #2513) and the triage additions.
