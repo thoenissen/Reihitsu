@@ -62,6 +62,9 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 | 9 | spec author | A top-level `<Include>` that brings in an empty summary leaves RH8031 on the `extension` keyword | As drafted | It is today's output, and batch 2 answer 3 gives `<Include>` no standing as an include | The output does not change | 95b620c |
 | 10 | implementer | The parse that replaces `XElement.Parse` costs the square of the number of attributes on one element (98 ms at 8000) | Accepted | It removes a quadratic cost in the nesting depth that this run brought to RH8030; 10 attributes cost the same as before, and avoiding it needs a wrapper type | No output changes | ac8c161 |
 | 11 | implementer | `BaseExtensionDepth` of 250 and its comment | The test implementer raises it to 1000 and corrects the comment | The comment names a wrong cause, and the depth hid the defect | Test only | b23fb5c |
+| 12 | spec checker | A top-level `<Include>` that brings in `<summary><para/></summary>` or `<summary>&#x200B;</summary>` on an extension block: RH8031 on `extension`, not reported on `main` | As implemented; the change doc lists it. Corrects row 9, whose "the output does not change" holds for `<summary></summary>` only | Batch 1 answer 3: such content is no text, for RH8031 too; the location is the one of `<summary></summary>` today | Answered pattern; list it in the PR | - |
+| 13 | test implementer | `<see cref=""/>` in an included file, for which the compiler writes `cref="!:"` | No text, so reported like the written `<see cref=""/>`; an unresolved `cref="!:Nope"` stays text. Code, spec, and test change | Batch 1 answer 3's reason: the tooltip formatter gives an empty text for `<see cref="!:"/>` and `Nope` for `!:Nope` (run by the lead, SDK 11.0.101) | Answered pattern; list it in the PR | - |
+| 14 | test implementer | `<see xmlns:x="urn:x"/>` | Text, so not reported, as implemented; spec and test state it. `<see xmlns="urn:x"/>` is reported (SHARED-DOC-023), `<see xmlns=""/>` too (empty value) | The same reason: the formatter gives `urn:x` for the first and an empty text for the last (run) | Answered pattern; list it in the PR | - |
 
 ## Follow-up candidates
 
@@ -75,9 +78,6 @@ Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests writ
 
 Decision 11 done (b23fb5c, `09-test-implementer.md`). For the run's note: `timing.log` also holds that role's runs in a temporary clone, some failing on purpose; leave them out.
 
-Next step: spec checker (`10-spec-checker.md`), batch 3 with anything it adds, merge of `main` (efa8bef is new), auditor.
+Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12. The two inputs once kept for a third batch are decided in rows 13 and 14; there is no third batch. `main` merged up to efa8bef.
 
-Open for batch 3, before the auditor (*Not covered, and why* in `05-test-implementer.md`); nothing is written for them until answered:
-
-- An included `<see cref=""/>`, for which the compiler writes `cref="!:"`: does it count as text? The implementation counts it (not reported); the written form is reported.
-- `<see xmlns="..."/>`-like elements whose only attribute is a namespace declaration: does that attribute count? The implementation counts `<see xmlns:x="urn:x"/>` (not reported) and reports `<see xmlns="urn:x"/>` and `<see xmlns=""/>`.
+Next step: spec author for rows 12 to 14 (`11-spec-author.md`), test implementer (`12-test-implementer.md`), implementer for row 13 (`13-implementer.md`), cleaner, spec checker, auditor.
