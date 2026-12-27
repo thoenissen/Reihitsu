@@ -8,7 +8,7 @@
 
 ## Maintainer answers
 
-Asked, waiting: batch 1, the shape question of `01-spec-author.md` (A header behind `#!`, B no fix, C not checked), with its neighbours.
+- Batch 1 (`01-spec-author.md`, question 1): option A, with every neighbouring case as shown there. The header stands on the line behind a `#!` line that starts the file; the analyzer accepts it there and the fix writes it there; the line behind `#!` is treated as the first line of any other file is today. `#!` is the only line the header moves behind; a file that starts with `#:` is unchanged.
 
 ## Decisions taken
 
@@ -21,4 +21,4 @@ None yet.
 
 ## State
 
-Next: record the answer to batch 1, then continue the spec author for the full draft.
+Next: spec author's full draft (continued agent), then the skeptic.
