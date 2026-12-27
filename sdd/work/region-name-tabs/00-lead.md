@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | 7907435c4c2019784eee634dae60be5bc2108605 (pass, text cleanup) |
-| Next step | cleaner (14) on finding 1 of 13-auditor.md, proven with verify-text-only against the audited SHA; issue manager (15) at the same time; then the validator (16), the run's note, publish |
+| Next step | validator (16) on the final tree; then the run note, the deferred register (no entry), publish #2517. Issues filed: #2521, #2522 |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
