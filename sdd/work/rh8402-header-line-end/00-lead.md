@@ -35,4 +35,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-Spec author (amended, change doc accepted), skeptic, output questions, and test implementer (27 failing as intended) done. Next: implementer, cleaner, spec checker, auditor, validator.
+Spec author (amended, change doc accepted), skeptic, output questions, test implementer, and implementer done. Next: cleaner, spec checker, auditor, validator.
