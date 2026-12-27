@@ -21,8 +21,8 @@
 
 ## Follow-up candidates
 
-None yet.
+- `01-spec-author.md`, `06-spec-checker.md`: the CLI skips a file that starts with `#!` as one with syntax errors, because it parses without the `FileBasedProgram` feature. No damage to user code, no corpus hit, not asked for: `register`, unless an entry or issue already holds it.
 
 ## State
 
-Spec, skeptic, tests (3f282da, 28 red) done. Next: implementer (04), cleaner (05), spec checker (06), auditor (07), validator (08).
+Spec, skeptic, tests, implementer, cleaner (85c11ee), spec checker (`consistent`) done. Next: auditor (07), validator (08), then publish.
