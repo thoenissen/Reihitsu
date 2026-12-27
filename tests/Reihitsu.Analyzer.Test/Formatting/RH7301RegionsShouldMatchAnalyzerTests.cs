@@ -639,6 +639,90 @@ public class RH7301RegionsShouldMatchAnalyzerTests : BatchCodeFixTestsBase<RH730
         await VerifyNoCodeFixIsOffered(testData);
     }
 
+    /// <summary>
+    /// Verifies that a <c>//</c> in front of the description of a <c>#region</c> is part of the description, so an <c>#endregion</c>
+    /// that repeats it behind its own <c>//</c> is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGDESC-001")]
+    [Requirement("RH7301-002")]
+    public async Task PairThatAgreesOnADescriptionStartingWithSlashesIsNotReported()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Fields
+
+                                    int _a;
+
+                                    #endregion // // Fields
+                                }
+                                """;
+
+        await Verify(testData);
+    }
+
+    /// <summary>
+    /// Verifies that an <c>#endregion</c> that repeats the description of a <c>#region</c> without its <c>//</c>, or not at all, is
+    /// reported and that the fix writes the whole description behind the comment marker, also in an excluded branch
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-REGDESC-001")]
+    [Requirement("RH7301-001")]
+    [Requirement("RH7301-004")]
+    public async Task PairThatDisagreesOnADescriptionStartingWithSlashesIsReportedAndFixed()
+    {
+        const string testData = """
+                                class C
+                                {
+                                    #region // Fields
+
+                                    int _a;
+
+                                    {|#0:#endregion // Fields|}
+
+                                    #region // Properties
+
+                                    int _b;
+
+                                    {|#1:#endregion|}
+
+                                #if false
+                                    #region // Inactive
+
+                                    {|#2:#endregion // Inactive|}
+                                #endif
+                                }
+                                """;
+
+        const string fixedData = """
+                                 class C
+                                 {
+                                     #region // Fields
+
+                                     int _a;
+
+                                     #endregion // // Fields
+
+                                     #region // Properties
+
+                                     int _b;
+
+                                     #endregion // // Properties
+
+                                 #if false
+                                     #region // Inactive
+
+                                     #endregion // // Inactive
+                                 #endif
+                                 }
+                                 """;
+
+        await Verify(testData, fixedData, Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat, 3));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
