@@ -171,5 +171,64 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagFormatterTe
         await VerifyFormatter(input);
     }
 
+    /// <summary>
+    /// Verifies that the formatter lays out a top-level inline tag in another casing and a summary in a default namespace, so that
+    /// neither is reported any more, under LF and CRLF line endings
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-010")]
+    [Requirement("RH8307-001")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyFormatterLaysOutElementsThatAreNoDocumentationElements()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Value
+                                 /// </summary>
+                                 /// <EM>Top
+                                 /// level</EM>
+                                 int A;
+
+                                 /// <summary xmlns="urn:x">Only line.
+                                 /// </summary>
+                                 int B;
+                             }
+                             """;
+        const string fixedData = """
+                                 class C
+                                 {
+                                     /// <summary>
+                                     /// Value
+                                     /// </summary>
+                                     /// <EM>
+                                     /// Top
+                                     /// level
+                                     /// </EM>
+                                     int A;
+
+                                     /// <summary xmlns="urn:x">Only line.</summary>
+                                     int B;
+                                 }
+                                 """;
+
+        await VerifyFormatter(input,
+                              fixedData,
+                              ExpectedDiagnostic(RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer.DiagnosticId,
+                                                 6,
+                                                 9,
+                                                 7,
+                                                 19,
+                                                 MessageFormat),
+                              ExpectedDiagnostic(RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer.DiagnosticId,
+                                                 10,
+                                                 9,
+                                                 11,
+                                                 19,
+                                                 MessageFormat));
+    }
+
     #endregion // Tests
 }

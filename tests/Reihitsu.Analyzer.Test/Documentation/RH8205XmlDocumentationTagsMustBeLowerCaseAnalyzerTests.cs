@@ -136,6 +136,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8205-003")]
+    [Requirement("SHARED-DOC-023")]
     public async Task ElementsWithAPrefixOrInANamespaceAreNotReported()
     {
         const string source = """
@@ -161,6 +162,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8205-003")]
+    [Requirement("SHARED-DOC-023")]
     public async Task ElementsInNoNamespaceAreReported()
     {
         const string source = """
@@ -589,6 +591,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
     [DataRow("<x:custom xmlns:x=\"u\" xmlns=\"v\"><Para>x</Para></x:custom>")]
     [DataRow("<custom xmlns=\"\"><list xmlns=\"u\"><Item>x</Item></list></custom>")]
     [Requirement("RH8205-003")]
+    [Requirement("SHARED-DOC-023")]
     public async Task ElementsInTheNamespaceOfTheInnermostDeclarationAreNotReported(string comment)
     {
         await Verify(CreateField(comment));
@@ -606,6 +609,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzerTests : BatchCodeF
     [DataRow("<x:custom xmlns:x=\"u\"><{|RH8205:Para|}>x</Para></x:custom>", "<x:custom xmlns:x=\"u\"><para>x</para></x:custom>")]
     [DataRow("<custom xmlns=\"u\">x</custom><{|RH8205:Para|}>x</Para>", "<custom xmlns=\"u\">x</custom><para>x</para>")]
     [Requirement("RH8205-003")]
+    [Requirement("SHARED-DOC-023")]
     [Requirement("RH8205-008")]
     public async Task ElementsOutsideOfADefaultNamespaceAreReported(string comment, string fixedComment)
     {

@@ -60,8 +60,8 @@ public class DocumentationInlineElementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: an inline element at the top level, in another casing, and with its end tag
-    /// behind its last line is left unchanged
+    /// Verifies the specification example: an inline element at the top level, and with its end tag behind its last
+    /// line, is left unchanged
     /// </summary>
     [TestMethod]
     [Requirement("FMT-DOC-017")]
@@ -76,9 +76,9 @@ public class DocumentationInlineElementTests : FormatterTestsBase
                                  /// </summary>
                                  /// <b>Bold
                                  /// text</b>
-                                 /// <EM>
+                                 /// <em>
                                  /// First line.
-                                 /// Second line.</EM>
+                                 /// Second line.</em>
                                  int A;
                              }
                              """;
@@ -149,8 +149,7 @@ public class DocumentationInlineElementTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that each name of an inline element, compared without regard to casing, keeps an element as written in
-    /// every half-wrapped shape
+    /// Verifies that each name of an inline element keeps an element as written in every half-wrapped shape
     /// </summary>
     /// <param name="name">The name of the element</param>
     [TestMethod]
@@ -166,8 +165,6 @@ public class DocumentationInlineElementTests : FormatterTestsBase
     [DataRow("tt")]
     [DataRow("typeparamref")]
     [DataRow("u")]
-    [DataRow("SEE")]
-    [DataRow("TypeParamRef")]
     public void EveryInlineElementNameKeepsItsLineBreaks(string name)
     {
         // Arrange
@@ -276,6 +273,347 @@ public class DocumentationInlineElementTests : FormatterTestsBase
                                     /// <b>Bold
                                     /// text</b>
                                     int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that the name of an inline element in another casing is another name, so the element is laid out in every
+    /// half-wrapped shape
+    /// </summary>
+    /// <param name="name">The name of the element</param>
+    [TestMethod]
+    [Requirement("FMT-DOC-017")]
+    [DataRow("B")]
+    [DataRow("SEE")]
+    [DataRow("TypeParamRef")]
+    public void InlineElementNameInAnotherCasingIsLaidOut(string name)
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <name>First
+                                 /// second</name>
+                                 /// <name>
+                                 /// First
+                                 /// second</name>
+                                 /// <name>Only
+                                 /// </name>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <name>
+                                    /// First
+                                    /// second
+                                    /// </name>
+                                    /// <name>
+                                    /// First
+                                    /// second
+                                    /// </name>
+                                    /// <name>Only</name>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input.Replace("name>", $"{name}>"), expected.Replace("name>", $"{name}>"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: tags in another casing are laid out where they span lines, in running text and at
+    /// the top level, start their own line behind an element that spans lines, and stay on one line where they are written on
+    /// one
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("FMT-DOC-020")]
+    public void TagsInAnotherCasingAreLaidOut()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks>
+                                 /// Text <B>bold
+                                 /// still bold</B> and <B>short</B>.
+                                 /// <para>First line.
+                                 /// Second line.</para><SEE cref="C"/>
+                                 /// </remarks>
+                                 /// <EM>Top
+                                 /// level</EM>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks>
+                                    /// Text <B>
+                                    /// bold
+                                    /// still bold
+                                    /// </B> and <B>short</B>.
+                                    /// <para>
+                                    /// First line.
+                                    /// Second line.
+                                    /// </para>
+                                    /// <SEE cref="C"/>
+                                    /// </remarks>
+                                    /// <EM>
+                                    /// Top
+                                    /// level
+                                    /// </EM>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an element in a default XML namespace is no inline element, while an empty default
+    /// namespace and a declared prefix that the element does not use change nothing
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("SHARED-DOC-023")]
+    public void ElementInADefaultNamespaceIsNoInlineElement()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks xmlns="urn:x">
+                                 /// Text <b>bold
+                                 /// still bold</b>
+                                 /// </remarks>
+                                 int A;
+
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks xmlns="">
+                                 /// Text <b>bold
+                                 /// still bold</b>
+                                 /// </remarks>
+                                 int B;
+
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks xmlns:x="urn:x">
+                                 /// Text <b>bold
+                                 /// still bold</b>
+                                 /// </remarks>
+                                 int D;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks xmlns="urn:x">
+                                    /// Text <b>
+                                    /// bold
+                                    /// still bold
+                                    /// </b>
+                                    /// </remarks>
+                                    int A;
+
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks xmlns="">
+                                    /// Text <b>bold
+                                    /// still bold</b>
+                                    /// </remarks>
+                                    int B;
+
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks xmlns:x="urn:x">
+                                    /// Text <b>bold
+                                    /// still bold</b>
+                                    /// </remarks>
+                                    int D;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a default namespace declared on an inline element itself counts, on one with an end tag as well as on
+    /// one that consists of one tag, while an empty one does not
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("FMT-DOC-020")]
+    [Requirement("SHARED-DOC-023")]
+    public void NamespaceDeclaredOnTheElementItselfCounts()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <b xmlns="urn:x">Bold
+                                 /// text</b>
+                                 int A;
+
+                                 /// <b xmlns="">Bold
+                                 /// text</b>
+                                 int B;
+
+                                 /// <remarks>
+                                 /// <para>First line.
+                                 /// Second line.</para><see cref="C" xmlns="urn:x"/>
+                                 /// </remarks>
+                                 int D;
+
+                                 /// <remarks>
+                                 /// <para>First line.
+                                 /// Second line.</para><see cref="C" xmlns=""/>
+                                 /// </remarks>
+                                 int E;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <b xmlns="urn:x">
+                                    /// Bold
+                                    /// text
+                                    /// </b>
+                                    int A;
+
+                                    /// <b xmlns="">Bold
+                                    /// text</b>
+                                    int B;
+
+                                    /// <remarks>
+                                    /// <para>
+                                    /// First line.
+                                    /// Second line.
+                                    /// </para>
+                                    /// <see cref="C" xmlns="urn:x"/>
+                                    /// </remarks>
+                                    int D;
+
+                                    /// <remarks>
+                                    /// <para>
+                                    /// First line.
+                                    /// Second line.
+                                    /// </para><see cref="C" xmlns=""/>
+                                    /// </remarks>
+                                    int E;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that inline and code elements with an empty default namespace inside an element in a namespace are
+    /// recognized: the inline element and the sample keep their line breaks, and the code element stays on the line of the
+    /// inline element
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("FMT-DOC-018")]
+    [Requirement("SHARED-DOC-023")]
+    public void EmptyDefaultNamespaceInsideANamespaceRestoresInlineAndCodeElements()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <custom xmlns="urn:x"><b xmlns="">Bold
+                                 /// text</b><code xmlns=""><T>a
+                                 /// b</T></code></custom>
+                                 int A;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <custom xmlns="urn:x">
+                                    /// <b xmlns="">Bold
+                                    /// text</b><code xmlns="">
+                                    /// <T>a
+                                    /// b</T>
+                                    /// </code>
+                                    /// </custom>
+                                    int A;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that elements that consist of one tag in another casing are separated from the elements that span lines
+    /// beside them, and not from the one on one line, and that one nested in an element of its name is laid out as well
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("FMT-DOC-020")]
+    public void TagsInAnotherCasingCountLikeEveryOtherElement()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>Text<SEE cref="C"/><para>x
+                                 /// y</para><SEE/><para>z</para></remarks>
+                                 int A;
+
+                                 /// <B><B>a
+                                 /// b</B></B>
+                                 int B;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>
+                                    /// Text<SEE cref="C"/>
+                                    /// <para>
+                                    /// x
+                                    /// y
+                                    /// </para>
+                                    /// <SEE/><para>z</para>
+                                    /// </remarks>
+                                    int A;
+
+                                    /// <B>
+                                    /// <B>
+                                    /// a
+                                    /// b
+                                    /// </B>
+                                    /// </B>
+                                    int B;
                                 }
                                 """;
 

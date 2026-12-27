@@ -827,5 +827,56 @@ public class DocumentationAdjacentElementTests : FormatterTestsBase
         AssertRuleResult(input);
     }
 
+    /// <summary>
+    /// Verifies the specification example: an element stays behind a one-line summary in another casing, and one that spans
+    /// lines starts its own line behind an inline tag in another casing
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-DOC-008")]
+    [Requirement("FMT-DOC-017")]
+    [Requirement("FMT-DOC-020")]
+    public void ElementBehindATagInAnotherCasingIsSeparatedLikeEveryOther()
+    {
+        // Arrange
+        const string input = """
+                             class C
+                             {
+                                 /// <Summary>Total</Summary><remarks>Remarks</remarks>
+                                 int A;
+
+                                 /// <summary>
+                                 /// Gets the value.
+                                 /// </summary>
+                                 /// <remarks>
+                                 /// <B>Note</B><para>First line.
+                                 /// Second line.</para>
+                                 /// </remarks>
+                                 int B;
+                             }
+                             """;
+        const string expected = """
+                                class C
+                                {
+                                    /// <Summary>Total</Summary><remarks>Remarks</remarks>
+                                    int A;
+
+                                    /// <summary>
+                                    /// Gets the value.
+                                    /// </summary>
+                                    /// <remarks>
+                                    /// <B>Note</B>
+                                    /// <para>
+                                    /// First line.
+                                    /// Second line.
+                                    /// </para>
+                                    /// </remarks>
+                                    int B;
+                                }
+                                """;
+
+        // Act & Assert
+        AssertRuleResult(input, expected);
+    }
+
     #endregion // Methods
 }

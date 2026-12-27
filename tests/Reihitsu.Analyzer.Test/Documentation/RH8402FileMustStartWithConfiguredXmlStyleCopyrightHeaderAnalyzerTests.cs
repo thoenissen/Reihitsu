@@ -45,6 +45,16 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// </summary>
     private const string SpecificationFilePath = "/0/C.cs";
 
+    /// <summary>
+    /// The header that <see cref="SpecificationCopyrightText"/> gives for the file that the specification examples check
+    /// </summary>
+    private const string SpecificationHeader = "// <copyright file=\"C.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>";
+
+    /// <summary>
+    /// Delimited header of the specification examples, which is also its configured copyright text
+    /// </summary>
+    private const string DelimitedHeader = "/* Copyright (c) Example. */";
+
     #endregion // Constants
 
     #region Tests
@@ -927,34 +937,9 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     [Requirement("SHARED-FIX-017")]
     public async Task FixIsWithheldForAnOldDelimitedHeaderFollowedByCodeOnItsLine()
     {
-        const string source = "/* Copyright (c) Old Corp. */ namespace N;\n";
-        const string otherSource = "namespace M;\n";
-        const string otherFixedSource = "// <copyright file=\"D.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>\nnamespace M;\n";
-        const string otherPath = "/0/D.cs";
-
-        await Verify(source,
-                     source,
-                     test =>
-                     {
-                         test.TestState.Sources.Clear();
-                         test.TestState.Sources.Add((SpecificationFilePath, source));
-                         test.TestState.Sources.Add((otherPath, otherSource));
-                         test.TestState.AdditionalFiles.Add(("reihitsu.json", CreateSpecificationConfiguration()));
-                         test.FixedState.Sources.Clear();
-                         test.FixedState.Sources.Add((SpecificationFilePath, source));
-                         test.FixedState.Sources.Add((otherPath, otherFixedSource));
-                         test.FixedState.AdditionalFiles.Add(("reihitsu.json", CreateSpecificationConfiguration()));
-                         test.FixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
-                         test.BatchFixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
-                         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
-                         test.NumberOfIncrementalIterations = 1;
-                         test.NumberOfFixAllIterations = 1;
-                         test.NumberOfFixAllInDocumentIterations = 1;
-                         test.NumberOfFixAllInProjectIterations = 1;
-                     },
-                     CreateSpecificationFileDiagnostic(),
-                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(otherPath, 1, 1, 1, 1)
-                                                                                                              .WithMessage(MessageFormat));
+        await VerifyFixIsWithheld("/* Copyright (c) Old Corp. */ namespace N;\n",
+                                  SpecificationCopyrightText,
+                                  "// <copyright file=\"D.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>");
     }
 
     /// <summary>
@@ -1037,6 +1022,444 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
         await VerifySpecificationFileFix("// Copyright (c) Old Corp.\n\n\nnamespace N;\n",
                                          "// <copyright file=\"C.cs\" company=\"Example\">\n// Copyright (c) Example.\n// </copyright>\n\n\nnamespace N;\n",
                                          SpecificationCopyrightTextEndingInLineBreak);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that text behind the header on its last line is reported, and that the fix replaces
+    /// the leading comments and keeps everything behind them
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <param name="fixedBehind">Text behind the header after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-006")]
+    [DataRow(" extra\nnamespace N;", "\nnamespace N;", DisplayName = "Text behind a space")]
+    [DataRow("x\nnamespace N;", "\nnamespace N;", DisplayName = "Text without a space")]
+    [DataRow(" extra", "", DisplayName = "Text at the end of the file")]
+    [DataRow(" extra\n\nnamespace N;", "\n\nnamespace N;", DisplayName = "Blank line below")]
+    [DataRow(" extra\n/// <summary>Type</summary>\nclass X\n{\n}\n", "\n/// <summary>Type</summary>\nclass X\n{\n}\n", DisplayName = "Documentation comment below")]
+    [DataRow(" extra\n#pragma warning disable CS0168\nnamespace N;", "\n#pragma warning disable CS0168\nnamespace N;", DisplayName = "Directive below")]
+    [DataRow(" extra\n\n/* Module: orders */\n// see docs\nusing System;", "\nusing System;", DisplayName = "Other comments below")]
+    public async Task TextBehindTheHeaderOnItsLastLineIsReportedAndReplaced(string behind, string fixedBehind)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(SpecificationHeader + behind,
+                                                          SpecificationHeader + fixedBehind,
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that a line terminator of a single character behind the replaced comments stays as it is, and that the fix writes no
+    /// line break in front of it, so no blank line appears
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("\r", DisplayName = "Lone CR")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixKeepsTheLineTerminatorBehindAContinuedHeader(string terminator)
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"{SpecificationHeader} extra{terminator}namespace N;",
+                                                          $"{SpecificationHeader}{terminator}namespace N;",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that the Unicode line terminator behind an old header stays as it is, and that the fix writes no line break in front
+    /// of it
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixKeepsTheUnicodeLineTerminatorBehindAnOldHeader(string terminator)
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"// Copyright (c) Old Corp.{terminator}namespace N;\n",
+                                                          $"{SpecificationHeader}{terminator}namespace N;\n",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that a blank line made of Unicode line terminators behind the replaced comments stays exactly one blank line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    public async Task FixKeepsOneBlankLineOfUnicodeLineTerminatorsBehindAContinuedHeader()
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"{SpecificationHeader} extra\u2028\u2028namespace N;",
+                                                          $"{SpecificationHeader}\u2028\u2028namespace N;",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that the Unicode line terminator behind a comment on the line of a delimited header stays as it is when the fix removes
+    /// the comment
+    /// </summary>
+    /// <param name="comment">Comment behind the header</param>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("// note", "\u2028", DisplayName = "Line comment, U+2028")]
+    [DataRow("/* n */", "\u0085", DisplayName = "Delimited comment, U+0085")]
+    public async Task FixKeepsTheUnicodeLineTerminatorBehindACommentOnTheLineOfADelimitedHeader(string comment, string terminator)
+    {
+        await VerifySpecificationFileFix($"{DelimitedHeader} {comment}{terminator}namespace N;",
+                                         $"{DelimitedHeader}{terminator}namespace N;",
+                                         DelimitedHeader);
+    }
+
+    /// <summary>
+    /// Verifies that a Unicode line terminator that starts the file in front of a comment without the word copyright is the line break
+    /// behind the inserted header, so the fix writes none of its own
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task FixInsertsHeaderInFrontOfAUnicodeLineTerminatorAndAComment(string terminator)
+    {
+        await VerifySpecificationFileFixInBothLineEndings($"{terminator}// File note\nnamespace N;\n",
+                                                          $"{SpecificationHeader}{terminator}// File note\nnamespace N;\n",
+                                                          SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that a comment on the line behind the header is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    public async Task CommentOnTheLineBehindTheHeaderIsNotReported()
+    {
+        const string source = $"{SpecificationHeader}\n// extra\nnamespace N;";
+
+        foreach (var copyrightText in new[] { SpecificationCopyrightText, SpecificationCopyrightTextEndingInLineBreak })
+        {
+            await VerifySpecificationFileIsNotReported(source, copyrightText);
+            await VerifySpecificationFileIsNotReported(source.Replace("\n", "\r\n", StringComparison.Ordinal), copyrightText);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that every line terminator of C# ends the header's last line, also behind white space, and also when all line breaks
+    /// of the file are that terminator, where a configured line break at the end of the header is written as it too
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [DataRow("\r", DisplayName = "Lone CR")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task LineTerminatorBehindTheHeaderIsNotReported(string terminator)
+    {
+        await VerifySpecificationFileIsNotReported($"{SpecificationHeader}{terminator}namespace N;", SpecificationCopyrightText);
+        await VerifySpecificationFileIsNotReported($"{SpecificationHeader} \t{terminator}namespace N;", SpecificationCopyrightText);
+
+        var header = SpecificationHeader.Replace("\n", terminator, StringComparison.Ordinal);
+
+        await VerifySpecificationFileIsNotReported($"{header}{terminator}namespace N;", SpecificationCopyrightText);
+        await VerifySpecificationFileIsNotReported($"{header}{terminator}namespace N;", SpecificationCopyrightTextEndingInLineBreak);
+    }
+
+    /// <summary>
+    /// Verifies that a <c>U+FEFF</c> or a <c>U+001A</c> behind the header on its last line is text like a letter, so the file is
+    /// reported, with a line break or the end of the file behind the character
+    /// </summary>
+    /// <param name="character">The character behind the header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [DataRow("\uFEFF", DisplayName = "U+FEFF")]
+    [DataRow("\u001A", DisplayName = "U+001A")]
+    public async Task InvisibleCharacterBehindTheHeaderOnItsLastLineIsReported(string character)
+    {
+        await VerifySpecificationFile($"{SpecificationHeader}{character}\nnamespace N;",
+                                      CreateSpecificationConfiguration(),
+                                      CreateSpecificationFileDiagnostic());
+        await VerifySpecificationFile($"{SpecificationHeader}{character}", CreateSpecificationConfiguration(), CreateSpecificationFileDiagnostic());
+    }
+
+    /// <summary>
+    /// Verifies the specification example of a configured header that ends with a line break: text on the header's last line and a
+    /// missing line break behind it are reported, and the fix writes one line break behind the header
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <param name="fixedBehind">Text behind the header after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-006")]
+    [DataRow(" extra\nnamespace N;", "\nnamespace N;", DisplayName = "Text")]
+    [DataRow(" extra", "\n", DisplayName = "Text at the end of the file")]
+    [DataRow("", "\n", DisplayName = "End of the file")]
+    public async Task FixWithHeaderEndingInLineBreakReplacesAHeaderWithoutALineBreakDirectlyBehindIt(string behind, string fixedBehind)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(SpecificationHeader + behind,
+                                                          SpecificationHeader + fixedBehind,
+                                                          SpecificationCopyrightTextEndingInLineBreak);
+    }
+
+    /// <summary>
+    /// Verifies that a Unicode line terminator at the end of the configured header is a line break of the header: the fix writes it in
+    /// the detected line ending, and it is the only line break between the header and the code
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    [Requirement("RH8402-006")]
+    [DataRow("namespace N;\n", DisplayName = "Missing header")]
+    [DataRow("// Copyright (c) Old Corp.\nnamespace N;\n", DisplayName = "Old header")]
+    [DataRow(SpecificationHeader + " extra\nnamespace N;\n", DisplayName = "Continued header")]
+    [DataRow(SpecificationHeader + " extra\u2028namespace N;\n", DisplayName = "Continued header in front of U+2028")]
+    public async Task FixWritesOneDetectedLineBreakForAHeaderEndingInAUnicodeLineTerminator(string source)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(source,
+                                                          $"{SpecificationHeader}\nnamespace N;\n",
+                                                          SpecificationCopyrightText + "\u2028");
+    }
+
+    /// <summary>
+    /// Verifies that a Unicode line terminator between two lines of the configured header is a line break of the header: a file whose
+    /// header has the file's own line break there is not reported, also when that line break is the Unicode line terminator itself
+    /// </summary>
+    /// <param name="lineEnd">Text between the two lines of the configured header</param>
+    /// <param name="terminator">The line terminator in that text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [DataRow("\u0085", "\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", "\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", "\u2029", DisplayName = "U+2029")]
+    [DataRow(" \u2028", "\u2028", DisplayName = "White space in front of U+2028")]
+    public async Task ConfiguredUnicodeLineTerminatorBetweenHeaderLinesIsComparedAsTheFirstLineBreakOfTheFile(string lineEnd, string terminator)
+    {
+        var copyrightText = $"// Copyright (c) Example.{lineEnd}// Licensed under MIT.";
+
+        foreach (var lineBreak in new[] { "\n", "\r\n", terminator })
+        {
+            await VerifySpecificationFileIsNotReported($"// Copyright (c) Example.{lineBreak}// Licensed under MIT.{lineBreak}namespace N;{lineBreak}",
+                                                       copyrightText);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes a Unicode line terminator between two lines of the configured header in the detected line ending
+    /// </summary>
+    /// <param name="lineEnd">Text between the two lines of the configured header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-005")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    [DataRow(" \u2028", DisplayName = "White space in front of U+2028")]
+    public async Task FixWritesAUnicodeLineTerminatorBetweenHeaderLinesInTheDetectedLineEnding(string lineEnd)
+    {
+        await VerifySpecificationFileFixInBothLineEndings("namespace N;\n",
+                                                          "// Copyright (c) Example.\n// Licensed under MIT.\nnamespace N;\n",
+                                                          $"// Copyright (c) Example.{lineEnd}// Licensed under MIT.");
+    }
+
+    /// <summary>
+    /// Verifies that a header that repeats the configured Unicode line terminator is reported when the first line break of the file is
+    /// another one, and that the fix writes every line break of the header in the detected line ending
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-006")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task HeaderRepeatingAConfiguredUnicodeLineTerminatorIsReportedWhenTheFirstLineBreakIsAnotherOne(string terminator)
+    {
+        var header = $"// Copyright (c) Example.\n// Licensed{terminator}// under MIT.";
+
+        await VerifySpecificationFileFixInBothLineEndings($"{header}\nnamespace N;\n",
+                                                          "// Copyright (c) Example.\n// Licensed\n// under MIT.\nnamespace N;\n",
+                                                          header);
+    }
+
+    /// <summary>
+    /// Verifies that a file that starts with a configured header that ends with a line break, that line break included, is not
+    /// reported, whatever stands behind it
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [DataRow("\n", DisplayName = "End of the file")]
+    [DataRow("  \nnamespace N;", DisplayName = "White space on the last line")]
+    [DataRow("\n\nnamespace N;", DisplayName = "Blank line")]
+    public async Task HeaderEndingInLineBreakIsNotReported(string behind)
+    {
+        await VerifySpecificationFileIsNotReported(SpecificationHeader + behind, SpecificationCopyrightTextEndingInLineBreak);
+    }
+
+    /// <summary>
+    /// Verifies that a configured header that ends with two line breaks is compared with both of them, so it needs the blank line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    public async Task HeaderEndingInTwoLineBreaksNeedsTheBlankLine()
+    {
+        const string copyrightText = SpecificationCopyrightTextEndingInLineBreak + "\n";
+
+        await VerifySpecificationFileIsNotReported($"{SpecificationHeader}\n\nnamespace N;", copyrightText);
+        await VerifySpecificationFile($"{SpecificationHeader}\nnamespace N;",
+                                      CreateCopyrightConfiguration(copyrightText, ("company", "Example")),
+                                      CreateSpecificationFileDiagnostic());
+    }
+
+    /// <summary>
+    /// Verifies the specification example that code behind a delimited header on its line is reported without a fix
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow(" namespace N;", DisplayName = "Code behind a space")]
+    [DataRow("namespace N;", DisplayName = "Code without a space")]
+    [DataRow("\uFEFFnamespace N;", DisplayName = "U+FEFF and code")]
+    [DataRow(" /* note */ namespace N;", DisplayName = "Comment and code")]
+    [DataRow(" /* a\n b */ namespace N;", DisplayName = "Comment that spans lines and code")]
+    [DataRow(" /** <summary>Type</summary> */ class X\n{\n}", DisplayName = "Documentation comment and code")]
+    public async Task CodeBehindADelimitedHeaderOnItsLineIsReportedWithoutAFix(string behind)
+    {
+        await VerifyFixIsWithheld($"{DelimitedHeader}{behind}\n", DelimitedHeader, DelimitedHeader);
+        await VerifyFixIsWithheld($"{DelimitedHeader}{behind}\n".Replace("\n", "\r\n", StringComparison.Ordinal), DelimitedHeader, DelimitedHeader);
+    }
+
+    /// <summary>
+    /// Verifies that code behind the last line of a delimited header that spans lines is reported without a fix
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task CodeBehindADelimitedHeaderThatSpansLinesIsReportedWithoutAFix()
+    {
+        const string header = "/*\n * Copyright (c) Example.\n */";
+
+        await VerifyFixIsWithheld($"{header} namespace N;\n", header, header);
+    }
+
+    /// <summary>
+    /// Verifies the specification example that a comment behind a delimited header on its line is reported, and that the fix removes an
+    /// ordinary comment and keeps a documentation comment on a line of its own
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <param name="fixedBehind">Text behind the header after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-006")]
+    [DataRow(" // note\nnamespace N;", "\nnamespace N;", DisplayName = "Line comment")]
+    [DataRow(" /* note */\nnamespace N;", "\nnamespace N;", DisplayName = "Delimited comment")]
+    [DataRow(" /* a\n b */\nnamespace N;", "\nnamespace N;", DisplayName = "Delimited comment that spans lines")]
+    [DataRow(" /// <summary>Type</summary>\nclass X\n{\n}\n", "\n/// <summary>Type</summary>\nclass X\n{\n}\n", DisplayName = "Documentation comment")]
+    [DataRow(" /** <summary>Type</summary> */\nclass X\n{\n}\n", "\n/** <summary>Type</summary> */\nclass X\n{\n}\n", DisplayName = "Delimited documentation comment")]
+    public async Task CommentBehindADelimitedHeaderOnItsLineIsReportedAndReplaced(string behind, string fixedBehind)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(DelimitedHeader + behind, DelimitedHeader + fixedBehind, DelimitedHeader);
+    }
+
+    /// <summary>
+    /// Verifies that a delimited header with only white space behind it on its line, or at the end of the file, is not reported
+    /// </summary>
+    /// <param name="behind">Text behind the header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [DataRow("", DisplayName = "End of the file")]
+    [DataRow("  ", DisplayName = "White space at the end of the file")]
+    [DataRow(" \f\nnamespace N;", DisplayName = "White space and a form feed")]
+    public async Task DelimitedHeaderAtTheEndOfItsLineIsNotReported(string behind)
+    {
+        await VerifySpecificationFileIsNotReported(DelimitedHeader + behind, DelimitedHeader);
+    }
+
+    /// <summary>
+    /// Verifies the specification examples that the fix keeps a leading comment that starts with the words of a header without the word
+    /// <c>copyright</c> below the new header
+    /// </summary>
+    /// <param name="header">The configured header</param>
+    /// <param name="source">Checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-005")]
+    [DataRow("// Licensed under MIT.", "// Licensed under MIT. extra\nnamespace N;", DisplayName = "Text")]
+    [DataRow("// Licensed under MIT.", "// Licensed under MIT. extra\n// File note\nnamespace N;", DisplayName = "Text and a comment below")]
+    [DataRow("/* Licensed under MIT. */", "/* Licensed under MIT. */ namespace N;\n", DisplayName = "Code")]
+    [DataRow("/* Licensed under MIT. */", "/* Licensed under MIT. */ // note\nnamespace N;", DisplayName = "Line comment")]
+    public async Task FixKeepsAHeaderLineWithoutTheWordCopyrightBelowTheHeader(string header, string source)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(source, $"{header}\n{source}", header);
+    }
+
+    /// <summary>
+    /// Verifies that a header without the word <c>copyright</c> and with text behind it is replaced when another comment of the
+    /// run contains the word
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-006")]
+    public async Task FixReplacesAHeaderLineWithoutTheWordCopyrightTogetherWithAnOldHeader()
+    {
+        await VerifySpecificationFileFixInBothLineEndings("// Licensed under MIT. extra\n// Copyright (c) Old Corp.\nnamespace N;",
+                                                          "// Licensed under MIT.\nnamespace N;",
+                                                          "// Licensed under MIT.");
+    }
+
+    /// <summary>
+    /// Verifies the specification examples that the fix replaces a comment without the word <c>copyright</c> together with the old
+    /// header of the same run
+    /// </summary>
+    /// <param name="source">Checked file</param>
+    /// <param name="fixedBehind">Text behind the header after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-006")]
+    [DataRow("// Copyright (c) Old Corp.\n// File note\n\nnamespace N;", "\n\nnamespace N;", DisplayName = "Note below the old header")]
+    [DataRow("// File note\n\n// Copyright (c) Old Corp.\nnamespace N;", "\nnamespace N;", DisplayName = "Note and a blank line above the old header")]
+    public async Task FixReplacesANoteTogetherWithTheOldHeader(string source, string fixedBehind)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(source, SpecificationHeader + fixedBehind, SpecificationCopyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that with the documentation mode none, text behind the header on its last line is reported and replaced
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-003")]
+    [Requirement("RH8402-007")]
+    public async Task TextBehindTheHeaderOnItsLastLineIsReportedWhenDocumentationModeIsNone()
+    {
+        await VerifySpecificationFileFixWhenDocumentationModeIsNone($"{SpecificationHeader} extra\nnamespace N;",
+                                                                    $"{SpecificationHeader}\nnamespace N;");
     }
 
     /// <summary>
@@ -1275,6 +1698,74 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                      },
                      CreateSpecificationFileDiagnostic());
+    }
+
+    /// <summary>
+    /// Verifies the diagnostic and the code fix on the file that the specification examples check, with the given
+    /// configured copyright text, with LF and with CRLF line breaks
+    /// </summary>
+    /// <param name="source">Text of the checked file, with LF line breaks</param>
+    /// <param name="fixedSource">Expected text after the fix, with LF line breaks</param>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySpecificationFileFixInBothLineEndings(string source, string fixedSource, string copyrightText)
+    {
+        await VerifySpecificationFileFix(source, fixedSource, copyrightText);
+        await VerifySpecificationFileFix(source.Replace("\n", "\r\n", StringComparison.Ordinal),
+                                         fixedSource.Replace("\n", "\r\n", StringComparison.Ordinal),
+                                         copyrightText);
+    }
+
+    /// <summary>
+    /// Verifies that the file that the specification examples check is not reported with the given configured copyright text
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifySpecificationFileIsNotReported(string source, string copyrightText)
+    {
+        await VerifySpecificationFile(source, CreateCopyrightConfiguration(copyrightText, ("company", "Example")));
+    }
+
+    /// <summary>
+    /// Verifies that the file that the specification examples check is reported without a fix: Fix All writes the header of
+    /// another file only, and leaves the checked file as written and reported
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="otherHeader">The header the fix writes to the other file, <c>D.cs</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixIsWithheld(string source, string copyrightText, string otherHeader)
+    {
+        const string otherSource = "namespace M;\n";
+        const string otherPath = "/0/D.cs";
+
+        var otherFixedSource = $"{otherHeader}\n{otherSource}";
+        var configuration = CreateCopyrightConfiguration(copyrightText, ("company", "Example"));
+
+        await Verify(source,
+                     source,
+                     test =>
+                     {
+                         test.TestState.Sources.Clear();
+                         test.TestState.Sources.Add((SpecificationFilePath, source));
+                         test.TestState.Sources.Add((otherPath, otherSource));
+                         test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
+                         test.FixedState.Sources.Clear();
+                         test.FixedState.Sources.Add((SpecificationFilePath, source));
+                         test.FixedState.Sources.Add((otherPath, otherFixedSource));
+                         test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
+                         test.FixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
+                         test.BatchFixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
+                         test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = 1;
+                         test.NumberOfFixAllInDocumentIterations = 1;
+                         test.NumberOfFixAllInProjectIterations = 1;
+                     },
+                     CreateSpecificationFileDiagnostic(),
+                     Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(otherPath, 1, 1, 1, 1)
+                                                                                                              .WithMessage(MessageFormat));
     }
 
     /// <summary>

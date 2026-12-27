@@ -591,6 +591,58 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies that a header is reported when a line behind any line terminator of C# does not start with <c>//</c>
+    /// </summary>
+    /// <param name="lineTerminator">Line terminator as a JSON escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow(@"\n")]
+    [DataRow(@"\r")]
+    [DataRow(@"\r\n")]
+    [DataRow(@"\u0085")]
+    [DataRow(@"\u2028")]
+    [DataRow(@"\u2029")]
+    public async Task HeaderLineWithoutCommentBehindALineTerminatorIsReported(string lineTerminator)
+    {
+        await VerifyConfiguration($$"""{ "copyright": { "copyrightText": "// a{{lineTerminator}}b" } }""",
+                                  InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                                       1,
+                                                       16));
+    }
+
+    /// <summary>
+    /// Verifies that a header is valid when the line behind any line terminator of C# starts with <c>//</c>
+    /// </summary>
+    /// <param name="lineTerminator">Line terminator as a JSON escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow(@"\r")]
+    [DataRow(@"\r\n")]
+    [DataRow(@"\u0085")]
+    [DataRow(@"\u2028")]
+    [DataRow(@"\u2029")]
+    public async Task HeaderLineWithCommentBehindALineTerminatorIsValid(string lineTerminator)
+    {
+        await VerifyConfiguration($$"""{ "copyright": { "copyrightText": "// a{{lineTerminator}}// b" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that a character that is no line terminator of C# does not start a new line of the header
+    /// </summary>
+    /// <param name="character">Character as a JSON escape</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow(@"\u000B")]
+    [DataRow(@"\f")]
+    public async Task CharacterThatIsNoLineTerminatorDoesNotStartAHeaderLine(string character)
+    {
+        await VerifyConfiguration($$"""{ "copyright": { "copyrightText": "// a{{character}}b" } }""");
+    }
+
+    /// <summary>
     /// Verifying that no code fix provider is registered for the rule
     /// </summary>
     [TestMethod]
