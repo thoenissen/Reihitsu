@@ -1063,6 +1063,233 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     }
 
     /// <summary>
+    /// Verifies the spec example: the line break behind a comment that spans several lines belongs to a member left out, and the target
+    /// does not stand behind the <c>*/</c> in the document, so the input is not refused and the fields are written back
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleLineBreakOfAMemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseTheInput()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                  q */ /** e */
+                                 private int _a;
+                                 private int _b, _c;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                { /* p
+                                     q */ /** e */
+                                    private int _a;
+                                    private int _b;
+                                    private int _c;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_b", "C");
+        await AssertSplitsTarget(input, expected, "_b", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the code behind the <c>*/</c> is that of a member left out, so the input is not refused and the fields
+    /// are written back
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleCodeOfAMemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseTheInput()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                  q */ private int _a;
+                                 private int _b, _c;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                { /* p
+                                     q */ private int _a;
+                                    private int _b;
+                                    private int _c;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "_b", "C");
+        await AssertSplitsTarget(input, expected, "_b", "C");
+    }
+
+    /// <summary>
+    /// Verifies the spec example, the other side: no member left out stands between the comment and the target, whose code stands
+    /// behind the <c>*/</c> in the document as well, so the input is refused and returned unchanged
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    public async Task SpecExampleTargetBehindACommentOverSeveralLinesRefusesTheInput()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                  q */ private int _b, _c;
+                             }
+                             """;
+
+        await AssertRefused(input, "_b", "C", "/* p\n     q */");
+    }
+
+    /// <summary>
+    /// Verifies that a member left out does not refuse the input when it held the line break behind a comment that spans several
+    /// lines, and that the fields are written back with the text in front of the target as it stands: the target does not stand on
+    /// the comment's closing line in the document. The last rows hold a line break of the target's own, or none of the shape
+    /// </summary>
+    /// <param name="front">The text between the type's name and the target</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-018")]
+    [DataRow("{ /* p\n   q */ /// <summary>x</summary>\n    int a;\n    ", DisplayName = "Documentation comment that ends its line")]
+    [DataRow("{ /* p\n   q */ /* r */ /** e */\n    int a;\n    ", DisplayName = "Another comment between the two")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int b;\n    ", DisplayName = "Two members left out")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n\n    ", DisplayName = "Blank line in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    // k\n    ", DisplayName = "Line comment in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n#pragma warning disable CS0169\n    ", DisplayName = "Directive in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /* d */\n    int a;\n    ", DisplayName = "Ordinary comment instead of the documentation comment")]
+    [DataRow("{ /* p */ /** e */\n    int a;\n    ", DisplayName = "First comment on one line")]
+    [DataRow("{ /** p\n    q */ /** e */\n    int a;\n    ", DisplayName = "Both comments on the member left out")]
+    [DataRow("{\n    int a; /* p\n   q */ /** e */\n    int b;\n    ", DisplayName = "Comment of a member left out")]
+    public async Task MemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseTheInput(string front)
+    {
+        var input = $"class C\n{front}int c, d;\n}}";
+        var expected = $"class C\n{front}int c;\n    int d;\n}}";
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a member left out which held the line break behind a comment that spans several lines does not refuse the input
+    /// when another member shares the target's line: neither of the two stands on the comment's closing line, and the first field
+    /// starts the next line
+    /// </summary>
+    /// <param name="front">The text between the type's name and the member on the target's line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-029")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    ", DisplayName = "Member left out on a line of its own")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a; ", DisplayName = "Three members on one line")]
+    [DataRow("{ /* p\n   q */ int a; ", DisplayName = "Three members on the comment's closing line")]
+    public async Task MemberLeftOutBehindACommentOverSeveralLinesDoesNotRefuseAMemberOnTheTargetsLine(string front)
+    {
+        var input = $"class C\n{front}int y; int c, d;\n}}";
+        var expected = $"class C\n{front}int y;\n    int c;\n    int d;\n}}";
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that a member left out behind the target which held the line break behind a comment that spans several lines does not
+    /// refuse the input: the closing brace does not stand on the comment's closing line in the document
+    /// </summary>
+    /// <param name="behind">The text between the target's semicolon and the type's closing brace</param>
+    /// <param name="expectedBehind">The text between the last field's semicolon and the type's closing brace</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-010")]
+    [DataRow(" /* p\n       q */ /** e */\n    int a;\n", " /* p\n       q */ /** e */\n    int a;\n", DisplayName = "Comment behind the target")]
+    [DataRow(" int z; /* p\n       q */ /** e */\n    int a;\n", "\n    int z; /* p\n       q */ /** e */\n    int a;\n", DisplayName = "Comment behind a member on the target's line")]
+    [DataRow(" int z; /* p\n       q */ int a;\n", "\n    int z; /* p\n       q */ int a;\n", DisplayName = "Code of the member left out")]
+    [DataRow(" int z; /* p\n       q */ /** e */\n    int a;\n\n    // k\n", "\n    int z; /* p\n       q */ /** e */\n    int a;\n\n    // k\n", DisplayName = "Line comment in front of the closing brace")]
+    public async Task MemberLeftOutBehindTheTargetAndACommentOverSeveralLinesDoesNotRefuseTheInput(string behind, string expectedBehind)
+    {
+        var input = $"class C\n{{\n    int c, d;{behind}}}";
+        var expected = $"class C\n{{\n    int c;\n    int d;{expectedBehind}}}";
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that the target keeps its column and its value the columns below it when a member left out held the line break behind
+    /// a comment that spans several lines, and that the later field stands where the class's depth places a member
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-PIPE-017")]
+    [Requirement("FMT-PIPE-018")]
+    public async Task ColumnsOfTheTargetDoNotDependOnAMemberLeftOutBehindACommentOverSeveralLines()
+    {
+        const string input = """
+                             class C
+                             { /* p
+                                q */ /** e */
+                                 int a;
+                                   int c = System.Math.Max(1,
+                                                           2), d;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                { /* p
+                                   q */ /** e */
+                                    int a;
+                                      int c = System.Math.Max(1,
+                                                              2);
+                                    int d;
+                                }
+                                """;
+
+        await AssertNotRefused(input, "c", "C");
+        await AssertSplitsTarget(input, expected, "c", "C");
+    }
+
+    /// <summary>
+    /// Verifies that another shape the formatter refuses in the target is reported where it stands in the document when a member left
+    /// out held the line break behind a comment that spans several lines: that comment is not the shape
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-UNSUP-001")]
+    public async Task RefusedCommentInTheTargetIsReportedInsteadOfTheCommentInFrontOfAMemberLeftOut()
+    {
+        await AssertRefused("class C\n{ /* p\n   q */ /** e */\n    int a;\n    int /* r */ c, d;\n}", "c", "C", "/* r */");
+    }
+
+    /// <summary>
+    /// Verifies the other side: a comment that spans several lines with code behind its closing line refuses the input when that code
+    /// is the target or a member that shares a line with it, or the brace behind them, also when another such comment stands in front
+    /// of a member left out; the reported location is that of the comment with the code behind it
+    /// </summary>
+    /// <param name="members">The text between the type's name and the end of the document</param>
+    /// <param name="comment">The comment that is reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-039")]
+    [Requirement("FMT-UNSUP-026")]
+    [DataRow("{\n    int a;\n    /* r\n       s */ int y; int c, d;\n}", "/* r\n       s */", DisplayName = "In front of the member on the target's line")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    /* r\n       s */ int y; int c, d;\n}", "/* r\n       s */", DisplayName = "Behind a member left out that held a line break")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int y; /* r\n       s */ int c, d;\n}", "/* r\n       s */", DisplayName = "In front of the target")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    void M()\n    {\n        /* r\n           s */ M();\n    } int c, d;\n}", "/* r\n           s */", DisplayName = "Inside the member on the target's line")]
+    [DataRow("{ /* r\n       s */ int y; int c, d;\n    int a;\n}", "/* r\n       s */", DisplayName = "Behind the opening brace")]
+    [DataRow("{\n    int c, d; /* r\n       s */ int z;\n    int a;\n}", "/* r\n       s */", DisplayName = "In front of the member behind the target")]
+    [DataRow("{\n    int a;\n    int c, d; int z; /* r\n       s */ }", "/* r\n       s */", DisplayName = "In front of the closing brace")]
+    public async Task CommentOverSeveralLinesInFrontOfCodeThatReachesThePhasesRefusesTheInput(string members, string comment)
+    {
+        await AssertRefused($"class C\n{members}", "c", "C", comment);
+    }
+
+    /// <summary>
     /// Finds the field declaration that declares the variable with the given name
     /// </summary>
     /// <param name="root">The root to search</param>
@@ -1113,13 +1340,14 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
     /// <param name="inputWithLf">Input with LF line endings</param>
     /// <param name="variableName">A variable the target declares</param>
     /// <param name="typeName">The name of the context type</param>
-    /// <param name="shape">The text of the refused shape</param>
+    /// <param name="shape">The text of the refused shape, with LF line endings</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private async Task AssertRefused(string inputWithLf, string variableName, string typeName, string shape)
     {
         foreach (var endOfLine in _lineEndings)
         {
             var text = NormalizeLineEndings(inputWithLf, endOfLine);
+            var expectedShape = NormalizeLineEndings(shape, endOfLine);
             var (output, unsupported) = await FormatWithOutcome(text, variableName, typeName);
 
             Assert.AreEqual(text, output, $"The document must be returned unchanged under {DescribeLineEnding(endOfLine)} line endings.");
@@ -1127,7 +1355,7 @@ public class ReihitsuFormatterFieldSplitTests : FormatterTestsBase
             Assert.AreEqual(text,
                             (await unsupported.Location.SourceTree.GetTextAsync(TestContext.CancellationToken)).ToString(),
                             "The location must be in the caller's syntax tree.");
-            Assert.AreEqual(new TextSpan(text.IndexOf(shape, StringComparison.Ordinal), shape.Length),
+            Assert.AreEqual(new TextSpan(text.IndexOf(expectedShape, StringComparison.Ordinal), expectedShape.Length),
                             unsupported.Location.SourceSpan,
                             $"The location must be the shape under {DescribeLineEnding(endOfLine)} line endings.");
         }
