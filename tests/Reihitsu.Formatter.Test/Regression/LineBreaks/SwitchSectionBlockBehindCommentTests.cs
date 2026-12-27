@@ -21,7 +21,6 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-103")]
     [Requirement("FMT-BREAK-008")]
-    [Requirement("SHARED-COMMENT-012")]
     public void BlockBehindCommentsOfTheLabelsLineStartsTheLineBelow()
     {
         // Arrange
@@ -33,12 +32,8 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                      switch (x)
                                      {
                                          case 1: /* a */ /** b */ { A(); break; }
-                                         case 2: /* c
-                                             d */ { A(); break; }
-                                         case 3: /** e
-                                             f */ { A(); break; }
-                                         default: /* g
-                                             h */ /* i */ { A(); break; }
+                                         case 2: /** c */ { A(); break; }
+                                         default: /* d */ { A(); break; }
                                      }
                                  }
 
@@ -61,24 +56,14 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                                     break;
                                                 }
 
-                                            case 2: /* c
-                                                d */
+                                            case 2: /** c */
                                                 {
                                                     A();
 
                                                     break;
                                                 }
 
-                                            case 3: /** e
-                                                f */
-                                                {
-                                                    A();
-
-                                                    break;
-                                                }
-
-                                            default: /* g
-                                                h */ /* i */
+                                            default: /* d */
                                                 {
                                                     A();
 
@@ -118,8 +103,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                          case 2: /* c */
                                              /* d */ { A(); break; }
                                          case 3: // e
-                                             /* f
-                                             g */ { A(); break; }
+                                             /* f */ { A(); break; }
                                          case 4: /* h
                                              i */
                                              /* j */ { A(); break; }
@@ -127,8 +111,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                              { A(); break; }
                                          default:
                              #pragma warning disable CS0168
-                                             /** l
-                                             m */ { A(); break; }
+                                             /** l */ { A(); break; }
                                      }
                                  }
 
@@ -159,8 +142,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                                 }
 
                                             case 3: // e
-                                                /* f
-                                                g */ {
+                                                /* f */ {
                                                     A();
 
                                                     break;
@@ -183,8 +165,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
 
                                             default:
                                 #pragma warning disable CS0168
-                                                /** l
-                                                m */ {
+                                                /** l */ {
                                                     A();
 
                                                     break;
@@ -210,12 +191,10 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     /// <param name="expectedComments">The comments the formatter leaves on the label's line</param>
     [TestMethod]
     [Requirement("FMT-BREAK-103")]
-    [DataRow(" /* a */ /* b\n                c */ ", " /* a */ /* b\n                c */", DisplayName = "Several one-line comments then a tail")]
-    [DataRow(" /** a */ /* b\n                c */ ", " /** a */ /* b\n                c */", DisplayName = "Documentation comment then a tail")]
-    [DataRow(" /** a\n                b */ /** c\n                d */ ", " /** a\n                b */ /** c\n                d */", DisplayName = "Two comments over several lines")]
-    [DataRow(" /* a\n                b */", " /* a\n                b */", DisplayName = "Tail that touches the brace")]
+    [DataRow(" /* a */ /* b c */ ", " /* a */ /* b c */", DisplayName = "Two comments")]
+    [DataRow(" /** a */ /* b c */ ", " /** a */ /* b c */", DisplayName = "Documentation comment then a comment")]
     [DataRow(" /* a */", " /* a */", DisplayName = "One-line comment that touches the brace")]
-    [DataRow("\t/* a\n                b */\t", "    /* a\n                b */", DisplayName = "Tabs around the comment")]
+    [DataRow("\t/* a b */\t", "    /* a b */", DisplayName = "Tabs around the comment")]
     [DataRow(" /* a\n                b */ // c\n                ", " /* a\n                b */ // c", DisplayName = "Tail in front of a line comment")]
     [DataRow(" /* a\n                b */ /// c\n                ", " /* a\n                b */ /// c", DisplayName = "Tail in front of a triple-slash comment")]
     [DataRow(" /// c\n                ", " /// c", DisplayName = "Triple-slash comment")]
@@ -233,9 +212,9 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     [Requirement("FMT-BREAK-103")]
     [Requirement("FMT-SPACE-001")]
     [Requirement("FMT-SPACE-046")]
-    [DataRow("    /* a\n                b */", DisplayName = "Several spaces in front of the comment")]
-    [DataRow(" /* c\n                d */    /* e */", DisplayName = "Several spaces between two comments")]
-    [DataRow(" /* f\n                g *//* h */", DisplayName = "Two comments without a space")]
+    [DataRow("    /* a b */", DisplayName = "Several spaces in front of the comment")]
+    [DataRow(" /* c d */    /* e */", DisplayName = "Several spaces between two comments")]
+    [DataRow(" /* f g *//* h */", DisplayName = "Two comments without a space")]
     public void SpacingOfTheCommentsOfTheLabelsLineStaysAsWritten(string comments)
     {
         AssertGap(comments + " ", comments + "\n                ");
@@ -250,8 +229,6 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     [Requirement("FMT-BREAK-103")]
     [DataRow("\n                /** a */ ", DisplayName = "Documentation comment on a line of its own")]
     [DataRow(" // c\n                /** a */ ", DisplayName = "Documentation comment below a line comment")]
-    [DataRow("\n                /* a */ /* b\n                c */ ", DisplayName = "One-line comment in front of a tail")]
-    [DataRow("\n                /* a\n                b */ /* c */ ", DisplayName = "Tail in front of a one-line comment")]
     [DataRow(" /// t\n                /* c */ ", DisplayName = "Below a triple-slash comment")]
     [DataRow("\n                /** a */\n                ", DisplayName = "Own line below a documentation comment")]
     [DataRow(" /* a\n                b */\n                ", DisplayName = "Own line below a tail of the label's line")]
@@ -298,8 +275,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                              #if NOPE
                                              { A(); break; }
                              #else
-                                             /* a
-                                             b */ { A(); break; }
+                                             /* a b */ { A(); break; }
                              #endif
                                      }
                                  }
@@ -320,8 +296,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                 #if NOPE
                                                 { A(); break; }
                                 #else
-                                                /* a
-                                                b */ {
+                                                /* a b */ {
                                                     A();
 
                                                     break;
@@ -346,7 +321,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-103")]
-    public void LaidOutBlockBehindACommentTailStartsTheLineBelow()
+    public void LaidOutBlockBehindACommentOfTheLabelsLineStartsTheLineBelow()
     {
         // Arrange
         const string input = """
@@ -356,8 +331,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: /* a
-                                             b */ {
+                                         case 1: /* a b */ {
                                                  A();
 
                                                  break;
@@ -377,8 +351,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* a
-                                                b */
+                                            case 1: /* a b */
                                                 {
                                                     A();
 
@@ -413,16 +386,11 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: case 2: case 3: /* a
-                                             b */ { A(); break; }
-                                         case 4: /* c
-                                             d */ case 5: { A(); break; }
-                                         case int y when y > 9: /* e
-                                             f */ { A(); break; }
-                                         case int y when y > 5 /* g
-                                             h */ : { A(); break; }
-                                         default: /* i
-                                             j */ { A(); break; }
+                                         case 1: case 2: case 3: /* a b */ { A(); break; }
+                                         case 4: /* c d */ case 5: { A(); break; }
+                                         case int y when y > 9: /* e f */ { A(); break; }
+                                         case int y when y > 5 /* g h */ : { A(); break; }
+                                         default: /* i j */ { A(); break; }
                                      }
                                  }
 
@@ -440,16 +408,14 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                         {
                                             case 1:
                                             case 2:
-                                            case 3: /* a
-                                                b */
+                                            case 3: /* a b */
                                                 {
                                                     A();
 
                                                     break;
                                                 }
 
-                                            case 4: /* c
-                                                d */
+                                            case 4: /* c d */
                                             case 5:
                                                 {
                                                     A();
@@ -457,24 +423,21 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                                     break;
                                                 }
 
-                                            case int y when y > 9: /* e
-                                                f */
+                                            case int y when y > 9: /* e f */
                                                 {
                                                     A();
 
                                                     break;
                                                 }
 
-                                            case int y when y > 5 /* g
-                                                h */ :
+                                            case int y when y > 5 /* g h */ :
                                                 {
                                                     A();
 
                                                     break;
                                                 }
 
-                                            default: /* i
-                                                j */
+                                            default: /* i j */
                                                 {
                                                     A();
 
@@ -509,14 +472,10 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: /* a
-                                             b */ { A(); } break;
-                                         case 2: /* c
-                                             d */ { A(); } A(); break;
-                                         case 3: /* e
-                                             f */ { } break;
-                                         case 4: /* g
-                                             h */ { // i
+                                         case 1: /* a b */ { A(); } break;
+                                         case 2: /* c d */ { A(); } A(); break;
+                                         case 3: /* e f */ { } break;
+                                         case 4: /* g h */ { // i
                                              A(); break; }
                                      }
                                  }
@@ -533,15 +492,13 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* a
-                                                b */
+                                            case 1: /* a b */
                                                 {
                                                     A();
                                                 }
                                                 break;
 
-                                            case 2: /* c
-                                                d */
+                                            case 2: /* c d */
                                                 {
                                                     A();
                                                 }
@@ -549,14 +506,12 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                                 A();
                                                 break;
 
-                                            case 3: /* e
-                                                f */
+                                            case 3: /* e f */
                                                 {
                                                 }
                                                 break;
 
-                                            case 4: /* g
-                                                h */
+                                            case 4: /* g h */
                                                 { // i
                                                     A();
 
@@ -591,9 +546,7 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: /* a
-                                             b */ { switch (x) { case 2: /* c
-                                             d */ { A(); break; } } break; }
+                                         case 1: /* a b */ { switch (x) { case 2: /* c d */ { A(); break; } } break; }
                                      }
                                  }
 
@@ -609,13 +562,11 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* a
-                                                b */
+                                            case 1: /* a b */
                                                 {
                                                     switch (x)
                                                     {
-                                                        case 2: /* c
-                                                d */
+                                                        case 2: /* c d */
                                                             {
                                                                 A();
 
@@ -655,10 +606,8 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                  {
                                      switch (x)
                                      {
-                                         case 1: /* a
-                                             b */ { A(); A(); } break;
-                                         case 2: /* c
-                                             d */ A(); A(); break;
+                                         case 1: /* a b */ { A(); A(); } break;
+                                         case 2: /* c d */ A(); A(); break;
                                      }
                                  }
 
@@ -674,16 +623,14 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
                                     {
                                         switch (x)
                                         {
-                                            case 1: /* a
-                                                b */
+                                            case 1: /* a b */
                                                 {
                                                     A();
                                                     A();
                                                 }
                                                 break;
 
-                                            case 2: /* c
-                                                d */
+                                            case 2: /* c d */
                                                 {
                                                     A();
                                                     A();
@@ -716,7 +663,6 @@ public class SwitchSectionBlockBehindCommentTests : FormatterTestsBase
     [DataRow("; { switch (y) { case 1: A(); A(); break; } }", DisplayName = "Section block the formatter inserts")]
     [DataRow("; { switch (y) { case 1: /* a */ { A(); } break; } }", DisplayName = "Section block behind a comment of the label's line")]
     [DataRow("; { switch (y) { case 1:\n/* a */ { A(); } break; } }", DisplayName = "Section block behind a comment on its own line")]
-    [DataRow("; { switch (y) { case 1: /* a\n                    b */ { A(); } break; } }", DisplayName = "Section block behind the tail of a comment of the label's line")]
     [DataRow("switch (x) { case 2: ; { switch (y) { case 1: { A(); } break; } } break; }", DisplayName = "Empty statement in a switch section")]
     public void BlockBehindAnEmptyStatementThatHoldsASectionBlockIsStableInTheSecondRun(string statements)
     {

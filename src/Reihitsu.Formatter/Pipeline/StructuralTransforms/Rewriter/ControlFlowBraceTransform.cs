@@ -50,8 +50,9 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
 
     /// <summary>
     /// Wraps a statement in a block when it is not already braced. The block's braces carry only the separators the text
-    /// needs to parse back to the block (FMT-STRUCT-026): a line break behind the opening brace when a comment leads the
-    /// statement, a line break behind a single-line comment that ends the statement's trailing trivia without one, and a line
+    /// needs to parse back to the block and to hold no shape the formatter refuses (FMT-STRUCT-026): a line break behind the
+    /// opening brace when a comment leads the statement, a line break at the end of the statement's trailing trivia when it
+    /// ends without one behind a single-line comment or behind a comment that spans several lines (FMT-UNSUP-005), and a line
     /// break behind the closing brace when a comment or a directive leads the token that follows it. The statement keeps the
     /// comments around it together with the whitespace and line breaks the author wrote in front of and between them
     /// </summary>
@@ -69,7 +70,8 @@ internal sealed class ControlFlowBraceTransform : KeptPartSkippingRewriter
         }
 
         // The statement carries its comments as written; the later phases lay out the line breaks in front of the first
-        // comment's line, and the closing brace starts a new line exactly when the author ended the statement's line
+        // comment's line, and the closing brace starts a new line exactly when the author ended the statement's line or a
+        // comment at its end needs the line break
         var leadingTrivia = BlockWrapTriviaUtilities.GetCarriedLeadingTrivia(statement.GetLeadingTrivia(), keepBlankLinesAboveFirstComment: false);
         var normalizedStatement = statement.WithLeadingTrivia(leadingTrivia)
                                            .WithTrailingTrivia(BlockWrapTriviaUtilities.GetCarriedTrailingTrivia(statement.GetTrailingTrivia(),

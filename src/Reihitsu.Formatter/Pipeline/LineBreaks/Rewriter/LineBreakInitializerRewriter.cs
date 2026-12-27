@@ -437,7 +437,7 @@ internal sealed class LineBreakInitializerRewriter : CSharpSyntaxRewriter
 
         for (var armIndex = 1; armIndex < node.Arms.Count; armIndex++)
         {
-            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Arms[armIndex].GetFirstToken());
+            node = _gapNormalizer.NormalizeGapBeforeToken(node, node.Arms[armIndex].GetFirstToken());
         }
 
         return node;

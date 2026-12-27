@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 using Reihitsu.Core;
-using Reihitsu.Formatter.Pipeline.Core.Utilities;
 using Reihitsu.Formatter.Pipeline.LineBreaks.Utilities;
 
 namespace Reihitsu.Formatter.Pipeline.LineBreaks.Rewriter;
@@ -59,10 +58,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     /// Ensures sibling statements in a statement list start on separate lines (FMT-BREAK-006). An empty statement and the
     /// statement next to it are left as written, unless a statement rule of the blank-line phase separates the two by a blank
     /// line; which pairs it separates is read from <see cref="BlankLineSpacingPolicy"/>, the rule the blank-line phase applies,
-    /// so that phase, which runs later, adds only the blank line. For such a pair, when the multi-line comment starts on the
-    /// previous statement's line, a statement behind its last line does not start its line although a line break lies in the
-    /// gap (SHARED-COMMENT-012), so it is moved onto the line below the comment here, and the blank-line phase never writes
-    /// the line break that ends the line in front of it. A comment that starts its own line is not handled here. Other pairs whose gap already holds a line break are left as written
+    /// so that phase, which runs later, adds only the blank line. A pair whose gap already holds a line break is left as written
     /// </summary>
     /// <typeparam name="TNode">The syntax node type owning the statement list</typeparam>
     /// <param name="node">The node owning the statement list</param>
@@ -84,12 +80,10 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
 
         for (var statementIndex = 1; statementIndex < statements.Length; statementIndex++)
         {
-            var requiresBlankLine = BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statementIndex - 1],
-                                                                                              statements[statementIndex]);
-
             if ((statements[statementIndex - 1] is EmptyStatementSyntax
                  || statements[statementIndex] is EmptyStatementSyntax)
-                && requiresBlankLine == false)
+                && BlankLineSpacingPolicy.RequiresBlankLineBetweenStatements(statements[statementIndex - 1],
+                                                                             statements[statementIndex]) == false)
             {
                 continue;
             }
@@ -97,20 +91,10 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
             var previousToken = statements[statementIndex - 1].GetLastToken();
             var currentToken = statements[statementIndex].GetFirstToken();
 
-            if (TokenGapUtilities.HasLineBreakBetween(previousToken, currentToken) == false)
+            if (SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, currentToken) == false)
             {
                 statements[statementIndex] = _gapNormalizer.NormalizeGapBeforeToken(statements[statementIndex], currentToken);
                 modified = true;
-            }
-            else if (requiresBlankLine)
-            {
-                var placedStatement = _gapNormalizer.EnsureTokenStartsLine(statements[statementIndex], currentToken);
-
-                if (placedStatement != statements[statementIndex])
-                {
-                    statements[statementIndex] = placedStatement;
-                    modified = true;
-                }
             }
         }
 
@@ -129,7 +113,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     {
         for (var sectionIndex = 1; sectionIndex < node.Sections.Count; sectionIndex++)
         {
-            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Sections[sectionIndex].GetFirstToken());
+            node = _gapNormalizer.NormalizeGapBeforeToken(node, node.Sections[sectionIndex].GetFirstToken());
         }
 
         return node;
@@ -148,13 +132,13 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     {
         for (var labelIndex = 1; labelIndex < node.Labels.Count; labelIndex++)
         {
-            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Labels[labelIndex].GetFirstToken());
+            node = _gapNormalizer.NormalizeGapBeforeToken(node, node.Labels[labelIndex].GetFirstToken());
         }
 
         if (node.Statements.Count > 0
             && (node.Statements[0] is EmptyStatementSyntax or BlockSyntax) == false)
         {
-            node = _gapNormalizer.EnsureTokenStartsLine(node, node.Statements[0].GetFirstToken());
+            node = _gapNormalizer.NormalizeGapBeforeToken(node, node.Statements[0].GetFirstToken());
         }
 
         return node;
@@ -363,7 +347,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
     /// <inheritdoc/>
     /// <remarks>
     /// The opening brace of a block that is the section's first statement starts the line below the comments that belong to the
-    /// label's line, and stays where it stands behind a line break outside a comment's text (FMT-BREAK-103)
+    /// label's line, and stays where it stands behind a line break (FMT-BREAK-103)
     /// </remarks>
     public override SyntaxNode VisitSwitchSection(SwitchSectionSyntax node)
     {
@@ -385,7 +369,7 @@ internal sealed class LineBreakBlockRewriter : CSharpSyntaxRewriter
         // opening brace, so that brace (behind an empty statement, say) is not moved in one run and left in another
         if (node.Statements.Count > 0 && node.Statements[0] is BlockSyntax block)
         {
-            node = _bracePlacer.NormalizeContainedBlock(node, block, _gapNormalizer.EnsureTokenStartsLine);
+            node = _bracePlacer.NormalizeContainedBlock(node, block);
         }
 
         return node;

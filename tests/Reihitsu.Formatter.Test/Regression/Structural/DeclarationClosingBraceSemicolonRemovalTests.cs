@@ -1438,9 +1438,9 @@ public class DeclarationClosingBraceSemicolonRemovalTests : FormatterTestsBase
     /// <param name="expected">The two classes without the semicolon</param>
     [TestMethod]
     [Requirement("FMT-STRUCT-031")]
-    [DataRow("class C\n{\n    int _x;\n}\n/* a\n   b */ ; class D\n{\n    int _y;\n}",
-             "class C\n{\n    int _x;\n}\n\n/* a\n   b */ class D\n{\n    int _y;\n}",
-             DisplayName = "comment on several lines ending on the semicolon's line")]
+    [DataRow("class C\n{\n    int _x;\n}\n/* a */ ; class D\n{\n    int _y;\n}",
+             "class C\n{\n    int _x;\n}\n\n/* a */ class D\n{\n    int _y;\n}",
+             DisplayName = "comment on the semicolon's line")]
     [DataRow("class C\n{\n    int _x;\n}\n/* g */ ; // h\nclass D\n{\n    int _y;\n}",
              "class C\n{\n    int _x;\n}\n\n/* g */ // h\nclass D\n{\n    int _y;\n}",
              DisplayName = "line comment behind a comment on the semicolon's line")]

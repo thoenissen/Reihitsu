@@ -936,14 +936,15 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
     }
 
     /// <summary>
-    /// Verifies that the fix lays out an object creation whose member holds a complex element behind the last line of a
-    /// multi-line comment as the formatter lays out the whole document
+    /// Verifies that an object creation whose member holds a complex element behind the closing line of a comment that spans several lines
+    /// is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5301-004")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyCreationWithComplexElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
+    [Requirement("SHARED-FIX-010")]
+    [Requirement("RH5301-001")]
+    public async Task VerifyCreationWithComplexElementBehindTheLastLineOfAMultiLineCommentIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -969,7 +970,8 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -1900,6 +1902,36 @@ public class RH5301ObjectInitializerShouldBeFormattedCorrectlyAnalyzerTests : Ba
 
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\n");
         await VerifyCodeFixWithEndOfLine(testData, fixedData, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that an initializer whose closing brace stands behind the closing line of a comment that spans several lines is reported, and the formatter refuses the
+    /// code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5301-001")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task InitializerWithItsClosingBraceBehindTheClosingLineOfACommentIsReportedWithoutFix()
+    {
+        const string source = """
+                              class C
+                              {
+                                  int P { get; set; }
+
+                                  object M()
+                                  {
+                                      return {|RH5301:new C
+                                             {
+                                                 P = 1
+                                          /* one
+                                          two */ }|};
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     #endregion // Tests

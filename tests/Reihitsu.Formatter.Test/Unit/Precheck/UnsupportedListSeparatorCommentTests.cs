@@ -318,7 +318,7 @@ public class UnsupportedListSeparatorCommentTests : FormatterTestsBase
     [DataRow("        Foo(1 /* one */, 2,\n            3);", DisplayName = "Block comment in front of a comma on the element's line of a wrapped list")]
     [DataRow("        Foo(1\n            , 2);", DisplayName = "Comma-first argument list without a comment")]
     [DataRow("        Foo(1\n            ,\n            // c\n            2);", DisplayName = "Comment line behind a comma alone on its line")]
-    [DataRow("        Foo(1, /* a\n            b */ 2);", DisplayName = "Multi-line comment behind a comma")]
+    [DataRow("        Foo(1, /* a\n            b */\n            2);", DisplayName = "Multi-line comment behind a comma")]
     [DataRow("        var t = typeof(Dictionary<\n,>);", DisplayName = "Omitted type argument without a comment")]
     [DataRow("        int[] a = { 1,\n#if X\n            2,\n#endif\n            3 };", DisplayName = "Comma at the end of its line in front of a directive")]
     [DataRow("        Foo(a, // c\n            b);", DisplayName = "Line comment behind a comma")]

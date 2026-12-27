@@ -889,13 +889,15 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
     }
 
     /// <summary>
-    /// Verifies that the member behind the target starts the next line with its documentation comment when the gap behind
-    /// the target holds a documentation comment that spans lines, and that no blank line is written above it
+    /// Verifies that a combined field that shares a line with a member behind the closing line of a comment that spans several lines
+    /// is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("RH7101-004")]
-    public async Task FixStartsTheMemberBehindADocumentationCommentThatSpansLinesInTheGapBehindOnTheNextLine()
+    public async Task FieldInFrontOfAMemberBehindADocumentationCommentThatSpansLinesIsReportedWithoutFix()
     {
         const string source = """
                               class C
@@ -905,30 +907,8 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                               }
                               """;
 
-        const string fixedSource = """
-                                   class C
-                                   {
-                                       private int _x;
-                                       private int _y;
-                                       /** c
-                                          d */ private int _q;
-                                   }
-                                   """;
-
-        const string formattedSource = """
-                                       class C
-                                       {
-                                           private int _x;
-                                           private int _y;
-
-                                           /** c
-                                              d */ private int _q;
-                                       }
-                                       """;
-
-        await Verify(source, fixedSource);
-        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
-        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     /// <summary>
@@ -996,7 +976,19 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                                    }
                                    """;
 
+        const string formattedSource = """
+                                       class C
+                                       {
+                                           private int _x;
+                                           private int _y;
+
+                                           /** f */ private int _q;
+                                       }
+                                       """;
+
         await Verify(source, fixedSource);
+        await AssertSingleFixUnderBothLineEndings(source, fixedSource, "_y");
+        AssertFormattingAddsOnlyBlankLines(source, fixedSource, formattedSource);
     }
 
     /// <summary>
@@ -2988,6 +2980,230 @@ public class RH7101DoNotCombineFieldsCommentAndDirectiveTests : BatchCodeFixTest
                          test.FixedState.MarkupHandling = MarkupMode.Allow;
                          test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
                      });
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the formatter removes the semicolon behind the class, and a comment starts the line in
+    /// its layout, so the first field keeps its place, and the second line of its attribute list stays aligned with the first
+    /// argument, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFieldBehindACommentAndARemovedSemicolonKeepsItsPlace(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  class D
+                                  {
+                                      int a;
+                                  } // c
+                                  ; /* d */ [System.Obsolete("a",
+                                                             false)]
+                                  private int _x, {|RH7101:_y|};
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       class D
+                                       {
+                                           int a;
+                                       } // c
+                                       ; /* d */ [System.Obsolete("a",
+                                                                  false)]
+                                       private int _x;
+                                       [System.Obsolete("a",
+                                                        false)]
+                                       private int _y;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the formatter removes the semicolon behind the class, and no comment stands behind it,
+    /// so the first field starts the next line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleFieldBehindARemovedSemicolonStartsTheNextLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  class D
+                                  {
+                                      int a;
+                                  } // c
+                                  ; [System.Obsolete("a",
+                                                     false)]
+                                  private int _x, {|RH7101:_y|};
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       class D
+                                       {
+                                           int a;
+                                       } // c
+                                       ;
+                                       [System.Obsolete("a",
+                                                        false)]
+                                       private int _x;
+                                       [System.Obsolete("a",
+                                                        false)]
+                                       private int _y;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the second argument in the value of a first field that keeps its place stays aligned with the first argument,
+    /// under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task ValueOfAFieldThatKeepsItsPlaceStaysAligned(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  class D
+                                  {
+                                      int a;
+                                  } // c
+                                  ; /* d */ private int _x = System.Math.Max(1,
+                                                                             2), {|RH7101:_y|};
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       class D
+                                       {
+                                           int a;
+                                       } // c
+                                       ; /* d */ private int _x = System.Math.Max(1,
+                                                                                  2);
+                                       private int _y;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a first field keeps its place, with the second line of its attribute list aligned with the first argument, in
+    /// every form of the gap that holds a line break only once the semicolon in front of the field is removed
+    /// </summary>
+    /// <param name="front">The type in front of the target, up to the target's first token</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n    /* c */ ; ", DisplayName = "Comment in front of the semicolon on its line")]
+    [DataRow("    class D\n    {\n        int a;\n    } /* c */\n    ; /* d */ ", DisplayName = "Delimited comment behind the brace")]
+    [DataRow("    class D\n    {\n        int a;\n    } /* c\n       e */\n    ; /* d */ ", DisplayName = "Comment over several lines behind the brace")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n    // c\n    ; /* d */ ", DisplayName = "Comment on a line of its own")]
+    [DataRow("    class D\n    {\n        int a;\n    }\n#pragma warning disable CS0169\n    ; /* d */ ", DisplayName = "Directive in front of the semicolon")]
+    [DataRow("    class D\n    {\n    } // c\n    ; /* d */ ", DisplayName = "Empty class")]
+    [DataRow("    struct D\n    {\n        int a;\n    } // c\n    ; /* d */ ", DisplayName = "Struct")]
+    [DataRow("    enum D\n    {\n        A\n    } // c\n    ; /* d */ ", DisplayName = "Enum")]
+    public async Task FieldKeepsItsPlaceInEveryGapWithALineBreakInFrontOfTheRemovedSemicolon(string front)
+    {
+        const string attributeStart = "[System.Obsolete(";
+
+        var firstLine = front.Split('\n')[^1];
+        var alignment = new string(' ', firstLine.Length + attributeStart.Length);
+        var source = $"class C\n{{\n{front}{attributeStart}\"a\",\n{alignment}false)]\n    private int _x, {{|RH7101:_y|}};\n}}";
+        var fixedSource = $"class C\n{{\n{front}{attributeStart}\"a\",\n{alignment}false)]\n    private int _x;\n    {attributeStart}\"a\",\n                     false)]\n    private int _y;\n}}";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that Fix All splits two fields that keep their places in one iteration, and that each keeps its attribute list
+    /// aligned, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-029")]
+    [Requirement("FMT-PIPE-017")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixAllKeepsThePlaceOfEveryFieldBehindARemovedSemicolon(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  class D
+                                  {
+                                      int a;
+                                  } // c
+                                  ; /* d */ [System.Obsolete("a",
+                                                             false)]
+                                  private int _x, {|RH7101:_y|};
+
+                                  class E
+                                  {
+                                      int a;
+                                  } // c
+                                  ; /* d */ [System.Obsolete("a",
+                                                             false)]
+                                  private int _v, {|RH7101:_w|};
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       class D
+                                       {
+                                           int a;
+                                       } // c
+                                       ; /* d */ [System.Obsolete("a",
+                                                                  false)]
+                                       private int _x;
+                                       [System.Obsolete("a",
+                                                        false)]
+                                       private int _y;
+
+                                       class E
+                                       {
+                                           int a;
+                                       } // c
+                                       ; /* d */ [System.Obsolete("a",
+                                                                  false)]
+                                       private int _v;
+                                       [System.Obsolete("a",
+                                                        false)]
+                                       private int _w;
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
     }
 
     #endregion // Tests

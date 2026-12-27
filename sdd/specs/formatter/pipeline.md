@@ -5,7 +5,7 @@
 | ID prefix | FMT-PIPE |
 | Status | Active |
 | Code owners | `ReihitsuFormatter`, `FormattingPipeline`, `IFormattingPhase`, `PreparationPhase`, `FormattingContext`, `RootConstructs`, `RootConstructsExtensions`, `TriviaFact`, `FluentChainBoundary`, `ReihitsuFormatterHelpers`, `LanguageVersionResolver`, `LineEndingUtilities`, `BlockWrapTriviaUtilities`, `KeptParts`, `KeptLinesAbove`, `KeptPartSkippingRewriter`, `KeptPartLayout`, `FormattingContextObserverScope` |
-| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-COMMENT-012, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, SHARED-USING-012, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-EOL-005, FMT-EOL-006, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-USING-003, FMT-USING-006, FMT-USING-010, FMT-USING-011, FMT-USING-013 |
+| Uses | CLI-021, CLI-025, CLI-026, PLAY-009, RH3208-003, RH5110-003, RH5111-006, RH5303-005, RH5403-003, RH6025-001, RH7101-006, RH7201-004, SHARED-ATTR-018, SHARED-BLANK-002, SHARED-BLANK-008, SHARED-CHAIN-001, SHARED-CHAIN-003, SHARED-COMMENT-006, SHARED-DIAG-001, SHARED-DOC-004, SHARED-FIX-001, SHARED-FIX-003, SHARED-FIX-005, SHARED-FIX-006, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-009, SHARED-FIX-010, SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-013, SHARED-FIX-014, SHARED-FIX-015, SHARED-LIMIT-003, SHARED-USING-009, SHARED-USING-010, SHARED-USING-012, FMT-BLANK-001, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-013, FMT-BLANK-014, FMT-BLANK-018, FMT-BREAK-001, FMT-BREAK-002, FMT-BREAK-006, FMT-BREAK-007, FMT-BREAK-011, FMT-BREAK-012, FMT-BREAK-013, FMT-BREAK-014, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-019, FMT-BREAK-021, FMT-BREAK-022, FMT-BREAK-026, FMT-BREAK-027, FMT-BREAK-029, FMT-BREAK-031, FMT-BREAK-032, FMT-BREAK-033, FMT-BREAK-036, FMT-BREAK-042, FMT-BREAK-044, FMT-BREAK-046, FMT-BREAK-058, FMT-BREAK-075, FMT-BREAK-077, FMT-BREAK-079, FMT-BREAK-080, FMT-BREAK-081, FMT-BREAK-088, FMT-BREAK-095, FMT-BREAK-098, FMT-BREAK-099, FMT-BREAK-100, FMT-BREAK-101, FMT-CLEAN-001, FMT-CLEAN-004, FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008, FMT-CLEAN-010, FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-001, FMT-DOC-003, FMT-DOC-005, FMT-DOC-006, FMT-DOC-008, FMT-DOC-009, FMT-DOC-010, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-DOC-014, FMT-DOC-016, FMT-DOC-017, FMT-DOC-018, FMT-DOC-019, FMT-DOC-020, FMT-EOL-001, FMT-EOL-002, FMT-EOL-003, FMT-EOL-004, FMT-EOL-005, FMT-EOL-006, FMT-INDENT-002, FMT-INDENT-003, FMT-INDENT-004, FMT-INDENT-006, FMT-INDENT-007, FMT-INDENT-008, FMT-INDENT-009, FMT-INDENT-010, FMT-INDENT-012, FMT-INDENT-018, FMT-INDENT-022, FMT-INDENT-023, FMT-INDENT-024, FMT-INDENT-028, FMT-INDENT-029, FMT-INDENT-030, FMT-INDENT-034, FMT-RAW-001, FMT-RAW-005, FMT-RAW-007, FMT-RAW-010, FMT-SPACE-002, FMT-SPACE-008, FMT-SPACE-042, FMT-SPACE-046, FMT-STRUCT-001, FMT-STRUCT-004, FMT-STRUCT-006, FMT-STRUCT-017, FMT-STRUCT-018, FMT-STRUCT-021, FMT-STRUCT-022, FMT-STRUCT-026, FMT-STRUCT-030, FMT-STRUCT-031, FMT-SWITCH-001, FMT-SWITCH-003, FMT-SWITCH-008, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-UNSUP-001, FMT-UNSUP-002, FMT-UNSUP-003, FMT-UNSUP-004, FMT-UNSUP-005, FMT-UNSUP-007, FMT-UNSUP-010, FMT-UNSUP-011, FMT-UNSUP-017, FMT-UNSUP-020, FMT-UNSUP-026, FMT-USING-003, FMT-USING-006, FMT-USING-010, FMT-USING-011, FMT-USING-013 |
 
 This spec covers what holds for the formatter as a whole: the public entry points, the fixed phase order, and the invariants every phase must keep. What an individual phase decides is specified in that phase's own spec.
 
@@ -401,19 +401,19 @@ e";
 }
 ```
 
-Example — a file whose only line break stands inside a `/* */` comment; every line break the formatter writes is `\r\n`, on every machine:
+Example — a file whose only line break stands inside a `/* */` comment behind its code; every line break the formatter writes is `\r\n`, on every machine:
 
 ```csharp
-/* a␍
-   b */ enum E { A }
+enum E { A } /* a␍
+   b */
 ```
 
 ```csharp
-/* a␍
-   b */ enum E␍
+enum E␍
 {␍
     A␍
-}
+} /* a␍
+   b */
 ```
 
 Example — the Unicode terminators count like a lone `\r` (not shown as blocks because the characters are invisible; the input is written as a C# string): the input `"class C\u2028{\u2028void M(){}\u2028int x;\r\n}"` has three U+2028 line breaks and one `\r\n`, so `\n` outnumbers `\r\n`, and the result is the second block of the first example above, with every line break `\n`. The same holds with U+0085 or U+2029 in place of U+2028. With `\r\n` in place of the third U+2028, the count is a tie and every line break of the result is `\r\n`.
@@ -2986,7 +2986,7 @@ A phase MUST NOT decide whether two tokens with text stand on one line, or where
 
 Whether two tokens with text stand on one line is decided by the phases up to and including the switch-brace phase, before the blank-line phase (FMT-PIPE-001). The blank-line phase adds and removes only blank lines, between lines those phases have already broken, so it decides each blank line on the lines the output keeps. The phases after it MUST NOT change whether two tokens with text stand on one line and MUST NOT add or remove a blank line between them. The line breaks the wrap by width adds behind a complete run of the phases are the one exception: the phases then run again on the wrapped document, so each of them again decides on the lines the output keeps (FMT-PIPE-042). The line breaks the cleanup phase removes in front of the end-of-file token and at the end of a node-level root (FMT-CLEAN-005, FMT-CLEAN-007, FMT-CLEAN-008) are outside this requirement: the end-of-file token has no text, and nothing stands behind a root's last token.
 
-Why: A phase that predicts a later phase's line breaks or blank lines makes one decision in two places, as FMT-PIPE-001 states for columns, and every difference between the prediction and the later phase is output that the next run changes again (FMT-PIPE-004). With the blank-line phase in front of the line-break phase, a blank line that depends on where a line breaks had to be decided before the line broke: the blank-line phase wrote the line break that ends a statement's or a section's line itself, a decision FMT-BREAK-006 and FMT-BREAK-033 give the line-break phase, the blank-line phase predicted where the line-break phase would break a chain link off the closing line of a comment that spans several lines (FMT-BLANK-018), and the switch-brace phase, which inserts its blocks after both layout phases, had to carry blank lines that the blank-line phase had decided before the blocks existed. A shared statement of a condition is not such a prediction: both phases read the same rule from the syntax in front of them, so they cannot disagree.
+Why: A phase that predicts a later phase's line breaks or blank lines makes one decision in two places, as FMT-PIPE-001 states for columns, and every difference between the prediction and the later phase is output that the next run changes again (FMT-PIPE-004). With the blank-line phase in front of the line-break phase, a blank line that depends on where a line breaks had to be decided before the line broke: the blank-line phase wrote the line break that ends a statement's or a section's line itself, a decision FMT-BREAK-006 and FMT-BREAK-033 give the line-break phase, and the switch-brace phase, which inserts its blocks after both layout phases, had to carry blank lines that the blank-line phase had decided before the blocks existed. A shared statement of a condition is not such a prediction: both phases read the same rule from the syntax in front of them, so they cannot disagree.
 
 Example — sections on one line get their own lines from the line-break phase and the blank line behind `break` from the blank-line phase, in one run:
 
@@ -3143,7 +3143,7 @@ The fields MUST NOT share a line with another member of the context, as SHARED-F
 - When another member stands behind the target on the target's last line, that member MUST start the next line: the whitespace between the last field and that member MUST be replaced by a line break and the indentation the phases lay out there, and the member keeps everything else as it stands, its leading trivia included.
 - What stands in such a gap stays with the token whose trivia it is. A comment in the trailing trivia of the token in front of the gap — the last token of the other member in front, or of the target — stays where it stands, behind that token, and only the whitespace behind the comment is replaced. A documentation comment behind the target is leading trivia of the token behind the gap and goes with its member onto the next line: it starts the other member's line. A documentation comment in front of the target, also one written behind the code of the member in front, is a documentation comment of the target (SHARED-DOC-004), and the split refuses a documented declaration (FMT-STRUCT-030), so no target this requirement covers has one.
 - The gap gets exactly one line break and no blank line, also where document-level formatting writes a blank line there (SHARED-FIX-006). No whitespace is left at the end of a line.
-- Whether another member stands on the target's first or last line is a result of the phases, read from the context as they lay it out; the entry point does not decide it again from the gap in the document (FMT-PIPE-001). It is a question only where nothing in the gap starts a line in the document: no line break in the gap separates the token in front of it — the last token of the other member in front, or of the target — from the token behind it — the target's first token, or the first token of the member behind the target. The line breaks that count are those SHARED-BLANK-008 counts: an end-of-line, and the line break that ends a `///` comment or a directive; a line break inside the text of a comment that spans lines does not count (SHARED-BLANK-002). Where something in the gap starts a line — the first token behind the gap, or a comment or documentation comment in front of it — the target's leading trivia and the trivia behind the target stay as they stand (FMT-PIPE-018, FMT-PIPE-010), also where the token behind the gap does not start its line, such as `private` in `_y;⏎    /** q */ private int _q;`. Where the question arises, the first field, or the member behind the target, starts the next line exactly when, in the context as the phases lay it out, its first token or a documentation comment in its leading trivia starts a line, and keeps its place when neither does. Two phases start such a line: the documentation-comment phase starts the line of a documentation comment written behind code that documents the member behind it (FMT-DOC-001), and the line-break phase starts a member's line where the gap holds no line break (FMT-BREAK-007). So a gap whose comments each start and end on one line, such as `_p; /* c */ private int _x, _y;`, puts both on one line; a gap that holds a documentation comment puts the member it documents on the next line, also when a comment in the gap spans lines; and a member behind the closing `*/` of a comment that spans lines, with no documentation comment between, keeps its place (SHARED-COMMENT-012). See the examples below.
+- Whether another member stands on the target's first or last line is a result of the phases, read from the context as they lay it out; the entry point does not decide it again from the gap in the document (FMT-PIPE-001). It is a question only where nothing in the gap starts a line in the document: no line break in the gap separates the token in front of it — the last token of the other member in front, or of the target — from the token behind it — the target's first token, or the first token of the member behind the target. The line breaks that count are those SHARED-BLANK-008 counts: an end-of-line, and the line break that ends a `///` comment or a directive. Neither the target nor the member behind it stands on the closing line of a comment that spans several lines, behind its `*/`, when the context holds both: the formatter refuses such a context (FMT-UNSUP-026). Where something in the gap starts a line — the first token behind the gap, or a comment or documentation comment in front of it — the target's leading trivia and the trivia behind the target stay as they stand (FMT-PIPE-018, FMT-PIPE-010), also where the token behind the gap does not start its line, such as `private` in `_y;⏎    /** q */ private int _q;`. Where the question arises, the first field, or the member behind the target, starts the next line exactly when, in the context as the phases lay it out, its first token or a documentation comment in its leading trivia starts a line, and keeps its place when neither does. Two phases start such a line: the documentation-comment phase starts the line of a documentation comment written behind code that documents the member behind it (FMT-DOC-001), and the line-break phase starts a member's line where the gap holds no line break (FMT-BREAK-007). So a gap whose comments each start and end on one line, such as `_p; /* c */ private int _x, _y;`, puts both on one line; a gap that holds a documentation comment puts the member it documents on the next line. The first field keeps its place where the gap the phases lay out holds a line break that the gap in the document does not, and an ordinary comment stands between that line break and the field: the structural phase removes the `;` behind the closing brace of a type in front of the target (FMT-STRUCT-031), so a line break in front of that `;` comes to stand in the gap, the line-break phase has no line to start there, and the comment, not the field, starts the line. With no comment behind the `;` and the line break directly in front of the field, the field starts its line in that layout, and so starts the next line in the document. See the examples below.
 
 A target behind or in front of a token that is not a member, such as the `{` or the `}` of its type, keeps its line.
 
@@ -3236,23 +3236,76 @@ class C
 }
 ```
 
-Example — a comment that spans lines in each gap: document-level formatting leaves `private int _x` behind `b */` and `private int _q` behind `d */`, so the first field keeps the target's line and column, `_q` keeps its place, and only the later field `_y` starts a line of its own:
+Example — a first field that keeps its place: the phases remove the `;` of `D`, and `/* d */` starts the line in their layout, so the field stays behind the `;` in the document. Its first token keeps its column, and the attribute's second argument stays aligned with the first (FMT-PIPE-017):
 
 ```csharp
 class C
 {
-    private int _p; /* a
-       b */ private int _x, _y; /* c
-       d */ private int _q;
+    class D
+    {
+        int a;
+    } // c
+    ; /* d */ [System.Obsolete("a",
+                               false)]
+    private int _x, _y;
 }
 ```
 
 ```csharp
 class C
 {
+    class D
+    {
+        int a;
+    } // c
+    ; /* d */ [System.Obsolete("a",
+                               false)]
+    private int _x;
+    [System.Obsolete("a",
+                     false)]
+    private int _y;
+}
+```
+
+Example — the other side: without `/* d */`, the field starts its line in the phases' layout, so it starts the next line:
+
+```csharp
+class C
+{
+    class D
+    {
+        int a;
+    } // c
+    ; [System.Obsolete("a",
+                       false)]
+    private int _x, _y;
+}
+```
+
+```csharp
+class C
+{
+    class D
+    {
+        int a;
+    } // c
+    ;
+    [System.Obsolete("a",
+                     false)]
+    private int _x;
+    [System.Obsolete("a",
+                     false)]
+    private int _y;
+}
+```
+
+Example — a comment that spans lines in a gap, with code behind its `*/`: the member that shares a line with the target reaches the phases with it (FMT-PIPE-039), so the context holds the shape, and the entry point returns the document unchanged and reports it as unsupported (FMT-UNSUP-026):
+
+```csharp
+class C
+{
     private int _p; /* a
-       b */ private int _x;
-    private int _y; /* c
+       b */ private int _x, _y; /** c
        d */ private int _q;
 }
 ```
@@ -3272,88 +3325,6 @@ class C
     private int _x;
     private int _y;
     /** Q. */ private int _q;
-}
-```
-
-Example — a documentation comment that spans lines behind the target: the documentation-comment phase starts its line (FMT-DOC-001), so `_q` starts the next line with it, its later line stays as it stands, and no blank line is written above it:
-
-```csharp
-class C
-{
-    private int _x, _y; /** c
-       d */ private int _q;
-}
-```
-
-```csharp
-class C
-{
-    private int _x;
-    private int _y;
-    /** c
-       d */ private int _q;
-}
-```
-
-Example — a comment that spans lines and then a documentation comment behind the target: the comment stays behind `_y;`, and the documentation comment starts the next line with its member, as in the example above; `_q` does not keep its place behind `e */`, because the documentation comment between starts a line:
-
-```csharp
-class C
-{
-    private int _x, _y; /* d
-       e */ /** f */ private int _q;
-}
-```
-
-```csharp
-class C
-{
-    private int _x;
-    private int _y; /* d
-       e */
-    /** f */ private int _q;
-}
-```
-
-Example — a one-line comment and then a documentation comment that spans lines behind the target:
-
-```csharp
-class C
-{
-    private int _x, _y; /* d */ /** e
-       f */ private int _q;
-}
-```
-
-```csharp
-class C
-{
-    private int _x;
-    private int _y; /* d */
-    /** e
-       f */ private int _q;
-}
-```
-
-Example — a comment that spans lines and then a documentation comment that spans lines behind the target:
-
-```csharp
-class C
-{
-    private int _x, _y; /* e
-       f */ /** g
-       h */ private int _q;
-}
-```
-
-```csharp
-class C
-{
-    private int _x;
-    private int _y; /* e
-       f */
-    /** g
-       h */ private int _q;
 }
 ```
 
@@ -3440,11 +3411,12 @@ When the target of `FormatNodeInDocumentWithContextAsync` is a field declaration
 The precheck runs on that input (FMT-UNSUP-002), so:
 
 - a shape the formatter refuses in a member left out, also in a type nested in it, MUST NOT refuse the input;
-- a shape the formatter refuses in the target, in a member that shares a line with it, or among the type's own tokens refuses the input as before (FMT-UNSUP-001).
+- a shape the formatter refuses in the target, in a member that shares a line with it, or among the type's own tokens refuses the input as before (FMT-UNSUP-001);
+- leaving out a member MUST NOT make the input hold the shape of FMT-UNSUP-026. Where a member left out stands in the document between a delimited comment that reaches the phases and spans several lines and the next token with text that reaches them, that token does not stand on the comment's closing line in the input: a line break stands between the two there. This holds whether the document's line break behind the `*/` belonged to the member left out, or the member's own code stands behind the `*/`. Where no member left out stands between the two, the input holds there what the document holds, and code behind the `*/` refuses it.
 
 The facts of FMT-PIPE-024 are still those of the context as it stands in the document, and FMT-PIPE-029 writes the fields back as it states, so the fields written back are the same whatever the members left out hold.
 
-Why: Of the context, FMT-PIPE-029 writes back only the fields the split makes of the target. Their layout is decided from the target, the facts about the context's place in the document (FMT-PIPE-017, FMT-PIPE-024), and, where another member shares the target's line, from the phases' layout of that member and of the gap (FMT-PIPE-029); a member on a line of its own decides none of it. Formatting such a member anyway made a shape the formatter refuses anywhere in the type refuse the split of every combined field of the type, although the shape has nothing to do with the field, and the maintainer wants the RH7101 fix not to depend on the rest of the type. Leaving the member out, rather than letting the phases see a shape they no longer guard against, keeps the precheck's contract: it runs on exactly what the phases receive, and no phase receives a refused shape (FMT-UNSUP-001, FMT-UNSUP-002). A member that shares a line stays, because whether it, or the first field, starts the next line is the phases' decision, read from their layout of it, which FMT-PIPE-029 does not predict. The type's own tokens stay, because the structural phase splits only a member of a type (FMT-STRUCT-021), and standing in for them with tokens the document does not hold would be a type the formatter makes up; a refused shape among them, next to a combined field, is rare.
+Why: Of the context, FMT-PIPE-029 writes back only the fields the split makes of the target. Their layout is decided from the target, the facts about the context's place in the document (FMT-PIPE-017, FMT-PIPE-024), and, where another member shares the target's line, from the phases' layout of that member and of the gap (FMT-PIPE-029); a member on a line of its own decides none of it. Formatting such a member anyway made a shape the formatter refuses anywhere in the type refuse the split of every combined field of the type, although the shape has nothing to do with the field, and the maintainer wants the RH7101 fix not to depend on the rest of the type. Leaving the member out, rather than letting the phases see a shape they no longer guard against, keeps the precheck's contract: it runs on exactly what the phases receive, and no phase receives a refused shape (FMT-UNSUP-001, FMT-UNSUP-002). A member that shares a line stays, because whether it, or the first field, starts the next line is the phases' decision, read from their layout of it, which FMT-PIPE-029 does not predict. The type's own tokens stay, because the structural phase splits only a member of a type (FMT-STRUCT-021), and standing in for them with tokens the document does not hold would be a type the formatter makes up; a refused shape among them, next to a combined field, is rare. A comment behind the type's `{` is one of the type's own, but the line break behind it can belong to a member left out; without that line break, the next token kept would stand behind the `*/`, and the entry point would refuse a shape that the document does not hold between the two, because of a member that has nothing to do with the field.
 
 Example — `FormatNodeInDocumentWithContextAsync` with the field `_a, _b` as target and the class as context: the comment behind the `+` in `M` is a shape the formatter refuses (FMT-UNSUP-011), but `M` stands on lines of its own and is left out, so the input is not refused, and the fields are written back as they are for a class whose `M` holds no comment:
 
@@ -3540,6 +3512,57 @@ class /* c */ C
 ```
 
 the comment behind the keyword `class` is refused (FMT-UNSUP-017), the class's keyword and name reach the phases with the target, and the document is returned unchanged.
+
+Example — a line break that belongs to a member left out: the line break behind `/** e */` is in the leading trivia of `_a`, which is left out with it, while `/* p` … `q */` stays with the `{`. The target `_b, _c` does not stand behind the `*/` in the document, so the input is not refused, and the fields are written back:
+
+```csharp
+class C
+{ /* p
+     q */ /** e */
+    private int _a;
+    private int _b, _c;
+}
+```
+
+```csharp
+class C
+{ /* p
+     q */ /** e */
+    private int _a;
+    private int _b;
+    private int _c;
+}
+```
+
+Example — the code of a member left out behind the `*/`: the document holds the shape of FMT-UNSUP-026, and document-level formatting refuses it, but the code there is that of `_a`, which is left out, so the input is not refused, and the fields are written back:
+
+```csharp
+class C
+{ /* p
+     q */ private int _a;
+    private int _b, _c;
+}
+```
+
+```csharp
+class C
+{ /* p
+     q */ private int _a;
+    private int _b;
+    private int _c;
+}
+```
+
+Example — the other side: in
+
+```csharp
+class C
+{ /* p
+     q */ private int _b, _c;
+}
+```
+
+no member left out stands between the comment and the target, whose code stands behind the `*/` in the document as well, so the input is refused (FMT-UNSUP-026), and the document is returned unchanged.
 
 ### FMT-PIPE-030 — The using entry point organizes one scope's using block
 

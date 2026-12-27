@@ -1105,11 +1105,12 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
                               {
                                   static int N(Func<int> f) => f();
 
-                                  string M(Func<int, int> q) => $"""
+                                  string M(Func<int, int, int> q) => $"""
                                       {N(() =>
                                       {
-                                          q = {|RH3004:delegate|} (int a /* x
-                                                                       y */) { return a; } /* c */;
+                                          q = {|RH3004:delegate|} (int a, /* x
+                                                                       y */
+                                                        int b) { return a; } /* c */;
 
                                           return 0;
                                       })}
@@ -1124,11 +1125,12 @@ public class RH3004UseLambdaSyntaxBraceCommentTests : BatchCodeFixTestsBase<RH30
                                    {
                                        static int N(Func<int> f) => f();
 
-                                       string M(Func<int, int> q) => $"""
+                                       string M(Func<int, int, int> q) => $"""
                                            {N(() =>
                                            {
-                                               q = (int a /* x
-                                                                            y */) => a /* c */;
+                                               q = (int a, /* x
+                                                                            y */
+                                                    int b) => a /* c */;
 
                                                return 0;
                                            })}

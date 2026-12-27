@@ -848,42 +848,6 @@ public class LabelColonSpacingTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a multi-line <c>/* */</c> comment in the gap behind a labeled statement's colon does not count as a line
-    /// break of the gap: the gap gets one space on each side of the comment, and the comment's text is kept
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-SPACE-042")]
-    public void MultiLineCommentInTheGapGetsOneSpaceOnEachSide()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M(int x)
-                                 {
-                                     goto G;
-                                     G:/* a
-                                       b */M(x);
-                                 }
-                             }
-                             """;
-        const string expected = """
-                                class C
-                                {
-                                    void M(int x)
-                                    {
-                                        goto G;
-                                        G: /* a
-                                          b */ M(x);
-                                    }
-                                }
-                                """;
-
-        // Act & Assert
-        AssertRuleResult(input, expected);
-    }
-
-    /// <summary>
     /// Verifies the other side of the empty-statement condition: the semicolon of a statement that is not empty behind a label,
     /// and an empty statement behind a token that is no label's colon, get no space in front of the semicolon; the empty
     /// statement that is the body of a loop starts its own line instead, one level deeper than the loop

@@ -1534,13 +1534,14 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
     }
 
     /// <summary>
-    /// Verifies the specification example: when the line of the fixed member begins with the tail of the member's own
-    /// multi-line documentation comment, the fix does not separate the member behind it, under LF and CRLF
+    /// Verifies the specification example: a member behind the closing line of a comment that spans several lines is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("RH5417-003")]
-    public async Task FixLeavesTheMemberBehindOnALineThatBeginsWithTheTailOfAMultiLineComment()
+    public async Task MemberBehindTheTailOfItsMultiLineDocumentationCommentIsReportedWithoutFix()
     {
         const string testCode = """
                                 class C
@@ -1551,19 +1552,9 @@ public class RH5417FunctionAndAccessorBodyBracesMustNotShareLineAnalyzerTests : 
                                        b */ void M() {|RH5417:{|} } int _y;
                                 }
                                 """;
-        const string fixedCode = """
-                                 class C
-                                 {
-                                     int _a;
 
-                                     /** a
-                                        b */ void M()
-                                     {
-                                     } int _y;
-                                 }
-                                 """;
-
-        await VerifyUnderBothLineEndings(testCode, fixedCode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
     }
 
     /// <summary>

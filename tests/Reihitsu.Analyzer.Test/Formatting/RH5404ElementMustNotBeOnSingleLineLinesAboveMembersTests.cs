@@ -1974,14 +1974,16 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
         const string source = """
                               class {|RH5404:K|} {
                                   void M(int a) { a++; /* a
-                              →b */ a--; }
+                              →b */
+                                      a--; }
                                         int _b; }
                               """;
         const string fixedSource = """
                                    class K
                                    {
                                        void M(int a) { a++; /* a
-                                   →b */ a--; }
+                                   →b */
+                                           a--; }
                                        int _b;
                                    }
                                    """;

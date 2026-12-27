@@ -3629,6 +3629,100 @@ public class RH7203UsingDirectivesMustBeOrderedAlphabeticallyByNamespaceAnalyzer
     }
 
     /// <summary>
+    /// Verifies that the fix writes a line break behind a comment that spans several lines where it puts the next directive or the
+    /// code behind the block behind the comment, and that no other line of the comment changes, so the fix is offered
+    /// </summary>
+    /// <param name="testCode">The source text</param>
+    /// <param name="fixedCode">The fixed text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-004")]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-USING-007")]
+    [Requirement("FMT-UNSUP-005")]
+    [DataRow("using System.Linq;\nusing {|RH7203:System|}; /* core\n                 types */", "using System; /* core\n                 types */\nusing System.Linq;", DisplayName = "Last directive that moves up")]
+    [DataRow("using System.Linq; /* queries\n                      only */\nusing {|RH7203:System|}; class C\n{\n    int x;\n}", "using System;\nusing System.Linq; /* queries\n                      only */\n class C\n{\n    int x;\n}", DisplayName = "Directive that becomes the last")]
+    [DataRow("using System.Linq; /* queries\n                      only */\nusing {|RH7203:System|}; /** d */ class C\n{\n    int x;\n}", "using System;\nusing System.Linq; /* queries\n                      only */\n /** d */ class C\n{\n    int x;\n}", DisplayName = "Directive that becomes the last in front of a documented type")]
+    public async Task FixStartsTheLineBelowACommentOverSeveralLinesWithTheCodeItPutsThere(string testCode, string fixedCode)
+    {
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\n");
+        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, "\r\n");
+    }
+
+    /// <summary>
+    /// Verifies that a directive that stood behind the closing line of its neighbor's comment stays there when the two stay
+    /// neighbors, and starts its own line behind another directive with its own comment in front of it
+    /// </summary>
+    /// <param name="testCode">The source text</param>
+    /// <param name="fixedCode">The fixed text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-004")]
+    [Requirement("FMT-USING-005")]
+    [DataRow("using System.Text;\nusing {|RH7203:System|}; /* a\n   b */ using {|RH7203:System.Linq|};\n\nclass C;", "using System; /* a\n   b */ using System.Linq;\nusing System.Text;\n\nclass C;", DisplayName = "Neighbors of the source")]
+    [DataRow("using System; using System.Text;\n/** x\n   y */ using {|RH7203:System.Linq|};\n\nclass C;", "using System;\n/** x\n   y */ using System.Linq;\nusing System.Text;\n\nclass C;", DisplayName = "Directives brought together")]
+    public async Task FixKeepsADirectiveBehindTheClosingLineOfItsComment(string testCode, string fixedCode)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered where it would take the directive off the closing line of the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-004")]
+    [Requirement("SHARED-FIX-017")]
+    public async Task DirectiveThatWouldLeaveTheClosingLineOfACommentIsReportedWithoutFix()
+    {
+        const string testCode = "using System.Linq; /* a\n   b */ using {|RH7203:System|};\nusing System.Text;\n\nclass C;";
+
+        await VerifyNoCodeFixIsOffered(testCode);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, "\r\n"));
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered where a comment that spans several lines and the documentation of the type behind the block
+    /// share a line behind the last directive: the directive would move up without the documentation, which changes that line
+    /// </summary>
+    /// <param name="documentation">The documentation comment</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-004")]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow("/** d */", DisplayName = "Delimited documentation comment")]
+    [DataRow("/// d", DisplayName = "Single-line documentation comment")]
+    public async Task CommentOverSeveralLinesInFrontOfTheDocumentationOfATypeIsReportedWithoutFix(string documentation)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed($"using System.Linq;\nusing {{|RH7203:System|}}; /* a\n   b */ {documentation}\nclass C;");
+    }
+
+    /// <summary>
+    /// Verifies the other sides: the fix moves the comment that spans several lines up with its directive, together with a documentation
+    /// comment on its line that documents nothing, and leaves the documentation of the type on a line of its own where it is
+    /// </summary>
+    /// <param name="testCode">The source text</param>
+    /// <param name="fixedCode">The fixed text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7203-004")]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-USING-006")]
+    [Requirement("FMT-USING-007")]
+    [DataRow("using System.Linq;\nusing {|RH7203:System|}; /* a\n   b */ /** d */\nnamespace N;", "using System; /* a\n   b */ /** d */\nusing System.Linq;\nnamespace N;", DisplayName = "Documentation comment that documents nothing")]
+    [DataRow("using System.Linq;\nusing {|RH7203:System|}; /* a\n   b */\n/** d */\nclass C;", "using System; /* a\n   b */\nusing System.Linq;\n/** d */\nclass C;", DisplayName = "Documentation of the type on the line below")]
+    public async Task FixMovesACommentOverSeveralLinesUpNextToADocumentationComment(string testCode, string fixedCode)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        }
+    }
+
+    /// <summary>
     /// Verifies the code fix for a single-line documentation comment, an empty line, and a comment above the original first
     /// directive, in the documentation mode the configuration sets
     /// </summary>

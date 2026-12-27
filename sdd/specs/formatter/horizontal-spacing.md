@@ -5,7 +5,7 @@
 | ID prefix | FMT-SPACE |
 | Status | Active |
 | Code owners | `HorizontalSpacingPhase`, `HorizontalSpacingRewriter`, `SpacingPolicy`, `ISpacingRule`, `AttributeListCloseBracketSpacingRule`, `LabelColonSpacingRule`, `NoSpaceSpacingRule`, `CommaSpacingRule`, `SingleSpaceSpacingRule`, `OperatorSpacingRule`, `ForLoopSemicolonSpacingRule`, `KeywordSpacingRule`, `AttributeTargetColonSpacingRule`, `ArrowSpacingRule`, `ConditionalOperatorSpacingRule`, `NameColonSpacingRule`, `WhenSpacingRule`, `DeclaredNameSpacingRule`, `AccessorListSpacingRule`, `RelationalPatternSpacingRule`, `PrefixKeywordSpacingRule`, `WithSpacingRule`, `LambdaReturnTypeSpacingRule`, `FunctionPointerCallingConventionSpacingRule`, `ForEachInSpacingRule`, `QueryKeywordSpacingRule`, `VerbatimIdentifierKeywordSpacingRule`, `CheckedOperatorSpacingRule`, `ArgumentListSpacingRule`, `KeywordParenthesisSpacingRule`, `AliasQualifierSpacingRule`, `InitializerBraceSpacingRule`, `ModifierTupleTypeSpacingRule`, `SwitchExpressionKeywordSpacingRule`, `RangeOperatorSpacingRule`, `WhenConditionSpacingRule`, `OpeningBracketSpacingRule`, `SpreadAndSliceSpacingRule`, `TrailingWhitespaceWriter`, `CommentSpaceWriter`, `CommaSpacingUtilities`, `LabelColonSpacingUtilities`, `UnaryOperatorSpacingUtilities` |
-| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-BREAK-072, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-017, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, SHARED-BLANK-008, SHARED-COMMENT-001, SHARED-TOUCH-001, SHARED-TOUCH-002, SHARED-TOUCH-003, SHARED-TOUCH-004 |
+| Uses | FMT-BLANK-004, FMT-BLANK-022, FMT-BREAK-015, FMT-BREAK-016, FMT-BREAK-017, FMT-BREAK-018, FMT-BREAK-021, FMT-BREAK-024, FMT-BREAK-031, FMT-BREAK-034, FMT-BREAK-035, FMT-BREAK-037, FMT-BREAK-039, FMT-BREAK-040, FMT-BREAK-041, FMT-BREAK-044, FMT-BREAK-048, FMT-BREAK-052, FMT-BREAK-056, FMT-BREAK-057, FMT-BREAK-066, FMT-BREAK-070, FMT-BREAK-072, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-003, FMT-PIPE-004, FMT-PIPE-010, FMT-PIPE-014, FMT-PIPE-017, FMT-PIPE-021, FMT-STRUCT-001, FMT-SWITCH-001, FMT-UNSUP-009, FMT-UNSUP-014, FMT-UNSUP-017, FMT-UNSUP-026, SHARED-BLANK-008, SHARED-COMMENT-001, SHARED-TOUCH-001, SHARED-TOUCH-002, SHARED-TOUCH-003, SHARED-TOUCH-004 |
 
 This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent tokens on the same line, as decided by the ordered spacing rules of `SpacingPolicy`, how that decision is applied when a comment sits in the gap, the space between a comment and the code it touches, and the gaps the phase leaves alone.
 
@@ -20,7 +20,7 @@ This spec covers `HorizontalSpacingPhase`: the whitespace between two adjacent t
 
 ### FMT-SPACE-001 — Only gaps on one line are changed
 
-The formatter MUST change only the whitespace between two tokens that are on the same line. When the left token's trailing trivia or the right token's leading trivia contains a line break — an end-of-line trivia, or the line break that ends a single-line documentation comment (`///`) in front of the right token, which then starts its line (SHARED-BLANK-008) — the phase MUST leave the whole gap unchanged, including the whitespace between a token and a comment that ends the line. A line break inside the text of a multi-line comment is not a line break of the gap. One change is made in a gap with a line break: a comment that touches code gets its missing space (FMT-SPACE-046).
+The formatter MUST change only the whitespace between two tokens that are on the same line. When the left token's trailing trivia or the right token's leading trivia contains a line break — an end-of-line trivia, or the line break that ends a single-line documentation comment (`///`) in front of the right token, which then starts its line (SHARED-BLANK-008) — the phase MUST leave the whole gap unchanged, including the whitespace between a token and a comment that ends the line. No line break inside the text of a comment stands between two tokens on one line: the formatter refuses an input with code on the closing line of a comment that spans several lines (FMT-UNSUP-026). One change is made in a gap with a line break: a comment that touches code gets its missing space (FMT-SPACE-046).
 
 Why: A gap across a line break is indentation, which a later phase computes (FMT-PIPE-001). The whitespace in front of an end-of-line comment is the author's choice of comment position; rewriting it would fight hand-aligned trailing comments. A comment with no whitespace in front of it is aligned with nothing, only glued to the code. A `///` comment ends with its own line break, so the whitespace behind it is the indentation of the next line, even when no space is allowed in front of the token there.
 
@@ -3243,7 +3243,7 @@ The formatter MUST put exactly one space between the colon of a label and the fi
 - **The colon of a label.** The rule decides the colon that ends a switch label — a `case` label, a pattern `case` label with or without `when`, and a `default` label — and the colon that ends the label of a labeled statement (`L:`, the target of `goto L;`). A colon that ends no label is not this rule's: a named argument's colon is a name colon (FMT-SPACE-019), and the colon of a conditional expression is FMT-SPACE-018's.
 - **A statement behind it.** The rule decides the gap when the token behind the colon is the first token of a statement: the statement a labeled statement labels, whatever its kind — an expression statement, an empty statement, a declaration, an `if` statement, another labeled statement (`F:E:;` becomes `F: E: ;`) — and the first statement of a switch section behind the section's last label. It decides the `;` of an empty statement before the no-space rule does (FMT-SPACE-004), so `case 1:;` and `L:;` become `case 1: ;` and `L: ;`. The token behind a switch label that is not the section's last label is the next label's keyword, not a statement, and that gap is not this rule's; the line-break phase gives the next label its own line (FMT-BREAK-034). Behind a switch label, the line-break phase gives the section's first statement its own line, except an empty statement, which stays where it was written (FMT-BREAK-035); so in formatted code the rule writes the space behind a switch label only in front of an empty statement. That empty statement stays on the label's line only while its section has no block: once one section of the switch is multi-line, every section gets one (FMT-SWITCH-001), and `case 2:; break;` becomes `case 2:` with the `;` in a block on its own line, where no gap on one line is left behind the colon.
 - **Written on one line.** The rule decides a gap that stays on one line. A line break between the colon and the statement is kept, and the gap is not this phase's (FMT-SPACE-001): `H:⏎M(x);` keeps the statement on its own line, and the line-break phase joins no such gap. A block behind a labeled statement's colon does not stay on the label's line: its `{` gets a line of its own, so `G:{ }` has no gap on one line for this rule.
-- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which only collapse whitespace in front of a comment and insert it only where the comment touches code: `case 1:/* c */; break;` becomes `case 1: /* c */ ; break;`, `case 2:/** d */; break;` becomes `case 2: /** d */ ; break;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so whitespace in it is kept as written, that in front of the comment included (FMT-SPACE-001), and only a comment that touches code gets its missing space (FMT-SPACE-046), also in front of the `;` of an empty statement: `L:⏎/* c */;` becomes `L:⏎/* c */ ;`. A `//` comment ends its line, so `H: // c⏎M(x);` stays, `H:// c⏎M(x);` becomes `H: // c⏎M(x);` with the statement on the next line, and so does a `///` comment there, which documents nothing (FMT-DOC-003). A line break inside the text of a multi-line `/* */` comment is not a line break of the gap (FMT-SPACE-001).
+- **A comment in the gap.** When comments stand between the colon and the statement on one line — carried by the colon (FMT-SPACE-013) or by the statement's first token, as a `/** */` comment is (FMT-SPACE-014) — the formatter MUST make every run of whitespace in the gap exactly one space, inserting it where the author wrote none: in front of the first comment, between two comments, and behind the last one. This is the exception to FMT-SPACE-013 and FMT-SPACE-014, which only collapse whitespace in front of a comment and insert it only where the comment touches code: `case 1:/* c */; break;` becomes `case 1: /* c */ ; break;`, `case 2:/** d */; break;` becomes `case 2: /** d */ ; break;`, `G:/* c */M(x);` and `F:  /* c */  M(x);` become `G: /* c */ M(x);` and `F: /* c */ M(x);`, and `D: /* c */ M(x);` stays. A gap that holds a line break is not on one line, so whitespace in it is kept as written, that in front of the comment included (FMT-SPACE-001), and only a comment that touches code gets its missing space (FMT-SPACE-046), also in front of the `;` of an empty statement: `L:⏎/* c */;` becomes `L:⏎/* c */ ;`. A `//` comment ends its line, so `H: // c⏎M(x);` stays, `H:// c⏎M(x);` becomes `H: // c⏎M(x);` with the statement on the next line, and so does a `///` comment there, which documents nothing (FMT-DOC-003).
 
 Why: A label names the statement behind it, as the name of a named argument labels its value, and the form `name: value` already gets one space behind the colon (FMT-SPACE-019). Behind a labeled statement's colon, the gap kept what the author wrote, so `J:M(x);` and `K: M(x);` stood side by side; behind every label's colon, the no-space rule for `;` glued an empty statement to the label (`case 1:;`), the only statement behind a switch label that lost the space. The maintainer chose one space behind every label's colon in front of an empty statement, switch label and labeled statement alike, and one space behind a labeled statement's colon in front of any statement on its line, while a statement on the next line stays there. With a comment in the gap, the maintainer chose one space on each side of the comment, so the comment stands apart from the label and from the statement alike.
 
@@ -3316,7 +3316,7 @@ class C
 
 The `//` comment behind `E:` ends its line, so that gap holds a line break: the comment gets only the space it lacks (FMT-SPACE-046), and `M(x)` stays on the next line, as behind `H:`. The blank lines between the sections are FMT-BLANK-004's, and the braces of the `if` statement are FMT-STRUCT-001's; neither is this rule's.
 
-Example — a comment on the line below the label keeps its line and gets the space it lacks from FMT-SPACE-046, in front of an empty statement as in front of any other, and a line break inside a comment leaves the gap behind `K:` on one line:
+Example — a comment on the line below the label keeps its line and gets the space it lacks from FMT-SPACE-046, in front of an empty statement as in front of any other:
 
 ```csharp
 class C
@@ -3326,8 +3326,6 @@ class C
         goto L;
         L:
         /* c */;
-        K: /* open
-              close */;
         J:
         /* c */M(a);
     }
@@ -3342,8 +3340,6 @@ class C
         goto L;
         L:
         /* c */ ;
-        K: /* open
-              close */ ;
         J:
         /* c */ M(a);
     }
@@ -3700,7 +3696,7 @@ What decides is which of the two tokens asks for the missing space, not what the
 - **The token behind the comment asks for none.** It closes the list or ends the part in front of it, and the comment does not change that: `M(/* c */)`, `for (/* c */;;)`, `typeof(int[/* c */,])`.
 - **Another token in front of the comment.** A comma that takes no space next to code is FMT-SPACE-008's: `{a,/* d */ 3}` becomes `{a, /* d */ 3}`. Every other pair is FMT-SPACE-013's: `typeof /* c */ (int)` becomes `typeof /* c */(int)`, because the `(` takes no space in front of it.
 
-The whitespace in front of the comment and between two comments is only collapsed, as FMT-SPACE-013 states: `M( /* c */ a)` keeps the space behind its `(`. A comment whose text spans several lines is a comment like any other, so the space stands behind its closing `*/`. A gap with a line break outside the text of a comment keeps its whitespace (FMT-SPACE-001); a comment in it that touches the code behind it gets the space from FMT-SPACE-046.
+The whitespace in front of the comment and between two comments is only collapsed, as FMT-SPACE-013 states: `M( /* c */ a)` keeps the space behind its `(`. A gap with a line break keeps its whitespace (FMT-SPACE-001); a comment in it that touches the code behind it gets the space from FMT-SPACE-046.
 
 A `/** */` comment behind one of these tokens documents nothing and stays there (FMT-DOC-003), so this requirement decides the gap behind it as well, although the parser puts the comment into the trivia of the token behind it. The whitespace in front of it is only collapsed as well (FMT-SPACE-014). In an interpolation of a non-verbatim interpolated string before C# 11, FMT-BREAK-044 decides the gap with such a comment instead.
 
@@ -3735,8 +3731,6 @@ class C
         M(/* c */   a);
         M( /* c */ a);
         M(/* one *//* two */a);
-        M(/* open
-             close */ a);
         N(b[/* c */ a]);
         N((/* c */ a + 1) * 2);
         O</* c */ int>(1, b, /* c */ static (int x) => x);
@@ -3787,8 +3781,6 @@ class C
         M(/* c */ a);
         M( /* c */ a);
         M(/* one *//* two */ a);
-        M(/* open
-             close */ a);
         N(b[/* c */ a]);
         N((/* c */ a + 1) * 2);
         O</* c */ int>(1, b, /* c */ static (int x) => x);

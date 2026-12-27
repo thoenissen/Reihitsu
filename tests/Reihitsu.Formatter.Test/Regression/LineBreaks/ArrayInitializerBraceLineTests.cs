@@ -1599,10 +1599,12 @@ public class ArrayInitializerBraceLineTests : FormatterTestsBase
                                  {
                                      var c = new[] { 1,
                                      2 /* x
-                                     y */ };
+                                     y */
+                                         };
                                      int[,] r = { { 1,
                                      2 /* x
-                                     y */ }, { 3, 4 } };
+                                     y */
+                                         }, { 3, 4 } };
                                  }
                              }
                              """;

@@ -256,13 +256,13 @@ public class RH5404ElementMustNotBeOnSingleLineFormatterTests : FormatterTestsBa
     }
 
     /// <summary>
-    /// Verifies that formatter output that keeps the closing brace behind the closing line of a multi-line comment, with the last
-    /// member on an earlier line, is left unchanged and not reported: a comment is not a token of the body
+    /// Verifies that a closing brace behind the closing line of a multi-line comment, with the last member on an earlier line, is
+    /// not reported: a comment is not a token of the body
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5404-005")]
-    public async Task VerifyFormatterOutputWithAMultiLineCommentInFrontOfTheClosingBraceIsNotReported()
+    public async Task VerifyClosingBraceBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string input = """
                              class K
@@ -277,7 +277,7 @@ public class RH5404ElementMustNotBeOnSingleLineFormatterTests : FormatterTestsBa
                                 d */ }
                              """;
 
-        await VerifyFormatter(input);
+        await Verify(input);
     }
 
     #endregion // Tests

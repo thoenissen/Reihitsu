@@ -562,7 +562,7 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the comments in front of an attribute's argument list and a calling-convention list that the formatter does not
-    /// refuse: the space behind the last comment goes, also where that comment spans several lines, and no other whitespace of the
+    /// refuse: the space behind the last comment goes, and no other whitespace of the
     /// gap is inserted or removed, apart from the space of a comment that touches the attribute's name
     /// </summary>
     /// <param name="spaced">The code with a gap in front of the bracket</param>
@@ -573,7 +573,6 @@ public class OpeningBracketSpacingTests : FormatterTestsBase
     [Requirement("FMT-SPACE-046")]
     [DataRow("    [Obsolete/* a */ (\"x\")]\n    void M();", "    [Obsolete /* a */(\"x\")]\n    void M();", DisplayName = "No space in front of the comment")]
     [DataRow("    [Obsolete /* a */ /* b */ (\"x\")]\n    void M();", "    [Obsolete /* a */ /* b */(\"x\")]\n    void M();", DisplayName = "Two comments")]
-    [DataRow("    [return: Obsolete /* m\n     n */ (\"x\")]\n    int M();", "    [return: Obsolete /* m\n     n */(\"x\")]\n    int M();", DisplayName = "Comment over several lines")]
     [DataRow("    object _a = (delegate* unmanaged /* c */ [Cdecl]<void>)P;", "    object _a = (delegate* unmanaged /* c */[Cdecl]<void>)P;", DisplayName = "Calling convention in a cast")]
     [DataRow("    object _b = typeof(delegate* unmanaged /* c */ [Cdecl]<void>);", "    object _b = typeof(delegate* unmanaged /* c */[Cdecl]<void>);", DisplayName = "Calling convention in typeof")]
     public void SpaceBehindTheLastCommentOfTheGapIsRemoved(string spaced, string tight)

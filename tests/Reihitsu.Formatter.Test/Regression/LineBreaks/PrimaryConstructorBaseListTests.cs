@@ -215,8 +215,7 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies that the base list starts its own line whatever makes the parameter list span lines and whatever kind of type
-    /// it is, with a blank line and wrapped base types kept, and that a line break in a comment does not put the parameters on
-    /// lines of their own
+    /// it is, with a blank line and wrapped base types kept
     /// </summary>
     /// <param name="input">The source text</param>
     /// <param name="expected">The expected text</param>
@@ -225,7 +224,6 @@ public class PrimaryConstructorBaseListTests : FormatterTestsBase
     [DataRow("struct C(int a,\n         int b) : IA;", "struct C(int a,\n         int b)\n    : IA;", DisplayName = "Struct")]
     [DataRow("record struct C(int a,\n        int b) : IA;", "record struct C(int a,\n                int b)\n    : IA;", DisplayName = "Record struct")]
     [DataRow("class C(string a = @\"b\nc\") : IA;", "class C(string a = @\"b\nc\")\n    : IA;", DisplayName = "Line break in a literal")]
-    [DataRow("class C(int a, /* b\n c */ int d) : IA;", "class C(int a, /* b\n c */ int d)\n    : IA;", DisplayName = "Line break in a comment")]
     [DataRow("class C(int a,\n        int b)\n\n    : IA;", "class C(int a,\n        int b)\n\n    : IA;", DisplayName = "Blank line in front of the colon")]
     [DataRow("class C(int a,\n        int b) : B(a), IA,\n    IB;", "class C(int a,\n        int b)\n    : B(a), IA,\n      IB;", DisplayName = "Base types the author wrapped")]
     [DataRow("class C(int a,\n        int b) : IA { }", "class C(int a,\n        int b)\n    : IA;", DisplayName = "Empty body")]

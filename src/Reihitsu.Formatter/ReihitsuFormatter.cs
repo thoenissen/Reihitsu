@@ -648,12 +648,13 @@ public static partial class ReihitsuFormatter
     /// <summary>
     /// Moves the location of a shape the pipeline found in the copy of a node it received to the same text in the caller's
     /// syntax tree. The copy is the node detached as the root of a tree of its own, so it has the node's text from position 0,
-    /// apart from the members left out of it (FMT-PIPE-039), whose text the copy does not hold
+    /// apart from the members left out of it, whose text the copy does not hold, except that a line break of the copy may stand
+    /// in for the first characters of such a member (FMT-PIPE-039)
     /// </summary>
     /// <param name="unsupported">The shape, located in the copy</param>
     /// <param name="phaseInput">The copy the pipeline received</param>
     /// <param name="callerNode">The node in the caller's syntax tree</param>
-    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, or <see langword="null"/> when none is</param>
+    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, each without the characters a line break of the copy stands in for, or <see langword="null"/> when none is</param>
     /// <returns>The shape, located in the caller's syntax tree</returns>
     private static UnsupportedSyntax MapToCallerTree(UnsupportedSyntax unsupported,
                                                      SyntaxNode phaseInput,
@@ -677,11 +678,12 @@ public static partial class ReihitsuFormatter
 
     /// <summary>
     /// Moves a position of the copy of a context, already offset to the caller's syntax tree as if the copy held every member,
-    /// behind the text of each member left out of the copy in front of it. A start at the place where a left-out member stood
-    /// belongs to the text behind that member, an end there to the text in front of it
+    /// behind the text the copy lacks in front of it: that of each left-out member, without the characters a line break of the
+    /// copy stands in for. A start at the place where such a text is missing belongs to the text behind it, an end there to the
+    /// text in front of it
     /// </summary>
     /// <param name="position">The position, offset to the caller's syntax tree</param>
-    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, or <see langword="null"/> when none is</param>
+    /// <param name="leftOutSpans">The full spans, in the caller's syntax tree and in ascending order, of the members left out of the copy, each without the characters a line break of the copy stands in for, or <see langword="null"/> when none is</param>
     /// <param name="isEnd">Whether the position ends a span</param>
     /// <returns>The position in the caller's syntax tree</returns>
     private static int MapPastLeftOutSpans(int position, IReadOnlyList<TextSpan> leftOutSpans, bool isEnd)

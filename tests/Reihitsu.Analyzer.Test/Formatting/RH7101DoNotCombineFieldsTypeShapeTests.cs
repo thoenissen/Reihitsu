@@ -616,6 +616,148 @@ public class RH7101DoNotCombineFieldsTypeShapeTests : BatchCodeFixTestsBase<RH71
         await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies the specification example: the line break behind a comment that spans several lines behind the type's opening brace
+    /// belongs to a member on lines of its own, and the comment does not withhold the fix, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-008")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task SpecExampleLineBreakOfAMemberBehindACommentOverSeveralLinesDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              { /* p
+                                   q */ /** e */
+                                  private int _a;
+                                  private int _b, {|RH7101:_c|};
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   { /* p
+                                        q */ /** e */
+                                       private int _a;
+                                       private int _b;
+                                       private int _c;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a member off the declaration's lines does not withhold the fix when it holds the line break behind a comment that
+    /// spans several lines, and that the fix changes nothing in front of the declaration, under LF and CRLF. The last rows hold a line
+    /// break of the declaration's own, or no code behind the comment without the member
+    /// </summary>
+    /// <param name="front">The text between the type's name and the declaration</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-008")]
+    [DataRow("{ /* p\n   q */ /// <summary>x</summary>\n    int a;\n    ", DisplayName = "Documentation comment that ends its line")]
+    [DataRow("{ /* p\n   q */ /* r */ /** e */\n    int a;\n    ", DisplayName = "Another comment between the two")]
+    [DataRow("{ /* p\n   q */ int a;\n    ", DisplayName = "Code of the member left out")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int b;\n    ", DisplayName = "Two members left out")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n\n    ", DisplayName = "Blank line in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    // k\n    ", DisplayName = "Line comment in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n#pragma warning disable CS0169\n    ", DisplayName = "Directive in front of the declaration")]
+    [DataRow("{ /* p\n   q */ /* d */\n    int a;\n    ", DisplayName = "Ordinary comment instead of the documentation comment")]
+    [DataRow("{ /* p */ /** e */\n    int a;\n    ", DisplayName = "First comment on one line")]
+    [DataRow("{ /** p\n    q */ /** e */\n    int a;\n    ", DisplayName = "Both comments on the member left out")]
+    [DataRow("{\n    int a; /* p\n   q */ /** e */\n    int b;\n    ", DisplayName = "Comment of a member left out")]
+    public async Task MemberBehindACommentOverSeveralLinesDoesNotWithholdTheFix(string front)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine($"class C\n{front}int c, {{|RH7101:d|}};\n}}",
+                                             $"class C\n{front}int c;\n    int d;\n}}",
+                                             endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a member behind a comment that spans several lines does not withhold the fix when another member shares the
+    /// declaration's line, under LF and CRLF
+    /// </summary>
+    /// <param name="front">The text between the type's name and the member on the declaration's line</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-008")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    ", DisplayName = "Member in front on a line of its own")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a; ", DisplayName = "Three members on one line")]
+    public async Task MemberBehindACommentOverSeveralLinesDoesNotWithholdTheFixBehindAMemberOnTheDeclarationsLine(string front)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine($"class C\n{front}int y; int c, {{|RH7101:d|}};\n}}",
+                                             $"class C\n{front}int y;\n    int c;\n    int d;\n}}",
+                                             endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that Fix All splits every declaration of a type in which a member behind a comment that spans several lines holds the
+    /// line break, in one iteration, and that the single fixes, applied one after another, give the same result, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-008")]
+    [Requirement("SHARED-FIX-002")]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    public async Task FixAllSplitsEveryDeclarationOfATypeWithAMemberBehindACommentOverSeveralLines(string endOfLine)
+    {
+        await VerifyFixAllInOneIterationWithEndOfLine("class C\n{ /* p\n   q */ /** e */\n    int a;\n    int c, {|RH7101:d|};\n    int f, {|RH7101:g|};\n}",
+                                                      "class C\n{ /* p\n   q */ /** e */\n    int a;\n    int c;\n    int d;\n    int f;\n    int g;\n}",
+                                                      endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix stays withheld for a comment that spans several lines on the last line of the declaration or of a member
+    /// behind it on that line, because the fix would change a line on which the comment stands, under LF and CRLF
+    /// </summary>
+    /// <param name="behind">The text behind the declaration</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-FIX-017")]
+    [DataRow(" /* p\n       q */ /** e */\n    int a;\n}", DisplayName = "Behind the declaration")]
+    [DataRow(" int z; /* p\n       q */ /** e */\n    int a;\n}", DisplayName = "Behind a member on the declaration's line")]
+    public async Task CommentOverSeveralLinesOnTheDeclarationsLastLineWithholdsTheFix(string behind)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine($"class C\n{{\n    int c, {{|RH7101:d|}};{behind}", endOfLine));
+        }
+    }
+
+    /// <summary>
+    /// Verifies the other side: a member that shares a line with the declaration and holds code behind the closing line of a comment
+    /// that spans several lines withholds the fix, also behind a member on lines of its own that holds the line break behind another
+    /// such comment, under LF and CRLF. Inside the method, the comment stands on no line the fix would change, so the refused shape
+    /// alone withholds the fix there
+    /// </summary>
+    /// <param name="members">The text between the type's name and the end of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7101-008")]
+    [Requirement("SHARED-FIX-010")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    void M()\n    {\n        /* r\n           s */ M();\n    } int c, {|RH7101:d|};\n}", DisplayName = "Inside a method in front")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    int c, {|RH7101:d|}; void M()\n    {\n        /* r\n           s */ M();\n    }\n}", DisplayName = "Inside a method behind")]
+    [DataRow("{ /* p\n   q */ /** e */\n    int a;\n    /* r\n       s */ int y; int c, {|RH7101:d|};\n}", DisplayName = "In front of the member in front")]
+    public async Task MemberOnTheDeclarationsLineWithCodeBehindACommentOverSeveralLinesWithholdsTheFix(string members)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyNoCodeFixIsOffered(ConvertEndOfLine($"class C\n{members}", endOfLine));
+        }
+    }
+
     #endregion // Tests
 
     #region Methods

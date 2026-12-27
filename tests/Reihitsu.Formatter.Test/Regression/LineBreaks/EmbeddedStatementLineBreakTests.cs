@@ -228,8 +228,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
 
     /// <summary>
     /// Verifies the FMT-BREAK-073 example of the other side: a header that spans lines ends on its closing parenthesis, an
-    /// embedded statement below its header keeps its line, a statement behind the closing line of a multi-line comment stays
-    /// behind it, and a block body is FMT-BREAK-002's
+    /// embedded statement below its header keeps its line, and a block body is FMT-BREAK-002's
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
@@ -245,9 +244,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                          b) a--;
                                      while (a > 1)
                                      a--;
-                                     while (a > 2) /* p
-                                     q */ a--;
-                                     while (a > 3) { a--; }
+                                     while (a > 2) { a--; }
                                  }
                              }
                              """;
@@ -263,10 +260,7 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                         while (a > 1)
                                             a--;
 
-                                        while (a > 2) /* p
-                                        q */ a--;
-
-                                        while (a > 3)
+                                        while (a > 2)
                                         {
                                             a--;
                                         }
@@ -324,9 +318,8 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies the FMT-BREAK-074 example of the other side: a <c>while</c> that already starts its line, and a <c>while</c>
-    /// behind the closing line of a multi-line comment, keep their lines, while the embedded statement still moves off the
-    /// <c>do</c>'s line
+    /// Verifies the FMT-BREAK-074 example of the other side: a <c>while</c> that already starts its line keeps it, while the
+    /// embedded statement still moves off the <c>do</c>'s line
     /// </summary>
     [TestMethod]
     [Requirement("FMT-BREAK-073")]
@@ -341,8 +334,6 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                  {
                                      do a++;
                                      while (a < 4);
-                                     do a++; /* x
-                                     */ while (a < 5);
                                  }
                              }
                              """;
@@ -354,10 +345,6 @@ public class EmbeddedStatementLineBreakTests : FormatterTestsBase
                                         do
                                             a++;
                                         while (a < 4);
-
-                                        do
-                                            a++; /* x
-                                        */ while (a < 5);
                                     }
                                 }
                                 """;

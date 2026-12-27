@@ -101,7 +101,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
 
         if (previousToken == default
             || previousToken.IsKind(SyntaxKind.None)
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, openParenToken) == false)
+            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, openParenToken) == false)
         {
             return node;
         }
@@ -145,7 +145,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
     private static ParameterListSyntax CollapseOpenParenToDeclarationLine(ParameterListSyntax node)
     {
         if (TokenLocator.TryGetPreviousToken(node, node.OpenParenToken, out var previousToken) == false
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, node.OpenParenToken) == false)
+            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, node.OpenParenToken) == false)
         {
             return node;
         }
@@ -183,7 +183,7 @@ internal sealed class LineBreakListRewriter : CSharpSyntaxRewriter
         var closeToken = SyntaxNodeUtilities.GetClosingToken(node);
 
         if (TokenLocator.TryGetPreviousToken(node, closeToken, out var previousToken) == false
-            || TokenGapUtilities.HasLineBreakBetween(previousToken, closeToken) == false)
+            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(previousToken, closeToken) == false)
         {
             return node;
         }

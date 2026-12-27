@@ -162,9 +162,8 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
 
     /// <summary>
     /// Moves the embedded statement of a <c>while</c>, <c>for</c>, <c>foreach</c>, <c>using</c>, <c>lock</c>, <c>fixed</c>, or
-    /// <c>do</c> statement that is not a block onto its own line when no line break, outside a comment or inside one, lies
-    /// between it and the token that ends its owner's header (FMT-BREAK-073). The line break goes in front of the
-    /// statement's first token, so a comment behind the header stays there
+    /// <c>do</c> statement that is not a block onto its own line when no line break lies between it and the token that ends its
+    /// owner's header (FMT-BREAK-073). The line break goes in front of the statement's first token, so a comment behind the header stays there
     /// </summary>
     /// <typeparam name="TNode">The owning statement type</typeparam>
     /// <param name="node">The owning statement</param>
@@ -179,9 +178,8 @@ internal sealed class LineBreakContainedBlockRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Normalizes a <c>do</c> statement's block braces and ensures the trailing <c>while</c> keyword
     /// starts its own line after the block. When the body is not a block, the body starts its own line behind the
-    /// <c>do</c> (FMT-BREAK-073), and the <c>while</c> keyword starts its own line when no line break, outside a comment
-    /// or inside one, lies between it and the body's last token, so a comment behind the body stays on its line
-    /// (FMT-BREAK-074)
+    /// <c>do</c> (FMT-BREAK-073), and the <c>while</c> keyword starts its own line when no line break lies
+    /// between it and the body's last token, so a comment behind the body stays on its line (FMT-BREAK-074)
     /// </summary>
     /// <param name="node">The do statement</param>
     /// <returns>The updated do statement</returns>

@@ -596,25 +596,6 @@ public class OneLineClassBodyMembersFullPipelineTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a member following a multi-line comment that ends mid-line is not moved, because the comment already breaks the line
-    /// </summary>
-    [TestMethod]
-    public void KeepsMemberAfterMultiLineCommentEndingMidLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int a; /* first
-                                 second */ int b;
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies that enum members that share a line each start their own line
     /// </summary>
     [TestMethod]

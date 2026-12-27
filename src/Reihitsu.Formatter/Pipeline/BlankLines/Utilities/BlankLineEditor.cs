@@ -480,7 +480,7 @@ internal sealed class BlankLineEditor
     /// <returns>
     /// The lines in source order, each with the leading-trivia index at which it starts, the index of its first content
     /// trivia, and the number of blank lines directly above it; empty when the code behind continues the
-    /// line of the code in front, so no line break outside a comment separates them (SHARED-COMMENT-012)
+    /// line of the code in front, so no line break separates them
     /// </returns>
     private static List<(int LineStartIndex, int ContentIndex, int BlankLineCount)> ReadGapLines(SyntaxTriviaList leadingTrivia,
                                                                                                  bool previousTokenEndsLine)
@@ -723,8 +723,8 @@ internal sealed class BlankLineEditor
 
     /// <summary>
     /// Inserts a blank line into the leading trivia of the specified token at the given index. When the gap in front of the
-    /// index does not end its line — the token stands on the line of the preceding token, or behind the last line of a
-    /// multi-line comment there — the line break that ends that line is inserted together with the blank line
+    /// index does not end its line, because the token stands on the line of the preceding token, the line break that ends that
+    /// line is inserted together with the blank line
     /// </summary>
     /// <typeparam name="TNode">The syntax node type containing the token</typeparam>
     /// <param name="node">The node whose token should be replaced</param>

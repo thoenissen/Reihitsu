@@ -62,7 +62,7 @@ public class ReihitsuFormatterCommentLineEndingTests : FormatterTestsBase
     [DataRow("\u2029", DisplayName = "U+2029")]
     public async Task EveryTerminatorInsideACommentOrDisabledTextBecomesCarriageReturnLineFeedInACarriageReturnLineFeedFile(string terminator)
     {
-        const string template = "class C\r\n{\r\n    /* a¤       b */\r\n    int _a; /* c¤ d */\r\n\r\n#if NEVER\r\n    int   _b;¤    int _c;\r\n#endif\r\n\r\n    void M()\r\n    {\r\n        M( /* e¤ f */);\r\n    }\r\n}\r\n\r\n/* g¤   h */";
+        const string template = "class C\r\n{\r\n    /* a¤       b */\r\n    int _a; /* c¤ d */\r\n\r\n#if NEVER\r\n    int   _b;¤    int _c;\r\n#endif\r\n\r\n    void M()\r\n    {\r\n        M(1, /* e¤ f */\r\n          2);\r\n    }\r\n}\r\n\r\n/* g¤   h */";
 
         await AssertFormatted(template.Replace("¤", terminator, StringComparison.Ordinal),
                               template.Replace("¤", "\r\n", StringComparison.Ordinal));
@@ -177,8 +177,8 @@ public class ReihitsuFormatterCommentLineEndingTests : FormatterTestsBase
     [DataRow("\u2028", "\n", DisplayName = "U+2028")]
     public async Task OnlyLineBreakOfAFileInsideABlockCommentIsItsLineEnding(string lineBreak, string endOfLine)
     {
-        const string template = "/* a¶   b */ enum E { A }";
-        const string expected = "/* a¶   b */ enum E¶{¶    A¶}";
+        const string template = "enum E { A } /* a¶   b */";
+        const string expected = "enum E¶{¶    A¶} /* a¶   b */";
 
         await AssertFormatted(template.Replace("¶", lineBreak, StringComparison.Ordinal),
                               expected.Replace("¶", endOfLine, StringComparison.Ordinal));
@@ -194,9 +194,9 @@ public class ReihitsuFormatterCommentLineEndingTests : FormatterTestsBase
     [Requirement("FMT-PIPE-004")]
     [Requirement("FMT-PIPE-007")]
     [DataRow("/* a\n   b */", DisplayName = "Nothing but the comment")]
-    [DataRow("/* a\n   b */ using System;", DisplayName = "Using directive")]
-    [DataRow("/* a\n   b */ namespace N;", DisplayName = "Namespace")]
-    [DataRow("/* a\n   b */ class C;", DisplayName = "Class")]
+    [DataRow("using System; /* a\n   b */", DisplayName = "Using directive")]
+    [DataRow("namespace N; /* a\n   b */", DisplayName = "Namespace")]
+    [DataRow("class C; /* a\n   b */", DisplayName = "Class")]
     [DataRow("class C; /* a\n            b */", DisplayName = "Behind a class")]
     [DataRow("M(); /* a\n        b */", DisplayName = "Behind a top-level statement")]
     public async Task LineBreakInsideTheOnlyCommentOfAOneLineFileStays(string file)

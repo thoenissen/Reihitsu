@@ -678,17 +678,17 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that a complex element whose opening brace stands behind the last line of a multi-line comment is reported, and
-    /// that the fix lays out the code as the formatter lays out the whole document
+    /// Verifies that a complex element whose opening brace stands behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-INIT-002")]
     [Requirement("RH5303-003")]
     [Requirement("RH5303-004")]
-    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentIsDetectedAndFixedAsTheFormatterLaysItOut()
+    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -709,7 +709,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -768,16 +769,16 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that misplaced initializer braces around a complex element behind the last line of a multi-line comment are
-    /// reported on the object creation, and that the fix lays out the code as the formatter lays out the whole document
+    /// Verifies that an object creation with misplaced braces around a complex element behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("RH5303-001")]
     [Requirement("RH5303-004")]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyMisplacedBracesAroundComplexElementBehindTheLastLineOfAMultiLineCommentAreDetectedAndFixedAsTheFormatterLaysThemOut()
+    public async Task VerifyMisplacedBracesAroundComplexElementBehindTheLastLineOfAMultiLineCommentAreReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -798,7 +799,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -853,16 +855,16 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that the fix lays out an assignment statement that starts its line and contains a complex element behind the last
-    /// line of a multi-line comment as the formatter lays out the whole document
+    /// Verifies that a complex element of an assignment statement behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-INIT-002")]
     [Requirement("RH5303-003")]
-    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentInAssignmentStatementIsDetectedAndFixedAsTheFormatterLaysItOut()
+    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentInAssignmentStatementIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -883,20 +885,21 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
-    /// Verifies that the fix lays out an expression body that contains a complex element behind the last line of a multi-line
-    /// comment as the formatter lays out the whole document
+    /// Verifies that a complex element of an expression body behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-INIT-002")]
     [Requirement("RH5303-003")]
-    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentInExpressionBodyIsDetectedAndFixedAsTheFormatterLaysItOut()
+    public async Task VerifyComplexElementBehindTheLastLineOfAMultiLineCommentInExpressionBodyIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -914,7 +917,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -1035,163 +1039,15 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that the fix lays out an object creation element behind the last line of a multi-line comment as the formatter
-    /// lays out the whole document
+    /// Verifies that the creation in an expression body whose object creation element stands behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyObjectCreationElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
-    {
-        const string testData = """
-                                using System.Collections.Generic;
-
-                                class P
-                                {
-                                    public int X { get; set; }
-                                }
-
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        var d = {|RH5303:new List<P>
-                                              {
-                                                    /* a
-                                                       b */ new P
-                                                            {
-                                                                X = 1
-                                                            }
-                                                }|};
-                                    }
-                                }
-                                """;
-
-        await VerifyCodeFixMatchesFormatter(testData);
-    }
-
-    /// <summary>
-    /// Verifies that the fix lays out a collection creation element behind the last line of a multi-line comment as the
-    /// formatter lays out the whole document
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyCollectionCreationElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
-    {
-        const string testData = """
-                                using System.Collections.Generic;
-
-                                class P
-                                {
-                                    public int X { get; set; }
-                                }
-
-                                class C
-                                {
-                                    void M()
-                                    {
-                                        var d = {|RH5303:new List<List<int>>
-                                              {
-                                                    /* a
-                                                       b */ new List<int>
-                                                            {
-                                                                1
-                                                            }
-                                                }|};
-                                    }
-                                }
-                                """;
-
-        await VerifyCodeFixMatchesFormatter(testData);
-    }
-
-    /// <summary>
-    /// Verifies that the fix lays out a call element with a wrapped argument behind the last line of a multi-line comment as the
-    /// formatter lays out the whole document
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyCallElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
-    {
-        const string testData = """
-                                using System.Collections.Generic;
-
-                                class P
-                                {
-                                    public int X { get; set; }
-                                }
-
-                                class C
-                                {
-                                    static int Call(int a, int b)
-                                    {
-                                        return a + b;
-                                    }
-
-                                    void M()
-                                    {
-                                        var d = {|RH5303:new List<int>
-                                              {
-                                                    /* a
-                                                       b */ Call(1,
-                                                                 2)
-                                                }|};
-                                    }
-                                }
-                                """;
-
-        await VerifyCodeFixMatchesFormatter(testData);
-    }
-
-    /// <summary>
-    /// Verifies that the fix lays out a logical element with a wrapped operand behind the last line of a multi-line comment as
-    /// the formatter lays out the whole document
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyLogicalElementBehindTheLastLineOfAMultiLineCommentIsFixedAsTheFormatterLaysItOut()
-    {
-        const string testData = """
-                                using System.Collections.Generic;
-
-                                class P
-                                {
-                                    public int X { get; set; }
-                                }
-
-                                class C
-                                {
-                                    void M(bool x, bool y)
-                                    {
-                                        var d = {|RH5303:new List<bool>
-                                              {
-                                                    /* a
-                                                       b */ x
-                                                            && y
-                                                }|};
-                                    }
-                                }
-                                """;
-
-        await VerifyCodeFixMatchesFormatter(testData);
-    }
-
-    /// <summary>
-    /// Verifies that the fix lays out an expression body whose object creation element stands behind the last line of a
-    /// multi-line comment as the formatter lays out the whole document
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("RH5303-005")]
-    [Requirement("FMT-PIPE-017")]
-    public async Task VerifyObjectCreationElementBehindTheLastLineOfAMultiLineCommentInExpressionBodyIsFixedAsTheFormatterLaysItOut()
+    [Requirement("RH5303-001")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task VerifyObjectCreationElementBehindTheLastLineOfAMultiLineCommentInExpressionBodyIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -1214,7 +1070,8 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                 }
                                 """;
 
-        await VerifyCodeFixMatchesFormatter(testData);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -1335,16 +1192,18 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
     }
 
     /// <summary>
-    /// Verifies that a shifted multi-line comment before a complex-element expression reports and is fixed
+    /// Verifies that a complex element whose first expression stands behind the closing line of a comment that spans several lines is reported, and
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-INIT-001")]
     [Requirement("SHARED-INIT-002")]
     [Requirement("RH5303-003")]
     [Requirement("RH5303-004")]
-    [Requirement("RH5303-005")]
-    public async Task VerifyMultilineCommentBeforeComplexExpressionIsDetectedAndFixed()
+    public async Task VerifyMultilineCommentBeforeComplexExpressionIsReportedWithoutFix()
     {
         const string testData = """
                                 using System.Collections.Generic;
@@ -1360,38 +1219,16 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                                          {
                                                          /*
                                                              Keep key.
-                                                             */ {|#0:existingKey|},
+                                                             */ {|RH5303:existingKey|},
                                                              existingValue
                                                          }
                                                      };
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 using System.Collections.Generic;
 
-                                 internal class Data;
-
-                                 internal class Example
-                                 {
-                                     private static void Method(Data existingKey, Data existingValue)
-                                     {
-                                         var values = new Dictionary<Data, Data>()
-                                                      {
-                                                          {
-                                                              /*
-                                                              Keep key.
-                                                              */ existingKey,
-                                                              existingValue
-                                                          }
-                                                      };
-                                     }
-                                 }
-                                 """;
-
-        await Verify(testData,
-                     fixedData,
-                     Diagnostics(RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzer.DiagnosticId, MessageFormat));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, "\r\n"));
     }
 
     /// <summary>
@@ -3547,6 +3384,39 @@ public class RH5303CollectionInitializerShouldBeFormattedCorrectlyAnalyzerTests 
                                  """;
 
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
+    }
+
+    /// <summary>
+    /// Verifies that a complex element whose closing brace stands behind the closing line of a comment that spans several lines is reported, and the formatter refuses the
+    /// code the fix would format, so no code fix is offered
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5303-003")]
+    [Requirement("SHARED-FIX-010")]
+    public async Task ElementWithItsClosingBraceBehindTheClosingLineOfACommentIsReportedWithoutFix()
+    {
+        const string source = """
+                              using System.Collections.Generic;
+
+                              class C
+                              {
+                                  object M()
+                                  {
+                                      return new Dictionary<int, int>
+                                             {
+                                                 {|RH5303:{
+                                                     1,
+                                                     2
+                                             /* one
+                                             two */ }|}
+                                             };
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     #endregion // Tests

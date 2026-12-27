@@ -1365,7 +1365,8 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                     {
                                         if (a > 0) {|RH5403:{|} a++; } else {
                                                 N(1, /* x
-                                   y */ 2);
+                                   y */
+                                                  2);
                                         }
                                     }
 
@@ -1386,7 +1387,8 @@ public class RH5403StatementMustNotBeOnSingleLineAnalyzerTests : BatchCodeFixTes
                                          else
                                          {
                                              N(1, /* x
-                                    y */ 2);
+                                    y */
+                                               2);
                                          }
                                      }
 

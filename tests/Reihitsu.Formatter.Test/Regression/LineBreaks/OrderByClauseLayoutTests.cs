@@ -415,7 +415,6 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [TestMethod]
     [Requirement("FMT-BREAK-075")]
     [DataRow("y /* c */, -y", DisplayName = "Block comment in front of a comma")]
-    [DataRow("y, /* a\n                           b */ -y", DisplayName = "Line break inside the text of a comment behind a comma")]
     [DataRow($"y{AlignedBreak}+ 1", DisplayName = "Single ordering over several lines")]
     [DataRow("y, -y, y + 2", DisplayName = "Three orderings on one line")]
     public void ClauseWithNothingToJoinOrWrapIsUnchanged(string orderings)
@@ -441,7 +440,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow("y, N(@\"a\n b\")", $"y,{AlignedBreak}N(@\"a\n b\")", DisplayName = "Multi-line verbatim string in the last ordering")]
     [DataRow($"y, \"\"\"{InputBreak}   a{InputBreak}   \"\"\".Length", $"y,{AlignedBreak}\"\"\"{AlignedBreak}a{AlignedBreak}\"\"\".Length", DisplayName = "Multi-line raw string in the last ordering")]
     [DataRow($"\"\"\"{InputBreak}   a{InputBreak}   \"\"\".Length, y", $"\"\"\"{AlignedBreak}a{AlignedBreak}\"\"\".Length,{AlignedBreak}y", DisplayName = "Multi-line raw string in the first ordering")]
-    [DataRow("(y /* a\n                 b */), -y", $"(y /* a\n                 b */),{AlignedBreak}-y", DisplayName = "Multi-line comment between two tokens of an ordering")]
+    [DataRow($"(y /* a\n                 b */{InputBreak}+ 1), -y", $"(y /* a\n                 b */{AlignedBreak} + 1),{AlignedBreak}-y", DisplayName = "Multi-line comment between two tokens of an ordering")]
     [DataRow($"( // c{InputBreak}y), -y", $"( // c{InputBreak}    y),{AlignedBreak}-y", DisplayName = "Line kept behind a line comment inside an ordering")]
     [DataRow("y, xs.Count(z => { return z > y; }), -y", $"y,{AlignedBreak}xs.Count(z =>{AlignedBreak}         {{{AlignedBreak}             return z > y;{AlignedBreak}         }}),{AlignedBreak}-y", DisplayName = "Block of a lambda in the middle ordering")]
     [DataRow("new C { A = y }.A, -y", $"new C{AlignedBreak}{{{AlignedBreak}    A = y{AlignedBreak}}}.A,{AlignedBreak}-y", DisplayName = "Object initializer")]
@@ -473,7 +472,7 @@ public class OrderByClauseLayoutTests : FormatterTestsBase
     [DataRow($"y,{InputBreak}/* c */ -y, y + 2", $"y,{AlignedBreak}/* c */ -y,{AlignedBreak}y + 2", DisplayName = "Block comment that starts the line of an ordering")]
     [DataRow($"y, -y, // c{InputBreak}y + 2", $"y,{AlignedBreak}-y, // c{AlignedBreak}y + 2", DisplayName = "Line comment behind the last comma")]
     [DataRow($"y{InputBreak}+ 1, /* c */ -y", $"y{AlignedBreak}+ 1, /* c */{AlignedBreak}-y", DisplayName = "Block comment on one line in a clause wrapped for another reason")]
-    [DataRow($"y{InputBreak}+ 1, /* a\n                       b */ -y", $"y{AlignedBreak}+ 1, /* a\n                       b */{AlignedBreak}-y", DisplayName = "Multi-line comment in a clause wrapped for another reason")]
+    [DataRow($"y{InputBreak}+ 1, /* a\n                       b */{InputBreak}-y", $"y{AlignedBreak}+ 1, /* a\n                       b */{AlignedBreak}-y", DisplayName = "Multi-line comment in a clause wrapped for another reason")]
     [DataRow($"y{InputBreak}+ 1,\n{InputBreak}-y", $"y{AlignedBreak}+ 1,\n{AlignedBreak}-y", DisplayName = "Blank line behind a comma of a wrapped clause")]
     [DataRow($"y,\n#pragma warning disable CS0168{InputBreak}-y,\n#pragma warning restore CS0168{InputBreak}y + 2", $"y,\n#pragma warning disable CS0168{AlignedBreak}-y,\n#pragma warning restore CS0168{AlignedBreak}y + 2", DisplayName = "Pragma directives")]
     public void GapsBehindTheCommasOfAWrappedClause(string orderings, string expected)

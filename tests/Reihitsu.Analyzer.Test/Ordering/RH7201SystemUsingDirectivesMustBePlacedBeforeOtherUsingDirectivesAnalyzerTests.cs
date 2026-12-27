@@ -1126,6 +1126,28 @@ public class RH7201SystemUsingDirectivesMustBePlacedBeforeOtherUsingDirectivesAn
         await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
     }
 
+    /// <summary>
+    /// Verifies that the fix writes a line break behind a comment that spans several lines and ends the file where it puts a directive
+    /// of another group behind the comment
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH7201-004")]
+    [Requirement("FMT-USING-005")]
+    [Requirement("FMT-UNSUP-005")]
+    public async Task FixStartsTheLineBelowACommentOverSeveralLinesWithTheDirectiveItPutsThere()
+    {
+        const string testCode = "using Microsoft.CodeAnalysis;\nusing {|RH7201:System|}; /* core\n                 types */";
+        const string fixedCode = "using System; /* core\n                 types */\n\nusing Microsoft.CodeAnalysis;";
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(testCode, endOfLine),
+                         ConvertEndOfLine(fixedCode, endOfLine),
+                         test => test.CompilerDiagnostics = CompilerDiagnostics.None);
+        }
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

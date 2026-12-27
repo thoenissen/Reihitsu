@@ -894,17 +894,17 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
     }
 
     /// <summary>
-    /// Verifies that a raw string literal opened behind the end of a delimited comment that spans lines, on the comment's
-    /// later line, keeps every line as written, while the comment's first line and the statements move
+    /// Verifies that an anonymous method that holds a statement behind the closing line of a comment that spans several lines is reported:
+    /// the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("RH3004-006")]
-    [Requirement("RH3004-007")]
-    public async Task FixKeepsTheLinesOfARawStringLiteralOpenedBehindTheEndOfACommentThatSpansLines(string endOfLine)
+    public async Task AnonymousMethodThatHoldsAStatementBehindTheEndOfACommentThatSpansLinesIsReportedWithoutFix(string endOfLine)
     {
         const string testCode = """"
                                 using System;
@@ -925,26 +925,7 @@ public class RH3004UseLambdaSyntaxMovedStringsAndCommentsTests : BatchCodeFixTes
                                 }
                                 """";
 
-        const string fixedCode = """"
-                                 using System;
-
-                                 class C
-                                 {
-                                     void M()
-                                     {
-                                         Action b = () =>
-                                                    {
-                                                        Console.WriteLine();
-                                                        /* one
-                                                two */ Console.WriteLine("""
-                                                                         x
-                                                                         """);
-                                                    };
-                                     }
-                                 }
-                                 """";
-
-        await VerifyCodeFixWithEndOfLine(testCode, fixedCode, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testCode, endOfLine));
     }
 
     /// <summary>

@@ -863,7 +863,8 @@ public class DocumentationCommentThatDocumentsNothingTests : FormatterTestsBase
                                    four */
 
                                      return M(a, /** five
-                                   six */ b);
+                                   six */
+                                              b);
                                  }
                              }
                              """;

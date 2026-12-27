@@ -17,9 +17,9 @@ namespace Reihitsu.Formatter.Pipeline.UsingDirectives.Utilities;
 /// two, the whitespace run at the end of the trailing trivia is replaced by exactly one line break, so a
 /// block comment stays on the directive's line and no trailing whitespace is left behind; otherwise the
 /// trailing trivia is left untouched. A directive that ends up last needs none of that — nothing follows
-/// it within the block — except that an unterminated single-line comment it already carries must still be closed before the
-/// block's own original closing shape (whitespace and/or a line break, transplanted rather than reduced
-/// to a single flag) is appended after it
+/// it within the block — except that an unterminated single-line comment it already carries, or a comment that spans several
+/// lines when code follows the block, must still be closed before the block's own original closing shape
+/// (whitespace and/or a line break, transplanted rather than reduced to a single flag) is appended after it
 /// </summary>
 internal static class UsingTrailingTriviaBuilder
 {
@@ -34,15 +34,16 @@ internal static class UsingTrailingTriviaBuilder
     /// <see langword="true"/> if the directive is not the last one and must gain a line break before its
     /// successor, as decided by <see cref="RequiresSeparatingLineBreak"/>
     /// </param>
-    /// <param name="originalBlockTerminalTrivia">
-    /// The layout trivia (whitespace and end-of-line) that trailed the original, pre-reorder block
+    /// <param name="originalBlockEnd">
+    /// The layout trivia (whitespace and end-of-line) that trailed the original, pre-reorder block, and whether code
+    /// follows the block on the line of its last directive
     /// </param>
     /// <param name="endOfLine">Preferred end-of-line sequence</param>
     /// <returns>The trailing trivia to apply</returns>
     public static SyntaxTriviaList CreateTrailingTrivia(UsingDirectiveSyntax current,
                                                         bool isLast,
                                                         bool requiresSeparatingLineBreak,
-                                                        SyntaxTriviaList originalBlockTerminalTrivia,
+                                                        (SyntaxTriviaList TerminalTrivia, bool IsFollowedByCode) originalBlockEnd,
                                                         string endOfLine)
     {
         var trailingTrivia = current.GetTrailingTrivia();
@@ -51,12 +52,14 @@ internal static class UsingTrailingTriviaBuilder
         {
             var contentPrefix = StripTrailingLayoutTrivia(trailingTrivia);
 
-            if (EndsInUnterminatedSingleLineComment(contentPrefix) && ContainsLineBreak(originalBlockTerminalTrivia) == false)
+            // Code behind the closing line of a comment that spans several lines is a shape the formatter refuses (FMT-UNSUP-005)
+            if ((EndsInUnterminatedSingleLineComment(contentPrefix) && ContainsLineBreak(originalBlockEnd.TerminalTrivia) == false)
+                || (originalBlockEnd.IsFollowedByCode && SyntaxTriviaUtilities.EndsOnClosingLineOfComment(contentPrefix)))
             {
-                return contentPrefix.Add(SyntaxFactory.EndOfLine(endOfLine)).AddRange(originalBlockTerminalTrivia);
+                return contentPrefix.Add(SyntaxFactory.EndOfLine(endOfLine)).AddRange(originalBlockEnd.TerminalTrivia);
             }
 
-            return contentPrefix.AddRange(originalBlockTerminalTrivia);
+            return contentPrefix.AddRange(originalBlockEnd.TerminalTrivia);
         }
 
         return requiresSeparatingLineBreak
@@ -129,11 +132,10 @@ internal static class UsingTrailingTriviaBuilder
     /// trivia that ends in an end-of-line trivia. So does a successor whose first comment got a line of its own
     /// from the rebuild (<see cref="UsingLeadingTriviaBuilder.InsertDocumentationLines"/>), which its leading trivia
     /// shows by a line break in front of that comment: in the source, that line break ends the directive's
-    /// trailing trivia. For any other successor of the same group, a line break inside a
-    /// comment already places it on a later line: when both directives were neighbors in the source, any
-    /// line break in the gap between them does — the same rule the analyzer applies — and when the rebuild
-    /// made them neighbors, the gap was written for other neighbors, so only a block comment in the
-    /// trailing trivia that spans lines does
+    /// trailing trivia. For any other successor of the same group that directly followed the directive in the
+    /// source, a line break inside a comment in the gap between them already places it on a later line — the
+    /// same rule the analyzer applies. When the rebuild made the two neighbors, no line break inside a comment
+    /// counts, because the successor would be put behind the comment's closing line (FMT-USING-005, FMT-UNSUP-005)
     /// </summary>
     /// <param name="trailingTrivia">Trailing trivia of the directive</param>
     /// <param name="successorLeadingTrivia">Leading trivia of the directive that follows it</param>
@@ -161,13 +163,8 @@ internal static class UsingTrailingTriviaBuilder
             return true;
         }
 
-        if (SpansLine(trailingTrivia))
-        {
-            return false;
-        }
-
         return wereSourceNeighbors == false
-               || SpansLine(successorLeadingTrivia) == false;
+               || (SpansLine(trailingTrivia) == false && SpansLine(successorLeadingTrivia) == false);
     }
 
     /// <summary>

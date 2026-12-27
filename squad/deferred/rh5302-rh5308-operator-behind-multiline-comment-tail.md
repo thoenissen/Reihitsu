@@ -27,12 +27,13 @@ class C
 
 ## Output today
 
-RH5302 reports the `&&` at (7,25)-(7,27) and RH5308 the `?` at (10,29)-(10,30), LF and CRLF. SHARED-COMMENT-012 asks for the reports: a token behind the closing `*/` of a comment that spans lines does not start its line. Both rules offer their fix, and it changes nothing (`no-progress`, LF and CRLF), although SHARED-FIX-005 forbids offering such a fix. Whole-document formatting leaves the lines as written. No code is changed by either tool.
+RH5302 and RH5308 report the operators as before and offer no fix (`no-fix-offered`, LF and CRLF). Whole-document formatting leaves the file unchanged and reports `unsupported syntax: code behind the closing line of a comment that spans several lines` (FMT-UNSUP-026).
 
-Observed with `scripts/apply-fix.sh --diagnostics-only`, `scripts/apply-fix.sh`, and `scripts/format.sh`. No corpus file holds the shape.
+Observed with `scripts/apply-fix.sh` and `scripts/format.sh --dry-run`. No corpus file holds the shape.
 
 ## Sightings
 
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-23 | issue #1273 | #2467 |
+| 2026-12-27 | comment-closing-line: neither fix is offered any more, which settles the entry; it can be dropped. RH5110, RH5206, RH5301, RH5303, and RH5305 offered a fix without effect in the same position on `main` | #2506 |

@@ -750,52 +750,6 @@ public class MemberBlankLineTests : FormatterTestsBase
         AssertRuleResult(input, expected);
     }
 
-    /// <summary>
-    /// Verifies that a member behind a delimited comment that spans lines and ends on the member's line continues that
-    /// line, so no blank line is inserted and the gap stays as written
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BLANK-021")]
-    public void MemberBehindMultiLineDelimitedCommentKeepsItsLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 void M()
-                                 {
-                                 } /* a
-                                 b */ void N()
-                                 {
-                                 }
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
-    /// Verifies that a field behind a delimited comment that spans lines and ends on the field's line continues that line,
-    /// and the gap stays as written
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-BLANK-021")]
-    public void FieldBehindMultiLineDelimitedCommentKeepsItsLine()
-    {
-        // Arrange
-        const string input = """
-                             class C
-                             {
-                                 int _x; /* c
-                                 d */ int _y;
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
     #endregion // Trivia in the gap
 
     #region Change examples

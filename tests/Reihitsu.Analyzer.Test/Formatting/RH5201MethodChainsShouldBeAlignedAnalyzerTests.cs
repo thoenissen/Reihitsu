@@ -2223,14 +2223,15 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that the fix breaks the line in front of a link whose operator stands behind the closing <c>*/</c> of a comment
-    /// that spans several lines
+    /// Verifies that a link whose operator stands behind the closing line of a comment that spans several lines is reported,
+    /// and the formatter refuses the code the fix would format,
+    /// so no code fix is offered, under LF and CRLF
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [Requirement("SHARED-COMMENT-012")]
-    [Requirement("SHARED-CHAIN-008")]
-    public async Task VerifyFixBreaksLinkBehindMultiLineCommentTail()
+    public async Task VerifyLinkBehindMultiLineCommentTailIsReportedWithoutFix()
     {
         const string source = """"
                               class Example
@@ -2244,60 +2245,9 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
                                       """;
                               }
                               """";
-        const string fixedSource = """"
-                                   class Example
-                                   {
-                                       string Run(dynamic a) => $"""
-                                           {a.B()
-                                             .C()
 
-                                             /* x
-                                      */
-                                             .D()}
-                                           """;
-                                   }
-                                   """";
-
-        await Verify(source, fixedSource);
-    }
-
-    /// <summary>
-    /// Verifies that the fix breaks the line in front of a link whose operator stands behind the closing <c>*/</c> of a comment
-    /// that spans several lines, under CRLF line endings
-    /// </summary>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [Requirement("SHARED-COMMENT-012")]
-    [Requirement("SHARED-CHAIN-008")]
-    public async Task VerifyFixBreaksLinkBehindMultiLineCommentTailWithCarriageReturnLineFeed()
-    {
-        const string source = """"
-                              class Example
-                              {
-                                  string Run(dynamic a) => $"""
-                                      {a.B()
-                                        .C()
-
-                                        /* x
-                                 */ {|RH5201:.|}D()}
-                                      """;
-                              }
-                              """";
-        const string fixedSource = """"
-                                   class Example
-                                   {
-                                       string Run(dynamic a) => $"""
-                                           {a.B()
-                                             .C()
-
-                                             /* x
-                                      */
-                                             .D()}
-                                           """;
-                                   }
-                                   """";
-
-        await Verify(NormalizeToCarriageReturnLineFeed(source), NormalizeToCarriageReturnLineFeed(fixedSource));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\n"));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, "\r\n"));
     }
 
     /// <summary>
@@ -2920,12 +2870,12 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     /// <summary>
     /// Verifies that a link whose line starts with the end of a comment that spans several lines is reported when the line's
     /// first character that is not whitespace is outside the anchor's column, although the link's operator stands in that
-    /// column, and that the fix breaks the line in front of the link in one pass, in an interpolated string that spans lines,
-    /// where RH5104 does not report the comment
+    /// column, and that no code fix is offered, in an interpolated string that spans lines, where RH5104 does not report the comment
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
@@ -2943,21 +2893,8 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
                                       """;
                               }
                               """";
-        const string fixedSource = """"
-                                   class Example
-                                   {
-                                       string Run(dynamic a) => $"""
-                                           {a.B()
-                                             .C()
 
-                                             /* x
-                                      */
-                                             .D()}
-                                           """;
-                                   }
-                                   """";
-
-        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
     }
 
     /// <summary>
@@ -3457,20 +3394,18 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that a wrapped link of a chain whose root stands behind a single-line comment that follows the last line of
-    /// a comment spanning several lines is reported when it is not aligned under the chain's first link, and that the fix
-    /// gives the chain the layout the formatter gives it.
-    /// The line follows the opening parenthesis of a parenthesized expression, because a comment behind an assignment operator
-    /// makes the statement unsupported and withholds the fix
+    /// Verifies that a misaligned link of a chain whose root stands behind a second comment behind the closing line of a comment that spans several lines
+    /// is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
-    [Requirement("RH5201-005")]
-    public async Task VerifyMisalignedLinkOfChainBehindMultiLineCommentTailAndCommentIsReportedAndFixed(string endOfLine)
+    public async Task VerifyMisalignedLinkOfChainBehindMultiLineCommentTailAndCommentIsReportedWithoutFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -3484,22 +3419,8 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(string s)
-                                     {
-                                         _ = (
-                                             /* a
-                                                b */ /* c */ s.Trim()
-                                                              .ToUpper());
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
-
-        Assert.AreEqual(ConvertEndOfLine(fixedData, endOfLine), Format(ConvertEndOfLine(RemoveMarkup(testData), endOfLine)));
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>
@@ -3546,21 +3467,18 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
     }
 
     /// <summary>
-    /// Verifies that the fix of a misaligned link of a chain whose root stands directly behind the last line of a comment
-    /// spanning several lines, both comment lines deeper than the column the formatter gives the continuation line, keeps the comment as written
-    /// and aligns the link under the chain's first link.
-    /// The line follows the opening parenthesis of a parenthesized expression, because a comment behind an assignment operator
-    /// makes the statement unsupported and withholds the fix
+    /// Verifies that a misaligned link of a chain whose root stands directly behind the closing line of a comment that spans several lines
+    /// is reported, and the formatter refuses the code the fix would format,
+    /// so no code fix is offered
     /// </summary>
     /// <param name="endOfLine">Line break of the document</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
+    [Requirement("SHARED-FIX-010")]
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH5201-002")]
-    [Requirement("RH5201-005")]
-    [Requirement("SHARED-CHAIN-009")]
-    public async Task VerifyFixOfChainDirectlyBehindMultiLineCommentTailKeepsTheComment(string endOfLine)
+    public async Task VerifyMisalignedLinkOfChainDirectlyBehindMultiLineCommentTailIsReportedWithoutFix(string endOfLine)
     {
         const string testData = """
                                 class C
@@ -3574,20 +3492,8 @@ public class RH5201MethodChainsShouldBeAlignedAnalyzerTests : BatchCodeFixTestsB
                                     }
                                 }
                                 """;
-        const string fixedData = """
-                                 class C
-                                 {
-                                     void M(string s)
-                                     {
-                                         _ = (
-                                                 /* a
-                                                 b */ s.Trim()
-                                                       .ToUpper());
-                                     }
-                                 }
-                                 """;
 
-        await VerifyCodeFixWithEndOfLine(testData, fixedData, endOfLine);
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(testData, endOfLine));
     }
 
     /// <summary>

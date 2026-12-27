@@ -399,8 +399,8 @@ internal sealed class BlankLineTokenCleanupRewriter : CSharpSyntaxRewriter
     /// <summary>
     /// Removes the blank lines between an ordinary comment on its own line and the token behind it, when that comment is the
     /// last content of the gap and its line starts a line of its own (FMT-BLANK-020). The position is the one
-    /// <see cref="BraceBlankLinePolicy.FindTokenLineStartIndex"/> classifies: a comment on the token's line, also one that
-    /// starts on an earlier line, is FMT-BLANK-018's. What stands in front of the comment on its line does not matter
+    /// <see cref="BraceBlankLinePolicy.FindTokenLineStartIndex"/> classifies: a comment on the token's line is
+    /// FMT-BLANK-018's. What stands in front of the comment on its line does not matter
     /// </summary>
     /// <param name="token">The token to update; the caller has established that it is one FMT-BLANK-020 names</param>
     /// <param name="previousToken">The facts about the token that precedes <paramref name="token"/></param>

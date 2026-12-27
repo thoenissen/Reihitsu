@@ -155,23 +155,7 @@ public static class SyntaxTokenPositionUtilities
     /// <returns><see langword="true"/> if the token stands behind a multi-line comment's closing line; otherwise, <see langword="false"/></returns>
     public static bool IsBehindMultiLineCommentTail(SyntaxToken token)
     {
-        for (var triviaIndex = token.LeadingTrivia.Count - 1; triviaIndex >= 0; triviaIndex--)
-        {
-            var trivia = token.LeadingTrivia[triviaIndex];
-
-            if (SyntaxTriviaUtilities.EndsLine(trivia))
-            {
-                return false;
-            }
-
-            if ((trivia.IsKind(SyntaxKind.MultiLineCommentTrivia) || trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
-                && LineEndingUtilities.ContainsLineTerminator(trivia.ToFullString()))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return SyntaxTriviaUtilities.EndsOnClosingLineOfComment(token.LeadingTrivia);
     }
 
     /// <summary>

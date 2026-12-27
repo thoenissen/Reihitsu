@@ -298,8 +298,9 @@ public class CommentLineEndWhitespaceTests : FormatterTestsBase
 
                                  void M()
                                  {
-                                     M( /* four···
-                                           five */);
+                                     M(1, /* four···
+                                           five */
+                                       2);
                                  }
                              }
                              """;
@@ -315,8 +316,9 @@ public class CommentLineEndWhitespaceTests : FormatterTestsBase
 
                                     void M()
                                     {
-                                        M( /* four
-                                              five */);
+                                        M(1, /* four
+                                              five */
+                                          2);
                                     }
                                 }
                                 """;

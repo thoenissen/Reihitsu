@@ -248,13 +248,13 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of an extension block behind the last line of a multi-line comment that the field in
-    /// front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that an extension block behind the last line of a multi-line comment that the field in front owns, with the clause one
+    /// level deeper than that line, is not reported. The formatter refuses the shape, so its layout stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-006")]
-    public async Task VerifyFormattedExtensionBlockBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    public async Task VerifyExtensionBlockBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string testData = """
                                 static class E
@@ -268,17 +268,17 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of a method behind the last line of a multi-line comment that the field in front
-    /// owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that a method behind the last line of a multi-line comment that the field in front owns, with the clause one
+    /// level deeper than that line, is not reported. The formatter refuses the shape, so its layout stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-006")]
-    public async Task VerifyFormattedMethodBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    public async Task VerifyMethodBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class Container
@@ -291,17 +291,17 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>
-    /// Verifies that the formatter's layout of a nested class with a member behind the last line of a multi-line comment that the
-    /// field in front owns, with the clause one level deeper than that line, stays as written and is not reported
+    /// Verifies that a nested class behind the last line of a multi-line comment that the field in front owns, with the clause one
+    /// level deeper than that line, is not reported. The formatter refuses the shape, so its layout stays as written
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH5110-006")]
-    public async Task VerifyFormattedClassBehindTheLastLineOfAMultiLineCommentIsNotReported()
+    public async Task VerifyClassBehindTheLastLineOfAMultiLineCommentIsNotReported()
     {
         const string testData = """
                                 internal class Container
@@ -315,7 +315,7 @@ public class RH5110GenericTypeConstraintsShouldBeOnTheirOwnLineFormatterTests : 
                                 }
                                 """;
 
-        await VerifyFormatter(testData);
+        await Verify(testData);
     }
 
     /// <summary>

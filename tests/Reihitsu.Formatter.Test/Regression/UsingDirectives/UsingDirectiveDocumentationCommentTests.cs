@@ -14,29 +14,6 @@ public class UsingDirectiveDocumentationCommentTests : FormatterTestsBase
     #region Tests
 
     /// <summary>
-    /// Verifies the example of FMT-USING-005: a delimited comment that spans lines keeps the directive behind its last line
-    /// there
-    /// </summary>
-    [TestMethod]
-    [Requirement("FMT-USING-005")]
-    public void DirectiveBehindAMultiLineCommentStaysBehindIt()
-    {
-        // Arrange
-        const string input = """
-                             using System; /** first
-                                second */ using System.Linq;
-
-                             class C
-                             {
-                                 int x;
-                             }
-                             """;
-
-        // Act & Assert
-        AssertRuleResult(input);
-    }
-
-    /// <summary>
     /// Verifies the example of FMT-USING-006: comments of both forms move with the directives they were written behind, and a
     /// directive behind a comment starts its own line
     /// </summary>
