@@ -47,6 +47,11 @@ Batch 1, answered by the maintainer with "as recommended": option A for all seve
 |---|---|---|---|---|---|---|
 | 1 | spec author | Goal: a lone `<param name="value">` on an indexer with a setter is not reported by RH8102 | Dropped; it stays reported | SHARED-DOC-021 makes the position count and is later than the issue | An unchanged requirement demands the output | - |
 | 2 | spec author | Goal: RH8202 on explicit implementations | No change needed | RH8202-001 with SHARED-DOC-020 already reports them | The output does not change | - |
+| 3 | skeptic | Architecture finding: `DocumentationAnalysisUtilities` and `ExtensionDocumentation` both decide whether an element has text | One owner for the definition, used by both representations, built in this run | Changing only one makes the two disagree; the run rewrites both anyway | Internal structure; the outputs are the specified ones | - |
+| 4 | skeptic | *Internal choices* 1: an `<include>` the compiler leaves in place | State the cause as recommended; `<include file='missing.xml' path='doc/words/*'>Text</include>` counts as text | Answer 3: every other element counts by the text inside it | Follows answer 3; list it in the PR | - |
+| 5 | skeptic | *Internal choices* 3: malformed documentation on an explicit implementation | Keep the output, correct the reason, add the example | SHARED-DOC-025 decides it | An unchanged requirement demands the output | - |
+| 6 | skeptic | *Internal choices* 4: "a character" | A Unicode code point | The category of one UTF-16 unit is wrong for `&#xE0001;` | Follows answer 3 | - |
+| 7 | spec author | `<see cref="A"> </see>` and `<see langword=""/>` count as no text; `Ge<!-- c -->ts value` is reported by RH8306 | As drafted | Answer 3's reason (the tooltip shows nothing) and answer 5 (a comment disappears) | Answered patterns; list them in the PR | - |
 
 ## Follow-up candidates
 
@@ -54,9 +59,10 @@ None yet.
 
 ## State
 
-Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Next step: skeptic (`03-skeptic.md`), then batch 2 before the test implementer.
+Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 asked:
 
-Open for batch 2:
+1. RH8031: an empty summary that an `<include>` brings in (`03-skeptic.md`, question 1).
+2. RH8030: `<a href="..."/>` (`03-skeptic.md`, question 2).
+3. RH8030: `<SEE cref="A"/>` and `<Include .../>` inside a summary (class `R` of entry 2 and *Internal choices* 2 of `03-skeptic.md`).
 
-- RH8031: an empty summary that an `<include>` element brings in (`02-spec-author.md`).
-- RH8030: `<summary><a href="..."/></summary>`, class `S` in entry 2 of the change doc: becomes reported by the wording of answer 3, although the editor shows the address.
+Next step: with the answers, one spec-author follow-up for answers 1 to 3 and decisions 3 to 6, then accept the change doc, then the test implementer.
