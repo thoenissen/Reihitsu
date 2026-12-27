@@ -1,0 +1,2 @@
+/// <summary>
+public class Open { }

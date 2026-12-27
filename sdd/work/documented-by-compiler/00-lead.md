@@ -1,0 +1,50 @@
+# Run: documented-by-compiler
+
+| | |
+|---|---|
+| Issue | thoenissen/Reihitsu#1091 (`agent-filed`: goals are proposals) |
+| Branch / PR | `claude/festive-brown-nltj4j` / thoenissen/Reihitsu#2511 |
+| Lane | behavior change: the issue changes what documentation rules report, so shared requirements change and a change doc is required |
+| Roles | spec author, skeptic, test implementer, implementer, cleaner, spec checker, auditor, validator; none skipped |
+
+The issue's body and its comments extend it. The comments carry the agent footer, so they are proposals too (`sdd/policy.md`, *Issue intake*); they report maintainer decisions from question rounds of thoenissen/Reihitsu#912, but no change doc records them.
+
+## Intake check (on `main` 09564af)
+
+Fixtures: `intake-fixtures/`, run with `scripts/apply-fix.sh --diagnostics-only <rule> <dir>`. The goal does not hold yet.
+
+| Shape | Today |
+|---|---|
+| RH8001: summary in a dropped comment, malformed XML, unclosed `<summary>`, `<Summary>`, `<INHERITDOC/>`, `<x:summary>`, `<summary xmlns>` | not reported |
+| RH8001: partial type, one documented part, one part without a comment | the part without a comment is reported |
+| RH8001: partial type without any documentation, two parts | both parts reported |
+| RH8030: empty summary in a dropped comment, `<Summary>`, `<x:summary>`, malformed, unclosed | reported |
+| RH8031: summary in a dropped comment, `<Summary>`, malformed | not reported |
+| RH8031: summary in a later comment, on another merged block, `<inheritdoc cref>` | reported |
+| RH8032/RH8033: `<INHERITDOC/>`, `<x:inheritdoc>`, `<inheritdoc/>` in a dropped comment, `<inheritdoc/>` merged with a malformed block | parameters not reported |
+| RH8101, RH8105, RH8108 with `<INHERITDOC/>` | not reported |
+| RH8105 with `<RETURNS>` | not reported |
+| RH8106, RH8107, RH8202, RH8203, RH8204 with `<RETURNS>`, `<VALUE>`, `<INHERITDOC/>`, `<PlaceHolder/>` | reported |
+| RH8201: `<inheritdoc/>` in a later comment | reported |
+| RH8102, RH8103, RH8104, RH8106, RH8111, RH8202: element in a later comment | not reported |
+| RH8305: `<x:summary>`, `<summary xmlns>` | reported; `<Summary>` not reported |
+| RH8306: `<Summary>`, `<summary xmlns>` | reported; a summary in a later comment not reported |
+| RH8309: `<Remarks>`, `<x:remarks>` before `<summary>` | reported; the order across two joined comments not reported |
+
+## Maintainer answers
+
+None in this run yet.
+
+## Decisions taken
+
+| # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
+|---|---|---|---|---|---|---|
+| 1 | Intake | The issue asks that partial methods, properties, indexers, events, and constructors are decided on merged documentation, and that the defining part of a partial constructor is checked | Dropped from the run; SHARED-DOC-022, SHARED-DIAG-004, and SHARED-DIAG-013 stay as they are. The PR states the difference | `sdd/changes/2026-12/partial-member-part-documentation.md` (thoenissen/Reihitsu#2458), later than the issue, records the maintainer's answers that each part is judged by its own comment and that a partial constructor keeps its result. Partial types are not covered by it and stay in the run | An accepted change doc's `Decisions` section decides the outputs; they do not change | this commit |
+
+## Follow-up candidates
+
+None yet.
+
+## State
+
+Last step finished: intake. Next: spec author.
