@@ -62,14 +62,16 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
         var syntaxRoot = syntaxTree == null
                              ? null
                              : DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, cancellationToken);
-        var replaceSpan = GetLeadingHeaderSpan(sourceText, syntaxRoot, EndsWithLineBreak(expectedHeader));
+        var replaceSpan = GetLeadingHeaderSpan(sourceText, syntaxRoot, LineEndingUtilities.EndsWithLineTerminator(expectedHeader));
         var replacementText = EnsureHeaderIsSeparatedFromCode(expectedHeader, endOfLine, sourceText, replaceSpan.End);
 
         return document.WithText(sourceText.WithChanges(new TextChange(replaceSpan, replacementText)));
     }
 
     /// <summary>
-    /// Ensure header is separated from code
+    /// Ensures that a line break separates the header from the text behind it: the header's own, the one the text starts with,
+    /// or, when there is neither, one this method adds. Every line terminator C# recognizes is such a line break (RH8402-005,
+    /// RH8402-006)
     /// </summary>
     /// <param name="header">Header</param>
     /// <param name="endOfLine">The line ending the header is written in</param>
@@ -79,31 +81,13 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
     private static string EnsureHeaderIsSeparatedFromCode(string header, string endOfLine, SourceText sourceText, int contentStart)
     {
         if (contentStart >= sourceText.Length
-            || EndsWithLineBreak(header))
-        {
-            return header;
-        }
-
-        var contentStartsWithLineBreak = sourceText[contentStart] == '\r'
-                                         || sourceText[contentStart] == '\n';
-
-        if (contentStartsWithLineBreak)
+            || LineEndingUtilities.EndsWithLineTerminator(header)
+            || LineEndingUtilities.IsLineTerminator(sourceText[contentStart]))
         {
             return header;
         }
 
         return header + endOfLine;
-    }
-
-    /// <summary>
-    /// Checks whether the header ends with a line break
-    /// </summary>
-    /// <param name="header">Header</param>
-    /// <returns><see langword="true"/> if the header ends with a line break</returns>
-    private static bool EndsWithLineBreak(string header)
-    {
-        return header.EndsWith("\n", StringComparison.Ordinal)
-               || header.EndsWith("\r", StringComparison.Ordinal);
     }
 
     /// <summary>

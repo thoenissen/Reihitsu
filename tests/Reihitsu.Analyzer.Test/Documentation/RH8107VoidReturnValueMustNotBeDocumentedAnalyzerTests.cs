@@ -1675,7 +1675,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8107-001")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySpecificationExampleReturnsElementsOfVoidMembersAreReported(string endOfLine)
     {
         const string source = """
@@ -1723,7 +1723,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     [Requirement("RH8107-006")]
     public async Task VerifyNoCodeFixWhenTheRemovalWouldPublishAnIgnoredComment(string endOfLine)
     {
@@ -1766,7 +1766,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     [Requirement("RH8107-006")]
     public async Task VerifyNoCodeFixWhenTheRemovalWouldLeaveAnOrdinaryCommentBetweenTwoComments(string endOfLine)
     {
@@ -1794,7 +1794,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     [Requirement("RH8107-006")]
     public async Task VerifyCodeFixWhenADocumentationCommentIsLeft(string endOfLine)
     {
@@ -1864,7 +1864,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     public async Task VerifyNoCodeFixBehindDirectiveAndForElementsOfTwoComments(string endOfLine)
     {
         const string source = """
@@ -1903,7 +1903,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     public async Task VerifyCodeFixWhenTheDocumentingCommentsStayTheSame(string endOfLine)
     {
         const string source = """
@@ -1977,7 +1977,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     public async Task VerifyFixAllKeepsElementsWhoseFixWouldPublishAnIgnoredComment(string endOfLine)
     {
         const string source = """
@@ -2026,7 +2026,7 @@ public class RH8107VoidReturnValueMustNotBeDocumentedAnalyzerTests : BatchCodeFi
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-027")]
     [Requirement("RH8107-006")]
     public async Task VerifyCodeFixRemovesTheElementOfALaterComment(string endOfLine)
     {

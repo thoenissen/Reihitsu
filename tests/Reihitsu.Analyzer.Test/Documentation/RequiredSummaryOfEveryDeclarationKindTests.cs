@@ -238,8 +238,8 @@ public class RequiredSummaryOfEveryDeclarationKindTests : DocumentationRulesTest
     [TestMethod]
     [DynamicData(nameof(UndocumentedCases))]
     [Requirement("SHARED-DOC-004")]
-    [Requirement("SHARED-DOC-023")]
     [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyDocumentationThatDocumentsNothingIsReportedForEveryKind(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, EveryKind.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -255,7 +255,7 @@ public class RequiredSummaryOfEveryDeclarationKindTests : DocumentationRulesTest
     [TestMethod]
     [DynamicData(nameof(DocumentedCases))]
     [Requirement("SHARED-DOC-006")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyDocumentationThatCountsIsNotReportedForAnyKind(string diagnosticId, string comments)
     {
         var source = EveryKind.Replace($"{{|{diagnosticId}:", "{|RH0000:", StringComparison.Ordinal)

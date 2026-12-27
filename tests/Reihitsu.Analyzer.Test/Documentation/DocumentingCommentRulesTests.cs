@@ -98,7 +98,7 @@ public class DocumentingCommentRulesTests : PartialMemberDocumentationTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [Requirement("SHARED-DOC-007")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySpecificationExampleIncludedElementsCountOnlyWithTheExactTagName(string diagnosticId)
     {
         const string source = """

@@ -2618,8 +2618,8 @@ public class RH8201InheritdocShouldBeUsedAnalyzerTests : BatchCodeFixTestsBase<R
     [DataRow("\r\n")]
     [Requirement("RH8201-001")]
     [Requirement("SHARED-DOC-004")]
-    [Requirement("SHARED-DOC-023")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-027")]
     public async Task VerifySpecificationExampleOnlyTheInheritdocThatCountsIsAccepted(string endOfLine)
     {
         const string source = """
@@ -2729,7 +2729,7 @@ public class RH8201InheritdocShouldBeUsedAnalyzerTests : BatchCodeFixTestsBase<R
     [DataRow("\r\n")]
     [Requirement("RH8201-001")]
     [Requirement("RH8201-005")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifyFixReplacesInheritdocInAnotherLetterCase(string endOfLine)
     {
         const string source = """

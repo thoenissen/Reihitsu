@@ -179,7 +179,7 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
     [DataRow("RH8032")]
     [DataRow("RH8033")]
     [Requirement("SHARED-DOC-013")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     [Requirement("RH8031-001")]
     public async Task VerifyOnlyTheMalformedMergedDeclarationIsReported(string diagnosticId)
     {

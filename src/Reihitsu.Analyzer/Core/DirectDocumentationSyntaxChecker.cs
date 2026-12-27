@@ -75,7 +75,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// comment or nested in another element, in source order
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-023)</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <returns>The matching nodes</returns>
     /// <remarks>
     /// This skips anything inside a <c>&lt;code&gt;</c> or <c>&lt;example&gt;</c> sample, where a tag illustrates
@@ -94,7 +94,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// Determines whether a documentation comment of the declaration holds the specified tag at any depth, samples included
     /// </summary>
     /// <param name="declaration">Declaration</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-023)</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <returns><see langword="true"/> if the tag exists</returns>
     internal static bool HasNestedTag(SyntaxNode declaration, string tagName)
     {
@@ -132,7 +132,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// Gets the top-level XML nodes with the specified tag name in source order
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-023)</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <returns>Matching top-level nodes</returns>
     internal static IEnumerable<XmlNodeSyntax> GetDirectTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
     {
@@ -142,10 +142,10 @@ internal static class DirectDocumentationSyntaxChecker
 
     /// <summary>
     /// Gets the top-level XML nodes with the specified tag name in all documentation comments of the declaration, as if the
-    /// comments were one (SHARED-DOC-026)
+    /// comments were one (SHARED-DOC-027)
     /// </summary>
     /// <param name="declaration">Declaration</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-023)</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <returns>Matching top-level nodes in source order</returns>
     internal static ImmutableArray<XmlNodeSyntax> GetDirectTags(SyntaxNode declaration, string tagName)
     {
@@ -160,7 +160,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// not limited
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-023)</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
     /// <param name="isSkipped">Determines whether the content of an element is left out</param>
     /// <returns>Matching nodes</returns>
     private static IEnumerable<XmlNodeSyntax> GetNestedTags(DocumentationCommentTriviaSyntax documentationComment,
@@ -185,7 +185,7 @@ internal static class DirectDocumentationSyntaxChecker
             {
                 PushContent(pendingNodes,
                             element.Content,
-                            XmlDocumentationElementOrderingUtilities.IsInDefaultNamespace(element, isParentInNamespace));
+                            DocumentationCommentUtilities.IsInDefaultNamespace(element, isParentInNamespace));
             }
         }
     }

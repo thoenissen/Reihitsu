@@ -2796,7 +2796,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     [Requirement("RH8202-003")]
     public async Task VerifyNoCodeFixWhenTheRemovalWouldPublishAnIgnoredComment(string endOfLine)
     {
@@ -2839,7 +2839,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     [Requirement("RH8202-003")]
     public async Task VerifyNoCodeFixWhenTheRemovalWouldLeaveAnOrdinaryCommentBetweenTwoComments(string endOfLine)
     {
@@ -2867,7 +2867,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     [Requirement("RH8202-003")]
     public async Task VerifyCodeFixWhenADocumentationCommentIsLeft(string endOfLine)
     {
@@ -2936,7 +2936,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-027")]
+    [Requirement("SHARED-DOC-028")]
     public async Task VerifyFixAllKeepsElementsWhoseFixWouldPublishAnIgnoredComment(string endOfLine)
     {
         const string source = """
@@ -2985,7 +2985,7 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
     [TestMethod]
     [DataRow("\n")]
     [DataRow("\r\n")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-027")]
     [Requirement("RH8202-003")]
     public async Task VerifyCodeFixRemovesTheElementOfALaterComment(string endOfLine)
     {

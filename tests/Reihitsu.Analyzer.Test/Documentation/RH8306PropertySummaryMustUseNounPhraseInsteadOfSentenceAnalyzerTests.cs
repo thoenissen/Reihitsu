@@ -1636,8 +1636,8 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8306-001")]
-    [Requirement("SHARED-DOC-023")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-027")]
     public async Task VerifySpecificationExampleSummaryInLaterCommentIsChecked(string endOfLine)
     {
         const string source = """

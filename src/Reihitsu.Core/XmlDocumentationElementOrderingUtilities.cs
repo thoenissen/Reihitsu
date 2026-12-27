@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Immutable;
-using System.Linq;
 
-using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Reihitsu.Core;
@@ -44,7 +42,7 @@ public static class XmlDocumentationElementOrderingUtilities
     #region Methods
 
     /// <summary>
-    /// Gets the canonical order rank of a tag name, compared exactly (SHARED-DOC-023)
+    /// Gets the canonical order rank of a tag name, compared exactly (SHARED-DOC-024)
     /// </summary>
     /// <param name="tagName">Tag name</param>
     /// <returns>The zero-based rank, or <see cref="UnknownElementRank"/> when the element is not part of the canonical order</returns>
@@ -72,21 +70,6 @@ public static class XmlDocumentationElementOrderingUtilities
     }
 
     /// <summary>
-    /// Gets the name in the start tag of an element, or the name of an empty element
-    /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns>The name, or <see langword="null"/> if the node is no element</returns>
-    public static XmlNameSyntax GetName(XmlNodeSyntax node)
-    {
-        return node switch
-               {
-                   XmlElementSyntax element => element.StartTag.Name,
-                   XmlEmptyElementSyntax element => element.Name,
-                   _ => null
-               };
-    }
-
-    /// <summary>
     /// Gets the tag name of an XML node without its namespace prefix. Only a caller that accepts a tag in any letter case
     /// or namespace compares this name; every other one uses <see cref="GetDocumentationTagName"/>
     /// </summary>
@@ -94,49 +77,23 @@ public static class XmlDocumentationElementOrderingUtilities
     /// <returns>The tag name</returns>
     public static string GetTagName(XmlNodeSyntax node)
     {
-        return GetName(node)?.LocalName.ValueText ?? string.Empty;
+        return DocumentationCommentUtilities.GetElementName(node)?.LocalName.ValueText ?? string.Empty;
     }
 
     /// <summary>
-    /// Gets the name by which an element is a documentation element. This is the one owner of which elements are: a
-    /// documentation element has no namespace prefix and lies in no XML namespace, and its name is compared
-    /// case-sensitively (SHARED-DOC-023)
+    /// Gets the name by which an element is a documentation element (SHARED-DOC-024): the element is in no XML namespace, and
+    /// a caller compares the name case-sensitively
     /// </summary>
     /// <param name="node">XML node</param>
     /// <param name="isParentInNamespace">Whether the element around the node lies in a default XML namespace; <see langword="false"/> at the top level</param>
     /// <returns>The tag name as written, or <see langword="null"/> if the node is no element or belongs to an XML namespace</returns>
     public static string GetDocumentationTagName(XmlNodeSyntax node, bool isParentInNamespace)
     {
-        return GetName(node) is { Prefix: null } name
-               && IsInDefaultNamespace(node, isParentInNamespace) == false
-                   ? name.LocalName.ValueText
-                   : null;
-    }
+        var isInDefaultNamespace = DocumentationCommentUtilities.IsInDefaultNamespace(node, isParentInNamespace);
 
-    /// <summary>
-    /// Determines whether an element lies in a default XML namespace
-    /// </summary>
-    /// <param name="node">Element</param>
-    /// <param name="isParentInNamespace">Whether the element around it lies in a default XML namespace</param>
-    /// <returns><see langword="true"/> if the innermost default namespace declaration is not empty</returns>
-    public static bool IsInDefaultNamespace(XmlNodeSyntax node, bool isParentInNamespace)
-    {
-        var attributes = node switch
-                         {
-                             XmlElementSyntax element => element.StartTag.Attributes,
-                             XmlEmptyElementSyntax element => element.Attributes,
-                             _ => default
-                         };
-
-        foreach (var attribute in attributes)
-        {
-            if (attribute is XmlTextAttributeSyntax { Name: { Prefix: null, LocalName.Text: "xmlns" } } declaration)
-            {
-                return declaration.TextTokens.Any(static token => token.Span.IsEmpty == false);
-            }
-        }
-
-        return isParentInNamespace;
+        return DocumentationCommentUtilities.IsInXmlNamespace(node, isInDefaultNamespace)
+                   ? null
+                   : DocumentationCommentUtilities.GetElementName(node)?.LocalName.ValueText;
     }
 
     #endregion // Methods

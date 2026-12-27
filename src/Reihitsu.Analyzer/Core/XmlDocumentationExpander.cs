@@ -29,7 +29,7 @@ internal static class XmlDocumentationExpander
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>
     /// The expanded XML documentation root, or <see langword="null"/> when the declaration has no documentation or the
-    /// compiler discards it because its XML is malformed (SHARED-DOC-024)
+    /// compiler discards it because its XML is malformed (SHARED-DOC-025)
     /// </returns>
     internal static XElement GetExpandedDocumentation(MemberDeclarationSyntax declaration,
                                                       SemanticModel semanticModel,
@@ -170,7 +170,7 @@ internal static class XmlDocumentationExpander
     /// Determines whether the expanded documentation contains a top-level tag
     /// </summary>
     /// <param name="expandedDocumentation">Expanded documentation</param>
-    /// <param name="tagName">Tag name, compared exactly and without an XML namespace (SHARED-DOC-023)</param>
+    /// <param name="tagName">Tag name, compared exactly and without an XML namespace (SHARED-DOC-024)</param>
     /// <returns><see langword="true"/> if the tag exists</returns>
     internal static bool HasTag(XElement expandedDocumentation, string tagName)
     {

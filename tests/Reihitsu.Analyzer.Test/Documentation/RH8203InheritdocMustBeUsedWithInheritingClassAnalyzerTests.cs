@@ -2251,8 +2251,8 @@ public class RH8203InheritdocMustBeUsedWithInheritingClassAnalyzerTests : Analyz
     [DataRow("\r\n")]
     [Requirement("RH8203-001")]
     [Requirement("RH8203-002")]
-    [Requirement("SHARED-DOC-023")]
     [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifySpecificationExampleOnlyTheInheritdocThatCountsIsReported(string endOfLine)
     {
         const string source = """

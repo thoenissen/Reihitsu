@@ -504,7 +504,7 @@ internal static class DocumentationAnalysisUtilities
 
     /// <summary>
     /// Determines whether the compiler discards the documentation of a declaration with a documentation comment, because
-    /// its XML is malformed (SHARED-DOC-024)
+    /// its XML is malformed (SHARED-DOC-025)
     /// </summary>
     /// <param name="declaration">Declaration with a documentation comment</param>
     /// <param name="semanticModel">Semantic model</param>

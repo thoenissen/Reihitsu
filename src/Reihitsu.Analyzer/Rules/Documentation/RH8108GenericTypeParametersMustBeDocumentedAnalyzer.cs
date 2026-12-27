@@ -58,7 +58,7 @@ public class RH8108GenericTypeParametersMustBeDocumentedAnalyzer : DiagnosticAna
             return;
         }
 
-        // The type parameters of a partial type are reported on one of its parts only (SHARED-DOC-025)
+        // The type parameters of a partial type are reported on one of its parts only (SHARED-DOC-026)
         if (PartialTypeDocumentation.Get(declaration, context.SemanticModel, context.CancellationToken) is { } partialType
             && PartialMemberUtilities.IsSameDeclaration(partialType.PartWithoutTypeParameters, declaration) == false)
         {

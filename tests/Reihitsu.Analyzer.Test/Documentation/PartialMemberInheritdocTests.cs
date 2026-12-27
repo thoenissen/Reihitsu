@@ -1171,7 +1171,7 @@ public class PartialMemberInheritdocTests : PartialMemberDocumentationTestsBase
     [DataRow("RH8203", "/// <x:inheritdoc xmlns:x=\"u\"/>")]
     [DataRow("RH8203", "/// <inheritdoc xmlns=\"u\"/>")]
     [Requirement("RH8203-004")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifyInheritdocWithTagNameInOtherFormIsNotReportedOnEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, OwnCommentParts.Replace(FirstElementPlaceholder, comments, StringComparison.Ordinal));

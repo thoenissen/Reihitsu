@@ -30,7 +30,7 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8107")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifySpecificationExampleMalformedDocumentationDocumentsNothing(string diagnosticId)
     {
         const string source = """
@@ -105,7 +105,7 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8107")]
     [DataRow("RH8108")]
     [DataRow("RH8203")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     [Requirement("SHARED-DOC-011")]
     [Requirement("SHARED-DOC-012")]
     public async Task VerifyMalformedDocumentationForMembersOfEveryPosition(string diagnosticId)
@@ -174,7 +174,7 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     [DataRow("<b>a\n\n    /// </b>")]
     [DataRow("x < y")]
     [DataRow("&#0;")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyEveryFormOfMalformedXmlDiscardsTheDocumentation(string form)
     {
         const string source = """
@@ -209,7 +209,7 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     [DataRow("x > y")]
     [DataRow("<b>a</b>")]
     [DataRow("<x:b xmlns:x=\"urn:x\">a</x:b>")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyWellFormedXmlNextToTheMalformedFormsIsKept(string form)
     {
         const string source = """
@@ -250,7 +250,7 @@ public class MalformedDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8204")]
     [DataRow("RH8306")]
     [DataRow("RH8309")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyWrittenElementsOfMalformedDocumentationStayReported(string diagnosticId)
     {
         const string source = """

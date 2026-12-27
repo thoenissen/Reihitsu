@@ -1811,7 +1811,7 @@ public class PartialMemberDocumentationTests : PartialMemberDocumentationTestsBa
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifyPartsOfPartialTypeShareTheirDocumentation(string diagnosticId)
     {
         const string source = """

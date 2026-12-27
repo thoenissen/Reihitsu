@@ -109,7 +109,7 @@ public class DocumentationElementRemovalRulesAnalysisCostTests
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-027")]
     public async Task ReturnsElementsOfManyCommentsAreAnalyzedInLinearTime()
     {
         await AnalysisCostVerifier.AssertNodeAnalysisGrowsLinearlyAsync<RH8107VoidReturnValueMustNotBeDocumentedAnalyzer>(TestContext,

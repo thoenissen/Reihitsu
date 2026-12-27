@@ -4,18 +4,18 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8001-002, RH8002-002, RH8003-002, RH8004-002, RH8005-002, RH8006-002, RH8007-002, RH8008-002, RH8009-002, RH8010-002, RH8030-001, RH8031-001, RH8031-002, RH8031-003, RH8035-002, RH8036-002, RH8101-001, RH8104-001, RH8105-001, RH8106-001, RH8107-001, RH8107-006, RH8108-001, RH8108-002, RH8111-001, RH8201-001, RH8201-004, RH8201-005, RH8202-001, RH8202-003, RH8203-001, RH8203-002, RH8203-004, RH8204-001, RH8305-001, RH8305-002, RH8306-001, RH8309-001, RH8309-003, RH8309-007, RH8309-008, SHARED-DIAG-004, SHARED-DOC-001, SHARED-DOC-002, SHARED-DOC-004, SHARED-DOC-005, SHARED-DOC-006, SHARED-DOC-007, SHARED-DOC-011, SHARED-DOC-012, SHARED-DOC-013, SHARED-DOC-015, SHARED-DOC-016, SHARED-DOC-017, SHARED-DOC-018, SHARED-DOC-020, SHARED-DOC-022 (changed); SHARED-DOC-023, SHARED-DOC-024, SHARED-DOC-025, SHARED-DOC-026, SHARED-DOC-027 (added) |
-| Depends on | [The rules that require documentation elements judge each part of a partial member by its own documentation](partial-member-part-documentation.md), [A comment that documents nothing is an ordinary comment, wherever it stands](comment-that-documents-nothing.md), [A new rule reports documentation tags that are not written in lower case](documentation-tag-casing.md) |
+| Affected requirements | RH8001-002, RH8002-002, RH8003-002, RH8004-002, RH8005-002, RH8006-002, RH8007-002, RH8008-002, RH8009-002, RH8010-002, RH8030-001, RH8031-001, RH8031-002, RH8031-003, RH8035-002, RH8036-002, RH8101-001, RH8104-001, RH8105-001, RH8106-001, RH8107-001, RH8107-006, RH8108-001, RH8108-002, RH8111-001, RH8201-001, RH8201-004, RH8201-005, RH8202-001, RH8202-003, RH8203-001, RH8203-002, RH8203-004, RH8204-001, RH8305-001, RH8306-001, RH8309-001, RH8309-003, RH8309-007, RH8309-008, SHARED-DIAG-004, SHARED-DOC-001, SHARED-DOC-002, SHARED-DOC-004, SHARED-DOC-005, SHARED-DOC-006, SHARED-DOC-007, SHARED-DOC-011, SHARED-DOC-012, SHARED-DOC-013, SHARED-DOC-015, SHARED-DOC-016, SHARED-DOC-017, SHARED-DOC-018, SHARED-DOC-020, SHARED-DOC-022 (changed); SHARED-DOC-024, SHARED-DOC-025, SHARED-DOC-026, SHARED-DOC-027, SHARED-DOC-028 (added) |
+| Depends on | [The rules that require documentation elements judge each part of a partial member by its own documentation](partial-member-part-documentation.md), [A comment that documents nothing is an ordinary comment, wherever it stands](comment-that-documents-nothing.md), [A new rule reports documentation tags that are not written in lower case](documentation-tag-casing.md), [The formatter recognizes documentation tags by their exact XML name](formatter-tag-casing.md) |
 
 ## What
 
 A declaration counts as documented exactly when the documentation the compiler writes for it has a `<summary>` or an `<inheritdoc>` element at its top level. The rules that check a written element look at the comments that make up this documentation.
 
 - **Comments the compiler ignores.** A `///` or `/** */` comment that documents nothing (SHARED-COMMENT-001) documents no declaration, and none of its elements is reported (SHARED-DOC-004).
-- **Joined comments.** Several documentation comments with only white space between them are one documentation. The rules that check a written element check all of them (SHARED-DOC-026), and RH8309 compares the order across them and reports at most one element.
-- **Tag names.** An element is a documentation element only when its name is written in lower case, without a prefix, and in no XML namespace (SHARED-DOC-023). RH8204 alone keeps reporting `<placeholder>` in every casing and namespace.
-- **Malformed XML.** It documents nothing for the rules that require documentation; the rules that check a written element, except RH8030, keep reporting it (SHARED-DOC-024).
-- **Partial types.** The hand-written parts have one documentation, the type has one group, which a generated part can decide as well, and at most one report (SHARED-DOC-025, SHARED-DOC-002).
+- **Joined comments.** Several documentation comments with only white space between them are one documentation. The rules that check a written element check all of them (SHARED-DOC-027), and RH8309 compares the order across them and reports at most one element.
+- **Tag names.** An element is a documentation element only when its name is written in lower case, as SHARED-DOC-024 states, and the element is in no XML namespace, as SHARED-DOC-023 defines it. RH8204 alone keeps reporting `<placeholder>` in every casing and namespace.
+- **Malformed XML.** It documents nothing for the rules that require documentation; the rules that check a written element, except RH8030, keep reporting it (SHARED-DOC-025).
+- **Partial types.** The hand-written parts have one documentation, the type has one group, which a generated part can decide as well, and at most one report (SHARED-DOC-026, SHARED-DOC-002).
 - **Extension declarations.** RH8031 reads the same documentation as every other rule that requires a summary: `<inheritdoc>`, a later comment, an included file, and another merged declaration count.
 
 Nothing changes for these neighbours:
@@ -26,7 +26,7 @@ Nothing changes for these neighbours:
 - an empty summary in a later documentation comment, which RH8030 does not report;
 - `<PlaceHolder>` and `<x:placeholder>`, which RH8204 reports as before;
 - `<Code>` and `<Example>`, which keep protecting their content from RH8107 and RH8202, and a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
-- the output of the formatter, which still lays out `<Summary>` and `<x:summary>`.
+- the output of the formatter, and which elements RH8305 takes for a `<summary>`; both are stated by [the change of the formatter's tag names](formatter-tag-casing.md).
 
 ## Why
 
@@ -454,7 +454,6 @@ public class C
 | RH8202 on `<VALUE>` of `Size` | reported | not reported |
 | RH8306 on the summaries of `Value` and `Width` | reported | not reported |
 | RH8022 on `Value` and `Width` | not reported | reported |
-| RH8305 on the summaries of `Width` and `B` | reported | not reported |
 | RH8030 on `<Summary></Summary>` of `A` | reported | not reported |
 | RH8026 on `A` and `B` | not reported | reported |
 | RH8309 on `<summary>` of `D` | reported | not reported |
@@ -813,7 +812,7 @@ Decided by the maintainer, for RH8031 to RH8033: the other declarations are judg
 
 ### Tag names are case-sensitive and have no namespace
 
-Decided by the maintainer before this change and recorded in [the change doc of RH8205](documentation-tag-casing.md). This change applies the decision to the elements the other documentation rules look for, nested ones included. RH8107 matched `returns` in any casing until now.
+Decided by the maintainer before this change and recorded in [the change doc of RH8205](documentation-tag-casing.md). This change applies the decision to the elements the other documentation rules look for, nested ones included, and takes the definition of an XML namespace from SHARED-DOC-023. RH8107 matched `returns` in any casing until now.
 
 ### RH8204 keeps reporting `<placeholder>` in any casing and namespace
 

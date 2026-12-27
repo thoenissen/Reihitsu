@@ -26,7 +26,8 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalysisCostTests
     private const int BaseLength = 1000;
 
     /// <summary>
-    /// The nesting depth of the base input. The parser reads the large input without exhausting the stack
+    /// The nesting depth of the base input. <see cref="AnalysisCostVerifier"/> parses the large input on a thread with a stack
+    /// of its own, because the parser needs more stack for it than a test thread has on every platform
     /// </summary>
     private const int BaseDepth = 500;
 

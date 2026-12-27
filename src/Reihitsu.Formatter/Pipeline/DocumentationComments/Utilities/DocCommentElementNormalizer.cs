@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
@@ -18,16 +19,37 @@ internal static class DocCommentElementNormalizer
     #region Methods
 
     /// <summary>
-    /// Determines whether the specified node is an element whose lines the formatter decides: an element with an end tag or
-    /// one that consists of one tag, but neither an inline element nor an element inside a <c>&lt;code&gt;</c> element
+    /// Gets the elements of a documentation comment whose lines the formatter decides, in document order: the elements with an
+    /// end tag and those that consist of one tag, but neither the inline elements nor the elements inside a
+    /// <c>&lt;code&gt;</c> element. The elements are visited from the outside to the inside, and whether they lie in a default XML
+    /// namespace is handed down, so that no element reads its ancestors. The pending elements are kept in a stack instead of
+    /// the call stack, because their nesting depth is not limited
     /// </summary>
-    /// <param name="node">Node of a documentation comment</param>
-    /// <returns><see langword="true"/> if the formatter decides the lines of the element</returns>
-    public static bool IsLaidOutElement(XmlNodeSyntax node)
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <returns>The elements whose lines the formatter decides</returns>
+    public static IEnumerable<XmlNodeSyntax> GetLaidOutElements(DocumentationCommentTriviaSyntax documentationComment)
     {
-        return node is XmlElementSyntax or XmlEmptyElementSyntax
-               && DocumentationCommentUtilities.IsInlineElement(node) == false
-               && IsInsideCodeElement(node) == false;
+        var pendingElements = new Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)>();
+
+        PushElements(pendingElements, documentationComment.Content, false);
+
+        while (pendingElements.Count > 0)
+        {
+            var (node, isParentInDefaultNamespace) = pendingElements.Pop();
+            var isInDefaultNamespace = DocumentationCommentUtilities.IsInDefaultNamespace(node, isParentInDefaultNamespace);
+            var isInXmlNamespace = DocumentationCommentUtilities.IsInXmlNamespace(node, isInDefaultNamespace);
+
+            if (DocumentationCommentUtilities.IsInlineElement(node, isInXmlNamespace) == false)
+            {
+                yield return node;
+            }
+
+            if (node is XmlElementSyntax element
+                && (isInXmlNamespace || HasCodeName(element) == false))
+            {
+                PushElements(pendingElements, element.Content, isInDefaultNamespace);
+            }
+        }
     }
 
     /// <summary>
@@ -35,12 +57,12 @@ internal static class DocCommentElementNormalizer
     /// below the end of its start tag, or an element that is not on one line and whose content shares a line with one of its
     /// tags
     /// </summary>
-    /// <param name="element">Element whose lines the formatter decides (see <see cref="IsLaidOutElement"/>)</param>
+    /// <param name="element">Element whose lines the formatter decides (see <see cref="GetLaidOutElements"/>)</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the element requires normalization</returns>
     public static bool RequiresNormalization(XmlElementSyntax element, SourceText sourceText)
     {
-        return (IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
+        return (DocumentationCommentUtilities.IsSummaryElement(element) && SpansAtLeastThreeLines(element, sourceText) == false)
                || NeedsLineAlignmentNormalization(element, sourceText);
     }
 
@@ -76,7 +98,7 @@ internal static class DocCommentElementNormalizer
 
         if (startsBesideStartTag
             && contentLines.Count == 1
-            && IsSummaryElement(element) == false)
+            && DocumentationCommentUtilities.IsSummaryElement(element) == false)
         {
             return LineEndingUtilities.TrimLineEnds($"{sourceText.ToString(element.StartTag.Span)}{contentLines[0]}{sourceText.ToString(element.EndTag.Span)}");
         }
@@ -196,26 +218,31 @@ internal static class DocCommentElementNormalizer
     }
 
     /// <summary>
-    /// Determines whether the specified element is a summary element
+    /// Adds the elements of an XML content to the pending elements, the first one on top. Text and other nodes that are no
+    /// element are left out
     /// </summary>
-    /// <param name="element">Element</param>
-    /// <returns><see langword="true"/> if the element is a summary element</returns>
-    private static bool IsSummaryElement(XmlElementSyntax element)
+    /// <param name="pendingElements">Pending elements</param>
+    /// <param name="content">Content of the documentation comment or of an element</param>
+    /// <param name="isInDefaultNamespace">Whether the content lies in a default XML namespace</param>
+    private static void PushElements(Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)> pendingElements,
+                                     SyntaxList<XmlNodeSyntax> content,
+                                     bool isInDefaultNamespace)
     {
-        return string.Equals(element.StartTag.Name.LocalName.ValueText, "summary", StringComparison.OrdinalIgnoreCase);
+        foreach (var node in content.Reverse().Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
+        {
+            pendingElements.Push((node, isInDefaultNamespace));
+        }
     }
 
     /// <summary>
-    /// Determines whether the specified element stands inside a <c>&lt;code&gt;</c> element, at any depth
+    /// Determines whether the name of the specified element is <c>code</c> in any casing, so that its content is a sample when
+    /// the element is in no XML namespace (FMT-DOC-018)
     /// </summary>
     /// <param name="element">Element</param>
-    /// <returns><see langword="true"/> if a <c>&lt;code&gt;</c> element encloses the element</returns>
-    private static bool IsInsideCodeElement(XmlNodeSyntax element)
+    /// <returns><see langword="true"/> if the local name of the element is <c>code</c></returns>
+    private static bool HasCodeName(XmlElementSyntax element)
     {
-        return element.Ancestors(ascendOutOfTrivia: false)
-                      .OfType<XmlElementSyntax>()
-                      .Any(obj => obj.StartTag.Name.Prefix == null
-                                  && string.Equals(obj.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase));
+        return string.Equals(element.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>

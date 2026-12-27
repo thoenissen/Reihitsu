@@ -1176,7 +1176,7 @@ public class RH8001NonPrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTest
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyDiagnosticForClassWithMalformedAmpersandInDocumentation()
     {
         const string source = """
@@ -1199,7 +1199,7 @@ public class RH8001NonPrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTest
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyDiagnosticForClassWithUnclosedTagInDocumentation()
     {
         const string source = """

@@ -23,7 +23,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8001")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("RH8001-002")]
     public async Task VerifySpecificationExampleClassIsReportedOnceOnThePartToCorrect(string diagnosticId)
     {
@@ -102,7 +102,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8002")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifySpecificationExampleDocumentationInGeneratedFileDoesNotCount(string diagnosticId)
     {
@@ -185,7 +185,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifySpecificationExamplePartWithGeneratedCodeAttributeDoesNotCount(string diagnosticId)
     {
         const string source = """
@@ -227,7 +227,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("RH8108-001")]
     [Requirement("RH8108-002")]
     public async Task VerifySpecificationExampleTypeParameterIsReportedOnce(string diagnosticId)
@@ -301,7 +301,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8001")]
     [DataRow("RH8002")]
     [Requirement("SHARED-DOC-002")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifySpecificationExampleModifiersOfEveryPartDecideTheGroup(string diagnosticId)
     {
         const string source = """
@@ -351,7 +351,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8003")]
     [DataRow("RH8004")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyTwoPartsAreReportedOnce(string diagnosticId)
     {
@@ -422,7 +422,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8001")]
     [DataRow("RH8002")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyDocumentationInGeneratedFileBehindTheHandWrittenOneDoesNotCount(string diagnosticId)
     {
@@ -486,7 +486,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8001")]
     [DataRow("RH8002")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyDocumentationInGeneratedFileInFrontOfTheHandWrittenOneDoesNotCount(string diagnosticId)
     {
@@ -549,7 +549,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyDocumentationInFileNamedAsGeneratedDoesNotCount(string diagnosticId)
     {
@@ -612,7 +612,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8002")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyPartWithGeneratedCodeAttributeInEveryPosition(string diagnosticId)
     {
@@ -680,7 +680,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [DataRow("RH8010", "RH8009", "RH8010", "record struct", "")]
     [DataRow("RH8035", "RH8035", "RH8036", "union", "(int, string)")]
     [DataRow("RH8036", "RH8035", "RH8036", "union", "(int, string)")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-002")]
     public async Task VerifyEveryKindOfTypeInThreePartsIsReportedOnce(string diagnosticId,
                                                                       string nonPrivateDiagnosticId,
@@ -803,7 +803,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("RH8108-001")]
     [Requirement("RH8108-002")]
     public async Task VerifyTypeParametersOfThreePartsAreReportedOnce(string diagnosticId)
@@ -862,7 +862,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifyPartsInTwoFilesAreJudgedTogether(string diagnosticId)
     {
         const string source = """
@@ -903,7 +903,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     [Requirement("SHARED-DOC-007")]
     public async Task VerifyIncludedDocumentationOfAnotherPartCounts(string diagnosticId)
     {
@@ -934,7 +934,7 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     [TestMethod]
     [DataRow("RH8001")]
     [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifyPartsAreJudgedTogetherInParseMode(string diagnosticId)
     {
         const string source = """

@@ -215,7 +215,7 @@ public class RH8002PrivateClassesMustBeDocumentedAnalyzerTests : AnalyzerTestsBa
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("SHARED-DOC-002")]
-    [Requirement("SHARED-DOC-025")]
+    [Requirement("SHARED-DOC-026")]
     public async Task VerifyUndocumentedPartWithoutAccessibilityOfPublicPartialClassIsNotReported()
     {
         const string source = """

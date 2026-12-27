@@ -636,7 +636,7 @@ public class RH8013NonPrivateEnumMembersMustBeDocumentedAnalyzerTests : Analyzer
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyDiagnosticForEnumMemberWithMalformedAmpersandInDocumentation()
     {
         const string source = """

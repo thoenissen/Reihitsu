@@ -67,7 +67,7 @@ public abstract class SplitElementDocumentationAnalyzerBase : DiagnosticAnalyzer
             return;
         }
 
-        // An undocumented partial type is reported on one of its parts only (SHARED-DOC-025)
+        // An undocumented partial type is reported on one of its parts only (SHARED-DOC-026)
         if (PartialTypeDocumentation.Get(declaration, context.SemanticModel, context.CancellationToken) is { } partialType
             && PartialMemberUtilities.IsSameDeclaration(partialType.PartWithoutSummary, declaration) == false)
         {

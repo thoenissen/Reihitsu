@@ -761,8 +761,8 @@ public class RH8030ElementDocumentationMustHaveSummaryTextAnalyzerTests : Analyz
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8030-001")]
-    [Requirement("SHARED-DOC-023")]
     [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifySpecificationExampleOnlyTheSummaryThatCountsIsReported(string endOfLine)
     {
         const string source = """

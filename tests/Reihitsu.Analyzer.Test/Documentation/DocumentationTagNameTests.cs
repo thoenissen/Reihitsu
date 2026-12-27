@@ -27,7 +27,7 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
     [DataRow("RH8105")]
     [DataRow("RH8106")]
     [DataRow("RH8202")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySpecificationExampleElementsWithAnotherTagNameDocumentNothing(string diagnosticId)
     {
         const string source = """
@@ -76,7 +76,7 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
     [DataRow("RH8107")]
     [DataRow("RH8201")]
     [DataRow("RH8202")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySpecificationExampleNestedElementsInNamespaceDoNotCount(string diagnosticId)
     {
         const string source = """
@@ -104,7 +104,7 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
     [DataRow("RH8102")]
     [DataRow("RH8103")]
     [DataRow("RH8104")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySpecificationExampleParameterElementsInUpperCaseAreNotReported(string diagnosticId)
     {
         const string source = """
@@ -153,7 +153,7 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
     [DataRow("RH8204")]
     [DataRow("RH8306")]
     [DataRow("RH8309")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifyEveryRuleComparesTagNamesExactly(string diagnosticId)
     {
         const string source = """
@@ -233,7 +233,7 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
     [DataRow("RH8020")]
     [DataRow("RH8107")]
     [DataRow("RH8202")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifyEmptyNamespaceAndNameOfTheStartTagDecide(string diagnosticId)
     {
         const string source = """
@@ -271,7 +271,7 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
     [DataRow("RH8101")]
     [DataRow("RH8105")]
     [DataRow("RH8203")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     [Requirement("SHARED-DOC-007")]
     public async Task VerifyIncludedElementsWithAnotherTagNameDoNotCount(string diagnosticId)
     {

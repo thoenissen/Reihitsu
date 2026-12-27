@@ -12,7 +12,7 @@ namespace Reihitsu.Analyzer.Core;
 
 /// <summary>
 /// The one documentation of a type declared in several parts with the <c>partial</c> modifier, and the part each of its
-/// diagnostics stands on (SHARED-DOC-025)
+/// diagnostics stands on (SHARED-DOC-026)
 /// </summary>
 /// <remarks>
 /// Every part of a type asks for the same answer, once per rule, so it is computed once per type and kept as long as the

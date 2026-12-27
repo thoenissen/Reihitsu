@@ -131,7 +131,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
     /// </returns>
     private static XmlNameSyntax GetNameToReport(XmlNodeSyntax node, ImmutableHashSet<string> unclosedNames)
     {
-        var name = XmlDocumentationElementOrderingUtilities.GetName(node);
+        var name = DocumentationCommentUtilities.GetElementName(node);
 
         if (node is XmlElementSyntax element)
         {
@@ -184,9 +184,9 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
         while (pendingElements.Count > 0)
         {
             var (node, isParentInNamespace, unclosedNames) = pendingElements.Pop();
-            var name = XmlDocumentationElementOrderingUtilities.GetName(node);
-            var isInNamespace = XmlDocumentationElementOrderingUtilities.IsInDefaultNamespace(node, isParentInNamespace);
-            var hasNoNamespace = name.Prefix == null && isInNamespace == false;
+            var name = DocumentationCommentUtilities.GetElementName(node);
+            var isInNamespace = DocumentationCommentUtilities.IsInDefaultNamespace(node, isParentInNamespace);
+            var hasNoNamespace = DocumentationCommentUtilities.IsInXmlNamespace(node, isInNamespace) == false;
 
             if (hasNoNamespace
                 && GetNameToReport(node, unclosedNames) is { } nameToReport)

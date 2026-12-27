@@ -292,7 +292,6 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH8305-002")]
-    [Requirement("SHARED-DOC-023")]
     public async Task VerifyOtherSummariesDoNotProduceDiagnostics()
     {
         const string testData = """
@@ -325,12 +324,6 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
 
                                     /** <summary>Count</summary> */
                                     int B;
-
-                                    /// <x:summary xmlns:x="urn:x">Count</x:summary>
-                                    int D;
-
-                                    /// <summary xmlns="urn:x">Count</summary>
-                                    int E;
                                 }
                                 """;
 
@@ -1393,6 +1386,142 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     }
 
     /// <summary>
+    /// Verifies the specification example: an element whose name differs from <c>summary</c> in casing or by a prefix, and
+    /// one in a default XML namespace, is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifySpecificationExampleElementsThatAreNoSummaryAreNotReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <Summary>Gets the value.</Summary>
+                                  int A;
+
+                                  /// <x:summary xmlns:x="urn:x">Gets the value.</x:summary>
+                                  int B;
+
+                                  /// <summary xmlns="urn:x">Gets the value.</summary>
+                                  int D;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies that elements that are no summary are not reported on two lines either
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8305-002")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyTwoLineElementsThatAreNoSummaryAreNotReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <Summary>Only line.
+                                  /// </Summary>
+                                  int A;
+
+                                  /// <x:summary xmlns:x="urn:x">Only line.
+                                  /// </x:summary>
+                                  int B;
+
+                                  /// <summary xmlns="urn:x">Only line.
+                                  /// </summary>
+                                  int D;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an empty default namespace, and a declared prefix that the element does not use,
+    /// leave the element a summary that is reported and fixed, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-001")]
+    [Requirement("RH8305-002")]
+    [Requirement("RH8305-004")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleSummariesInNoNamespaceAreReportedAndFixed(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary xmlns="">Gets the value.</summary>|}
+                                  int A;
+
+                                  /// {|RH8305:<summary xmlns:x="urn:x">Gets the value.</summary>|}
+                                  int B;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary xmlns="">
+                                       /// Gets the value.
+                                       /// </summary>
+                                       int A;
+
+                                       /// <summary xmlns:x="urn:x">
+                                       /// Gets the value.
+                                       /// </summary>
+                                       int B;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix lays out a nested tag in another casing, which is no inline element, under
+    /// LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8305-004")]
+    public async Task VerifySpecificationExampleFixLaysOutANestedTagInAnotherCasing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8305:<summary>Text <B>bold
+                                  /// still bold</B></summary>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Text <B>
+                                       /// bold
+                                       /// still bold
+                                       /// </B>
+                                       /// </summary>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
     /// Verifies that a summary closed by its own end tag is reported although another element of the comment makes the XML
     /// malformed
     /// </summary>
@@ -1402,7 +1531,7 @@ public class RH8305SummaryElementMustSpanAtLeastThreeLinesAnalyzerTests : BatchC
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8305-001")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifySummaryInMalformedCommentIsReported(string endOfLine)
     {
         const string source = """

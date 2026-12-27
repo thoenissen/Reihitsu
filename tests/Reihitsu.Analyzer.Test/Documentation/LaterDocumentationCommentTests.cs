@@ -30,7 +30,7 @@ public class LaterDocumentationCommentTests : DocumentationRulesTestsBase
     [DataRow("RH8110")]
     [DataRow("RH8111")]
     [DataRow("RH8202")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-027")]
     [Requirement("SHARED-DOC-015")]
     public async Task VerifySpecificationExampleElementsOfLaterCommentsAreChecked(string diagnosticId)
     {
@@ -93,7 +93,7 @@ public class LaterDocumentationCommentTests : DocumentationRulesTestsBase
     [DataRow("RH8201")]
     [DataRow("RH8202")]
     [DataRow("RH8306")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-027")]
     public async Task VerifyEveryRuleChecksTheElementsOfALaterComment(string diagnosticId)
     {
         const string source = """
@@ -154,7 +154,7 @@ public class LaterDocumentationCommentTests : DocumentationRulesTestsBase
     [DataRow("RH8102")]
     [DataRow("RH8107")]
     [DataRow("RH8109")]
-    [Requirement("SHARED-DOC-026")]
+    [Requirement("SHARED-DOC-027")]
     [Requirement("SHARED-DOC-015")]
     public async Task VerifyElementsAreCountedOnAcrossThreeComments(string diagnosticId)
     {

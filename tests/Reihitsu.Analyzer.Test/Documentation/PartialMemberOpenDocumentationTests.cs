@@ -282,7 +282,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8101", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
     [DataRow("RH8108", "/// <inheritdoc cref=\"C\"/>\n/// <remarks>a & b</remarks>")]
     [Requirement("SHARED-DOC-022")]
-    [Requirement("SHARED-DOC-024")]
+    [Requirement("SHARED-DOC-025")]
     public async Task VerifyElementsOfFirstCommentNextToMalformedXmlDoNotCountForEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));
@@ -360,7 +360,7 @@ public class PartialMemberOpenDocumentationTests : PartialMemberDocumentationTes
     [DataRow("RH8105", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [DataRow("RH8020", "/// <summary xmlns=\"u\">Runs</summary>\n/// <typeparam xmlns=\"u\" name=\"T\">Element</typeparam>\n/// <param xmlns=\"u\" name=\"value\">Value</param>\n/// <returns xmlns=\"u\">Result</returns>")]
     [Requirement("SHARED-DOC-022")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySummaryAndReturnsTagNameInOtherFormDoesNotCountForEitherPart(string diagnosticId, string comments)
     {
         await VerifyRule(diagnosticId, ReportedOwnCommentParts.Replace(OwnCommentPlaceholder, comments, StringComparison.Ordinal));

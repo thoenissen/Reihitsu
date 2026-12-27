@@ -130,7 +130,7 @@ internal static class DocumentationCommentCodeFixUtilities
     /// Determines whether the fix that removes the reported documentation element is offered. Besides the elements that
     /// <see cref="CanRewriteElement"/> refuses, it is withheld when removing every element the rule reports in the
     /// declaration's documentation would change which of the other documentation comments document the declaration
-    /// (SHARED-DOC-027)
+    /// (SHARED-DOC-028)
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="sourceText">Source text</param>

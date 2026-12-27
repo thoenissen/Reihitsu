@@ -2135,7 +2135,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8309-001")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifyTagNamesInAnotherFormAreNotInTheOrderInEitherCommentForm(string endOfLine)
     {
         const string source = """
@@ -3171,7 +3171,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8309-001")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifySpecificationExampleElementOutOfOrderWithEarlierCommentIsReported(string endOfLine)
     {
         const string source = """
@@ -3343,7 +3343,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzerTest
     [DataRow("\n")]
     [DataRow("\r\n")]
     [Requirement("RH8309-009")]
-    [Requirement("SHARED-DOC-023")]
+    [Requirement("SHARED-DOC-024")]
     public async Task VerifyFixMovesElementInAnotherLetterCaseLikeACustomElement(string endOfLine)
     {
         const string source = """
