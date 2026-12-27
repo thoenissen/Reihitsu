@@ -760,15 +760,19 @@ generated_code = true
 
 ### CLI-029 — An `.editorconfig` that cannot be read stops the run before any file is read
 
-Before it reads any selected file for formatting and before it asks for confirmation (CLI-018), the CLI MUST read the `.editorconfig` files that apply to every file it selects (CLI-028) — also of a file it later skips, and also when a nearer `.editorconfig` already gives the setting a value. When the system does not let it read one of them, the CLI MUST stop: it MUST write, to standard error, one line
+Before it reads any selected file for formatting and before it asks for confirmation (CLI-018), the CLI MUST read the `.editorconfig` files that apply to every file it selects (CLI-028) — also of a file it later skips, and also when a nearer `.editorconfig` already gives the setting a value. Such a file cannot be read when the system does not let the CLI read it, or when it holds a section header that cannot be evaluated: one for which the compiler's reading (CLI-028) gives an invalid pattern, so that it cannot decide which files the header matches. When one of the files cannot be read, the CLI MUST stop: it MUST write, to standard error, one line
 
 ```text
 Error: <path>: the file could not be read (<message>).
 ```
 
-for each such file, with the file's full path and the system's message of the failure. Such a file MUST NOT keep the CLI from checking the `reihitsu.json` files (CLI-027): the lines of both kinds of file are written in one run, ordered together by the files' full paths, compared ordinally. An `.editorconfig` above one that holds `root = true` does not apply (CLI-028) and MUST NOT stop the run. An `.editorconfig` that cannot be read does not count as holding `root = true`: the files above it still apply, and each of them that cannot be read either gets its own line. An `.editorconfig` that is a link to a missing file cannot be read. The CLI MUST NOT read, format, or write any C# file, MUST NOT write a line for any file, a summary line, or the confirmation question, and MUST exit with code 2 — in write mode, with `--check`, and with `--dry-run` alike, and also with `--max-line-length`.
+for each such file, with the file's full path and the message of the failure: the system's, or, for a section header, that of the first header in the file that cannot be evaluated. Such a file MUST NOT keep the CLI from checking the `reihitsu.json` files (CLI-027): the lines of both kinds of file are written in one run, ordered together by the files' full paths, compared ordinally. An `.editorconfig` above one that holds `root = true` does not apply (CLI-028) and MUST NOT stop the run. An `.editorconfig` that the system does not let the CLI read does not count as holding `root = true`: the files above it still apply, and each of them that cannot be read either gets its own line. One that is stopped only by a section header still has its text, so its `root = true` counts. An `.editorconfig` that is a link to a missing file cannot be read.
 
-Why: Without the file, the CLI does not know which files the user declared generated, and could rewrite them. It stops as it does for a `reihitsu.json` it cannot read (CLI-027), and names every problem at once, so the user fixes them in one round. Every file that applies has to be readable, not only the one whose value counts; otherwise the same unreadable file would stop the run for one C# file and not for its neighbour. `root = true` says that the files above do not apply, so nothing in them can change the result; a file that cannot be read says no such thing, so the unreadable files above it are named in the same run. `--max-line-length` replaces what the CLI takes from `reihitsu.json`, not this setting.
+A section header that cannot be evaluated stops the run whatever file names it is meant for, and whether or not its section, or another one, sets `generated_code`. A header that is odd but can be evaluated MUST NOT stop the run; it matches what it matches for the compiler. An `.editorconfig` that CLI-028 passes over as a global configuration file MUST NOT stop the run by its section headers.
+
+The CLI MUST NOT read, format, or write any C# file, MUST NOT write a line for any file, a summary line, or the confirmation question, and MUST exit with code 2 — in write mode, with `--check`, and with `--dry-run` alike, and also with `--max-line-length`.
+
+Why: Without the file, the CLI does not know which files the user declared generated, and could rewrite them. It stops as it does for a `reihitsu.json` it cannot read (CLI-027), and names every problem at once, so the user fixes them in one round. Every file that applies has to be readable, not only the one whose value counts; otherwise the same unreadable file would stop the run for one C# file and not for its neighbour. `root = true` says that the files above do not apply, so nothing in them can change the result; a file whose text is not available says no such thing, so the unreadable files above it are named in the same run. A section header that cannot be evaluated leaves open which files its section is about, and the compiler itself fails on it, so there is no reading to follow; the message names the file, so the user finds the header. `--max-line-length` replaces what the CLI takes from `reihitsu.json`, not this setting.
 
 Example — `/work/src/.editorconfig` exists without read permission, and `/work/src/Model.cs` holds `class C{ int x; }`:
 
@@ -799,6 +803,35 @@ Error: /work/src/.editorconfig: the file could not be read (Access to the path '
 
 on standard error, nothing on standard output, and exit code 2 — also when the unreadable `/work/src/.editorconfig` holds `root = true`.
 
+Example — `/work/src/.editorconfig` can be opened and holds a section header with a reversed range:
+
+```ini
+[*.cs]
+generated_code = false
+
+[[z-a].txt]
+indent_size = 4
+```
+
+`reihitsu-format --check src/` over the same `Model.cs` writes
+
+```text
+Error: /work/src/.editorconfig: the file could not be read (Invalid pattern '^.*/[z-a]\.txt$' at offset 8. [x-y] range in reverse order.).
+```
+
+on standard error and nothing on standard output, and exits with code 2; so it does with `generated_code = true`, without the setting, without `--check`, with `--dry-run`, with `--force`, and with `--max-line-length 100`. Other contents of the file:
+
+| `/work/src/.editorconfig` | Result |
+|---|---|
+| `[[!]]` | stops; the message is `Invalid pattern '^.*/[^]$' at offset 8. Unterminated [] set.` |
+| `[[a-\d].cs]` | stops; the message is `Invalid pattern '^.*/[a-\d]\.cs$' at offset 9. Cannot include class \d in character range.` |
+| `[[!]]`, then `[[z-a].txt]` | stops with one line, with the message of `[[!]]` |
+| `[*.cs]` with `generated_code = true`, then `[{5..1}.cs]` with `generated_code = false` | `Skipped (generated)`; the second header matches no file here |
+| `[*.cs]` with `generated_code = true`, then `[[z-a.txt]`, whose inner `[` is not closed | `Skipped (generated)` |
+| `is_global = true`, then `[[z-a].txt]` | `Not formatted`; exit code 1 |
+
+With `[[z-a].txt]` in `/work/.editorconfig` instead, the run stops with the line for that file, unless `/work/src/.editorconfig` holds `root = true`. When `/work/.editorconfig` has no read permission and `/work/src/.editorconfig` holds `[[z-a].txt]`, both lines are written, `/work/.editorconfig` first; when `/work/src/.editorconfig` holds `root = true` in front of that header, only its own line is.
+
 Example — an unreadable `.editorconfig` and a `reihitsu.json` that holds `{ "layout": 1 }` in one run of `reihitsu-format --check src/`. With both in `/work/src`:
 
 ```text
@@ -813,4 +846,4 @@ Error: /work/src/a/reihitsu.json: Unknown configuration section 'layout'.
 Error: /work/src/b/.editorconfig: the file could not be read (Access to the path '/work/src/b/.editorconfig' is denied.).
 ```
 
-Both exit with code 2. With `--max-line-length 100`, only the `.editorconfig` line is written, because no `reihitsu.json` is read (CLI-025).
+Both exit with code 2. An `.editorconfig` with the section header `[[z-a].txt]` in place of the unreadable one gives the same lines in the same order, with its own message in the parentheses. With `--max-line-length 100`, only the `.editorconfig` line is written, because no `reihitsu.json` is read (CLI-025).

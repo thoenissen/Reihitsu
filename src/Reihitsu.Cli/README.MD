@@ -83,7 +83,7 @@ generated_code = true
 generated_code = false
 ```
 
-With `true`, the matching files are left unchanged; with `false`, they are formatted. A `.globalconfig`, or an `.editorconfig` with the key `is_global`, is not taken into account. When an `.editorconfig` that applies to a selected file cannot be read, `reihitsu-format` writes `Error: <path>: the file could not be read (<message>).` on standard error, changes no file, and exits with code `2`.
+With `true`, the matching files are left unchanged; with `false`, they are formatted. A `.globalconfig`, or an `.editorconfig` with the key `is_global`, is not taken into account. When an `.editorconfig` that applies to a selected file cannot be read, or holds a section header that is not a valid pattern, such as `[[z-a].txt]`, `reihitsu-format` writes `Error: <path>: the file could not be read (<message>).` on standard error, changes no file, and exits with code `2`.
 
 ### Exit Codes
 

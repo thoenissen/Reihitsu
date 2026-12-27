@@ -142,6 +142,31 @@ The text in parentheses is the system's message.
 
 A write run, `--dry-run`, `--force`, and `--max-line-length` stop the same way.
 
+An `.editorconfig` that applies and holds a section header that cannot be evaluated stops the run as well, whatever `generated_code` it sets. With `/work/src/.editorconfig` holding
+
+```ini
+[*.cs]
+generated_code = false
+
+[[z-a].txt]
+indent_size = 4
+```
+
+standard error holds
+
+```text
+Error: /work/src/.editorconfig: the file could not be read (Invalid pattern '^.*/[z-a]\.txt$' at offset 8. [x-y] range in reverse order.).
+```
+
+| `/work/src/.editorconfig` | Before (`main`) | After |
+|---|---|---|
+| holds `[[z-a].txt]`, `[[!]]`, `[[a-\d].cs]`, or another header that cannot be evaluated | `Not formatted`; exit code 1 | stops, with the message for the first such header |
+| the same, with `generated_code = true` for `Model.cs` | `Not formatted`; exit code 1 | stops |
+| holds a header that is odd but can be evaluated, such as `[{5..1}.cs]` or `[[z-a.txt]` with an unclosed `[` | `Not formatted`; exit code 1 | read as the compiler reads it: `Not formatted`, or skipped as generated when another section sets `generated_code = true` |
+| holds `is_global = true` in front of `[[z-a].txt]` | `Not formatted`; exit code 1 | `Not formatted`; exit code 1 |
+
+Such a file in `/work` stops the run too, unless `/work/src/.editorconfig` holds `root = true`. When `/work/.editorconfig` cannot be read and `/work/src/.editorconfig` holds such a header, both are reported, unless the nearer one holds `root = true`; then only its own line is written.
+
 ### 6. CLI · an unreadable `.editorconfig` and a faulty `reihitsu.json` in one run
 
 `reihitsu-format --check src/`; the `.editorconfig` has no read permission, and the `reihitsu.json` holds `{ "layout": 1 }`. The exit code is 2 before and after. "Editorconfig line" is the line of change 5, "reihitsu line" is `Error: <path>/reihitsu.json: Unknown configuration section 'layout'.`
@@ -150,6 +175,8 @@ A write run, `--dry-run`, `--force`, and `--max-line-length` stop the same way.
 |---|---|---|
 | both in `/work/src` | reihitsu line | editorconfig line, reihitsu line |
 | `/work/src/a/reihitsu.json` and `/work/src/b/.editorconfig` | reihitsu line | reihitsu line, editorconfig line |
+
+The same holds for an `.editorconfig` with a section header that cannot be evaluated; its line has the message of that header.
 
 ### 7. CLI · an `.editorconfig` with bytes that are not valid in its encoding
 
@@ -206,6 +233,12 @@ It holds no setting, and a directory named `reihitsu.json` is passed over as wel
 
 One line each, in path order, with exit code 2. The nearer file might hold `root = true`, which would make the other one irrelevant, but the CLI cannot know that. Naming both shows the user every problem at once.
 
+### A section header that cannot be evaluated makes an `.editorconfig` unreadable — maintainer, batch 4, answer 4-1A
+
+An `.editorconfig` that applies and holds a header such as `[[z-a].txt]`, `[[!]]`, or `[[a-\d].cs]` stops the run like an unreadable one, whatever `generated_code` it sets, and its line stands in path order with the other problems, those of a `reihitsu.json` included. The compiler turns the header into an invalid pattern and fails, so there is no reading to follow. A header that is odd but can be evaluated is read as the compiler reads it.
+
+"That applies" keeps its meaning: a file above a `root = true` does not stop the run (answer 2-2A), and neither does a global configuration file (answer 1A). The `root = true` of a file with such a header counts, unlike that of a file without read permission (answer 3-1A), because the CLI can read it.
+
 ### An `.editorconfig` with the key `is_global` is treated like a `.globalconfig`
 
 The compiler takes the key in front of the first section as the sign of a global configuration, whatever its value: a file with `is_global = false` is global too. It applies such a file to the whole project and ignores its place in the directory tree. The reason of answer 1A therefore covers it: the CLI passes over it, its `root` setting included.
@@ -230,5 +263,6 @@ The CLI reads `.editorconfig` and tells the formatter when a marked tree is not 
 - **The unreadable `.editorconfig` is named only in the next run, or all `.editorconfig` lines come first** — rejected by answer 2-4A.
 - **A directory named `.editorconfig` stops the run** — rejected by answer 2-5A.
 - **Of two unreadable `.editorconfig` files above one another, only the nearer one is reported** — rejected by answer 3-1A: the second would be named only in the next run.
+- **A section whose header cannot be evaluated is ignored, and the rest of the file counts** — rejected by answer 4-1A.
 - **The formatter reads `.editorconfig` itself** — rejected: it reads no configuration, and the Playground has no files.
 - **Each surface keeps its own list, all of them equal** — rejected: that is how the lists came to differ.
