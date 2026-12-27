@@ -27,4 +27,6 @@ _None yet._
 ## State
 
 - Done: spec author, `shape question` (`01-spec-author.md`).
-- Batch 1 answered. Next: spec author, full draft on 1A, 2A, 3A, 4A; then the skeptic.
+- Batch 1 answered; full draft written (`02-spec-author.md`, change doc `Draft`).
+- Open for batch 2 (before the test implementer): the message, fix title, and rule page text of RH8310 (`02-spec-author.md`), and anything the skeptic raises.
+- Next: skeptic (`03-skeptic.md`).
