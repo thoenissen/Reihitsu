@@ -26,6 +26,8 @@ _None._
 | 1 | after skeptic | Which tests of `LongExpressionCostTests` the change covers | Every formatting test of the class, at one place, not a list of 8; input sizes and bounds stay unchanged | The depth that fits varies between runs (4 against 8 failures) | Test code only | |
 | 2 | after skeptic | Own thread code per class, or shared | One shared owner in the test helpers for running work on a large stack, which `DeepSourceParser` uses too; no further copy | A third copy would add to a known cleanup | Test code only | |
 | 3 | after skeptic | Replace the four private `Parse` copies of `squad/deferred/analyzer-cost-test-setup-copies.md` in this run | No, they stay in the register | Four files the run does not otherwise touch, and they pass at this stack size | Test code only | |
+| 4 | after test implementer | RH8205 reads the action's result through an `UnsafeAccessor` on a protected Roslyn member, so the test no longer measures Roslyn's cleanup | Accept | The cleanup parses on a thread pool thread whose stack a test cannot choose; the cleanup is Roslyn's cost, not the fix's; smaller inputs miss quadratic costs | Test code only | 13e1b59 |
+| 5 | after test implementer | Output checks of `LongExpressionCostTests` still format base-size inputs on the test thread | Accept | 125 calls, where 500 passed 60 times at 1536 KB; both classes pass at 1536 KB | Test code only | 13e1b59 |
 
 ## Follow-up candidates
 
