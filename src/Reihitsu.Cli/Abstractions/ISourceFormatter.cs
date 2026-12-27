@@ -22,8 +22,18 @@ internal interface ISourceFormatter
     FormattingResult<SyntaxTree> FormatSyntaxTree(SyntaxTree syntaxTree, int? maximumLineLength, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Formats a syntax tree as <see cref="FormatSyntaxTree"/> does, for a file whose <c>generated_code</c> setting states that
+    /// it is not generated: a generated marker in the file header does not count (FMT-PIPE-006)
+    /// </summary>
+    /// <param name="syntaxTree">The syntax tree to format</param>
+    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none (FMT-PIPE-040)</param>
+    /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
+    /// <returns>The formatting result</returns>
+    FormattingResult<SyntaxTree> FormatNotGeneratedSyntaxTree(SyntaxTree syntaxTree, int? maximumLineLength, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Determines whether a syntax tree's file header marks it as auto-generated. The planning of a large run asks it about a
-    /// file's header alone; whether a parsed file is formatted is the formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason"/>
+    /// file's header alone; whether a parsed file is formatted is the formatter's <see cref="ReihitsuFormatter.GetDocumentSkipReason(SyntaxTree, bool, CancellationToken)"/>
     /// </summary>
     /// <param name="syntaxTree">The syntax tree to inspect</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>

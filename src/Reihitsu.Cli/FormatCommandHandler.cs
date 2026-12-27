@@ -179,21 +179,21 @@ internal sealed class FormatCommandHandler
             return ExitCodes.Success;
         }
 
-        var lengths = await GetMaximumLineLengthsAsync(files, cancellationToken).ConfigureAwait(false);
+        var settings = await GetFileSettingsAsync(files, cancellationToken).ConfigureAwait(false);
 
-        if (lengths == null)
+        if (settings == null)
         {
             return ExitCodes.Error;
         }
 
-        var confirmationExitCode = await ConfirmLargeRunIfRequiredAsync(files, cancellationToken).ConfigureAwait(false);
+        var confirmationExitCode = await ConfirmLargeRunIfRequiredAsync(files, settings, cancellationToken).ConfigureAwait(false);
 
         if (confirmationExitCode != null)
         {
             return confirmationExitCode.Value;
         }
 
-        var summary = await ProcessFilesAsync(files, lengths, cancellationToken).ConfigureAwait(false);
+        var summary = await ProcessFilesAsync(files, settings, cancellationToken).ConfigureAwait(false);
 
         PrintSummary(summary);
 
@@ -224,26 +224,20 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Gets the maximum line length of every selected file: the one --max-line-length gives, without reading any configuration
-    /// file (CLI-025), or the one of each file's nearest configuration file (CLI-026). When RH0001 reports a problem in such a
-    /// configuration file, or one cannot be read, the problems are written to standard error and the run stops before any
-    /// selected file is read (CLI-027)
+    /// Gets the settings of every selected file: its maximum line length, which --max-line-length replaces (CLI-025, CLI-026),
+    /// and its <c>generated_code</c> setting (CLI-028). When a configuration file has a problem that stops the run, the problems
+    /// are written to standard error before any selected file is read (CLI-027, CLI-029)
     /// </summary>
     /// <param name="files">The selected files</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
-    /// <returns>The maximum line length of each file, <see langword="null"/> where the formatter is passed none, or <see langword="null"/> when the run stops</returns>
-    private async Task<IReadOnlyDictionary<string, int?>> GetMaximumLineLengthsAsync(List<string> files, CancellationToken cancellationToken)
+    /// <returns>The settings of each file, or <see langword="null"/> when the run stops</returns>
+    private async Task<IReadOnlyDictionary<string, FileSettings>> GetFileSettingsAsync(List<string> files, CancellationToken cancellationToken)
     {
-        if (_maxLineLength != null)
-        {
-            return files.ToDictionary(file => file, _ => _maxLineLength, PathComparison.Comparer);
-        }
-
-        var (errorLines, lengths) = await ConfigurationFileLookup.CheckAsync(files, _fileSystem, cancellationToken).ConfigureAwait(false);
+        var (errorLines, settings) = await FileSettingsLookup.CheckAsync(files, _maxLineLength, _fileSystem, cancellationToken).ConfigureAwait(false);
 
         if (errorLines.Count == 0)
         {
-            return lengths;
+            return settings;
         }
 
         foreach (var errorLine in errorLines)
@@ -260,7 +254,7 @@ internal sealed class FormatCommandHandler
     /// (CLI-022)
     /// </summary>
     /// <param name="files">Files to process</param>
-    /// <param name="lengths">The maximum line length of each file, <see langword="null"/> where the formatter is passed none</param>
+    /// <param name="settings">The settings of each file</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The aggregate file-processing counters</returns>
     /// <remarks>
@@ -271,7 +265,7 @@ internal sealed class FormatCommandHandler
     /// stays parallel
     /// </remarks>
     private async Task<FormatRunSummary> ProcessFilesAsync(List<string> files,
-                                                           IReadOnlyDictionary<string, int?> lengths,
+                                                           IReadOnlyDictionary<string, FileSettings> settings,
                                                            CancellationToken cancellationToken)
     {
         var outputs = new BufferedConsoleOutput[files.Count];
@@ -311,7 +305,7 @@ internal sealed class FormatCommandHandler
                                        try
                                        {
                                            var result = await ProcessSelectedFileAsync(files[fileIndex],
-                                                                                       lengths[files[fileIndex]],
+                                                                                       settings[files[fileIndex]],
                                                                                        outputs[fileIndex],
                                                                                        fileAccess,
                                                                                        cancellationToken).ConfigureAwait(false);
@@ -413,22 +407,22 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Processes one selected file: a file generated by its name is skipped without being read; every other file is processed
+    /// Processes one selected file: a file generated by its setting or its name is skipped without being read; every other file is processed
     /// by <see cref="ProcessFileAsync"/>
     /// </summary>
     /// <param name="filePath">The file path to process</param>
-    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none</param>
+    /// <param name="settings">The settings of the file</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
     private async Task<FileProcessResult> ProcessSelectedFileAsync(string filePath,
-                                                                   int? maximumLineLength,
+                                                                   FileSettings settings,
                                                                    BufferedConsoleOutput console,
                                                                    SemaphoreSlim fileAccess,
                                                                    CancellationToken cancellationToken)
     {
-        if (FileSelection.IsGeneratedFile(filePath))
+        if (FileSelection.IsGeneratedFile(filePath, settings.GeneratedCode))
         {
             if (_verbose)
             {
@@ -438,29 +432,31 @@ internal sealed class FormatCommandHandler
             return FileProcessResult.SkippedGenerated;
         }
 
-        return await ProcessFileAsync(filePath, maximumLineLength, console, fileAccess, cancellationToken).ConfigureAwait(false);
+        return await ProcessFileAsync(filePath, settings, console, fileAccess, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
     /// Determines whether a parsed file is skipped before formatting, for the reason the formatter's
-    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives: it holds syntax errors, it is generated by its content, or
+    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason(SyntaxTree, bool, CancellationToken)"/> gives: it holds syntax errors, it is generated by its header, or
     /// it holds code hidden in another build configuration, the first of these that applies. A skipped file is named in verbose
     /// mode. Every reason is listed, so a reason added later throws here until the command names it, instead of being reported
     /// as an unchanged file
     /// </summary>
     /// <param name="filePath">The file path</param>
     /// <param name="syntaxTree">The parsed file</param>
+    /// <param name="isNotGenerated">Whether the file's setting states that it is not generated, so that its header does not count (SHARED-GEN-003)</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters of the skipped file, or <see langword="null"/> when the file is formatted</returns>
     private FileProcessResult? GetSkipResult(string filePath,
                                              SyntaxTree syntaxTree,
+                                             bool isNotGenerated,
                                              BufferedConsoleOutput console,
                                              CancellationToken cancellationToken)
     {
         // The formatter leaves such a file as written; it is named as skipped, by the formatter's own definition and order, so
         // that the user learns why a file that may need formatting was left alone (CLI-008, CLI-021)
-        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree, cancellationToken);
+        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree, isNotGenerated, cancellationToken);
 
         switch (reason)
         {
@@ -503,13 +499,13 @@ internal sealed class FormatCommandHandler
     /// Processes a single file and returns aggregate counters for summary reporting
     /// </summary>
     /// <param name="filePath">The file path to process</param>
-    /// <param name="maximumLineLength">The maximum line length of the file, or <see langword="null"/> to pass the formatter none</param>
+    /// <param name="settings">The settings of the file</param>
     /// <param name="console">The output that collects the file's lines</param>
     /// <param name="fileAccess">The gate every read and write of the run takes in write mode; <see langword="null"/> when nothing is written</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>The processing counters for the file</returns>
     private async Task<FileProcessResult> ProcessFileAsync(string filePath,
-                                                           int? maximumLineLength,
+                                                           FileSettings settings,
                                                            BufferedConsoleOutput console,
                                                            SemaphoreSlim fileAccess,
                                                            CancellationToken cancellationToken)
@@ -519,14 +515,17 @@ internal sealed class FormatCommandHandler
             var fileRead = await ReadFileAsync(filePath, fileAccess, cancellationToken).ConfigureAwait(false);
             var originalContent = fileRead.Content;
             var syntaxTree = CSharpSyntaxTree.ParseText(originalContent, _parseOptions, filePath, cancellationToken: cancellationToken);
-            var skipResult = GetSkipResult(filePath, syntaxTree, console, cancellationToken);
+            var isNotGenerated = settings.GeneratedCode == false;
+            var skipResult = GetSkipResult(filePath, syntaxTree, isNotGenerated, console, cancellationToken);
 
             if (skipResult != null)
             {
                 return skipResult.Value;
             }
 
-            var formattingResult = _formatter.FormatSyntaxTree(syntaxTree, maximumLineLength, cancellationToken);
+            var formattingResult = isNotGenerated
+                                       ? _formatter.FormatNotGeneratedSyntaxTree(syntaxTree, settings.MaximumLineLength, cancellationToken)
+                                       : _formatter.FormatSyntaxTree(syntaxTree, settings.MaximumLineLength, cancellationToken);
 
             if (formattingResult.Unsupported != null)
             {
@@ -707,12 +706,16 @@ internal sealed class FormatCommandHandler
     }
 
     /// <summary>
-    /// Asks the user to confirm the run when it would write more than <see cref="LargeRunConfirmationThreshold"/> files
+    /// Asks the user to confirm the run when it would write more than <see cref="LargeRunConfirmationThreshold"/> files that are
+    /// not generated by their setting, their name, or their header (CLI-018)
     /// </summary>
     /// <param name="files">The collected file paths</param>
+    /// <param name="settings">The settings of each file</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>A task containing the exit code to return when the run must not continue; otherwise, <see langword="null"/></returns>
-    private async Task<int?> ConfirmLargeRunIfRequiredAsync(List<string> files, CancellationToken cancellationToken)
+    private async Task<int?> ConfirmLargeRunIfRequiredAsync(List<string> files,
+                                                            IReadOnlyDictionary<string, FileSettings> settings,
+                                                            CancellationToken cancellationToken)
     {
         // Only the real formatting path writes files; --check and --dry-run never need confirmation.
         if (_checkOnly || _dryRun || _force)
@@ -720,7 +723,7 @@ internal sealed class FormatCommandHandler
             return null;
         }
 
-        var candidateFiles = files.Where(filePath => FileSelection.IsGeneratedFile(filePath) == false).ToArray();
+        var candidateFiles = files.Where(filePath => FileSelection.IsGeneratedFile(filePath, settings[filePath].GeneratedCode) == false).ToArray();
 
         if (candidateFiles.Length <= LargeRunConfirmationThreshold)
         {
@@ -731,7 +734,8 @@ internal sealed class FormatCommandHandler
 
         foreach (var filePath in candidateFiles)
         {
-            if (await IsAutoGeneratedFileAsync(filePath, cancellationToken).ConfigureAwait(false) == false)
+            if (settings[filePath].GeneratedCode == false
+                || await IsAutoGeneratedFileAsync(filePath, cancellationToken).ConfigureAwait(false) == false)
             {
                 fileCount++;
             }

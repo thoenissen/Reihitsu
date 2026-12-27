@@ -133,28 +133,26 @@ internal static class PipelineTraceCommand
             return ExitCodes.Error;
         }
 
-        if (FileSelection.IsGeneratedFile(fullPath))
+        var (errorLines, settingsByFile) = await FileSettingsLookup.CheckAsync([fullPath], maximumLineLength, fileSystem, cancellationToken)
+                                                                   .ConfigureAwait(false);
+
+        foreach (var errorLine in errorLines)
+        {
+            await error.WriteLineAsync($"trace: {errorLine}", cancellationToken).ConfigureAwait(false);
+        }
+
+        if (errorLines.Count > 0)
+        {
+            return ExitCodes.Error;
+        }
+
+        var settings = settingsByFile[fullPath];
+
+        if (FileSelection.IsGeneratedFile(fullPath, settings.GeneratedCode))
         {
             await output.WriteLineAsync($"Skipped (generated): {fullPath}", cancellationToken).ConfigureAwait(false);
 
             return ExitCodes.Success;
-        }
-
-        if (maximumLineLength == null)
-        {
-            var (errorLines, lengths) = await ConfigurationFileLookup.CheckAsync([fullPath], fileSystem, cancellationToken).ConfigureAwait(false);
-
-            foreach (var errorLine in errorLines)
-            {
-                await error.WriteLineAsync($"trace: {errorLine}", cancellationToken).ConfigureAwait(false);
-            }
-
-            if (errorLines.Count > 0)
-            {
-                return ExitCodes.Error;
-            }
-
-            maximumLineLength = lengths[fullPath];
         }
 
         var fileRead = await fileSystem.ReadFileAsync(fullPath, cancellationToken).ConfigureAwait(false);
@@ -163,7 +161,7 @@ internal static class PipelineTraceCommand
 
         return TracePasses(fileRead.Content,
                            fullPath,
-                           (passes, languageVersion, maximumLineLength ?? FormattingContext.DefaultMaximumLineLength),
+                           (passes, languageVersion, settings.MaximumLineLength ?? FormattingContext.DefaultMaximumLineLength, settings.GeneratedCode == false),
                            output,
                            error,
                            cancellationToken);
@@ -174,14 +172,14 @@ internal static class PipelineTraceCommand
     /// </summary>
     /// <param name="currentContent">Initial source text</param>
     /// <param name="fullPath">Absolute input path, which also names the file in every diff header</param>
-    /// <param name="options">Maximum number of passes, and the resolved C# language version and maximum line length every pass is formatted with</param>
+    /// <param name="options">Maximum number of passes, the resolved C# language version and maximum line length every pass is formatted with, and whether the input's setting states that it is not generated</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The trace command exit code</returns>
     private static int TracePasses(string currentContent,
                                    string fullPath,
-                                   (int Passes, LanguageVersion LanguageVersion, int MaximumLineLength) options,
+                                   (int Passes, LanguageVersion LanguageVersion, int MaximumLineLength, bool IsNotGenerated) options,
                                    TextWriter output,
                                    TextWriter error,
                                    CancellationToken cancellationToken)
@@ -194,7 +192,7 @@ internal static class PipelineTraceCommand
 
             var syntaxTree = CSharpSyntaxTree.ParseText(currentContent, parseOptions, fullPath, cancellationToken: cancellationToken);
             var root = syntaxTree.GetRoot(cancellationToken);
-            var invalidExitCode = GetInvalidTraceExitCode(syntaxTree, fullPath, pass, output, error);
+            var invalidExitCode = GetInvalidTraceExitCode(syntaxTree, options.IsNotGenerated, fullPath, pass, output, error);
 
             if (invalidExitCode.HasValue)
             {
@@ -236,22 +234,24 @@ internal static class PipelineTraceCommand
     /// <summary>
     /// Validates a parsed pass and determines whether tracing must stop: whole-document formatting leaves a source with
     /// syntax errors, a generated source, and a source that holds code hidden in another build configuration unchanged, and
-    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason"/> gives the first of these that applies. Every reason is listed, so a
+    /// <see cref="ReihitsuFormatter.GetDocumentSkipReason(SyntaxTree, bool, CancellationToken)"/> gives the first of these that applies. Every reason is listed, so a
     /// reason added later throws here until the trace names it, instead of being traced as if it were formatted
     /// </summary>
     /// <param name="syntaxTree">Parsed source tree</param>
+    /// <param name="isNotGenerated">Whether the input's setting states that it is not generated, so that its header does not count</param>
     /// <param name="fullPath">Absolute input path</param>
     /// <param name="pass">Current pass number</param>
     /// <param name="output">Standard output writer</param>
     /// <param name="error">Standard error writer</param>
     /// <returns>The terminal exit code when tracing must stop; otherwise, <see langword="null"/></returns>
     private static int? GetInvalidTraceExitCode(SyntaxTree syntaxTree,
+                                                bool isNotGenerated,
                                                 string fullPath,
                                                 int pass,
                                                 TextWriter output,
                                                 TextWriter error)
     {
-        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree);
+        var reason = ReihitsuFormatter.GetDocumentSkipReason(syntaxTree, isNotGenerated);
 
         switch (reason)
         {

@@ -4,7 +4,7 @@
 |---|---|
 | ID prefix | SHARED-GEN |
 | Status | Active |
-| Code owners | — |
+| Code owners | `GeneratedFileUtilities` |
 | Uses | — |
 
 This spec covers when a C# file as a whole is generated code: by the `generated_code` setting, by its name, or by a marker in its header. The analyzer rules, the formatter, the CLI, and the Playground use it, and each decides in its own spec what it does with a generated file. The formatter and the Playground know only a file's text, so they use the marker alone.

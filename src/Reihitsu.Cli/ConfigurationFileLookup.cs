@@ -18,7 +18,7 @@ internal static class ConfigurationFileLookup
 
     /// <summary>
     /// Reads and checks the nearest configuration file of every selected file. When RH0001 reports a problem in one of them, or
-    /// one cannot be read, the result holds one line per problem, ordered by the configuration files' full paths, compared
+    /// one cannot be read, the result holds each problem, ordered by the configuration files' full paths, compared
     /// ordinally, and within one file by the positions of its problems (CLI-027); otherwise it holds the maximum line length
     /// of each selected file (CLI-026)
     /// </summary>
@@ -26,13 +26,13 @@ internal static class ConfigurationFileLookup
     /// <param name="fileSystem">The file system the configuration files are found and read in</param>
     /// <param name="cancellationToken">A token to monitor for cancellation requests</param>
     /// <returns>
-    /// The error lines, empty when no configuration file has a problem, and the maximum line length of each selected file,
+    /// The problems, empty when no configuration file has a problem, and the maximum line length of each selected file,
     /// <see langword="null"/> where its nearest configuration file holds no length or it has none; the lengths are empty when
-    /// there is an error line
+    /// there is a problem
     /// </returns>
-    public static async Task<(IReadOnlyList<string> ErrorLines, IReadOnlyDictionary<string, int?> Lengths)> CheckAsync(IReadOnlyList<string> files,
-                                                                                                                       IFileSystem fileSystem,
-                                                                                                                       CancellationToken cancellationToken)
+    public static async Task<(IReadOnlyList<ConfigurationFileProblem> Problems, IReadOnlyDictionary<string, int?> Lengths)> CheckAsync(IReadOnlyList<string> files,
+                                                                                                                                       IFileSystem fileSystem,
+                                                                                                                                       CancellationToken cancellationToken)
     {
         var nearestByDirectory = new Dictionary<string, string>(PathComparison.Comparer);
         var nearestByFile = new Dictionary<string, string>(PathComparison.Comparer);
@@ -47,7 +47,7 @@ internal static class ConfigurationFileLookup
                                               .Distinct(PathComparison.Comparer)
                                               .OrderBy(path => path, StringComparer.Ordinal)
                                               .ToList();
-        var errorLines = new List<string>();
+        var problems = new List<ConfigurationFileProblem>();
         var lengthByConfigurationPath = new Dictionary<string, int?>(PathComparison.Comparer);
 
         foreach (var configurationPath in configurationPaths)
@@ -64,23 +64,23 @@ internal static class ConfigurationFileLookup
             }
             catch (Exception ex)
             {
-                errorLines.Add($"Error: {configurationPath}: the file could not be read ({ex.Message}).");
+                problems.Add(ConfigurationFileProblem.CreateUnreadable(configurationPath, ex));
 
                 continue;
             }
 
             var result = ConfigurationManager.LoadConfiguration(SourceText.From(content));
 
-            errorLines.AddRange(result.Errors
-                                      .OrderBy(error => error.Span.Start)
-                                      .Select(error => $"Error: {configurationPath}: {error.Message}"));
+            problems.AddRange(result.Errors
+                                    .OrderBy(error => error.Span.Start)
+                                    .Select(error => new ConfigurationFileProblem(configurationPath, error.Message)));
 
             lengthByConfigurationPath[configurationPath] = result.Configuration?.Formatting?.MaximumLineLength;
         }
 
-        if (errorLines.Count > 0)
+        if (problems.Count > 0)
         {
-            return (errorLines, new Dictionary<string, int?>());
+            return (problems, new Dictionary<string, int?>());
         }
 
         var lengths = new Dictionary<string, int?>(PathComparison.Comparer);
@@ -90,7 +90,7 @@ internal static class ConfigurationFileLookup
             lengths[file] = configurationPath == null ? null : lengthByConfigurationPath[configurationPath];
         }
 
-        return (errorLines, lengths);
+        return (problems, lengths);
     }
 
     /// <summary>

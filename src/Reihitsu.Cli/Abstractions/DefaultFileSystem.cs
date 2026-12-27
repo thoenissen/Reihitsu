@@ -186,6 +186,12 @@ internal sealed class DefaultFileSystem : IFileSystem
     }
 
     /// <inheritdoc/>
+    public Task<string> ReadTextWithReplacementAsync(string path, CancellationToken cancellationToken)
+    {
+        return File.ReadAllTextAsync(path, cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public Task WriteAllTextAsync(string path, string content, Encoding encoding)
     {
         return File.WriteAllTextAsync(path, content, encoding, CancellationToken.None);
