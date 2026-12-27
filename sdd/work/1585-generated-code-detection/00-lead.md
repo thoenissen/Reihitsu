@@ -52,6 +52,7 @@ Batch 3: the maintainer chose the recommended option.
 | 7 | Implementation | Five new types, 544 production lines, an optional `isNotGenerated` parameter | Accepted | They implement the issue's own answers, so escalation 9 does not apply; no assembly is a public API | Structure only | fd9e868 |
 | 8 | Implementation | `scripts/trace.sh` on a file with a generated name below a faulty `reihitsu.json` now exits with 2 | Accepted; it gets a test | It matches `reihitsu-format` (CLI-027) | Repository tooling | fd9e868 |
 | 9 | Implementation | No direct test of `isNotGenerated` | The test implementer adds it, before the cleaner | FMT-PIPE-006 states the statement and its signature now exists | A test only | |
+| 10 | Spec check | Repeat cleaner and spec checker after the repair of its one finding (round 1)? | No | The repair adds one ID to the change doc's header; no C# or build file changed, the lead read the diff, the architecture tests passed, and the full audit follows | A record only | 576d3af |
 
 ## Follow-up candidates
 
@@ -59,4 +60,4 @@ None yet.
 
 ## State
 
-Implemented (fd9e868, `07`). Test implementer adds the two tests of rows 8 and 9 (`08`). Then cleaner (`09`), spec checker (`10`), pre-auditor steps, auditor (`11`).
+Spec check done, its one finding repaired (576d3af; repair round 1 of 3). No output question is open. Next: full audit (`12-auditor.md`), then validator (`13`), then publishing.
