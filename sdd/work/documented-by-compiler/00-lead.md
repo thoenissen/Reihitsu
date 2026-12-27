@@ -46,10 +46,14 @@ Batch 1 (questions 1 to 3 of 01-spec-author.md), answered "as recommended":
 | 1 | Intake | The issue asks that partial methods, properties, indexers, events, and constructors are decided on merged documentation, and that the defining part of a partial constructor is checked | Dropped from the run; SHARED-DOC-022, SHARED-DIAG-004, and SHARED-DIAG-013 stay as they are. The PR states the difference | `sdd/changes/2026-12/partial-member-part-documentation.md` (thoenissen/Reihitsu#2458), later than the issue, records the maintainer's answers that each part is judged by its own comment and that a partial constructor keeps its result. Partial types are not covered by it and stay in the run | An accepted change doc's `Decisions` section decides the outputs; they do not change | this commit |
 | 2 | Shape questions | Take the open part of thoenissen/Reihitsu#1092 (the group of a partial type comes from all its parts) into the run | Yes, with the sentences about parts on the pages RH8001 to RH8016; the PR says `Refs #1092` | One report per type needs one group per type, and SHARED-DIAG-004 already judges by the type's accessibility | Its output is shown in question 3 and decided there | the draft |
 | 3 | Shape questions | `<Param>`/`<Typeparam>` as the description of a parameter; `<Code>`/`<Example>` protecting their content | As the spec author proposes in 01: the first stays with thoenissen/Reihitsu#1449, the second is unchanged | #1449 owns the binding of parameters; RH8107-003 decides the second | No output changes | none |
+| 4 | Draft | A well-formed comment next to a malformed one of the same declaration also documents nothing | Yes, answered pattern of 1A; goes under the PR's Review notes with input and output | 1A's reason: the compiler writes no documentation for such a declaration; one malformed comment discards the whole entry | Decided by the pattern of answer 1A | 6648753 |
+| 5 | Draft | RH8108 on a partial type with several type parameters | Answer 3A per type parameter; goes under the PR's Review notes | Each type parameter is its own finding; 3A's reason is one finding per missing description | Decided by the pattern of answer 3A | 6648753 |
 
 ## Follow-up candidates
 
 - RH8203 on `<inheritdoc/>` of a partial type whose base list is on another part (01-spec-author.md) — undecided; corpus hit in Scruffy not searched
+
+- RH8203 reports twice on a partial type (02-spec-author.md) — undecided
 
 ## Watch
 
@@ -57,4 +61,4 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Batch 1 is answered. Next: full draft by the spec author, then the skeptic.
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Next: skeptic (03), amendment, then batch 2 to the maintainer.
