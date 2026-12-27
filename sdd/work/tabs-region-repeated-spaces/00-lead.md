@@ -58,4 +58,4 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 ## State
 
 - Audited SHA: 0ead4c4ad3b4a3481fa81f6ca69ae056e2439d0a (full audit, pass)
-- Last step: validator (10-validator.md, pass on 7fa4fba); register inputs run (RH8305, RH8307 no-fix-offered behind `*/`; `/// B"` stays in column 2). Next: merge of origin/main by the spec author (11), cleaner (12), then publish.
+- Last step: `main` merged (61b8354, 11-spec-author.md). Next: cleaner (12) builds and runs focused tests on the merged tree, then publish: note, register (3), delete sdd/work, trigger commit, PR text.
