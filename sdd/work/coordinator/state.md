@@ -54,6 +54,7 @@ After-merge list (1.10.0 R runs):
 
 ## Status
 
+Status 2026-12-27 (b): release check done on 366b24df: no finding; TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruffy 851/958; v1.9.0 on the same corpora gives the same counts); self-hosting clean. Nothing enters; notes written (inventory/release-notes-1.10.0.md).
 Status 2026-12-27 (a): finish started — milestone 18 has no open issue and no open PR; release check delegated on origin/main 366b24df (CI of that commit still running) → inventory/release-check-1.10.0.md.
 Status 2026-12-26 (f): batch — no merge since (e) besides #2503; nothing new to start; #2340 now in vNext (maintainer). Left: #959 (in #2496) → #1572; #2494, #2504 given, no PR yet.
 Status 2026-12-26 (e): triage answered 1A; #2502 already merged (#2503), so given #2504 alone.
