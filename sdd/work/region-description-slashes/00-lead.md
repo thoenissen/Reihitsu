@@ -16,14 +16,15 @@ None.
 |---|---|---|---|---|---|---|
 | 1 | Skeptic | Is a spec change or a change doc needed? | No; the spec author stays skipped | SHARED-REGDESC-001 and FMT-REGION-002, -007, -008 state each output for the shape | Unchanged requirements give exactly one output | - |
 | 2 | Skeptic | Refuse the rare class instead of reading the text? | Read the text | The refusal needs the same check, contradicts FMT-REGION-002 and -007, and keeps RH7301's false report | Unchanged requirements demand the output | - |
-| 3 | Skeptic (architecture finding) | `GetRegionDescription` and `GetEndRegionText` read the same kind of text differently | One reader for both, when every description and text that is read correctly today keeps its result (`#region <U+FEFF>Name` included) and it stays within a few lines; otherwise a narrow fix, and the shared reader goes to the register as a cleanup | Both are in the class the run changes | No output beyond the issue's shape changes | - |
+| 3 | Skeptic (architecture finding) | `GetRegionDescription` and `GetEndRegionText` read the same kind of text differently | One reader for both, when every description and text that is read correctly today keeps its result (`#region <U+FEFF>Name` included) and it stays within a few lines; otherwise a narrow fix, and the shared reader goes to the register as a cleanup | Both are in the class the run changes. Outcome: the condition does not hold (U+FEFF), so the narrow fix was made | No output beyond the issue's shape changes | 912c601 |
 | 4 | Skeptic | Kind of the trivia `BuildRegionTrivia` writes | Unchanged | No later phase reads it | The text is the same | - |
 
 ## Follow-up candidates
 
+- `register`, cleanup (`03-implementer.md`): `GetRegionDescription` and `GetEndRegionText` read the text behind the keyword in two ways; one reader would change the result for U+FEFF on one side.
 - `register` (`01-skeptic.md`): RH3201 reports `#region //` as an empty comment and its fix removes the `//`. No corpus hit; it removes only the textless `//` the rule is about. Passes no filter condition.
 
 ## State
 
-- Last step finished: test implementer (reproduced, `02-test-implementer.md`). Next: implementer (`03-implementer.md`).
+- Last step finished: implementer (`03-implementer.md`). Next: cleaner (`04-cleaner.md`), spec checker (`05-spec-checker.md`), auditor (`06-auditor.md`).
 - The PR names the changed diagnostics of RH7301, RH7306, RH7308, and RH7311.
