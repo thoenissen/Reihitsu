@@ -51,6 +51,7 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 | 11 | Auditor | Finding 1: the new cost test overflows a small test-thread stack | Repair round 1, test implementer | PR-introduced | Tests only | `485c6f7` |
 | 12 | Auditor | The same weakness in the existing `RH8205XmlDocumentationTagsMustBeLowerCaseAnalysisCostTests.NestedElementsAreAnalyzedInLinearTime` | Adjacent fix in the same round | A few lines, same mechanism, a rule the run changes | Tests only | `485c6f7` |
 | 13 | Test implementer | Two more `Cost` classes fail at a 1.5 MB stack | Follow-up issue, no part of this run | Pre-existing, outside the default run, and the workspace parses there, so no few-line fix | Tests only | – |
+| 14 | Repair round 1 | Run the spec checker and the auditor of the repair one after the other? | At the same time | The repair changes only tests, neither changes the tree, and the maintainer's session asks for independent work in parallel | Order only | – |
 
 ## Follow-up candidates
 
@@ -61,6 +62,6 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 
 ## State
 
-Audited SHA `11b231a1` (full audit: one test finding). Repair round 1 is written (`485c6f7`). Next step: cleaner, spec checker, auditor (repair only, `11b231a1..HEAD`), validator.
+Audited SHA `11b231a1` (full audit: one test finding). Repair round 1 is written (`485c6f7`). Cleaner clean. Next step: spec checker and auditor (repair only, `11b231a1..HEAD`), then validator.
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
