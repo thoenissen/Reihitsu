@@ -39,4 +39,4 @@ These confirm the round 8 decisions (items 20 and 21) that the issue reports in 
 
 ## State
 
-All roles through the spec checker done; repair round 1 written (`08-spec-author.md`, 2b66e62). Next: fresh spec checker, auditor, validator.
+All roles through the second spec checker done (consistent). Next: auditor (full audit), validator, publish.
