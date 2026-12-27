@@ -1215,6 +1215,26 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that a Unicode line terminator at the end of the configured header is a line break of the header: the fix writes it in
+    /// the detected line ending, and it is the only line break between the header and the code
+    /// </summary>
+    /// <param name="source">Text of the checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    [Requirement("RH8402-006")]
+    [DataRow("namespace N;\n", DisplayName = "Missing header")]
+    [DataRow("// Copyright (c) Old Corp.\nnamespace N;\n", DisplayName = "Old header")]
+    [DataRow(SpecificationHeader + " extra\nnamespace N;\n", DisplayName = "Continued header")]
+    [DataRow(SpecificationHeader + " extra\u2028namespace N;\n", DisplayName = "Continued header in front of U+2028")]
+    public async Task FixWritesOneDetectedLineBreakForAHeaderEndingInAUnicodeLineTerminator(string source)
+    {
+        await VerifySpecificationFileFixInBothLineEndings(source,
+                                                          $"{SpecificationHeader}\nnamespace N;\n",
+                                                          SpecificationCopyrightText + "\u2028");
+    }
+
+    /// <summary>
     /// Verifies that a file that starts with a configured header that ends with a line break, that line break included, is not
     /// reported, whatever stands behind it
     /// </summary>
