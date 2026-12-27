@@ -9,7 +9,7 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Data;
 
 /// <summary>
-/// Resolves configured copyright header templates
+/// Resolves configured copyright header templates and states where in a file the resolved header stands
 /// </summary>
 internal static class CopyrightHeaderTemplateResolver
 {
@@ -75,7 +75,24 @@ internal static class CopyrightHeaderTemplateResolver
     }
 
     /// <summary>
-    /// Normalizes header line endings to the first line break of a source file, or to <c>\n</c> when the file has none, which
+    /// Gets the position in a file at which the header stands, for the analyzer that compares it and the code fix that writes it:
+    /// the start of the line behind a <c>#!</c> line that starts the file, because the compiler accepts nothing in front of
+    /// <c>#!</c>, and the start of any other file. When the file ends on its <c>#!</c> line, the position is the end of the file.
+    /// The characters decide, whether the project is a file-based program or not (RH8402-008)
+    /// </summary>
+    /// <param name="sourceText">Source text</param>
+    /// <returns>Start position of the header</returns>
+    public static int GetHeaderStart(SourceText sourceText)
+    {
+        return sourceText.Length >= 2
+               && sourceText[0] == '#'
+               && sourceText[1] == '!'
+                   ? sourceText.Lines[0].EndIncludingLineBreak
+                   : 0;
+    }
+
+    /// <summary>
+    /// Normalizes header line endings to the first line break of a source text, or to <c>\n</c> when the text has none, which
     /// is the line ending the analyzer compares the header in
     /// </summary>
     /// <param name="header">Header text</param>
