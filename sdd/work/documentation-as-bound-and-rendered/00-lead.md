@@ -69,7 +69,9 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 
 Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open.
 
-Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Implemented (39b8a12, `06-implementer.md`, +404/-141 production lines, one new internal type `DocumentationText`, decision 3 done). Next step: cleaner (`07-cleaner.md`), spec checker (`08-spec-checker.md`), batch 3 with anything they add, merge of `main` when behind, auditor.
+Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Implemented (39b8a12, `06-implementer.md`, +404/-141 production lines, one new internal type `DocumentationText`, decision 3 done). Cleaned (6c79d6d, `07-cleaner.md`). Open finding: `DocumentationTextAnalysisCostTests.NestedElementsWithoutTextAreAnalyzedInLinearTime` fails in some Release runs. Lead's five runs with only that filter: 4 passed, 1 failed with sizes 1000 and 8000, bound 20, CRLF ratio 28.2 processor / 29.6 wall-clock, LF 17.4 / 12.1.
+
+Next step: implementer on that finding (`08-implementer.md`), then spec checker, batch 3 with anything it adds, merge of `main` (efa8bef is new), auditor.
 
 Open for batch 3, before the auditor (*Not covered, and why* in `05-test-implementer.md`); nothing is written for them until answered:
 
