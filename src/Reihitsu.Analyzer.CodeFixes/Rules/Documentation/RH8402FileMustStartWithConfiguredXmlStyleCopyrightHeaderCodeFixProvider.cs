@@ -30,25 +30,12 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
     /// Applies the code fix
     /// </summary>
     /// <param name="document">Document</param>
+    /// <param name="expectedHeader">Header filled in for the document</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated document</returns>
-    private static async Task<Document> ApplyCodeFixAsync(Document document, CancellationToken cancellationToken)
+    private static async Task<Document> ApplyCodeFixAsync(Document document, string expectedHeader, CancellationToken cancellationToken)
     {
-        var configuration = ConfigurationManager.GetConfiguration(document.Project.AnalyzerOptions.AdditionalFiles).Configuration?.Copyright;
-
-        if (configuration == null)
-        {
-            return document;
-        }
-
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var expectedHeader = CopyrightHeaderTemplateResolver.ResolveHeader(configuration, document.FilePath);
-
-        if (string.IsNullOrWhiteSpace(expectedHeader))
-        {
-            return document;
-        }
-
         var syntaxTree = await document.GetSyntaxTreeAsync(cancellationToken).ConfigureAwait(false);
 
         // The header is written in the line ending the formatter detects for the file, as every other fix writes its line
@@ -230,10 +217,21 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProv
     /// <inheritdoc/>
     protected sealed override Task RegisterCodeFixesCoreAsync(CodeFixContext context)
     {
+        var document = context.Document;
+        var configuration = ConfigurationManager.GetConfiguration(document.Project.AnalyzerOptions.AdditionalFiles).Configuration?.Copyright;
+        var expectedHeader = CopyrightHeaderTemplateResolver.ResolveHeader(configuration, document.FilePath);
+
+        // The configuration is checked without a file, so the file's name can still end a comment of the header, and the rest of
+        // it would be written as code or a directive (RH8402-005)
+        if (CopyrightHeaderTemplateResolver.IsCommentHeader(expectedHeader) == false)
+        {
+            return Task.CompletedTask;
+        }
+
         foreach (var diagnostic in context.Diagnostics)
         {
             context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH8402Title,
-                                                      token => ApplyCodeFixAsync(context.Document, token),
+                                                      token => ApplyCodeFixAsync(document, expectedHeader, token),
                                                       nameof(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProvider)),
                                     diagnostic);
         }
