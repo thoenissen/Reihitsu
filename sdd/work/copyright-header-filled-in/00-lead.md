@@ -27,17 +27,22 @@ Batch 1 (the shape questions of `01-spec-author.md`), answered as recommended:
 - 2A: only the filled-in header counts, so a text that becomes a comment only once filled in is accepted.
 - 3A: today's two forms stay and apply to the filled-in header: every line starts with `//`, or the header starts with `/*` and ends with `*/`. The configuration `"// {company}\n// c"` with `"A\n"` becomes an error; the maintainer was shown that it works today.
 
+Batch 2 (`03-skeptic.md`, item 1): asked, waiting. Does 1A also reject a `/* */` header with a directive or whole code between its comments, which works today? Batch 1 showed the maintainer only 1A rows that do not compile and called 1A, 2B, 3C free of breaks, so the question is asked again, not decided as a pattern. A (recommended): error. B: complete directives between comments are accepted, code is an error.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec author | A file name that breaks the header (U+2028 in the name) | Withhold the RH8402 fix for that file, keep the diagnostic, state it in RH8402-005 by its cause | The result would not compile | SHARED-FIX-003 already demands it; rare input class | - |
 | 2 | Spec author | `"// {company}"` with `"A\n/* B */"` works today and becomes an error; the maintainer was not shown it | Error, as answer 3A gives; list it in the PR under `Review notes` | Its second line does not start with `//`, so the rule of 3A gives exactly one output | Answered pattern: 3A | 45d00a63 |
+| 3 | Skeptic | Items 2 to 4 of `03-skeptic.md` | Take all three: state change 3 by its cause, correct the `Why:` of RH0001-006, name FMT-CLEAN-012 as the white space at the header's ends | They correct the text and keep today's behavior | 3A decides the indented line; the rest changes no output | - |
+| 4 | Skeptic | RH8402-005 withholds by the form too, not only where the result would not compile | Keep the one check | Rare input class, one owner | Withholding for a rare class (`sdd/policy.md`) | - |
+| 5 | Skeptic | Who owns "is this filled-in text a comment header" | One owner, used by the configuration check and the RH8402 fix | A copy would be an architecture finding (FC-015) | Internal | - |
 
 ## Follow-up candidates
 
-_None yet._
+- `register` (no corpus hit, no user text lost): RH8402 reports and inserts again after every format an accepted header that the formatter changes, such as `"  // a"` (`03-skeptic.md`).
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Next step: skeptic.
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Next step: record the answer to batch 2, then the spec author amends the draft (items 1 to 4 of `03-skeptic.md`), then the test implementer.
