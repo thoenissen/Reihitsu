@@ -46,13 +46,15 @@ The maintainer answered the first batch (the questions as `01-spec-author.md` st
 | 6 | Spec author | An empty `<Summary>`, and elements beside `<Summary>` or `<B>` | As FMT-DOC-010 and FMT-DOC-020 state for every element | Unchanged requirements | Demanded by unchanged requirements | pending |
 | 7 | Skeptic | Architecture finding: the namespace test is private to RH8205 | One owner in `Reihitsu.Core`, used by RH8205, RH8305, and the formatter, in this run | A second copy would state one rule twice | Internal structure | pending |
 | 8 | Skeptic | Architecture finding: RH8305 and the formatter each decide what a `<summary>` is | One shared decision for RH8305 and the formatter, in this run | The two disagree today, and the change touches both | The outputs are the specs' | pending |
+| 9 | Implementer | Is the shared owner and the formatter's single walk escalation 9? | No | It implements the issue's own change and rows 7 and 8: 181 lines added, 91 removed, no new type; the per-element ancestor read fails the cost test | Internal structure | `c72c138` |
+| 10 | Implementer | Direct Core tests for the new public members of `DocumentationCommentUtilities`? | Yes, before the cleaner | Core tests cover the shared assembly directly, and the null check of `IsSummaryElement` is covered nowhere | Tests only | pending |
 
 ## Follow-up candidates
 
-- `register` — the formatter takes quadratic time on deeply nested elements that are neither inline nor inside `<code>`, such as 4000 nested `<para>` (`05-test-implementer.md`): damages no code, corpus not searched yet. Drop it when the implementer's change removes it anyway.
+- `register` — summaries nested in each other cost quadratic time in their depth (`06-implementer.md`, derived, not measured). The earlier candidate about nested `<para>` is dropped: the change removes it.
 
 ## State
 
-Tests written (`b5414b7`). Next step: implementer, who also carries out rows 7 and 8.
+Implemented (`c72c138`). Next step: Core tests of row 10, then cleaner, spec checker, auditor (full), validator.
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
