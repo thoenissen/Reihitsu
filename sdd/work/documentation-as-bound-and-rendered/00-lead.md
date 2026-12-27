@@ -41,6 +41,12 @@ Batch 1, answered by the maintainer with "as recommended": option A for all seve
 6. RH8030: `<summary></summary>` on an explicit interface implementation (`void System.IDisposable.Dispose()`) is reported; one without a documentation comment stays unreported.
 7. RH8101: `__arglist` is not reported.
 
+Batch 2, answered by the maintainer with "as recommended": option A for all three.
+
+1. RH8031: an empty summary that an `<include>` brings in is reported on the `<include>` element, in all rows of question 1 of `03-skeptic.md`; the second `extension(long)` block is then not reported.
+2. RH8030, RH8031, RH8104, RH8106, RH8111: `<a>` with an address counts as text like `<see>` (question 2 of `03-skeptic.md`); `<a href="..."> </a>`, `<a/>`, and `<img src="..."/>` do not.
+3. The same rules: `<see>`, `<seealso>`, `<paramref>`, `<typeparamref>`, `<inheritdoc>`, `<include>`, and `<a>` stand for text only when written in lower case. `<summary><SEE cref="A"/></summary>` and `<summary><Include file='docs.xml' path='doc/words/*'/></summary>` are reported by RH8030, besides RH8205.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -59,10 +65,6 @@ None yet.
 
 ## State
 
-Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 asked:
+Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open. The change doc is accepted once the follow-up below is written.
 
-1. RH8031: an empty summary that an `<include>` brings in (`03-skeptic.md`, question 1).
-2. RH8030: `<a href="..."/>` (`03-skeptic.md`, question 2).
-3. RH8030: `<SEE cref="A"/>` and `<Include .../>` inside a summary (class `R` of entry 2 and *Internal choices* 2 of `03-skeptic.md`).
-
-Next step: with the answers, one spec-author follow-up for answers 1 to 3 and decisions 3 to 6, then accept the change doc, then the test implementer.
+Next step: one spec-author follow-up (`04-spec-author.md`) for the answers of batch 2 and decisions 3 to 6, setting `Status: Accepted`; then the test implementer.
