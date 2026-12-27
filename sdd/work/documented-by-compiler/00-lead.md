@@ -68,6 +68,7 @@ Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of 
 | 12 | Amendment | The rule pages RH8001 to RH8010, RH8035, RH8036 say the summary can be on any part | Say that it is a hand-written part | Answer 7 of batch 2 | Decided by answer 7 | next commit |
 | 13 | Amendment | `squad/deferred/documentation-element-in-second-comment-unreported.md` | The lead deletes it with the run's note | Answered by answer 1 of batch 2 | Internal | publishing |
 | 14 | Amendment | Continue the third spec author twice for one-sentence corrections although its context growth (227 thousand) is above the warm limit | Yes, a departure from the continue-or-fresh table | Its cache was warm and each correction is one paragraph; a fresh agent would read the whole draft again | Process only | none |
+| 15 | Tests | Helper tests of 05 (item 3) when the implementer's one owner replaces the helper | The implementer reports it; the test implementer moves the test to the owner with the same inputs | Decision 9 changes that structure | Internal helper | when it arises |
 
 ## Follow-up candidates
 
@@ -84,7 +85,7 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Next: test implementer (05), then implementer.
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Amendment 04 done (e6991b4), change doc Accepted. Tests 05 done (4201f13). Next: implementer (06), then cleaner. The auditor reads the parts and merged-block walks for quadratic cost (05, cost gap).
 
 ## Batch 2 labels
 
