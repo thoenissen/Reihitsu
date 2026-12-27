@@ -128,11 +128,12 @@ public static class ObservedPipeline
     /// <summary>
     /// Describes every tab in the whitespace of the code — the whitespace trivia of tokens outside documentation comments
     /// and directives, and the whitespace in front of the <c>///</c> of every line of a documentation comment — and in the
-    /// whitespace between the tokens of a directive. Tabs in the text of comments, documentation comments, and literals, in
-    /// disabled text, and in a directive's free text are not reported
+    /// whitespace between the tokens of a directive. A <c>#region</c> or <c>#endregion</c> that holds a tab anywhere, its
+    /// text included, is described as a whole. Tabs in the text of comments, documentation comments, and literals outside
+    /// these two directives, in disabled text, and in the text of any other directive are not reported
     /// </summary>
     /// <param name="root">The syntax root to scan</param>
-    /// <returns>One description per whitespace trivia that holds a tab</returns>
+    /// <returns>One description per whitespace trivia and per <c>#region</c> or <c>#endregion</c> that holds a tab</returns>
     public static IReadOnlyList<string> FindTabsInCodeAndDirectiveWhitespace(SyntaxNode root)
     {
         var findings = new List<string>();
