@@ -81,4 +81,4 @@ Decision 11 done (b23fb5c, `09-test-implementer.md`). For the run's note: `timin
 
 Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12. The two inputs once kept for a third batch are decided in rows 13 and 14; there is no third batch. `main` merged up to efa8bef.
 
-Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Next step: test implementer (`12-test-implementer.md`), implementer for rows 13 and 15 (`13-implementer.md`), cleaner, spec checker, auditor.
+Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Next step: implementer (`13-implementer.md`), cleaner (`14-cleaner.md`), spec checker (`15-spec-checker.md`), auditor (`16-auditor.md`).
