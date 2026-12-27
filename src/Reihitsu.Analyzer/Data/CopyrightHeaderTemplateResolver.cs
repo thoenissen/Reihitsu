@@ -19,7 +19,8 @@ internal static class CopyrightHeaderTemplateResolver
     #region Fields
 
     /// <summary>
-    /// Pattern of a placeholder that is reported when it has no setting: its name is an identifier. This pattern
+    /// Pattern of a placeholder that is reported when it has no setting: its name starts with an ASCII letter or <c>_</c>
+    /// and holds only ASCII letters, ASCII digits, and <c>_</c> (RH0001-006). This pattern
     /// carries no nested quantifier and cannot backtrack pathologically, and it only ever matches a
     /// repository-configured header template, so it uses
     /// <see cref="Regex.InfiniteMatchTimeout"/> rather than a wall-clock budget: a timeout is wall-clock rather than
