@@ -53,6 +53,7 @@ Batch 2 (the questions and option labels of `03-skeptic.md`). The maintainer too
 | 10 | Implementer | A new public method in `Reihitsu.Core` | Kept | The analyzer side and the formatter need one owner of the decision; no new type | Internal API | 96eaf35 |
 | 11 | Repair round 1 | Cleaner and spec checker at the same time instead of in order | Yes; the spec checker runs again if the cleaner changes a file | The repair adds four test attributes; the maintainer asked for independent slow steps to run in parallel | Process only | ae53ff8 |
 | 12 | Audit | Issue manager at the same time as the comment cleanup | Yes | It touches neither the code nor the pull request | Process only | – |
+| 13 | Validator | Split the default run by project into two parallel lanes, against `roles/validator.md` | Yes; same seven projects, same filters, full scope | The maintainer asked to split slow suites into independent parts and run them at the same time; two lanes fit 4 cores and 15 GB | Process only | – |
 
 ## Follow-up candidates
 
