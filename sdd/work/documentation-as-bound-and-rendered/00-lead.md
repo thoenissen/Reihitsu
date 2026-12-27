@@ -60,6 +60,8 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 | 7 | spec author | `<see cref="A"> </see>` and `<see langword=""/>` count as no text; `Ge<!-- c -->ts value` is reported by RH8306 | As drafted | Answer 3's reason (the tooltip shows nothing) and answer 5 (a comment disappears) | Answered patterns; list them in the PR | - |
 | 8 | spec author | `<a>` counts for any attribute with a value, so `<a name="top"/>` has text | As drafted | The tooltip shows `top`, the reason of batch 2 answer 2 | Answered pattern; list it in the PR | 95b620c |
 | 9 | spec author | A top-level `<Include>` that brings in an empty summary leaves RH8031 on the `extension` keyword | As drafted | It is today's output, and batch 2 answer 3 gives `<Include>` no standing as an include | The output does not change | 95b620c |
+| 10 | implementer | The parse that replaces `XElement.Parse` costs the square of the number of attributes on one element (98 ms at 8000) | Accepted | It removes a quadratic cost in the nesting depth that this run brought to RH8030; 10 attributes cost the same as before, and avoiding it needs a wrapper type | No output changes | ac8c161 |
+| 11 | implementer | `BaseExtensionDepth` of 250 and its comment | The test implementer raises it to 1000 and corrects the comment | The comment names a wrong cause, and the depth hid the defect | Test only | - |
 
 ## Follow-up candidates
 
@@ -69,9 +71,9 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 
 Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open.
 
-Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Implemented (39b8a12, `06-implementer.md`, +404/-141 production lines, one new internal type `DocumentationText`, decision 3 done). Cleaned (6c79d6d, `07-cleaner.md`). Open finding: `DocumentationTextAnalysisCostTests.NestedElementsWithoutTextAreAnalyzedInLinearTime` fails in some Release runs. Lead's five runs with only that filter: 4 passed, 1 failed with sizes 1000 and 8000, bound 20, CRLF ratio 28.2 processor / 29.6 wall-clock, LF 17.4 / 12.1.
+Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Implemented (39b8a12, `06-implementer.md`, +404/-141 production lines, one new internal type `DocumentationText`, decision 3 done). Cleaned (6c79d6d, `07-cleaner.md`). The cost finding is fixed in production code (ac8c161, `08-implementer.md`).
 
-Next step: implementer on that finding (`08-implementer.md`), then spec checker, batch 3 with anything it adds, merge of `main` (efa8bef is new), auditor.
+Next step: test implementer for decision 11 (`09-test-implementer.md`), then spec checker (`10-spec-checker.md`), batch 3 with anything it adds, merge of `main` (efa8bef is new), auditor.
 
 Open for batch 3, before the auditor (*Not covered, and why* in `05-test-implementer.md`); nothing is written for them until answered:
 
