@@ -38,4 +38,4 @@ None yet.
 
 ## Next step
 
-Spec author (change doc and spec for RH8401), then the skeptic.
+Spec author done (059ce6d, `01-spec-author.md`). Next: the skeptic, then accept the change doc, then the test implementer.
