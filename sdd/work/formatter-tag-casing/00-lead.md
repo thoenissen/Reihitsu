@@ -53,6 +53,6 @@ None yet.
 
 ## State
 
-Next step: spec author corrects the three text findings of `03-skeptic.md` and sets `Status: Accepted`; then the test implementer.
+Text findings corrected and change doc accepted (`f12a1d9`). Next step: test implementer, then implementer (which also carries out rows 7 and 8).
 
 To carry out at publishing: name the RH8305 part in the PR, since thoenissen/Reihitsu#1091 also tracks it; say that `<code>` in any casing keeps its sample, which departs from the issue; list the outputs of rows 4 and 5 as input and output.
