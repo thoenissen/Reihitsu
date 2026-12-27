@@ -7,7 +7,7 @@
 | Branch / PR | `claude/vigilant-sagan-antak7` (designated by the session) / #2517 |
 | Lane | `behavior-change` |
 | Audited SHA | – |
-| Next step | waiting for the maintainer's answers to batch 2; then a fresh spec author for the answers and the skeptic's five wording repairs in one worklist, then the test implementer |
+| Next step | spec author (04): answers of batch 2 plus the five wording repairs (decision 5); then the test implementer (05) |
 
 **Lane reason.** The issue changes intended behavior of RH5601 (diagnostic and fix) and of the formatter. All roles of the lane run; none is skipped.
 
@@ -32,7 +32,10 @@ Batch 1 (the shape questions of `01-spec-author.md`, whose option labels these a
 3. **3A** — a tab RH5601 no longer reports withholds no other fix. The general-notes sentence becomes: "A tab inside a string, a comment, or the text of a preprocessor directive, such as the message of `#warning`, does not matter, except in the name of a region."
 
 
-Batch 2, asked, open (both questions of `03-skeptic.md`): 1 a tab behind `#:` or `#!` (replaces the question in `02-spec-author.md`, whose statement of the formatter's output was wrong); 2 a region-name tab on a line that is text of a string in another build (escalation 2).
+Batch 2 (the questions and option labels of `03-skeptic.md`). The maintainer took the recommended option of each:
+
+1. **1A** — a tab directly behind `#:` or `#!` is reported and replaced with four spaces by the fix and the formatter alike; every other tab in the text of these two directives is neither reported nor changed and withholds no other fix. Complete list; also at the top of a file-based program, where the formatter skips the whole file as today. The formatter's output is unchanged.
+2. **2A** — in a branch the build does not compile, the formatter replaces a tab in a region name also on a `#region`/`#endregion` line that is text of a string in the build that compiles the branch, like on every other region line. The maintainer was told that this changes the string's value in that build, and that the existing rewriting of such lines is filed as a bug of its own.
 
 ## Decisions taken
 
@@ -47,4 +50,4 @@ Batch 2, asked, open (both questions of `03-skeptic.md`): 1 a tab behind `#:` or
 
 ## Follow-up candidates
 
-- **issue** (damages user code on `main`; `03-skeptic.md`): the formatter rewrites a `#region`/`#endregion` line in an uncompiled branch that is text of a string in the build that compiles it. Review once question 2 of batch 2 is answered.
+- **issue** (damages user code on `main`; `03-skeptic.md`): the formatter rewrites a `#region`/`#endregion` line in an uncompiled branch that is text of a string in the build that compiles it. The maintainer was told it is filed; it names the region-name tab as a further symptom after this change.
