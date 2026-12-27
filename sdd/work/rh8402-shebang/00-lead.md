@@ -25,4 +25,4 @@ None yet.
 
 ## State
 
-Spec draft and skeptic (`proceed`) done. Next: spec author's amendment (change 6, Accepted), then the test implementer.
+Spec, skeptic, tests (3f282da, 28 red) done. Next: implementer (04), cleaner (05), spec checker (06), auditor (07), validator (08).
