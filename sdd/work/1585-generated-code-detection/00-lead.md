@@ -31,6 +31,10 @@ Batch 1 (questions 1 to 3 in full in `01-spec-author.md`, *Output questions*): t
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec draft | Who owns the names, the marker, and the precedence? | One shared spec and one definition in the code, `PartialMemberUtilities` included | One rule stated once; the lists are equal after the answers | What the analyzers report stays | 27e2c9d |
+| 2 | Spec draft | Does the formatter read the setting? | No; the CLI reads it and states that a tree is not generated | Keeps the formatter free of configuration | Outputs are those of 1A either way | 27e2c9d |
+| 3 | Spec draft | An `.editorconfig` with `is_global = true` | Passed over, following answer 1A | 1A's reason: such a file applies to a whole project, which the tool does not know. List it in the PR | An answered pattern covers it | 27e2c9d |
+| 4 | Spec draft | Does `scripts/trace.sh` follow the setting? | Yes; the trivia-free measurement does not | The trace promises the checks of `reihitsu-format` | Repository tooling | 27e2c9d |
 
 ## Follow-up candidates
 
@@ -38,4 +42,4 @@ None yet.
 
 ## State
 
-Batch 1 answered. Next: spec author, full draft (`02-spec-author.md`), then the skeptic.
+Spec drafted (27e2c9d). Skeptic running (`03-skeptic.md`). Then batch 2 to the maintainer: the four questions of `02-spec-author.md`, a directory named `.editorconfig` (not decided by an answer), and what the skeptic adds.
