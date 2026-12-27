@@ -70,10 +70,10 @@ public class RH6021ColonsMustBeSpacedCorrectlyAnalyzer : DiagnosticAnalyzerBase
 
         // The formatter only normalizes the space when the colon and its neighbour share a line. When the
         // colon starts a continuation line (or its neighbour is on the next line), the indentation handling
-        // owns the layout, so the analyzer must not flag the missing space at the line boundary.
-        var (hasLeadingSpace, hasTrailingSpace) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
+        // owns the layout, so the analyzer must not flag the whitespace at the line boundary.
+        var (isLeadingSideSpaced, isTrailingSideSpaced) = AdjacentTokenSpacingUtilities.DetermineLineBreakTolerantSpacing(token, sourceText);
 
-        if (hasLeadingSpace == false || hasTrailingSpace == false)
+        if (isLeadingSideSpaced == false || isTrailingSideSpaced == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(token.GetLocation()));
         }

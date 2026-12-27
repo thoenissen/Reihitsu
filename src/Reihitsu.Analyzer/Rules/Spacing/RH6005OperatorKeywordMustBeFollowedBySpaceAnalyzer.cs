@@ -10,7 +10,7 @@ using Reihitsu.Core;
 namespace Reihitsu.Analyzer.Rules.Spacing;
 
 /// <summary>
-/// RH6005: Operator keyword must be followed by space
+/// RH6005: Operator keyword must be followed by exactly one space
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public class RH6005OperatorKeywordMustBeFollowedBySpaceAnalyzer : DiagnosticAnalyzerBase
@@ -71,11 +71,9 @@ public class RH6005OperatorKeywordMustBeFollowedBySpaceAnalyzer : DiagnosticAnal
         }
 
         // A line break behind the keyword - also the one that ends a `///` comment behind it (SHARED-BLANK-008) - leaves
-        // the following token on the next line, so no space is missing. A comment that touches the keyword leaves the side
-        // unreported (SHARED-SPACING-001)
-        if (token.TrailingTrivia.Any(SyntaxKind.WhitespaceTrivia)
-            || SyntaxTriviaUtilities.AreSeparatedByEndOfLine(token, token.GetNextToken())
-            || AdjacentTokenSpacingUtilities.TouchesCommentBehind(token, context.Node.SyntaxTree.GetText(context.CancellationToken)))
+        // the following token on the next line, so there is no gap to judge. A comment that touches the keyword leaves the
+        // side unreported (SHARED-SPACING-001)
+        if (AdjacentTokenSpacingUtilities.IsSpacedBehind(token, context.Node.SyntaxTree.GetText(context.CancellationToken)))
         {
             return;
         }

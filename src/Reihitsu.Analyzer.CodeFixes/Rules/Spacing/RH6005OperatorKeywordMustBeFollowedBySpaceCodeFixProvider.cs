@@ -10,6 +10,7 @@ using Microsoft.CodeAnalysis.Text;
 
 using Reihitsu.Analyzer.CodeFixes.Base;
 using Reihitsu.Analyzer.Rules.Spacing;
+using Reihitsu.Core;
 
 namespace Reihitsu.Analyzer.CodeFixes.Rules.Spacing;
 
@@ -23,7 +24,7 @@ public class RH6005OperatorKeywordMustBeFollowedBySpaceCodeFixProvider : Reihits
     #region Methods
 
     /// <summary>
-    /// Applies the code fix
+    /// Applies the code fix: replaces the whitespace behind the reported keyword, if any, with one space
     /// </summary>
     /// <param name="document">Document</param>
     /// <param name="diagnosticSpan">Diagnostic span</param>
@@ -31,9 +32,17 @@ public class RH6005OperatorKeywordMustBeFollowedBySpaceCodeFixProvider : Reihits
     /// <returns>The updated document</returns>
     private static async Task<Document> ApplyCodeFixAsync(Document document, TextSpan diagnosticSpan, CancellationToken cancellationToken)
     {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var sourceText = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
 
-        return document.WithText(sourceText.Replace(TextSpan.FromBounds(diagnosticSpan.End, diagnosticSpan.End), " "));
+        if (root == null)
+        {
+            return document;
+        }
+
+        var gap = AdjacentTokenSpacingUtilities.GetWhitespaceRunBehind(root.FindToken(diagnosticSpan.Start), sourceText);
+
+        return document.WithText(sourceText.Replace(gap, " "));
     }
 
     #endregion // Methods

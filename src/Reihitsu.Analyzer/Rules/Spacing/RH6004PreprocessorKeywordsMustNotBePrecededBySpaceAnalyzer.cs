@@ -1,4 +1,5 @@
 ﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
@@ -39,6 +40,18 @@ public class RH6004PreprocessorKeywordsMustNotBePrecededBySpaceAnalyzer : Diagno
     #region Methods
 
     /// <summary>
+    /// Determines whether the indentation of a directive is never reported: the directive is inactive, or it is a
+    /// <c>#region</c> or <c>#endregion</c>, which its keyword decides, whatever whitespace stands behind the <c>#</c>
+    /// </summary>
+    /// <param name="directive">Directive to inspect</param>
+    /// <returns><see langword="true"/> if the directive is not checked; otherwise, <see langword="false"/></returns>
+    private static bool IsExempt(DirectiveTriviaSyntax directive)
+    {
+        return directive.IsActive == false
+               || directive.DirectiveNameToken.Kind() is SyntaxKind.RegionKeyword or SyntaxKind.EndRegionKeyword;
+    }
+
+    /// <summary>
     /// Analyzes the syntax tree
     /// </summary>
     /// <param name="context">Context</param>
@@ -49,7 +62,8 @@ public class RH6004PreprocessorKeywordsMustNotBePrecededBySpaceAnalyzer : Diagno
         var nonFormattableLineIndices = FormattingTextAnalysisUtilities.GetNonFormattableLineIndices(root, sourceText);
 
         foreach (var trivia in root.DescendantTrivia(descendIntoTrivia: true)
-                                   .Where(static trivia => trivia.GetStructure() is DirectiveTriviaSyntax { IsActive: false }))
+                                   .Where(static trivia => trivia.GetStructure() is DirectiveTriviaSyntax directive
+                                                           && IsExempt(directive)))
         {
             nonFormattableLineIndices.Add(sourceText.Lines.GetLineFromPosition(trivia.SpanStart).LineNumber);
         }
@@ -65,12 +79,6 @@ public class RH6004PreprocessorKeywordsMustNotBePrecededBySpaceAnalyzer : Diagno
             var trimmed = lineText.TrimStart();
 
             if (trimmed.StartsWith("#", StringComparison.Ordinal) == false)
-            {
-                continue;
-            }
-
-            if (trimmed.StartsWith("#region", StringComparison.Ordinal)
-                || trimmed.StartsWith("#endregion", StringComparison.Ordinal))
             {
                 continue;
             }
