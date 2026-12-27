@@ -46,10 +46,6 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 | 5 | skeptic | RH6004: identify a region directive by its kind or by its text | By its kind | They differ only for text that does not compile | Internal | — |
 | 6 | skeptic | Ask the second batch before the skeptic's spec amendment is written | Yes; one spec author carries out the amendment and the answers together | Saves a spawn; the findings are wording of decided outputs | Internal | — |
 
-## Open worklist for the spec author (from 03-skeptic.md)
-
-Findings 1 (FMT-PIPE-037), 2 (RH6005-001 and RH6021-001: lists read as examples), 3 (RH5601-001 and SHARED-DIAG-003: state the cause), then the answers, then `Status: Accepted`.
-
 ## Follow-up candidates
 
 - 02-spec-author.md: the formatter reports `startIndex cannot be larger than length of string` for a two-line `///` comment behind code in a raw-string hole; file unchanged, no corpus hit — `register` (sighting of `doc-comment-in-lambda-in-nested-interpolation-hole.md`).
@@ -57,4 +53,4 @@ Findings 1 (FMT-PIPE-037), 2 (RH6005-001 and RH6021-001: lists read as examples)
 ## State
 
 - Audited SHA: —
-- Last step: second batch answered (all A). Next: fresh spec author (04) for worklist and answers, then the test implementer (05).
+- Last step: spec author (04-spec-author.md, 152957d), change doc accepted. Next: test implementer (05), then the implementer (06).
