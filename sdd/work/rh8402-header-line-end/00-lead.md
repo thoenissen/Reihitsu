@@ -14,7 +14,13 @@ Run with `scripts/apply-fix.sh RH8402` on `main`, LF and CRLF, configured header
 
 ## Maintainer answers
 
-None in this run. The issue and its comment name two earlier decisions, reported there in agent text (round 8 of #912): item 21, the configured header must be followed by a line break or the end of the file; item 20, the fix replaces the whole leading comment run, a comment without the word `copyright` included.
+Output questions asked after the skeptic, in the form `02-skeptic.md` gives them (question 1 with its wider input); all answered as recommended:
+
+1. **1A** — text behind the header on its last line is reported, and the fix replaces all leading comments, notes behind a blank line included. This also confirms the same output for every old header (RH8402-006).
+2. **2A** — code behind a `/* */` header on its line is reported, without a fix. `// note` there is reported and removed by the fix.
+3. **3A** — with a configured header without the word `copyright`, the fix keeps the old line below the new header (RH8402-005 unchanged), also when the header then appears twice.
+
+These confirm the round 8 decisions (items 20 and 21) that the issue reports in agent text.
 
 ## Decisions taken
 
@@ -29,4 +35,4 @@ None in this run. The issue and its comment name two earlier decisions, reported
 
 ## State
 
-Spec author and skeptic done. Output questions 1 to 3 asked; waiting for the maintainer. Next: spec author amendment (decisions 1, 2, the answers, `Status: Accepted`), then test implementer.
+Spec author, skeptic, and output questions done. Next: spec author amendment (decisions 1 and 2, the answers, `Status: Accepted`), then test implementer, implementer, cleaner, spec checker, auditor, validator.
