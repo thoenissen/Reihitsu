@@ -330,9 +330,9 @@ RH8001 was reported on the second part of `Settings` and on the first part of `C
 
 The rule pages of RH8001 to RH8010, RH8035, and RH8036 gain this paragraph, with the kind of type the page is about:
 
-> The parts of a `partial` class count together: the access modifier and the `<summary>` or `<inheritdoc/>` can be on any part, and a class without documentation is reported once.
+> The parts of a `partial` class count together: the access modifier can be on any part, and the `<summary>` or `<inheritdoc/>` on any hand-written part. Documentation in generated code does not count, and a class without documentation is reported once.
 
-The page of RH8108 says that one part with the tag is enough.
+The page of RH8108 says that one hand-written part with the tag is enough and that documentation in generated code does not count.
 
 ### 4. Tag names in another casing or in a namespace
 
