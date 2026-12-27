@@ -39,6 +39,17 @@ Batch 1 (questions 1 to 3 of 01-spec-author.md), answered "as recommended":
 - **2A, comments the compiler ignores.** No rule reports an element of such a comment, wherever it stands, RH8204 included.
 - **3A, partial types.** One report per type, on the first part that would be reported if it stood alone; a type is public when any part says so. It holds for RH8001 to RH8010, RH8035, RH8036, and RH8108. List complete.
 
+Batch 2 (labels in *Batch 2 labels*), answered "as recommended", so option A of the chat for all eight:
+
+- **1.** Elements in a later comment, joined over a blank line, are checked like elements of the first. RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201, RH8202, RH8306; complete.
+- **2.** RH8309 reports at most once per declaration across its joined comments; no fix for a report in the second comment. This is option B of 02, with the member `Get` of 03.
+- **3.** RH8031: `<inheritdoc>`, an included file, a later comment, and another merged block count; two undocumented merged blocks are both reported; an empty summary in a later comment is reported on the element.
+- **4.** Of merged extension blocks, only the malformed one is reported by RH8031 to RH8033; the others are judged as if it were not there.
+- **5.** RH8204 keeps reporting `<PlaceHolder>` and `<x:placeholder>`. This is option B of 02. An ignored comment stays unreported (answer 2A of batch 1).
+- **6.** A partial type with a malformed part is reported on the first malformed part. RH8001 to RH8010, RH8035, RH8036, RH8108; complete.
+- **7.** Documentation in a generated part does not count; only hand-written parts document the type. This is option B of 03, N2. An access modifier in a generated part still decides the group. Same rules as 6.
+- **8.** The section of 03, N3 is added to `documentation/rules/general-notes.md`.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -66,7 +77,7 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Next: answers, then amendment by the spec author.
+Last step finished: spec author's shape questions (01). Full draft 02 written (6648753), on option A of seven open output questions. Skeptic 03 done. Batch 2 asked in chat, numbered: 1 = Q2 of 02; 2 = Q3 (03 recommends B); 3 = Q4 with option C of 03; 4 = Q5; 5 = Q6 (03 recommends B, asked with "keep reporting" as option A); 6 = N1; 7 = N2 ("does not count" asked as option A); 8 = N3. Labels in the chat are given in *Batch 2 labels*. Batch 2 is answered. Next: amendment by the spec author (04), then the test implementer.
 
 ## Batch 2 labels
 
