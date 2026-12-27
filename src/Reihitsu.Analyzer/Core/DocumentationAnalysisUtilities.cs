@@ -485,20 +485,10 @@ internal static class DocumentationAnalysisUtilities
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns><see langword="true"/> if the declaration is documented sufficiently</returns>
-    /// <remarks>
-    /// Without a semantic model, only the tags written in the declaration's first documentation comment are considered
-    /// </remarks>
     internal static bool HasRequiredDocumentation(MemberDeclarationSyntax declaration,
                                                   SemanticModel semanticModel,
                                                   CancellationToken cancellationToken)
     {
-        if (semanticModel == null)
-        {
-            return DirectDocumentationSyntaxChecker.GetDocumentationComment(declaration) is { } documentationComment
-                   && (XmlDocumentationExpander.HasTag(documentationComment, null, "inheritdoc")
-                       || XmlDocumentationExpander.HasTag(documentationComment, null, SummaryTagName));
-        }
-
         // A partial type is documented by any of its parts, a part of a partial member by its own comment only
         if (DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
             && PartialTypeDocumentation.Get(declaration, semanticModel, cancellationToken) == null)
@@ -561,7 +551,7 @@ internal static class DocumentationAnalysisUtilities
             return true;
         }
 
-        if (semanticModel?.GetDeclaredSymbol(declaration, cancellationToken) is { } unionSymbol
+        if (semanticModel.GetDeclaredSymbol(declaration, cancellationToken) is { } unionSymbol
             && unionSymbol.DeclaringSyntaxReferences
                           .Select(obj => obj.GetSyntax(cancellationToken))
                           .Any(obj => obj != declaration && HasParameterElement(obj)))
@@ -569,8 +559,7 @@ internal static class DocumentationAnalysisUtilities
             return true;
         }
 
-        return semanticModel != null
-               && XmlDocumentationExpander.CanExpandDocumentation(declaration, semanticModel, cancellationToken) == false;
+        return XmlDocumentationExpander.CanExpandDocumentation(declaration, semanticModel, cancellationToken) == false;
     }
 
     /// <summary>

@@ -167,19 +167,6 @@ internal static class XmlDocumentationExpander
     }
 
     /// <summary>
-    /// Determines whether the documentation contains a top-level tag, considering expanded include XML
-    /// </summary>
-    /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="expandedDocumentation">Expanded documentation</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-023)</param>
-    /// <returns><see langword="true"/> if the tag exists</returns>
-    internal static bool HasTag(DocumentationCommentTriviaSyntax documentationComment, XElement expandedDocumentation, string tagName)
-    {
-        return DirectDocumentationSyntaxChecker.GetDirectTags(documentationComment, tagName).Any()
-               || HasTag(expandedDocumentation, tagName);
-    }
-
-    /// <summary>
     /// Determines whether the expanded documentation contains a top-level tag
     /// </summary>
     /// <param name="expandedDocumentation">Expanded documentation</param>
