@@ -1979,6 +1979,25 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that a placeholder in the copyright text whose name needs no setting is written to the header as it stands when it
+    /// has none, and that a file with this header is not reported
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, which is also the expected header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-010")]
+    [Requirement("RH0001-006")]
+    [DataRow("// {my key}", DisplayName = "Space")]
+    [DataRow("// {company-name}", DisplayName = "Hyphen")]
+    [DataRow("// {2026}", DisplayName = "Digit at the start")]
+    [DataRow("// {\u00E9}", DisplayName = "Letter outside ASCII")]
+    [DataRow("// {}", DisplayName = "Empty name")]
+    public async Task PlaceholderWhoseNameNeedsNoSettingStaysAsWrittenWithoutOne(string copyrightText)
+    {
+        await VerifyHeaderInAnyOrderOfTheSettings(copyrightText, copyrightText, []);
+    }
+
+    /// <summary>
     /// Verifies that text that has the form of a placeholder only once another placeholder is filled in stays as it is, with the
     /// same header in either order of the settings
     /// </summary>

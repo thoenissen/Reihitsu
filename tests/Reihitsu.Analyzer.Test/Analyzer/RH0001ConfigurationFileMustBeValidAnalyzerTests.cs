@@ -873,15 +873,61 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
-    /// Verifies that a placeholder whose name is no identifier is filled in for the check of the header
+    /// Verifies that a placeholder in the copyright text without a setting is reported when its name starts with an ASCII letter
+    /// or <c>_</c> and holds only ASCII letters, ASCII digits, and <c>_</c>, also between two more braces
     /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="name">Name of the placeholder</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("// {my_key}", "my_key", DisplayName = "Underscore inside the name")]
+    [DataRow("// {_1}", "_1", DisplayName = "Underscore at the start, digit behind it")]
+    [DataRow("// {Z9}", "Z9", DisplayName = "Upper-case letter at the start, digit behind it")]
+    [DataRow("// {{my_key}}", "my_key", DisplayName = "Between two more braces")]
+    public async Task PlaceholderWhoseNameNeedsASettingIsReportedWithoutOne(string copyrightText, string name)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText),
+                                  InvalidConfiguration($"The placeholder '{name}' used in 'copyright.copyrightText' has no matching setting in 'copyright'.",
+                                                       1,
+                                                       16));
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder in the copyright text with any other name is not reported when it has no setting
+    /// </summary>
+    /// <param name="name">Name of the placeholder, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("my key", DisplayName = "Space")]
+    [DataRow("company-name", DisplayName = "Hyphen")]
+    [DataRow("2026", DisplayName = "Digit at the start")]
+    [DataRow("""\u00E9""", DisplayName = "Letter outside ASCII at the start")]
+    [DataRow("""a\u00E9""", DisplayName = "Letter outside ASCII behind the start")]
+    [DataRow("""a\u0661""", DisplayName = "Digit outside ASCII behind the start")]
+    [DataRow("", DisplayName = "Empty name")]
+    public async Task PlaceholderWhoseNameNeedsNoSettingIsValidWithoutOne(string name)
+    {
+        await VerifyConfiguration(CopyrightSection($$"""// {{{name}}}"""));
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder whose name needs no setting is filled in for the check of the header when it has one
+    /// </summary>
+    /// <param name="name">Name of the placeholder, with its JSON escapes</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [Requirement("RH0001-006")]
     [Requirement("RH8402-010")]
-    public async Task PlaceholderWhoseNameHoldsASpaceIsFilledIn()
+    [DataRow("my key", DisplayName = "Space")]
+    [DataRow("company-name", DisplayName = "Hyphen")]
+    [DataRow("2026", DisplayName = "Digit at the start")]
+    [DataRow("""\u00E9""", DisplayName = "Letter outside ASCII at the start")]
+    [DataRow("", DisplayName = "Empty name")]
+    public async Task PlaceholderWhoseNameNeedsNoSettingIsFilledInWithOne(string name)
     {
-        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {my key}", "my key": "X\nY" } }""", NoCommentHeader());
+        await VerifyConfiguration(CopyrightSectionWithSettings($$"""// {{{name}}}""", [$"""{name}=X\nY"""]), NoCommentHeader());
     }
 
     /// <summary>
