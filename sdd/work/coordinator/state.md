@@ -24,9 +24,10 @@ After-merge list:
 - after #1449 merges → `/squad #1092` (`element-documentation.md`, `DocumentationAnalysisUtilities.MatchesAccessibilityGroup`, `SplitElementDocumentationAnalyzerBase`)
 - after #1449 and #1712 merge → `/squad #2520`. The RH8107/RH8202 withhold check of SHARED-DOC-028, which #2520 extends to RH8204, lives in `shared/element-documentation.md` (#1449's spec) and `DocumentationCommentCodeFixUtilities.cs` (#1712's fix goes through its `FormatDocumentationElementInDocumentAsync`).
 - after #2522 merges → `/squad #2521` (region formatting phase, `formatter/region-formatting.md`)
-- #1712, if it becomes a new rule, holds every registry file: the 1.12.0 new-rule head `#2145 #2144` must not run at the same time.
 
 ## Status
+
+Status 2026-12-27 (i): the maintainer clarified that releases are not mixed: no 1.12.0 run starts while 1.11.0 is active; the 1.12.0 note on #1712 was removed from Plan.
 
 Status 2026-12-27 (h): batch — merges since (e): #2511 (#1091), #2517 (#1083), #2518 (#2514), #2519 (#2515); start-now set given: #1449, #1712, #2516, #2522; #2520 held behind #1449 and #1712.
 
