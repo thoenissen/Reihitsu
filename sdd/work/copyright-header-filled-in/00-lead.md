@@ -39,7 +39,9 @@ Batch 3 (`08-spec-checker.md`, finding 1), answered as recommended (A): a placeh
 | `a` = `{fileName}`, in `C.cs` | `// C.cs` | `// C.cs` |
 | `a` = `{c}`, no setting `c` | `// {c}` | `// {c}` |
 
-Batch 4 (`09-spec-author.md`, *Output questions*): asked, waiting. Braces that become a placeholder only once another one is filled in, such as `"// {{a}}"` with `a` = `b`, `b` = `X`. A (recommended): only a written placeholder is filled in, always `// {b}`. B: always `// X`.
+Batch 4 (`09-spec-author.md`, *Output questions*), answered as recommended (A): only a placeholder that is written out in `copyrightText` or in a value is filled in; one that forms only once another is filled in stays as written. `"// {{a}}"` with `a` = `b`, `b` = `X` always gives `// {b}`.
+
+**No further questions.** With this answer the maintainer said to ask nothing more in this run and to take the lead's recommendation for everything. Every later output question of the run is therefore decided as recommended, recorded under *Decisions taken*, and listed in the PR under `Review notes`.
 
 ## Decisions taken
 
@@ -60,4 +62,4 @@ Batch 4 (`09-spec-author.md`, *Output questions*): asked, waiting. Braces that b
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Repair round 1 is running: `09-spec-author.md` is written (RH8402-009 and RH8402-010 added). Next step: record the answer to batch 4, spec author adds it, then test implementer (retag and change the tests the handover names), implementer, cleaner, spec checker; then the auditor (full audit).
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Repair round 1 is running: `09-spec-author.md` is written (RH8402-009 and RH8402-010 added). Next step: the spec author adds the answer to batch 4, then test implementer (retag and change the tests the handover names), implementer, cleaner, spec checker; then the auditor (full audit).
