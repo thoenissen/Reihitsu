@@ -109,7 +109,7 @@ internal static class CopyrightHeaderTemplateResolver
     }
 
     /// <summary>
-    /// Writes every line break of a header as the given line ending
+    /// Writes every line break of a header, whichever line terminator it is, as the given line ending
     /// </summary>
     /// <param name="header">Header text</param>
     /// <param name="lineEnding">Line ending</param>
@@ -121,9 +121,7 @@ internal static class CopyrightHeaderTemplateResolver
             return string.Empty;
         }
 
-        return header.Replace("\r\n", "\n")
-                     .Replace('\r', '\n')
-                     .Replace("\n", lineEnding);
+        return LineEndingUtilities.WriteLineBreaks(header, lineEnding);
     }
 
     #endregion // Methods

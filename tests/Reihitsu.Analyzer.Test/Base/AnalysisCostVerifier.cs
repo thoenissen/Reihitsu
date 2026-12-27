@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using DeepSourceParser = Reihitsu.Formatter.Test.Helpers.DeepSourceParser;
 using HostMetadataReferences = Reihitsu.Formatter.Test.Helpers.HostMetadataReferences;
 
 namespace Reihitsu.Analyzer.Test.Base;
@@ -141,8 +142,8 @@ internal static class AnalysisCostVerifier
         foreach (var endOfLine in LinearCostVerifier.LineEndings)
         {
             var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
-            var baseInput = Parse(createSource(baseSize), endOfLine, documentationMode);
-            var largeInput = Parse(createSource(largeSize), endOfLine, documentationMode);
+            var baseInput = Parse(createSource(baseSize), endOfLine, documentationMode, cancellationToken);
+            var largeInput = Parse(createSource(largeSize), endOfLine, documentationMode, cancellationToken);
 
             Assert.AreEqual(getExpectedCount(baseSize),
                             await AnalyzeAsync<TAnalyzer>(baseInput, withReferences, getDiagnostics, cancellationToken).ConfigureAwait(false),
@@ -169,17 +170,20 @@ internal static class AnalysisCostVerifier
     }
 
     /// <summary>
-    /// Parses a source
+    /// Parses a source by <see cref="DeepSourceParser"/>, because the large input of a caller may nest deeply
     /// </summary>
     /// <param name="source">Source with LF line endings</param>
     /// <param name="endOfLine">Line ending of the parsed text</param>
     /// <param name="documentationMode">Whether the compiler parses documentation comments</param>
+    /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The syntax tree</returns>
-    private static SyntaxTree Parse(string source, string endOfLine, DocumentationMode documentationMode)
+    private static SyntaxTree Parse(string source, string endOfLine, DocumentationMode documentationMode, CancellationToken cancellationToken)
     {
-        var syntaxTree = CSharpSyntaxTree.ParseText(source.Replace("\n", endOfLine), new CSharpParseOptions(documentationMode: documentationMode));
+        var syntaxTree = DeepSourceParser.Parse(source.Replace("\n", endOfLine),
+                                                new CSharpParseOptions(documentationMode: documentationMode),
+                                                cancellationToken);
 
-        Assert.IsEmpty(syntaxTree.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
+        Assert.IsEmpty(syntaxTree.GetDiagnostics(cancellationToken).Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
         return syntaxTree;
     }

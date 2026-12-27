@@ -1337,7 +1337,7 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
     }
 
     /// <summary>
-    /// Verifies that no inline element is reported at the top level, whatever its name and also in another casing
+    /// Verifies that no inline element is reported at the top level, whatever its name
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
@@ -1372,8 +1372,6 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
                                   /// second</typeparamref>
                                   /// <u>First
                                   /// second</u>
-                                  /// <B>First
-                                  /// second</B>
                                   int A;
                               }
                               """;
@@ -1415,6 +1413,224 @@ public class RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzerTes
                                        /// Bold
                                        /// text
                                        /// </x:b>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a name in another casing, and an element in a default XML namespace, are no inline
+    /// elements, so both are reported at the top level and fixed, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-001")]
+    [Requirement("RH8307-002")]
+    [Requirement("RH8307-004")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleElementsThatAreNoInlineElementsAreReportedAndFixed(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// {|RH8307:<EM>Top
+                                  /// level</EM>|}
+                                  /// {|RH8307:<b xmlns="urn:x">Bold
+                                  /// text</b>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Value
+                                       /// </summary>
+                                       /// <EM>
+                                       /// Top
+                                       /// level
+                                       /// </EM>
+                                       /// <b xmlns="urn:x">
+                                       /// Bold
+                                       /// text
+                                       /// </b>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that a top-level inline element with an empty default namespace, or with a declared prefix it does not use,
+    /// is not reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8307-002")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyTopLevelInlineElementInNoNamespaceIsNotReported()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <b xmlns="">Bold
+                                  /// text</b>
+                                  int A;
+
+                                  /// <b xmlns:x="urn:x">Bold
+                                  /// text</b>
+                                  int B;
+                              }
+                              """;
+
+        await Verify(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix collapses an element that is no summary and has one content line, under LF
+    /// and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifySpecificationExampleFixCollapsesElementsThatAreNoSummary(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8307:<Summary>Only line.
+                                  /// </Summary>|}
+                                  int A;
+
+                                  /// {|RH8307:<x:summary xmlns:x="urn:x">Only line.
+                                  /// </x:summary>|}
+                                  int B;
+
+                                  /// {|RH8307:<summary xmlns="urn:x">Only line.
+                                  /// </summary>|}
+                                  int D;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <Summary>Only line.</Summary>
+                                       int A;
+
+                                       /// <x:summary xmlns:x="urn:x">Only line.</x:summary>
+                                       int B;
+
+                                       /// <summary xmlns="urn:x">Only line.</summary>
+                                       int D;
+                                   }
+                                   """;
+
+        await VerifyEachCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix lays out a nested tag in another casing and keeps a nested one-line
+    /// summary in another casing on its line, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    public async Task VerifySpecificationExampleFixLaysOutNestedTagsInAnotherCasing(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>
+                                  /// Value
+                                  /// </summary>
+                                  /// {|RH8307:<remarks>Text <B>bold
+                                  /// still bold</B>
+                                  /// <Summary>Nested</Summary>
+                                  /// </remarks>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <summary>
+                                       /// Value
+                                       /// </summary>
+                                       /// <remarks>
+                                       /// Text <B>
+                                       /// bold
+                                       /// still bold
+                                       /// </B>
+                                       /// <Summary>Nested</Summary>
+                                       /// </remarks>
+                                       int A;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix lays out inline elements and the elements in a code element when the reported element puts them
+    /// into a default namespace, and keeps them where an empty default namespace takes them out of it, under LF and CRLF
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8307-004")]
+    [Requirement("SHARED-DOC-023")]
+    public async Task VerifyFixLaysOutElementsInTheNamespaceOfTheReportedElement(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8307:<remarks xmlns="urn:x">Text <b>bold
+                                  /// still bold</b>
+                                  /// <code>
+                                  /// <Text>Hello
+                                  /// world</Text>
+                                  /// </code>
+                                  /// <b xmlns="">Bold
+                                  /// text</b>
+                                  /// </remarks>|}
+                                  int A;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// <remarks xmlns="urn:x">
+                                       /// Text <b>
+                                       /// bold
+                                       /// still bold
+                                       /// </b>
+                                       /// <code>
+                                       /// <Text>
+                                       /// Hello
+                                       /// world
+                                       /// </Text>
+                                       /// </code>
+                                       /// <b xmlns="">Bold
+                                       /// text</b>
+                                       /// </remarks>
                                        int A;
                                    }
                                    """;

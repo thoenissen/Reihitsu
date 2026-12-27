@@ -39,18 +39,23 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
     #region Methods
 
     /// <summary>
-    /// Determines whether the source text starts with the expected header without materializing the whole file. The whitespace
-    /// at the end of a line of the source text is left out of the comparison (RH8402-003)
+    /// Determines whether the source text starts with the expected header, followed by a line break or by the end of the file,
+    /// without materializing the whole file. The whitespace at the end of a line of the source text is left out of the
+    /// comparison (RH8402-003)
     /// </summary>
     /// <param name="sourceText">Source text</param>
     /// <param name="expectedHeader">Expected header, without whitespace at the end of its lines</param>
-    /// <returns><see langword="true"/> if the source text starts with the expected header</returns>
-    private static bool StartsWith(SourceText sourceText, string expectedHeader)
+    /// <returns><see langword="true"/> if the source text starts with the expected header and the header's last line ends there</returns>
+    private static bool StartsWithHeader(SourceText sourceText, string expectedHeader)
     {
         var lineCount = Math.Min(LineEndingUtilities.SplitLines(expectedHeader).Count, sourceText.Lines.Count);
-        var firstLines = sourceText.ToString(TextSpan.FromBounds(0, sourceText.Lines[lineCount - 1].End));
+        var firstLines = LineEndingUtilities.TrimLineEnds(sourceText.ToString(TextSpan.FromBounds(0, sourceText.Lines[lineCount - 1].End)));
 
-        return LineEndingUtilities.TrimLineEnds(firstLines).StartsWith(expectedHeader, StringComparison.Ordinal);
+        // A header that ends with a line break brings the line break that ends its last line, so the line behind it may hold
+        // anything. Every other header has to fill its last line
+        return LineEndingUtilities.EndsWithLineTerminator(expectedHeader)
+                   ? firstLines.StartsWith(expectedHeader, StringComparison.Ordinal)
+                   : string.Equals(firstLines, expectedHeader, StringComparison.Ordinal);
     }
 
     /// <summary>
@@ -89,7 +94,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer : 
 
         expectedHeader = CopyrightHeaderTemplateResolver.NormalizeLineEndings(expectedHeader, sourceText);
 
-        if (StartsWith(sourceText, expectedHeader) == false)
+        if (StartsWithHeader(sourceText, expectedHeader) == false)
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, new TextSpan(0, 0))));
         }
