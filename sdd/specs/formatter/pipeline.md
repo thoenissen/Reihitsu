@@ -3701,9 +3701,9 @@ The element MUST be laid out where it stands in the document, not as a copy in a
 
 It checks neither syntax errors (FMT-PIPE-005) nor the generated-code marker (FMT-PIPE-006), refuses no input as unsupported (FMT-UNSUP-002), and returns the document, not a formatting result object.
 
-This requirement decides the input the RH8305 and RH8307 code fixes pass (`sdd/policy.md`, *Supported inputs*): an element the rule reports, closed by its own end tag, in a `///` documentation comment of a declaration that starts its own line and that FMT-DOC-013 does not leave as written, in a document without syntax errors. An element of a comment written behind code (FMT-DOC-003), of a comment that holds an element without an end tag of its own (FMT-DOC-013), or of a delimited comment (FMT-DOC-012), and an element without an end tag of its own, are not passed, and this requirement does not decide them.
+This requirement decides the input the RH8305, RH8307, and RH8310 code fixes pass (`sdd/policy.md`, *Supported inputs*): an element the rule reports, at the top level of the comment or nested inside another element, closed by its own end tag, in a `///` documentation comment of a declaration that starts its own line and that FMT-DOC-013 does not leave as written, in a document without syntax errors. An element of a comment written behind code (FMT-DOC-003), of a comment that holds an element without an end tag of its own (FMT-DOC-013), or of a delimited comment (FMT-DOC-012), and an element without an end tag of its own, are not passed, and this requirement does not decide them.
 
-Why: The RH8305 and RH8307 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment. The entry point leaves everything in front of the element where it stands, so the element's lines fit the line it stands on; reading that line as the phase would lay it out would mean predicting the layout of other elements, for lines the entry point does not write.
+Why: The RH8305, RH8307, and RH8310 fixes must give the reported element the formatter's layout and change nothing else (SHARED-FIX-006, SHARED-FIX-007). Every node-level entry point formats a node and everything in it, and keeps the leading trivia of a root child as written (FMT-PIPE-010), so none of them lays out one element of a comment, while a code fix may not call the phase that does (FMT-PIPE-009). An entry point of its own names the path from the fixes into the formatter, and leaves the element's layout, the column of its added lines included, to the formatter alone instead of to a copy of that decision in the fixes, so a change to the phase is seen as a change to the fixes. Taking the column of the element's own line keeps the element's lines together where the author indented the comment's lines differently, without deciding the column of any line the fix does not rewrite. An element the entry point has laid out is in a canonical shape, so formatting the document later leaves its text as it is (FMT-DOC-010) and only the indentation phase may move its lines with the rest of the comment. The entry point leaves everything in front of the element where it stands, so the element's lines fit the line it stands on; reading that line as the phase would lay it out would mean predicting the layout of other elements, for lines the entry point does not write.
 
 Example — `FormatDocumentationElementInDocumentAsync` with the `<remarks>` element as the element, as the RH8307 fix passes it; the summary, which the phase would also lay out, the `///Text` line, and the class stay as written:
 
@@ -3809,6 +3809,32 @@ class C
     void M()
     {
     }
+}
+```
+
+Example — the same with the `<para>` element nested in a `<remarks>` element, as the RH8310 fix passes it; the text beside the start tag of the `<remarks>` element, which the phase would move, and the `<note>` element behind the `<para>` element stay as written:
+
+```csharp
+class C
+{
+    /// <remarks>Text
+    /// <para>First
+    /// line</para><note>Note</note>
+    /// </remarks>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <remarks>Text
+    /// <para>
+    /// First
+    /// line
+    /// </para><note>Note</note>
+    /// </remarks>
+    int A;
 }
 ```
 

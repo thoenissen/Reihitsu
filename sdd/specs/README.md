@@ -416,6 +416,7 @@ One row per spec file under `sdd/specs/`. Add the row in the PR that adds the sp
 | [analyzer/RH8307.md](analyzer/RH8307.md) | RH8307 | `RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagAnalyzer`, `RH8307TextAfterOpeningXmlTagMustBeOnSameLineAsClosingTagCodeFixProvider` |
 | [analyzer/RH8308.md](analyzer/RH8308.md) | RH8308 | `RH8308NoContentShouldAppearAfterClosingXmlTagsAnalyzer`, `RH8308NoContentShouldAppearAfterClosingXmlTagsCodeFixProvider` |
 | [analyzer/RH8309.md](analyzer/RH8309.md) | RH8309 | `RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalyzer`, `RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvider`, `XmlDocumentationElementOrderingUtilities` |
+| [analyzer/RH8310.md](analyzer/RH8310.md) | RH8310 | `RH8310TextAfterOpeningNestedXmlTagMustBeOnSameLineAsClosingTagAnalyzer`, `RH8310TextAfterOpeningNestedXmlTagMustBeOnSameLineAsClosingTagCodeFixProvider` |
 | [analyzer/RH8401.md](analyzer/RH8401.md) | RH8401 | `RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalyzer`, `RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixProvider` |
 | [analyzer/RH8402.md](analyzer/RH8402.md) | RH8402 | `RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer`, `RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProvider` |
 | [analyzer/RH8501.md](analyzer/RH8501.md) | RH8501 | `RH8501CodeAnalysisSuppressionMustHaveJustificationAnalyzer` |
