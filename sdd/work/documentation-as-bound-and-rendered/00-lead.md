@@ -82,4 +82,8 @@ Decision 11 done (b23fb5c, `09-test-implementer.md`). For the run's note: `timin
 
 Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12. The two inputs once kept for a third batch are decided in rows 13 and 14; there is no third batch. `main` merged up to efa8bef.
 
-Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Rows 13 and 15 implemented (a7dd052, `13-implementer.md`; +560/-141 production lines in the run). For the note: leave out that role's two temporary runs in `timing.log`. Next step: cleaner (`14-cleaner.md`), spec checker (`15-spec-checker.md`), auditor (`16-auditor.md`).
+Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Rows 13 and 15 implemented (a7dd052, `13-implementer.md`; +560/-141 production lines in the run). For the note: leave out that role's two temporary runs in `timing.log`. Cleaned again (4fc2a54, `14-cleaner.md`). Second spec check done (695d889, `15-spec-checker.md`): one finding.
+
+Batch 3 asked, not answered yet: `<paramref>` and `<typeparamref>` with a `cref` that names nothing (`cref=""`, `cref="T:"`). The branch reports them; the tooltip formatter gives `!:` and `T:` (run by the lead; `<see>`, `<seealso>`, and `<a>` give an empty text). A (recommended): reported. B: text, not reported.
+
+Next step: with A, spec author corrects the `Why:` of SHARED-DOC-010 and adds the row and decision to the change doc; with B, also test implementer, implementer, and cleaner. Then the auditor.
