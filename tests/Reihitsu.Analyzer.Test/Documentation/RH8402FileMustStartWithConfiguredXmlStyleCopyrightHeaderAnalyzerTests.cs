@@ -1235,6 +1235,70 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
+    /// Verifies that a Unicode line terminator between two lines of the configured header is a line break of the header: a file whose
+    /// header has the file's own line break there is not reported, also when that line break is the Unicode line terminator itself
+    /// </summary>
+    /// <param name="lineEnd">Text between the two lines of the configured header</param>
+    /// <param name="terminator">The line terminator in that text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [DataRow("\u0085", "\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", "\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", "\u2029", DisplayName = "U+2029")]
+    [DataRow(" \u2028", "\u2028", DisplayName = "White space in front of U+2028")]
+    public async Task ConfiguredUnicodeLineTerminatorBetweenHeaderLinesIsComparedAsTheFirstLineBreakOfTheFile(string lineEnd, string terminator)
+    {
+        var copyrightText = $"// Copyright (c) Example.{lineEnd}// Licensed under MIT.";
+
+        foreach (var lineBreak in new[] { "\n", "\r\n", terminator })
+        {
+            await VerifySpecificationFileIsNotReported($"// Copyright (c) Example.{lineBreak}// Licensed under MIT.{lineBreak}namespace N;{lineBreak}",
+                                                       copyrightText);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fix writes a Unicode line terminator between two lines of the configured header in the detected line ending
+    /// </summary>
+    /// <param name="lineEnd">Text between the two lines of the configured header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-005")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    [DataRow(" \u2028", DisplayName = "White space in front of U+2028")]
+    public async Task FixWritesAUnicodeLineTerminatorBetweenHeaderLinesInTheDetectedLineEnding(string lineEnd)
+    {
+        await VerifySpecificationFileFixInBothLineEndings("namespace N;\n",
+                                                          "// Copyright (c) Example.\n// Licensed under MIT.\nnamespace N;\n",
+                                                          $"// Copyright (c) Example.{lineEnd}// Licensed under MIT.");
+    }
+
+    /// <summary>
+    /// Verifies that a header that repeats the configured Unicode line terminator is reported when the first line break of the file is
+    /// another one, and that the fix writes every line break of the header in the detected line ending
+    /// </summary>
+    /// <param name="terminator">The line terminator</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-006")]
+    [DataRow("\u0085", DisplayName = "U+0085")]
+    [DataRow("\u2028", DisplayName = "U+2028")]
+    [DataRow("\u2029", DisplayName = "U+2029")]
+    public async Task HeaderRepeatingAConfiguredUnicodeLineTerminatorIsReportedWhenTheFirstLineBreakIsAnotherOne(string terminator)
+    {
+        var header = $"// Copyright (c) Example.\n// Licensed{terminator}// under MIT.";
+
+        await VerifySpecificationFileFixInBothLineEndings($"{header}\nnamespace N;\n",
+                                                          "// Copyright (c) Example.\n// Licensed\n// under MIT.\nnamespace N;\n",
+                                                          header);
+    }
+
+    /// <summary>
     /// Verifies that a file that starts with a configured header that ends with a line break, that line break included, is not
     /// reported, whatever stands behind it
     /// </summary>
