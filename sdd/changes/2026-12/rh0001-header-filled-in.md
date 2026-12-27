@@ -9,14 +9,14 @@
 ## What
 
 - **RH0001-006**: the comment header is the filled-in header, not the text of `copyrightText` as written. It keeps today's two forms — every line starts with `//`, or the header starts with `/*` and ends with `*/` — and C# must read it as comments, white space, and line breaks throughout. A header with a directive or code in it is an error, also where the files compile with it.
-- **RH8402-010** says that a placeholder inside a setting's value is filled in too, whatever the order of the settings, and that a placeholder inside its own value stays as written.
+- **RH8402-010** says that a placeholder inside a setting's value is filled in too, whatever the order of the settings, that a placeholder inside its own value stays as written, and that only a placeholder that is written out is filled in, not text that looks like one once another is filled in.
 - **RH8402-009** says that no fix is offered for a file whose own name makes the header no comment header. RH0001 cannot see that, because it checks the configuration without a file. Where the fix result would not compile, SHARED-FIX-003 already demands this; the few results that would compile are new.
 
 ## Why
 
 RH8402 writes the filled-in header at the start of every file. RH0001 judged the text before the values were filled in, and a `/* */` header only by its start and end. It therefore accepted headers that the RH8402 fix wrote as code or directives. Many of these results did not compile; the others put a directive or code into every file that no copyright header should hold. It also reported headers that were valid comments once filled in.
 
-The settings were filled in one after the other, in the order in which they stand in the file. A placeholder inside a value was therefore filled in only when its own setting stood behind the one whose value holds it, and moving a setting changed the header of every file. With RH0001 checking the filled-in header, it would also have changed whether the configuration is an error.
+The settings were filled in one after the other, in the order in which they stand in the file. A placeholder inside a value was therefore filled in only when its own setting stood behind the one whose value holds it, text that came to look like a placeholder was filled in on the same condition, and moving a setting changed the header of every file. With RH0001 checking the filled-in header, it would also have changed whether the configuration is an error.
 
 ## Visible output changes
 
@@ -162,6 +162,44 @@ namespace N;
 
 A file that holds the old header is reported from then on, as after every change of the configured header.
 
+### 6. Text that looks like a placeholder only once another one is filled in
+
+"Before" is again the header on `main`, where all of these configurations are accepted.
+
+| `copyright` section | Before | After |
+|---|---|---|
+| `{ "copyrightText": "// {{a}}", "a": "b", "b": "X" }` | `// X` | `// {b}` |
+| `{ "copyrightText": "// {{a}}", "b": "X", "a": "b" }` | `// {b}` | `// {b}` |
+| `{ "copyrightText": "// {{a}}", "a": "b", "b": "X\nY" }` | the lines `// X` and `Y` | `// {b}` |
+| `{ "copyrightText": "// {{a}}", "b": "X\nY", "a": "b" }` | `// {b}` | `// {b}` |
+| `{ "copyrightText": "// {{a}}", "a": "fileName" }` | `// C.cs` | `// {fileName}` |
+| `{ "copyrightText": "// {{a}}", "a": "b" }` | `// {b}` | `// {b}` |
+| `{ "copyrightText": "// {a{b}}", "b": "1", "a1": "X" }` | `// X` | `// {a1}` |
+| `{ "copyrightText": "// {a}", "a": "{{b}}", "b": "c", "c": "X" }` | `// X` | `// {c}` |
+
+For the first row, the fix gave
+
+```csharp
+// X
+namespace N;
+```
+
+and now gives
+
+```csharp
+// {b}
+namespace N;
+```
+
+### 7. A setting whose name holds a brace
+
+| `copyright` section | Before | After |
+|---|---|---|
+| `{ "copyrightText": "// {{a}}", "a": "Y", "{a}": "X" }` | `// {Y}` | `// {Y}` |
+| `{ "copyrightText": "// {{a}}", "{a}": "X", "a": "Y" }` | `// X` | `// {Y}` |
+| `{ "copyrightText": "// {{my key}}", "{my key}": "X" }` | `// X` | `// {{my key}}` |
+| `{ "copyrightText": "// {my key}", "my key": "X" }` | `// X` | `// X` |
+
 ## Decisions
 
 ### The filled-in header must be comments throughout (maintainer, answer 1A)
@@ -192,9 +230,19 @@ The configuration is checked once, without a file. The text `{fileName}` holds n
 
 This holds inside a value too, whatever the order of the settings (change 5). The maintainer was shown the first three rows of its table and those with `{fileName}` in the value of `a` and with `{c}`, and decided as well that a placeholder inside its own value stays as written, so `"a": "{a}"` gives `// {a}`. The other rows follow from this rule. A placeholder that reaches itself through other values is inside its own value there: with `"a": "{b}"` and `"b": "{a}"`, the `{a}` in the value of `b` stands inside the value of `a`, so `// {a}` stays `// {a}` in either order.
 
+### Only a placeholder that is written out is filled in (maintainer)
+
+`// {{a}}` holds the placeholder `{a}` between two more braces. With `"a": "b"` it becomes `// {b}`, and `{b}` is written nowhere, so it stays, also when a setting `b` exists (change 6). Braces around a value stay braces, whatever the value is. The maintainer was shown the rows of the table that have `// {{a}}` as `copyrightText`, except the third. That one and the last two rows follow from this rule.
+
+### The name of a placeholder holds no brace
+
+In `// {{a}}`, both `{a}` and a setting named `{a}` could claim the braces, so without this rule the order of the settings would still decide (change 7). It reads `{{a}}` as the decision above does. A setting whose name holds a brace is no longer filled in, also where no other setting competes with it. The maintainer was not shown this case and asked that further questions be decided as recommended.
+
 ## Alternatives considered
 
 - **Keep filling in the settings in the order in which they stand** — rejected by the maintainer: moving a setting would change the header, and whether the configuration is an error.
+- **Fill in a placeholder that forms only once another is filled in, whatever the order** — rejected by the maintainer: braces around a value would vanish or stay depending on whether the value happens to be the name of a setting.
+- **Fill in a setting whose name holds a brace, and prefer the longer or the shorter name where two overlap** — not chosen: it needs a rule of precedence for names hardly anyone gives a setting.
 - **Leave RH0001 as it is and only withhold the RH8402 fix** — rejected: RH8402 would report every file without offering a fix, and nothing would name the cause.
 - **Accept a directive or code in a header when the result compiles** — rejected by the maintainer: a copyright header holds only comments.
 - **Require the form before and after the placeholders are filled in** — rejected with answer 2A.
