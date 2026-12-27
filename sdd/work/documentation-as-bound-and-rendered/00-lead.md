@@ -61,7 +61,7 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 | 8 | spec author | `<a>` counts for any attribute with a value, so `<a name="top"/>` has text | As drafted | The tooltip shows `top`, the reason of batch 2 answer 2 | Answered pattern; list it in the PR | 95b620c |
 | 9 | spec author | A top-level `<Include>` that brings in an empty summary leaves RH8031 on the `extension` keyword | As drafted | It is today's output, and batch 2 answer 3 gives `<Include>` no standing as an include | The output does not change | 95b620c |
 | 10 | implementer | The parse that replaces `XElement.Parse` costs the square of the number of attributes on one element (98 ms at 8000) | Accepted | It removes a quadratic cost in the nesting depth that this run brought to RH8030; 10 attributes cost the same as before, and avoiding it needs a wrapper type | No output changes | ac8c161 |
-| 11 | implementer | `BaseExtensionDepth` of 250 and its comment | The test implementer raises it to 1000 and corrects the comment | The comment names a wrong cause, and the depth hid the defect | Test only | - |
+| 11 | implementer | `BaseExtensionDepth` of 250 and its comment | The test implementer raises it to 1000 and corrects the comment | The comment names a wrong cause, and the depth hid the defect | Test only | b23fb5c |
 
 ## Follow-up candidates
 
@@ -73,7 +73,9 @@ Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc
 
 Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Implemented (39b8a12, `06-implementer.md`, +404/-141 production lines, one new internal type `DocumentationText`, decision 3 done). Cleaned (6c79d6d, `07-cleaner.md`). The cost finding is fixed in production code (ac8c161, `08-implementer.md`).
 
-Next step: test implementer for decision 11 (`09-test-implementer.md`), then spec checker (`10-spec-checker.md`), batch 3 with anything it adds, merge of `main` (efa8bef is new), auditor.
+Decision 11 done (b23fb5c, `09-test-implementer.md`). For the run's note: `timing.log` also holds that role's runs in a temporary clone, some failing on purpose; leave them out.
+
+Next step: spec checker (`10-spec-checker.md`), batch 3 with anything it adds, merge of `main` (efa8bef is new), auditor.
 
 Open for batch 3, before the auditor (*Not covered, and why* in `05-test-implementer.md`); nothing is written for them until answered:
 
