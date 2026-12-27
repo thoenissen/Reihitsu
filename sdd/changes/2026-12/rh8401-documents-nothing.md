@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8401-002, RH8401-006 (changed), RH8401-007 (added), RH8401-004, RH8401-008 (clarified; RH8401-008 is a new requirement that applies SHARED-FIX-003) |
+| Affected requirements | RH8401-002, RH8401-006 (changed), RH8401-007, RH8401-008 (added), RH8401-004 (clarified) |
 | Depends on | [A comment that documents nothing is an ordinary comment, wherever it stands](comment-that-documents-nothing.md) |
 
 ## What
