@@ -19,7 +19,7 @@ All in `tests/Reihitsu.Analyzer.Test/Documentation/RH8402FileMustStartWithConfig
 | `FixWritesOneDetectedLineBreakForAHeaderEndingInAUnicodeLineTerminator` (4) | RH8402-005, RH8402-006 | `VerifySpecificationFileFixInBothLineEndings` | fail |
 
 - The first 12 failing cases differ from the expected text only by the superfluous line break.
-- The last test fails because the written header keeps its U+2028; in the case with U+2028 behind the old line, superfluous line breaks come on top. See *Open*.
+- The last test fails in all four cases because the written header keeps its U+2028 and a second line break follows it. See *Open*.
 - Expected value of the added member: a comment without the word `copyright` starts the file, so the header is inserted at its start (RH8402-005, first bullet); the text behind it starts with a line terminator RH8402-003 names, so no line break is added. `<U+2028>// File note` becomes the header, U+2028, `// File note`.
 
 ## Open
