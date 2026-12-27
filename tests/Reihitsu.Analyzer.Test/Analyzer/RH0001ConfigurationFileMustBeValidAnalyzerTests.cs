@@ -643,6 +643,214 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     }
 
     /// <summary>
+    /// Verifies that a header of line comments is reported when a value gives it a line that does not start with <c>//</c>:
+    /// code, a directive, a comment of the other style, white space in front of the comment, or nothing
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {company}""", """A\nB""")]
+    [DataRow("""// {company}""", """A\r\nB""")]
+    [DataRow("""// {company}""", """A\u2028B""")]
+    [DataRow("""// {company}""", """A\n#nullable enable""")]
+    [DataRow("""// {company}""", """A\n/* B */""")]
+    [DataRow("""// {company}""", """A\n  // B""")]
+    [DataRow("""// {company}\n// c""", """A\n""")]
+    public async Task HeaderLineOfAPlaceholderValueWithoutLineCommentIsReported(string copyrightText, string company)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText, company), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header is valid when it holds only comments in one of the two forms once its placeholder is filled in,
+    /// also when it has neither form as written
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// {company}""", """A\n// B""")]
+    [DataRow("""// {company}""", """A\n""")]
+    [DataRow("""// {company}\n""", """A\n\n""")]
+    [DataRow("""/* {company} */""", """A\nB""")]
+    [DataRow("""/* {company} */""", """A */ // c""")]
+    [DataRow("""{company}""", """// A""")]
+    [DataRow("""{company}""", """// {fileName}""")]
+    [DataRow("""/* {company}""", """A */""")]
+    public async Task HeaderThatIsACommentOnceItsPlaceholderIsFilledInIsValid(string copyrightText, string company)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText, company));
+    }
+
+    /// <summary>
+    /// Verifies that a delimited header is reported when a value ends its comment and puts code or a directive behind it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* {company} */""", """A */ B /* C""")]
+    [DataRow("""/* {company} */""", """A */\n#nullable enable\n/* B""")]
+    public async Task DelimitedHeaderWithAPlaceholderValueThatEndsItsCommentIsReported(string copyrightText, string company)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText, company), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header that has neither form is reported when its text comes from a value, an empty one included
+    /// </summary>
+    /// <param name="company">Value of the placeholder <c>{company}</c>, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""A""")]
+    [DataRow("")]
+    public async Task PlaceholderValueWithoutCommentAsTheHeaderIsReported(string company)
+    {
+        await VerifyConfiguration(CopyrightSection("{company}", company), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is reported when C# reads something else than comments, white space,
+    /// and line breaks in it: code, a directive, the text a directive excludes, a conflict marker, or a comment that is never closed
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* a */ b /* c */""")]
+    [DataRow("""/* a */ using System; /* c */""")]
+    [DataRow("""/* a */\n#region x */""")]
+    [DataRow("""/* a */\n#nullable enable\n/* c */""")]
+    [DataRow("""/* a */\r\n#nullable enable\r\n/* c */""")]
+    [DataRow("""/* a */\n#pragma warning disable CS1591\n/* c */""")]
+    [DataRow("""/* a */\n#region x\n#endregion\n/* c */""")]
+    [DataRow("""/* a */\n#if X\nb\n#endif\n/* c */""")]
+    [DataRow("""/* a */\n<<<<<<< x\n/* c */""")]
+    [DataRow("""/*/""")]
+    [DataRow("""/* a */ /*/""")]
+    public async Task DelimitedHeaderHoldingMoreThanCommentsIsReported(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a header between <c>/*</c> and <c>*/</c> is valid when C# reads only comments, white space, and line breaks in it
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""/* a */ /* c */""")]
+    [DataRow("""/* a */\n\n/* c */""")]
+    [DataRow("""/* a */\n// b\n/* c */""")]
+    [DataRow("""/* a */\n// #nullable enable\n/* c */""")]
+    [DataRow("""/* a */ // c */""")]
+    [DataRow("""/**/""")]
+    [DataRow("""/*/ a /*/""")]
+    [DataRow("""/** <a */""")]
+    [DataRow("""/* a */\uFEFF/* c */""")]
+    [DataRow("""/* a */\u001A/* c */""")]
+    public async Task DelimitedHeaderHoldingOnlyCommentsIsValid(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText));
+    }
+
+    /// <summary>
+    /// Verifies that a header that holds only comments is reported when it has neither of the two forms: an empty or an indented
+    /// line, a comment of the other style in a header of line comments, or a delimited header that ends in a line comment
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""// a\n\n// c""")]
+    [DataRow("""// a\n/* c */""")]
+    [DataRow("""// a\n  // c""")]
+    [DataRow("""/* a */ // c""")]
+    public async Task HeaderOfCommentsInNeitherFormIsReported(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that white space and line breaks at the start of the header do not count, and that a documentation comment is a
+    /// comment
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    [DataRow("""\u00A0// a""")]
+    [DataRow("""  // a""")]
+    [DataRow("""\n// a""")]
+    [DataRow("""/// <a""")]
+    public async Task HeaderOfLineCommentsBehindWhiteSpaceIsValid(string copyrightText)
+    {
+        await VerifyConfiguration(CopyrightSection(copyrightText));
+    }
+
+    /// <summary>
+    /// Verifies that U+FEFF at the start of the header is no white space, so the header is reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task HeaderBehindAByteOrderMarkIsReported()
+    {
+        await VerifyConfiguration(CopyrightSection("""\uFEFF// a"""), NoCommentHeader());
+    }
+
+    /// <summary>
+    /// Verifies that a setting in front of <c>copyrightText</c> is filled in like one behind it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task PlaceholderValueInFrontOfTheCopyrightTextIsFilledIn()
+    {
+        await VerifyConfiguration("""{ "copyright": { "company": "A\nB", "copyrightText": "// {company}" } }""", NoCommentHeader());
+        await VerifyConfiguration("""{ "copyright": { "company": "// A", "copyrightText": "{company}" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder inside a value is filled in as the expected header fills it in: in the order of the settings,
+    /// so it is only filled in when its own setting stands behind the one that holds it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task PlaceholderInsideAPlaceholderValueIsFilledInInTheOrderOfTheSettings()
+    {
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {a}", "a": "{b}", "b": "X\nY" } }""", NoCommentHeader());
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "// {a}", "b": "X\nY", "a": "{b}" } }""");
+    }
+
+    /// <summary>
+    /// Verifies that a placeholder without a setting that is a string stays as written in the checked header, so the header is
+    /// reported next to the missing setting
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH0001-006")]
+    public async Task PlaceholderWithoutAStringSettingIsNoCommentHeader()
+    {
+        const string missingSetting = "The placeholder 'header' used in 'copyright.copyrightText' has no matching setting in 'copyright'.";
+
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "{header}" } }""",
+                                  NoCommentHeader(),
+                                  InvalidConfiguration(missingSetting, 1, 16));
+        await VerifyConfiguration("""{ "copyright": { "copyrightText": "{header}", "header": 1 } }""",
+                                  InvalidConfiguration("The 'copyright.header' setting must be a string.", 1, 57),
+                                  NoCommentHeader(),
+                                  InvalidConfiguration(missingSetting, 1, 16));
+    }
+
+    /// <summary>
     /// Verifying that no code fix provider is registered for the rule
     /// </summary>
     [TestMethod]
@@ -2193,6 +2401,31 @@ public class RH0001ConfigurationFileMustBeValidAnalyzerTests : AnalyzerTestsBase
     private static string NamespaceEntry(string entries)
     {
         return $$"""{ "naming": { "allowedNamespaceDeclarations": ["{{entries}}"] } }""";
+    }
+
+    /// <summary>
+    /// Creates a configuration that holds only a <c>copyright</c> section with the given text and, when it is given, the value
+    /// of the placeholder <c>{company}</c>
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text, with its JSON escapes</param>
+    /// <param name="company">Value of the placeholder, with its JSON escapes, or <see langword="null"/> for no setting</param>
+    /// <returns>Text of the configuration file</returns>
+    private static string CopyrightSection(string copyrightText, string company = null)
+    {
+        return company == null
+                   ? $$"""{ "copyright": { "copyrightText": "{{copyrightText}}" } }"""
+                   : $$"""{ "copyright": { "copyrightText": "{{copyrightText}}", "company": "{{company}}" } }""";
+    }
+
+    /// <summary>
+    /// Diagnostic of a header that is no comment header, on a <c>copyright</c> section that starts at column 16 of the first line
+    /// </summary>
+    /// <returns>Diagnostic</returns>
+    private static DiagnosticResult NoCommentHeader()
+    {
+        return InvalidConfiguration("The 'copyright.copyrightText' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
+                                    1,
+                                    16);
     }
 
     /// <summary>

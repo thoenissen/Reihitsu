@@ -1,11 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Testing;
+using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.CodeFixes.Rules.Documentation;
@@ -1810,6 +1814,121 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                                                          SpecificationCopyrightText);
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered for a file whose name holds a line terminator, which ends the line comment of the header, so
+    /// the rest of the name would become code or a directive
+    /// </summary>
+    /// <param name="fileName">Name of the checked file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    [DataRow("A\u2028B.cs", DisplayName = "U+2028")]
+    [DataRow("A\u2029B.cs", DisplayName = "U+2029")]
+    [DataRow("A\u0085B.cs", DisplayName = "U+0085")]
+    [DataRow("A\rB.cs", DisplayName = "CR")]
+    [DataRow("A\u2028#pragma x.cs", DisplayName = "Directive that compiles")]
+    public async Task FixIsWithheldForAFileNameThatEndsALineCommentOfTheHeader(string fileName)
+    {
+        await VerifyFixIsWithheldForFileName(fileName, "namespace N;\n", "// {fileName}", "// D.cs");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for a file whose name gives the header an empty line, although the result would compile
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    public async Task FixIsWithheldForAFileNameThatGivesTheHeaderAnEmptyLine()
+    {
+        await VerifyFixIsWithheldForFileName("A.cs\u2028", "namespace N;\n", "// {fileName}\n// c", "// D.cs\n// c");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for such a file name when the placeholder for it stands in the value of another one
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    public async Task FixIsWithheldForAFileNameInsideAPlaceholderValue()
+    {
+        await VerifyFixIsWithheldForFileName("A\u2028B.cs",
+                                             "namespace N;\n",
+                                             "// {company}",
+                                             "// D.cs",
+                                             company: "{fileName}");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for such a file name when the file has an old header the fix would replace
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    public async Task FixIsWithheldForAFileNameThatBreaksTheHeaderInFrontOfAnOldHeader()
+    {
+        await VerifyFixIsWithheldForFileName("A\u2028B.cs", "// Copyright Old\nnamespace N;\n", "// {fileName}", "// D.cs");
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered for such a file name when the file starts with a <c>#!</c> line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    [Requirement("RH8402-008")]
+    public async Task FixIsWithheldForAFileNameThatBreaksTheHeaderBehindTheShebangLine()
+    {
+        await VerifyFixIsWithheldForFileName("A\u2028B.cs",
+                                             $"{ShebangLine}\n{Statement}\n",
+                                             "// {fileName}",
+                                             "// D.cs",
+                                             ApplyFileBasedProgramToTestProject);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered for a file name with U+2028 when the header is a delimited comment, which the line
+    /// terminator does not end: the header is one comment on two lines
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-005")]
+    public async Task FixWritesADelimitedHeaderForAFileNameWithALineTerminator()
+    {
+        await VerifySpecificationFileFix("namespace N;\n", "/* A\nB.cs */\nnamespace N;\n", "/* {fileName} */", filePath: "/0/A\u2028B.cs");
+        await VerifySpecificationFileFix("namespace N;\r\n", "/* A\r\nB.cs */\r\nnamespace N;\r\n", "/* {fileName} */", filePath: "/0/A\u2028B.cs");
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered for a file whose name holds text in braces, which is no placeholder
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-005")]
+    public async Task FixWritesTheHeaderForAFileNameWithBraces()
+    {
+        await VerifySpecificationFileFix("namespace N;\n", "// Plain {x}.cs\nnamespace N;\n", "// {fileName}", filePath: "/0/Plain {x}.cs");
+        await VerifySpecificationFileFix("namespace N;\r\n", "// Plain {x}.cs\r\nnamespace N;\r\n", "// {fileName}", filePath: "/0/Plain {x}.cs");
+    }
+
+    /// <summary>
+    /// Verifies that a header that is a comment only once its placeholder is filled in is expected and written by the fix
+    /// </summary>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c></param>
+    /// <param name="header">Expected header</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8402-002")]
+    [Requirement("RH8402-005")]
+    [DataRow("{company}", "// A", "// A", DisplayName = "Whole header")]
+    [DataRow("/* {company}", "A */", "/* A */", DisplayName = "End of the comment")]
+    public async Task FixWritesAHeaderThatIsACommentOnlyOnceItsPlaceholderIsFilledIn(string copyrightText, string company, string header)
+    {
+        await VerifySpecificationFileFix("namespace N;\n", $"{header}\nnamespace N;\n", copyrightText, company: company);
+        await VerifySpecificationFileFix("namespace N;\r\n", $"{header}\r\nnamespace N;\r\n", copyrightText, company: company);
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -1848,12 +1967,13 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     }
 
     /// <summary>
-    /// Creates the diagnostic expected at the start of the file that the specification examples check
+    /// Creates the diagnostic expected at the start of the checked file
     /// </summary>
+    /// <param name="filePath">Path of the checked file</param>
     /// <returns>Expected diagnostic</returns>
-    private static DiagnosticResult CreateSpecificationFileDiagnostic()
+    private static DiagnosticResult CreateSpecificationFileDiagnostic(string filePath = SpecificationFilePath)
     {
-        return Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(SpecificationFilePath, 1, 1, 1, 1)
+        return Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(filePath, 1, 1, 1, 1)
                                                                                                         .WithMessage(MessageFormat);
     }
 
@@ -1916,24 +2036,28 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// <param name="copyrightText">Configured copyright text</param>
     /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
     /// <param name="compilerDiagnostics">Compiler diagnostics the test checks</param>
+    /// <param name="filePath">Path of the checked file</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task VerifySpecificationFileFix(string source,
                                                          string fixedSource,
                                                          string copyrightText,
                                                          Func<Solution, ProjectId, Solution> solutionTransform = null,
-                                                         CompilerDiagnostics compilerDiagnostics = CompilerDiagnostics.Errors)
+                                                         CompilerDiagnostics compilerDiagnostics = CompilerDiagnostics.Errors,
+                                                         string filePath = SpecificationFilePath,
+                                                         string company = "Example")
     {
-        var configuration = CreateCopyrightConfiguration(copyrightText, ("company", "Example"));
+        var configuration = CreateCopyrightConfiguration(copyrightText, ("company", company));
 
         await Verify(source,
                      fixedSource,
                      test =>
                      {
                          test.TestState.Sources.Clear();
-                         test.TestState.Sources.Add((SpecificationFilePath, source));
+                         test.TestState.Sources.Add((filePath, source));
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.FixedState.Sources.Clear();
-                         test.FixedState.Sources.Add((SpecificationFilePath, fixedSource));
+                         test.FixedState.Sources.Add((filePath, fixedSource));
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                          test.CompilerDiagnostics = compilerDiagnostics;
@@ -1943,7 +2067,7 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                              test.SolutionTransforms.Add(solutionTransform);
                          }
                      },
-                     CreateSpecificationFileDiagnostic());
+                     CreateSpecificationFileDiagnostic(filePath));
     }
 
     /// <summary>
@@ -1981,32 +2105,36 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
     /// <param name="copyrightText">Configured copyright text</param>
     /// <param name="otherHeader">The header the fix writes to the other file, <c>D.cs</c></param>
     /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
+    /// <param name="filePath">Path of the checked file</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c></param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     private static async Task VerifyFixIsWithheld(string source,
                                                   string copyrightText,
                                                   string otherHeader,
-                                                  Func<Solution, ProjectId, Solution> solutionTransform = null)
+                                                  Func<Solution, ProjectId, Solution> solutionTransform = null,
+                                                  string filePath = SpecificationFilePath,
+                                                  string company = "Example")
     {
         const string otherSource = "namespace M;\n";
         const string otherPath = "/0/D.cs";
 
         var otherFixedSource = $"{otherHeader}\n{otherSource}";
-        var configuration = CreateCopyrightConfiguration(copyrightText, ("company", "Example"));
+        var configuration = CreateCopyrightConfiguration(copyrightText, ("company", company));
 
         await Verify(source,
                      source,
                      test =>
                      {
                          test.TestState.Sources.Clear();
-                         test.TestState.Sources.Add((SpecificationFilePath, source));
+                         test.TestState.Sources.Add((filePath, source));
                          test.TestState.Sources.Add((otherPath, otherSource));
                          test.TestState.AdditionalFiles.Add(("reihitsu.json", configuration));
                          test.FixedState.Sources.Clear();
-                         test.FixedState.Sources.Add((SpecificationFilePath, source));
+                         test.FixedState.Sources.Add((filePath, source));
                          test.FixedState.Sources.Add((otherPath, otherFixedSource));
                          test.FixedState.AdditionalFiles.Add(("reihitsu.json", configuration));
-                         test.FixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
-                         test.BatchFixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic());
+                         test.FixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic(filePath));
+                         test.BatchFixedState.ExpectedDiagnostics.Add(CreateSpecificationFileDiagnostic(filePath));
                          test.TestBehaviors |= TestBehaviors.SkipSuppressionCheck;
                          test.NumberOfIncrementalIterations = 1;
                          test.NumberOfFixAllIterations = 1;
@@ -2018,9 +2146,83 @@ public class RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzerTes
                              test.SolutionTransforms.Add(solutionTransform);
                          }
                      },
-                     CreateSpecificationFileDiagnostic(),
+                     CreateSpecificationFileDiagnostic(filePath),
                      Diagnostic(RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer.DiagnosticId).WithSpan(otherPath, 1, 1, 1, 1)
                                                                                                               .WithMessage(MessageFormat));
+    }
+
+    /// <summary>
+    /// Verifies that the checked file is reported without a fix because of its name, with LF and with CRLF line breaks: no code
+    /// action is registered for it, and Fix All writes the header of another file only
+    /// </summary>
+    /// <param name="fileName">Name of the checked file</param>
+    /// <param name="source">Text of the checked file, with LF line breaks</param>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="otherHeader">The header the fix writes to the other file, <c>D.cs</c></param>
+    /// <param name="solutionTransform">Transform of the test project, or <see langword="null"/> for none</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyFixIsWithheldForFileName(string fileName,
+                                                             string source,
+                                                             string copyrightText,
+                                                             string otherHeader,
+                                                             Func<Solution, ProjectId, Solution> solutionTransform = null,
+                                                             string company = "Example")
+    {
+        var filePath = $"/0/{fileName}";
+
+        foreach (var checkedSource in new[] { source, source.Replace("\n", "\r\n", StringComparison.Ordinal) })
+        {
+            Assert.AreEqual(0,
+                            await CountRegisteredFixesAsync(filePath, checkedSource, copyrightText, company),
+                            "No code action must be registered.");
+
+            await VerifyFixIsWithheld(checkedSource,
+                                      copyrightText,
+                                      otherHeader,
+                                      solutionTransform,
+                                      filePath,
+                                      company);
+        }
+    }
+
+    /// <summary>
+    /// Counts the code actions the code fix registers for a file that does not start with the configured header
+    /// </summary>
+    /// <param name="filePath">Path of the checked file</param>
+    /// <param name="source">Text of the checked file</param>
+    /// <param name="copyrightText">Configured copyright text</param>
+    /// <param name="company">Value of the placeholder <c>{company}</c></param>
+    /// <returns>Number of registered code actions</returns>
+    private static async Task<int> CountRegisteredFixesAsync(string filePath, string source, string copyrightText, string company)
+    {
+        using (var workspace = new AdhocWorkspace())
+        {
+            var projectId = ProjectId.CreateNewId();
+            var documentId = DocumentId.CreateNewId(projectId);
+            var configuration = CreateCopyrightConfiguration(copyrightText, ("company", company));
+            var document = workspace.CurrentSolution
+                                    .AddProject(projectId, "TestProject", "TestProject", LanguageNames.CSharp)
+                                    .AddDocument(documentId, Path.GetFileName(filePath), SourceText.From(source), filePath: filePath)
+                                    .AddAdditionalDocument(DocumentId.CreateNewId(projectId),
+                                                           "reihitsu.json",
+                                                           SourceText.From(configuration),
+                                                           filePath: "/0/reihitsu.json")
+                                    .GetDocument(documentId);
+            var syntaxTree = await document.GetSyntaxTreeAsync(CancellationToken.None);
+            var descriptor = new RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderAnalyzer().SupportedDiagnostics[0];
+            var registeredFixes = 0;
+
+            await new RH8402FileMustStartWithConfiguredXmlStyleCopyrightHeaderCodeFixProvider().RegisterCodeFixesAsync(new CodeFixContext(document,
+                                                                                                                                          Microsoft.CodeAnalysis.Diagnostic.Create(descriptor,
+                                                                                                                                                                                   Location.Create(syntaxTree,
+                                                                                                                                                                                                   default)),
+                                                                                                                                          (_,
+                                                                                                                                           _) => registeredFixes++,
+                                                                                                                                          CancellationToken.None));
+
+            return registeredFixes;
+        }
     }
 
     /// <summary>
