@@ -248,13 +248,23 @@ public static class ObservedPipeline
     }
 
     /// <summary>
-    /// Describes every tab in the whitespace between the tokens of a directive; a tab in the directive's free text is
-    /// not reported
+    /// Describes every tab in the whitespace between the tokens of a directive, and a <c>#region</c> or <c>#endregion</c> that
+    /// holds a tab anywhere, its text included; a tab in the text of any other directive is not reported
     /// </summary>
     /// <param name="directive">The directive to scan</param>
     /// <param name="findings">The descriptions found so far, which the new ones are appended to</param>
     private static void AddDirectiveWhitespaceTabs(DirectiveTriviaSyntax directive, List<string> findings)
     {
+        if (directive is RegionDirectiveTriviaSyntax or EndRegionDirectiveTriviaSyntax)
+        {
+            if (directive.ToFullString().Contains('\t'))
+            {
+                findings.Add(Describe(directive.ParentTrivia, "region directive"));
+            }
+
+            return;
+        }
+
         foreach (var directiveToken in directive.DescendantTokens())
         {
             foreach (var directiveTrivia in directiveToken.LeadingTrivia.Concat(directiveToken.TrailingTrivia))

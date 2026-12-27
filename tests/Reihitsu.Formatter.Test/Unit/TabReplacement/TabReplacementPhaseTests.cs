@@ -85,15 +85,30 @@ public class TabReplacementPhaseTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Verifies that a tab between <c>#region</c> and its description becomes four spaces in the first phase, while a tab
-    /// inside the description, inside the <c>#endregion</c> comment, and inside a <c>#warning</c> message is kept
+    /// Verifies that a tab between <c>#region</c> and its description, inside the description, and inside the text of the
+    /// <c>#endregion</c> becomes four spaces in the first phase, while a tab inside a <c>#warning</c> message is kept
     /// </summary>
     [TestMethod]
     [Requirement("FMT-TAB-002")]
-    public void TabBetweenRegionKeywordAndDescriptionIsReplacedAndTabsInsideFreeTextAreKept()
+    public void TabsInRegionTextAreReplacedAndTabInsideWarningMessageIsKept()
     {
         const string input = "class C\n{\n    #region\tBaz\tqux\n\n    int z;\n\n    #endregion // Baz\tqux\n\n#warning keep\tthis\n    int y;\n}";
-        const string expected = "class C\n{\n    #region    Baz\tqux\n\n    int z;\n\n    #endregion // Baz\tqux\n\n#warning keep\tthis\n    int y;\n}";
+        const string expected = "class C\n{\n    #region    Baz    qux\n\n    int z;\n\n    #endregion // Baz    qux\n\n#warning keep\tthis\n    int y;\n}";
+
+        AssertFirstPhaseResult(input, expected);
+    }
+
+    /// <summary>
+    /// Verifies that a tab at the end of a region's text becomes four spaces in the first phase, so the region phase receives no
+    /// tab there
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-TAB-002")]
+    [Requirement("FMT-PIPE-019")]
+    public void TabAtTheEndOfRegionTextBecomesFourSpaces()
+    {
+        const string input = "class C\n{\n    #region Na\t\n\n    int z;\n\n    #endregion // Na\t\n}";
+        const string expected = "class C\n{\n    #region Na    \n\n    int z;\n\n    #endregion // Na    \n}";
 
         AssertFirstPhaseResult(input, expected);
     }

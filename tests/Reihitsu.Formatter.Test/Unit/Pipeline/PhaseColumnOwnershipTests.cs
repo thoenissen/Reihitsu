@@ -8,7 +8,7 @@ namespace Reihitsu.Formatter.Test.Unit.Pipeline;
 
 /// <summary>
 /// Tests that observe every phase of the production pipeline: no phase after the TabReplacement sub-phase of the preparation
-/// phase receives or returns a tab in the whitespace of the code or between directive tokens, and no phase after the
+/// phase receives or returns a tab in the whitespace of the code, between directive tokens, or in the text of a region, and no phase after the
 /// indentation phase moves anything within its line
 /// </summary>
 [TestClass]
@@ -224,6 +224,34 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
         }
     }
 
+    /// <summary>
+    /// Verifies that the first phase replaces the tabs in the text of every region directive, active and in a branch the build does
+    /// not compile, so no phase behind it receives or returns one there, while the text of another directive keeps its tab
+    /// </summary>
+    [TestMethod]
+    [Requirement("FMT-PIPE-019")]
+    [Requirement("FMT-TAB-002")]
+    public void NoPhaseAfterTheFirstSeesATabInTheTextOfARegion()
+    {
+        const string input = "class C\n{\n    #region\tA\tB\t\n\n    int _a;\n\n    #endregion // A\tB\t\n\n#if NEVER\n    #region C\tD\n    #endregion\tE\tF\n#endif\n#warning a\tb\n    int _b;\n}";
+        const string expected = "class C\n{\n    #region A    B\n\n    int _a;\n\n    #endregion // A    B\n\n#if NEVER\n    #region C    D\n    #endregion // C    D\n#endif\n#warning a\tb\n    int _b;\n}";
+
+        foreach (var endOfLine in _lineEndings)
+        {
+            var phases = ObservedPipeline.Run(NormalizeLineEndings(input, endOfLine), endOfLine);
+
+            Assert.AreEqual(ObservedPipeline.TabReplacementPhaseName,
+                            phases[0].Name,
+                            "The first phase of the pipeline should be the TabReplacement sub-phase of the preparation phase.");
+
+            AssertNoPhaseAfterTheFirstSeesATab(phases, endOfLine);
+
+            Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
+                            phases[^1].Output.ToFullString(),
+                            $"Formatter output mismatch under {DescribeLineEnding(endOfLine)} line endings.");
+        }
+    }
+
     #endregion // No phase after the first sees a tab in whitespace
 
     #region Methods
@@ -264,8 +292,8 @@ public class PhaseColumnOwnershipTests : FormatterTestsBase
     }
 
     /// <summary>
-    /// Asserts that every phase after the first receives and returns the whitespace of the code and the whitespace between
-    /// directive tokens without a tab
+    /// Asserts that every phase after the first receives and returns the whitespace of the code, the whitespace between
+    /// directive tokens, and the text of a region directive without a tab
     /// </summary>
     /// <param name="phases">The observed phases</param>
     /// <param name="endOfLine">The end-of-line sequence of the run</param>
