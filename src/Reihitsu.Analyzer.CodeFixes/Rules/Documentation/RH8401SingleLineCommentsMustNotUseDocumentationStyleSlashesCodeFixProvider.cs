@@ -81,22 +81,45 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
     }
 
     /// <summary>
-    /// Determines whether the conversion could change which comments document a declaration: the comment documents one, and
-    /// a <c>/** */</c> comment, or a <c>///</c> comment that holds XML, stands in front of it. An ordinary comment in its
-    /// place can detach that earlier comment from the declaration, or let it document the declaration again
+    /// Determines whether the conversion could change the documentation of a declaration. In the analyzed build, that needs
+    /// a comment that documents a declaration, with an earlier documentation comment in front of it: an ordinary comment in
+    /// its place can detach the earlier one from the declaration, or let it document the declaration again. With a conditional
+    /// directive in the document, another build can read the place of the comment differently, so what the comment documents
+    /// here decides nothing: then XML in the comment, a conditional directive next to it, or an earlier documentation comment
+    /// is enough
     /// </summary>
     /// <param name="documentationComment">Documentation comment</param>
+    /// <param name="hasConditionalDirective"><see langword="true"/> if the document holds a conditional directive</param>
     /// <returns><see langword="true"/> if the conversion could change the documentation of a declaration</returns>
-    private static bool CouldChangeDocumentation(DocumentationCommentTriviaSyntax documentationComment)
+    private static bool CouldChangeDocumentation(DocumentationCommentTriviaSyntax documentationComment, bool hasConditionalDirective)
     {
         var commentTrivia = documentationComment.ParentTrivia;
 
+        if (hasConditionalDirective
+            && (DocumentationAnalysisUtilities.HoldsXml(documentationComment)
+                || commentTrivia.Token.LeadingTrivia.Any(SyntaxTriviaUtilities.IsConditionalDirective)))
+        {
+            return true;
+        }
+
+        return HasEarlierDocumentationComment(commentTrivia)
+               && (hasConditionalDirective
+                   || DocumentingCommentUtilities.IsDocumentingComment(commentTrivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia));
+    }
+
+    /// <summary>
+    /// Determines whether a <c>/** */</c> comment, or a <c>///</c> comment that holds XML, stands in front of the comment,
+    /// behind the last code in front of it
+    /// </summary>
+    /// <param name="commentTrivia">Documentation comment trivia</param>
+    /// <returns><see langword="true"/> if such a comment stands in front of the comment</returns>
+    private static bool HasEarlierDocumentationComment(SyntaxTrivia commentTrivia)
+    {
         // With parsed documentation comments, one behind code is leading trivia of the next token as well
         return commentTrivia.Token.LeadingTrivia.TakeWhile(trivia => trivia != commentTrivia)
                                                 .Any(static trivia => trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia)
                                                                       || (trivia.GetStructure() is DocumentationCommentTriviaSyntax earlierComment
-                                                                          && DocumentationAnalysisUtilities.HoldsXml(earlierComment)))
-               && DocumentingCommentUtilities.IsDocumentingComment(commentTrivia, SyntaxTriviaUtilities.IsDocumentationCommentTrivia);
+                                                                          && DocumentationAnalysisUtilities.HoldsXml(earlierComment)));
     }
 
     #endregion // Methods
@@ -130,6 +153,7 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
         }
 
         var root = DocumentationAnalysisUtilities.GetRootWithParsedDocumentation(syntaxTree, context.CancellationToken);
+        var hasConditionalDirective = root.GetFirstDirective(static directive => SyntaxTriviaUtilities.IsConditionalDirective(directive.ParentTrivia)) != null;
 
         var sourceText = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
 
@@ -140,7 +164,7 @@ public class RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixP
 
             if (documentationComment == null
                 || HasStrayCharacterInFrontOfExterior(documentationComment, sourceText)
-                || CouldChangeDocumentation(documentationComment))
+                || CouldChangeDocumentation(documentationComment, hasConditionalDirective))
             {
                 continue;
             }
