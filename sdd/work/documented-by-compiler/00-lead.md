@@ -33,7 +33,11 @@ Fixtures: `intake-fixtures/`, run with `scripts/apply-fix.sh --diagnostics-only 
 
 ## Maintainer answers
 
-None in this run yet.
+Batch 1 (questions 1 to 3 of 01-spec-author.md), answered "as recommended":
+
+- **1A, malformed XML.** A malformed comment documents nothing: the rules that require documentation report the declaration. The rules that check a single written element keep reporting it, except RH8030, which stays silent. The question as asked had one more row than the handover, on a method `Add(int value)` whose comment is malformed and holds `<param name="value">` and `<returns>`: RH8101 on `value` stays reported, RH8105 is not reported today and becomes reported. It listed as rules that require documentation: RH8001 to RH8029, RH8031 to RH8036, RH8101, RH8105, RH8108; as rules that check a single element: RH8030, RH8102 to RH8104, RH8106, RH8107, RH8109 to RH8111, RH8201 to RH8204, RH8305, RH8306, RH8309. Both lists complete.
+- **2A, comments the compiler ignores.** No rule reports an element of such a comment, wherever it stands, RH8204 included.
+- **3A, partial types.** One report per type, on the first part that would be reported if it stood alone; a type is public when any part says so. It holds for RH8001 to RH8010, RH8035, RH8036, and RH8108. List complete.
 
 ## Decisions taken
 
@@ -53,4 +57,4 @@ thoenissen/Reihitsu#2513 (#1355, another session) changes the formatter's tag ma
 
 ## State
 
-Last step finished: spec author's shape questions (01). Next: maintainer's answers to batch 1, then the full draft.
+Last step finished: spec author's shape questions (01). Batch 1 is answered. Next: full draft by the spec author, then the skeptic.
