@@ -13,7 +13,7 @@ namespace Reihitsu.Formatter.Test.Unit;
 
 /// <summary>
 /// Tests for <see cref="ReihitsuFormatter.FormatDocumentationElementInDocumentAsync"/>, which lays out one element of a
-/// single-line documentation comment of a document, as the RH8305 and RH8307 code fixes pass it
+/// single-line documentation comment of a document, as the RH8305, RH8307, and RH8310 code fixes pass it
 /// </summary>
 [TestClass]
 public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
@@ -84,6 +84,42 @@ public class ReihitsuFormatterDocumentationElementTests : FormatterTestsBase
                                 """;
 
         await AssertLaysOut(input, expected, root => GetElement(root, "summary"));
+    }
+
+    /// <summary>
+    /// Verifies the spec example as the RH8310 fix passes it: the nested para element is laid out, and the text beside the
+    /// start tag of the remarks element around it, which the phase would move, and the note element behind it stay as written
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-032")]
+    public async Task SpecificationExampleNestedElementIsLaidOutAndTheElementAroundItIsNot()
+    {
+        const string input = """
+                             class C
+                             {
+                                 /// <remarks>Text
+                                 /// <para>First
+                                 /// line</para><note>Note</note>
+                                 /// </remarks>
+                                 int A;
+                             }
+                             """;
+
+        const string expected = """
+                                class C
+                                {
+                                    /// <remarks>Text
+                                    /// <para>
+                                    /// First
+                                    /// line
+                                    /// </para><note>Note</note>
+                                    /// </remarks>
+                                    int A;
+                                }
+                                """;
+
+        await AssertLaysOut(input, expected, root => GetElement(root, "para"));
     }
 
     /// <summary>
