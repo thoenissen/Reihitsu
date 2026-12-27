@@ -53,4 +53,4 @@ Second batch (2026-12-27), answered "as recommended", so option A for every ques
 ## State
 
 - Audited SHA: —
-- Last step: spec author (04-spec-author.md, 152957d), change doc accepted. Next: test implementer (05), then the implementer (06).
+- Last step: test implementer (05-test-implementer.md, 7396494; 124 rows fail, 72 pass). Next: implementer (06), then cleaner (07).
