@@ -66,4 +66,4 @@ None in the chat beyond the issue number.
 
 ## State
 
-Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Repair round 1 (spec wording) done (17-19). First full audit of 264697e: findings (20, one finding). Repair round 2 of 3: spec author (21) and test implementer (22) in parallel, implementer (23), cleaner (24), spec checker (25), auditor on the repair only (26), validator (27), publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation. Register entries to update when publishing: hints of 20.
+Batches 1 and 2 answered (1A; all A), standing answer 3 for the rest. Repair round 1 (spec wording) done (17-19). First full audit of 264697e: findings (20, one finding). Repair round 2 of 3: spec (21), tests (22), repair (23, 2995715) done; cleaner (24) and spec checker (25) in parallel; then auditor on the repair only (26), validator (27), publish. The register entry on the accessor conversion needs input, both readings' outputs, and a recommendation. Register entries to update when publishing: hints of 20.
