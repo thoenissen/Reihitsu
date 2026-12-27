@@ -5,7 +5,7 @@
 | ID prefix | FMT-DOC |
 | Status | Active |
 | Code owners | `DocumentationCommentFormattingPhase`, `DocCommentElementNormalizer`, `DocumentationCommentUtilities`, `KeptDocumentationComments` |
-| Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-018, FMT-BLANK-020, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-CLEAN-012, FMT-EOL-003, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, RH8304-001, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017 |
+| Uses | FMT-BLANK-007, FMT-BLANK-010, FMT-BLANK-011, FMT-BLANK-012, FMT-BLANK-018, FMT-BLANK-020, FMT-BREAK-001, FMT-BREAK-012, FMT-BREAK-038, FMT-BREAK-044, FMT-CLEAN-005, FMT-CLEAN-006, FMT-CLEAN-009, FMT-CLEAN-012, FMT-EOL-003, FMT-INDENT-002, FMT-INDENT-029, FMT-INDENT-034, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-004, FMT-PIPE-018, FMT-PIPE-032, FMT-SPACE-001, FMT-SPACE-014, FMT-SPACE-046, FMT-STRUCT-012, FMT-STRUCT-015, FMT-STRUCT-026, FMT-STRUCT-031, FMT-UNSUP-004, FMT-UNSUP-017, FMT-USING-006, RH8304-001, SHARED-BLANK-011, SHARED-COMMENT-001, SHARED-COMMENT-003, SHARED-DOC-017, SHARED-DOC-023 |
 
 This spec covers what the documentation-comment phase decides about documentation comments: moving a single-line (`///`) or delimited (`/** … */`) documentation comment that documents a declaration and is written behind other source text onto a new line, leaving one that documents nothing where it was written and with its text as written, and, for single-line comments that document a declaration only, the separator after each `///` exterior and the line layout of the XML elements inside the comment, whether an element shares a line with the one before it included. It is the normalization of documentation-comment text that FMT-PIPE-002 allows. The code fixes of RH8305 and RH8307 lay out the one element they fix through `ReihitsuFormatter.FormatDocumentationElementInDocumentAsync`, which gives that element the text this phase gives it and changes nothing else (FMT-PIPE-032), so the element layout of FMT-DOC-008 to FMT-DOC-011 and FMT-DOC-016 to FMT-DOC-020 is also their output.
 
@@ -646,11 +646,13 @@ is left unchanged.
 
 ### FMT-DOC-008 — A summary spans at least three lines
 
-The formatter MUST rewrite a `<summary>` element (the name is matched case-insensitively) whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line. A summary without content, such as `<summary></summary>`, gets one content line, a bare `///`.
+The formatter MUST rewrite a `<summary>` element whose end tag starts less than two lines below the line on which its start tag ends so that the start tag, the content, and the end tag each start a `///` line of their own. A summary is never collapsed to one line. A summary without content, such as `<summary></summary>`, gets one content line, a bare `///`.
+
+An element is a `<summary>` when the name in its start tag is exactly `summary`, compared character by character, and the element is in no XML namespace (SHARED-DOC-023). Every other element, one whose name differs from `summary` only in casing included, is laid out as FMT-DOC-009, FMT-DOC-010, and FMT-DOC-016 state for elements in general, so it stays on one line when it is written on one.
 
 This requirement does not apply to a comment that FMT-DOC-003 or FMT-DOC-013 leaves as written, nor to a `<summary>` inside a `<code>` element (FMT-DOC-018).
 
-Why: The repository style puts summary text on its own lines, so a summary reads the same however short it is and grows by adding lines rather than by rewrapping the tags.
+Why: The repository style puts summary text on its own lines, so a summary reads the same however short it is and grows by adding lines rather than by rewrapping the tags. XML names are case-sensitive, and the documentation tags have no namespace, so `<Summary>` and `<x:summary>` are other elements than `<summary>`; a tag in the wrong casing is reported by RH8205, not laid out as if it were the known one.
 
 Example:
 
@@ -732,6 +734,101 @@ class C
     /// Gets the value.
     /// </summary>
     int A;
+}
+```
+
+The other side — elements that are not a `<summary>`, because the name has another casing or a prefix, or because the element is in a default XML namespace, declared on it or on an element around it:
+
+```csharp
+class C
+{
+    /// <Summary>Gets the value.</Summary>
+    int A;
+
+    /// <x:summary xmlns:x="urn:x">Gets the value.</x:summary>
+    int B;
+
+    /// <summary xmlns="urn:x">Gets the value.</summary>
+    int D;
+
+    /// <remarks xmlns="urn:x"><summary>Gets the value.</summary></remarks>
+    int E;
+
+    /// <Summary></Summary>
+    int F;
+}
+```
+
+is left unchanged.
+
+An empty default namespace, and a declared prefix that the element does not use, leave the element a `<summary>`:
+
+```csharp
+class C
+{
+    /// <summary xmlns="">Gets the value.</summary>
+    int A;
+
+    /// <summary xmlns:x="urn:x">Gets the value.</summary>
+    int B;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary xmlns="">
+    /// Gets the value.
+    /// </summary>
+    int A;
+
+    /// <summary xmlns:x="urn:x">
+    /// Gets the value.
+    /// </summary>
+    int B;
+}
+```
+
+An element that is not a `<summary>` is laid out like every other element when it is written on several lines — one content line that starts beside the start tag is collapsed (FMT-DOC-009), and several lines are put into block form:
+
+```csharp
+class C
+{
+    /// <Summary>Only line.
+    /// </Summary>
+    int A;
+
+    /// <Summary>First line.
+    /// Second line.</Summary>
+    int B;
+
+    /// <x:summary xmlns:x="urn:x">Only line.
+    /// </x:summary>
+    int D;
+
+    /// <summary xmlns="urn:x">Only line.
+    /// </summary>
+    int E;
+}
+```
+
+```csharp
+class C
+{
+    /// <Summary>Only line.</Summary>
+    int A;
+
+    /// <Summary>
+    /// First line.
+    /// Second line.
+    /// </Summary>
+    int B;
+
+    /// <x:summary xmlns:x="urn:x">Only line.</x:summary>
+    int D;
+
+    /// <summary xmlns="urn:x">Only line.</summary>
+    int E;
 }
 ```
 
@@ -1765,11 +1862,11 @@ class C
 
 The formatter MUST NOT rebuild an inline element: its tags and its text stay on the lines on which they were written, also when it spans lines, wherever it stands — inside another element or at the top level of the comment, in the middle of a line, at its start, or directly behind another element (FMT-DOC-020).
 
-An element is an inline element when the name in its start tag has no prefix and is one of `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, and `u`, compared case-insensitively as FMT-DOC-008 compares `summary`. The list is complete: every other element, such as `<seealso>` or an element the compiler does not know, is laid out as FMT-DOC-008 to FMT-DOC-010 and FMT-DOC-016 state, unless it stands inside a `<code>` element (FMT-DOC-018). The name alone decides, not the element's position.
+An element is an inline element when the name in its start tag, or in its empty-element tag, is exactly one of `a`, `b`, `c`, `em`, `i`, `paramref`, `see`, `strong`, `tt`, `typeparamref`, and `u`, compared character by character, and the element is in no XML namespace (SHARED-DOC-023). The list is complete: every other element, such as `<seealso>`, `<B>`, or an element the compiler does not know, is laid out as FMT-DOC-008 to FMT-DOC-010 and FMT-DOC-016 state, unless it stands inside a `<code>` element (FMT-DOC-018). The name and the namespace alone decide, not the element's position.
 
 The element around an inline element and an element nested inside one are each judged on their own, and two elements nested in an inline element are separated like any others (FMT-DOC-020). When the element around it is rebuilt, the lines of the inline element are content lines of that element and are kept as FMT-DOC-011 states. The `///` separators of its lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
 
-Why: An inline element marks words of a sentence, so its line breaks are those of the running text, which the formatter does not reflow. Putting its tags on lines of their own tears the sentence apart. A prefix makes another name, and what an element of another name means is unknown, so it is laid out like every unknown element.
+Why: An inline element marks words of a sentence, so its line breaks are those of the running text, which the formatter does not reflow. Putting its tags on lines of their own tears the sentence apart. Another casing, a prefix, and a default namespace each make another XML name, and what an element of another name means is unknown, so it is laid out like every unknown element.
 
 Example — the `<remarks>` element is rebuilt, and the inline elements in it keep their line breaks:
 
@@ -1806,7 +1903,7 @@ class C
 }
 ```
 
-An inline element at the top level, in another casing, and with its end tag behind its last line:
+An inline element at the top level, and with its end tag behind its last line:
 
 ```csharp
 class C
@@ -1816,9 +1913,9 @@ class C
     /// </summary>
     /// <b>Bold
     /// text</b>
-    /// <EM>
+    /// <em>
     /// First line.
-    /// Second line.</EM>
+    /// Second line.</em>
     int A;
 }
 ```
@@ -1875,13 +1972,126 @@ class C
 }
 ```
 
+A tag in another casing is not an inline element — `<B>` and `<EM>` are laid out where they span lines, `<SEE/>` starts its own line behind an element that spans lines (FMT-DOC-020), and the `<B>` that is written on one line stays as it is:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// Text <B>bold
+    /// still bold</B> and <B>short</B>.
+    /// <para>First line.
+    /// Second line.</para><SEE cref="C"/>
+    /// </remarks>
+    /// <EM>Top
+    /// level</EM>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// Text <B>
+    /// bold
+    /// still bold
+    /// </B> and <B>short</B>.
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// <SEE cref="C"/>
+    /// </remarks>
+    /// <EM>
+    /// Top
+    /// level
+    /// </EM>
+    int A;
+}
+```
+
+An element in a default XML namespace is not an inline element, while an empty default namespace and a declared prefix that the element does not use change nothing:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks xmlns="urn:x">
+    /// Text <b>bold
+    /// still bold</b>
+    /// </remarks>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks xmlns="">
+    /// Text <b>bold
+    /// still bold</b>
+    /// </remarks>
+    int B;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks xmlns:x="urn:x">
+    /// Text <b>bold
+    /// still bold</b>
+    /// </remarks>
+    int D;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks xmlns="urn:x">
+    /// Text <b>
+    /// bold
+    /// still bold
+    /// </b>
+    /// </remarks>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks xmlns="">
+    /// Text <b>bold
+    /// still bold</b>
+    /// </remarks>
+    int B;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks xmlns:x="urn:x">
+    /// Text <b>bold
+    /// still bold</b>
+    /// </remarks>
+    int D;
+}
+```
+
 ### FMT-DOC-018 — Elements inside `<code>` stay as written
 
 The formatter MUST NOT rebuild an XML element that stands inside a `<code>` element, at any depth and whatever its name, a `<summary>`, an unknown element, and a further `<code>` included, and MUST NOT start a new line in front of it (FMT-DOC-020): its tags and its content stay on the lines on which they were written. The `<code>` element itself is laid out like every other element, so its own tags move as FMT-DOC-009 and FMT-DOC-016 state, and it then loses the empty lines at the edges of its content (FMT-DOC-011), unless it stands inside another `<code>` element.
 
-An element is a `<code>` element when the name in its start tag has no prefix and is `code`, compared case-insensitively as FMT-DOC-008 compares `summary`. The `///` separators of the lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
+An element is a `<code>` element here when the name in its start tag is `code` in any casing and the element is in no XML namespace (SHARED-DOC-023). The casing does not count here, unlike in FMT-DOC-008 and FMT-DOC-017. The `///` separators of the lines are normalized as on every other line (FMT-DOC-005, FMT-DOC-006).
 
-Why: The lines inside `<code>` are the sample itself, so a line break added or removed there changes what the documentation shows. The tags of `<code>` are not part of the sample, and an empty line between a tag and the sample separates nothing, as in every other element.
+Why: The lines inside `<code>` are the sample itself, so a line break added or removed there changes what the documentation shows. The tags of `<code>` are not part of the sample, and an empty line between a tag and the sample separates nothing, as in every other element. A sample inside `<Code>` is a sample all the same: RH8205 reports the tag, and correcting it would not bring back the line breaks of a sample that had been laid out before. An element in an XML namespace is unknown, so nothing says that its content is a sample.
 
 Example — every element inside `<code>` keeps its line breaks, and the end tag of `<code>` moves:
 
@@ -1965,6 +2175,104 @@ class C
     /// </code>
     /// </example>
     int A;
+}
+```
+
+A `<code>` element in another casing — its own tags move, and the sample stays as written:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <Code><Grid><Text>Hello
+    /// world</Text></Grid></Code>
+    int A;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <Code>
+    /// <Grid><Text>Hello
+    /// world</Text></Grid>
+    /// </Code>
+    int A;
+}
+```
+
+An element in an XML namespace is not a `<code>` element, so the elements inside it are laid out; an empty default namespace changes nothing:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code xmlns="urn:x">
+    /// <Text>Hello
+    /// world</Text>
+    /// </code>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <x:code xmlns:x="urn:x">
+    /// <Text>Hello
+    /// world</Text>
+    /// </x:code>
+    int B;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code xmlns="">
+    /// <Text>Hello
+    /// world</Text>
+    /// </code>
+    int D;
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code xmlns="urn:x">
+    /// <Text>
+    /// Hello
+    /// world
+    /// </Text>
+    /// </code>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <x:code xmlns:x="urn:x">
+    /// <Text>
+    /// Hello
+    /// world
+    /// </Text>
+    /// </x:code>
+    int B;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <code xmlns="">
+    /// <Text>Hello
+    /// world</Text>
+    /// </code>
+    int D;
 }
 ```
 
@@ -2410,6 +2718,45 @@ class C
     /// </para>
     /// </remarks>
     int A;
+}
+```
+
+A tag in another casing is neither a `<summary>` nor an inline element — `<Summary>` stands on one line, so `<remarks>` stays behind it, and `<para>` starts its own line behind `<B>`:
+
+```csharp
+class C
+{
+    /// <Summary>Total</Summary><remarks>Remarks</remarks>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <B>Note</B><para>First line.
+    /// Second line.</para>
+    /// </remarks>
+    int B;
+}
+```
+
+```csharp
+class C
+{
+    /// <Summary>Total</Summary><remarks>Remarks</remarks>
+    int A;
+
+    /// <summary>
+    /// Gets the value.
+    /// </summary>
+    /// <remarks>
+    /// <B>Note</B>
+    /// <para>
+    /// First line.
+    /// Second line.
+    /// </para>
+    /// </remarks>
+    int B;
 }
 ```
 

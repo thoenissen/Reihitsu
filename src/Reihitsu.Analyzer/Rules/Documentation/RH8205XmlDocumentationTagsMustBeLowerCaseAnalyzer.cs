@@ -107,25 +107,6 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
     }
 
     /// <summary>
-    /// Determines whether an element with the given attributes lies in a default XML namespace
-    /// </summary>
-    /// <param name="attributes">Attributes of the element</param>
-    /// <param name="isParentInNamespace">Whether the element around it lies in a default XML namespace</param>
-    /// <returns><see langword="true"/> if the innermost default namespace declaration is not empty</returns>
-    private static bool IsInDefaultNamespace(SyntaxList<XmlAttributeSyntax> attributes, bool isParentInNamespace)
-    {
-        foreach (var attribute in attributes)
-        {
-            if (attribute is XmlTextAttributeSyntax { Name: { Prefix: null, LocalName.Text: "xmlns" } } declaration)
-            {
-                return declaration.TextTokens.Any(static token => token.Span.IsEmpty == false);
-            }
-        }
-
-        return isParentInNamespace;
-    }
-
-    /// <summary>
     /// Determines whether the content of an element is sample code, which is shown as written
     /// </summary>
     /// <param name="name">Name of an element without a namespace</param>
@@ -136,36 +117,6 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
 
         return string.Equals(tagName, "code", StringComparison.OrdinalIgnoreCase)
                || string.Equals(tagName, "c", StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
-    /// Gets the name in the start tag of an element, or the name of an empty element
-    /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns>The name, or <see langword="null"/> if the node is no element</returns>
-    private static XmlNameSyntax GetName(XmlNodeSyntax node)
-    {
-        return node switch
-               {
-                   XmlElementSyntax element => element.StartTag.Name,
-                   XmlEmptyElementSyntax emptyElement => emptyElement.Name,
-                   _ => null
-               };
-    }
-
-    /// <summary>
-    /// Gets the attributes of an element
-    /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns>The attributes; none if the node is no element</returns>
-    private static SyntaxList<XmlAttributeSyntax> GetAttributes(XmlNodeSyntax node)
-    {
-        return node switch
-               {
-                   XmlElementSyntax element => element.StartTag.Attributes,
-                   XmlEmptyElementSyntax emptyElement => emptyElement.Attributes,
-                   _ => default
-               };
     }
 
     /// <summary>
@@ -180,7 +131,7 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
     /// </returns>
     private static XmlNameSyntax GetNameToReport(XmlNodeSyntax node, ImmutableHashSet<string> unclosedNames)
     {
-        var name = GetName(node);
+        var name = DocumentationCommentUtilities.GetElementName(node);
 
         if (node is XmlElementSyntax element)
         {
@@ -233,9 +184,9 @@ public class RH8205XmlDocumentationTagsMustBeLowerCaseAnalyzer : DiagnosticAnaly
         while (pendingElements.Count > 0)
         {
             var (node, isParentInNamespace, unclosedNames) = pendingElements.Pop();
-            var name = GetName(node);
-            var isInNamespace = IsInDefaultNamespace(GetAttributes(node), isParentInNamespace);
-            var hasNoNamespace = name.Prefix == null && isInNamespace == false;
+            var name = DocumentationCommentUtilities.GetElementName(node);
+            var isInNamespace = DocumentationCommentUtilities.IsInDefaultNamespace(node, isParentInNamespace);
+            var hasNoNamespace = DocumentationCommentUtilities.IsInXmlNamespace(node, isInNamespace) == false;
 
             if (hasNoNamespace
                 && GetNameToReport(node, unclosedNames) is { } nameToReport)
