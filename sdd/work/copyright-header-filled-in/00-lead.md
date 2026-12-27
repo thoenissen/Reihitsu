@@ -29,6 +29,8 @@ Batch 1 (the shape questions of `01-spec-author.md`), answered as recommended:
 
 Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header with a directive or code between its comments is an error too, also where it compiles and works today. The header holds only comments, white space, and line breaks. The maintainer was shown `#nullable enable`, `#pragma warning disable`, a complete `#region`, and `using System;` between two comments as configurations that work today and are lost.
 
+Batch 3 (`08-spec-checker.md`, finding 1): asked, waiting. A placeholder inside another placeholder's value is filled in today only when its own setting stands behind the one that holds it; `{fileName}` in a value always is. No requirement states this, RH8402-002 reads otherwise, and RH0001 now depends on it. Run on d45be237's tree: `"// {a}"` with `a` = `{b}`, `b` = `X` gives `// X`; with `b` first it gives `// {b}`; `a` = `{fileName}` gives `// C.cs`; `a` = `{c}` without a setting gives `// {c}`. A (recommended): always filled in, whatever the order; a placeholder inside its own value stays as written. B: values are taken literally. C: as today, written down.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -40,6 +42,7 @@ Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header
 | 5 | Skeptic | Who owns "is this filled-in text a comment header" | One owner, used by the configuration check and the RH8402 fix | A copy would be an architecture finding (FC-015) | Internal | - |
 | 6 | Spec author | `"// {company}"` with `"A\n#nullable enable"` works today and becomes an error; the maintainer was not shown it | Error; list it in the PR under `Review notes` | Its second line does not start with `//`, and a directive is no comment | Answered patterns: 3A and batch 2 | 212283df |
 | 7 | Spec author | Accept the change doc | Accepted with the skeptic's amendments | Every visible change it lists is answered or covered by rows 1, 2, 4, 6 | All listed changes are decided | 212283df |
+| 8 | Spec checker | RH8402-005 holds two decisions with different reasons (finding 2) | Split: the withheld fix gets a requirement of its own with a new ID, and its tests are retagged. Replaces the placement in row 1 | `sdd/README.md` makes them two requirements | Spec structure only | - |
 
 ## Follow-up candidates
 
@@ -47,4 +50,4 @@ Batch 2 (`03-skeptic.md`, item 1), answered as recommended (A): a `/* */` header
 
 ## State
 
-Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Next step: spec checker, then auditor (full audit).
+Audited SHA: none. Last step: `01-spec-author.md` (shape question). Then `02-spec-author.md` (change doc and spec diff). Then `03-skeptic.md` (proceed). Then `04-spec-author.md` (amended, change doc accepted). Then `05-test-implementer.md` (36 new tests fail as specified). Then `06-implementer.md` (tests pass). Then `07-cleaner.md` (clean, Release build green). Then `08-spec-checker.md` (two findings). Next step: record the answer to batch 3, then one repair round (round 1) for both findings, then the auditor (full audit).
