@@ -27,6 +27,14 @@ Batch 1 (questions 1 to 3 in full in `01-spec-author.md`, *Output questions*): t
 3. 3A — the CLI also skips `*.generated.cs` and `TemporaryGeneratedFile_*.cs`, in any casing; with `*.g.cs`, `*.g.i.cs`, and `*.Designer.cs` the list is complete.
 4. 4A — an `.editorconfig` without read permission stops the run before any file is read or written, exit code 2, with `Error: /work/src/.editorconfig: the file could not be read (<message>).` on standard error, as an unreadable `reihitsu.json` does. Before (`main`): the file is never opened, so `Model.cs` is `Not formatted`, exit code 1. Rejected 4B: ignore the unreadable file.
 
+Batch 2: the maintainer chose the recommended option of all five.
+
+1. 2-1A — the confirmation of a large write run counts the files that `generated_code`, name, and header leave to be formatted (`02-spec-author.md`, question 1).
+2. 2-2A — an unreadable `.editorconfig` that applies stops the run, also when a nearer one already sets `generated_code`; one above a `root = true` does not (`03-skeptic.md`, question 2).
+3. 2-3A — an `.editorconfig` with bytes that are not valid in its encoding is read all the same, for UTF-8 and UTF-16 alike (`02-spec-author.md`, question 3).
+4. 2-4A — an unreadable `.editorconfig` and a faulty `reihitsu.json` are both reported in one run, all lines sorted by path, also across directories (`03-skeptic.md`, question 4).
+5. 2-5A — a directory named `.editorconfig` is passed over (`03-skeptic.md`, question 5).
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -44,4 +52,4 @@ None yet.
 
 ## State
 
-Skeptic done (`03-skeptic.md`, `output question`). Batch 2 is asked in the chat: 1 the CLI-018 count, 2 an unreadable `.editorconfig` further up (skeptic's table), 3 bytes that are not valid in the encoding, 4 the order with a faulty `reihitsu.json` (skeptic's table), 5 a directory named `.editorconfig`. Next: record the answers, then one spec author for the answers and row 6, then the test implementer.
+Batch 2 answered; the change doc is accepted once the amendment is written. Next: spec author (`04-spec-author.md`: batch 2 answers, decisions row 6, `Status: Accepted`), then the test implementer (`05`).
