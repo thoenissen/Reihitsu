@@ -142,5 +142,40 @@ public class RH7301RegionsShouldMatchFormatterTests : FormatterTestsBase<RH7301R
                               Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat));
     }
 
+    /// <summary>
+    /// Verifies that the formatter repeats a description that starts with <c>//</c> as the rule reads it, so its output is not
+    /// reported
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("FMT-REGION-002")]
+    public async Task VerifyFormatterRepeatsDescriptionStartingWithSlashes()
+    {
+        const string source = """
+                              class C
+                              {
+                                  #region // Fields
+
+                                  private readonly int _value;
+
+                                  {|#0:#endregion // Fields|}
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       #region // Fields
+
+                                       private readonly int _value;
+
+                                       #endregion // // Fields
+                                   }
+                                   """;
+
+        await VerifyFormatter(source,
+                              fixedSource,
+                              Diagnostics(RH7301RegionsShouldMatchAnalyzer.DiagnosticId, MessageFormat));
+    }
+
     #endregion // Tests
 }

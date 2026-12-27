@@ -402,6 +402,36 @@ public class RegionDirectiveUtilitiesTests
         }
     }
 
+    /// <summary>
+    /// Verifies that the description of a region directive is the trimmed text behind the keyword, also when it starts with
+    /// slashes or is a block comment
+    /// </summary>
+    /// <param name="text">Text behind the <c>region</c> keyword</param>
+    /// <param name="expected">Expected description</param>
+    [TestMethod]
+    [Requirement("SHARED-REGDESC-001")]
+    [DataRow(" // Fields", "// Fields", DisplayName = "Slashes in front of the text")]
+    [DataRow("//Fields  ", "//Fields", DisplayName = "Slashes directly behind the keyword")]
+    [DataRow(" /// Fields", "/// Fields", DisplayName = "Three slashes")]
+    [DataRow(" //", "//", DisplayName = "Slashes alone")]
+    [DataRow(" Fields // more", "Fields // more", DisplayName = "Slashes behind the first word")]
+    [DataRow(" /* Fields */", "/* Fields */", DisplayName = "Block comment")]
+    [DataRow("   ", "", DisplayName = "Whitespace only")]
+    public void GetRegionDescriptionReturnsTheTrimmedTextBehindTheKeyword(string text, string expected)
+    {
+        Assert.AreEqual(expected, GetFirstRegionDescription(text));
+    }
+
+    /// <summary>
+    /// Verifies that a character the compiler reads as whitespace, but trimming a string does not remove, is no part of the
+    /// description when it stands in front of the text
+    /// </summary>
+    [TestMethod]
+    public void GetRegionDescriptionLeavesOutAByteOrderMarkInFrontOfTheText()
+    {
+        Assert.AreEqual("Name", GetFirstRegionDescription(" \uFEFFName"));
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -475,6 +505,21 @@ public class RegionDirectiveUtilitiesTests
                                                                         == description,
                    _ => false,
                };
+    }
+
+    /// <summary>
+    /// Gets the description of a region directive with the given text behind its keyword
+    /// </summary>
+    /// <param name="text">Text behind the <c>region</c> keyword</param>
+    /// <returns>The description</returns>
+    private static string GetFirstRegionDescription(string text)
+    {
+        var directive = CoreSyntaxTestHelper.ParseCompilationUnit($"#region{text}\n#endregion\n")
+                                            .DescendantNodes(descendIntoTrivia: true)
+                                            .OfType<RegionDirectiveTriviaSyntax>()
+                                            .Single();
+
+        return RegionDirectiveUtilities.GetRegionDescription(directive);
     }
 
     #endregion // Methods
