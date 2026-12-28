@@ -42,6 +42,8 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 | 6 | Skeptic (03), finding 2 | Where decision 3 is stated | In SHARED-FIX-007 by its cause, for every fix that moves code; the change doc gets an output section and a `Decisions` entry | Three fixes share one helper | See decision 3 | 936af24 |
 | 7 | Skeptic (03) | Its other internal choices (`FormatNode` searches its node only; `general-notes.md` and SHARED-FIX-008 left as they are) | As recommended | Rare cases, nothing written wrongly | No output changes | - |
 | 8 | Spec author (04) | The change doc is accepted; a fix that moves whole lines can now be offered where the detected line ending changes | Accepted | Follows from the second batch's answer and unchanged SHARED-FIX-008 | Decided by the answer; change doc section 4 shows it | 936af24 |
+| 9 | Implementer (06) | FMT-PIPE-024's table of the facts the entry points give the phases lacks the one FMT-PIPE-044 needs | Add the row (spec author, 07) | The requirement calls its list complete | Internal; no output changes | handover 07 |
+| 10 | Implementer (06) | Four shared `Reihitsu.Core` members gained a parameter, one public member is new | Accepted | The surfaces the skeptic named; no new type | Internal API | 39364cf |
 
 ## Follow-up candidates
 
@@ -51,4 +53,4 @@ The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run 
 
 ## Audited SHA, open worklist, next step
 
-Handover 05: tests written (109 cases fail as specified, 55 pass). Next: implementer (06), then cleaner (07).
+Handover 06: tests pass. Running side by side: spec author (07, decision 9) and cleaner (08). Next: spec checker (09), then section 6 of the playbook and the auditor (10).
