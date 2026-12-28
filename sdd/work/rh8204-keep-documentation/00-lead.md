@@ -8,7 +8,7 @@
 
 ## State
 
-- Last step finished: test implementer (04, commit 5f40fc1; 30 red, 58 green). Next: implementer (05).
+- Last step finished: implementer (05, commit e5907ca; 88 green). Next: cleaner (06).
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
