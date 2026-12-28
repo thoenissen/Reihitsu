@@ -236,6 +236,22 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
+    /// Determines whether the content of an XML element starts on the line on which its start tag starts, while its end tag
+    /// starts on a later line. RH8307 judges the elements at the top level of a comment by it, and RH8310 the nested ones
+    /// </summary>
+    /// <param name="element">XML element</param>
+    /// <param name="sourceText">Source text</param>
+    /// <returns><see langword="true"/> if the element has this shape; an element that holds only white space never has it</returns>
+    internal static bool IsContentHalfWrapped(XmlElementSyntax element, SourceText sourceText)
+    {
+        var startTagLine = sourceText.Lines.GetLineFromPosition(element.StartTag.Span.Start).LineNumber;
+
+        return sourceText.Lines.GetLineFromPosition(element.EndTag.Span.Start).LineNumber != startTagLine
+               && DocumentationCommentUtilities.GetContentSpan(element) is { } contentSpan
+               && sourceText.Lines.GetLineFromPosition(contentSpan.Start).LineNumber == startTagLine;
+    }
+
+    /// <summary>
     /// Gets the declared parameters for a declaration
     /// </summary>
     /// <param name="declaration">Declaration</param>

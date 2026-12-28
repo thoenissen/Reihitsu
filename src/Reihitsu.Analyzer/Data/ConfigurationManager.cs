@@ -7,8 +7,6 @@ using System.Text.Json;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
 
-using Reihitsu.Core;
-
 namespace Reihitsu.Analyzer.Data;
 
 /// <summary>
@@ -409,7 +407,7 @@ internal static class ConfigurationManager
             return;
         }
 
-        if (IsSupportedCopyrightHeader(copyrightConfiguration.CopyrightText) == false)
+        if (CopyrightHeaderTemplateResolver.IsCommentHeader(CopyrightHeaderTemplateResolver.ResolveHeader(copyrightConfiguration)) == false)
         {
             errors.Add(CreateValidationError($"The '{CopyrightSectionName}.{ConfigurationCategoryCopyright.CopyrightTextPropertyName}' setting must be a comment header that uses either '//' line comments or '/* */' block comments.",
                                              copyrightSectionSpan));
@@ -428,31 +426,6 @@ internal static class ConfigurationManager
                                                  copyrightSectionSpan));
             }
         }
-    }
-
-    /// <summary>
-    /// Determines whether a copyright header uses a supported comment style: either every line, split at every line
-    /// terminator C# knows, starts with <c>//</c>, or the trimmed text is enclosed in <c>/*</c> and <c>*/</c>
-    /// </summary>
-    /// <param name="copyrightText">Copyright text</param>
-    /// <returns><see langword="true"/> when the header uses line or block comments; otherwise <see langword="false"/></returns>
-    private static bool IsSupportedCopyrightHeader(string copyrightText)
-    {
-        if (string.IsNullOrWhiteSpace(copyrightText))
-        {
-            return false;
-        }
-
-        var trimmedText = copyrightText.Trim();
-
-        if (trimmedText.StartsWith("//", StringComparison.Ordinal))
-        {
-            return LineEndingUtilities.SplitLines(trimmedText)
-                                      .TrueForAll(currentLine => currentLine.StartsWith("//", StringComparison.Ordinal));
-        }
-
-        return trimmedText.StartsWith("/*", StringComparison.Ordinal)
-               && trimmedText.EndsWith("*/", StringComparison.Ordinal);
     }
 
     /// <summary>

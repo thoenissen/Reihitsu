@@ -60,6 +60,7 @@ public sealed class CostTestCategoryTests
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8205XmlDocumentationTagsMustBeLowerCaseCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8309XmlDocumentationElementsMustFollowPrescribedOrderAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixCostTests",
+                                                                "Reihitsu.Analyzer.Test.Documentation.RH8310TextAfterOpeningNestedXmlTagMustBeOnSameLineAsClosingTagAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesAnalysisCostTests",
                                                                 "Reihitsu.Analyzer.Test.Documentation.RH8401SingleLineCommentsMustNotUseDocumentationStyleSlashesCodeFixCostTests",
                                                                 "Reihitsu.Analyzer.Test.Formatting.ParameterListLayoutCodeFixCostTests",
