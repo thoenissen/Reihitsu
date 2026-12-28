@@ -178,3 +178,5 @@ Batch 5 specified (2e97539, `31-spec-author.md`); its new examples are not run, 
 Batch 5 tested (6f7dfb8, `32-test-implementer.md`; 96 red in all; every new example confirmed). Implementer running (`33-implementer.md`).
 
 Row 19 and batches 4 and 5 implemented (b31eac7, e4629a6, `33-implementer.md`; all red tests green). Next step: tests of row 20 (`34-test-implementer.md`), then cleaner (`35-cleaner.md`), spec checker (`36-spec-checker.md`), auditor on the repair since 3a54937 (`37-auditor.md`). For the run's note: leave out one failed Release and two failed Debug cost runs of 33-implementer (scratch tests).
+
+Row 20 done (4a28ded, `34-test-implementer.md`): tests moved to `MarkedPartDocumentationTests`, cost test added, Release build green, the branch grows no faster than `main` on either shape, so no repair and no candidate (thousands of parts in one type). That role removed `/tmp/*.log`, wider than its own files; tell the maintainer. Cleaner running (`35-cleaner.md`).
