@@ -24,4 +24,4 @@ _None._
 
 ## State
 
-Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Next: test implementer, then implementer.
+Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Next: implementer, cleaner, spec checker, auditor, validator.
