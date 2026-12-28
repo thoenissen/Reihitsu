@@ -114,3 +114,5 @@ Guards 1 and 2 are pinned (91deb5d, ccb3e1f, `21-test-implementer.md`). Row 17 d
 Tests of row 17 done (b667207, db4f24a; 8 red). Next step: implementer (`22-implementer.md`). Members and nested types inside a marked part were not examined; the implementer states what the rules do there.
 
 Row 17 implemented (f61d00e, 10803a4, `22-implementer.md`; the run is +734/-155 production lines). Next step, in parallel: test implementer for members, nested types, and extension declarations inside a marked part, and for RH8031 and RH8106 there (`23-test-implementer.md`); spec author for the change doc entry of rows 17 and 18 (`24-spec-author.md`, no build). Then cleaner (`25-cleaner.md`), spec checker (`26-spec-checker.md`), auditor on the repair since 3a54937 (`27-auditor.md`).
+
+Change doc entry 7 written (f87ff79, `24-spec-author.md`), its example neither compiled nor run; the running test implementer pins it and checks its *Before* on `main` (`23-test-implementer.md`).
