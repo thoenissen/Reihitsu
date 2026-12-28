@@ -168,13 +168,31 @@ public class AC { }
 
 /// <summary><see xmlns=""/></summary>
 public class AD { }
+
+/// <summary><paramref cref=""/></summary>
+public class AE { }
+
+/// <summary><paramref cref="T:"/></summary>
+public class AF { }
+
+/// <summary><typeparamref cref=""/></summary>
+public class AG { }
+
+/// <summary><typeparamref cref="T:"/></summary>
+public class AH { }
+
+/// <summary><paramref cref="T:System.String"/></summary>
+public class AI { }
+
+/// <summary><paramref name="value"/></summary>
+public class AJ { }
 ```
 
 | Summary of | Before | After |
 |---|---|---|
 | `A` to `H` | not reported | RH8030 on `<summary>` |
-| `I` to `O`, `S`, `T`, `AA`, and `AB` | not reported | not reported |
-| `P`, `Q`, `R`, `U` to `Z`, `AC`, and `AD` | not reported | RH8030 on `<summary>` |
+| `I` to `O`, `S`, `T`, `AA`, `AB`, `AI`, and `AJ` | not reported | not reported |
+| `P`, `Q`, `R`, `U` to `Z`, and `AC` to `AH` | not reported | RH8030 on `<summary>` |
 
 RH8205 reports the names in another casing, `SEE` and `Inheritdoc`, before and after.
 
@@ -478,11 +496,13 @@ These cases follow from the answer:
 
 - `<see langword=""/>` names nothing, and `<see cref="A"> </see>` shows only the blank between its tags, so neither is text; `<see cref="A"></see>` is the same element as `<see cref="A"/>`, and the editor shows the name.
 - `<a>` is judged like `<see>`, since the editor shows its address in the same way: `<a href="…"> </a>` shows only the blank, and `<a/>` nothing. The editor shows no attribute of an `<img>`.
-- A `cref` counts by what stands behind its prefix, the first character and a colon, because the editor shows only that. The compiler writes `!:` in front of a name it cannot bind, so `<see cref=""/>` becomes `<see cref="!:"/>` and shows nothing, whether it is written or comes from an included file; `<see cref="Nope"/>` becomes `<see cref="!:Nope"/>` and shows `Nope`.
+- The `cref` of a `<see>`, `<seealso>`, or `<a>` counts by what stands behind its prefix, the first character and a colon, because the editor shows only that. The compiler writes `!:` in front of a name it cannot bind, so `<see cref=""/>` becomes `<see cref="!:"/>` and shows nothing, whether it is written or comes from an included file; `<see cref="Nope"/>` becomes `<see cref="!:Nope"/>` and shows `Nope`.
 - The declaration of a prefix is an attribute with a value, and the editor shows it: `urn:x` for `<see xmlns:x="urn:x"/>`. `<see xmlns="urn:x"/>` is in a namespace and so no documentation element, and `<see xmlns=""/>` has an empty value.
 - A summary that has content but no text is no summary with text for RH8031 either where an `<Include>` element at the top level brings it in. That element has no standing as an `<include>`, so the diagnostic is on the `extension` keyword, where it is for `<summary></summary>`.
 - An `<include>` that brings nothing in is left in place by the compiler, for example when the file is missing, and then counts by the text inside it like every other element, so `D` in the example with `docs.xml` has text.
 - What an `<include>` brings in is judged as the compiler writes it. An `<Include>` inside the included file is expanded by then, so its content counts.
+
+Also decided by the maintainer, for the same rules: a `<paramref>` or `<typeparamref>` whose `cref` names nothing is no text, although the editor shows the bare prefix for it, `!:` for `cref=""` and `T:` for `cref="T:"`. The lists of rules and of tags are complete. `<paramref cref="T:System.String"/>`, for which the editor shows `T:System.String`, and `<paramref name="value"/>` name something and are text.
 
 ### Every summary without text is reported
 
