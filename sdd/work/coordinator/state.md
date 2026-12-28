@@ -27,6 +27,8 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-28 (n): triage asked (question 1, placements): #2531 → 1.11.0, own run, no predecessors. Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (m) — #2530 (#2529), #2528 (#2521); #1092 closed by the maintainer 2026-12-28 without a PR of its own; milestone 19 has no other open issue; `batch` applies them.
+
 Status 2026-12-28 (m): batch — no merges since (l); #2521 in progress (PR #2528); #1092 has no claim PR yet; start-now set unchanged: #1092.
 
 Status 2026-12-28 (l): triage (k) answered 1A; milestone set and comment posted on #2529.
@@ -55,4 +57,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-The maintainer starts `/squad #1092` if not yet started; after merges, `/coordinator batch`.
+Apply the maintainer's answer to triage question 1 of (n) (milestone, comment, `Decisions`, `Plan`); then `/coordinator batch`.
