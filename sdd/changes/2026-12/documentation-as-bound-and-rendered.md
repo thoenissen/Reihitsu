@@ -23,6 +23,7 @@ Nothing changes for these neighbours:
 - an empty summary on one of several merged `extension` blocks: RH8031 reports it, although another block has a summary with text;
 - an empty summary on an explicit interface implementation whose documentation is malformed XML: nothing reports it, as the compiler discards that documentation (SHARED-DOC-025);
 - a summary without text that an `<Include>` element, in this casing, brings in at the top level: RH8030 reports nothing. For a summary that is empty or holds only white space, RH8031 reports the `extension` keyword when nothing else documents the declaration, as before; for one that has content but no text, that report is new (entry 2);
+- a summary or description without text whose `<include>` element SHARED-DOC-010 does not cover, because the element uses a namespace prefix declared only outside it, or because the compiler leaves the element in place and keeps a `*` that starts a line in it: it is not reported;
 - the parts of a partial method, property, indexer, or event: each is judged by its own comments;
 - a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
 - the rule pages: what they say holds as before.
@@ -499,8 +500,8 @@ These cases follow from the answer:
 - The `cref` of a `<see>`, `<seealso>`, or `<a>` counts by what stands behind its prefix, the first character and a colon, because the editor shows only that. The compiler writes `!:` in front of a name it cannot bind, so `<see cref=""/>` becomes `<see cref="!:"/>` and shows nothing, whether it is written or comes from an included file; `<see cref="Nope"/>` becomes `<see cref="!:Nope"/>` and shows `Nope`.
 - The declaration of a prefix is an attribute with a value, and the editor shows it: `urn:x` for `<see xmlns:x="urn:x"/>`. `<see xmlns="urn:x"/>` is in a namespace and so no documentation element, and `<see xmlns=""/>` has an empty value.
 - A summary that has content but no text is no summary with text for RH8031 either where an `<Include>` element at the top level brings it in. That element has no standing as an `<include>`, so the diagnostic is on the `extension` keyword, where it is for `<summary></summary>`.
-- An `<include>` that brings nothing in is left in place by the compiler, for example when the file is missing, and then counts by the text inside it like every other element, so `D` in the example with `docs.xml` has text.
-- What an `<include>` brings in is judged as the compiler writes it. An `<Include>` inside the included file is expanded by then, so its content counts.
+- An `<include>` that brings nothing in is left in place by the compiler, for example when the file is missing, and then counts by the text inside it like every other element, so `D` in the example with `docs.xml` has text. SHARED-DOC-010 leaves out a `*` that starts a line there and that the compiler keeps.
+- What an `<include>` brings in is judged as the compiler writes it, unless the element uses a namespace prefix declared only outside it, which SHARED-DOC-010 does not cover. An `<Include>` inside the included file is expanded by then, so its content counts.
 
 Also decided by the maintainer, for the same rules: a `<paramref>` or `<typeparamref>` whose `cref` names nothing is no text, although the editor shows the bare prefix for it, `!:` for `cref=""` and `T:` for `cref="T:"`. The lists of rules and of tags are complete. `<paramref cref="T:System.String"/>`, for which the editor shows `T:System.String`, and `<paramref name="value"/>` name something and are text.
 
