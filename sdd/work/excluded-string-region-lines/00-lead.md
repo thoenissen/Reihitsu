@@ -49,6 +49,7 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 | 13 | Implementer (13) | Scope growth: `GetReportedTabs` gained a parameter; the casing Fix All reads every document once and applies a rename twice where a document keeps directive lines; the casing fix returns the rename computed at registration | Accepted, no new type; the unmeasured cost goes to the audit | SHARED-FIX-018 covers a line in another document | Internal | 5a0d78d |
 | 14 | Auditor (16) | Finding 4, no test pins the `#elif`, `#else`, and `#endif` arms of the layout-only repair; hint, the change doc says nothing changes in a file without an opening | Repair round 2: the test, and the change doc names the output of decision 12 | PR-introduced, repeats no class | FMT-PIPE-035 and FMT-CLEAN-011, unchanged, decide the output; no code changes | repair round 2 |
 | 15 | Auditor (16) | The casing Fix All takes up to about 2.7 times as long where a document keeps directive lines | Accepted | No faster growth than before, no difference in other documents | No output changes | - |
+| 16 | Lead | Spec checker (20) and auditor (21) of repair round 2 run side by side instead of one after the other | Yes | Both change nothing, and the delta is one test file and the change doc | Order only | - |
 
 ## Follow-up candidates
 
@@ -70,4 +71,4 @@ Open worklist:
 - Finding 4: test implementer (17, done, b1808b4 and ddad9c9).
 - Hint on the change doc: spec author (18, done, 844a0b9). The lead ran the *before* of its section 12 on `main` with `scripts/apply-fix.sh RH5404` (the input with `int _b;` behind `class C {`, so that RH5404 reports it), LF and CRLF: it matches.
 
-Then cleaner (19), spec checker (20) and auditor on the repair (21), validator (22), and section 8 of the playbook. The PR names the output of decision 12.
+Cleaner (19) done, clean. Running: spec checker (20) and auditor on the repair (21). Then validator (22) and section 8 of the playbook. The PR names the output of decision 12.
