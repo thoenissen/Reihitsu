@@ -53,7 +53,8 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzer : DiagnosticAnalyze
         var parameters = DocumentationAnalysisUtilities.GetParameters(declaration);
 
         if (parameters.IsDefaultOrEmpty
-            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

@@ -53,7 +53,8 @@ public class RH8108GenericTypeParametersMustBeDocumentedAnalyzer : DiagnosticAna
         var typeParameters = DocumentationAnalysisUtilities.GetTypeParameters(declaration);
 
         if (typeParameters.IsDefaultOrEmpty
-            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

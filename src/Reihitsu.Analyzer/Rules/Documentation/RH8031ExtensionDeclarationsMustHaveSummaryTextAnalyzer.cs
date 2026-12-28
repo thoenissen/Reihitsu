@@ -54,7 +54,10 @@ public class RH8031ExtensionDeclarationsMustHaveSummaryTextAnalyzer : Diagnostic
         // Malformed documentation is reported on the keyword only, whatever its summaries hold
         if (documentation.IsDocumented == false)
         {
-            context.ReportDiagnostic(CreateDiagnostic(declaration.Keyword.GetLocation()));
+            if (PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken) == false)
+            {
+                context.ReportDiagnostic(CreateDiagnostic(declaration.Keyword.GetLocation()));
+            }
 
             return;
         }

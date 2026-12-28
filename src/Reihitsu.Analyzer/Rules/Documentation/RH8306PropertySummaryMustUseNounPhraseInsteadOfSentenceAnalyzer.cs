@@ -171,13 +171,14 @@ public class RH8306PropertySummaryMustUseNounPhraseInsteadOfSentenceAnalyzer : D
 
     /// <summary>
     /// Analyze a property or indexer declaration. Each summary that reads as a sentence is reported, whichever
-    /// documentation comment holds it and whatever its position among the others. A part of a partial property or indexer is judged on its own, whatever the other part
-    /// carries
+    /// documentation comment holds it and whatever its position among the others. A part of a partial property or indexer is
+    /// judged on its own, whatever the other part carries. Nothing is reported in a part of a type marked as generated code
     /// </summary>
     /// <param name="context">Context</param>
     private void OnDeclaration(SyntaxNodeAnalysisContext context)
     {
-        if (context.Node is not BasePropertyDeclarationSyntax declaration)
+        if (context.Node is not BasePropertyDeclarationSyntax declaration
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
