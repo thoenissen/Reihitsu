@@ -197,6 +197,21 @@ public static class SyntaxTriviaUtilities
     }
 
     /// <summary>
+    /// Determines whether a trivia of a list stands on the line of an inactive directive (<see cref="IsInactiveDirective"/>):
+    /// it is the directive, which holds the rest of its line, or the whitespace in front of its number sign
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="triviaIndex">The index of the trivia in the list</param>
+    /// <returns><see langword="true"/> if the trivia stands on the line of an inactive directive; otherwise, <see langword="false"/></returns>
+    public static bool StandsOnInactiveDirectiveLine(SyntaxTriviaList triviaList, int triviaIndex)
+    {
+        return IsInactiveDirective(triviaList[triviaIndex])
+               || (triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+                   && triviaIndex + 1 < triviaList.Count
+                   && IsInactiveDirective(triviaList[triviaIndex + 1]));
+    }
+
+    /// <summary>
     /// Gets the trivia of a directive in which a tab is layout (RH5601-001, FMT-TAB-002): the whitespace in front of and behind
     /// each of its tokens, and in a <c>#region</c> or <c>#endregion</c> the text behind the keyword as well, which the compiler
     /// keeps as a message or, when it starts with <c>//</c>, as a comment. Every other text of a directive is no layout. This is

@@ -141,7 +141,7 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
             Assert.IsNull(node.Parent);
 
             // Act
-            var actual = TabReplacementPhase.Execute(node, TestContext.CancellationToken).ToFullString();
+            var actual = TabReplacementPhase.Execute(node, false, TestContext.CancellationToken).ToFullString();
 
             // Assert
             Assert.AreEqual(NormalizeLineEndings(GenerateClass(_ => FourSpaces, FourSpaces), endOfLine),
@@ -166,7 +166,7 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
             cancellationTokenSource.Cancel();
 
             // Act & Assert
-            Assert.ThrowsExactly<OperationCanceledException>(() => TabReplacementPhase.Execute(root, cancellationTokenSource.Token));
+            Assert.ThrowsExactly<OperationCanceledException>(() => TabReplacementPhase.Execute(root, false, cancellationTokenSource.Token));
         }
     }
 
@@ -309,7 +309,7 @@ public class TabReplacementPhaseWholeFileTests : FormatterTestsBase
                                                   cancellationToken: TestContext.CancellationToken)
                                        .GetRoot(TestContext.CancellationToken);
 
-            var actual = TabReplacementPhase.Execute(root, TestContext.CancellationToken).ToFullString();
+            var actual = TabReplacementPhase.Execute(root, false, TestContext.CancellationToken).ToFullString();
 
             Assert.AreEqual(NormalizeLineEndings(expected, endOfLine),
                             actual,

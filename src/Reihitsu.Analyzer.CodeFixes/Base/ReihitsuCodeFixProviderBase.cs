@@ -26,7 +26,8 @@ namespace Reihitsu.Analyzer.CodeFixes.Base;
 /// (SHARED-FIX-011). The first and the last answer are the formatter's own; the second is
 /// <see cref="FormattingTextAnalysisUtilities.GetReportedTabs"/>, which RH5601's analyzer reports from. It also withholds each
 /// single fix, but those of five rules, whose result changes a line on which a comment stands that RH5104 reports
-/// (SHARED-FIX-017)
+/// (SHARED-FIX-017), and each fix of a diagnostic on the line of an inactive directive that the formatter keeps as written,
+/// because the fix would change or remove that line (SHARED-FIX-018)
 /// </summary>
 public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 {
@@ -46,6 +47,11 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// Whether a syntax tree holds a tab RH5601 reports, computed once per tree
     /// </summary>
     private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _reportedTabVerdicts = new();
+
+    /// <summary>
+    /// Whether a syntax tree keeps the lines of its inactive directives as written, computed once per tree
+    /// </summary>
+    private static readonly ConditionalWeakTable<SyntaxTree, StrongBox<bool>> _keptDirectiveVerdicts = new();
 
     /// <summary>
     /// The blocks of lines of a syntax tree on which a comment stands that RH5104 reports, computed once per tree
@@ -96,7 +102,8 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
 
     /// <summary>
     /// Creates a Fix All provider that applies the provider's fixes to one document at a time without registering them, and
-    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). When the
+    /// leaves a document in which no fix may be offered unchanged (SHARED-FIX-011, SHARED-FIX-012, SHARED-FIX-015). A
+    /// diagnostic on a directive line that no fix may change is left out (SHARED-FIX-018). When the
     /// result for all diagnostics changes a line of a comment that RH5104 reports, the diagnostics whose own fix is withheld
     /// for it are left out (SHARED-FIX-017)
     /// </summary>
@@ -120,6 +127,15 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
         return FixAllProvider.Create(async (context, document, diagnostics) =>
                                      {
                                          if (await MayOfferFixesAsync(document, context.CancellationToken).ConfigureAwait(false) == false)
+                                         {
+                                             return document;
+                                         }
+
+                                         diagnostics = await GetDiagnosticsOutsideKeptDirectiveLinesAsync(document,
+                                                                                                          diagnostics,
+                                                                                                          context.CancellationToken).ConfigureAwait(false);
+
+                                         if (diagnostics.IsEmpty)
                                          {
                                              return document;
                                          }
@@ -293,6 +309,27 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     }
 
     /// <summary>
+    /// Leaves out the diagnostics that stand on the line of an inactive directive which the formatter keeps as written, because
+    /// it can be text of a string in another build (FMT-PIPE-044): their fix corrects them by changing or removing that line,
+    /// so it is not offered (SHARED-FIX-018)
+    /// </summary>
+    /// <param name="document">Document of the diagnostics</param>
+    /// <param name="diagnostics">Diagnostics</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>The remaining diagnostics</returns>
+    private static async Task<ImmutableArray<Diagnostic>> GetDiagnosticsOutsideKeptDirectiveLinesAsync(Document document,
+                                                                                                       ImmutableArray<Diagnostic> diagnostics,
+                                                                                                       CancellationToken cancellationToken)
+    {
+        var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
+
+        return diagnostics.RemoveAll(diagnostic => SyntaxTriviaUtilities.IsInactiveDirective(SyntaxTriviaUtilities.FindTrivia(root,
+                                                                                                                              diagnostic.Location.SourceSpan.Start))
+                                                   && _keptDirectiveVerdicts.GetValue(root.SyntaxTree,
+                                                                                      _ => new StrongBox<bool>(LineEndingUtilities.KeepsDisabledText(root))).Value);
+    }
+
+    /// <summary>
     /// Gets the first fix the provider registers for a diagnostic, before any fix is withheld for a comment
     /// </summary>
     /// <param name="document">Document of the diagnostic</param>
@@ -349,12 +386,21 @@ public abstract class ReihitsuCodeFixProviderBase : CodeFixProvider
     /// Registers nothing in a document that holds a hiding carrier (SHARED-FIX-012), or a tab RH5601 reports, except for the
     /// fix of RH5601 (SHARED-FIX-015), or, for a fix whose result the formatter lays out, in a document with a syntax error
     /// (SHARED-FIX-011). In a document that holds a comment RH5104 reports, a fix is registered only when its result leaves the
-    /// lines of these comments as they are, except for the five fixes the comments do not withhold (SHARED-FIX-017). The
-    /// diagnostics stay reported
+    /// lines of these comments as they are, except for the five fixes the comments do not withhold (SHARED-FIX-017). For a
+    /// diagnostic on a directive line that no fix may change, nothing is registered (SHARED-FIX-018). The diagnostics stay
+    /// reported
     /// </remarks>
     public sealed override async Task RegisterCodeFixesAsync(CodeFixContext context)
     {
         if (await MayOfferFixesAsync(context.Document, context.CancellationToken).ConfigureAwait(false) == false)
+        {
+            return;
+        }
+
+        // The diagnostics of one context share one span, so they stand on the same line
+        if ((await GetDiagnosticsOutsideKeptDirectiveLinesAsync(context.Document,
+                                                                context.Diagnostics,
+                                                                context.CancellationToken).ConfigureAwait(false)).IsEmpty)
         {
             return;
         }
