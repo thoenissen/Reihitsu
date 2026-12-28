@@ -84,6 +84,13 @@ Batch 4, answered by the maintainer with "as recommended": option A.
 
    `main`: RH8108 on `T` in 1; `Documented` not reported; RH8001 on 3. After: RH8108 on `T` in 4; RH8001 on 5; RH8001 on 6.
 
+Batch 5, answered by the maintainer: option A for both, and no further questions in this run — the recommended option holds for every output question still to come.
+
+1. RH8035 and RH8036: batch 4 holds for unions as for classes (question 1 of `29-spec-author.md`).
+2. RH8030: malformed XML in a part inside a marked part changes nothing, so the empty summary of the hand-written part is reported (question 2 of `29-spec-author.md`).
+
+For later output questions of this run: the lead takes the recommended option, records it here as taken under this answer, and lists it in the PR.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -163,4 +170,4 @@ Tests of row 19 done (00db214, 131437f, `27-test-implementer.md`; 51 red; entry 
 
 Batch 4 specified (eb2ed8f, `29-spec-author.md`) and tested (e728dcd, fce8e8c, `30-test-implementer.md`; 79 red with row 19; *Before* of entry 8 confirmed on `main`).
 
-Batch 5 asked, not answered yet: does batch 4 also hold for (1) RH8035 and RH8036 and (2) RH8030 next to malformed XML (*Output questions* in `29-spec-author.md`)? A recommended for both. The lead traced every use of `PartialTypeDocumentation`: no further rule is reached. Next step after the answer: spec author and tests for it, then the implementer.
+Batch 5 answered (A, A). Next step, in parallel: spec author (`31-spec-author.md`, no build) and tests (`32-test-implementer.md`); then implementer for row 19 and batches 4 and 5 (`33-implementer.md`), cleaner (`34-cleaner.md`), spec checker (`35-spec-checker.md`), auditor on the repair since 3a54937 (`36-auditor.md`).
