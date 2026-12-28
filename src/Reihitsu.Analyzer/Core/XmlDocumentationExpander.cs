@@ -66,15 +66,40 @@ internal static class XmlDocumentationExpander
                                                                 SemanticModel semanticModel,
                                                                 CancellationToken cancellationToken)
     {
-        if (PartialMemberUtilities.TryGetParts(declaration, semanticModel, cancellationToken, out var definingPart, out var implementingPart)
-            && PartialMemberUtilities.IsSameDeclaration(declaration, definingPart)
-            && DirectDocumentationSyntaxChecker.HasDocumentationComment(definingPart)
-            && DirectDocumentationSyntaxChecker.HasDocumentationComment(implementingPart))
+        if (IsHiddenDefiningPart(declaration, semanticModel, cancellationToken))
         {
             return GetOwnDocumentation([declaration], semanticModel, cancellationToken)[0];
         }
 
         return GetExpandedDocumentationOfSymbol(GetDeclaredSymbol(declaration, semanticModel, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>
+    /// Gets the expanded documentation the compiler keeps for the symbol of a declaration, or for an extension declaration the
+    /// one it shares, so that asking for it again reads no included file again. It holds the documentation of the declaration and
+    /// of everything the compiler joins with it, such as that of every other part of a partial type, generated or not
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>
+    /// The expanded XML documentation root, or <see langword="null"/> when there is none, when the symbol does not carry it, when
+    /// the compiler discards it because XML in it is malformed, and for a union whose documentation the compiler may fail to
+    /// expand (<see cref="DocumentationAnalysisUtilities.IsUnjudgedUnion"/>)
+    /// </returns>
+    internal static XElement GetKeptDocumentation(MemberDeclarationSyntax declaration,
+                                                  SemanticModel semanticModel,
+                                                  CancellationToken cancellationToken)
+    {
+        if (IsHiddenDefiningPart(declaration, semanticModel, cancellationToken)
+            || DocumentationAnalysisUtilities.IsUnjudgedUnion(declaration, semanticModel, cancellationToken))
+        {
+            return null;
+        }
+
+        return declaration is ExtensionBlockDeclarationSyntax extensionDeclaration
+                   ? ExtensionDocumentation.Get(extensionDeclaration, semanticModel, cancellationToken).Documentation
+                   : GetExpandedDocumentationOfSymbol(GetDeclaredSymbol(declaration, semanticModel, cancellationToken), cancellationToken);
     }
 
     /// <summary>
@@ -216,6 +241,22 @@ internal static class XmlDocumentationExpander
                                     .Where(obj => string.IsNullOrWhiteSpace(obj) == false)
                                     .ToImmutableHashSet(StringComparer.Ordinal)
                    ?? [];
+    }
+
+    /// <summary>
+    /// Determines whether the declaration is the defining part of a partial member with a documentation comment on both parts.
+    /// The compiler gives its symbol the documentation of the implementing part, so its own is kept nowhere
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the symbol of the declaration does not carry its documentation</returns>
+    private static bool IsHiddenDefiningPart(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    {
+        return PartialMemberUtilities.TryGetParts(declaration, semanticModel, cancellationToken, out var definingPart, out var implementingPart)
+               && PartialMemberUtilities.IsSameDeclaration(declaration, definingPart)
+               && DirectDocumentationSyntaxChecker.HasDocumentationComment(definingPart)
+               && DirectDocumentationSyntaxChecker.HasDocumentationComment(implementingPart);
     }
 
     /// <summary>

@@ -154,6 +154,7 @@ internal sealed class ExtensionDocumentation
                            || documentation?.Elements("summary").Any(DocumentationText.HasText) == true
                            || documented.Any(entry => DirectDocumentationSyntaxChecker.GetDirectTags(entry.Declaration, "summary").IsEmpty == false
                                                       || DocumentationText.GetIncludesOfSummaryWithoutText(entry.Declaration,
+                                                                                                           documentation,
                                                                                                            semanticModel,
                                                                                                            cancellationToken).IsEmpty == false);
         var sharedDocumentation = new ExtensionDocumentation(documentation, isDocumented);

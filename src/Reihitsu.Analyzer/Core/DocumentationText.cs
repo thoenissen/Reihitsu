@@ -7,6 +7,8 @@ using System.Xml.Linq;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
+using Reihitsu.Core;
+
 namespace Reihitsu.Analyzer.Core;
 
 /// <summary>
@@ -46,7 +48,8 @@ internal static class DocumentationText
     /// <returns>The elements without text in source order</returns>
     /// <remarks>
     /// The written content is judged first. Only for the elements without written text are the <c>&lt;include&gt;</c> elements in
-    /// them expanded, all of them together
+    /// them expanded, all of them together, and only when the documentation the symbol keeps does not show already that every
+    /// element has text
     /// </remarks>
     internal static ImmutableArray<XmlNodeSyntax> GetElementsWithoutText(MemberDeclarationSyntax declaration,
                                                                          string tagName,
@@ -57,14 +60,25 @@ internal static class DocumentationText
 
         foreach (var element in DirectDocumentationSyntaxChecker.GetDirectTags(declaration, tagName))
         {
-            if (HasWrittenText(element, out var includes) == false)
+            if (HasWrittenText(element, out var nestedIncludes) == false)
             {
-                candidates.Add((element, includes));
+                candidates.Add((element, nestedIncludes));
             }
         }
 
-        var includedContents = XmlDocumentationExpander.GetIncludedContents(candidates.SelectMany(static candidate => candidate.Includes)
-                                                                                      .ToImmutableArray(),
+        var includes = candidates.SelectMany(static candidate => candidate.Includes)
+                                 .ToImmutableArray();
+
+        if (includes.IsEmpty == false
+            && candidates.Exists(static candidate => candidate.Includes.IsEmpty == false && HasIncludeInOtherLetterCase(candidate.Element)) == false
+            && HasOnlyElementsWithText(XmlDocumentationExpander.GetKeptDocumentation(declaration, semanticModel, cancellationToken), tagName))
+        {
+            return candidates.Where(static candidate => candidate.Includes.IsEmpty)
+                             .Select(static candidate => candidate.Element)
+                             .ToImmutableArray();
+        }
+
+        var includedContents = XmlDocumentationExpander.GetIncludedContents(includes,
                                                                             semanticModel,
                                                                             cancellationToken);
 
@@ -85,25 +99,42 @@ internal static class DocumentationText
                                                                           SemanticModel semanticModel,
                                                                           CancellationToken cancellationToken)
     {
-        return GetElementsWithoutText(declaration,
-                                      SummaryTagName,
-                                      semanticModel,
-                                      cancellationToken).AddRange(GetIncludesOfSummaryWithoutText(declaration,
-                                                                                                  semanticModel,
-                                                                                                  cancellationToken));
+        var summaries = GetElementsWithoutText(declaration, SummaryTagName, semanticModel, cancellationToken);
+
+        if (DirectDocumentationSyntaxChecker.GetDirectTags(declaration, IncludeTagName).IsEmpty)
+        {
+            return summaries;
+        }
+
+        return summaries.AddRange(GetIncludesOfSummaryWithoutText(declaration,
+                                                                  XmlDocumentationExpander.GetKeptDocumentation(declaration,
+                                                                                                                semanticModel,
+                                                                                                                cancellationToken),
+                                                                  semanticModel,
+                                                                  cancellationToken));
     }
 
     /// <summary>
     /// Gets the top-level <c>&lt;include&gt;</c> elements that bring in a <c>&lt;summary&gt;</c> element without text at the top level
     /// </summary>
     /// <param name="declaration">Declaration</param>
+    /// <param name="expandedDocumentation">
+    /// Expanded documentation that holds at least that of the declaration, or <see langword="null"/>. The elements are expanded
+    /// on their own only when it does not show that every summary has text
+    /// </param>
     /// <param name="semanticModel">Semantic model</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The <c>&lt;include&gt;</c> elements in source order</returns>
     internal static ImmutableArray<XmlNodeSyntax> GetIncludesOfSummaryWithoutText(MemberDeclarationSyntax declaration,
+                                                                                  XElement expandedDocumentation,
                                                                                   SemanticModel semanticModel,
                                                                                   CancellationToken cancellationToken)
     {
+        if (HasOnlyElementsWithText(expandedDocumentation, SummaryTagName))
+        {
+            return [];
+        }
+
         var includes = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, IncludeTagName);
         var includedContents = XmlDocumentationExpander.GetIncludedContents(includes, semanticModel, cancellationToken);
 
@@ -122,19 +153,61 @@ internal static class DocumentationText
     /// <returns><see langword="true"/> if anything in the content counts as text, at any depth</returns>
     internal static bool HasText(XElement element)
     {
-        return element == null
-               || element.DescendantNodes()
-                         .Any(static node => node switch
-                                             {
-                                                 XText text => HasTextCharacter(text.Value),
-                                                 XElement nested => StandsForText(nested.Name.Namespace == XNamespace.None
-                                                                                      ? nested.Name.LocalName
-                                                                                      : null,
-                                                                                  nested.Attributes()
-                                                                                        .Any(HasTextValue),
-                                                                                  nested.Nodes().Any()),
-                                                 _ => false
-                                             });
+        return element == null || HasText(element, static text => text);
+    }
+
+    /// <summary>
+    /// Determines whether the content of an element has text, as the compiler writes it
+    /// </summary>
+    /// <param name="element">Element read with its white space</param>
+    /// <param name="getJudgedText">Gets the part of a text or of the value of an attribute that is judged</param>
+    /// <returns><see langword="true"/> if anything in the judged content counts as text, at any depth</returns>
+    private static bool HasText(XElement element, Func<string, string> getJudgedText)
+    {
+        return element.DescendantNodes()
+                      .Any(node => node switch
+                                   {
+                                       XText text => HasTextCharacter(getJudgedText(text.Value)),
+                                       XElement nested => StandsForText(nested.Name.Namespace == XNamespace.None
+                                                                            ? nested.Name.LocalName
+                                                                            : null,
+                                                                        nested.Attributes()
+                                                                              .Any(attribute => HasTextCharacter(getJudgedText(GetShownValue(attribute)))),
+                                                                        nested.Nodes().Any()),
+                                       _ => false
+                                   });
+    }
+
+    /// <summary>
+    /// Determines whether the expanded documentation of a whole declaration shows that each of its top-level elements with the
+    /// specified tag name has text, the written ones and those that are brought in
+    /// </summary>
+    /// <param name="expandedDocumentation">Expanded documentation, or <see langword="null"/> when there is none to judge by</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
+    /// <returns><see langword="false"/> if an element has no text or may have none</returns>
+    /// <remarks>
+    /// The compiler may keep the <c>*</c> that starts a line of a <c>/** */</c> comment, which is no text. Its output does not
+    /// tell that one from a <c>*</c> in the text, so an element whose only text is <c>*</c> stays undecided here
+    /// </remarks>
+    private static bool HasOnlyElementsWithText(XElement expandedDocumentation, string tagName)
+    {
+        return expandedDocumentation?.Elements(tagName)
+                                    .All(static element => HasText(element, static text => text.Replace("*", string.Empty))) == true;
+    }
+
+    /// <summary>
+    /// Determines whether an <c>include</c> element in another letter case, such as <c>&lt;Include&gt;</c>, stands in an element.
+    /// The compiler expands it as well, but what it brings in does not count for the element (SHARED-DOC-010), and the expanded
+    /// documentation does not tell that content from the rest
+    /// </summary>
+    /// <param name="element">Element</param>
+    /// <returns><see langword="true"/> if there is one at any depth</returns>
+    private static bool HasIncludeInOtherLetterCase(XmlNodeSyntax element)
+    {
+        return element.DescendantNodes()
+                      .OfType<XmlNodeSyntax>()
+                      .Select(XmlDocumentationElementOrderingUtilities.GetTagName)
+                      .Any(static name => name != IncludeTagName && string.Equals(name, IncludeTagName, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
@@ -213,7 +286,9 @@ internal static class DocumentationText
     /// Determines whether the value of a written attribute has a character that counts as text. The parser keeps the part of a
     /// <c>cref</c> or <c>name</c> value that is no C# name as skipped tokens, which belong to the value as well.
     /// It reads a <c>cref</c> value as text exactly when the value is written with a prefix, such as <c>T:</c>; in front of every
-    /// other one, such as <c>::</c>, the compiler writes the prefix itself
+    /// other one, such as <c>::</c>, the compiler writes the prefix itself. The value of an identifier leaves out the
+    /// <c>@</c> of a verbatim prefix, which the compiler writes when no identifier stands behind it, so the <c>@</c> is looked for
+    /// as it is written; with an identifier behind it, the value has text anyway
     /// </summary>
     /// <param name="attribute">Attribute</param>
     /// <returns><see langword="true"/> if the value has text</returns>
@@ -227,19 +302,19 @@ internal static class DocumentationText
         return attribute.DescendantTokens(descendIntoTrivia: true)
                         .Any(token => token.SpanStart >= attribute.StartQuoteToken.Span.End
                                       && token.Span.End <= attribute.EndQuoteToken.SpanStart
-                                      && HasTextCharacter(token.ValueText));
+                                      && (HasTextCharacter(token.ValueText) || token.Text.Contains("@")));
     }
 
     /// <summary>
-    /// Determines whether the value of an attribute has a character that counts as text, as the compiler writes it
+    /// Gets the part of the value of an attribute that is judged, as the compiler writes it
     /// </summary>
     /// <param name="attribute">Attribute</param>
-    /// <returns><see langword="true"/> if the value has text</returns>
-    private static bool HasTextValue(XAttribute attribute)
+    /// <returns>The value, for a <c>cref</c> attribute without the prefix</returns>
+    private static string GetShownValue(XAttribute attribute)
     {
-        return HasTextCharacter(attribute.Name == CrefAttributeName
-                                    ? GetCrefWithoutPrefix(attribute.Value)
-                                    : attribute.Value);
+        return attribute.Name == CrefAttributeName
+                   ? GetCrefWithoutPrefix(attribute.Value)
+                   : attribute.Value;
     }
 
     /// <summary>
