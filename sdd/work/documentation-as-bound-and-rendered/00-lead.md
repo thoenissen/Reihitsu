@@ -160,3 +160,7 @@ Spec check done (0b84865, `26-spec-checker.md`): one finding, decided in row 19.
 Change doc written (2a5a2cb, `28-spec-author.md`), its second example of entry 7 not run; the running test implementer takes that example and the RH8031 keyword cases too.
 
 Tests of row 19 done (00db214, 131437f, `27-test-implementer.md`; 51 red; entry 7 confirmed on `main`). Batch 4 answered (A). Next step, in parallel: spec author for SHARED-DOC-026 and the change doc (`29-spec-author.md`, no build) and tests (`30-test-implementer.md`); then implementer for row 19 and batch 4 (`31-implementer.md`), cleaner (`32-cleaner.md`), spec checker (`33-spec-checker.md`), auditor on the repair since 3a54937 (`34-auditor.md`).
+
+Batch 4 specified (eb2ed8f, `29-spec-author.md`) and tested (e728dcd, fce8e8c, `30-test-implementer.md`; 79 red with row 19; *Before* of entry 8 confirmed on `main`).
+
+Batch 5 asked, not answered yet: does batch 4 also hold for (1) RH8035 and RH8036 and (2) RH8030 next to malformed XML (*Output questions* in `29-spec-author.md`)? A recommended for both. The lead traced every use of `PartialTypeDocumentation`: no further rule is reached. Next step after the answer: spec author and tests for it, then the implementer.
