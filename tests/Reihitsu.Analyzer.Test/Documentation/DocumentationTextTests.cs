@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
+using Microsoft.CodeAnalysis;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Reihitsu.Analyzer.Test.Base;
@@ -161,6 +162,45 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                              "<x:see xmlns:x=\"urn:x\">Text</x:see>"
                                                          ];
 
+    /// <summary>
+    /// Contents of an element with the start of a verbatim identifier, <c>@</c>, that no identifier follows, and the contents next to
+    /// them, each with whether the element is reported. The compiler accepts most of them only in the documentation mode
+    /// <see cref="DocumentationMode.Parse"/>
+    /// </summary>
+    private static readonly (string Content, bool IsReported)[] _contentsWithVerbatimPrefix = [
+                                                                                                  ("<see cref=\"@\"/>", false),
+                                                                                                  ("<see cref=\"@\"></see>", false),
+                                                                                                  ("<see cref=\"@@\"/>", false),
+                                                                                                  ("<see cref=\" @ \"/>", false),
+                                                                                                  ("<see cref=\"@ @\"/>", false),
+                                                                                                  ("<see cref=\"&#x200B;@\"/>", false),
+                                                                                                  ("<see cref=\"@&#xAD;\"/>", false),
+                                                                                                  ("<see cref=\"&#x7F;@@&#x200B;\"/>", false),
+                                                                                                  ("<see cref=\"&#64;\"/>", false),
+                                                                                                  ("<para><see cref=\"@\"/></para>", false),
+                                                                                                  ("<seealso cref=\"@\"/>", false),
+                                                                                                  ("<a cref=\"@\"/>", false),
+                                                                                                  ("<paramref cref=\"@\"/>", false),
+                                                                                                  ("<paramref cref=\"@\"> </paramref>", false),
+                                                                                                  ("<typeparamref cref=\"@\"/>", false),
+                                                                                                  ("<see cref=\"!:@\"/>", false),
+                                                                                                  ("<see cref=\"T:@\"/>", false),
+                                                                                                  ("<see cref=\"@string\"/>", false),
+                                                                                                  ("<see cref=\"@Unknown\"/>", false),
+                                                                                                  ("<see cref=\"@.\"/>", false),
+                                                                                                  ("<see cref=\"@&#x3164;\"/>", false),
+                                                                                                  ("<see langword=\"@\"/>", false),
+                                                                                                  ("<paramref name=\"@\"/>", false),
+                                                                                                  ("<see cref=\"@\"> </see>", true),
+                                                                                                  ("<see cref=\"@\"><c></c></see>", true),
+                                                                                                  ("<see cref=\"&#x200B;\"/>", true),
+                                                                                                  ("<see cref=\"T:&#x200B;\"/>", true),
+                                                                                                  ("<c cref=\"@\"/>", true),
+                                                                                                  ("<SEE cref=\"@\"/>", true),
+                                                                                                  ("<x:see xmlns:x=\"urn:x\" cref=\"@\"/>", true),
+                                                                                                  ("<see xmlns=\"urn:x\" cref=\"@\"/>", true)
+                                                                                              ];
+
     #endregion // Fields
 
     #region Properties
@@ -174,6 +214,15 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
     /// The arguments of a test of each content with text
     /// </summary>
     private static IEnumerable<object[]> ContentsWithText => _contentsWithText.Select(static content => new object[] { content });
+
+    /// <summary>
+    /// The arguments of a test of each content with the start of a verbatim identifier
+    /// </summary>
+    private static IEnumerable<object[]> ContentsWithVerbatimPrefix => _contentsWithVerbatimPrefix.Select(static entry => new object[]
+                                                                                                                          {
+                                                                                                                              entry.Content,
+                                                                                                                              entry.IsReported
+                                                                                                                          });
 
     #endregion // Properties
 
@@ -590,6 +639,86 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
+    /// Verifies that a cref value that is only the start of a verbatim identifier counts as text, because the compiler writes it into
+    /// the documentation, in every element and only there where another value does
+    /// </summary>
+    /// <param name="content">Content of the element</param>
+    /// <param name="isReported">Whether the content is without text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ContentsWithVerbatimPrefix))]
+    [Requirement("SHARED-DOC-010")]
+    public async Task VerifyVerbatimPrefixWithoutIdentifierCountsAsText(string content, bool isReported)
+    {
+        await VerifyRuleInParseMode("RH8030", $"/// {Mark("RH8030", $"<summary>{content}</summary>", isReported)}\npublic class C;");
+    }
+
+    /// <summary>
+    /// Verifies that every rule that asks an element for text judges a written start of a verbatim identifier alike
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8111")]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("SHARED-DOC-014")]
+    public async Task VerifyEveryRuleJudgesVerbatimPrefixAlike(string diagnosticId)
+    {
+        await VerifyRuleInParseMode(diagnosticId,
+                                    string.Concat(_contentsWithVerbatimPrefix.Select(static (entry, index) => CreateDeclarations(entry.Content,
+                                                                                                                                 index,
+                                                                                                                                 entry.IsReported))));
+    }
+
+    /// <summary>
+    /// Verifies that every rule judges the start of a verbatim identifier that an include element inside the element brings in as a
+    /// written one
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8111")]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("SHARED-DOC-014")]
+    public async Task VerifyIncludedVerbatimPrefixIsJudgedAsWrittenOne(string diagnosticId)
+    {
+        await VerifyRuleInParseMode(diagnosticId,
+                                    string.Concat(_contentsWithVerbatimPrefix.Select(static (entry,
+                                                                                             index) => CreateDeclarations($"<include file='docs.xml' path='doc/content{index}/summary/*'/>",
+                                                                                                                          index,
+                                                                                                                          entry.IsReported))),
+                                    CreateVerbatimPrefixDocumentation());
+    }
+
+    /// <summary>
+    /// Verifies that a summary with the start of a verbatim identifier that an include element brings in as a whole is judged as a
+    /// written one
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("RH8030-003")]
+    [Requirement("RH8031-002")]
+    public async Task VerifyIncludedSummaryWithVerbatimPrefixIsJudgedAsWrittenOne(string diagnosticId)
+    {
+        await VerifyRuleInParseMode(diagnosticId,
+                                    string.Concat(_contentsWithVerbatimPrefix.Select(static (entry, index) => CreateIncludingDeclarations(index,
+                                                                                                                                          entry.IsReported))),
+                                    CreateVerbatimPrefixDocumentation());
+    }
+
+    /// <summary>
     /// Verifies that the stars that start the lines of a block documentation comment are no text, also inside nested markup and a
     /// CDATA section, while another star is
     /// </summary>
@@ -862,6 +991,31 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                  }
 
                  """;
+    }
+
+    /// <summary>
+    /// Writes the included file with a summary for each content with the start of a verbatim identifier
+    /// </summary>
+    /// <returns>The content of the file</returns>
+    private static string CreateVerbatimPrefixDocumentation()
+    {
+        return $"<doc>{string.Concat(_contentsWithVerbatimPrefix.Select(static (entry, index) => $"<content{index}><summary>{entry.Content}</summary></content{index}>\n"))}</doc>";
+    }
+
+    /// <summary>
+    /// Verifies one rule as <see cref="DocumentationRulesTestsBase.VerifyRule"/> does, in the documentation mode
+    /// <see cref="DocumentationMode.Parse"/>, in which the compiler reports no error in a cref value
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule</param>
+    /// <param name="source">Source with the marked diagnostics</param>
+    /// <param name="documentation">Content of the file <c>docs.xml</c>, or <see langword="null"/> without an included file</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyRuleInParseMode(string diagnosticId, string source, string documentation = null)
+    {
+        await VerifyRule(diagnosticId,
+                         source,
+                         documentation,
+                         configure: static test => test.SolutionTransforms.Add(ApplyDocumentationModeParseToTestProject));
     }
 
     #endregion // Methods
