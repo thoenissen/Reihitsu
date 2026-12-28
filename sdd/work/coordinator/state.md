@@ -8,6 +8,8 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Decisions
 
+- 2026-12-28 #2529: placed in 1.11.0 (triage 1A), a run of its own after #1092.
+
 - 2026-12-27 #2520, #2521, #2522: placed in 1.11.0 (triage 1A). #2520 and #2522 are runs of their own with no predecessors; #2521 runs after #2522.
 
 - 2026-12-27 #2514, #2515, #2516: placed in 1.11.0 (triage 1A). #2514 and #2515 are runs of their own with no predecessors; #2516 runs after #2515.
@@ -20,10 +22,14 @@ Runs in progress: none.
 
 Start-now set (given 2026-12-28 (j)): `/squad #2520`, `/squad #2521`.
 
+Added by triage (k): after #1092 merges → `/squad #2529` (`shared/element-documentation.md`).
+
 After-merge list:
 - after #2520 merges → `/squad #1092`. Both use `shared/element-documentation.md`: #1092 changes SHARED-DOC-002, and #2520 extends the SHARED-DOC-028 withhold check. #2520 goes first as the smaller run and a critical bug.
 
 ## Status
+
+Status 2026-12-28 (l): triage (k) answered 1A; milestone set and comment posted on #2529.
 
 Status 2026-12-28 (k): triage asked (question 1, placements): #2529 → 1.11.0, own run after #1092 (both edit `shared/element-documentation.md`: SHARED-DOC-017 vs SHARED-DOC-002). Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (j) — #2527 (#2520); #2521 in progress (PR #2528); `batch` applies them.
 
@@ -49,4 +55,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-Apply the maintainer's answer to triage question 1 of (k) (milestone, comment, `Decisions`, `Plan`); then `/coordinator batch`.
+`/coordinator batch`: apply the merge since (j) (#2527 for #2520; #1092 is now unblocked) and the triage addition of (k); #2521 is in progress (PR #2528).
