@@ -8,7 +8,7 @@
 
 ## Maintainer answers
 
-_None._
+- Standing answer for this run, given in the chat during repair round 1: the maintainer is not reachable; for any question that comes up, the lead's recommendation is taken. Record each such question here with its options and the recommendation taken, and name it in the final message; do not stop to wait.
 
 ## Decisions taken
 
