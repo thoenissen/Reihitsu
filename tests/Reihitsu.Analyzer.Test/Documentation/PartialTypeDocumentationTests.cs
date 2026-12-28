@@ -50,7 +50,190 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                                                                     ]
                                                                 ];
 
+    /// <summary>
+    /// The elements of <see cref="ElementsWithoutText"/> and those of the rule for return values, which no type can have
+    /// </summary>
+    private static IEnumerable<object[]> MemberElementsWithoutText => [
+                                                                          .. ElementsWithoutText,
+                                                                          ["RH8106", "<returns></returns>"],
+                                                                          [
+                                                                              "RH8106",
+                                                                              "<returns><include file='docs.xml' path='doc/markup/*'/></returns>"
+                                                                          ]
+                                                                      ];
+
+    /// <summary>
+    /// The elements of <see cref="MemberElementsWithoutText"/>, for a member of an extension declaration, and the summaries without
+    /// text of the extension declaration itself
+    /// </summary>
+    private static IEnumerable<object[]> ExtensionElementsWithoutText => [
+                                                                             .. MemberElementsWithoutText,
+                                                                             ["RH8031", "<summary></summary>"],
+                                                                             [
+                                                                                 "RH8031",
+                                                                                 "<summary><include file='docs.xml' path='doc/markup/*'/></summary>"
+                                                                             ],
+                                                                             ["RH8031", "<include file='docs.xml' path='doc/empty/*'/>"]
+                                                                         ];
+
     #endregion // Properties
+
+    #region Methods
+
+    /// <summary>
+    /// Gets members and nested types of a class <c>C</c>, with the comment on each kind of declaration the rule checks
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule</param>
+    /// <param name="comment">Content of the documentation comments</param>
+    /// <returns>The members</returns>
+    private static string GetMembers(string diagnosticId, string comment)
+    {
+        return diagnosticId switch
+               {
+                   "RH8030" => $$"""
+                                 /// {{comment}}
+                                 public C() { }
+
+                                 /// {{comment}}
+                                 ~C() { }
+
+                                 /// {{comment}}
+                                 public void Method() { }
+
+                                 /// {{comment}}
+                                 public int Property { get; set; }
+
+                                 /// {{comment}}
+                                 public int this[int a] => a;
+
+                                 /// {{comment}}
+                                 public int First, Second;
+
+                                 /// {{comment}}
+                                 public event System.Action Raised;
+
+                                 /// {{comment}}
+                                 public static C operator +(C a, C b) => a;
+
+                                 /// {{comment}}
+                                 public static implicit operator int(C a) => 0;
+
+                                 /// {{comment}}
+                                 public delegate void Handler();
+
+                                 /// {{comment}}
+                                 public enum Kind
+                                 {
+                                     /// {{comment}}
+                                     None
+                                 }
+
+                                 /// {{comment}}
+                                 public class Nested
+                                 {
+                                     /// {{comment}}
+                                     public struct Inner
+                                     {
+                                         /// {{comment}}
+                                         public void Method() { }
+                                     }
+                                 }
+
+                                 /// {{comment}}
+                                 public partial class Parts { }
+
+                                 /// {{comment}}
+                                 public partial class Parts { }
+                                 """,
+                   "RH8104" => $$"""
+                                 /// {{comment}}
+                                 public C(int a) { }
+
+                                 /// {{comment}}
+                                 public void Method(int a) { }
+
+                                 /// {{comment}}
+                                 public int this[int a] => a;
+
+                                 /// {{comment}}
+                                 public static C operator +(C a, C b) => a;
+
+                                 /// {{comment}}
+                                 public static implicit operator int(C a) => 0;
+
+                                 /// {{comment}}
+                                 public delegate void Handler(int a);
+
+                                 /// {{comment}}
+                                 public class Nested(int a)
+                                 {
+                                     /// {{comment}}
+                                     public void Method(int a) { }
+                                 }
+                                 """,
+                   "RH8106" => $$"""
+                                 /// {{comment}}
+                                 public int Method() => 0;
+
+                                 /// {{comment}}
+                                 public static C operator +(C a, C b) => a;
+
+                                 /// {{comment}}
+                                 public static implicit operator int(C a) => 0;
+
+                                 /// {{comment}}
+                                 public delegate int Handler();
+
+                                 public class Nested
+                                 {
+                                     /// {{comment}}
+                                     public int Method() => 0;
+                                 }
+                                 """,
+                   "RH8111" => $$"""
+                                 /// {{comment}}
+                                 public void Method<T>() { }
+
+                                 /// {{comment}}
+                                 public delegate void Handler<T>();
+
+                                 /// {{comment}}
+                                 public class Nested<T>
+                                 {
+                                     /// {{comment}}
+                                     public void Method<T1>() { }
+                                 }
+                                 """,
+                   _ => throw new ArgumentOutOfRangeException(nameof(diagnosticId))
+               };
+    }
+
+    /// <summary>
+    /// Gets an extension declaration with the comment on itself for the rule that checks extension declarations, and on its member
+    /// for every other rule
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule</param>
+    /// <param name="comment">Content of the documentation comment</param>
+    /// <param name="methodName">Name of the member</param>
+    /// <returns>The extension declaration</returns>
+    private static string GetExtension(string diagnosticId, string comment, string methodName)
+    {
+        const string withText = "<summary>Text</summary>";
+        var isExtensionChecked = diagnosticId == "RH8031";
+        var extensionComment = isExtensionChecked ? comment : withText;
+        var memberComment = isExtensionChecked ? withText : comment;
+
+        return $$"""
+                 /// {{extensionComment}}
+                 extension(string value)
+                 {
+                     /// {{memberComment}}
+                     public int {{methodName}}<T>(int a) => a;
+                 }
+                 """;
+    }
+
+    #endregion // Methods
 
     #region Tests
 
@@ -1844,6 +2027,226 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                               """;
 
         await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that an element without text is not reported on a member or a nested type inside a part that carries the GeneratedCode
+    /// attribute, while the same code is reported in a hand-written part next to one that carries it
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="element">Element without text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(MemberElementsWithoutText))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("RH8030-001")]
+    [Requirement("RH8030-003")]
+    [Requirement("RH8104-001")]
+    [Requirement("RH8106-001")]
+    [Requirement("RH8111-001")]
+    public async Task VerifyElementWithoutTextInsidePartWithGeneratedCodeAttributeIsNotReported(string diagnosticId, string element)
+    {
+        var markedElement = $"{{|{diagnosticId}:{element}|}}";
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       namespace InMarkedPart
+                       {
+                           public partial class C { }
+
+                           [GeneratedCode("Generator", "1.0")]
+                           public partial class C
+                           {
+                               {{GetMembers(diagnosticId, element)}}
+                           }
+                       }
+
+                       namespace InHandWrittenPart
+                       {
+                           public partial class C
+                           {
+                               {{GetMembers(diagnosticId, markedElement)}}
+                           }
+
+                           [GeneratedCode("Generator", "1.0")]
+                           public partial class C { }
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies that a part of a nested type is not reported when it lies in a part of the outer type that carries the GeneratedCode
+    /// attribute, or carries it itself in a hand-written part, while the hand-written part next to it is
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="element">Element without text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ElementsWithoutText))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    [Requirement("RH8030-001")]
+    [Requirement("RH8030-003")]
+    [Requirement("RH8104-001")]
+    [Requirement("RH8111-001")]
+    public async Task VerifyElementWithoutTextOnPartOfNestedTypeIsReportedOnlyInHandWrittenPart(string diagnosticId, string element)
+    {
+        var markedElement = $"{{|{diagnosticId}:{element}|}}";
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public partial class MarkedOuterPart
+                       {
+                           /// {{markedElement}}
+                           public partial class Nested<T>(int a) { }
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class MarkedOuterPart
+                       {
+                           /// {{element}}
+                           public partial class Nested<T>
+                           {
+                               /// {{element}}
+                               public void Method<T1>(int a) { }
+                           }
+                       }
+
+                       public partial class MarkedNestedPart
+                       {
+                           /// {{markedElement}}
+                           public partial class Nested<T>(int a)
+                           {
+                               /// {{markedElement}}
+                               public void HandWritten<T1>(int a) { }
+                           }
+
+                           /// {{element}}
+                           [GeneratedCode("Generator", "1.0")]
+                           public partial class Nested<T>
+                           {
+                               /// {{element}}
+                               public void Method<T1>(int a) { }
+                           }
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies that an element without text is not reported on an extension declaration, or on its member, inside a part that carries
+    /// the GeneratedCode attribute, while the same code in a hand-written part is, also when both parts hold the declaration
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="element">Element without text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ExtensionElementsWithoutText))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("RH8030-001")]
+    [Requirement("RH8030-003")]
+    [Requirement("RH8031-002")]
+    [Requirement("RH8104-001")]
+    [Requirement("RH8106-001")]
+    [Requirement("RH8111-001")]
+    public async Task VerifyElementWithoutTextOnExtensionInsidePartWithGeneratedCodeAttributeIsNotReported(string diagnosticId, string element)
+    {
+        var markedElement = $"{{|{diagnosticId}:{element}|}}";
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public static partial class InMarkedPart { }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InMarkedPart
+                       {
+                           {{GetExtension(diagnosticId, element, "Method")}}
+                       }
+
+                       public static partial class InHandWrittenPart
+                       {
+                           {{GetExtension(diagnosticId, markedElement, "Method")}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InHandWrittenPart { }
+
+                       public static partial class InBothParts
+                       {
+                           {{GetExtension(diagnosticId, markedElement, "HandWritten")}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InBothParts
+                       {
+                           {{GetExtension(diagnosticId, element, "Method")}}
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies that no rule that asks for text reports an element of a type, a member, a nested type, or an extension declaration in
+    /// the parts that carry the GeneratedCode attribute, when each declaration has every element without text at once
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8111")]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    public async Task VerifyDeclarationsWithoutTextInPartsWithGeneratedCodeAttributeAreNotReported(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// <summary>Buffer</summary>
+                              /// <typeparam name="T">Element</typeparam>
+                              /// <param name="size">Size</param>
+                              public partial class Buffer<T>(int size) { }
+
+                              /// <summary></summary>
+                              /// <typeparam name="T"></typeparam>
+                              /// <param name="size"></param>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class Buffer<T>
+                              {
+                                  /// <summary></summary>
+                                  /// <typeparam name="TItem"></typeparam>
+                                  /// <param name="start"></param>
+                                  /// <returns></returns>
+                                  public int Count<TItem>(int start) => 0;
+
+                                  /// <summary></summary>
+                                  public class Entry { }
+                              }
+
+                              /// <summary>Extensions</summary>
+                              public static partial class Extensions { }
+
+                              [GeneratedCode("Generator", "1.0")]
+                              public static partial class Extensions
+                              {
+                                  /// <summary></summary>
+                                  extension(string value) { }
+
+                                  /// <include file='empty.xml' path='doc/*'/>
+                                  extension(int value) { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId,
+                         source,
+                         configure: static test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("empty.xml",
+                                                                                                                    "<doc><summary></summary></doc>")));
     }
 
     #endregion // Tests
