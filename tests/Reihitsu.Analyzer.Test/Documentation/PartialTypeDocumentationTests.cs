@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -13,6 +14,44 @@ namespace Reihitsu.Analyzer.Test.Documentation;
 [TestClass]
 public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
 {
+    #region Constants
+
+    /// <summary>
+    /// The included file of the elements without text
+    /// </summary>
+    private const string DocumentationWithoutText = """
+                                                    <doc>
+                                                        <empty><summary></summary></empty>
+                                                        <markup><para/></markup>
+                                                    </doc>
+                                                    """;
+
+    #endregion // Constants
+
+    #region Properties
+
+    /// <summary>
+    /// The rules that ask an element of a type for text, each with the elements without text: a written one, one whose content is
+    /// brought in, and for the summary one that is brought in as a whole
+    /// </summary>
+    private static IEnumerable<object[]> ElementsWithoutText => [
+                                                                    ["RH8030", "<summary></summary>"],
+                                                                    ["RH8030", "<summary><include file='docs.xml' path='doc/markup/*'/></summary>"],
+                                                                    ["RH8030", "<include file='docs.xml' path='doc/empty/*'/>"],
+                                                                    ["RH8104", "<param name=\"a\"></param>"],
+                                                                    [
+                                                                        "RH8104",
+                                                                        "<param name=\"a\"><include file='docs.xml' path='doc/markup/*'/></param>"
+                                                                    ],
+                                                                    ["RH8111", "<typeparam name=\"T\"></typeparam>"],
+                                                                    [
+                                                                        "RH8111",
+                                                                        "<typeparam name=\"T\"><include file='docs.xml' path='doc/markup/*'/></typeparam>"
+                                                                    ]
+                                                                ];
+
+    #endregion // Properties
+
     #region Tests
 
     /// <summary>
@@ -1667,6 +1706,144 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                                       """;
 
         await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", generatedParts));
+    }
+
+    /// <summary>
+    /// Verifies that an element without text is not reported on a part that carries the GeneratedCode attribute, whichever part is
+    /// written first, while the same element on the hand-written part next to it is
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="element">Element without text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ElementsWithoutText))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    public async Task VerifyElementWithoutTextOnPartWithGeneratedCodeAttributeIsNotReported(string diagnosticId, string element)
+    {
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       /// <remarks>Remarks</remarks>
+                       public partial class Behind<T>(int a) { }
+
+                       /// {{element}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class Behind<T> { }
+
+                       /// {{element}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class InFront<T> { }
+
+                       /// <remarks>Remarks</remarks>
+                       public partial class InFront<T>(int a) { }
+
+                       /// {|{{diagnosticId}}:{{element}}|}
+                       public partial class Both<T>(int a) { }
+
+                       /// {{element}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class Both<T> { }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies that an element without text is reported on a hand-written part next to one that carries the GeneratedCode attribute,
+    /// and on each part when none carries it
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="element">Element without text</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ElementsWithoutText))]
+    [Requirement("RH8030-001")]
+    [Requirement("RH8030-003")]
+    [Requirement("RH8104-001")]
+    [Requirement("RH8111-001")]
+    public async Task VerifyElementWithoutTextOnHandWrittenPartIsReported(string diagnosticId, string element)
+    {
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       /// {|{{diagnosticId}}:{{element}}|}
+                       public partial class HandWritten<T>(int a) { }
+
+                       /// <summary>Text</summary>
+                       /// <typeparam name="T">Text</typeparam>
+                       /// <param name="a">Text</param>
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class HandWritten<T> { }
+
+                       /// <remarks>Remarks</remarks>
+                       public partial class Unmarked<T>(int a) { }
+
+                       /// {|{{diagnosticId}}:{{element}}|}
+                       public partial class Unmarked<T> { }
+
+                       /// {|{{diagnosticId}}:{{element}}|}
+                       public partial class Each<T>(int a) { }
+
+                       /// {|{{diagnosticId}}:{{element}}|}
+                       public partial class Each<T> { }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies for every other kind of partial type that a summary without text is reported on the hand-written part and not on the
+    /// one that carries the GeneratedCode attribute
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    public async Task VerifySummaryWithoutTextOnPartWithGeneratedCodeAttributeOfEveryKindIsNotReported(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial struct S { }
+
+                              /// <summary></summary>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial struct S { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial interface I { }
+
+                              /// <summary></summary>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial interface I { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial record R { }
+
+                              /// <summary></summary>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial record R { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial record struct V { }
+
+                              /// <summary></summary>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial record struct V { }
+
+                              /// {|RH8030:<summary></summary>|}
+                              public partial union U(int, string);
+
+                              /// <summary></summary>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial union U { }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
     }
 
     #endregion // Tests

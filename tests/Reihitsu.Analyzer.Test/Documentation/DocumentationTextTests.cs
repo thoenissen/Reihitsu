@@ -228,9 +228,19 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
     /// The rules that ask an element for text, each with the line starts of a block comment: a star on every line, a star only inside
     /// the elements, and two stars on every line
     /// </summary>
-    private static IEnumerable<object[]> BlockCommentLineStarts => from diagnosticId in new[] { "RH8030", "RH8031", "RH8104", "RH8106", "RH8111" }
-                                                                   from lineStarts in new[] { (" * ", " * "), ("   ", " * "), (" ** ", " ** ") }
-                                                                   select new object[] { diagnosticId, lineStarts.Item1, lineStarts.Item2 };
+    private static IEnumerable<object[]> BlockCommentLineStarts => new[]
+                                                                   {
+                                                                       "RH8030",
+                                                                       "RH8031",
+                                                                       "RH8104",
+                                                                       "RH8106",
+                                                                       "RH8111"
+                                                                   }.SelectMany(static diagnosticId => new object[][]
+                                                                                                       {
+                                                                                                           [diagnosticId, " * ", " * "],
+                                                                                                           [diagnosticId, "   ", " * "],
+                                                                                                           [diagnosticId, " ** ", " ** "]
+                                                                                                       });
 
     #endregion // Properties
 
