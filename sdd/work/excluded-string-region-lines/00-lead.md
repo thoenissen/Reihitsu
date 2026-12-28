@@ -25,11 +25,13 @@ Earlier decision, recorded in the issue and in FMT-TAB-002: tabs in region names
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author (01) | Is declaring the shape unsupported an option (escalation 10)? | No, not asked | It would delete no special case: FMT-PIPE-043's check stays needed for strings without directive lines, and a shape that deletes nothing is not declared (`sdd/policy.md`) | Nothing changes | - |
+| 2 | Spec author (01) | Internal choices of handover 01: the condition by cause, the document-wide search for a code fix, `/*` is no opening | As recommended | Same condition as FMT-PIPE-043 | The outputs they lead to are in questions 1 and 2 | - |
 
 ## Follow-up candidates
 
-_None._
+- The fixes of RH7302, RH7306, and RH7310 change region lines inside such a string (handover 01, run): `issue`, damages user code.
 
 ## Audited SHA, open worklist, next step
 
-Next: spec author (01).
+Handover 01: shape question. First batch asked: questions 1, 2, 3 of handover 01, all recommended A. Waiting for the maintainer; then the spec author writes the full draft on the answers.
