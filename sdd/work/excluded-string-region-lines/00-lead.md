@@ -53,6 +53,7 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 - Formatting many regions in one uncompiled branch takes more than linear time (handover 05; 1600 regions about 1.1 s, 8 times the regions cost 51 times the time): `register`; no user code damaged, no corpus file, not asked for.
 - The formatter needs two passes for a documentation comment with an empty source line inside and `</summary>` behind text (handover 10; `main` too): `register`; no user code damaged, no hit in `src/`.
 - A rename that qualifies a reference below an indented directive writes one LF into a CRLF document (handovers 10 and 12; RH4002, also without an opening): `register`; no code damaged, no corpus file known.
+- A rename that qualifies a reference in another document could rewrite a tab on a directive line in front of it, which SHARED-FIX-015 says stays, also without an opening (handover 11, not run): `register`; whitespace only, no corpus file known.
 
 The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run (decision 5).
 
@@ -66,4 +67,4 @@ Open worklist:
 - Finding 2: test implementer (12, done), implementer (13, done).
 - Finding 3: test implementer (12, done), implementer (13, done).
 
-Then cleaner (14), spec checker (15), auditor on the repair (16), validator (17).
+Handovers 14 (clean) and 15 (one finding, a missing follow-up candidate in this file, added) done. Running: auditor on the repair (16). Then the validator (17) and section 8 of the playbook.
