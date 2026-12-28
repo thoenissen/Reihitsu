@@ -5,7 +5,7 @@
 | ID prefix | FMT-CLEAN |
 | Status | Active |
 | Code owners | `CleanupPhase`, `EndOfLineWhitespace` |
-| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-003, FMT-DOC-006, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-043, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-USING-013, RH5602-001, RH5603-001 |
+| Uses | FMT-BLANK-007, FMT-BLANK-008, FMT-BREAK-029, FMT-BREAK-031, FMT-DOC-001, FMT-DOC-003, FMT-DOC-006, FMT-DOC-011, FMT-DOC-012, FMT-DOC-013, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-005, FMT-PIPE-010, FMT-PIPE-018, FMT-PIPE-023, FMT-PIPE-028, FMT-PIPE-029, FMT-PIPE-030, FMT-PIPE-032, FMT-PIPE-035, FMT-PIPE-037, FMT-PIPE-043, FMT-PIPE-044, FMT-REGION-004, FMT-REGION-007, FMT-SPACE-001, FMT-STRUCT-004, FMT-STRUCT-021, FMT-STRUCT-026, FMT-STRUCT-028, FMT-STRUCT-031, FMT-TAB-001, FMT-TAB-002, FMT-TAB-003, FMT-USING-013, RH5602-001, RH5603-001 |
 
 This spec covers `CleanupPhase`: the removal of whitespace that ends a line, a line of a directive, of a comment, and of disabled text included, and the removal of the line breaks and whitespace at the end of a file, whatever the file ends with.
 
@@ -382,6 +382,7 @@ The conditions are:
 
 - **A directive's line.** The line holds a directive as the compiler reads it, active or in a branch the build does not compile. The directives in a conditional branch are directives, not disabled text; the lines between them are disabled text, which FMT-CLEAN-013 decides, and a line that only looks like a directive inside a comment or a literal belongs to that comment (FMT-CLEAN-012) or literal (FMT-CLEAN-004).
 - **Not a region directive.** The end of a `#region` or `#endregion` line is the region phase's (FMT-REGION-004, FMT-REGION-007), which runs only when a whole document or syntax tree is formatted; the node-level entry points do not remove the whitespace at the end of these lines (FMT-PIPE-028).
+- **Not a line a string can run over.** A directive in a branch the build does not compile keeps the whitespace at the end of its line where FMT-PIPE-044 keeps the line as written, in every run of the pipeline.
 - **Not a character of an identifier.** A character that the compiler reads as part of an identifier's text belongs to the identifier and MUST stay as written, also where the same character is whitespace between two tokens. `U+FEFF` is such a character: directly behind an identifier, as in `#pragma warning disable CS0169` followed by `U+FEFF`, it is the identifier's last character and stays; behind a space, a number, or a string, or at the end of a message or a comment, it is no part of an identifier and is removed. Whitespace behind the identifier's last character is removed.
 
 This holds in every run of the pipeline, also through the node-level entry points, for every directive in the code they write back from the pipeline's output. The leading trivia of their target is written back as it stands in the document, its directive lines included (FMT-PIPE-018).
@@ -465,6 +466,32 @@ class C
 #else
     int _y;
 #endif
+}
+```
+
+Example — the other side: the disabled text holds an `@"`, so the `#pragma` line in the branch keeps the whitespace (FMT-PIPE-044), and the `#endif` that closes the branch loses it:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#pragma warning disable X···
+";
+#endif···
+    int _x;
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#pragma warning disable X···
+";
+#endif
+    int _x;
 }
 ```
 
