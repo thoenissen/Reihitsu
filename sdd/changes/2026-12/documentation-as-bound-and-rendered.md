@@ -16,7 +16,7 @@
 - **`__arglist`.** RH8101 does not report it.
 - **RH8306.** XML comments and processing instructions are left out of the text the rule judges, instead of counting as a gap.
 - **Generated parts.** In a part of a partial type marked `[GeneratedCode]`, on the part itself and on everything inside it, these ten rules report nothing: RH8030, RH8031, RH8032, RH8033, RH8101, RH8104, RH8106, RH8108, RH8111, and RH8306. That holds for what this change newly reports and for what these rules reported there before. This is a correction: SHARED-DIAG-001 already forbids these reports.
-- **Nested parts inside a marked part.** A part of a partial type that lies inside a type declaration marked `[GeneratedCode]` is generated code, like a part in a generated file. For RH8001 to RH8010 and RH8108, its documentation does not count, malformed XML in it changes nothing, and the report stands on a hand-written part; for RH8101, malformed XML in it changes nothing (SHARED-DOC-026).
+- **Nested parts inside a marked part.** A part of a partial type that lies inside a type declaration marked `[GeneratedCode]` is generated code, like a part in a generated file. This holds for every rule that judges a partial type by its parts: its documentation neither documents the type nor, when its XML is malformed, changes what the hand-written parts say, and the report that the type is undocumented stands on a hand-written part (SHARED-DOC-026). The rules are RH8001 to RH8010, RH8035, RH8036, and RH8108, and, for malformed XML, RH8030 and RH8101.
 
 Nothing changes for these neighbours:
 
@@ -658,7 +658,66 @@ public partial class Outer
 | RH8101 on `size` of `Malformed` | reported | not reported |
 | RH8001 on `Generated`, which has no hand-written part | on its first part | not reported |
 
-RH8002 to RH8010 change like RH8001. With the attribute on the nested part itself, nothing changes for these rules.
+RH8002 to RH8010 change like RH8001.
+
+Unions, which RH8108 judges like the classes above:
+
+```csharp
+using System.CodeDom.Compiler;
+
+[GeneratedCode("Generator", "1.0")]
+public partial class Outer
+{
+    /// <summary>Text</summary>
+    public partial union Figure { }
+
+    public partial union Shape { }
+}
+
+/// <summary>Outer</summary>
+public partial class Outer
+{
+    public partial union Figure(int, string);
+
+    public partial union Shape(int, string);
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8035 on `Figure` | not reported | on the hand-written part |
+| RH8035 on `Shape` | on the part in the marked part of `Outer` | on the hand-written part |
+
+RH8036 changes in the same way for private unions.
+
+An empty summary next to malformed XML:
+
+```csharp
+using System.CodeDom.Compiler;
+
+[GeneratedCode("Generator", "1.0")]
+public partial class Outer
+{
+    /// <remarks>a & b</remarks>
+    public partial class Nested { }
+}
+
+/// <summary>Outer</summary>
+public partial class Outer
+{
+    /// <summary></summary>
+    public partial class Nested { }
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8001 on `Nested` | on the part in the marked part of `Outer` | not reported |
+| RH8030 on the summary of the hand-written part of `Nested` | not reported | reported |
+
+RH8030 reports an `<include>` element that brings in an empty summary in the same way (entry 3).
+
+With the attribute on the nested part itself, all these rules already treat that part as generated code, so this entry changes nothing for it.
 
 ## Decisions
 
@@ -708,7 +767,7 @@ This follows from SHARED-DIAG-001, which forbids every report in code marked wit
 
 ### A nested part inside a marked part is generated code
 
-Decided by the maintainer for the rules that require a type to be documented, RH8001 to RH8010, and for RH8108, and for malformed XML also for RH8101; the list is complete. What makes the part generated is the attribute on the type declaration around it, at any depth, so a nested part in a hand-written part of the same outer type stays hand-written. Before, only an attribute on the nested part itself counted, so the report could stand in code that a generator rewrites, or be missing because a generator had written a summary.
+Decided by the maintainer for every rule that judges a partial type by its parts: the rules that require a type to be documented, RH8001 to RH8010, RH8035, and RH8036; RH8108; and, for malformed XML, RH8030 and RH8101. The list is complete. What makes the part generated is the attribute on the type declaration around it, at any depth, so a nested part in a hand-written part of the same outer type stays hand-written. Before, only an attribute on the nested part itself counted, so the report could stand in code that a generator rewrites, or be missing because a generator had written a summary or malformed XML.
 
 Two rows of entry 8 follow from the answer: `Described`, whose only description of `T` is generated, and `Generated`, for which no hand-written part is left to carry a report.
 
@@ -723,4 +782,5 @@ Two rows of entry 8 follow from the answer: `Described`, whose only description 
 - **Judge RH8306 on the text as the reader sees it** — rejected by the maintainer: it adds reports for rare spellings only.
 - **Count white space inside a `<see>` element as nothing** — rejected: the editor then shows the blank and not the name.
 - **Count a nested part as generated only when it carries the attribute itself** — rejected by the maintainer: its generated summary would keep the hand-written part from being reported, and RH8108, which reports nothing in a marked part, would then report a type parameter nowhere.
+- **Leave unions, and an empty summary next to malformed XML, as they were** — rejected by the maintainer: a union is documented by the same rules as a class, and nobody would be told about the empty summary.
 - **Leave only the new reports out of a marked part, and keep those the rules made there before** — rejected: it needs a second condition to tell them apart, and keeps reports that SHARED-DIAG-001 forbids.

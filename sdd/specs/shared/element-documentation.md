@@ -3452,7 +3452,7 @@ RH8030 reports nothing here, also not the empty summary of `Count`.
 
 ### SHARED-DOC-026 — A partial type has one documentation and one report
 
-The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it is not hand-written: it lies in a generated file, or the `[GeneratedCode]` attribute is written on the part itself or on a type declaration around it, at any depth. An attribute on another part of a containing type does not count, because that part is not around it. For a part that is generated code only through a type declaration around it, this requirement states the outcome for RH8001 to RH8010 and RH8108, and RH8101-001 states what malformed XML on it changes; for every other rule it is left unspecified. For a part in generated code, neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: RH8035, RH8036, and RH8108 report nothing for it, also when only a generated part holds the parameter element.
+The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it is not hand-written: it lies in a generated file, or the `[GeneratedCode]` attribute is written on the part itself or on a type declaration around it, at any depth. An attribute on another part of a containing type does not count, because that part is not around it. For a part in generated code, neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: RH8035, RH8036, and RH8108 report nothing for it, also when only a generated part holds the parameter element.
 
 The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
 
@@ -3713,6 +3713,68 @@ public partial class Outer
         {
         }
     }
+}
+```
+
+Example — RH8035, RH8036, and RH8108, where the attribute is written on a type declaration around one part of each union:
+
+```csharp
+using System.CodeDom.Compiler;
+
+[GeneratedCode("Generator", "1.0")]
+public partial class Outer
+{
+    /// <summary>
+    /// Generated
+    /// </summary>
+    public partial union Figure
+    {
+    }
+
+    public partial union Shape
+    {
+    }
+
+    /// <summary>
+    /// Generated
+    /// </summary>
+    private partial union Hidden
+    {
+    }
+
+    /// <typeparam name="T">Generated</typeparam>
+    public partial union Result<T>
+    {
+    }
+
+    /// <remarks>
+    /// a & b
+    /// </remarks>
+    public partial union Malformed
+    {
+    }
+}
+
+/// <summary>
+/// Outer
+/// </summary>
+public partial class Outer
+{
+    public partial union {|RH8035:Figure|}(int, string);
+
+    public partial union {|RH8035:Shape|}(int, string);
+
+    private partial union {|RH8036:Hidden|}(int, string);
+
+    /// <summary>
+    /// Text
+    /// </summary>
+    public partial union Result<{|RH8108:T|}>(T, string);
+
+    /// <summary>
+    /// Text
+    /// </summary>
+    public partial union Malformed(int, string);
 }
 ```
 
