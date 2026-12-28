@@ -109,20 +109,29 @@ internal static class DocumentationCommentCodeFixUtilities
     /// </summary>
     /// <param name="root">Syntax root</param>
     /// <param name="elementSpan">Span of the documentation element</param>
-    /// <returns><see langword="true"/> if the element is empty or closed by an end tag of its own</returns>
+    /// <returns><see langword="true"/> if the element is empty or closed by an end tag of its own, and the parser did not have to repair its tags</returns>
     /// <remarks>
     /// An element without an end tag of its own is left alone. Roslyn extends an element without an end tag to the end
     /// of the documentation comment, so its span reaches past the trailing line break and can cover unrelated tags and
     /// the declaration which follows, and it closes an element with an end tag of another name, which belongs to the
     /// element around it. Removing or unwrapping that span would move source code into the comment, drop neighboring
-    /// documentation, or delete the end tag of the enclosing element
+    /// documentation, or delete the end tag of the enclosing element. An element with a repaired tag of its own is left
+    /// alone as well (SHARED-DOC-029): it ends where the parser guessed, so its span can cover text written behind the tag
     /// </remarks>
     internal static bool CanRewriteElement(SyntaxNode root, TextSpan elementSpan)
     {
         var node = root.FindNode(elementSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
 
-        return node is not XmlElementSyntax element
-               || DocumentationCommentUtilities.HasOwnEndTag(element);
+        if (node is XmlElementSyntax element)
+        {
+            return DocumentationCommentUtilities.HasOwnEndTag(element)
+                   && IsRepairedTag(element.StartTag) == false
+                   && IsRepairedTag(element.EndTag) == false;
+        }
+
+        // An element without an end tag that ends the comment has the span of its start tag, which is then the innermost node
+        return node is not XmlElementStartTagSyntax
+               && IsRepairedTag(node) == false;
     }
 
     /// <summary>
@@ -223,6 +232,18 @@ internal static class DocumentationCommentCodeFixUtilities
     internal static bool IsHorizontalWhitespace(char value)
     {
         return value is ' ' or '\t';
+    }
+
+    /// <summary>
+    /// Determines whether the parser had to repair the specified tag: it supplied a token that is not written, such as the
+    /// closing <c>/&gt;</c> or <c>&gt;</c>, or skipped text that it could not read as part of the tag
+    /// </summary>
+    /// <param name="tag">Tag of an empty element, start tag, or end tag</param>
+    /// <returns><see langword="true"/> if the tag was repaired</returns>
+    private static bool IsRepairedTag(SyntaxNode tag)
+    {
+        return tag.ContainsSkippedText
+               || tag.DescendantTokens().Any(static token => token.IsMissing);
     }
 
     /// <summary>
