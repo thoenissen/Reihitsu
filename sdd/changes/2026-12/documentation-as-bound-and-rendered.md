@@ -406,6 +406,8 @@ public static class Extensions
 | `long`, merged by the compiler | on both `extension` keywords | on the `<include>` element only |
 | `char`, merged by the compiler | not reported | on the `<include>` element |
 
+When the block with the `<include>` element stands in a part marked `[GeneratedCode]`, nothing is reported on either block; entry 7 shows it.
+
 ### 4. Markup inside the summary of a property or indexer
 
 ```csharp
@@ -600,6 +602,43 @@ public static partial class Extensions
 | RH8031 on `extension` of the extension block of `long`, which has no documentation | reported | not reported |
 
 What entries 1 to 5 newly report is not reported in a marked part either. The same code on a hand-written part next to a marked one is reported as on any other declaration.
+
+One report on a hand-written part disappears: RH8031 on the `extension` keyword of a block without a summary, when the compiler merges the block with one in a marked part whose `<include>` element brings in a summary without text. That summary counts for every merged declaration, as entry 3 shows for `long`, and the report on the `<include>` element is left out because it stands in the marked part. So nothing reports the missing text:
+
+```csharp
+using System.CodeDom.Compiler;
+
+/// <summary>Extensions</summary>
+public static partial class Extensions
+{
+    extension(string value) { }
+
+    /// <remarks>Remarks</remarks>
+    extension(int value) { }
+
+    extension(long value) { }
+}
+
+[GeneratedCode("Generator", "1.0")]
+public static partial class Extensions
+{
+    /// <include file='empty.xml' path='doc/*'/>
+    extension(string value) { }
+
+    /// <include file='empty.xml' path='doc/*'/>
+    extension(int value) { }
+
+    /// <summary></summary>
+    extension(long value) { }
+}
+```
+
+| Extension declaration | RH8031 before | RH8031 after |
+|---|---|---|
+| `string` and `int`, hand-written | on `extension` | not reported |
+| `string` and `int`, marked | on `extension` | not reported |
+| `long`, hand-written, merged with a written empty summary | not reported | not reported |
+| `long`, marked | on the empty summary | not reported |
 
 ### 8. A part of a nested type inside a part marked `[GeneratedCode]`
 
