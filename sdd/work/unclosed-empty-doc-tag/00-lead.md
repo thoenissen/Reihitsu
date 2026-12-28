@@ -53,4 +53,4 @@ None.
 
 ## State
 
-Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). spec amendment (3b244cf). Next: test implementer.
+Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). spec amendment (3b244cf). test implementer (f9bc7c3, reproduced). Next: implementer.
