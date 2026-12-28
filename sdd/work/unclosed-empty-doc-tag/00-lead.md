@@ -46,7 +46,7 @@ None.
 | 5 | Skeptic | Add the example with a later `>` | Yes | A test pins it | As above | 3b244cf |
 | 6 | Skeptic | Drop the issue's qualifier "and would take text with it" | Yes | The tree cannot decide it | Rare input class | 3b244cf |
 | 7 | Skeptic | RH8309 defect as an adjacent fix? | No, a follow-up | It needs a boundary of its own | Not changed here | - |
-| 8 | Implementer | Take in the adjacent fix: an unclosed start tag that is the last thing in a `/** */` comment (`/** <summary>S</summary><returns>*/`) still gets a fix (`05-implementer.md`)? | Yes | A defect in the helper the run changes, about two lines, gets tests | SHARED-DOC-017, unchanged in this point, forbids the fix | adjacent fix |
+| 8 | Implementer | Take in the adjacent fix: an unclosed start tag that is the last thing in a `/** */` comment (`/** <summary>S</summary><returns>*/`) still gets a fix (`05-implementer.md`)? | Yes | A defect in the helper the run changes, about two lines, gets tests | SHARED-DOC-017, unchanged in this point, forbids the fix | eb58b0b |
 
 ## Follow-up candidates
 
@@ -54,4 +54,4 @@ None.
 
 ## State
 
-Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). spec amendment (3b244cf). test implementer (f9bc7c3, reproduced). implementer (5422062, tests pass). Next: tests and code of the adjacent fix (decision 8), then cleaner.
+Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). spec amendment (3b244cf). test implementer (f9bc7c3, reproduced). implementer (5422062, tests pass). adjacent fix (tests 7732041, code eb58b0b, tests pass). Next: cleaner.
