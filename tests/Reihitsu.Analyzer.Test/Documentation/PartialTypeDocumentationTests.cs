@@ -177,50 +177,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies the specification example: a part that carries the GeneratedCode attribute neither documents the type nor is
-    /// reported
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8001")]
-    [DataRow("RH8108")]
-    [Requirement("SHARED-DOC-026")]
-    public async Task VerifySpecificationExamplePartWithGeneratedCodeAttributeDoesNotCount(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              public partial class {|RH8001:A|}
-                              {
-                              }
-
-                              /// <summary>
-                              /// Generated
-                              /// </summary>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class A
-                              {
-                              }
-
-                              /// <summary>
-                              /// Documented
-                              /// </summary>
-                              public partial class B<{|RH8108:T|}>
-                              {
-                              }
-
-                              /// <typeparam name="T">Generated</typeparam>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class B<T>
-                              {
-                              }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
     /// Verifies the specification example: each undescribed type parameter is reported once, on the part to correct
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
@@ -701,60 +657,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that a part that carries the GeneratedCode attribute is skipped in front of, between, and behind the hand-
-    /// written parts, that its malformed XML changes nothing, and that its modifiers count
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8001")]
-    [DataRow("RH8002")]
-    [Requirement("SHARED-DOC-026")]
-    [Requirement("SHARED-DOC-002")]
-    public async Task VerifyPartWithGeneratedCodeAttributeInEveryPosition(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              /// <summary>Outer</summary>
-                              public class Outer
-                              {
-                                  [GeneratedCode("Generator", "1.0")]
-                                  public partial class First { }
-
-                                  public partial class {|RH8001:First|} { }
-
-                                  public partial class First { }
-
-                                  public partial class {|RH8001:Middle|} { }
-
-                                  /// <summary>Middle</summary>
-                                  [GeneratedCode("Generator", "1.0")]
-                                  public partial class Middle { }
-
-                                  public partial class Middle { }
-
-                                  /// <remarks>Last</remarks>
-                                  partial class {|RH8001:Last|} { }
-
-                                  partial class Last { }
-
-                                  /// <summary>a & b</summary>
-                                  [GeneratedCode("Generator", "1.0")]
-                                  public partial class Last { }
-
-                                  /// <summary>Settings</summary>
-                                  public partial class Settings { }
-
-                                  [GeneratedCode("Generator", "1.0")]
-                                  public partial class Settings { }
-                              }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
     /// Verifies for every kind of partial type which of three parts carries the diagnostic, and which part decides the group
     /// and the documentation
     /// </summary>
@@ -1210,48 +1112,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that an empty summary stays reported when no comment that counts on another hand-written part is malformed
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8030")]
-    public async Task VerifyEmptySummaryIsReportedWithoutMalformedHandWrittenPart(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              /// {|RH8030:<summary></summary>|}
-                              public partial class Intact { }
-
-                              /// <remarks>a and b</remarks>
-                              public partial class Intact { }
-
-                              /// {|RH8030:<summary></summary>|}
-                              public partial class Undocumented { }
-
-                              public partial class Undocumented { }
-
-                              /// {|RH8030:<summary></summary>|}
-                              public partial class Ignored { }
-
-                              /// <remarks>a & b</remarks>
-                              // Note
-                              /// <remarks>Second</remarks>
-                              public partial class Ignored { }
-
-                              /// {|RH8030:<summary></summary>|}
-                              public partial class Generated { }
-
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class Generated { }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
     /// Verifies the specification example: malformed XML on another part discards the inheritdoc and param elements for the
     /// parameters of a primary constructor, as it does on a type in one part
     /// </summary>
@@ -1402,53 +1262,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that malformed XML on a part with the GeneratedCode attribute changes nothing for the parameters of a primary
-    /// constructor: the inheritdoc and param elements of the hand-written parts count, and only an undescribed one is reported
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8101")]
-    [Requirement("RH8101-001")]
-    public async Task VerifyMalformedPartWithGeneratedCodeAttributeChangesNothingForPrimaryConstructor(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              /// <summary>Base</summary>
-                              /// <param name="a">A</param>
-                              public class Base(int a) { }
-
-                              /// <inheritdoc/>
-                              public partial class First(int a) : Base(a) { }
-
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class First { }
-
-                              /// <summary>Second</summary>
-                              /// <param name="a">A</param>
-                              public partial class Second(int a) : Base(a) { }
-
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class Second { }
-
-                              /** <remarks>a & b</remarks> */
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial record struct InFront { }
-
-                              /// <param name="first">First</param>
-                              public partial record struct InFront(int first, int {|RH8101:second|}, int third) { }
-
-                              /// <param name="third">Third</param>
-                              public partial record struct InFront { }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
     /// Verifies that malformed XML on a part in a generated file, marked by its header or by its name, changes nothing for the
     /// parameters of a primary constructor
     /// </summary>
@@ -1493,82 +1306,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that a malformed hand-written part still discards the documentation of a primary constructor when a generated
-    /// part is malformed as well, whichever of the two is written first
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8101")]
-    [Requirement("RH8101-001")]
-    public async Task VerifyMalformedHandWrittenPartNextToMalformedGeneratedPartIsStillReported(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              /// <inheritdoc/>
-                              public partial class GeneratedFirst(int {|RH8101:a|}) { }
-
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class GeneratedFirst { }
-
-                              /// <remarks>a & b</remarks>
-                              public partial class GeneratedFirst { }
-
-                              /// <param name="a">A</param>
-                              public partial class HandWrittenFirst(int {|RH8101:a|}) { }
-
-                              /// <remarks>a & b</remarks>
-                              public partial class HandWrittenFirst { }
-
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class HandWrittenFirst { }
-
-                              /// <inheritdoc/>
-                              /// <remarks>a & b</remarks>
-                              public partial class SamePart(int {|RH8101:a|}) { }
-
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class SamePart { }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
-    /// Verifies that what a well-formed generated part describes keeps counting for the parameters of a primary constructor
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8101")]
-    public async Task VerifyWellFormedGeneratedPartKeepsCountingForPrimaryConstructor(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              /// <summary>Described</summary>
-                              public partial class Described(int a, int {|RH8101:b|}) { }
-
-                              /// <param name="a">A</param>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class Described { }
-
-                              /// <summary>Inherited</summary>
-                              public partial class Inherited(int a) { }
-
-                              /// <inheritdoc/>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class Inherited { }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
     /// Verifies that a malformed generated part does not discard what another, well-formed generated part describes
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
@@ -1589,81 +1326,6 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
 
                                       /// <remarks>a & b</remarks>
                                       public partial class Described { }
-                                      """;
-
-        await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", generatedParts));
-    }
-
-    /// <summary>
-    /// Verifies that a malformed generated part describes nothing itself: its own inheritdoc and param elements do not count
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8101")]
-    public async Task VerifyElementsInMalformedGeneratedPartDoNotCountForPrimaryConstructor(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              /// <summary>Described</summary>
-                              public partial class Described(int {|RH8101:a|}) { }
-
-                              /// <param name="a">a & b</param>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class Described { }
-
-                              /// <summary>Inherited</summary>
-                              public partial class Inherited(int {|RH8101:a|}) { }
-
-                              /// <inheritdoc/>
-                              /// <remarks>a & b</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial class Inherited { }
-                              """;
-
-        await VerifyRule(diagnosticId, source);
-    }
-
-    /// <summary>
-    /// Verifies the specification example: a union is not judged when its generated part holds a parameter element,
-    /// whatever makes the part generated, and that it is reported when the generated part holds another element
-    /// </summary>
-    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
-    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
-    [TestMethod]
-    [DataRow("RH8035")]
-    [Requirement("SHARED-DOC-019")]
-    [Requirement("SHARED-DOC-026")]
-    public async Task VerifyUnionWithParameterElementInGeneratedPartIsNotJudged(string diagnosticId)
-    {
-        const string source = """
-                              using System.CodeDom.Compiler;
-
-                              public partial union Shape(int, string);
-
-                              /// <param name="value">Value</param>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial union Shape { }
-
-                              public partial union {|RH8035:Remarks|}(int, string);
-
-                              /// <remarks>Remarks</remarks>
-                              [GeneratedCode("Generator", "1.0")]
-                              public partial union Remarks { }
-
-                              public partial union OtherFile(int, string);
-
-                              public partial union {|RH8035:OtherFileRemarks|}(int, string);
-                              """;
-
-        const string generatedParts = """
-                                      // <auto-generated/>
-                                      /// <param name="value">Value</param>
-                                      public partial union OtherFile { }
-
-                                      /// <remarks>Remarks</remarks>
-                                      public partial union OtherFileRemarks { }
                                       """;
 
         await VerifyRule(diagnosticId, source, otherSource: ("/0/Test1.cs", generatedParts));

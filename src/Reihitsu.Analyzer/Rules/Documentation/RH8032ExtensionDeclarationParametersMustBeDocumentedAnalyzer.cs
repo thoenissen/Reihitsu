@@ -52,7 +52,8 @@ public class RH8032ExtensionDeclarationParametersMustBeDocumentedAnalyzer : Diag
         var parameters = declaration.ParameterList.Parameters;
 
         if (parameters.Count == 0
-            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

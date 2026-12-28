@@ -50,18 +50,21 @@ public class RH8031ExtensionDeclarationsMustHaveSummaryTextAnalyzer : Diagnostic
         }
 
         var documentation = ExtensionDocumentation.Get(declaration, context.SemanticModel, context.CancellationToken);
-        var summaryNode = DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "summary").FirstOrDefault();
 
-        // Malformed documentation is reported on the keyword only, whatever its summary holds
-        if (summaryNode != null
-            && documentation.Documentation != null
-            && DocumentationAnalysisUtilities.IsEmpty(summaryNode))
+        // Malformed documentation is reported on the keyword only, whatever its summaries hold
+        if (documentation.IsDocumented == false)
+        {
+            if (PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken) == false)
+            {
+                context.ReportDiagnostic(CreateDiagnostic(declaration.Keyword.GetLocation()));
+            }
+
+            return;
+        }
+
+        foreach (var summaryNode in DocumentationText.GetSummariesWithoutText(declaration, context.SemanticModel, context.CancellationToken))
         {
             context.ReportDiagnostic(CreateDiagnostic(summaryNode.GetLocation()));
-        }
-        else if (documentation.IsDocumented == false)
-        {
-            context.ReportDiagnostic(CreateDiagnostic(declaration.Keyword.GetLocation()));
         }
     }
 

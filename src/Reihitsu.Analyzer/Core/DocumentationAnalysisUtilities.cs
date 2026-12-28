@@ -252,21 +252,6 @@ internal static class DocumentationAnalysisUtilities
     }
 
     /// <summary>
-    /// Determines whether the XML node is empty
-    /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns><see langword="true"/> if the node has no meaningful content</returns>
-    internal static bool IsEmpty(XmlNodeSyntax node)
-    {
-        return node switch
-               {
-                   XmlEmptyElementSyntax => true,
-                   XmlElementSyntax element => element.Content.Any(HasMeaningfulContent) == false,
-                   _ => true
-               };
-    }
-
-    /// <summary>
     /// Gets the declared parameters for a declaration
     /// </summary>
     /// <param name="declaration">Declaration</param>
@@ -723,21 +708,6 @@ internal static class DocumentationAnalysisUtilities
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// Determines whether the XML node contributes meaningful documentation content
-    /// </summary>
-    /// <param name="node">XML node</param>
-    /// <returns><see langword="true"/> if the node contains meaningful content</returns>
-    private static bool HasMeaningfulContent(XmlNodeSyntax node)
-    {
-        return node switch
-               {
-                   XmlTextSyntax textSyntax => textSyntax.TextTokens.Any(obj => string.IsNullOrWhiteSpace(obj.ValueText) == false),
-                   XmlElementSyntax or XmlEmptyElementSyntax or XmlCDataSectionSyntax => true,
-                   _ => string.IsNullOrWhiteSpace(node.ToString()) == false
-               };
     }
 
     /// <summary>

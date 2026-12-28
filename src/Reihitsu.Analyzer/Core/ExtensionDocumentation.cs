@@ -56,8 +56,8 @@ internal sealed class ExtensionDocumentation
     internal XElement Documentation { get; }
 
     /// <summary>
-    /// Whether the documentation has an <c>&lt;inheritdoc&gt;</c> element, a <c>&lt;summary&gt;</c> element written on one
-    /// of the declarations, or an included one with text (RH8031-001)
+    /// Whether the documentation has an <c>&lt;inheritdoc&gt;</c> element, a <c>&lt;summary&gt;</c> element with text, or one
+    /// without text that is written on one of the declarations or that an <c>&lt;include&gt;</c> element brings in (RH8031-001)
     /// </summary>
     internal bool IsDocumented { get; }
 
@@ -151,28 +151,18 @@ internal sealed class ExtensionDocumentation
         }
 
         var isDocumented = XmlDocumentationExpander.HasInheritdoc(documentation)
-                           || documentation?.Elements("summary").Any(HasContent) == true
-                           || documented.Any(static entry => DirectDocumentationSyntaxChecker.GetDirectTags(entry.Declaration,
-                                                                                                            "summary").IsEmpty == false);
+                           || documentation?.Elements("summary").Any(DocumentationText.HasText) == true
+                           || documented.Any(entry => DirectDocumentationSyntaxChecker.GetDirectTags(entry.Declaration, "summary").IsEmpty == false
+                                                      || DocumentationText.GetIncludesOfSummaryWithoutText(entry.Declaration,
+                                                                                                           documentation,
+                                                                                                           semanticModel,
+                                                                                                           cancellationToken).IsEmpty == false);
         var sharedDocumentation = new ExtensionDocumentation(documentation, isDocumented);
 
         foreach (var symbol in mergedSymbols.Where(symbol => documentations.ContainsKey(symbol) == false))
         {
             documentations.Add(symbol, sharedDocumentation);
         }
-    }
-
-    /// <summary>
-    /// Determines whether an expanded element has text or another element, as <see cref="DocumentationAnalysisUtilities.IsEmpty"/>
-    /// decides it for a written one
-    /// </summary>
-    /// <param name="element">Element</param>
-    /// <returns><see langword="true"/> if the element has content</returns>
-    private static bool HasContent(XElement element)
-    {
-        return element.Nodes().Any(static node => node is not XText text
-                                                  || text is XCData
-                                                  || string.IsNullOrWhiteSpace(text.Value) == false);
     }
 
     #endregion // Methods

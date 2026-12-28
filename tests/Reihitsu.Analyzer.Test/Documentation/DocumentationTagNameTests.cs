@@ -322,5 +322,225 @@ public class DocumentationTagNameTests : DocumentationRulesTestsBase
         await VerifyRule(diagnosticId, source, documentation: documentation);
     }
 
+    /// <summary>
+    /// Verifies the specification example: a param or typeparam element in another letter case, with a prefix, or in an XML namespace
+    /// documents no parameter
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-012")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifySpecificationExampleParameterElementsWithAnotherTagNameDocumentNothing(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <PARAM name="value">Value</PARAM>
+                                  public void Casing(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <x:param xmlns:x="urn:x" name="value">Value</x:param>
+                                  public void Prefix(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param xmlns="urn:x" name="value">Value</param>
+                                  public void Namespace(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <TYPEPARAM name="T">Element</TYPEPARAM>
+                                  public void Generic<{|RH8108:T|}>()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies for every rule that requires a parameter to be documented that an element with another tag name does not document it,
+    /// in a later comment, in an included file, on another part of a type, on a merged extension declaration, and next to an element that counts
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8032")]
+    [DataRow("RH8033")]
+    [DataRow("RH8101")]
+    [DataRow("RH8108")]
+    [Requirement("SHARED-DOC-012")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifyParameterElementsWithAnotherTagNameDocumentNothing(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Service</summary>
+                              /// <PARAM name="size">Size</PARAM>
+                              /// <TypeParam name="TItem">Item</TypeParam>
+                              public class Service<{|RH8108:TItem|}>(int {|RH8101:size|})
+                              {
+                                  /// <summary>Runs</summary>
+
+                                  /// <x:typeparam xmlns:x="urn:x" name="T">Element</x:typeparam>
+                                  /// <x:param xmlns:x="urn:x" name="value">Value</x:param>
+                                  public void Later<{|RH8108:T|}>(int {|RH8101:value|}) { }
+
+                                  /// <summary>Runs</summary>
+                                  /// <Param name="a">A</Param>
+                                  /// <param name="b">B</param>
+                                  /// <PARAM name="b">B</PARAM>
+                                  /// <param xmlns="urn:x" name="c">C</param>
+                                  public void Mixed(int {|RH8101:a|}, int b, int {|RH8101:c|}) { }
+
+                                  /// <summary>Runs</summary>
+                                  /// <typeparam xmlns="" name="T">Element</typeparam>
+                                  /// <param xmlns="" name="value">Value</param>
+                                  public void EmptyNamespace<T>(int value) { }
+
+                                  /// <include file='docs.xml' path='doc/casing/*'/>
+                                  public void Casing<{|RH8108:T|}>(int {|RH8101:value|}) { }
+
+                                  /// <include file='docs.xml' path='doc/prefix/*'/>
+                                  public void Prefix<{|RH8108:T|}>(int {|RH8101:value|}) { }
+
+                                  /// <include file='docs.xml' path='doc/space/*'/>
+                                  public void Namespace<{|RH8108:T|}>(int {|RH8101:value|}) { }
+
+                                  /// <include file='docs.xml' path='doc/exact/*'/>
+                                  public void Exact<T>(int value) { }
+                              }
+
+                              /// <summary>Parts</summary>
+                              public partial class Parts(int {|RH8101:a|}, int b) { }
+
+                              /// <PARAM name="a">A</PARAM>
+                              /// <param name="b">B</param>
+                              public partial class Parts { }
+
+                              /// <summary>Extensions</summary>
+                              public static class Extensions
+                              {
+                                  /// <summary>Arrays</summary>
+                                  /// <TypeParam name="T">Element</TypeParam>
+                                  /// <Param name="values">Values</Param>
+                                  extension<{|RH8033:T|}>(T[] {|RH8032:values|}) { }
+
+                                  /// <summary>Numbers</summary>
+                                  extension(int {|RH8032:value|}) { }
+
+                                  /// <x:param xmlns:x="urn:x" name="value">Value</x:param>
+                                  extension(int {|RH8032:value|}) { }
+
+                                  /// <include file='docs.xml' path='doc/casing/*'/>
+                                  /// <summary>Lists</summary>
+                                  extension<{|RH8033:T|}>(System.Collections.Generic.List<T> {|RH8032:value|}) { }
+
+                                  /// <include file='docs.xml' path='doc/exact/*'/>
+                                  extension<T>(System.Collections.Generic.Queue<T> value) { }
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <casing><TYPEPARAM name="T">Element</TYPEPARAM><PARAM name="value">Value</PARAM></casing>
+                                         <prefix xmlns:x="urn:x"><x:typeparam name="T">Element</x:typeparam><x:param name="value">Value</x:param></prefix>
+                                         <space><typeparam xmlns="urn:x" name="T">Element</typeparam><param xmlns="urn:x" name="value">Value</param></space>
+                                         <exact><summary>Runs</summary><typeparam name="T">Element</typeparam><param name="value">Value</param></exact>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: a name attribute documents a parameter only when its value, with character references
+    /// decoded, is exactly the name of the parameter
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101")]
+    [Requirement("SHARED-DOC-012")]
+    public async Task VerifySpecificationExampleNameAttributeIsComparedExactly(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Service
+                              /// </summary>
+                              public class C
+                              {
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name=" value ">Value</param>
+                                  public void Spaces(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name="va&#x200B;lue">Value</param>
+                                  public void FormatCharacter(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name="v\u0061lue">Value</param>
+                                  public void Escape(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name="value x">Value</param>
+                                  public void TwoWords(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param Name="value">Value</param>
+                                  public void AttributeCasing(int {|RH8101:value|})
+                                  {
+                                  }
+
+                                  /// <summary>
+                                  /// Runs
+                                  /// </summary>
+                                  /// <param name="valu&#101;">Value</param>
+                                  public void CharacterReference(int value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
     #endregion // Tests
 }

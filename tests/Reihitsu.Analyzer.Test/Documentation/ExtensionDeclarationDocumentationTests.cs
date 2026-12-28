@@ -108,7 +108,7 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
 
     /// <summary>
     /// Verifies that an included summary, one in a later comment, and one on another merged declaration count, and that an
-    /// empty summary in a later comment is reported on the element
+    /// empty summary in a later comment and an include element that brings one in are reported on the element
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -132,8 +132,8 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
                                   /// <include file='docs.xml' path='doc/unknown'/>
                                   {|RH8031:extension|}(ushort value) { }
 
-                                  /// <include file='docs.xml' path='doc/empty/*'/>
-                                  {|RH8031:extension|}(uint value) { }
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(uint value) { }
 
                                   /// <remarks>Remarks</remarks>
 
@@ -371,7 +371,7 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
 
     /// <summary>
     /// Verifies that an empty summary counts for the declarations merged with it wherever it stands, and that every empty summary
-    /// is reported, while an included one without text does not count
+    /// is reported, an included one on its include element
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -379,7 +379,7 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
     [DataRow("RH8031")]
     [Requirement("RH8031-001")]
     [Requirement("RH8031-002")]
-    public async Task VerifyWrittenEmptySummaryCountsForEveryMergedDeclaration(string diagnosticId)
+    public async Task VerifyEmptySummaryCountsForEveryMergedDeclaration(string diagnosticId)
     {
         const string source = """
                               /// <summary>Extensions</summary>
@@ -410,10 +410,10 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
                                   /// <inheritdoc cref="Extensions"/>
                                   extension(char value) { }
 
-                                  /// <include file='docs.xml' path='doc/*'/>
-                                  {|RH8031:extension|}(byte value) { }
+                                  /// {|RH8031:<include file='docs.xml' path='doc/*'/>|}
+                                  extension(byte value) { }
 
-                                  {|RH8031:extension|}(byte value) { }
+                                  extension(byte value) { }
 
                                   /// {|RH8031:<summary></summary>|}
                                   extension(short value) { }
@@ -470,6 +470,308 @@ public class ExtensionDeclarationDocumentationTests : DocumentationRulesTestsBas
                               """;
 
         await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: each summary without text is reported, wherever it stands among the others
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-002")]
+    [Requirement("RH8031-003")]
+    public async Task VerifySpecificationExampleEverySummaryWithoutTextIsReported(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Extensions
+                              /// </summary>
+                              public static class Extensions
+                              {
+                                  /// {|RH8031:<summary></summary>|}
+                                  /// <summary>Text values</summary>
+                                  extension(string value)
+                                  {
+                                  }
+
+                                  /// <summary>Integer values</summary>
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(int value)
+                                  {
+                                  }
+
+                                  /// <summary>Long values</summary>
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(long value)
+                                  {
+                                  }
+
+                                  /// {|RH8031:<summary></summary>|}
+                                  /// {|RH8031:<summary></summary>|}
+                                  extension(char value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: an include element that brings in a summary without text is reported, and the summary
+    /// counts for the declaration and for those merged with it, unless another element brings it in
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-001")]
+    [Requirement("RH8031-002")]
+    [Requirement("RH8031-003")]
+    public async Task VerifySpecificationExampleIncludedSummariesWithoutTextAreReported(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>
+                              /// Extensions
+                              /// </summary>
+                              public static class Extensions
+                              {
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(string value)
+                                  {
+                                  }
+
+                                  /// <summary>Integer values</summary>
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(int value)
+                                  {
+                                  }
+
+                                  /// <inheritdoc cref="Extensions"/>
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(byte value)
+                                  {
+                                  }
+
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(long value)
+                                  {
+                                  }
+
+                                  extension(long value)
+                                  {
+                                  }
+
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(char value)
+                                  {
+                                  }
+
+                                  /// <summary>Characters</summary>
+                                  extension(char value)
+                                  {
+                                  }
+
+                                  /// <include file='docs.xml' path='doc/filled/*'/>
+                                  extension(short value)
+                                  {
+                                  }
+
+                                  /// {|RH8031:<include file='docs.xml' path='doc/both/*'/>|}
+                                  extension(float value)
+                                  {
+                                  }
+
+                                  /// <Include file='docs.xml' path='doc/empty/*'/>
+                                  {|RH8031:extension|}(double value)
+                                  {
+                                  }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  {|RH8031:extension|}(decimal value)
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <empty><summary></summary></empty>
+                                         <filled><summary>From the file</summary></filled>
+                                         <both><summary></summary><summary>From the file</summary></both>
+                                         <markup><summary><para/></summary></markup>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies that an include element is reported once and as a whole, next to other summaries and include elements and in a later
+    /// comment, and that malformed documentation is reported on the keyword
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-001")]
+    [Requirement("RH8031-002")]
+    [Requirement("RH8031-003")]
+    public async Task VerifyIncludeElementIsReportedOnceAsAWhole(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Extensions</summary>
+                              public static class Extensions
+                              {
+                                  /// {|RH8031:<include file='docs.xml' path='doc/twice/*'></include>|}
+                                  extension(string value) { }
+
+                                  /// {|RH8031:<include file='docs.xml' path='doc/markup/*'/>|}
+                                  extension(int value) { }
+
+                                  /// <include file='docs.xml' path='doc/filled/*'/>
+                                  /// {|RH8031:<summary></summary>|}
+
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  /// <include file='docs.xml' path='doc/filled/*'/>
+                                  extension(long value) { }
+
+                                  /// <include file='docs.xml' path='doc/casing/*'/>
+                                  {|RH8031:extension|}(char value) { }
+
+                                  /// <include file='docs.xml' path='doc/empty/*'/>
+                                  /// <remarks>a & b</remarks>
+                                  {|RH8031:extension|}(byte value) { }
+
+                                  /// <remarks><include file='docs.xml' path='doc/empty/*'/></remarks>
+                                  {|RH8031:extension|}(short value) { }
+
+                                  /// <include file='docs.xml' path='doc/empty/*'/>
+                                  // Note
+                                  /// <summary>Text</summary>
+                                  extension(uint value) { }
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <empty><summary></summary></empty>
+                                         <markup><summary><para/></summary></markup>
+                                         <filled><summary>From the file</summary></filled>
+                                         <twice><summary/><summary> </summary></twice>
+                                         <casing><SUMMARY></SUMMARY></casing>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies that a summary without text that an element in another letter case brings in documents neither its declaration nor
+    /// those merged with it, and that one with text and a summary next to it do
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [Requirement("RH8031-001")]
+    public async Task VerifySummaryThatAnotherElementBringsInOnMergedDeclarations(string diagnosticId)
+    {
+        const string source = """
+                              /// <summary>Extensions</summary>
+                              public static class Extensions
+                              {
+                                  /// <Include file='docs.xml' path='doc/empty/*'/>
+                                  {|RH8031:extension|}(string value) { }
+
+                                  {|RH8031:extension|}(string value) { }
+
+                                  /// <Include file='docs.xml' path='doc/empty/*'/>
+                                  extension(int value) { }
+
+                                  /// <summary>Integer values</summary>
+                                  extension(int value) { }
+
+                                  /// <Include file='docs.xml' path='doc/empty/*'/>
+                                  extension(long value) { }
+
+                                  /// {|RH8031:<include file='docs.xml' path='doc/empty/*'/>|}
+                                  extension(long value) { }
+
+                                  /// <summary>Characters</summary>
+                                  /// <Include file='docs.xml' path='doc/empty/*'/>
+                                  extension(char value) { }
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <empty><summary></summary></empty>
+                                         <markup><summary><para/></summary></markup>
+                                         <filled><summary>From the file</summary></filled>
+                                         <twice><summary/><summary> </summary></twice>
+                                         <casing><SUMMARY></SUMMARY></casing>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies that a summary that has content but no text, which an element in another letter case brings in, is reported on the
+    /// keyword of its declaration and of those merged with it, while one with text and a summary next to it document them
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [Requirement("RH8030-003")]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("RH8031-001")]
+    public async Task VerifySummaryWithContentButWithoutTextThatAnotherElementBringsIn(string diagnosticId)
+    {
+        const string source = """
+                              /// <Include file='docs.xml' path='doc/markup/*'/>
+                              public class Markup { }
+
+                              /// <summary>Extensions</summary>
+                              public static class Extensions
+                              {
+                                  /// <Include file='docs.xml' path='doc/blank/*'/>
+                                  {|RH8031:extension|}(string value) { }
+
+                                  /// <Include file='docs.xml' path='doc/nothing/*'/>
+                                  {|RH8031:extension|}(int value) { }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  {|RH8031:extension|}(long value) { }
+
+                                  {|RH8031:extension|}(long value) { }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  extension(char value) { }
+
+                                  /// <summary>Characters</summary>
+                                  extension(char value) { }
+
+                                  /// <Include file='docs.xml' path='doc/unresolved/*'/>
+                                  extension(byte value) { }
+                              }
+                              """;
+
+        const string documentation = """
+                                     <doc>
+                                         <markup><summary><para/></summary></markup>
+                                         <blank><summary>&#x200B;</summary></blank>
+                                         <nothing><summary><see cref=""/></summary></nothing>
+                                         <unresolved><summary><see cref="Nope"/></summary></unresolved>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId, source, documentation: documentation);
     }
 
     #endregion // Tests

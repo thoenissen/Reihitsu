@@ -87,7 +87,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// </remarks>
     internal static IEnumerable<XmlNodeSyntax> GetDocumentingTags(DocumentationCommentTriviaSyntax documentationComment, string tagName)
     {
-        return GetNestedTags(documentationComment, tagName, IsSample);
+        return GetNestedTags(documentationComment, tagName, static (element, _) => IsSample(element));
     }
 
     /// <summary>
@@ -98,7 +98,7 @@ internal static class DirectDocumentationSyntaxChecker
     /// <returns><see langword="true"/> if the tag exists</returns>
     internal static bool HasNestedTag(SyntaxNode declaration, string tagName)
     {
-        return GetDocumentationComments(declaration).Any(comment => GetNestedTags(comment, tagName, static _ => false).Any());
+        return GetDocumentationComments(declaration).Any(comment => GetNestedTags(comment, tagName, static (_, _) => false).Any());
     }
 
     /// <summary>
@@ -154,34 +154,30 @@ internal static class DirectDocumentationSyntaxChecker
     }
 
     /// <summary>
-    /// Gets the XML nodes with the specified tag name at any depth, in source order. The elements are visited from the
-    /// outside to the inside, and the namespace an element puts its content in is handed down, so that no element reads its
-    /// ancestors again. The pending elements are kept in a stack instead of the call stack, because their nesting depth is
-    /// not limited
+    /// Gets the XML nodes at any depth, in source order, each with the name by which it is a documentation element. The nodes
+    /// are visited from the outside to the inside, and the namespace an element puts its content in is handed down, so that no
+    /// element reads its ancestors again. The pending nodes are kept in a stack instead of the call stack, because their
+    /// nesting depth is not limited
     /// </summary>
-    /// <param name="documentationComment">Documentation comment</param>
-    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
-    /// <param name="isSkipped">Determines whether the content of an element is left out</param>
-    /// <returns>Matching nodes</returns>
-    private static IEnumerable<XmlNodeSyntax> GetNestedTags(DocumentationCommentTriviaSyntax documentationComment,
-                                                            string tagName,
-                                                            Predicate<XmlElementSyntax> isSkipped)
+    /// <param name="content">Content of a documentation comment, or of an element that lies in no default XML namespace</param>
+    /// <param name="isSkipped">Determines from an element and its name whether its content is left out</param>
+    /// <returns>The nodes; the name is <see langword="null"/> for a node that is no element or belongs to an XML namespace</returns>
+    internal static IEnumerable<(XmlNodeSyntax Node, string TagName)> GetNestedNodes(SyntaxList<XmlNodeSyntax> content,
+                                                                                     Func<XmlElementSyntax, string, bool> isSkipped)
     {
         var pendingNodes = new Stack<(XmlNodeSyntax Node, bool IsParentInNamespace)>();
 
-        PushContent(pendingNodes, documentationComment.Content, false);
+        PushContent(pendingNodes, content, false);
 
         while (pendingNodes.Count > 0)
         {
             var (node, isParentInNamespace) = pendingNodes.Pop();
+            var tagName = XmlDocumentationElementOrderingUtilities.GetDocumentationTagName(node, isParentInNamespace);
 
-            if (XmlDocumentationElementOrderingUtilities.GetDocumentationTagName(node, isParentInNamespace) == tagName)
-            {
-                yield return node;
-            }
+            yield return (node, tagName);
 
             if (node is XmlElementSyntax element
-                && isSkipped(element) == false)
+                && isSkipped(element, tagName) == false)
             {
                 PushContent(pendingNodes,
                             element.Content,
@@ -191,7 +187,22 @@ internal static class DirectDocumentationSyntaxChecker
     }
 
     /// <summary>
-    /// Adds the elements of an XML content to the pending nodes, so that the first one is taken next
+    /// Gets the XML nodes with the specified tag name at any depth, in source order
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment</param>
+    /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
+    /// <param name="isSkipped">Determines from an element and its name whether its content is left out</param>
+    /// <returns>Matching nodes</returns>
+    private static IEnumerable<XmlNodeSyntax> GetNestedTags(DocumentationCommentTriviaSyntax documentationComment,
+                                                            string tagName,
+                                                            Func<XmlElementSyntax, string, bool> isSkipped)
+    {
+        return GetNestedNodes(documentationComment.Content, isSkipped).Where(nested => nested.TagName == tagName)
+                                                                      .Select(static nested => nested.Node);
+    }
+
+    /// <summary>
+    /// Adds the nodes of an XML content to the pending nodes, so that the first one is taken next
     /// </summary>
     /// <param name="pendingNodes">Pending nodes</param>
     /// <param name="content">Content of the documentation comment or of an element</param>
@@ -200,7 +211,7 @@ internal static class DirectDocumentationSyntaxChecker
                                     SyntaxList<XmlNodeSyntax> content,
                                     bool isInNamespace)
     {
-        foreach (var node in Enumerable.Reverse(content.Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax)))
+        foreach (var node in Enumerable.Reverse(content))
         {
             pendingNodes.Push((node, isInNamespace));
         }

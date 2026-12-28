@@ -55,7 +55,8 @@ public class RH8033ExtensionDeclarationTypeParametersMustBeDocumentedAnalyzer : 
         var typeParameters = declaration.TypeParameterList.Parameters.ToImmutableArray();
 
         if (typeParameters.IsDefaultOrEmpty
-            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }

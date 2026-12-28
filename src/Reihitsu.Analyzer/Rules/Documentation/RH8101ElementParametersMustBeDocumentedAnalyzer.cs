@@ -1,4 +1,5 @@
 ﻿using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Diagnostics;
 
@@ -52,7 +53,8 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzer : DiagnosticAnalyze
         var parameters = DocumentationAnalysisUtilities.GetParameters(declaration);
 
         if (parameters.IsDefaultOrEmpty
-            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false)
+            || DirectDocumentationSyntaxChecker.HasDocumentationComment(declaration) == false
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, context.SemanticModel, context.CancellationToken))
         {
             return;
         }
@@ -70,7 +72,9 @@ public class RH8101ElementParametersMustBeDocumentedAnalyzer : DiagnosticAnalyze
 
         var documentedParameterNames = XmlDocumentationExpander.GetDescribedNames(expandedDocumentation, "param");
 
-        foreach (var parameter in parameters.Where(parameter => documentedParameterNames.Contains(parameter.Identifier.ValueText) == false))
+        // The __arglist of a parameter list is a keyword, which no param element can name
+        foreach (var parameter in parameters.Where(parameter => parameter.Identifier.IsKind(SyntaxKind.IdentifierToken)
+                                                                && documentedParameterNames.Contains(parameter.Identifier.ValueText) == false))
         {
             context.ReportDiagnostic(CreateDiagnostic(parameter.Identifier.GetLocation()));
         }

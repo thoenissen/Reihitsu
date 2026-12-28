@@ -51,8 +51,10 @@ public class RH8106ElementReturnValueDocumentationMustHaveTextAnalyzer : Diagnos
         }
 
         // Each top-level returns element is judged on its own, whatever its position among the others
-        foreach (var returnsNode in DirectDocumentationSyntaxChecker.GetDirectTags(declaration, "returns")
-                                                                    .Where(DocumentationAnalysisUtilities.IsEmpty))
+        foreach (var returnsNode in DocumentationText.GetElementsWithoutText(declaration,
+                                                                             "returns",
+                                                                             context.SemanticModel,
+                                                                             context.CancellationToken))
         {
             context.ReportDiagnostic(CreateDiagnostic(returnsNode.GetLocation()));
         }
