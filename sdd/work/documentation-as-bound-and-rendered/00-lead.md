@@ -171,3 +171,5 @@ Tests of row 19 done (00db214, 131437f, `27-test-implementer.md`; 51 red; entry 
 Batch 4 specified (eb2ed8f, `29-spec-author.md`) and tested (e728dcd, fce8e8c, `30-test-implementer.md`; 79 red with row 19; *Before* of entry 8 confirmed on `main`).
 
 Batch 5 answered (A, A). Next step, in parallel: spec author (`31-spec-author.md`, no build) and tests (`32-test-implementer.md`); then implementer for row 19 and batches 4 and 5 (`33-implementer.md`), cleaner (`34-cleaner.md`), spec checker (`35-spec-checker.md`), auditor on the repair since 3a54937 (`36-auditor.md`).
+
+Batch 5 specified (2e97539, `31-spec-author.md`); its new examples are not run, and the running test implementer takes them too.
