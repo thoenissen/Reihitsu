@@ -24,4 +24,4 @@ _None._
 
 ## State
 
-Skeptic done (01, proceed). Next: spec author (clarification), then test implementer.
+Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Next: test implementer, then implementer.
