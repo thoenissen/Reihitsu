@@ -21,6 +21,8 @@ Run with `scripts/format.sh` on `main` at 3f38825; the goal does not hold yet.
 
 Earlier decision, recorded in the issue and in FMT-TAB-002: tabs in region names are replaced also on lines that are string text in another build; the maintainer called the rewriting of such lines a bug of its own, which is this issue.
 
+First batch (questions 1 to 3 of handover 01): the maintainer agreed and gave a rule of their own: whatever cannot be evaluated should not be touched either. Not yet confirmed: whether the rule stops at files with an opening (1A, 2A, 3A) or covers all uncompiled code. Asked back; nothing is built on it until then.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -34,4 +36,4 @@ Earlier decision, recorded in the issue and in FMT-TAB-002: tabs in region names
 
 ## Audited SHA, open worklist, next step
 
-Handover 01: shape question. First batch asked: questions 1, 2, 3 of handover 01, all recommended A. Waiting for the maintainer; then the spec author writes the full draft on the answers.
+Handover 01: shape question. First batch asked: questions 1, 2, 3 of handover 01, all recommended A. Answered with a rule, which is being confirmed; then the spec author writes the full draft on the answers.
