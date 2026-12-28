@@ -8,7 +8,7 @@
 
 ## State
 
-- Last step finished: skeptic (02, commit 6ec7a0d). Next: spec author amends the draft (03), then the test implementer.
+- Last step finished: spec amendment (03, commit d367bff), change doc accepted. Next: test implementer (04).
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
@@ -20,9 +20,9 @@ None yet.
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
 | 1 | Spec | Is the class wider than the issue's two inputs? | Yes: also a `/** */` comment that would end early | Same cause; the result does not compile (SHARED-FIX-003) | A fix withheld for a rare input class | b0ef96b |
-| 2 | Skeptic | Exact check of the three character pairs, or a simple one? | Simple: withheld when the characters that meet at a removed tag are each `/` or `*`, whatever the comment kind or position | Catches every damaged result of the skeptic's 1140 fixtures; needs no comment kind, line start, or opener position; same approach as SHARED-DOC-028 | It also withholds harmless fixes, but only for the same rare input class; a fix withheld there is not in question (`maintainer.md`) | amendment (03) |
-| 3 | Skeptic | Does RH8204-004 cover malformed XML in the result? | No; the requirement says so | Another mechanism; the comment text is kept | Today's output stays | amendment (03) |
-| 4 | Skeptic | Accept the change doc? | Yes, once the amendment is written | No visible change in question | See 1 and 2 | amendment (03) |
+| 2 | Skeptic | Exact check of the three character pairs, or a simple one? | Simple: withheld when the characters that meet at a removed tag are each `/` or `*`, whatever the comment kind or position | Catches every damaged result of the skeptic's 1140 fixtures; needs no comment kind, line start, or opener position; same approach as SHARED-DOC-028 | It also withholds harmless fixes, but only for the same rare input class; a fix withheld there is not in question (`maintainer.md`) | d367bff |
+| 3 | Skeptic | Does RH8204-004 cover malformed XML in the result? | No; the requirement says so | Another mechanism; the comment text is kept | Today's output stays | d367bff |
+| 4 | Skeptic | Accept the change doc? | Yes, once the amendment is written | No visible change in question | See 1 and 2 | d367bff |
 
 ## Follow-up candidates
 
