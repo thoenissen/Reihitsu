@@ -7,14 +7,14 @@
 | Code owners | `SplitElementDocumentationAnalyzerBase`, `DocumentationAnalysisUtilities`, `DirectDocumentationSyntaxChecker`, `XmlDocumentationExpander`, `DocumentationText`, `PartialTypeDocumentation`, `ExtensionDocumentation`, `AnalysisContextExtensions`, `DocumentationCommentCodeFixUtilities` |
 | Uses | FMT-DOC-013, RH8030-001, RH8031-001, RH8101-001, RH8107-003, RH8202-001, RH8203-001, RH8204-001, RH8309-001, SHARED-COMMENT-001, SHARED-DIAG-001, SHARED-DIAG-004, SHARED-DIAG-006, SHARED-DIAG-013, SHARED-FIX-002, SHARED-FIX-003, SHARED-FIX-006, SHARED-ORDER-002, SHARED-ORDER-006, SHARED-ORDER-009 |
 
-This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, how a partial type is judged as a whole, which spelling of a tag name counts, what documentation with malformed XML counts for, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for the code fixes that remove an element, it defines which lines go with it. For the rules and the formatter requirements that recognize an element by its tag and refer to it, it defines when an element is in an XML namespace and therefore no documentation element. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
+This spec covers the rules that require one kind of element to be documented. It defines which declarations such a rule checks, the private and non-private groups that split each kind between two rules, the declarations it exempts, and when a declaration counts as documented. It also defines what every documentation rule relies on: which documentation comments belong to a declaration, when a summary has text, when the parameters and type parameters of an element count as documented, whose documentation comment a part of a partial member is judged by, how a partial type is judged as a whole, which spelling of a tag name counts, what documentation with malformed XML counts for, and in which documentation modes documentation rules run. For the rules that check the descriptions of parameters, type parameters, and return values, it defines when such a description has text, how the descriptions are paired with the parameters, which of them count the `value` of a setter, and when a description lacks a name. For the rules that check the elements a declaration's documentation holds, it defines which declarations they check. For the code fixes that remove, unwrap, or reorder documentation elements, it defines when an element has an end tag of its own and withholds them for one that has none; for those that remove or unwrap an element, it withholds them for one whose closing `>` is not written; for the code fixes that remove an element, it defines which lines go with it. For the rules and the formatter requirements that recognize an element by its tag and refer to it, it defines when an element is in an XML namespace and therefore no documentation element. Each rule that uses this spec states which element kind it checks, which group, and where its diagnostic is located.
 
 ## Non-goals
 
 - Which element kind and which group a rule checks, and where its diagnostic is located — each rule's spec.
 - Which `<summary>` elements are checked for text, and where that diagnostic is located — RH8030 and RH8031; whether `<inheritdoc>` is used where nothing is inherited — RH8203.
 - Which parameters and type parameters a rule checks, and where its diagnostic is located — RH8032, RH8033, RH8101 to RH8104, and RH8108 to RH8111; the documentation of return values — RH8105 to RH8107.
-- The content, order, and layout of a documentation comment — RH8301 to RH8310, apart from which comments they judge (SHARED-DOC-004) and the elements for which their code fixes are withheld (SHARED-DOC-017).
+- The content, order, and layout of a documentation comment — RH8301 to RH8310, apart from which comments they judge (SHARED-DOC-004) and the elements for which their code fixes are withheld (SHARED-DOC-017, SHARED-DOC-029).
 
 ## Requirements
 
@@ -1952,9 +1952,9 @@ public class C<T>
 
 ### SHARED-DOC-017 — An end tag with another name is no end tag of its own
 
-An XML element of a documentation comment that is written with a start tag MUST count as having an end tag of its own only when the parser closes it with an end tag that carries the name of its start tag. Such an element without an end tag, and one that the parser closes with an end tag of another name — `<returns>` in `<remarks><returns>Nothing</remarks>`, which `</remarks>` closes — has no end tag of its own. The names MUST be compared as the compiler reads XML: exactly, prefix and local name, character by character, so `</Returns>` is no end tag of its own for `<returns>`. The code fixes of RH8107, RH8202, and RH8204 MUST NOT be offered for a reported element that has no end tag of its own, and the code fix of RH8309 MUST NOT be offered when any top-level element of the reported comment has no end tag of its own, whether or not the fix would move it; the diagnostic is still reported. An empty element, such as `<returns/>`, `<value/>`, or `<placeholder/>`, needs no end tag, and this requirement does not withhold a fix for it.
+An XML element of a documentation comment that is written with a start tag MUST count as having an end tag of its own only when the parser closes it with an end tag that carries the name of its start tag. Such an element without an end tag, and one that the parser closes with an end tag of another name — `<returns>` in `<remarks><returns>Nothing</remarks>`, which `</remarks>` closes — has no end tag of its own. The names MUST be compared as the compiler reads XML: exactly, prefix and local name, character by character, so `</Returns>` is no end tag of its own for `<returns>`. The code fixes of RH8107, RH8202, and RH8204 MUST NOT be offered for a reported element that has no end tag of its own, and the code fix of RH8309 MUST NOT be offered when any top-level element of the reported comment has no end tag of its own, whether or not the fix would move it; the diagnostic is still reported. An empty element, such as `<returns/>`, `<value/>`, or `<placeholder/>`, needs no end tag, and this requirement does not withhold a fix for it. SHARED-DOC-029 withholds the fixes of RH8107, RH8202, and RH8204 for an element whose closing `/>`, or the `>` of whose end tag, is not written.
 
-Why: An end tag with another name belongs to an element around the reported one, and an element without an end tag runs to the end of the comment. An empty element ends where it is written, so removing it touches nothing else. Removing or unwrapping the reported element up to where the parser ends it would also remove the end tag of the element around it, or the documentation and the code that follow it. Moving the element up to where the parser ends it would carry an end tag of another name with it, or take the documentation and the declaration that follow it into the element. A comment with a top-level element that has no end tag of its own is incomplete documentation, which the author corrects by hand and the formatter does not lay out (FMT-DOC-013), so the RH8309 fix is withheld for it even when that element would keep its position. Documentation XML is read the way the compiler reads it, and XML names are case-sensitive.
+Why: An end tag with another name belongs to an element around the reported one, and an element without an end tag runs to the end of the comment. An empty element whose `/>` is written ends there, so removing it touches nothing else. Removing or unwrapping the reported element up to where the parser ends it would also remove the end tag of the element around it, or the documentation and the code that follow it. Moving the element up to where the parser ends it would carry an end tag of another name with it, or take the documentation and the declaration that follow it into the element. A comment with a top-level element that has no end tag of its own is incomplete documentation, which the author corrects by hand and the formatter does not lay out (FMT-DOC-013), so the RH8309 fix is withheld for it even when that element would keep its position. Documentation XML is read the way the compiler reads it, and XML names are case-sensitive.
 
 Example — RH8107 reports the `<returns>` element of the `void` method, which `</remarks>` closes:
 
@@ -2048,7 +2048,7 @@ class C
 
 In the first comment, the reported element has no end tag; in the second, the `<param>` element, which the fix would move in front of `<returns>`, has none; in the third, the `<seealso>` element, which keeps its position, has none. No code fix is offered for any of them.
 
-Example — an empty `<returns/>` element ends where it is written, so the RH8107 fix is offered and removes its line:
+Example — an empty `<returns/>` element ends at its `/>`, so the RH8107 fix is offered and removes its line:
 
 ```csharp
 public class C
@@ -2079,7 +2079,7 @@ public class C
 
 A code fix that removes a reported documentation element MUST remove the element. When the element occupies its lines alone — nothing but the documentation exterior (`///`, `*`) and white space before it on its first line, nothing but white space after it on its last line — the fix MUST remove those whole lines. Otherwise it MUST remove the element and the horizontal white space that separates it from the content it shares a line with, and keep that content. The code fixes of RH8107 and RH8202 remove their reported element this way.
 
-The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-028 states when the fix is withheld because of another comment in front of the declaration or of the character behind the element.
+The fix MUST remove no other element of the comment, reported or not, apart from one that lies inside the reported element and goes with it. Fix All removes every reported element whose fix is offered, as SHARED-FIX-002 specifies, also when several of them share a line or lie inside each other: the result is that of the single fixes applied one after another, so a line that held nothing but removed elements is removed as a whole. SHARED-DOC-028 states when the fix is withheld because of another comment in front of the declaration or of the character behind the element, and SHARED-DOC-029 when it is withheld because the element is not closed.
 
 Why: An element on its own lines leaves an empty `///` line if only the element is removed. Content that shares the line — a `<summary>` written on one line — belongs to the documentation and stays. Another reported element is content like any other until its own fix is applied: each has its own diagnostic, and a fix corrects what its diagnostic marks.
 
@@ -4052,6 +4052,154 @@ class C
     // Ordinary comment
     /// <summary>Resumes</summary>
     void Resume()
+    {
+    }
+}
+```
+
+### SHARED-DOC-029 — An element whose closing `>` is not written is not removed or unwrapped
+
+The code fixes of RH8107, RH8202, and RH8204 MUST NOT be offered when the token that closes the reported element is not written, so that the parser supplies it as a missing token: the `/>` of an element that the parser reads as an empty element, or the `>` of the end tag that closes the element. The diagnostic is still reported.
+
+The missing token alone decides. It does not matter whether a `/` stands in the tag, whether the tag has attributes, what follows the tag — text on the same line, text on later lines, another tag, or nothing — or whether the comment is a `///` or a `/** */` comment. Each reported element is judged by its own closing token, so an element that is closed keeps its fix next to one that is not. When the closing token is written, this requirement does not withhold the fix, also when it stands on a later line than the start of its tag. An element that has no end tag of its own is decided by SHARED-DOC-017.
+
+Why: Without the closing token, nothing shows where the author meant the tag to end, and the parser counts what follows the tag as part of it: the text up to the next `<`, or, when the quote of an attribute value is not closed, the rest of the comment. That text is documentation the author wrote behind the tag. It lies in the reported span only because the parser extends the tag over it, so it is not text the diagnostic is about, and a fix that removes it with the tag drops part of a comment (SHARED-FIX-003). Where the tag happens to take nothing along, its end is still a guess, and the documentation is incomplete, which the author corrects by hand, as SHARED-DOC-017 states for a missing end tag.
+
+Example — RH8204; the `/>` is not written, with a `/` and without one, in front of an end tag, and with nothing behind the tag:
+
+```csharp
+class C
+{
+    /// <summary>
+    /// Reads {|RH8204:<placeholder / the file
+    /// and the folder|}
+    /// </summary>
+    void Read()
+    {
+    }
+
+    /// <summary>Loads {|RH8204:<placeholder the file|}</placeholder></summary>
+    void Load()
+    {
+    }
+
+    /// <summary>Saves {|RH8204:<placeholder /|}</summary>
+    void Save()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH8202:
+
+```csharp
+class C
+{
+    /// {|RH8202:<value / the file
+    /// and the folder|}
+    /// <remarks>Text</remarks>
+    void Run()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH8107:
+
+```csharp
+class C
+{
+    /// {|RH8107:<returns / the file
+    /// and the folder|}
+    /// <remarks>Text</remarks>
+    void Run()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH8107; the `>` of the end tag is not written:
+
+```csharp
+class C
+{
+    /// {|RH8107:<returns>Nothing</returns the file
+    /// and the folder|}
+    /// <remarks>Text</remarks>
+    void Run()
+    {
+    }
+}
+```
+
+is reported, and no code fix is offered.
+
+Example — RH8204; the quote of an attribute value is not closed, so the element runs to the end of the comment:
+
+```csharp
+class C
+{
+    /// <summary>Runs</summary>
+    /// <placeholder id="1 the file
+    /// <remarks>Text</remarks>
+    void Run()
+    {
+    }
+}
+```
+
+is reported from `<placeholder` through the line break at the end of the last line of the comment, and no code fix is offered.
+
+Example — the closing token is written, on the line of the tag or on the next one, and one closed element stands next to one that is not closed; for RH8204:
+
+```csharp
+class C
+{
+    /// <summary>Reads {|RH8204:<placeholder/>|} the file</summary>
+    void Read()
+    {
+    }
+
+    /// <summary>
+    /// Loads {|RH8204:<placeholder
+    /// />|} the file
+    /// </summary>
+    void Load()
+    {
+    }
+
+    /// <summary>Saves {|RH8204:<placeholder>the</placeholder>|} file</summary>
+    /// <remarks>Slow {|RH8204:<placeholder / text|}</remarks>
+    void Save()
+    {
+    }
+}
+```
+
+```csharp
+class C
+{
+    /// <summary>Reads  the file</summary>
+    void Read()
+    {
+    }
+
+    /// <summary>
+    /// Loads  the file
+    /// </summary>
+    void Load()
+    {
+    }
+
+    /// <summary>Saves the file</summary>
+    /// <remarks>Slow {|RH8204:<placeholder / text|}</remarks>
+    void Save()
     {
     }
 }
