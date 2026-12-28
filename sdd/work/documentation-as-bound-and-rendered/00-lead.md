@@ -117,6 +117,7 @@ For later output questions of this run: the lead takes the recommended option, r
 | 20 | implementer | The Release build fails with RH2111: `PartialTypeDocumentationTests` has 3292 lines of code, the limit is 3000; the once-per-type lookup has no cost test; RH8306 on many parts and RH8031 on many extension declarations exceed the cost bound, `main` not measured (`33-implementer.md`) | The tests of parts marked as generated move unchanged into a class of their own; a cost test is added; both growing shapes are measured on `main` and the branch. Growth the run adds is repaired, growth `main` has is left | The run repairs only what it causes | Internal | - |
 | 21 | spec checker | A hand-written extension block without a summary, merged with one in a marked part whose `<include>` brings in an empty summary, loses its RH8031; the change doc does not say so (`36-spec-checker.md`) | Output stays; the change doc lists it | RH8031-001: a summary on a merged declaration counts, with or without text and written or included; `main` already behaves so for a written one | An unchanged pattern decides it, and the maintainer's answer to batch 5 covers what is left; name it in the PR | - |
 | 22 | implementer | RH8310, new on `main`, reports in a marked part of a partial type (`38-implementer.md`) | Left as `main` has it; one more sighting for the register entry of row 19 | The run repairs only the rules it changes; the repair for every rule belongs in the base class | Internal: `main`'s output is unchanged | register |
+| 23 | auditor | #4 two tests missing, #5 a sentence of the change doc, #6 a deferred entry this run has done (`40-auditor.md`) | #4 and #5 are repaired; #6: the lead deletes `squad/deferred/param-name-matching-copies.md` with the register changes at publishing | No production code changes, so the repair audit covers tests and text | Internal | - |
 
 ## Follow-up candidates
 
@@ -192,3 +193,5 @@ Change doc of row 21 written (a785c46, `37-spec-author.md`); its example is not 
 `origin/main` fd2a029 merged (7f75bec, 2c023af, `38-implementer.md`): Release build and tests green. Cleaner running (`39-cleaner.md`), then the auditor (`40-auditor.md`). For the run's note: leave out one failed Debug run of 38-implementer (scratch test).
 
 Cleaner after the merge clean (31cb299, `39-cleaner.md`). No output question open. Repair audit running (`40-auditor.md`); then the validator.
+
+Audit 2 done (01c1e4c, `40-auditor.md`, head fb3e8e4): findings #4 (medium, tests), #5 and #6 (low, text); previous findings closed. Repair round 2, in parallel: `41-test-implementer.md` and `42-spec-author.md` (no build); then cleaner (`43-cleaner.md`), auditor on the repair since fb3e8e4 (`44-auditor.md`), validator.
