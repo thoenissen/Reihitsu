@@ -71,10 +71,12 @@ Batch 3, answered by the maintainer with "as recommended": option A.
 | 14 | test implementer | `<see xmlns:x="urn:x"/>` | Text, so not reported, as implemented; spec and test state it. `<see xmlns="urn:x"/>` is reported (SHARED-DOC-023), `<see xmlns=""/>` too (empty value) | The same reason: the formatter gives `urn:x` for the first and an empty text for the last (run) | Answered pattern; list it in the PR | - |
 | 15 | spec author | Row 13 stated by its cause: the prefix of a `cref` is no text, so a written `<see cref="T:"/>` is reported too | As drafted | The tooltip is empty for the same reason | Answered pattern; list it in the PR | 4637310 |
 | 16 | implementer | A `cref` with an unescaped character outside the basic plane, for which the compiler writes no documentation (`13-implementer.md`) | Not a candidate | A declaration without generated documentation counts as undocumented (SHARED-DOC-025); this run does not decide the case | This run does not change it on purpose; the auditor may check it against `main` | - |
+| 17 | test implementer | A part of a partial type marked `[GeneratedCode]`: the run added reports there (`21-test-implementer.md`) | RH8030, RH8104, and RH8111 report nothing about text on a marked part, the elements written there included | SHARED-DIAG-001 and SHARED-DOC-026 demand no report. `main` already reports a written `<summary></summary>` there; for these three rules that goes as an adjacent fix, since the check is the same and `PartialTypeDocumentation` already knows such a part. If it is not a few lines, only the reports the run added go | An unchanged requirement demands the output | - |
 
 ## Follow-up candidates
 
 - A summary or `<param>` that a top-level `<Include>`, in this casing, brings in counts for the rules that require one (`04-spec-author.md`); no corpus hit, no damage to user code: `register`.
+- `[GeneratedCode]` on a part of a partial type does not keep other rules from reporting: a further sighting for `squad/deferred/generated-code-attribute-partial-type-local-function.md` (`21-test-implementer.md`): `register`.
 
 ## State
 
@@ -105,3 +107,5 @@ Item 3 done (d041433, 325686f, `18-spec-author.md`). To verify in the repair aud
 Tests of items 1 and 2 done (839139e, 29bc6cd, `19-test-implementer.md`; 27 red). Item 1 is pinned by a count of file reads instead of a growth ratio, because the compiler's own reading grows the same way: accepted. For the note: leave out that role's failed scratch build, its first `timing.log` line of 2026-12-28. Next step: implementer (`20-implementer.md`).
 
 Items 1 and 2 repaired (9893431, `20-implementer.md`; the run is +681/-145 production lines). For the note: one build of that role failed on a compile error. Decided: the three guards of the faster path that no test pins (`20-implementer.md`, *Disputed tests or scope*) get tests in this round. Next step: test implementer (`21-test-implementer.md`), cleaner (`22-cleaner.md`), spec checker (`23-spec-checker.md`), auditor on the repair (`24-auditor.md`).
+
+Guards 1 and 2 are pinned (91deb5d, ccb3e1f, `21-test-implementer.md`). Row 17 decides guard 3: the same test implementer continues with its tests, then the implementer (`22-implementer.md`), cleaner (`23-cleaner.md`), spec checker (`24-spec-checker.md`), auditor on the repair (`25-auditor.md`).
