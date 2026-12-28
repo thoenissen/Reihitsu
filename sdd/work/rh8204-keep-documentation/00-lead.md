@@ -8,7 +8,7 @@
 
 ## State
 
-- Last step finished: implementer (05, commit e5907ca; 88 green). Next: cleaner (06).
+- Last step finished: cleaner (06, no change, Release build without warnings). Next: spec checker (07).
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
