@@ -8,7 +8,7 @@
 
 ## State
 
-- Last step finished: claim and intake check. Next: spec author.
+- Last step finished: spec author (01, commit b0ef96b). Next: skeptic (02).
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
@@ -22,4 +22,4 @@ None yet.
 
 ## Follow-up candidates
 
-None yet.
+- RH8204 fix can leave documentation XML that is no longer well-formed, such as a namespace prefix the removed tag declared (01). Undecided.
