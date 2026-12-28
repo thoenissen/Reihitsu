@@ -16,18 +16,18 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Plan
 
-Open issues (3): #1092, #2520, #2521. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524).
+Open issues (3): #1092, #2521, #2529. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524), #2520 (PR #2527).
 
-Runs in progress: none.
+Runs in progress: `/squad #2521` (PR #2528).
 
-Start-now set (given 2026-12-28 (j)): `/squad #2520`, `/squad #2521`.
-
-Added by triage (k): after #1092 merges → `/squad #2529` (`shared/element-documentation.md`).
+Start-now set (given 2026-12-28 (l), repeated in (m)): `/squad #1092`.
 
 After-merge list:
-- after #2520 merges → `/squad #1092`. Both use `shared/element-documentation.md`: #1092 changes SHARED-DOC-002, and #2520 extends the SHARED-DOC-028 withhold check. #2520 goes first as the smaller run and a critical bug.
+- after #1092 merges → `/squad #2529` (`shared/element-documentation.md`)
 
 ## Status
+
+Status 2026-12-28 (m): batch — no merges since (l); #2521 in progress (PR #2528); #1092 has no claim PR yet; start-now set unchanged: #1092.
 
 Status 2026-12-28 (l): triage (k) answered 1A; milestone set and comment posted on #2529.
 
@@ -55,4 +55,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-`/coordinator batch`: apply the merge since (j) (#2527 for #2520; #1092 is now unblocked) and the triage addition of (k); #2521 is in progress (PR #2528).
+The maintainer starts `/squad #1092` if not yet started; after merges, `/coordinator batch`.
