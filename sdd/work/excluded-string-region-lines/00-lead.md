@@ -45,8 +45,10 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 
 ## Follow-up candidates
 
-_None._ The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run (decision 5).
+- Formatting many regions in one uncompiled branch takes more than linear time (handover 05; 1600 regions about 1.1 s, 8 times the regions cost 51 times the time): `register`; no user code damaged, no corpus file, not asked for.
+
+The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run (decision 5).
 
 ## Audited SHA, open worklist, next step
 
-Handover 04: spec written, change doc Accepted. Next: test implementer (05), then implementer (06).
+Handover 05: tests written (109 cases fail as specified, 55 pass). Next: implementer (06), then cleaner (07).
