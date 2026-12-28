@@ -118,6 +118,7 @@ For later output questions of this run: the lead takes the recommended option, r
 | 21 | spec checker | A hand-written extension block without a summary, merged with one in a marked part whose `<include>` brings in an empty summary, loses its RH8031; the change doc does not say so (`36-spec-checker.md`) | Output stays; the change doc lists it | RH8031-001: a summary on a merged declaration counts, with or without text and written or included; `main` already behaves so for a written one | An unchanged pattern decides it, and the maintainer's answer to batch 5 covers what is left; name it in the PR | - |
 | 22 | implementer | RH8310, new on `main`, reports in a marked part of a partial type (`38-implementer.md`) | Left as `main` has it; one more sighting for the register entry of row 19 | The run repairs only the rules it changes; the repair for every rule belongs in the base class | Internal: `main`'s output is unchanged | register |
 | 23 | auditor | #4 two tests missing, #5 a sentence of the change doc, #6 a deferred entry this run has done (`40-auditor.md`) | #4 and #5 are repaired; #6: the lead deletes `squad/deferred/param-name-matching-copies.md` with the register changes at publishing | No production code changes, so the repair audit covers tests and text | Internal | - |
+| 24 | auditor | RH8030 now reports a summary whose `<include>` element stays in place and keeps a `*` at the start of a line; `main` does not, and SHARED-DOC-010 leaves the output open (`45-auditor.md`) | Keep the new output | A line start is no text | Taken as the recommended option under the maintainer's answer to batch 5; list it in the PR | - |
 
 ## Follow-up candidates
 
@@ -199,3 +200,5 @@ Audit 2 done (01c1e4c, `40-auditor.md`, head fb3e8e4): findings #4 (medium, test
 Repair round 2 written (2d73d16 `42-spec-author.md`; 7c7b8ee, cc359e8 `41-test-implementer.md`). Next step: cleaner (`43-cleaner.md`), spec checker (`44-spec-checker.md`), auditor on the repair since fb3e8e4 (`45-auditor.md`), validator (`46-validator.md`). For the PR: a summary whose `<include>` keeps a `*` can be reported now (entry 2, output not specified).
 
 Cleaner clean (40ebb63), spec check consistent (67c2005, `44-spec-checker.md`). Auditor on the repair since fb3e8e4 running (`45-auditor.md`), then the validator (`46-validator.md`).
+
+Audit 3 passed for 50ed5ae (fc7d651, `45-auditor.md`; `pass, text cleanup`, finding #6 only). Audited SHA: 50ed5ae. Validator running (`46-validator.md`), then publishing (`squad/lead.md`, section 8).
