@@ -59,7 +59,7 @@ Audited SHA: d9340d25d44c9e392e78a344a19b83d6d7489559 (handover 10, findings). R
 
 Open worklist:
 
-- Finding 1: spec author (11, the renaming case in SHARED-FIX-018 and the change doc), test implementer (12), implementer (13).
+- Finding 1: spec author (11, done, df28ac3; its RH4002 examples are to be checked by 12), test implementer (12), implementer (13).
 - Finding 2: test implementer (12), implementer (13).
 - Finding 3: test implementer (12, cost test), implementer (13).
 
