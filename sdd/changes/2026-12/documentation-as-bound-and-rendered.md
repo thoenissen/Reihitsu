@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8030-001, RH8030-002, RH8031-001, RH8031-002, RH8031-003, RH8101-001, RH8306-001, SHARED-DOC-009, SHARED-DOC-010, SHARED-DOC-012, SHARED-DOC-014, SHARED-DOC-015, SHARED-DOC-022, SHARED-DOC-024 (changed); RH8030-003 (added); SHARED-DIAG-001 (not changed, the code is corrected to it) |
+| Affected requirements | RH8030-001, RH8030-002, RH8031-001, RH8031-002, RH8031-003, RH8101-001, RH8306-001, SHARED-DOC-009, SHARED-DOC-010, SHARED-DOC-012, SHARED-DOC-014, SHARED-DOC-015, SHARED-DOC-022, SHARED-DOC-024, SHARED-DOC-026 (changed); RH8030-003 (added); SHARED-DIAG-001 (not changed, the code is corrected to it) |
 | Depends on | [The documentation rules judge the documentation the compiler writes](documentation-as-compiled.md), [Documentation rules report on every declaration that can be documented](documentation-rules-every-declaration.md) |
 
 ## What
@@ -15,7 +15,8 @@
 - **Explicit interface implementations.** RH8030 checks a summary that is written on one. It still needs none.
 - **`__arglist`.** RH8101 does not report it.
 - **RH8306.** XML comments and processing instructions are left out of the text the rule judges, instead of counting as a gap.
-- **Generated parts.** In a part of a partial type marked `[GeneratedCode]`, on the part itself and on everything inside it, the ten rules this change touches report nothing: RH8030, RH8031, RH8032, RH8033, RH8101, RH8104, RH8106, RH8108, RH8111, and RH8306. That holds for what this change newly reports and for what these rules reported there before. This is a correction: SHARED-DIAG-001 already forbids these reports.
+- **Generated parts.** In a part of a partial type marked `[GeneratedCode]`, on the part itself and on everything inside it, these ten rules report nothing: RH8030, RH8031, RH8032, RH8033, RH8101, RH8104, RH8106, RH8108, RH8111, and RH8306. That holds for what this change newly reports and for what these rules reported there before. This is a correction: SHARED-DIAG-001 already forbids these reports.
+- **Nested parts inside a marked part.** A part of a partial type that lies inside a type declaration marked `[GeneratedCode]` is generated code, like a part in a generated file. For RH8001 to RH8010 and RH8108, its documentation does not count, malformed XML in it changes nothing, and the report stands on a hand-written part; for RH8101, malformed XML in it changes nothing (SHARED-DOC-026).
 
 Nothing changes for these neighbours:
 
@@ -600,6 +601,65 @@ public static partial class Extensions
 
 What entries 1 to 5 newly report is not reported in a marked part either. The same code on a hand-written part next to a marked one is reported as on any other declaration.
 
+### 8. A part of a nested type inside a part marked `[GeneratedCode]`
+
+```csharp
+using System.CodeDom.Compiler;
+
+[GeneratedCode("Generator", "1.0")]
+public partial class Outer
+{
+    /// <summary>Text</summary>
+    public partial class Generic<T> { }
+
+    /// <typeparam name="T">Element</typeparam>
+    public partial class Described<T> { }
+
+    /// <summary>Text</summary>
+    public partial class Documented { }
+
+    public partial class Undocumented { }
+
+    /// <remarks>a & b</remarks>
+    public partial class Malformed<T> { }
+
+    public partial class Generated { }
+
+    public partial class Generated { }
+}
+
+/// <summary>Outer</summary>
+public partial class Outer
+{
+    /// <summary>Text</summary>
+    public partial class Generic<T> { }
+
+    /// <summary>Text</summary>
+    public partial class Described<T> { }
+
+    public partial class Documented { }
+
+    public partial class Undocumented { }
+
+    /// <summary>Text</summary>
+    /// <typeparam name="T">Element</typeparam>
+    /// <param name="size">Size</param>
+    public partial class Malformed<T>(int size) { }
+}
+```
+
+| Diagnostic | Before | After |
+|---|---|---|
+| RH8108 on `T` of `Generic` | on the part in the marked part of `Outer` | on the hand-written part |
+| RH8108 on `T` of `Described` | not reported | on the hand-written part |
+| RH8001 on `Documented` | not reported | on the hand-written part |
+| RH8001 on `Undocumented` | on the part in the marked part of `Outer` | on the hand-written part |
+| RH8001 on `Malformed` and RH8108 on its `T` | on the part in the marked part of `Outer` | not reported |
+| RH8101 on `size` of `Malformed` | reported | not reported |
+| RH8001 on `Generated`, which has no hand-written part | on its first part | not reported |
+
+RH8002 to RH8010 change like RH8001. With the attribute on the nested part itself, nothing changes for these rules.
+
 ## Decisions
 
 ### Only `<param>` and `<typeparam>` in lower case and without a namespace count
@@ -642,9 +702,15 @@ Decided by the maintainer: such an implementation needs no documentation, but a 
 
 Decided by the maintainer for RH8101: no `<param>` element can name it.
 
-### The rules this change touches report nothing in a part marked `[GeneratedCode]`
+### The ten rules of entry 7 report nothing in a part marked `[GeneratedCode]`
 
-This follows from SHARED-DIAG-001, which forbids every report in code marked with the attribute, and from SHARED-DOC-026, which names a marked part of a partial type as generated code; neither changes. The compiler hides reports in a marked type or member, but not in a marked part of a type with several parts, so the rules reported there. Each of the ten rules this change touches now reports nothing in such a part, on the same condition. Other rules are outside this change.
+This follows from SHARED-DIAG-001, which forbids every report in code marked with the attribute, and from SHARED-DOC-026, which names a marked part of a partial type as generated code; both already said so before this change. The compiler hides reports in a marked type or member, but not in a marked part of a type with several parts, so the rules reported there. Each of the ten rules now reports nothing in such a part, on the same condition. The reports of other rules in such a part are outside this decision.
+
+### A nested part inside a marked part is generated code
+
+Decided by the maintainer for the rules that require a type to be documented, RH8001 to RH8010, and for RH8108, and for malformed XML also for RH8101; the list is complete. What makes the part generated is the attribute on the type declaration around it, at any depth, so a nested part in a hand-written part of the same outer type stays hand-written. Before, only an attribute on the nested part itself counted, so the report could stand in code that a generator rewrites, or be missing because a generator had written a summary.
+
+Two rows of entry 8 follow from the answer: `Described`, whose only description of `T` is generated, and `Generated`, for which no hand-written part is left to carry a report.
 
 ## Alternatives considered
 
@@ -656,4 +722,5 @@ This follows from SHARED-DIAG-001, which forbids every report in code marked wit
 - **Count `<SEE>` and `<Include>` as text because the compiler or the editor accepts them** — rejected by the maintainer: every other documentation tag counts in lower case only.
 - **Judge RH8306 on the text as the reader sees it** — rejected by the maintainer: it adds reports for rare spellings only.
 - **Count white space inside a `<see>` element as nothing** — rejected: the editor then shows the blank and not the name.
+- **Count a nested part as generated only when it carries the attribute itself** — rejected by the maintainer: its generated summary would keep the hand-written part from being reported, and RH8108, which reports nothing in a marked part, would then report a type parameter nowhere.
 - **Leave only the new reports out of a marked part, and keep those the rules made there before** — rejected: it needs a second condition to tell them apart, and keeps reports that SHARED-DIAG-001 forbids.

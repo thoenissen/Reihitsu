@@ -3452,7 +3452,7 @@ RH8030 reports nothing here, also not the empty summary of `Count`.
 
 ### SHARED-DOC-026 — A partial type has one documentation and one report
 
-The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it — in a generated file, or marked with `[GeneratedCode]` itself — is not hand-written: neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: RH8035, RH8036, and RH8108 report nothing for it, also when only a generated part holds the parameter element.
+The documentation of a type declared in several parts with the `partial` modifier MUST be the documentation of all its hand-written parts together. A part in generated code as SHARED-DIAG-001 names it is not hand-written: it lies in a generated file, or the `[GeneratedCode]` attribute is written on the part itself or on a type declaration around it, at any depth. An attribute on another part of a containing type does not count, because that part is not around it. For a part that is generated code only through a type declaration around it, this requirement states the outcome for RH8001 to RH8010 and RH8108, and RH8101-001 states what malformed XML on it changes; for every other rule it is left unspecified. For a part in generated code, neither an element nor malformed XML in its documentation comments MUST change whether or where the type is reported, and only its modifiers count (SHARED-DOC-002). A union that SHARED-DOC-019 leaves unjudged is excepted: RH8035, RH8036, and RH8108 report nothing for it, also when only a generated part holds the parameter element.
 
 The rules that require a type to be documented — RH8001 to RH8010, RH8035, and RH8036 — MUST report the type at most once, and RH8108 MUST report each of its type parameters at most once:
 
@@ -3464,7 +3464,7 @@ The first part is the first one in the order in which the compiler is given the 
 
 This requirement covers a class, struct, interface, record, record struct, or union. The parameters of a type's primary constructor, which RH8101 checks, are not covered here; RH8101-001 states what malformed XML on another part, hand-written or generated, changes for them. The rules that check a written element judge the comment of each part on its own, as SHARED-DOC-020 and the second paragraph of SHARED-DIAG-004 state; RH8030-001 names the one case in which another part keeps an empty summary from being reported.
 
-Why: The compiler joins the comments of all parts and writes one documentation entry for the type, so one missing summary is one finding, and a part without a comment lacks nothing when another part has the summary. The report stands where the correction is made: when one part is malformed, repairing its XML brings back what the other parts say, while a summary written on another part would be discarded as well. When every part is well-formed, writing the missing element on the reported part corrects it. What a source generator writes is no description of the type: some generators put `<inheritdoc/>` on every part they add, and if that counted, a class that nobody has documented would pass.
+Why: The compiler joins the comments of all parts and writes one documentation entry for the type, so one missing summary is one finding, and a part without a comment lacks nothing when another part has the summary. The report stands where the correction is made: when one part is malformed, repairing its XML brings back what the other parts say, while a summary written on another part would be discarded as well. When every part is well-formed, writing the missing element on the reported part corrects it. The attribute marks everything inside the declaration it is written on, so a nested part there is rewritten by the generator like a part in a generated file, and a report on it could not be corrected. What a source generator writes is no description of the type: some generators put `<inheritdoc/>` on every part they add, and if that counted, a class that nobody has documented would pass.
 
 Example — RH8001:
 
@@ -3630,6 +3630,89 @@ public partial class B<{|RH8108:T|}>
 [GeneratedCode("Generator", "1.0")]
 public partial class B<T>
 {
+}
+```
+
+Example — RH8001 and RH8108, where the attribute is written on a type declaration around one part; the parts of `Outer` that do not carry it, and what they hold, are hand-written:
+
+```csharp
+using System.CodeDom.Compiler;
+
+[GeneratedCode("Generator", "1.0")]
+public partial class Outer
+{
+    /// <summary>
+    /// Generated
+    /// </summary>
+    public partial class Generic<T>
+    {
+    }
+
+    /// <summary>
+    /// Generated
+    /// </summary>
+    public partial class Documented
+    {
+    }
+
+    public partial class Undocumented
+    {
+    }
+
+    /// <remarks>
+    /// a & b
+    /// </remarks>
+    public partial class Malformed
+    {
+    }
+
+    public partial class Middle
+    {
+        /// <summary>
+        /// Generated
+        /// </summary>
+        public partial class Deep
+        {
+        }
+    }
+}
+
+/// <summary>
+/// Outer
+/// </summary>
+public partial class Outer
+{
+    /// <summary>
+    /// Text
+    /// </summary>
+    public partial class Generic<{|RH8108:T|}>
+    {
+    }
+
+    public partial class {|RH8001:Documented|}
+    {
+    }
+
+    public partial class {|RH8001:Undocumented|}
+    {
+    }
+
+    /// <summary>
+    /// Text
+    /// </summary>
+    public partial class Malformed
+    {
+    }
+
+    /// <summary>
+    /// Middle
+    /// </summary>
+    public partial class Middle
+    {
+        public partial class {|RH8001:Deep|}
+        {
+        }
+    }
 }
 ```
 
