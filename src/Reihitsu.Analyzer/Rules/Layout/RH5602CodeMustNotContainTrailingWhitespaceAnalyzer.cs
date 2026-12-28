@@ -57,7 +57,7 @@ public class RH5602CodeMustNotContainTrailingWhitespaceAnalyzer : DiagnosticAnal
                               .Where(SyntaxTriviaUtilities.IsInactiveDirective)
                               .Select(trivia => sourceText.Lines.GetLineFromPosition(trivia.SpanStart).LineNumber);
 
-        return new HashSet<int>(lineNumbers);
+        return [.. lineNumbers];
     }
 
     /// <summary>
