@@ -28,6 +28,8 @@ First batch (questions 1 to 3 of handover 01), answered and confirmed: **1A, 2A,
 - 3A: on the lines the formatter then keeps, RH5601, RH5602, and RH5604 do not report; RH7301 reports and offers no fix.
 - Boundary, asked back and confirmed: the rule stops at files with an opening. In a file without one, directive lines in uncompiled code are formatted as today.
 
+Second batch (question of handover 03), answered: **A**. The directive lines the formatter keeps do not count for the file's line ending, for the formatter, RH5604, and the code fixes. The complete list of line breaks that do not count: those inside string literals, those of disabled text in a file with an opening, and those of the kept directive lines there. In a file without an opening, directive lines count as before.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -46,4 +48,4 @@ _None._ The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined 
 
 ## Audited SHA, open worklist, next step
 
-Handover 03: output question. Second batch asked: whether the kept directive lines count for the file's line ending (change doc section 4), A recommended. Waiting for the maintainer; then one spec amendment by a fresh spec author (04): the answer and decisions 3, 5, 6; then the change doc is accepted and the test implementer starts.
+Next: one spec amendment by a fresh spec author (04): the second batch's answer and decisions 3, 5, 6; the change doc becomes Accepted with it. Then the test implementer (05).
