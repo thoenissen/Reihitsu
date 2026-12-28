@@ -47,6 +47,8 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 | 11 | Auditor (10) | Findings 1 (renaming fixes), 2 (layout-only mode), and 3 (cost of the RH5601 fix) | Repair round 1, all three; a renaming fix is withheld only where its result changes a kept line | 1 and 2 are the same requirement, 3 is PR-introduced; none repeats a class | SHARED-FIX-018 and SHARED-FIX-003 demand 1, FMT-PIPE-044 demands 2; 3 changes no output | 5a0d78d |
 | 12 | Test implementer (12) | Without an opening, an inactive `#endregion` line inside a part does not move with its part in the layout-only mode | Taken in with finding 2, as an adjacent fix; the PR names it | Same cause in the same helper; it has tests | FMT-PIPE-035, unchanged, decides the output | 5a0d78d |
 | 13 | Implementer (13) | Scope growth: `GetReportedTabs` gained a parameter; the casing Fix All reads every document once and applies a rename twice where a document keeps directive lines; the casing fix returns the rename computed at registration | Accepted, no new type; the unmeasured cost goes to the audit | SHARED-FIX-018 covers a line in another document | Internal | 5a0d78d |
+| 14 | Auditor (16) | Finding 4, no test pins the `#elif`, `#else`, and `#endif` arms of the layout-only repair; hint, the change doc says nothing changes in a file without an opening | Repair round 2: the test, and the change doc names the output of decision 12 | PR-introduced, repeats no class | FMT-PIPE-035 and FMT-CLEAN-011, unchanged, decide the output; no code changes | repair round 2 |
+| 15 | Auditor (16) | The casing Fix All takes up to about 2.7 times as long where a document keeps directive lines | Accepted | No faster growth than before, no difference in other documents | No output changes | - |
 
 ## Follow-up candidates
 
@@ -54,17 +56,18 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 - The formatter needs two passes for a documentation comment with an empty source line inside and `</summary>` behind text (handover 10; `main` too): `register`; no user code damaged, no hit in `src/`.
 - A rename that qualifies a reference below an indented directive writes one LF into a CRLF document (handovers 10 and 12; RH4002, also without an opening): `register`; no code damaged, no corpus file known.
 - A rename that qualifies a reference in another document could rewrite a tab on a directive line in front of it, which SHARED-FIX-015 says stays, also without an opening (handover 11, not run): `register`; whitespace only, no corpus file known.
+- The RH5307 fix is offered but leaves its diagnostic for a two-line index list that holds an attributed local function on one line (handover 16): `register`; no code damaged, no corpus file known.
+- The RH5304 fix is offered but leaves its diagnostic for a nested initializer with an `#if` group between the member name and its `=` (handover 16): `register`; no code damaged, no corpus file known.
 
 The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run (decision 5).
 
 ## Audited SHA, open worklist, next step
 
-Audited SHA: d9340d25d44c9e392e78a344a19b83d6d7489559 (handover 10, findings). Repair round 1 of 3.
+Audited SHA: 92dc676b2427873bf06347e5bd094d062677879d (handover 16; findings 1 to 3 closed, finding 4 open). Repair round 2 of 3.
 
 Open worklist:
 
-- Finding 1: spec author (11, done, df28ac3; its RH4002 examples are to be checked by 12), test implementer (12, done), implementer (13, done).
-- Finding 2: test implementer (12, done), implementer (13, done).
-- Finding 3: test implementer (12, done), implementer (13, done).
+- Finding 4: test implementer (17).
+- Hint on the change doc: spec author (18).
 
-Handovers 14 (clean) and 15 (one finding, a missing follow-up candidate in this file, added) done. Running: auditor on the repair (16). Then the validator (17) and section 8 of the playbook.
+Then cleaner (19), spec checker (20), auditor on the repair (21), validator (22), and section 8 of the playbook. The PR names the output of decision 12.
