@@ -67,7 +67,7 @@ Audited SHA: 92dc676b2427873bf06347e5bd094d062677879d (handover 16; findings 1 t
 
 Open worklist:
 
-- Finding 4: test implementer (17).
-- Hint on the change doc: spec author (18).
+- Finding 4: test implementer (17, done, b1808b4 and ddad9c9).
+- Hint on the change doc: spec author (18, done, 844a0b9). The lead ran the *before* of its section 12 on `main` with `scripts/apply-fix.sh RH5404` (the input with `int _b;` behind `class C {`, so that RH5404 reports it), LF and CRLF: it matches.
 
-Then cleaner (19), spec checker (20), auditor on the repair (21), validator (22), and section 8 of the playbook. The PR names the output of decision 12.
+Then cleaner (19), spec checker (20) and auditor on the repair (21), validator (22), and section 8 of the playbook. The PR names the output of decision 12.
