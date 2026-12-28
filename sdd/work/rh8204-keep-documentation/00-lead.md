@@ -8,7 +8,7 @@
 
 ## State
 
-- Last step finished: spec amendment (03, commit d367bff), change doc accepted. Next: test implementer (04).
+- Last step finished: test implementer (04, commit 5f40fc1; 30 red, 58 green). Next: implementer (05).
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
