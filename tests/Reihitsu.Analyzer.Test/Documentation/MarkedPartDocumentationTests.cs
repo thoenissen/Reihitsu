@@ -353,6 +353,44 @@ public class MarkedPartDocumentationTests : DocumentationRulesTestsBase
                  """;
     }
 
+    /// <summary>
+    /// Gets members that every rule but those for extension declarations reports, with the marks of the diagnostics. The method without
+    /// text carries an attribute of its own
+    /// </summary>
+    /// <param name="prefix">Prefix of the names</param>
+    /// <returns>The members</returns>
+    private static string GetReportedMembers(string prefix)
+    {
+        return $$"""
+                 /// {|RH8030:<summary></summary>|}
+                 /// {|RH8111:<typeparam name="T1"></typeparam>|}
+                 /// {|RH8104:<param name="b"></param>|}
+                 /// {|RH8106:<returns></returns>|}
+                 [System.Obsolete]
+                 public int {{prefix}}WithoutText<T1>(int b) => 0;
+
+                 /// <summary>Text</summary>
+                 public int {{prefix}}Undescribed<{|RH8108:T1|}>(int {|RH8101:b|}) => 0;
+
+                 /// {|RH8306:<summary>Gets value</summary>|}
+                 public int {{prefix}}Property => 0;
+                 """;
+    }
+
+    /// <summary>
+    /// Gets two extension declarations that every rule for extension declarations reports, with the marks of the diagnostics
+    /// </summary>
+    /// <returns>The extension declarations</returns>
+    private static string GetReportedExtensions()
+    {
+        return """
+               /// {|RH8031:<summary></summary>|}
+               extension<{|RH8033:T|}>(T[] {|RH8032:values|}) { }
+
+               {|RH8031:extension|}(string value) { }
+               """;
+    }
+
     #endregion // Methods
 
     #region Tests
@@ -2616,6 +2654,345 @@ public class MarkedPartDocumentationTests : DocumentationRulesTestsBase
                               """;
 
         await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that an extension declaration without a summary is not reported when it is merged with one in a part that carries the
+    /// GeneratedCode attribute and has a summary without text, a written one or one that is brought in, and that nothing is reported
+    /// in that part
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-013")]
+    [Requirement("RH8031-001")]
+    public async Task VerifyExtensionMergedWithSummaryWithoutTextInMarkedPartIsNotReported()
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// <summary>Extensions</summary>
+                              public static partial class Extensions
+                              {
+                                  extension(string value) { }
+
+                                  /// <remarks>Remarks</remarks>
+                                  extension(int value) { }
+
+                                  extension(long value) { }
+
+                                  {|RH8031:extension|}(char value) { }
+                              }
+
+                              [GeneratedCode("Generator", "1.0")]
+                              public static partial class Extensions
+                              {
+                                  /// <include file='docs.xml' path='doc/empty/*'/>
+                                  extension(string value) { }
+
+                                  /// <include file='docs.xml' path='doc/empty/*'/>
+                                  extension(int value) { }
+
+                                  /// <summary></summary>
+                                  extension(long value) { }
+
+                                  /// <remarks>Remarks</remarks>
+                                  extension(char value) { }
+                              }
+                              """;
+
+        await VerifyRule("RH8031", source, documentation: DocumentationWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies that a nested type with another attribute, and its members, are not reported inside a part that carries the
+    /// GeneratedCode attribute, while the same type in a hand-written part next to one that carries it is reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8101")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8108")]
+    [DataRow("RH8111")]
+    [DataRow("RH8306")]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyNestedTypeWithOtherAttributeIsReportedOnlyInHandWrittenPart(string diagnosticId)
+    {
+        var members = $$"""
+                        {{GetReportedMembers("Outer")}}
+
+                        /// {|RH8030:<summary></summary>|}
+                        /// {|RH8111:<typeparam name="T"></typeparam>|}
+                        /// {|RH8104:<param name="a"></param>|}
+                        [System.Serializable]
+                        public class WithoutText<T>(int a)
+                        {
+                            {{GetReportedMembers("Inner")}}
+                        }
+
+                        /// <summary>Text</summary>
+                        [System.Serializable]
+                        public class Undescribed<{|RH8108:T|}>(int {|RH8101:a|}) { }
+                        """;
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public partial class InMarkedPart { }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class InMarkedPart
+                       {
+                           {{RemoveMarks(members)}}
+                       }
+
+                       public partial class InHandWrittenPart
+                       {
+                           {{members}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class InHandWrittenPart { }
+                       """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that a part of a nested type is not reported inside a part that carries the GeneratedCode attribute, while the part next
+    /// to it is, when the nested type, the type around it, or both have another attribute on each of their parts
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8101")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8108")]
+    [DataRow("RH8111")]
+    [DataRow("RH8306")]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    public async Task VerifyPartOfNestedTypeWithOtherAttributeIsReportedOnlyInHandWrittenPart(string diagnosticId)
+    {
+        const string otherAttribute = "[System.Diagnostics.CodeAnalysis.SuppressMessage(\"Category\", \"Check\")]";
+
+        static string GetNestedParts(string prefix)
+        {
+            return $$"""
+                     /// {|RH8030:<summary></summary>|}
+                     /// {|RH8111:<typeparam name="T"></typeparam>|}
+                     {{otherAttribute}}
+                     public partial class Nested<T>
+                     {
+                         {{GetReportedMembers(prefix)}}
+                     }
+
+                     {{otherAttribute}}
+                     public partial class Middle
+                     {
+                         {{GetReportedMembers(prefix)}}
+
+                         public partial class WithoutAttribute
+                         {
+                             {{GetReportedMembers(prefix)}}
+                         }
+
+                         {{otherAttribute}}
+                         public partial class WithAttribute
+                         {
+                             {{GetReportedMembers(prefix)}}
+                         }
+                     }
+                     """;
+        }
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public partial class Outer
+                       {
+                           {{GetNestedParts("HandWritten")}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class Outer
+                       {
+                           {{RemoveMarks(GetNestedParts("Marked"))}}
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that only the part that carries the GeneratedCode attribute is not reported when another attribute stands in front of or
+    /// behind it, in the same attribute list or in one of its own, and the hand-written part has an attribute as well
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [DataRow("RH8032")]
+    [DataRow("RH8033")]
+    [DataRow("RH8101")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8108")]
+    [DataRow("RH8111")]
+    [DataRow("RH8306")]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyMarkNextToOtherAttributeCountsOnlyForItsPart(string diagnosticId)
+    {
+        const string otherAttribute = "SuppressMessage(\"Category\", \"Check\")";
+        const string mark = "GeneratedCode(\"Generator\", \"1.0\")";
+
+        foreach (var attributes in new[] { $"[{otherAttribute}, {mark}]", $"[{otherAttribute}] [{mark}]", $"[{mark}] [{otherAttribute}]" })
+        {
+            var source = $$"""
+                           using System.CodeDom.Compiler;
+                           using System.Diagnostics.CodeAnalysis;
+
+                           {{attributes}}
+                           public partial class C
+                           {
+                               {{RemoveMarks(GetReportedMembers("Marked"))}}
+                           }
+
+                           [{{otherAttribute}}]
+                           public partial class C
+                           {
+                               {{GetReportedMembers("HandWritten")}}
+                           }
+
+                           {{attributes}}
+                           public static partial class InMarkedPart
+                           {
+                               {{RemoveMarks(GetReportedExtensions())}}
+                           }
+
+                           [{{otherAttribute}}]
+                           public static partial class InMarkedPart { }
+
+                           {{attributes}}
+                           public static partial class InHandWrittenPart { }
+
+                           [{{otherAttribute}}]
+                           public static partial class InHandWrittenPart
+                           {
+                               {{GetReportedExtensions()}}
+                           }
+                           """;
+
+            await VerifyRule(diagnosticId, source);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a part is reported when its attribute only has the name GeneratedCode and is another type, and that it is not
+    /// when the attribute is written with an alias
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [DataRow("RH8032")]
+    [DataRow("RH8033")]
+    [DataRow("RH8101")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8108")]
+    [DataRow("RH8111")]
+    [DataRow("RH8306")]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyMarkIsRecognizedByItsTypeAndNotByItsName(string diagnosticId)
+    {
+        var source = $$"""
+                       using Mark = System.CodeDom.Compiler.GeneratedCodeAttribute;
+
+                       public partial class WithAlias { }
+
+                       [Mark("Generator", "1.0")]
+                       public partial class WithAlias
+                       {
+                           {{RemoveMarks(GetReportedMembers(string.Empty))}}
+                       }
+
+                       public static partial class ExtensionsWithAlias { }
+
+                       [Mark("Generator", "1.0")]
+                       public static partial class ExtensionsWithAlias
+                       {
+                           {{RemoveMarks(GetReportedExtensions())}}
+                       }
+
+                       namespace Other
+                       {
+                           internal class GeneratedCodeAttribute : System.Attribute { }
+
+                           public partial class WithOtherType { }
+
+                           [GeneratedCode]
+                           public partial class WithOtherType
+                           {
+                               {{GetReportedMembers(string.Empty)}}
+                           }
+
+                           public static partial class ExtensionsWithOtherType { }
+
+                           [GeneratedCode]
+                           public static partial class ExtensionsWithOtherType
+                           {
+                               {{GetReportedExtensions()}}
+                           }
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that a hand-written part with another attribute is reported when the part that carries the GeneratedCode attribute
+    /// stands at the same place of another file, whichever file the compiler is given first
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="isMarkedPartFirst">Whether the file with the marked part is the first one</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030", true)]
+    [DataRow("RH8030", false)]
+    [DataRow("RH8101", true)]
+    [DataRow("RH8101", false)]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyPartAtPlaceOfMarkedPartInOtherFileIsReported(string diagnosticId, bool isMarkedPartFirst)
+    {
+        // Both files have the same length up to the end of the part, so the two parts have the same span
+        var markedPart = $$"""
+                           [System.CodeDom.Compiler.GeneratedCode("Generator", "1.0")]
+                           public partial class C
+                           {
+                               {{RemoveMarks(GetReportedMembers("Marked"))}}
+                           }
+                           """;
+        var handWrittenPart = $$"""
+                                [System.ComponentModel.Description("Description of the C")]
+                                public partial class C
+                                {
+                                    {{GetReportedMembers("Manual")}}
+                                }
+                                """;
+
+        Assert.AreEqual(markedPart.Length, RemoveMarks(handWrittenPart).Length);
+
+        await VerifyRule(diagnosticId,
+                         isMarkedPartFirst ? markedPart : handWrittenPart,
+                         otherSource: ("/0/Test1.cs", isMarkedPartFirst ? handWrittenPart : markedPart));
     }
 
     #endregion // Tests
