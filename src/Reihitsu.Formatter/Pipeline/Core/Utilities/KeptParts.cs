@@ -43,6 +43,11 @@ internal sealed class KeptParts
     /// </summary>
     private const string NodeAnnotationKind = "Reihitsu.KeptPartNode";
 
+    /// <summary>
+    /// Line that opens a branch the build excludes, in front of which a directive is parsed
+    /// </summary>
+    private const string ExcludedBranchLine = "#if false\n";
+
     #endregion // Constants
 
     #region Fields
@@ -729,14 +734,14 @@ internal sealed class KeptParts
     /// <returns>The lines of the directives, each of which the parser gives as one trivia</returns>
     private static string[] GetDirectivesInFront(SyntaxKind kind, bool isInactive)
     {
-        string[] excludedBranch = isInactive ? ["#if false\n"] : [];
+        string[] excludedBranch = isInactive ? [ExcludedBranchLine] : [];
 
         return kind switch
                {
                    SyntaxKind.EndRegionDirectiveTrivia => [.. excludedBranch, "#region\n"],
-                   SyntaxKind.ElifDirectiveTrivia => [.. excludedBranch, "#if false\n"],
-                   SyntaxKind.ElseDirectiveTrivia => [.. excludedBranch, "#if false\n"],
-                   SyntaxKind.EndIfDirectiveTrivia => [.. excludedBranch, "#if false\n"],
+                   SyntaxKind.ElifDirectiveTrivia => [.. excludedBranch, ExcludedBranchLine],
+                   SyntaxKind.ElseDirectiveTrivia => [.. excludedBranch, ExcludedBranchLine],
+                   SyntaxKind.EndIfDirectiveTrivia => [.. excludedBranch, ExcludedBranchLine],
                    _ => excludedBranch
                };
     }
