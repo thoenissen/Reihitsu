@@ -2895,7 +2895,7 @@ A code fix MUST NOT be offered when the document of its diagnostic holds a tab t
 
 The fix MUST decide this when it registers, before it offers an action, and by RH5601's definition of a reported tab, not by a definition of its own.
 
-Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. The same holds for the text of a directive other than `#region` and `#endregion`: no rule reports the tab and no fix replaces it, so a withheld fix would leave the user a tab to find by hand. A region's name is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
+Why: The width of a tab depends on the reader's editor, so each fix that writes a line break or an indentation next to one had to decide how many columns it counts, whether it is copied, or whether it withholds the fix, and each fix decided it on its own. One rule for every fix, without a list of the fixes it applies to, makes that question go away: RH5601 reports the tab, its fix replaces every tab it reports, and the other fixes are then offered. The tabs are found by their place in the code and not by the severity of RH5601, because a fix that has to work where RH5601 is off would still need to handle tabs. A tab that RH5601 does not report, such as one in a literal or a comment, is the author's text, or indentation that the compiler strips, so it gives no reason to withhold a fix. The same holds for the text of a directive other than `#region` and `#endregion`: no rule reports the tab and no fix replaces it, so a withheld fix would leave the user a tab to find by hand. A region's name is no exception to be made here: RH5601 reports the tab and its fix replaces it, and a second definition would let the two drift apart. A rename replaces a name in another document and lays out nothing there but a reference it has to qualify, so a tab there does not matter, and the user would not see which document withholds the fix. The maintainer decided this.
 
 In the examples, `→` marks a tab.
 
@@ -3707,14 +3707,17 @@ With `return count; // current` in the first document, no code fix is offered, a
 
 A code fix MUST NOT be offered when it would change or remove a directive line that the formatter keeps as written under FMT-PIPE-044: the line of an inactive directive in a document whose disabled text holds the opening of a string that can span lines. The diagnostic is still reported. In particular:
 
-- **Which lines.** Exactly the lines FMT-PIPE-044 keeps count, by its definition and not by a definition of the fix's own, with the opening looked for in the whole document. The line of an active directive, such as the `#if` and `#endif` of the uncompiled branch itself, and the line of an inactive directive in a document without an opening MUST NOT withhold a fix under this requirement.
+- **Which lines.** Exactly the lines FMT-PIPE-044 keeps count, by its definition and not by a definition of the fix's own, with the opening looked for in the whole document that holds the line. The line of an active directive, such as the `#if` and `#endif` of the uncompiled branch itself, and the line of an inactive directive in a document without an opening MUST NOT withhold a fix under this requirement.
+- **The result decides.** A fix changes such a line unless its result holds the line with every character as written, from the first character through the line break that ends it, on a line of its own. What happens to that line itself decides, never another line with the same text, and neither where the diagnostic stands nor what in the fix makes the change matters.
 - **A diagnostic on such a line.** The fix of a diagnostic that stands on such a line corrects it by changing or removing that line, so it is withheld, whatever it writes there: another name, a removed comment, or a removed region. As explanation only: the rules with a code fix found to report such a line are RH3201, RH7301, RH7302, RH7303, RH7306, and RH7310; RH5601, RH5602, and RH5604 do not report it (RH5601-005, RH5602-005, RH5604-007).
-- **A diagnostic elsewhere.** A fix that formats or moves the code around such a line leaves the line as written, its column included (FMT-PIPE-044, SHARED-FIX-007), so the line does not withhold it. Neither does a tab on the line (SHARED-FIX-015).
+- **A diagnostic elsewhere.** A fix that formats or moves the code around such a line leaves the line as written, its column included (FMT-PIPE-044, SHARED-FIX-007), so the line does not withhold it. Neither does a tab on the line (SHARED-FIX-015). A fix whose result changes the line all the same is withheld. As explanation only: a rename does so where the renamer has to qualify a reference, because the new name alone would refer to another symbol there. It lays out the reference it qualifies, and with it the directive lines between the reference and the token in front of it. A rename whose result leaves every such line as written is offered.
+- **Other documents the fix changes.** Such a line counts in every document the fix changes, not only in the document of the diagnostic, unlike a tab (SHARED-FIX-015) and a comment (SHARED-FIX-017). Whether a line is such a line is decided by the document it stands in, so an opening in one document says nothing about the lines of another.
+- **Other requirements about renames.** Where another requirement states that a reference the renamer qualifies does not withhold a fix, it states only its own conditions. This requirement applies in addition.
 - **Fix All.** A Fix All, at any scope, MUST leave every diagnostic uncorrected whose own fix this requirement withholds, and corrects the other diagnostics in its scope as usual.
 
 The fix MUST decide this when it registers, before it offers an action.
 
-Why: In the build that compiles the branch, the line can be text of a string, and changing or removing it would change the string's value (SHARED-FIX-003, *Build configurations*). Whether it is can only be found by reading the text as a compiler would, so the fix refuses on the same condition as the formatter. The condition is stated once for every fix, because it depends on the line and not on what a rule writes there, and a rule that reports directives later follows it without a requirement of its own. The price is that ordinary directives in the uncompiled code of such a document are corrected by hand. The diagnostic stays, because what it says, such as that a region's name should start with a capital letter, is still worth telling the author.
+Why: In the build that compiles the branch, the line can be text of a string, and changing or removing it would change the string's value (SHARED-FIX-003, *Build configurations*). Whether it is can only be found by reading the text as a compiler would, so the fix refuses on the same condition as the formatter. The condition is stated once for every fix, because it depends on the line and not on what a rule writes there, and a rule that reports directives later follows it without a requirement of its own. The result decides, because the place of the diagnostic does not show what a fix changes: whether the renamer qualifies a reference, and what it lays out then, is the renamer's own determination. A changed string is a defect in whichever document it stands, and the user who asks for a rename does not see the other documents it changes, so a line there counts as well. The price is that ordinary directives in the uncompiled code of such a document are corrected by hand. The diagnostic stays, because what it says, such as that a region's name should start with a capital letter, is still worth telling the author.
 
 Example — five rules report ordinary directives in the uncompiled code of a file with an opening:
 
@@ -3818,6 +3821,106 @@ class C
     #region More
     int _a;
     #endregion // More
+}
+```
+
+Example — a diagnostic elsewhere, for RH4002. In `C`, the name `Order` alone would refer to the nested class, so the renamer writes `global::Order` and lays out the lines in front of it:
+
+```csharp
+class C
+{
+    class Order
+    {
+    }
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+
+class {|RH4002:order|}
+{
+}
+```
+
+is reported, and no code fix is offered: the result would hold the `#pragma` line without the two spaces in front of it.
+
+Example — the other side: without the nested class, the renamer only replaces the name, and the fix is offered:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+
+class {|RH4002:order|}
+{
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    Order _value;
+}
+
+class Order
+{
+}
+```
+
+Example — the line stands in another document, for RH4002. The first document holds the diagnostic, the second only a use of the class:
+
+```csharp
+class {|RH4002:order|}
+{
+}
+```
+
+```csharp
+class C
+{
+    class Order
+    {
+    }
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+```
+
+is reported, and no code fix is offered, although the first document holds no directive. Without the nested class `Order` in the second document, the fix is offered; it renames the class to `Order` in both documents and leaves the `#pragma` line as written:
+
+```csharp
+class Order
+{
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    Order _value;
 }
 ```
 

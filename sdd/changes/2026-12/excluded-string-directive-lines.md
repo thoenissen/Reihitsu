@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-PIPE-044, RH5601-005, RH5602-005, RH5604-007, RH7301-006, SHARED-FIX-018 (added), FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-024, FMT-PIPE-028, FMT-PIPE-035, FMT-PIPE-037, FMT-TAB-001, FMT-TAB-002, FMT-EOL-002, FMT-CLEAN-011, FMT-REGION-006, FMT-INDENT-010, FMT-INDENT-011, RH5601-001, RH5602-001, RH5604-001, RH5604-005, SHARED-FIX-003, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-015; wording only: FMT-PIPE-003, FMT-PIPE-033, FMT-PIPE-043 |
+| Affected requirements | FMT-PIPE-044, RH5601-005, RH5602-005, RH5604-007, RH7301-006, SHARED-FIX-018 (added), FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-024, FMT-PIPE-028, FMT-PIPE-035, FMT-PIPE-037, FMT-TAB-001, FMT-TAB-002, FMT-EOL-002, FMT-CLEAN-011, FMT-REGION-006, FMT-INDENT-010, FMT-INDENT-011, RH5601-001, RH5602-001, RH5604-001, RH5604-005, SHARED-CASING-010, SHARED-FIX-003, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-015; wording only: FMT-PIPE-003, FMT-PIPE-033, FMT-PIPE-043 |
 | Depends on | [Tabs in a region's name are replaced, and tabs in the text of other directives are left alone](region-name-tabs.md), [The end of a line in a comment and in disabled text is not content](comment-line-ends.md) |
 
 ## What
@@ -14,7 +14,7 @@ A file can hold the opening of a string that can span lines — `@"`, `@$"`, or 
 - **The formatter** leaves every directive line in uncompiled code as written, from the start of the line through its line break: `#region` and `#endregion` as well as every other directive. The `#if`, `#elif`, `#else`, and `#endif` that open, divide, and close the uncompiled branch itself are formatted as before.
 - **The code fixes** that format the code around such a line leave it as written as well, wherever in the file the opening stands, and so do the fixes that move the code around it without formatting it.
 - **RH5601, RH5602, and RH5604** do not report these lines.
-- **No code fix changes such a line.** RH3201, RH7301, RH7302, RH7303, RH7306, and RH7310 still report the directives there and offer no fix for them.
+- **No code fix changes such a line.** RH3201, RH7301, RH7302, RH7303, RH7306, and RH7310 still report the directives there and offer no fix for them. A fix whose diagnostic stands elsewhere is withheld when its result would change such a line, also one in another document, as a rename can.
 - **The file's line ending** is detected without the line breaks of these lines.
 
 In a file without such an opening, nothing changes.
@@ -27,7 +27,7 @@ Whether a line is text of a string can only be found by reading the uncompiled c
 
 ## Visible output changes
 
-`···` stands for three spaces at the end of a line, `→` for a tab, and `␍` for a `\r` in front of the line break. Each *before* was measured on `main`, apart from those of RH5604 and of the code fixes in section 4, which follow from their requirements. The *after* follows from the requirements and is not measured, because the change is not built yet. `--check` no longer counts a file whose only difference is on such a line as not formatted, and the Playground shows the same output as the formatter.
+`···` stands for three spaces at the end of a line, `→` for a tab, and `␍` for a `\r` in front of the line break. Each *before* was measured on `main`, apart from those of RH5604 and of the code fixes in section 4, which follow from their requirements, and that of section 11, which was measured on a longer example of the same shape. The *after* follows from the requirements and is not measured, because the change is not built yet. `--check` no longer counts a file whose only difference is on such a line as not formatted, and the Playground shows the same output as the formatter.
 
 ### 1. The formatter · region lines that are text of a string in another build
 
@@ -368,7 +368,7 @@ Before: reported; the fix writes `#endregion // Na me`. After: reported, no fix 
 
 ### 8. Every rule with a code fix but RH5601 · a tab on a line the formatter keeps
 
-A tab RH5601 does not report withholds no code fix (SHARED-FIX-015). The fix of a diagnostic that stands on a kept line itself is the exception: it is withheld with or without a tab (sections 7 and 10). RH5103 (Code must not contain multiple statements on one line):
+A tab RH5601 does not report withholds no code fix (SHARED-FIX-015). A fix that would change a kept line is the exception: it is withheld with or without a tab, whether its diagnostic stands on the line (sections 7 and 10) or elsewhere (section 11). RH5103 (Code must not contain multiple statements on one line):
 
 ```csharp
 class C
@@ -673,6 +673,72 @@ class C
 }
 ```
 
+### 11. Code fixes that rename, such as RH4002 (Class names should be in PascalCase) · no fix where the rename changes a kept line
+
+Where the new name alone would refer to another symbol, the rename qualifies the reference. It then lays out the reference and the directive lines in front of it:
+
+```csharp
+class C
+{
+    class Order
+    {
+    }
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    order _value;
+}
+
+class {|RH4002:order|}
+{
+}
+```
+
+Before, the fix is offered and changes the string:
+
+```csharp
+class C
+{
+    class Order
+    {
+    }
+#if NEVER
+    string _s = @"
+#pragma warning disable X
+";
+#endif
+    global::Order _value;
+}
+
+class Order
+{
+}
+```
+
+After: reported, no fix offered. The same holds when the kept line stands in another document of the solution that the rename changes. With a tab that RH5601 reported on the kept line in the document of the diagnostic, no fix was offered before either.
+
+Without the nested class `Order`, the rename only replaces the name and leaves the `#pragma` line as written. The fix is offered, before and after:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+  #pragma warning disable X
+";
+#endif
+    Order _value;
+}
+
+class Order
+{
+}
+```
+
+RH2001 (Private auto-implemented properties should not be used), RH4002, RH4103, RH4106, RH4111, and RH4114 were found to change a kept line in this way; the requirement covers every other fix as well. A Fix All of a naming rule corrects the other names; where two names would get the same new name and conflict, it still skips both, also when the fix of only one is withheld here (SHARED-CASING-010).
+
 ## Decisions
 
 ### Region lines in uncompiled code of a file with an opening stay as written
@@ -707,6 +773,8 @@ This follows from the maintainer's answers about the region lines and the other 
 
 A change to such a line can change the value of a string in another build, which SHARED-FIX-003 forbids (section 10). It is stated once, for every fix, in SHARED-FIX-018, by the line and not by the rule: without it, section 8 would newly offer five of these fixes on lines with a tab. The diagnostics stay, as the maintainer decided for RH7301.
 
+The result of the fix decides, not the place of its diagnostic: a rename whose diagnostic stands elsewhere can change such a line, also in another document (section 11). Only a rename that does so is withheld.
+
 ### The opening is searched in the whole document, also for a code fix
 
 A string can open in front of the code a fix formats, so looking only at that code would miss it. The formatter's phases see only that code, so the entry points a code fix calls give them the answer as one more fact (FMT-PIPE-024). `/*` is no opening, as in FMT-PIPE-043: a changed comment does not change what the other build compiles to.
@@ -719,6 +787,7 @@ A string can open in front of the code a fix formats, so looking only at that co
 - **Counting the kept line breaks for the file's line ending** — rejected by the maintainer: lines the formatter never changes would decide how every other line of the file ends.
 - **Moving a kept region line with the code a fix moves** — rejected: it changes the start of a line that can be text of a string.
 - **Withholding only the RH7301 fix on the kept lines** — rejected: five other fixes change the string in the same way.
+- **Withholding every rename that changes a document with such lines** — rejected: most renames only replace the name and leave the lines as written.
 - **RH7301 silent on the kept lines** — rejected by the maintainer: the author would not learn of a missing name in ordinary uncompiled code.
 - **Keeping only the directives behind the first opening** — rejected: it would split a `#region` in front of an ordinary verbatim string from its `#endregion` behind it.
 - **Keeping every directive line in uncompiled code, with or without an opening** — rejected by the maintainer, who confirmed the boundary at files with an opening.
