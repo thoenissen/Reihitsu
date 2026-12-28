@@ -44,13 +44,23 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 | 8 | Spec author (04) | The change doc is accepted; a fix that moves whole lines can now be offered where the detected line ending changes | Accepted | Follows from the second batch's answer and unchanged SHARED-FIX-008 | Decided by the answer; change doc section 4 shows it | 936af24 |
 | 9 | Implementer (06) | FMT-PIPE-024's table of the facts the entry points give the phases lacks the one FMT-PIPE-044 needs | Add the row (spec author, 07) | The requirement calls its list complete | Internal; no output changes | 368db87 |
 | 10 | Implementer (06) | Four shared `Reihitsu.Core` members gained a parameter, one public member is new | Accepted | The surfaces the skeptic named; no new type | Internal API | 39364cf |
+| 11 | Auditor (10) | Findings 1 (renaming fixes), 2 (layout-only mode), and 3 (cost of the RH5601 fix) | Repair round 1, all three; a renaming fix is withheld only where its result changes a kept line | 1 and 2 are the same requirement, 3 is PR-introduced; none repeats a class | SHARED-FIX-018 and SHARED-FIX-003 demand 1, FMT-PIPE-044 demands 2; 3 changes no output | repair round 1 |
 
 ## Follow-up candidates
 
 - Formatting many regions in one uncompiled branch takes more than linear time (handover 05; 1600 regions about 1.1 s, 8 times the regions cost 51 times the time): `register`; no user code damaged, no corpus file, not asked for.
+- The formatter needs two passes for a documentation comment with an empty source line inside and `</summary>` behind text (handover 10; `main` too): `register`; no user code damaged, no hit in `src/`.
 
 The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run (decision 5).
 
 ## Audited SHA, open worklist, next step
 
-Handover 09: consistent. Full audit (10) running against the head of this commit. Then the validator (11), then section 8 of the playbook.
+Audited SHA: d9340d25d44c9e392e78a344a19b83d6d7489559 (handover 10, findings). Repair round 1 of 3.
+
+Open worklist:
+
+- Finding 1: spec author (11, the renaming case in SHARED-FIX-018 and the change doc), test implementer (12), implementer (13).
+- Finding 2: test implementer (12), implementer (13).
+- Finding 3: test implementer (12, cost test), implementer (13).
+
+Then cleaner (14), spec checker (15), auditor on the repair (16), validator (17).
