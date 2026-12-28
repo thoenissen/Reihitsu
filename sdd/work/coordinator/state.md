@@ -25,6 +25,8 @@ After-merge list:
 
 ## Status
 
+Status 2026-12-28 (k): triage asked (question 1, placements): #2529 → 1.11.0, own run after #1092 (both edit `shared/element-documentation.md`: SHARED-DOC-017 vs SHARED-DOC-002). Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (j) — #2527 (#2520); #2521 in progress (PR #2528); `batch` applies them.
+
 Status 2026-12-28 (j): batch — merges since (h): #2525 (#2522), #2526 (#2516), #2523 (#1712), #2524 (#1449); start-now set given: #2520, #2521; #1092 held behind #2520 (`element-documentation.md`).
 
 Status 2026-12-27 (i): the maintainer clarified that releases are not mixed: no 1.12.0 run starts while 1.11.0 is active; the 1.12.0 note on #1712 was removed from Plan.
@@ -47,4 +49,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-The maintainer starts `/squad #2520`, `/squad #2521`; after merges, `/coordinator batch`.
+Apply the maintainer's answer to triage question 1 of (k) (milestone, comment, `Decisions`, `Plan`); then `/coordinator batch`.
