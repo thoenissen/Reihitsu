@@ -278,11 +278,11 @@ class C
 
 ### FMT-PIPE-007 — The file's predominant line ending is used
 
-The formatter MUST detect the file's predominant line ending by counting every line break that formatting the whole file can change, wherever it stands: between tokens, at the end of a directive, inside a comment of any kind — `/* */` comments included —, and inside disabled text. It MUST use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains none of these line breaks. Line breaks that always stay as written MUST NOT count, and the list of them is complete: those inside string literals (FMT-EOL-004), and, in a file in which some disabled text holds the opening of a string that can span lines, those inside the disabled text (FMT-PIPE-043) and those that end the line of an inactive directive (FMT-PIPE-044). The same line breaks count for every entry point: one inside other disabled text counts also where a node-level entry point leaves that text as written.
+The formatter MUST detect the file's predominant line ending by counting every line break that formatting the whole file can change, wherever it stands: between tokens, at the end of a directive, inside a comment of any kind — `/* */` comments included —, and inside disabled text. It MUST use `\r\n` when it occurs at least as often as `\n`, and fall back to `Environment.NewLine` when the input contains none of these line breaks. Line breaks that always stay as written MUST NOT count, and the list of them is complete: those inside string literals (FMT-EOL-004), and, in a file in which some disabled text holds the opening of a string that can span lines, those inside the disabled text (FMT-PIPE-043) and those that end the line of an inactive directive (FMT-PIPE-044). In a file without such an opening, both count. The same line breaks count for every entry point: one inside other disabled text counts also where a node-level entry point leaves that text as written.
 
 A line break of a single character MUST count as `\n`: a lone `\r`, and each of the Unicode terminators U+0085, U+2028, and U+2029, so a file whose line breaks are all one of these gets `\n`. Every line break the formatter writes MUST use the detected line ending, and FMT-EOL rewrites the existing line breaks between tokens, at the end of directives (apart from those FMT-PIPE-044 keeps), and inside comments to it, and those inside disabled text where FMT-PIPE-043 allows it.
 
-Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write. The maintainer decided that every line break formatting can change counts, whether or not it stands in a comment: a comment's line is a line of the file like any other. It also keeps the formatter idempotent (FMT-PIPE-004): after one pass, every line break that counts is the same, so the next pass, on any machine, detects the line ending the first one wrote. Were a line break rewritten without being counted, a file whose only line breaks stand inside a `/* */` comment would change again. A line break that always stays says nothing about the line ending the rest of the file should have.
+Why: Mixed line endings produce whole-file diffs in version control. The majority wins because it is what the file's author most likely uses; a tie goes to `\r\n` so the decision is deterministic. A lone `\r` and the Unicode terminators are not line endings the formatter writes, so a file that uses them gets the one-character line ending it does write. The maintainer decided that every line break formatting can change counts, whether or not it stands in a comment: a comment's line is a line of the file like any other. It also keeps the formatter idempotent (FMT-PIPE-004): after one pass, every line break that counts is the same, so the next pass, on any machine, detects the line ending the first one wrote. Were a line break rewritten without being counted, a file whose only line breaks stand inside a `/* */` comment would change again. A line break that always stays says nothing about the line ending the rest of the file should have; the maintainer decided that this holds for the directive lines FMT-PIPE-044 keeps as well.
 
 Example — the input has four `\r\n` line breaks and one `\n` (`␍` marks a `\r`); the missing final line break is FMT-CLEAN's doing:
 
@@ -421,6 +421,40 @@ class C
 ";
 #endif
     int _a;
+}
+```
+
+Example — the other side: `"a"` is no opening, so the line breaks of the disabled text and of the directive lines count, seven `\r\n` against five `\n`:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = "a";␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#endif
+    int _a;
+}
+```
+
+```csharp
+class C␍
+{␍
+#if NEVER␍
+    string _s = "a";␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#endif␍
+    int _a;␍
 }
 ```
 

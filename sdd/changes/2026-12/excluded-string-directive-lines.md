@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Status | Draft |
+| Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-PIPE-044, RH5601-005, RH5602-005, RH5604-007, RH7301-006 (added), FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-028, FMT-PIPE-035, FMT-PIPE-037, FMT-TAB-001, FMT-TAB-002, FMT-EOL-002, FMT-CLEAN-011, FMT-REGION-006, FMT-INDENT-010, FMT-INDENT-011, RH5601-001, RH5602-001, RH5604-001, RH5604-005, SHARED-FIX-003, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-015; wording only: FMT-PIPE-003, FMT-PIPE-033, FMT-PIPE-043 |
+| Affected requirements | FMT-PIPE-044, RH5601-005, RH5602-005, RH5604-007, RH7301-006, SHARED-FIX-018 (added), FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-028, FMT-PIPE-035, FMT-PIPE-037, FMT-TAB-001, FMT-TAB-002, FMT-EOL-002, FMT-CLEAN-011, FMT-REGION-006, FMT-INDENT-010, FMT-INDENT-011, RH5601-001, RH5602-001, RH5604-001, RH5604-005, SHARED-FIX-003, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-015; wording only: FMT-PIPE-003, FMT-PIPE-033, FMT-PIPE-043 |
 | Depends on | [Tabs in a region's name are replaced, and tabs in the text of other directives are left alone](region-name-tabs.md), [The end of a line in a comment and in disabled text is not content](comment-line-ends.md) |
 
 ## What
@@ -12,8 +12,9 @@
 A file can hold the opening of a string that can span lines — `@"`, `@$"`, or `"""` — in code the build does not compile. In such a file:
 
 - **The formatter** leaves every directive line in uncompiled code as written, from the start of the line through its line break: `#region` and `#endregion` as well as every other directive. The `#if`, `#elif`, `#else`, and `#endif` that open, divide, and close the uncompiled branch itself are formatted as before.
-- **The code fixes** that format the code around such a line leave it as written as well, wherever in the file the opening stands.
-- **RH5601, RH5602, and RH5604** do not report these lines. **RH7301** still reports an `#endregion` there and offers no fix.
+- **The code fixes** that format the code around such a line leave it as written as well, wherever in the file the opening stands, and so do the fixes that move the code around it without formatting it.
+- **RH5601, RH5602, and RH5604** do not report these lines.
+- **No code fix changes such a line.** RH3201, RH7301, RH7302, RH7303, RH7306, and RH7310 still report the directives there and offer no fix for them.
 - **The file's line ending** is detected without the line breaks of these lines.
 
 In a file without such an opening, nothing changes.
@@ -26,7 +27,7 @@ Whether a line is text of a string can only be found by reading the uncompiled c
 
 ## Visible output changes
 
-`···` stands for three spaces at the end of a line, `→` for a tab, and `␍` for a `\r` in front of the line break. Each *before* was measured on `main`, apart from those of RH5604, which follow from its requirements. The *after* follows from the requirements and is not measured, because the change is not built yet. `--check` no longer counts a file whose only difference is on such a line as not formatted, and the Playground shows the same output as the formatter.
+`···` stands for three spaces at the end of a line, `→` for a tab, and `␍` for a `\r` in front of the line break. Each *before* was measured on `main`, apart from those of RH5604 and of the code fixes in section 4, which follow from their requirements. The *after* follows from the requirements and is not measured, because the change is not built yet. `--check` no longer counts a file whose only difference is on such a line as not formatted, and the Playground shows the same output as the formatter.
 
 ### 1. The formatter · region lines that are text of a string in another build
 
@@ -201,7 +202,70 @@ class C
 }
 ```
 
-Before, the six directive lines count, `\r\n` is the more frequent line ending, and the formatter writes it into the five other lines; RH5604 reports these five lines. After, the six do not count, the file is left unchanged, and RH5604 reports nothing.
+Before, the six directive lines count, `\r\n` is the more frequent line ending, and the formatter writes it into the five other lines:
+
+```csharp
+class C␍
+{␍
+#if NEVER␍
+    string _s = @"␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+";
+#endif␍
+    int _a;␍
+}
+```
+
+After: the input unchanged, because the six do not count.
+
+| | Before | After |
+|---|---|---|
+| RH5604 (Code must not contain mixed line endings) on this file | reports the five lines that end in `\n` | reports nothing |
+| A line break a code fix writes into this file | `\r\n` | `\n` |
+| A fix that moves whole lines ending in `\n` in this file, such as RH7004 (SHARED-FIX-008) | no fix offered, because their line ending is not the file's | offered |
+
+The complete list of line breaks that do not count is now: those inside string literals, those of disabled text in a file with an opening, and those of the directive lines the formatter keeps there.
+
+On the other side, a file without an opening, the directive lines count, before and after:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = "a";␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#endif
+    int _a;
+}
+```
+
+becomes, before and after:
+
+```csharp
+class C␍
+{␍
+#if NEVER␍
+    string _s = "a";␍
+#pragma warning disable X␍
+#pragma warning restore X␍
+#nullable enable␍
+#nullable disable␍
+#region A␍
+#endregion // A␍
+#endif␍
+    int _a;␍
+}
+```
 
 ### 5. Code fixes that format the code around such a line
 
@@ -304,7 +368,7 @@ Before: reported; the fix writes `#endregion // Na me`. After: reported, no fix 
 
 ### 8. Every rule with a code fix but RH5601 · a tab on a line the formatter keeps
 
-A tab RH5601 does not report withholds no code fix (SHARED-FIX-015). RH5103 (Code must not contain multiple statements on one line):
+A tab RH5601 does not report withholds no code fix (SHARED-FIX-015). The fix of a diagnostic that stands on a kept line itself is the exception: it is withheld with or without a tab (sections 7 and 10). RH5103 (Code must not contain multiple statements on one line):
 
 ```csharp
 class C
@@ -343,6 +407,272 @@ class C
 }
 ```
 
+### 9. RH7004 (using declarations), RH7107 (order of property accessors), RH7108 (order of event accessors) · the column of a region line in code the fix moves
+
+These fixes move code without formatting it. They moved the `#region` and `#endregion` lines with it, those in uncompiled code included; every other directive line kept its column. RH7004:
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    void M()
+    {
+        using var s = new MemoryStream();
+#if NEVER
+        #region   Later
+        #endregion
+#endif
+        s.Flush();
+    }
+}
+```
+
+Before:
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    void M()
+    {
+        using (var s = new MemoryStream())
+        {
+#if NEVER
+            #region   Later
+            #endregion
+#endif
+            s.Flush();
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+using System.IO;
+
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    void M()
+    {
+        using (var s = new MemoryStream())
+        {
+#if NEVER
+        #region   Later
+        #endregion
+#endif
+            s.Flush();
+        }
+    }
+}
+```
+
+With `"C"` in place of `@"C:\temp"`, the file has no opening, and the region lines move with the statements, before and after.
+
+RH7107, with an accessor that moves four columns to the left:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    int _a;
+
+    public int A
+    {
+        set
+        {
+            _a = value;
+        }
+            get
+            {
+#if NEVER
+                #region   Later
+                #endregion
+#endif
+                return _a;
+            }
+    }
+}
+```
+
+Before:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    int _a;
+
+    public int A
+    {
+        get
+        {
+#if NEVER
+            #region   Later
+            #endregion
+#endif
+            return _a;
+        }
+        set
+        {
+            _a = value;
+        }
+    }
+}
+```
+
+After:
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"C:\temp";
+#endif
+
+    int _a;
+
+    public int A
+    {
+        get
+        {
+#if NEVER
+                #region   Later
+                #endregion
+#endif
+            return _a;
+        }
+        set
+        {
+            _a = value;
+        }
+    }
+}
+```
+
+The RH7108 fix does the same with an `add` accessor that it moves in front of `remove`.
+
+### 10. RH3201, RH7302, RH7303, RH7306, RH7310 · no fix on the lines the formatter keeps
+
+```csharp
+class C
+{
+#if NEVER
+    {|RH7302:#region fields|}
+    string _s = @"C:\temp";
+    #endregion // fields
+
+    {|RH7306:#region Members implementation|}
+    int _b;
+    {|RH7306:#endregion // Members implementation|}
+
+    {|RH7310:#region Empty|}
+    #endregion // Empty
+
+#pragma warning disable X {|RH3201://|}
+#endif
+
+    int _a;
+}
+```
+
+```csharp
+class C
+{
+    void M()
+    {
+#if NEVER
+        {|RH7303:#region Names|}
+        var s = @"C:\temp";
+        {|RH7303:#endregion // Names|}
+#endif
+        M();
+    }
+}
+```
+
+The diagnostics stay. The code fixes:
+
+| Rule | Before | After |
+|---|---|---|
+| RH3201 (Comments must contain text) | removes the empty comment behind the `#pragma` | no fix offered |
+| RH7302 (`#region` description should start with an uppercase letter) | writes `Fields` into both lines of the region | no fix offered |
+| RH7303 (Do not place regions within elements) | removes both lines of the region | no fix offered |
+| RH7306 (Region descriptions should not end with implementation) | writes `Members` into both lines of the region | no fix offered |
+| RH7310 (Empty regions should be removed) | removes both lines of the region | no fix offered |
+
+With RH7301 (section 7), these are the rules with a code fix that were found to report such a line; the requirement covers every other one as well. In a file without an opening, and on a directive in compiled code, the fixes are offered, before and after. RH7302 on both kinds of region in one file:
+
+```csharp
+class C
+{
+#if NEVER
+    #region fields
+    string _s = @"C:\temp";
+    #endregion // fields
+#endif
+
+    #region more
+    int _a;
+    #endregion // more
+}
+```
+
+Before, Fix All corrects both:
+
+```csharp
+class C
+{
+#if NEVER
+    #region Fields
+    string _s = @"C:\temp";
+    #endregion // Fields
+#endif
+
+    #region More
+    int _a;
+    #endregion // More
+}
+```
+
+After, it corrects the one in compiled code:
+
+```csharp
+class C
+{
+#if NEVER
+    #region fields
+    string _s = @"C:\temp";
+    #endregion // fields
+#endif
+
+    #region More
+    int _a;
+    #endregion // More
+}
+```
+
 ## Decisions
 
 ### Region lines in uncompiled code of a file with an opening stay as written
@@ -361,9 +691,21 @@ The maintainer confirmed this boundary: in a file without `@"`, `@$"`, or `"""` 
 
 The maintainer decided this (sections 6 and 7). A layout report on a line the formatter keeps would stay for good. A missing region name in ordinary uncompiled code is still worth telling the author, who can write it by hand.
 
-### The kept line breaks do not count, and the tabs withhold no fix
+### The kept line breaks do not count for the file's line ending
 
-Both follow from requirements this change leaves in place (sections 4 and 8): FMT-PIPE-007 counts the line breaks that formatting the whole file can change and none that always stays, and SHARED-FIX-015 lets only a tab that RH5601 reports withhold a fix.
+The maintainer decided this (section 4), for the formatter, RH5604, and the code fixes. The complete list of line breaks that do not count is: those inside string literals, those of disabled text in a file with an opening, and those of the kept directive lines there. It replaces the list recorded in [The end of a line in a comment and in disabled text is not content](comment-line-ends.md), which was complete before these directive lines were kept. In a file without an opening, directive lines count as before.
+
+### The tabs on the kept lines withhold no fix
+
+This follows from a requirement this change leaves in place (section 8): SHARED-FIX-015 lets only a tab that RH5601 reports withhold a fix.
+
+### A kept region line keeps its column in code a fix moves
+
+This follows from the maintainer's answers about the region lines and the other directives (section 9): what cannot be evaluated is not touched, from the start of the line, also by a code fix. It holds for every fix that moves code without formatting it (SHARED-FIX-007); every other directive line already kept its column there.
+
+### No fix changes a kept line
+
+A change to such a line can change the value of a string in another build, which SHARED-FIX-003 forbids (section 10). It is stated once, for every fix, in SHARED-FIX-018, by the line and not by the rule: without it, section 8 would newly offer five of these fixes on lines with a tab. The diagnostics stay, as the maintainer decided for RH7301.
 
 ### The opening is searched in the whole document, also for a code fix
 
@@ -374,6 +716,9 @@ A string can open in front of the code a fix formats, so looking only at that co
 - **Formatting the region lines as before and recording a gap** — rejected by the maintainer: the value of the string in the other build changes.
 - **Keeping only the region lines** — rejected by the maintainer: the changes to the other directive lines alter the string in the same way.
 - **Reporting the kept lines as before** — rejected by the maintainer: the fixes would change the string.
+- **Counting the kept line breaks for the file's line ending** — rejected by the maintainer: lines the formatter never changes would decide how every other line of the file ends.
+- **Moving a kept region line with the code a fix moves** — rejected: it changes the start of a line that can be text of a string.
+- **Withholding only the RH7301 fix on the kept lines** — rejected: five other fixes change the string in the same way.
 - **RH7301 silent on the kept lines** — rejected by the maintainer: the author would not learn of a missing name in ordinary uncompiled code.
 - **Keeping only the directives behind the first opening** — rejected: it would split a `#region` in front of an ordinary verbatim string from its `#endregion` behind it.
 - **Keeping every directive line in uncompiled code, with or without an opening** — rejected by the maintainer, who confirmed the boundary at files with an opening.
