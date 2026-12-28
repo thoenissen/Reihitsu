@@ -51,6 +51,39 @@ Batch 3, answered by the maintainer with "as recommended": option A.
 
 1. RH8030, RH8031, RH8104, RH8106, RH8111: `<paramref>` and `<typeparamref>` with a `cref` that names nothing (`cref=""`, `cref="T:"`) are no text and are reported, although the tooltip shows `!:` or `T:`, because these name nothing. `<paramref cref="T:System.String"/>` and `<paramref name="value"/>` stay unreported. The lists of rules and tags are complete.
 
+Batch 4, answered by the maintainer with "as recommended": option A.
+
+1. A part of a partial type that lies inside a part marked `[GeneratedCode]` counts as generated, like a part in a generated file: its documentation does not count, malformed XML in it changes nothing (for RH8101 too), and the report stands on the hand-written part. This holds for the rules that require a type to be documented (RH8001 to RH8010) and for RH8108; the list is complete. Input and outputs:
+
+   ```csharp
+   using System.CodeDom.Compiler;
+
+   [GeneratedCode("Generator", "1.0")]
+   public partial class Outer
+   {
+       /// <summary>Text</summary>
+       public partial class Generic<T> { }       // 1
+
+       /// <summary>Text</summary>
+       public partial class Documented { }       // 2
+
+       public partial class Undocumented { }     // 3
+   }
+
+   /// <summary>Outer</summary>
+   public partial class Outer
+   {
+       /// <summary>Text</summary>
+       public partial class Generic<T> { }       // 4
+
+       public partial class Documented { }       // 5
+
+       public partial class Undocumented { }     // 6
+   }
+   ```
+
+   `main`: RH8108 on `T` in 1; `Documented` not reported; RH8001 on 3. After: RH8108 on `T` in 4; RH8001 on 5; RH8001 on 6.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -126,4 +159,4 @@ Spec check done (0b84865, `26-spec-checker.md`): one finding, decided in row 19.
 
 Change doc written (2a5a2cb, `28-spec-author.md`), its second example of entry 7 not run; the running test implementer takes that example and the RH8031 keyword cases too.
 
-Tests of row 19 done (00db214, 131437f, `27-test-implementer.md`; 51 red; entry 7 confirmed on `main`). Batch 4 asked, not answered yet: a partial type nested in a part marked `[GeneratedCode]` — does the nested part count as generated? A (recommended): yes, so its documentation does not count and the report stands on the hand-written part, for RH8001 to RH8010, RH8108, and malformed XML. B: as on `main`. Next step after the answer: spec author (A only), tests, implementer (`29-`...), cleaner, spec checker, auditor.
+Tests of row 19 done (00db214, 131437f, `27-test-implementer.md`; 51 red; entry 7 confirmed on `main`). Batch 4 answered (A). Next step, in parallel: spec author for SHARED-DOC-026 and the change doc (`29-spec-author.md`, no build) and tests (`30-test-implementer.md`); then implementer for row 19 and batch 4 (`31-implementer.md`), cleaner (`32-cleaner.md`), spec checker (`33-spec-checker.md`), auditor on the repair since 3a54937 (`34-auditor.md`).
