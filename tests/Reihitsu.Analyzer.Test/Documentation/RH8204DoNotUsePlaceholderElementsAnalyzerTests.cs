@@ -899,6 +899,413 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
         await Verify(source.ReplaceLineEndings(endOfLine));
     }
 
+    /// <summary>
+    /// Verifies the specification example: the element is reported and no code fix is offered for a slash that would meet
+    /// the slashes of a <c>///</c> comment, on its first line, behind an empty element, and on a later line
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8204-004")]
+    public async Task VerifySpecificationExampleNoCodeFixForSlashInLineOfSingleLineComment()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+
+                                  ///{|RH8204:<placeholder>/ text</placeholder>|}
+
+                                  /// <remarks>Slow</remarks>
+                                  void Run()
+                                  {
+                                  }
+
+                                  /// <summary>Stops</summary>
+                                  ///{|RH8204:<placeholder/>|}/ text
+                                  /// <remarks>Slow</remarks>
+                                  void Stop()
+                                  {
+                                  }
+
+                                  /// <summary>Loads</summary>
+                                  /// <remarks>{|RH8204:<placeholder>Slow
+                                  ///</placeholder>|}/ text</remarks>
+                                  void Load()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the element is reported and no code fix is offered for characters that would
+    /// meet the opener of a <c>/** */</c> comment or write a comment end into it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8204-004")]
+    public async Task VerifySpecificationExampleNoCodeFixInDelimitedComment()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <summary>Runs</summary>
+
+                                  /**{|RH8204:<placeholder></placeholder>|}*/
+
+                                  /// <remarks>Slow</remarks>
+                                  void Run()
+                                  {
+                                  }
+
+                                  /**{|RH8204:<placeholder>* text</placeholder>|} <summary>Stops</summary> */
+                                  void Stop()
+                                  {
+                                  }
+
+                                  /**
+                                   *{|RH8204:<placeholder>/ text</placeholder>|}
+                                   * <summary>Loads</summary>
+                                   */
+                                  void Load()
+                                  {
+                                  }
+
+                                  /** <summary>Saves a{|RH8204:<placeholder>*</placeholder>|}/ b</summary> */
+                                  void Save()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the element is reported and no code fix is offered for pairs that would be
+    /// harmless
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8204-004")]
+    public async Task VerifySpecificationExampleNoCodeFixForPairsThatWouldBeHarmless()
+    {
+        const string source = """
+                              class C
+                              {
+                                  ///{|RH8204:<placeholder>* text</placeholder>|}
+                                  void Run()
+                                  {
+                                  }
+
+                                  /// a*{|RH8204:<placeholder>/ b</placeholder>|}
+                                  void Stop()
+                                  {
+                                  }
+
+                                  /** a{|RH8204:<placeholder>*</placeholder>|}*/
+                                  void Load()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies the specification example: the fix is offered when a slash or an asterisk stands on one side of a removed
+    /// tag alone
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8204-004")]
+    public async Task VerifySpecificationExampleCodeFixForSlashOrAsteriskOnOneSideOfTagAlone(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8204:<placeholder>/ text</placeholder>|}
+                                  void Run()
+                                  {
+                                  }
+
+                                  /** {|RH8204:<placeholder></placeholder>|}*/
+                                  void Stop()
+                                  {
+                                  }
+
+                                  ///{|RH8204:<placeholder>text</placeholder>|}/ more
+                                  void Load()
+                                  {
+                                  }
+
+                                  /** a*{|RH8204:<placeholder> </placeholder>|}/ b */
+                                  void Save()
+                                  {
+                                  }
+
+                                  ///{|RH8204:<placeholder>
+                                  /// text</placeholder>|}
+                                  void Open()
+                                  {
+                                  }
+                              }
+                              """;
+
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       /// / text
+                                       void Run()
+                                       {
+                                       }
+
+                                       /** */
+                                       void Stop()
+                                       {
+                                       }
+
+                                       ///text/ more
+                                       void Load()
+                                       {
+                                       }
+
+                                       /** a* / b */
+                                       void Save()
+                                       {
+                                       }
+
+                                       ///
+                                       /// text
+                                       void Open()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for any pair of a slash or an asterisk in front of the start tag and one at the
+    /// start of the content
+    /// </summary>
+    /// <param name="front">Character in front of the removed tag</param>
+    /// <param name="behind">Character behind the removed tag</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/", "/")]
+    [DataRow("/", "*")]
+    [DataRow("*", "/")]
+    [DataRow("*", "*")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyNoCodeFixWhenStartTagKeepsSlashOrAsteriskApart(string front, string behind)
+    {
+        await VerifyNoCodeFixForElementIn($$"""/// <summary>a{{front}}{|RH8204:<placeholder>{{behind}} b</placeholder>|}</summary>""");
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for any pair of a slash or an asterisk at the end of the content and one behind
+    /// the end tag
+    /// </summary>
+    /// <param name="front">Character in front of the removed tag</param>
+    /// <param name="behind">Character behind the removed tag</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/", "/")]
+    [DataRow("/", "*")]
+    [DataRow("*", "/")]
+    [DataRow("*", "*")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyNoCodeFixWhenEndTagKeepsSlashOrAsteriskApart(string front, string behind)
+    {
+        await VerifyNoCodeFixForElementIn($$"""/// <summary>{|RH8204:<placeholder>a {{front}}</placeholder>|}{{behind}} b</summary>""");
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for any pair of a slash or an asterisk in front of an empty element and one
+    /// behind it
+    /// </summary>
+    /// <param name="front">Character in front of the removed tag</param>
+    /// <param name="behind">Character behind the removed tag</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/", "/")]
+    [DataRow("/", "*")]
+    [DataRow("*", "/")]
+    [DataRow("*", "*")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyNoCodeFixWhenEmptyElementKeepsSlashOrAsteriskApart(string front, string behind)
+    {
+        await VerifyNoCodeFixForElementIn($$"""/// <summary>a{{front}}{|RH8204:<placeholder/>|}{{behind}} b</summary>""");
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for any pair of a slash or an asterisk in front of an element without content
+    /// and one behind it
+    /// </summary>
+    /// <param name="front">Character in front of the removed tag</param>
+    /// <param name="behind">Character behind the removed tag</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/", "/")]
+    [DataRow("/", "*")]
+    [DataRow("*", "/")]
+    [DataRow("*", "*")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyNoCodeFixWhenElementWithoutContentKeepsSlashOrAsteriskApart(string front, string behind)
+    {
+        await VerifyNoCodeFixForElementIn($$"""/// <summary>a{{front}}{|RH8204:<placeholder></placeholder>|}{{behind}} b</summary>""");
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered when the tag that keeps the characters apart spans two lines, or is written with
+    /// a prefix and in another letter case
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("///{|RH8204:<placeholder></placeholder\n    /// >|}/ text")]
+    [DataRow("///{|RH8204:<placeholder\n    /// a=\"b\">/ text</placeholder>|}")]
+    [DataRow("/**{|RH8204:<placeholder\n     * a=\"b\">* text</placeholder>|} */")]
+    [DataRow("///{|RH8204:<x:PlaceHolder xmlns:x=\"u\">/ text</x:PlaceHolder>|}")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyNoCodeFixForWrappedOrPrefixedTagThatKeepsCharactersApart(string comment)
+    {
+        await VerifyNoCodeFixForElementIn(comment);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered when the comment shares its line with code, behind the opening brace of the type
+    /// or in front of the method
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH8204-004")]
+    public async Task VerifyNoCodeFixInCommentThatSharesItsLineWithCode()
+    {
+        const string source = """
+                              class C
+                              { ///{|RH8204:<placeholder>/ text</placeholder>|}
+                                  void Run()
+                                  {
+                                  }
+
+                                  /**{|RH8204:<placeholder>* text</placeholder>|}*/ void Stop()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when a slash or an asterisk stands on one side of a removed tag alone, for each side of
+    /// each tag
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// a/{|RH8204:<placeholder>b</placeholder>|} c", "/// a/b c")]
+    [DataRow("/// a*{|RH8204:<placeholder> b</placeholder>|} c", "/// a* b c")]
+    [DataRow("/// a{|RH8204:<placeholder>/ b</placeholder>|} c", "/// a/ b c")]
+    [DataRow("/// a{|RH8204:<placeholder>*</placeholder>|}b", "/// a*b")]
+    [DataRow("///\t{|RH8204:<placeholder>/ text</placeholder>|}", "///\t/ text")]
+    [DataRow("/// {|RH8204:<placeholder>a /</placeholder>|} b", "/// a / b")]
+    [DataRow("/// {|RH8204:<placeholder>a *</placeholder>|}b", "/// a *b")]
+    [DataRow("/// Reads {|RH8204:<placeholder>text</placeholder>|} / writes", "/// Reads text / writes")]
+    [DataRow("/// {|RH8204:<placeholder>a</placeholder>|}* b", "/// a* b")]
+    [DataRow("/// a/{|RH8204:<placeholder/>|}b", "/// a/b")]
+    [DataRow("/// a{|RH8204:<placeholder/>|}* b", "/// a* b")]
+    [DataRow("/// a*{|RH8204:<placeholder></placeholder>|} / b", "/// a* / b")]
+    [DataRow("/// a {|RH8204:<placeholder></placeholder>|}/ b", "/// a / b")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyCodeFixForSlashOrAsteriskOnOneSideOfTagAlone(string comment, string fixedComment)
+    {
+        await VerifyCodeFixForElementIn(comment, fixedComment);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when slashes or asterisks stand around the tags but would not meet: other text, a line
+    /// break, a nested element, or a character reference stands between them
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// a/{|RH8204:<placeholder>b/</placeholder>|} c", "/// a/b/ c")]
+    [DataRow("/// {|RH8204:<placeholder>* a</placeholder>|}* b", "/// * a* b")]
+    [DataRow("/// a/{|RH8204:<placeholder>b</placeholder>|}/ c", "/// a/b/ c")]
+    [DataRow("///{|RH8204:<placeholder>\n    ///x</placeholder>|}/ text", "///\n    ///x/ text")]
+    [DataRow("///{|RH8204:<placeholder>&#47; text</placeholder>|}", "///&#47; text")]
+    [DataRow("///{|RH8204:<placeholder><c/></placeholder>|}/ text", "///<c/>/ text")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyCodeFixForSlashesOrAsterisksThatWouldNotMeet(string comment, string fixedComment)
+    {
+        await VerifyCodeFixForElementIn(comment, fixedComment);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All, like the single fixes one after another, stops at an element whose tags keep a slash or an
+    /// asterisk apart only once the fix of an adjacent or enclosing element has run, and that this element has no fix then
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix, with the element that stays reported marked</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("///{|RH8204:<placeholder/>|}{|RH8204:<placeholder/>|}/ text", "///{|RH8204:<placeholder/>|}/ text")]
+    [DataRow("///{|RH8204:<placeholder>{|RH8204:<placeholder>/ x</placeholder>|}</placeholder>|}", "///{|RH8204:<placeholder>/ x</placeholder>|}")]
+    [DataRow("/** a{|RH8204:<placeholder>*{|RH8204:<placeholder>/ x</placeholder>|}</placeholder>|} */", "/** a*{|RH8204:<placeholder>/ x</placeholder>|} */")]
+    [DataRow("/** a{|RH8204:<placeholder>*</placeholder>|}{|RH8204:<placeholder>/</placeholder>|} */", "/** a*{|RH8204:<placeholder>/</placeholder>|} */")]
+    [Requirement("RH8204-004")]
+    [Requirement("SHARED-FIX-002")]
+    public async Task VerifyFixAllStopsAtElementThatKeepsCharactersApartAfterEarlierFix(string comment, string fixedComment)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyEachFixAllApplicationWithEndOfLine([source, fixedSource], endOfLine);
+        }
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(fixedSource);
+    }
+
+    /// <summary>
+    /// Verifies that Fix All replaces the elements next to one whose fix is withheld and leaves that one reported and
+    /// unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8204-004")]
+    public async Task VerifyFixAllLeavesElementThatKeepsCharactersApartUnchanged(string endOfLine)
+    {
+        var source = CreateMethodWithComment("/// {|RH8204:<placeholder>a</placeholder>|} b/{|RH8204:<placeholder>/ c</placeholder>|} {|RH8204:<placeholder>d</placeholder>|}");
+        var fixedSource = CreateMethodWithComment("/// a b/{|RH8204:<placeholder>/ c</placeholder>|} d");
+
+        await Verify(ConvertEndOfLine(source, endOfLine),
+                     ConvertEndOfLine(fixedSource, endOfLine),
+                     test =>
+                     {
+                         // The diagnostic whose fix is withheld stays and is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfFixAllIterations = 1;
+                     });
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -929,6 +1336,50 @@ public class RH8204DoNotUsePlaceholderElementsAnalyzerTests : BatchCodeFixTestsB
                             """;
 
         await Verify(source, fixedSource, Diagnostics(RH8204DoNotUsePlaceholderElementsAnalyzer.DiagnosticId, MessageFormat));
+    }
+
+    /// <summary>
+    /// Creates a class whose only method has the given documentation comment
+    /// </summary>
+    /// <param name="comment">Documentation comment, its later lines indented as written</param>
+    /// <returns>The source text</returns>
+    private static string CreateMethodWithComment(string comment)
+    {
+        return $$"""
+                 class C
+                 {
+                     {{comment}}
+                     void Run()
+                     {
+                     }
+                 }
+                 """;
+    }
+
+    /// <summary>
+    /// Verifies that the element marked in the documentation comment of a method is reported and that no code fix is
+    /// offered for it, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyNoCodeFixForElementIn(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(CreateMethodWithComment(comment));
+    }
+
+    /// <summary>
+    /// Verifies that the element marked in the documentation comment of a method is reported and that the fix gives
+    /// exactly the expected comment, under LF and CRLF
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task VerifyCodeFixForElementIn(string comment, string fixedComment)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(CreateMethodWithComment(comment), CreateMethodWithComment(fixedComment), endOfLine);
+        }
     }
 
     #endregion // Methods
