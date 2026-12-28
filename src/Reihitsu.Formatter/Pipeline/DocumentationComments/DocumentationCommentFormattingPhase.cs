@@ -71,8 +71,8 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         {
             var sourceText = syntaxTree.GetText(cancellationToken);
             var elementSpan = element.Span;
-            var laidOutElements = DocCommentElementNormalizer.GetLaidOutElements(element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>())
-                                                             .Where(laidOutElement => elementSpan.Contains(laidOutElement.Span));
+            var laidOutElements = DocumentationCommentUtilities.GetLaidOutElements(element.FirstAncestorOrSelf<DocumentationCommentTriviaSyntax>())
+                                                               .Where(laidOutElement => elementSpan.Contains(laidOutElement.Span));
             var changes = BuildChanges(laidOutElements, sourceText, endOfLine, cancellationToken);
 
             if (changes.Count == 0)
@@ -424,7 +424,7 @@ internal sealed class DocumentationCommentFormattingPhase : IFormattingPhase
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var changes = BuildChanges(DocCommentElementNormalizer.GetLaidOutElements(currentComment),
+            var changes = BuildChanges(DocumentationCommentUtilities.GetLaidOutElements(currentComment),
                                        currentSourceText,
                                        endOfLine,
                                        cancellationToken);

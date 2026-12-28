@@ -19,45 +19,11 @@ internal static class DocCommentElementNormalizer
     #region Methods
 
     /// <summary>
-    /// Gets the elements of a documentation comment whose lines the formatter decides, in document order: the elements with an
-    /// end tag and those that consist of one tag, but neither the inline elements nor the elements inside a
-    /// <c>&lt;code&gt;</c> element. The elements are visited from the outside to the inside, and whether they lie in a default XML
-    /// namespace is handed down, so that no element reads its ancestors. The pending elements are kept in a stack instead of
-    /// the call stack, because their nesting depth is not limited
-    /// </summary>
-    /// <param name="documentationComment">Documentation comment</param>
-    /// <returns>The elements whose lines the formatter decides</returns>
-    public static IEnumerable<XmlNodeSyntax> GetLaidOutElements(DocumentationCommentTriviaSyntax documentationComment)
-    {
-        var pendingElements = new Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)>();
-
-        PushElements(pendingElements, documentationComment.Content, false);
-
-        while (pendingElements.Count > 0)
-        {
-            var (node, isParentInDefaultNamespace) = pendingElements.Pop();
-            var isInDefaultNamespace = DocumentationCommentUtilities.IsInDefaultNamespace(node, isParentInDefaultNamespace);
-            var isInXmlNamespace = DocumentationCommentUtilities.IsInXmlNamespace(node, isInDefaultNamespace);
-
-            if (DocumentationCommentUtilities.IsInlineElement(node, isInXmlNamespace) == false)
-            {
-                yield return node;
-            }
-
-            if (node is XmlElementSyntax element
-                && (isInXmlNamespace || HasCodeName(element) == false))
-            {
-                PushElements(pendingElements, element.Content, isInDefaultNamespace);
-            }
-        }
-    }
-
-    /// <summary>
     /// Determines whether the specified element requires normalization: a summary whose end tag starts less than two lines
     /// below the end of its start tag, or an element that is not on one line and whose content shares a line with one of its
     /// tags
     /// </summary>
-    /// <param name="element">Element whose lines the formatter decides (see <see cref="GetLaidOutElements"/>)</param>
+    /// <param name="element">Element whose lines the formatter decides (see <see cref="DocumentationCommentUtilities.GetLaidOutElements"/>)</param>
     /// <param name="sourceText">Source text</param>
     /// <returns><see langword="true"/> if the element requires normalization</returns>
     public static bool RequiresNormalization(XmlElementSyntax element, SourceText sourceText)
@@ -215,34 +181,6 @@ internal static class DocCommentElementNormalizer
         }
 
         return rawLine.TrimStart();
-    }
-
-    /// <summary>
-    /// Adds the elements of an XML content to the pending elements, the first one on top. Text and other nodes that are no
-    /// element are left out
-    /// </summary>
-    /// <param name="pendingElements">Pending elements</param>
-    /// <param name="content">Content of the documentation comment or of an element</param>
-    /// <param name="isInDefaultNamespace">Whether the content lies in a default XML namespace</param>
-    private static void PushElements(Stack<(XmlNodeSyntax Element, bool IsParentInDefaultNamespace)> pendingElements,
-                                     SyntaxList<XmlNodeSyntax> content,
-                                     bool isInDefaultNamespace)
-    {
-        foreach (var node in content.Reverse().Where(static node => node is XmlElementSyntax or XmlEmptyElementSyntax))
-        {
-            pendingElements.Push((node, isInDefaultNamespace));
-        }
-    }
-
-    /// <summary>
-    /// Determines whether the name of the specified element is <c>code</c> in any casing, so that its content is a sample when
-    /// the element is in no XML namespace (FMT-DOC-018)
-    /// </summary>
-    /// <param name="element">Element</param>
-    /// <returns><see langword="true"/> if the local name of the element is <c>code</c></returns>
-    private static bool HasCodeName(XmlElementSyntax element)
-    {
-        return string.Equals(element.StartTag.Name.LocalName.ValueText, "code", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
