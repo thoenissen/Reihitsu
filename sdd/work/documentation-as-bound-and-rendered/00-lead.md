@@ -78,7 +78,7 @@ Batch 3, answered by the maintainer with "as recommended": option A.
 
 ## State
 
-Audited SHA: none. Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open.
+Full draft written (`02-spec-author.md`, 9da5f1c); change doc still `Draft`. Skeptic done (`03-skeptic.md`, fea0619). Batch 2 answered; nothing is open.
 
 Specs amended and change doc accepted (95b620c, `04-spec-author.md`). Tests written (cde3729, `05-test-implementer.md`). Implemented (39b8a12, `06-implementer.md`, +404/-141 production lines, one new internal type `DocumentationText`, decision 3 done). Cleaned (6c79d6d, `07-cleaner.md`). The cost finding is fixed in production code (ac8c161, `08-implementer.md`).
 
@@ -88,4 +88,14 @@ Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12.
 
 Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Rows 13 and 15 implemented (a7dd052, `13-implementer.md`; +560/-141 production lines in the run). For the note: leave out that role's two temporary runs in `timing.log`. Cleaned again (4fc2a54, `14-cleaner.md`). Second spec check done (695d889, `15-spec-checker.md`): one finding.
 
-Batch 3 answered (A); nothing is open. The specs carry the answer (fb1cc58, `16-spec-author.md`; leave its one run in a clone of `main` out of the note). Next step: auditor, full audit (`17-auditor.md`); it also reads the text change of fb1cc58, for which no third spec check ran. Then the validator and publishing.
+Batch 3 answered (A); nothing is open. The specs carry the answer (fb1cc58, `16-spec-author.md`; leave its one run in a clone of `main` out of the note). 
+
+Audited SHA: 3a54937 (`17-auditor.md`, be8be4b): findings, two medium and one low, no output question, no architecture finding.
+
+Repair round 1 of at most 3. Worklist:
+
+1. Medium: RH8030 re-reads the included file for every declaration with a top-level `<include>` (PR-introduced): test implementer (a cost test whose included file exists and grows), then implementer.
+2. Medium: `<see cref="@"/>` and `cref="@@"` are reported against SHARED-DOC-010 (PR-introduced): test implementer, then implementer.
+3. Low: two shapes of an `<include>` inside a judged element (same requirement): spec author states them as not covered by SHARED-DOC-010.
+
+Handovers: `18-spec-author.md`, `19-test-implementer.md`, `20-implementer.md`, `21-cleaner.md`, `22-spec-checker.md`, `23-auditor.md` (the repair only). Then the validator and publishing.
