@@ -101,3 +101,5 @@ Repair round 1 of at most 3. Worklist:
 Handovers: `18-spec-author.md`, `19-test-implementer.md`, `20-implementer.md`, `21-cleaner.md`, `22-spec-checker.md`, `23-auditor.md` (the repair only). Then the validator and publishing.
 
 Item 3 done (d041433, 325686f, `18-spec-author.md`). To verify in the repair audit: the text says the compiler keeps a line-start `*` in an `<include>` it leaves in place, also a single one when the comment's lines do not all start alike; the single-`*` part was not checked by the spec author.
+
+Tests of items 1 and 2 done (839139e, 29bc6cd, `19-test-implementer.md`; 27 red). Item 1 is pinned by a count of file reads instead of a growth ratio, because the compiler's own reading grows the same way: accepted. For the note: leave out that role's failed scratch build, its first `timing.log` line of 2026-12-28. Next step: implementer (`20-implementer.md`).
