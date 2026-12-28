@@ -17,7 +17,7 @@ A file can hold the opening of a string that can span lines — `@"`, `@$"`, or 
 - **No code fix changes such a line.** RH3201, RH7301, RH7302, RH7303, RH7306, and RH7310 still report the directives there and offer no fix for them. A fix whose diagnostic stands elsewhere is withheld when its result would change such a line, also one in another document, as a rename can.
 - **The file's line ending** is detected without the line breaks of these lines.
 
-In a file without such an opening, nothing changes.
+In a file without such an opening, directive lines are formatted, moved, reported, and fixed as before, with one correction: a fix that lays out a construct around parts that keep their code now moves an `#endregion` line with its part and keeps the whitespace at its end, as it already did for the `#region` line (section 12).
 
 ## Why
 
@@ -27,7 +27,7 @@ Whether a line is text of a string can only be found by reading the uncompiled c
 
 ## Visible output changes
 
-`···` stands for three spaces at the end of a line, `→` for a tab, and `␍` for a `\r` in front of the line break. Each *before* was measured on `main`, apart from those of RH5604 and of the code fixes in section 4, which follow from their requirements, and that of section 11, which was measured on a longer example of the same shape. The *after* follows from the requirements and is not measured, because the change is not built yet. `--check` no longer counts a file whose only difference is on such a line as not formatted, and the Playground shows the same output as the formatter.
+`···` stands for three spaces at the end of a line, `→` for a tab, and `␍` for a `\r` in front of the line break. Each *before* was measured on `main`, apart from those of RH5604 and of the code fixes in section 4, which follow from their requirements, that of section 11, which was measured on a longer example of the same shape, and that of section 12, which names its source. The *after* follows from the requirements; it was written before the change was built and is not measured, apart from that of section 12. `--check` no longer counts a file whose only difference is on such a line as not formatted, and the Playground shows the same output as the formatter.
 
 ### 1. The formatter · region lines that are text of a string in another build
 
@@ -739,6 +739,74 @@ class Order
 
 RH2001 (Private auto-implemented properties should not be used), RH4002, RH4103, RH4106, RH4111, and RH4114 were found to change a kept line in this way; the requirement covers every other fix as well. A Fix All of a naming rule corrects the other names; where two names would get the same new name and conflict, it still skips both, also when the fix of only one is withheld here (SHARED-CASING-010).
 
+### 12. Code fixes that lay out a construct around parts that keep their code, such as RH5404 · an `#endregion` line in a part
+
+This is the one change in a file without an opening. In such a fix, a part keeps its code and moves as one piece with its first token, its region lines included (FMT-PIPE-035), and the whitespace at the end of a region line stays (FMT-CLEAN-011). An `#endregion` line did neither where the formatter would change the blank lines around it. Here the formatter lays out `C` with the class `D` as its part, and `D` moves two columns to the right:
+
+```csharp
+class C {
+  class D
+  {
+      int  _a;
+#if NEVER
+    string s = "a";
+  #region  name···
+  #pragma warning disable X···
+ #endregion···
+#endif
+      void M()
+      {
+      }
+  }
+}
+```
+
+Before, the `#region` line moves, and the `#endregion` line keeps its column and loses the spaces at its end:
+
+```csharp
+class C
+{
+    class D
+    {
+        int  _a;
+#if NEVER
+    string s = "a";
+    #region  name···
+  #pragma warning disable X
+ #endregion
+#endif
+        void M()
+        {
+        }
+    }
+}
+```
+
+After, both move, and both keep the spaces:
+
+```csharp
+class C
+{
+    class D
+    {
+        int  _a;
+#if NEVER
+    string s = "a";
+    #region  name···
+  #pragma warning disable X
+   #endregion···
+#endif
+        void M()
+        {
+        }
+    }
+}
+```
+
+With one blank line above the `#if` and one below the `#endif`, the formatter has no blank line to change, and the result was already the *after*. An `#endregion` line in compiled code stayed behind in the same way and now moves with its part, also in a file with an opening; one in uncompiled code of such a file stays as written (section 5). The formatter on a whole file is not affected.
+
+The *after* is the output that `DirectiveLinesInsideAPartAreLaidOutNextToARegularString` in `ReihitsuFormatterLayoutOnlyModeKeptDirectiveLineTests` pins. The *before* is that test's failure on the code before the correction.
+
 ## Decisions
 
 ### Region lines in uncompiled code of a file with an opening stay as written
@@ -751,7 +819,7 @@ The maintainer decided this (sections 3 and 5), from the start of the line throu
 
 ### The rule stops at files with an opening
 
-The maintainer confirmed this boundary: in a file without `@"`, `@$"`, or `"""` in uncompiled code, directive lines in uncompiled code are formatted as before.
+The maintainer confirmed this boundary: in a file without `@"`, `@$"`, or `"""` in uncompiled code, directive lines in uncompiled code are formatted as before. The correction of section 12 does not move the boundary: it applies requirements that already held.
 
 ### RH5601, RH5602, and RH5604 are silent on the kept lines, and RH7301 reports without a fix
 
@@ -778,6 +846,10 @@ The result of the fix decides, not the place of its diagnostic: a rename whose d
 ### The opening is searched in the whole document, also for a code fix
 
 A string can open in front of the code a fix formats, so looking only at that code would miss it. The formatter's phases see only that code, so the entry points a code fix calls give them the answer as one more fact (FMT-PIPE-024). `/*` is no opening, as in FMT-PIPE-043: a changed comment does not change what the other build compiles to.
+
+### An `#endregion` line moves with its part, also without an opening
+
+This follows from two requirements whose rule for such a line this change leaves as it was (section 12): FMT-PIPE-035 moves a part as one piece, and FMT-CLEAN-011 leaves the whitespace at the end of a region line alone when a code fix formats the code around it. The code did not follow them where it put back the lines of a part, the same place that changed the kept lines there.
 
 ## Alternatives considered
 
