@@ -21,7 +21,12 @@ Run with `scripts/format.sh` on `main` at 3f38825; the goal does not hold yet.
 
 Earlier decision, recorded in the issue and in FMT-TAB-002: tabs in region names are replaced also on lines that are string text in another build; the maintainer called the rewriting of such lines a bug of its own, which is this issue.
 
-First batch (questions 1 to 3 of handover 01): the maintainer agreed and gave a rule of their own: whatever cannot be evaluated should not be touched either. Not yet confirmed: whether the rule stops at files with an opening (1A, 2A, 3A) or covers all uncompiled code. Asked back; nothing is built on it until then.
+First batch (questions 1 to 3 of handover 01), answered and confirmed: **1A, 2A, 3A**. The maintainer's reason: whatever cannot be evaluated should not be touched either.
+
+- 1A: in a file with an opening (`@"`, `@$"`, `"""` in uncompiled code), every region line in uncompiled code stays as written.
+- 2A: so does every other directive line in uncompiled code of such a file, from the start of the line through its line break, also when a code fix formats the code around it. The `#if`, `#elif`, `#else`, and `#endif` that open, divide, and close the uncompiled branch itself are formatted as today.
+- 3A: on the lines the formatter then keeps, RH5601, RH5602, and RH5604 do not report; RH7301 reports and offers no fix.
+- Boundary, asked back and confirmed: the rule stops at files with an opening. In a file without one, directive lines in uncompiled code are formatted as today.
 
 ## Decisions taken
 
@@ -36,4 +41,4 @@ First batch (questions 1 to 3 of handover 01): the maintainer agreed and gave a 
 
 ## Audited SHA, open worklist, next step
 
-Handover 01: shape question. First batch asked: questions 1, 2, 3 of handover 01, all recommended A. Answered with a rule, which is being confirmed; then the spec author writes the full draft on the answers.
+Handover 01: shape question, answered. Next: spec author writes the full draft on the answers (02), then the skeptic (03).
