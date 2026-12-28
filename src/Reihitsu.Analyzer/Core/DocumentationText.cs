@@ -39,7 +39,8 @@ internal static class DocumentationText
     #region Methods
 
     /// <summary>
-    /// Gets the top-level elements with the specified tag name that have no text, in all documentation comments of the declaration
+    /// Gets the top-level elements with the specified tag name that have no text, in all documentation comments of the declaration.
+    /// In a part of a type marked as generated code there are none to report (<see cref="PartialTypeDocumentation.IsInMarkedPart"/>)
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="tagName">Tag name, compared exactly (SHARED-DOC-024)</param>
@@ -66,6 +67,12 @@ internal static class DocumentationText
             }
         }
 
+        if (candidates.Count == 0
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, semanticModel, cancellationToken))
+        {
+            return [];
+        }
+
         var includes = candidates.SelectMany(static candidate => candidate.Includes)
                                  .ToImmutableArray();
 
@@ -89,7 +96,8 @@ internal static class DocumentationText
 
     /// <summary>
     /// Gets the elements a summary without text is reported on: each top-level <c>&lt;summary&gt;</c> element without text, and
-    /// each top-level <c>&lt;include&gt;</c> element that brings one in, whatever other summaries the declaration has
+    /// each top-level <c>&lt;include&gt;</c> element that brings one in, whatever other summaries the declaration has. In a part of a
+    /// type marked as generated code there are none (<see cref="PartialTypeDocumentation.IsInMarkedPart"/>)
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="semanticModel">Semantic model</param>
@@ -101,7 +109,8 @@ internal static class DocumentationText
     {
         var summaries = GetElementsWithoutText(declaration, SummaryTagName, semanticModel, cancellationToken);
 
-        if (DirectDocumentationSyntaxChecker.GetDirectTags(declaration, IncludeTagName).IsEmpty)
+        if (DirectDocumentationSyntaxChecker.GetDirectTags(declaration, IncludeTagName).IsEmpty
+            || PartialTypeDocumentation.IsInMarkedPart(declaration, semanticModel, cancellationToken))
         {
             return summaries;
         }

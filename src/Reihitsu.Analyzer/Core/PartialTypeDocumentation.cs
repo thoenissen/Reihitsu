@@ -148,6 +148,23 @@ internal sealed class PartialTypeDocumentation
     }
 
     /// <summary>
+    /// Determines whether a declaration is, or lies in, a part of a type that is marked with the <c>[GeneratedCode]</c> attribute.
+    /// The compiler lets a rule report there when the type has several parts, although it is generated code (SHARED-DIAG-001)
+    /// </summary>
+    /// <param name="declaration">Declaration</param>
+    /// <param name="semanticModel">Semantic model</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the declaration or a type around it is such a part</returns>
+    internal static bool IsInMarkedPart(MemberDeclarationSyntax declaration, SemanticModel semanticModel, CancellationToken cancellationToken)
+    {
+        return declaration.AncestorsAndSelf()
+                          .OfType<TypeDeclarationSyntax>()
+                          .Any(part => part.AttributeLists.Count > 0
+                                       && semanticModel.GetDeclaredSymbol(part, cancellationToken) is { } typeSymbol
+                                       && IsMarkedPart(part, GetGeneratedCodeAttribute(typeSymbol, semanticModel.Compilation)));
+    }
+
+    /// <summary>
     /// Computes the documentation of a type declared in several parts
     /// </summary>
     /// <param name="typeSymbol">Symbol of the type</param>
@@ -234,23 +251,45 @@ internal sealed class PartialTypeDocumentation
                                                                                 Compilation compilation,
                                                                                 CancellationToken cancellationToken)
     {
-        var generatedCodeAttribute = compilation.GetTypeByMetadataName("System.CodeDom.Compiler.GeneratedCodeAttribute");
         var generatedTrees = typeSymbol.DeclaringSyntaxReferences
                                        .Select(static reference => reference.SyntaxTree)
                                        .Distinct()
                                        .Where(tree => PartialMemberUtilities.IsGeneratedCode(tree, compilation, cancellationToken))
                                        .ToImmutableHashSet();
 
-        // The attribute can be applied once per type, so there is at most one such part in code that compiles
-        var attribute = typeSymbol.GetAttributes()
-                                  .FirstOrDefault(data => data.AttributeClass != null
-                                                          && SymbolEqualityComparer.Default.Equals(data.AttributeClass, generatedCodeAttribute))
-                                  ?.ApplicationSyntaxReference;
+        var attribute = GetGeneratedCodeAttribute(typeSymbol, compilation);
 
-        return part => generatedTrees.Contains(part.SyntaxTree)
-                       || (attribute != null
-                           && attribute.SyntaxTree == part.SyntaxTree
-                           && part.Span.Contains(attribute.Span));
+        return part => generatedTrees.Contains(part.SyntaxTree) || IsMarkedPart(part, attribute);
+    }
+
+    /// <summary>
+    /// Gets the <c>[GeneratedCode]</c> attribute of a type. The attribute can be applied once per type, so at most one part
+    /// carries it in code that compiles
+    /// </summary>
+    /// <param name="typeSymbol">Symbol of the type</param>
+    /// <param name="compilation">Compilation</param>
+    /// <returns>The attribute, or <see langword="null"/> when no part carries it</returns>
+    private static SyntaxReference GetGeneratedCodeAttribute(INamedTypeSymbol typeSymbol, Compilation compilation)
+    {
+        var generatedCodeAttribute = compilation.GetTypeByMetadataName("System.CodeDom.Compiler.GeneratedCodeAttribute");
+
+        return typeSymbol.GetAttributes()
+                         .FirstOrDefault(data => data.AttributeClass != null
+                                                 && SymbolEqualityComparer.Default.Equals(data.AttributeClass, generatedCodeAttribute))
+                         ?.ApplicationSyntaxReference;
+    }
+
+    /// <summary>
+    /// Determines whether a part of a type carries the <c>[GeneratedCode]</c> attribute of the type
+    /// </summary>
+    /// <param name="part">Part</param>
+    /// <param name="attribute">The attribute, or <see langword="null"/> when no part carries it</param>
+    /// <returns><see langword="true"/> if the attribute is written on the part</returns>
+    private static bool IsMarkedPart(MemberDeclarationSyntax part, SyntaxReference attribute)
+    {
+        return attribute != null
+               && attribute.SyntaxTree == part.SyntaxTree
+               && part.Span.Contains(attribute.Span);
     }
 
     #endregion // Methods

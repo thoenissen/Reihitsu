@@ -75,9 +75,9 @@ internal static class XmlDocumentationExpander
     }
 
     /// <summary>
-    /// Gets the expanded documentation the compiler keeps for the symbol of a declaration, or for an extension declaration the
-    /// one it shares, so that asking for it again reads no included file again. It holds the documentation of the declaration and
-    /// of everything the compiler joins with it, such as that of every other part of a partial type, generated or not
+    /// Gets the documentation of <see cref="GetExpandedDocumentation"/> where it is kept, so that asking for it again reads no
+    /// included file again. It holds the documentation of the declaration and of everything joined with it; for a partial type
+    /// it leaves out the parts in generated code, which are not judged
     /// </summary>
     /// <param name="declaration">Declaration</param>
     /// <param name="semanticModel">Semantic model</param>
@@ -91,15 +91,10 @@ internal static class XmlDocumentationExpander
                                                   SemanticModel semanticModel,
                                                   CancellationToken cancellationToken)
     {
-        if (IsHiddenDefiningPart(declaration, semanticModel, cancellationToken)
-            || DocumentationAnalysisUtilities.IsUnjudgedUnion(declaration, semanticModel, cancellationToken))
-        {
-            return null;
-        }
-
-        return declaration is ExtensionBlockDeclarationSyntax extensionDeclaration
-                   ? ExtensionDocumentation.Get(extensionDeclaration, semanticModel, cancellationToken).Documentation
-                   : GetExpandedDocumentationOfSymbol(GetDeclaredSymbol(declaration, semanticModel, cancellationToken), cancellationToken);
+        return IsHiddenDefiningPart(declaration, semanticModel, cancellationToken)
+               || DocumentationAnalysisUtilities.IsUnjudgedUnion(declaration, semanticModel, cancellationToken)
+                   ? null
+                   : GetExpandedDocumentation(declaration, semanticModel, cancellationToken);
     }
 
     /// <summary>
