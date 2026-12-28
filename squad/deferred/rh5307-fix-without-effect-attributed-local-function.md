@@ -21,3 +21,4 @@ RH5307 is reported and its fix is offered, but the fix changes nothing. The anal
 | Date | Run | Pull request |
 |---|---|---|
 | 2026-12-22 | issues #2105, #2106 | #2402 |
+| 2026-12-28 | excluded-string-region-lines | #2528 |
