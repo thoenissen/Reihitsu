@@ -25,7 +25,7 @@ Nothing changes for these neighbours:
 - an empty summary on one of several merged `extension` blocks: RH8031 reports it, although another block has a summary with text;
 - an empty summary on an explicit interface implementation whose documentation is malformed XML: nothing reports it, as the compiler discards that documentation (SHARED-DOC-025);
 - a summary without text that an `<Include>` element, in this casing, brings in at the top level: RH8030 reports nothing. For a summary that is empty or holds only white space, RH8031 reports the `extension` keyword when nothing else documents the declaration, as before; for one that has content but no text, that report is new (entry 2);
-- a summary or description without text whose `<include>` element SHARED-DOC-010 does not cover, because the element uses a namespace prefix declared only outside it, or because the compiler leaves the element in place and keeps a `*` that starts a line in it: it is not reported;
+- a summary or description without text whose `<include>` element SHARED-DOC-010 does not cover because it uses a namespace prefix declared only outside it: it is not reported;
 - the parts of a partial method, property, indexer, or event: each is judged by its own comments;
 - a parameter element in any casing, which keeps a union unjudged (SHARED-DOC-019);
 - the rule pages: what they say holds as before.
@@ -287,6 +287,15 @@ public static class Extensions
 | the extension blocks of `int` and `long` | not reported | RH8031 on `extension`, as for a `<summary></summary>` that `<Include>` brings in, before and after |
 
 RH8205 reports `Include`, before and after.
+
+When the compiler leaves an `<include>` element in place and keeps a `*` that starts a line in it, SHARED-DOC-010 does not specify whether that `*` counts as text. The output for a summary or description that holds nothing else can therefore change, and depends on the other lines of the comment. For example, this summary was not reported before, and RH8030 reports it now; with the line start `**` in the element, it is not reported, before and after:
+
+```csharp
+/** <summary><include file='missing.xml' path='doc'>
+ * </include>
+ </summary> */
+public class A { }
+```
 
 ### 3. Several summaries, and summaries outside the first comment
 
