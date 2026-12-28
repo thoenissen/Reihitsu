@@ -98,6 +98,33 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     }
 
     /// <summary>
+    /// Verifies the specification example: no code fix is offered when it would move an attribute value that a typographic
+    /// quote opens, because a typographic quote does not close it
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH8309-010")]
+    public async Task VerifySpecificationExampleWithholdsFixThatWouldMoveAValueWithTypographicQuotes(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// <returns>R</returns>
+                                  /// {|RH8309:<summary x=“1”>S</summary>
+                              |}    int Run()
+                                  {
+                                      return 1;
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(source, endOfLine));
+    }
+
+    /// <summary>
     /// Verifies the specification example: the fix sorts the elements in front of an element whose unclosed attribute value
     /// runs to the end of the comment, when that element keeps its position
     /// </summary>
@@ -232,8 +259,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     }
 
     /// <summary>
-    /// Verifies that no code fix is offered for a reported last element whose attribute value has an opening quote without a
-    /// closing one, whatever the value holds and whichever attributes stand in front of it
+    /// Verifies that no code fix is offered for a reported last element whose attribute value has an opening quote, a
+    /// typographic one included, without a closing one, whatever the value holds and whichever attributes stand in front of it
     /// </summary>
     /// <param name="element">The reported element, up to the end of the comment</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -249,6 +276,14 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     [DataRow("<param name=\"a\" x=\"1 the text")]
     [DataRow("<summary x=\"1 the text\n    /// goes on\n    /// <remarks>Z</remarks>")]
     [DataRow("<summary x=\"1 the text\n    ///")]
+    [DataRow("<summary x=“1 the text")]
+    [DataRow("<summary x=”1 the text")]
+    [DataRow("<summary x=‘1’>S</summary>")]
+    [DataRow("<summary x=’1’>S</summary>")]
+    [DataRow("<summary x= “1”>S</summary>")]
+    [DataRow("<summary x=“")]
+    [DataRow("<include file=“a.xml” path=“x”/>")]
+    [DataRow("<summary x=\"1”>S</summary>")]
     [Requirement("RH8309-010")]
     public async Task VerifyNoCodeFixForReportedElementWithAnUnclosedValue(string element)
     {
@@ -279,6 +314,9 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     [DataRow("/// <remarks>R</remarks>\n    /// {|RH8309:<summary>S</summary>|}\n    /// <returns>R</returns>\n    /// <first/>\n    /// <custom x=\"1 the text")]
     [DataRow("/** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} <custom x=\"1 the text */")]
     [DataRow("/**\n       <remarks>R</remarks>\n       {|RH8309:<summary>S</summary>|}\n       <returns x='1 the text\n    */")]
+    [DataRow("/// <remarks>R</remarks>\n    /// {|RH8309:<summary>S</summary>|}\n    /// <custom x=“1”/>")]
+    [DataRow("/** <remarks>R</remarks> {|RH8309:<summary>S</summary>|} <returns x=“1”>R</returns> */")]
+    [DataRow("/**\n     * <remarks>R</remarks>\n     * {|RH8309:<summary>S</summary>|}\n     * <returns x=“1 the text\n     */")]
     [Requirement("RH8309-010")]
     public async Task VerifyNoCodeFixWhenAnotherElementThatMovesHasAnUnclosedValue(string lines)
     {
@@ -410,6 +448,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     [TestMethod]
     [DataRow("/// <remarks>Z</remarks>\n    /// <custom x=\"1 the text")]
     [DataRow("/// <returns x=\"1 the text")]
+    [DataRow("/// <remarks x=“1”>K</remarks>")]
     [Requirement("RH8309-004")]
     [Requirement("RH8309-010")]
     public async Task VerifyFixSortsElementsInFrontOfABlockWithAnUnclosedValue(string lastLines)
@@ -438,8 +477,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     }
 
     /// <summary>
-    /// Verifies that the fix moves an element whose tag the parser completes, when no attribute value with an opening quote
-    /// runs to the end of the comment
+    /// Verifies that the fix moves an element whose tag the parser completes, or whose attribute value starts with a
+    /// typographic quote, when no attribute value with a quote in front of it runs to the end of the comment
     /// </summary>
     /// <param name="element">The reported element</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
@@ -450,6 +489,10 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderUnclosedValu
     [DataRow("<summary x=1\" the text")]
     [DataRow("<returns>R</returns")]
     [DataRow("<returns>R</returns x=\"1")]
+    [DataRow("<summary x= 1 the text")]
+    [DataRow("<summary x=“1\">S</summary>")]
+    [DataRow("<param name=“a the text")]
+    [DataRow("<exception cref=“T:System.Exception the text")]
     [Requirement("RH8309-004")]
     [Requirement("RH8309-010")]
     public async Task VerifyFixMovesATagTheParserCompletesWithoutAnUnclosedValue(string element)
