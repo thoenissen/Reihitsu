@@ -8,6 +8,8 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Decisions
 
+- 2026-12-28 #2531: placed in 1.11.0 (triage 1A), a run of its own with no predecessors.
+
 - 2026-12-28 #2529: placed in 1.11.0 (triage 1A), a run of its own after #1092.
 
 - 2026-12-27 #2520, #2521, #2522: placed in 1.11.0 (triage 1A). #2520 and #2522 are runs of their own with no predecessors; #2521 runs after #2522.
@@ -16,16 +18,17 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Plan
 
-Open issues (3): #1092, #2521, #2529. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524), #2520 (PR #2527).
+Open issues (1): #2531. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524), #2520 (PR #2527), #2529 (PR #2530), #2521 (PR #2528). Closed by the maintainer without a PR: #1092.
 
-Runs in progress: `/squad #2521` (PR #2528).
+Runs in progress: none.
 
-Start-now set (given 2026-12-28 (l), repeated in (m)): `/squad #1092`.
+Start-now set (given 2026-12-28 (o)): `/squad #2531`.
 
-After-merge list:
-- after #1092 merges → `/squad #2529` (`shared/element-documentation.md`)
+After-merge list: none.
 
 ## Status
+
+Status 2026-12-28 (o): triage (n) answered 1A; milestone set and comment posted on #2531; start-now set given: #2531.
 
 Status 2026-12-28 (n): triage asked (question 1, placements): #2531 → 1.11.0, own run, no predecessors. Options 1A apply as proposed, 1B change rows; recommended 1A. Noted while reading: merged since (m) — #2530 (#2529), #2528 (#2521); #1092 closed by the maintainer 2026-12-28 without a PR of its own; milestone 19 has no other open issue; `batch` applies them.
 
@@ -57,4 +60,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-Apply the maintainer's answer to triage question 1 of (n) (milestone, comment, `Decisions`, `Plan`); then `/coordinator batch`.
+The maintainer starts `/squad #2531`; after it merges, `/coordinator batch` (the milestone is then done unless new issues join), then `/coordinator finish`.
