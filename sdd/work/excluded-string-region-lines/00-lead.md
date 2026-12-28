@@ -53,4 +53,4 @@ The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run 
 
 ## Audited SHA, open worklist, next step
 
-Handovers 07 and 08 done, `main` at 5a93487 merged, Release build run by the lead on the merged tree. Next: spec checker (09), then the auditor (10) with the current `main` SHA, then the validator (11).
+Handover 09: consistent. Full audit (10) running against the head of this commit. Then the validator (11), then section 8 of the playbook.
