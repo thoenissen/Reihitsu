@@ -44,8 +44,9 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 | 8 | Spec author (04) | The change doc is accepted; a fix that moves whole lines can now be offered where the detected line ending changes | Accepted | Follows from the second batch's answer and unchanged SHARED-FIX-008 | Decided by the answer; change doc section 4 shows it | 936af24 |
 | 9 | Implementer (06) | FMT-PIPE-024's table of the facts the entry points give the phases lacks the one FMT-PIPE-044 needs | Add the row (spec author, 07) | The requirement calls its list complete | Internal; no output changes | 368db87 |
 | 10 | Implementer (06) | Four shared `Reihitsu.Core` members gained a parameter, one public member is new | Accepted | The surfaces the skeptic named; no new type | Internal API | 39364cf |
-| 11 | Auditor (10) | Findings 1 (renaming fixes), 2 (layout-only mode), and 3 (cost of the RH5601 fix) | Repair round 1, all three; a renaming fix is withheld only where its result changes a kept line | 1 and 2 are the same requirement, 3 is PR-introduced; none repeats a class | SHARED-FIX-018 and SHARED-FIX-003 demand 1, FMT-PIPE-044 demands 2; 3 changes no output | repair round 1 |
-| 12 | Test implementer (12) | Without an opening, an inactive `#endregion` line inside a part does not move with its part in the layout-only mode | Taken in with finding 2, as an adjacent fix; the PR names it | Same cause in the same helper; it has tests | FMT-PIPE-035, unchanged, decides the output | repair round 1 |
+| 11 | Auditor (10) | Findings 1 (renaming fixes), 2 (layout-only mode), and 3 (cost of the RH5601 fix) | Repair round 1, all three; a renaming fix is withheld only where its result changes a kept line | 1 and 2 are the same requirement, 3 is PR-introduced; none repeats a class | SHARED-FIX-018 and SHARED-FIX-003 demand 1, FMT-PIPE-044 demands 2; 3 changes no output | 5a0d78d |
+| 12 | Test implementer (12) | Without an opening, an inactive `#endregion` line inside a part does not move with its part in the layout-only mode | Taken in with finding 2, as an adjacent fix; the PR names it | Same cause in the same helper; it has tests | FMT-PIPE-035, unchanged, decides the output | 5a0d78d |
+| 13 | Implementer (13) | Scope growth: `GetReportedTabs` gained a parameter; the casing Fix All reads every document once and applies a rename twice where a document keeps directive lines; the casing fix returns the rename computed at registration | Accepted, no new type; the unmeasured cost goes to the audit | SHARED-FIX-018 covers a line in another document | Internal | 5a0d78d |
 
 ## Follow-up candidates
 
@@ -61,8 +62,8 @@ Audited SHA: d9340d25d44c9e392e78a344a19b83d6d7489559 (handover 10, findings). R
 
 Open worklist:
 
-- Finding 1: spec author (11, done, df28ac3; its RH4002 examples are to be checked by 12), test implementer (12, done), implementer (13).
-- Finding 2: test implementer (12, done), implementer (13).
-- Finding 3: test implementer (12, done), implementer (13).
+- Finding 1: spec author (11, done, df28ac3; its RH4002 examples are to be checked by 12), test implementer (12, done), implementer (13, done).
+- Finding 2: test implementer (12, done), implementer (13, done).
+- Finding 3: test implementer (12, done), implementer (13, done).
 
 Then cleaner (14), spec checker (15), auditor on the repair (16), validator (17).
