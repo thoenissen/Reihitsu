@@ -47,7 +47,7 @@ Second batch (question of handover 03), answered: **A**. The directive lines the
 | 11 | Auditor (10) | Findings 1 (renaming fixes), 2 (layout-only mode), and 3 (cost of the RH5601 fix) | Repair round 1, all three; a renaming fix is withheld only where its result changes a kept line | 1 and 2 are the same requirement, 3 is PR-introduced; none repeats a class | SHARED-FIX-018 and SHARED-FIX-003 demand 1, FMT-PIPE-044 demands 2; 3 changes no output | 5a0d78d |
 | 12 | Test implementer (12) | Without an opening, an inactive `#endregion` line inside a part does not move with its part in the layout-only mode | Taken in with finding 2, as an adjacent fix; the PR names it | Same cause in the same helper; it has tests | FMT-PIPE-035, unchanged, decides the output | 5a0d78d |
 | 13 | Implementer (13) | Scope growth: `GetReportedTabs` gained a parameter; the casing Fix All reads every document once and applies a rename twice where a document keeps directive lines; the casing fix returns the rename computed at registration | Accepted, no new type; the unmeasured cost goes to the audit | SHARED-FIX-018 covers a line in another document | Internal | 5a0d78d |
-| 14 | Auditor (16) | Finding 4, no test pins the `#elif`, `#else`, and `#endif` arms of the layout-only repair; hint, the change doc says nothing changes in a file without an opening | Repair round 2: the test, and the change doc names the output of decision 12 | PR-introduced, repeats no class | FMT-PIPE-035 and FMT-CLEAN-011, unchanged, decide the output; no code changes | repair round 2 |
+| 14 | Auditor (16) | Finding 4, no test pins the `#elif`, `#else`, and `#endif` arms of the layout-only repair; hint, the change doc says nothing changes in a file without an opening | Repair round 2: the test, and the change doc names the output of decision 12 | PR-introduced, repeats no class | FMT-PIPE-035 and FMT-CLEAN-011, unchanged, decide the output; no code changes | b1808b4, 844a0b9, 653158b |
 | 15 | Auditor (16) | The casing Fix All takes up to about 2.7 times as long where a document keeps directive lines | Accepted | No faster growth than before, no difference in other documents | No output changes | - |
 | 16 | Lead | Spec checker (20) and auditor (21) of repair round 2 run side by side instead of one after the other | Yes | Both change nothing, and the delta is one test file and the change doc | Order only | - |
 
@@ -64,11 +64,6 @@ The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run 
 
 ## Audited SHA, open worklist, next step
 
-Audited SHA: 92dc676b2427873bf06347e5bd094d062677879d (handover 16; findings 1 to 3 closed, finding 4 open). Repair round 2 of 3.
+Audited SHA: eb0c07d6ac2420c426a571258ca3af3db8f8e018 (handover 21, pass with one text finding). Finding 5 corrected in 653158b, `TEXT-ONLY PROOF: PASS` against the audited SHA; no second audit needed. Spec checker (20) consistent.
 
-Open worklist:
-
-- Finding 4: test implementer (17, done, b1808b4 and ddad9c9).
-- Hint on the change doc: spec author (18, done, 844a0b9). The lead ran the *before* of its section 12 on `main` with `scripts/apply-fix.sh RH5404` (the input with `int _b;` behind `class C {`, so that RH5404 reports it), LF and CRLF: it matches.
-
-Cleaner (19) done, clean. Running: spec checker (20) and auditor on the repair (21). Then validator (22) and section 8 of the playbook. The PR names the output of decision 12.
+Running: validator (23). Then section 8 of the playbook: no candidate is marked `issue`, so no issue manager; register entries, note, trigger commit, PR text (it names the output of decision 12 without the narrow condition), ready for review, CI watch.
