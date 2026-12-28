@@ -42,6 +42,10 @@ None.
 | 1 | Spec author | Withhold also where the unclosed tag takes no text along (`<T /` with nothing behind it), wider than the issue's wording? | Yes; the missing closing token alone decides | A refusal by its cause; a cheap check | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | d997b3c |
 | 2 | Spec author | Take in the missing `>` of an end tag (`<T>text</T the file`), which the issue does not name? | Yes | Same cause, same loss, same three fixes, same guard | As above; SHARED-FIX-003 demands it | d997b3c |
 | 3 | Spec author | Change doc? | No; a clarification | The code is brought back to SHARED-FIX-003 | No intended behavior changes | d997b3c |
+| 4 | Skeptic | Boundary of SHARED-DOC-029 (`02-skeptic.md`, *Internal choices*, 1): missing token alone, or missing token or skipped text in one of the element's own tags? | 1a: the parser repaired one of the element's own tags (missing token or skipped text); supersedes the wording of decision 1 | The draft still loses text when a `>` stands later in the prose; the tree cannot separate lossy from harmless repairs | SHARED-FIX-003 demands it where text is lost; otherwise a rare input class | spec amendment |
+| 5 | Skeptic | Add the example with a later `>` | Yes | A test pins it | As above | spec amendment |
+| 6 | Skeptic | Drop the issue's qualifier "and would take text with it" | Yes | The tree cannot decide it | Rare input class | spec amendment |
+| 7 | Skeptic | RH8309 defect as an adjacent fix? | No, a follow-up | It needs a boundary of its own | Not changed here | - |
 
 ## Follow-up candidates
 
@@ -49,4 +53,4 @@ None.
 
 ## State
 
-Done: spec author (d997b3c). Next: skeptic.
+Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). Next: spec amendment, then test implementer.
