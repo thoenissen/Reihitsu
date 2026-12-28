@@ -420,10 +420,10 @@ public static class FormattingTextAnalysisUtilities
     /// <param name="root">Root of the document</param>
     /// <param name="sourceText">Text of the document</param>
     /// <param name="span">Span to search</param>
+    /// <param name="keepsInactiveDirectives">Whether the document keeps the lines of its inactive directives as written (<see cref="LineEndingUtilities.KeepsDisabledText"/> for the whole document), asked when the first such line is met, so that a caller that asks for many spans finds it once</param>
     /// <returns>The positions of the tabs, in the order of the text</returns>
-    public static IEnumerable<int> GetReportedTabs(SyntaxNode root, SourceText sourceText, TextSpan span)
+    public static IEnumerable<int> GetReportedTabs(SyntaxNode root, SourceText sourceText, TextSpan span, Lazy<bool> keepsInactiveDirectives)
     {
-        var keepsInactiveDirectives = new Lazy<bool>(() => LineEndingUtilities.KeepsDisabledText(root));
         var position = span.Start;
 
         while (position < span.End)

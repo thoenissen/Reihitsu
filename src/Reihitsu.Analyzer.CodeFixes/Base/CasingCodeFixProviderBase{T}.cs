@@ -117,25 +117,6 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     }
 
     /// <summary>
-    /// Applying the code fix
-    /// </summary>
-    /// <param name="document">Document</param>
-    /// <param name="node">Node</param>
-    /// <param name="identifier">The replacement identifier</param>
-    /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The updated <see cref="Solution"/> with the code fix applied</returns>
-    /// <remarks>
-    /// The fix is only registered when <see cref="RenameDeclarationAsync"/> finds the rename safe, so the same rename is
-    /// applied here. Should it no longer be safe, the solution is left unchanged instead of producing an unsafe or
-    /// declaration-only rename
-    /// </remarks>
-    private static async Task<Solution> ApplyCodeFixAsync(Document document, T node, string identifier, CancellationToken cancellationToken)
-    {
-        return await RenameDeclarationAsync(document, node, identifier, cancellationToken).ConfigureAwait(false)
-                   ?? document.Project.Solution;
-    }
-
-    /// <summary>
     /// Gets the diagnostics covered by the requested Document, Project, or Solution Fix All scope
     /// </summary>
     /// <param name="context">Fix All context</param>
@@ -354,18 +335,19 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
 
     /// <summary>
     /// Determines whether the rename of a declaration alone would change a line of its document on which a comment stands that
-    /// RH5104 reports (SHARED-FIX-017). The rename is applied only when the document holds such a comment
+    /// RH5104 reports (SHARED-FIX-017), or, in any document, a directive line that can be text of a string in another build
+    /// (SHARED-FIX-018). The rename is applied only when its document holds such a comment or the solution can hold such a line
     /// </summary>
     /// <param name="document">Document containing the declaration</param>
     /// <param name="node">Declaration node to rename</param>
     /// <param name="identifier">Proposed replacement identifier</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns><see langword="true"/> if the rename may be offered but for such a comment; otherwise, <see langword="false"/></returns>
-    private static async Task<bool> RenameChangesCommentLineAsync(Document document, T node, string identifier, CancellationToken cancellationToken)
+    /// <returns><see langword="true"/> if the rename may be offered but for such a line; otherwise, <see langword="false"/></returns>
+    private static async Task<bool> RenameChangesKeptLineAsync(Document document, T node, string identifier, CancellationToken cancellationToken)
     {
-        return await HoldsReportedCommentAsync(document, cancellationToken).ConfigureAwait(false)
+        return await MayChangeKeptLineAsync(document, cancellationToken).ConfigureAwait(false)
                && await RenameDeclarationAsync(document, node, identifier, cancellationToken).ConfigureAwait(false) is { } renamedSolution
-               && await ChangesCommentLineAsync(document, renamedSolution, cancellationToken).ConfigureAwait(false);
+               && await ChangesKeptLineAsync(document, renamedSolution, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -684,7 +666,9 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
                                                                      identifier,
                                                                      cancellationToken).ConfigureAwait(false);
 
-            if (renamedSolution != null)
+            // A rename can change a directive line only behind the renames in front of it, so the result decides here as well
+            if (renamedSolution != null
+                && await ChangesKeptDirectiveAsync(solution, renamedSolution, cancellationToken).ConfigureAwait(false) == false)
             {
                 solution = renamedSolution;
             }
@@ -696,7 +680,8 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
     /// <summary>
     /// Resolves aggregate diagnostics to supported declarations and their proposed identifiers. A diagnostic whose document
     /// lets no fix be offered, such as one that holds a tab RH5601 reports (SHARED-FIX-015), or whose own fix would change a
-    /// line on which a comment stands that RH5104 reports (SHARED-FIX-017), gives a withheld candidate
+    /// line on which a comment stands that RH5104 reports (SHARED-FIX-017) or a directive line that can be text of a string in
+    /// another build (SHARED-FIX-018), gives a withheld candidate
     /// </summary>
     /// <param name="solution">Solution containing the diagnostics</param>
     /// <param name="diagnostics">Diagnostics to resolve</param>
@@ -743,7 +728,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
             if (declaredSymbol != null)
             {
                 var isWithheld = await MayOfferFixesAsync(document, cancellationToken).ConfigureAwait(false) == false
-                                 || await RenameChangesCommentLineAsync(document, node, identifier, cancellationToken).ConfigureAwait(false);
+                                 || await RenameChangesKeptLineAsync(document, node, identifier, cancellationToken).ConfigureAwait(false);
 
                 candidates.Add(new FixAllCandidate(document.Id,
                                                    location.SourceSpan,
@@ -776,7 +761,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         /// <param name="annotation">Tracking annotation</param>
         /// <param name="identifier">Proposed identifier</param>
         /// <param name="containingSymbol">Symbol containing the declaration</param>
-        /// <param name="isWithheld">Whether the text of the declaration document withholds the fix</param>
+        /// <param name="isWithheld">Whether the text of a document the fix changes withholds it</param>
         public FixAllCandidate(DocumentId documentId,
                                TextSpan originalSpan,
                                SyntaxAnnotation annotation,
@@ -819,7 +804,7 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
         public ISymbol ContainingSymbol { get; }
 
         /// <summary>
-        /// Does the text of the declaration document withhold the fix, so that the candidate is never renamed and only blocks the
+        /// Does the text of a document the fix changes withhold it, so that the candidate is never renamed and only blocks the
         /// candidates it conflicts with?
         /// </summary>
         public bool IsWithheld { get; }
@@ -905,15 +890,16 @@ public abstract class CasingCodeFixProviderBase<T> : ReihitsuCodeFixProviderBase
                 var declaredSymbol = GetDeclaredSymbol(model, node, context.CancellationToken);
 
                 if (declaredSymbol != null
-                    && await RenameDeclarationAsync(context.Document, node, identifier, context.CancellationToken).ConfigureAwait(false) != null)
+                    && await RenameDeclarationAsync(context.Document,
+                                                    node,
+                                                    identifier,
+                                                    context.CancellationToken).ConfigureAwait(false) is { } renamedSolution
+                    && await ChangesKeptDirectiveAsync(context.Document.Project.Solution,
+                                                       renamedSolution,
+                                                       context.CancellationToken).ConfigureAwait(false) == false)
                 {
-                    context.RegisterCodeFix(CodeAction.Create(_title,
-                                                              cancellationToken => ApplyCodeFixAsync(context.Document,
-                                                                                                     node,
-                                                                                                     identifier,
-                                                                                                     cancellationToken),
-                                                              GetType().Name),
-                                            diagnostic);
+                    // The rename is applied already, so the action gives its result instead of applying it once more
+                    context.RegisterCodeFix(CodeAction.Create(_title, _ => Task.FromResult(renamedSolution), GetType().Name), diagnostic);
                 }
             }
         }

@@ -228,20 +228,20 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Records a range of a trivia list as plain values, the kind and the text of each trivia, so that the kept code holds no
-    /// trivia of the root (FMT-PIPE-024)
+    /// Records a range of a trivia list as plain values, the kind and the text of each trivia and whether it is a directive the
+    /// build excludes, so that the kept code holds no trivia of the root (FMT-PIPE-024)
     /// </summary>
     /// <param name="triviaList">The trivia list</param>
     /// <param name="start">The index of the first trivia</param>
     /// <param name="end">The index behind the last trivia</param>
-    /// <returns>The kind and the text of each trivia</returns>
-    public static (SyntaxKind Kind, string Text)[] ToValues(SyntaxTriviaList triviaList, int start, int end)
+    /// <returns>The values of each trivia</returns>
+    public static (SyntaxKind Kind, string Text, bool IsInactive)[] ToValues(SyntaxTriviaList triviaList, int start, int end)
     {
-        var values = new (SyntaxKind Kind, string Text)[end - start];
+        var values = new (SyntaxKind Kind, string Text, bool IsInactive)[end - start];
 
         for (var index = start; index < end; index++)
         {
-            values[index - start] = (triviaList[index].Kind(), triviaList[index].ToFullString());
+            values[index - start] = (triviaList[index].Kind(), triviaList[index].ToFullString(), SyntaxTriviaUtilities.IsInactiveDirective(triviaList[index]));
         }
 
         return values;
@@ -253,9 +253,9 @@ internal sealed class KeptParts
     /// <param name="triviaList">The trivia list</param>
     /// <param name="start">The index of the first trivia</param>
     /// <param name="end">The index behind the last trivia</param>
-    /// <param name="values">The kind and the text of each kept trivia</param>
+    /// <param name="values">The values of each kept trivia (<see cref="ToValues"/>)</param>
     /// <returns><see langword="true"/> if the range holds the same trivia</returns>
-    public static bool Matches(SyntaxTriviaList triviaList, int start, int end, (SyntaxKind Kind, string Text)[] values)
+    public static bool Matches(SyntaxTriviaList triviaList, int start, int end, (SyntaxKind Kind, string Text, bool IsInactive)[] values)
     {
         if (end - start != values.Length)
         {
@@ -275,38 +275,50 @@ internal sealed class KeptParts
     }
 
     /// <summary>
-    /// Creates the kept trivia from the kind and the text of each trivia. A trivia that has a structure, a directive or a
-    /// documentation comment, is parsed from its text
+    /// Creates the kept trivia from their values. A trivia that has a structure, a directive or a documentation comment, is
+    /// parsed from its text, a directive behind the directives it needs in front of it to be read as the one that was kept
     /// </summary>
-    /// <param name="values">The kind and the text of each kept trivia</param>
+    /// <param name="values">The values of each kept trivia (<see cref="ToValues"/>)</param>
     /// <returns>The trivia</returns>
-    public static SyntaxTriviaList FromValues((SyntaxKind Kind, string Text)[] values)
+    public static SyntaxTriviaList FromValues((SyntaxKind Kind, string Text, bool IsInactive)[] values)
     {
         var triviaList = new List<SyntaxTrivia>(values.Length);
 
-        foreach (var (kind, text) in values)
+        foreach (var (kind, text, isInactive) in values)
         {
             switch (kind)
             {
                 case SyntaxKind.WhitespaceTrivia:
-                    triviaList.Add(SyntaxFactory.Whitespace(text));
+                    {
+                        triviaList.Add(SyntaxFactory.Whitespace(text));
+                    }
                     break;
 
                 case SyntaxKind.EndOfLineTrivia:
-                    triviaList.Add(SyntaxFactory.EndOfLine(text));
+                    {
+                        triviaList.Add(SyntaxFactory.EndOfLine(text));
+                    }
                     break;
 
                 case SyntaxKind.SingleLineCommentTrivia:
                 case SyntaxKind.MultiLineCommentTrivia:
-                    triviaList.Add(SyntaxFactory.Comment(text));
+                    {
+                        triviaList.Add(SyntaxFactory.Comment(text));
+                    }
                     break;
 
                 case SyntaxKind.DisabledTextTrivia:
-                    triviaList.Add(SyntaxFactory.DisabledText(text));
+                    {
+                        triviaList.Add(SyntaxFactory.DisabledText(text));
+                    }
                     break;
 
                 default:
-                    triviaList.AddRange(SyntaxFactory.ParseLeadingTrivia(text));
+                    {
+                        var directivesInFront = GetDirectivesInFront(kind, isInactive);
+
+                        triviaList.AddRange(SyntaxFactory.ParseLeadingTrivia(string.Concat(directivesInFront) + text).Skip(directivesInFront.Length));
+                    }
                     break;
             }
         }
@@ -705,6 +717,28 @@ internal sealed class KeptParts
 
         partIndex = int.Parse(data.Substring(0, separator), CultureInfo.InvariantCulture);
         index = int.Parse(data.Substring(separator + 1), CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// Gets the directives in front of which the text of a structured trivia is parsed as the trivia that was kept: an open
+    /// excluded branch for an inactive directive, and an open region or branch for a directive that closes or continues one,
+    /// which the parser otherwise reads as misplaced
+    /// </summary>
+    /// <param name="kind">The kind of the kept trivia</param>
+    /// <param name="isInactive">Whether the kept trivia is a directive the build excludes</param>
+    /// <returns>The lines of the directives, each of which the parser gives as one trivia</returns>
+    private static string[] GetDirectivesInFront(SyntaxKind kind, bool isInactive)
+    {
+        string[] excludedBranch = isInactive ? ["#if false\n"] : [];
+
+        return kind switch
+               {
+                   SyntaxKind.EndRegionDirectiveTrivia => [.. excludedBranch, "#region\n"],
+                   SyntaxKind.ElifDirectiveTrivia => [.. excludedBranch, "#if false\n"],
+                   SyntaxKind.ElseDirectiveTrivia => [.. excludedBranch, "#if false\n"],
+                   SyntaxKind.EndIfDirectiveTrivia => [.. excludedBranch, "#if false\n"],
+                   _ => excludedBranch
+               };
     }
 
     /// <summary>

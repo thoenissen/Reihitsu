@@ -71,9 +71,14 @@ public class RH5601UseTabsCorrectlyCodeFixProvider : ReihitsuCodeFixProviderBase
             return;
         }
 
+        var keepsInactiveDirectives = new Lazy<bool>(() => KeepsInactiveDirectives(root));
+
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (FormattingTextAnalysisUtilities.GetReportedTabs(root, sourceText, diagnostic.Location.SourceSpan).Any() == false)
+            if (FormattingTextAnalysisUtilities.GetReportedTabs(root,
+                                                                sourceText,
+                                                                diagnostic.Location.SourceSpan,
+                                                                keepsInactiveDirectives).Any() == false)
             {
                 continue;
             }

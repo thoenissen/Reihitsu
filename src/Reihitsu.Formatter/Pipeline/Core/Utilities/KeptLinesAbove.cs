@@ -25,8 +25,8 @@ internal static class KeptLinesAbove
     /// Records the lines above a part as plain values (FMT-PIPE-024)
     /// </summary>
     /// <param name="triviaList">The leading trivia of the part's first token</param>
-    /// <returns>The kind and the text of each trivia of each line, from the first line that holds text through the last line in front of the part's first line</returns>
-    public static (SyntaxKind Kind, string Text)[][] Record(SyntaxTriviaList triviaList)
+    /// <returns>The values of each trivia of each line, from the first line that holds text through the last line in front of the part's first line</returns>
+    public static (SyntaxKind Kind, string Text, bool IsInactive)[][] Record(SyntaxTriviaList triviaList)
     {
         var lines = SplitLines(triviaList);
         var firstTextLine = lines.FindIndex(static line => line.IsBlank == false);
@@ -47,7 +47,9 @@ internal static class KeptLinesAbove
     /// <param name="keptLines">The kept lines above the part (<see cref="Record"/>)</param>
     /// <param name="restored">The leading trivia with the lines above put back</param>
     /// <returns><see langword="true"/> if the phase changed a line above the part</returns>
-    public static bool TryRestore(SyntaxTriviaList triviaList, (SyntaxKind Kind, string Text)[][] keptLines, out SyntaxTriviaList restored)
+    public static bool TryRestore(SyntaxTriviaList triviaList,
+                                  (SyntaxKind Kind, string Text, bool IsInactive)[][] keptLines,
+                                  out SyntaxTriviaList restored)
     {
         restored = triviaList;
 
@@ -125,7 +127,7 @@ internal static class KeptLinesAbove
     private static bool AddTextLines(List<SyntaxTrivia> result,
                                      SyntaxTriviaList triviaList,
                                      List<(int Start, int End, bool IsBlank)> writtenLines,
-                                     (SyntaxKind Kind, string Text)[][] keptTextLines)
+                                     (SyntaxKind Kind, string Text, bool IsInactive)[][] keptTextLines)
     {
         var changed = false;
         var textLineIndex = 0;
@@ -161,7 +163,7 @@ internal static class KeptLinesAbove
     /// <param name="result">The rebuilt trivia</param>
     /// <param name="keptLines">The kept lines</param>
     /// <returns><see langword="true"/>, as the phase changed how many lines hold text</returns>
-    private static bool AddKeptLines(List<SyntaxTrivia> result, (SyntaxKind Kind, string Text)[][] keptLines)
+    private static bool AddKeptLines(List<SyntaxTrivia> result, (SyntaxKind Kind, string Text, bool IsInactive)[][] keptLines)
     {
         foreach (var keptLine in keptLines)
         {
@@ -174,9 +176,9 @@ internal static class KeptLinesAbove
     /// <summary>
     /// Determines whether a kept line holds only whitespace and line breaks
     /// </summary>
-    /// <param name="line">The kind and the text of each trivia of the line</param>
+    /// <param name="line">The values of each trivia of the line</param>
     /// <returns><see langword="true"/> if the line is blank</returns>
-    private static bool IsBlank((SyntaxKind Kind, string Text)[] line)
+    private static bool IsBlank((SyntaxKind Kind, string Text, bool IsInactive)[] line)
     {
         return Array.TrueForAll(line, static trivia => trivia.Kind is SyntaxKind.WhitespaceTrivia or SyntaxKind.EndOfLineTrivia);
     }

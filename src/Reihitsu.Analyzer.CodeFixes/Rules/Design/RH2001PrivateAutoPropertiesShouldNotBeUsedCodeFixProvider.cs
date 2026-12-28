@@ -775,6 +775,29 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
     }
 
     /// <summary>
+    /// Checks whether the fix would change a directive line that can be text of a string in another build, so that it is not
+    /// offered (SHARED-FIX-018). The fix is applied only when a document it can change can hold such a line
+    /// </summary>
+    /// <param name="document">Document holding the property</param>
+    /// <param name="node">Property declaration</param>
+    /// <param name="symbol">Property symbol</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns><see langword="true"/> if the fix changes such a line</returns>
+    private static async Task<bool> FixChangesKeptDirectiveLineAsync(Document document,
+                                                                     PropertyDeclarationSyntax node,
+                                                                     IPropertySymbol symbol,
+                                                                     CancellationToken cancellationToken)
+    {
+        var solution = document.Project.Solution;
+
+        return await AnyKeepsInactiveDirectivesAsync(ExcludedCodeUtilities.GetReferringDocuments(solution, symbol),
+                                                     cancellationToken).ConfigureAwait(false)
+               && await ChangesKeptDirectiveAsync(solution,
+                                                  await ApplyCodeFixAsync(document, node, cancellationToken).ConfigureAwait(false),
+                                                  cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Checks whether the property only exposes a getter
     /// </summary>
     /// <param name="node">Property declaration</param>
@@ -827,7 +850,8 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedCodeFixProvider : Reihits
                 && HasValueSafeFieldType(symbol.Type)
                 && await HasExcludedCodeOccurrenceAsync(context.Document, symbol, node, context.CancellationToken).ConfigureAwait(false) == false
                 && await HasHidingCarrierInReferringDocumentAsync(context.Document, symbol, context.CancellationToken).ConfigureAwait(false) == false
-                && await RenameChangesBindingAsync(context.Document, node, context.CancellationToken).ConfigureAwait(false) == false)
+                && await RenameChangesBindingAsync(context.Document, node, context.CancellationToken).ConfigureAwait(false) == false
+                && await FixChangesKeptDirectiveLineAsync(context.Document, node, symbol, context.CancellationToken).ConfigureAwait(false) == false)
             {
                 context.RegisterCodeFix(CodeAction.Create(CodeFixResources.RH2001Title,
                                                           cancellationToken => ApplyCodeFixAsync(context.Document, node, cancellationToken),
