@@ -224,6 +224,14 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                                                                                                                               entry.IsReported
                                                                                                                           });
 
+    /// <summary>
+    /// The rules that ask an element for text, each with the line starts of a block comment: a star on every line, a star only inside
+    /// the elements, and two stars on every line
+    /// </summary>
+    private static IEnumerable<object[]> BlockCommentLineStarts => from diagnosticId in new[] { "RH8030", "RH8031", "RH8104", "RH8106", "RH8111" }
+                                                                   from lineStarts in new[] { (" * ", " * "), ("   ", " * "), (" ** ", " ** ") }
+                                                                   select new object[] { diagnosticId, lineStarts.Item1, lineStarts.Item2 };
+
     #endregion // Properties
 
     #region Tests
@@ -833,6 +841,85 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
+    /// Verifies for every rule that asks an element for text that what an include element in another letter case brings in does not
+    /// count next to an include element in lower case, whichever stands first and at any depth
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8030")]
+    [DataRow("RH8031")]
+    [DataRow("RH8104")]
+    [DataRow("RH8106")]
+    [DataRow("RH8111")]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("SHARED-DOC-014")]
+    [Requirement("SHARED-DOC-024")]
+    public async Task VerifyIncludeInOtherLetterCaseDoesNotCountNextToInclude(string diagnosticId)
+    {
+        string[] withoutText = [
+                                   "<Include file='docs.xml' path='doc/words/*'/><include file='docs.xml' path='doc/empty/*'/>",
+                                   "<include file='docs.xml' path='doc/empty/*'/><Include file='docs.xml' path='doc/words/*'/>",
+                                   "<INCLUDE file='docs.xml' path='doc/words/*'></INCLUDE><include file='docs.xml' path='doc/empty/*'/>",
+                                   "<para><Include file='docs.xml' path='doc/words/*'/></para><include file='docs.xml' path='doc/empty/*'/>"
+                               ];
+        string[] withText = [
+                                "<Include file='docs.xml' path='doc/empty/*'/><include file='docs.xml' path='doc/words/*'/>",
+                                "<Include file='docs.xml' path='doc/words/*'/><include file='docs.xml' path='doc/words/*'/>"
+                            ];
+
+        const string documentation = """
+                                     <doc>
+                                         <words><c>From the file</c></words>
+                                         <empty><para/></empty>
+                                     </doc>
+                                     """;
+
+        var declarations = withoutText.Select(static (content, index) => CreateDeclarations(content, index, true))
+                                      .Concat(withText.Select(static (content, index) => CreateDeclarations(content, index + 1000, false)));
+
+        await VerifyRule(diagnosticId, string.Concat(declarations), documentation: documentation);
+    }
+
+    /// <summary>
+    /// Verifies for every rule that asks an element for text that the stars that start a line of a block documentation comment are
+    /// no text next to an include element, also when only some lines start with one, while a star that is brought in is text
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="lineStart">Start of the lines on which the elements start</param>
+    /// <param name="innerLineStart">Start of the lines inside the elements</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(BlockCommentLineStarts))]
+    [Requirement("SHARED-DOC-010")]
+    [Requirement("SHARED-DOC-014")]
+    public async Task VerifyLineStartOfBlockCommentIsNoTextNextToInclude(string diagnosticId, string lineStart, string innerLineStart)
+    {
+        (string Content, bool IsReported)[] contents = [
+                                                           ($"<include file='docs.xml' path='doc/empty/*'/>\n{innerLineStart}", true),
+                                                           ($"<para>\n{innerLineStart}</para><include file='docs.xml' path='doc/empty/*'/>", true),
+                                                           ($"<see langword=\"\n{innerLineStart}\"/><include file='docs.xml' path='doc/empty/*'/>", true),
+                                                           ($"<include file='docs.xml' path='doc/words/*'/>\n{innerLineStart}", false),
+                                                           ($"<include file='docs.xml' path='doc/star/*'/>\n{innerLineStart}", false)
+                                                       ];
+
+        const string documentation = """
+                                     <doc>
+                                         <words><c>From the file</c></words>
+                                         <empty><para/></empty>
+                                         <star><c>*</c></star>
+                                     </doc>
+                                     """;
+
+        await VerifyRule(diagnosticId,
+                         string.Concat(contents.Select((entry, index) => CreateBlockCommentDeclarations(entry.Content,
+                                                                                                        lineStart,
+                                                                                                        index,
+                                                                                                        entry.IsReported))),
+                         documentation: documentation);
+    }
+
+    /// <summary>
     /// Verifies that an include element of a file that is not well-formed XML does not count as text
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
@@ -963,6 +1050,43 @@ public class DocumentationTextTests : DocumentationRulesTestsBase
                  public static class E{{index}}
                  {
                  /// {{Mark("RH8031", $"<summary>{content}</summary>", isReported)}}
+                 extension(string value) { }
+                 }
+
+                 """;
+    }
+
+    /// <summary>
+    /// Writes the declarations of <see cref="CreateDeclarations"/> with block documentation comments
+    /// </summary>
+    /// <param name="content">Content of each element</param>
+    /// <param name="lineStart">Start of the lines on which the elements start</param>
+    /// <param name="index">Number that makes the names of the types unique</param>
+    /// <param name="isReported">Whether the content is without text</param>
+    /// <returns>The declarations</returns>
+    private static string CreateBlockCommentDeclarations(string content, string lineStart, int index, bool isReported)
+    {
+        return $$"""
+                 /**
+                 {{lineStart}}{{Mark("RH8030", $"<summary>{content}</summary>", isReported)}}
+                 {{lineStart}}{{Mark("RH8111", $"<typeparam name=\"T\">{content}</typeparam>", isReported)}}
+                  */
+                 public class C{{index}}<T>
+                 {
+                 /**
+                 {{lineStart}}<summary>Runs</summary>
+                 {{lineStart}}{{Mark("RH8104", $"<param name=\"a\">{content}</param>", isReported)}}
+                 {{lineStart}}{{Mark("RH8106", $"<returns>{content}</returns>", isReported)}}
+                  */
+                 public int Run(int a) => a;
+                 }
+
+                 /// <summary>Extensions</summary>
+                 public static class E{{index}}
+                 {
+                 /**
+                 {{lineStart}}{{Mark("RH8031", $"<summary>{content}</summary>", isReported)}}
+                  */
                  extension(string value) { }
                  }
 
