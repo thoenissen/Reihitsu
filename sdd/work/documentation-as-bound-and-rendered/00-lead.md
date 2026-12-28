@@ -190,3 +190,5 @@ Spec check done (d6e5e91, `36-spec-checker.md`): one finding, change doc only (r
 Change doc of row 21 written (a785c46, `37-spec-author.md`); its example is not run, the auditor runs it on `main` and the branch. Implementer merges `origin/main` fd2a029 (`38-implementer.md`).
 
 `origin/main` fd2a029 merged (7f75bec, 2c023af, `38-implementer.md`): Release build and tests green. Cleaner running (`39-cleaner.md`), then the auditor (`40-auditor.md`). For the run's note: leave out one failed Debug run of 38-implementer (scratch test).
+
+Cleaner after the merge clean (31cb299, `39-cleaner.md`). No output question open. Repair audit running (`40-auditor.md`); then the validator.
