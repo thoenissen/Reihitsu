@@ -215,6 +215,8 @@ x
 | RH5601, RH5602, RH5604 | reported; the fix changes the string | not reported | not reported | as before |
 | RH7301 | reported; the fix changes the string | reported, no fix offered | not reported | as before |
 
+In this input, the tab withholds the fixes of RH5602 and RH7301 until it is replaced, as a tab does in every file; "the fix changes the string" describes the same lines without the tab.
+
 The list of rules is complete for the changes the formatter makes on such lines. If question 2 is answered B, RH5602 and RH5604 stay as today, and so does RH5601 on lines other than region lines. An ordinary region in the uncompiled code of a file with an opening gets the same answer: `#region Fields` … `#endregion` next to `@"C:\temp"` is reported by RH7301 without a fix under A, and not at all under B.
 
 Why A: a layout report on a line the formatter keeps would stay forever, while a missing region name in ordinary uncompiled code is still worth telling the author, who can write it by hand.
