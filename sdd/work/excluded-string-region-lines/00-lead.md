@@ -34,13 +34,16 @@ First batch (questions 1 to 3 of handover 01), answered and confirmed: **1A, 2A,
 |---|---|---|---|---|---|---|
 | 1 | Spec author (01) | Is declaring the shape unsupported an option (escalation 10)? | No, not asked | It would delete no special case: FMT-PIPE-043's check stays needed for strings without directive lines, and a shape that deletes nothing is not declared (`sdd/policy.md`) | Nothing changes | - |
 | 2 | Spec author (01) | Internal choices of handover 01: the condition by cause, the document-wide search for a code fix, `/*` is no opening | As recommended | Same condition as FMT-PIPE-043 | The outputs they lead to are in questions 1 and 2 | - |
-| 3 | Spec author (02) | RH7004 moves statements without formatting them: does a kept `#region` line keep its column? | Yes, option A of handover 02; SHARED-FIX-007 and SHARED-FIX-003 gain it with the next spec amendment | Answered pattern: the reason of the first batch, what cannot be evaluated is not touched, gives this one output | Covered by the answers 1A and 2A; the PR lists it with before and after | next amendment |
-| 4 | Spec author (02) | Change doc sections 4 (kept line breaks do not count for the file's line ending) and 8 (a tab on a kept line withholds no fix) | Provisionally accepted as derived; the skeptic checks whether an unchanged requirement or an answer decides them | FMT-PIPE-007 counts only line breaks formatting can change; SHARED-FIX-015 lets only a reported tab withhold | To be confirmed after the skeptic | - |
+| 3 | Spec author (02) | RH7004 (and RH7107, RH7108 by finding 2 of 03) moves code without formatting it: does a kept `#region` line keep its column? | Yes, option A of handover 02; SHARED-FIX-007 and SHARED-FIX-003 gain it with the next spec amendment | Answered pattern: the reason of the first batch, what cannot be evaluated is not touched, gives this one output | Covered by the answers 1A and 2A; the PR lists it with before and after | next amendment |
+| 4 | Skeptic (03) | Change doc section 8: a tab on a kept line withholds no fix | Accepted, except for the fixes of decision 5 | Unchanged SHARED-FIX-015 decides it | An unchanged requirement demands it | - |
+| 5 | Skeptic (03), finding 1, architecture finding | The fixes of RH7301, RH7302, RH7303, RH7306, RH7310, and RH3201 rewrite or delete a kept line | All withheld in this run, stated once by the cause in `shared/code-fixes.md`; section 8 excepts them; the diagnostics stay | Section 8 would newly offer five of them on such lines; a copy per rule would drift | Unchanged SHARED-FIX-003 forbids these rewrites; rare class | next amendment |
+| 6 | Skeptic (03), finding 2 | Where decision 3 is stated | In SHARED-FIX-007 by its cause, for every fix that moves code; the change doc gets an output section and a `Decisions` entry | Three fixes share one helper | See decision 3 | next amendment |
+| 7 | Skeptic (03) | Its other internal choices (`FormatNode` searches its node only; `general-notes.md` and SHARED-FIX-008 left as they are) | As recommended | Rare cases, nothing written wrongly | No output changes | - |
 
 ## Follow-up candidates
 
-- The fixes of RH7302, RH7303, RH7306, and RH7310 change or delete region lines inside such a string (handovers 01 and 02, run; no `src/` hit): `issue`, damages user code.
+_None._ The candidate about the RH7302, RH7303, RH7306, and RH7310 fixes joined the run (decision 5).
 
 ## Audited SHA, open worklist, next step
 
-Handover 02: spec written, change doc Draft. Next: skeptic (03), then one spec amendment (decision 3 plus the skeptic's findings), then the change doc is accepted.
+Handover 03: output question. Second batch asked: whether the kept directive lines count for the file's line ending (change doc section 4), A recommended. Waiting for the maintainer; then one spec amendment by a fresh spec author (04): the answer and decisions 3, 5, 6; then the change doc is accepted and the test implementer starts.
