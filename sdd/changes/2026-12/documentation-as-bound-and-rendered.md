@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | RH8030-001, RH8030-002, RH8031-001, RH8031-002, RH8031-003, RH8101-001, RH8306-001, SHARED-DOC-009, SHARED-DOC-010, SHARED-DOC-012, SHARED-DOC-014, SHARED-DOC-015, SHARED-DOC-022, SHARED-DOC-024 (changed); RH8030-003 (added) |
+| Affected requirements | RH8030-001, RH8030-002, RH8031-001, RH8031-002, RH8031-003, RH8101-001, RH8306-001, SHARED-DOC-009, SHARED-DOC-010, SHARED-DOC-012, SHARED-DOC-014, SHARED-DOC-015, SHARED-DOC-022, SHARED-DOC-024 (changed); RH8030-003 (added); SHARED-DIAG-001 (not changed, the code is corrected to it) |
 | Depends on | [The documentation rules judge the documentation the compiler writes](documentation-as-compiled.md), [Documentation rules report on every declaration that can be documented](documentation-rules-every-declaration.md) |
 
 ## What
@@ -15,6 +15,7 @@
 - **Explicit interface implementations.** RH8030 checks a summary that is written on one. It still needs none.
 - **`__arglist`.** RH8101 does not report it.
 - **RH8306.** XML comments and processing instructions are left out of the text the rule judges, instead of counting as a gap.
+- **Generated parts.** In a part of a partial type marked `[GeneratedCode]`, on the part itself and on everything inside it, RH8030, RH8031, RH8104, RH8106, and RH8111 no longer report an element without text. This is a correction: SHARED-DIAG-001 already forbids these reports.
 
 Nothing changes for these neighbours:
 
@@ -479,6 +480,59 @@ public static class Service
 |---|---|---|
 | RH8101 on `__arglist` | reported | not reported |
 
+### 7. An element without text in a part marked `[GeneratedCode]`
+
+A correction: the unchanged requirement SHARED-DIAG-001 already demands this output. `empty.xml` is the file of entry 3.
+
+```csharp
+using System.CodeDom.Compiler;
+
+/// <summary>Buffer</summary>
+/// <typeparam name="T">Element</typeparam>
+/// <param name="size">Size</param>
+public partial class Buffer<T>(int size) { }
+
+/// <summary></summary>
+/// <typeparam name="T"></typeparam>
+/// <param name="size"></param>
+[GeneratedCode("Generator", "1.0")]
+public partial class Buffer<T>
+{
+    /// <summary></summary>
+    /// <typeparam name="TItem"></typeparam>
+    /// <param name="start"></param>
+    /// <returns></returns>
+    public int Count<TItem>(int start) => 0;
+
+    /// <summary></summary>
+    public class Entry { }
+}
+
+/// <summary>Extensions</summary>
+public static partial class Extensions { }
+
+[GeneratedCode("Generator", "1.0")]
+public static partial class Extensions
+{
+    /// <summary></summary>
+    extension(string value) { }
+
+    /// <include file='empty.xml' path='doc/*'/>
+    extension(int value) { }
+}
+```
+
+| Diagnostic in the marked parts | Before | After |
+|---|---|---|
+| RH8030 on the summaries of `Buffer`, `Count`, and `Entry` | reported | not reported |
+| RH8111 on `<typeparam>` of `Buffer` and `Count` | reported | not reported |
+| RH8104 on `<param>` of `Buffer` and `Count` | reported | not reported |
+| RH8106 on `<returns>` of `Count` | reported | not reported |
+| RH8031 on `<summary>` of the extension block of `string` | reported | not reported |
+| RH8031 on `extension` of the extension block of `int` | reported | not reported |
+
+What entries 2, 3, and 5 newly report is not reported in a marked part either. The same elements on a hand-written part next to a marked one are reported as on any other declaration.
+
 ## Decisions
 
 ### Only `<param>` and `<typeparam>` in lower case and without a namespace count
@@ -521,6 +575,10 @@ Decided by the maintainer: such an implementation needs no documentation, but a 
 
 Decided by the maintainer for RH8101: no `<param>` element can name it.
 
+### An element without text in a part marked `[GeneratedCode]` is not reported
+
+This follows from SHARED-DIAG-001, which forbids every report in code marked with the attribute, and from SHARED-DOC-026, which names a marked part of a partial type as generated code; neither changes. The compiler hides reports in a marked type or member, but not in a marked part of a type with several parts, so the rules reported the elements there. The one check for text now leaves out everything in such a part, for the five rules that use it: RH8030, RH8031, RH8104, RH8106, and RH8111.
+
 ## Alternatives considered
 
 - **Count a parameter as documented exactly when the compiler binds the element** — rejected by the maintainer: the compiler binds `<PARAM name="value">` and `name=" value "`, but the first is spelled like no other tag that counts, and the editor finds no description under the second.
@@ -531,3 +589,4 @@ Decided by the maintainer for RH8101: no `<param>` element can name it.
 - **Count `<SEE>` and `<Include>` as text because the compiler or the editor accepts them** — rejected by the maintainer: every other documentation tag counts in lower case only.
 - **Judge RH8306 on the text as the reader sees it** — rejected by the maintainer: it adds reports for rare spellings only.
 - **Count white space inside a `<see>` element as nothing** — rejected: the editor then shows the blank and not the name.
+- **Leave only the new reports out of a marked part, and keep those for written empty elements** — rejected: it needs a second condition to tell them apart, and keeps reports that SHARED-DIAG-001 forbids.
