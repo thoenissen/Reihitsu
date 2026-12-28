@@ -136,6 +136,51 @@ public class ReihitsuFormatterLayoutOnlyModeKeptDirectiveLineTests : FormatterTe
     }
 
     /// <summary>
+    /// Verifies that the lines of a conditional group nested in the uncompiled branch stay as written inside the part, with their
+    /// column, their tabs, and the whitespace at their end, whichever directive of the group has whitespace a phase would remove
+    /// </summary>
+    /// <param name="group">The lines of the nested group</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [DataRow("··#if FOO\n··#elif→BAR···\n··#endif", DisplayName = "#elif")]
+    [DataRow("··#if FOO\n··#else···\n··#endif", DisplayName = "#else")]
+    [DataRow("··#if FOO\n··#endif···", DisplayName = "#endif")]
+    [DataRow("··#if FOO···\n··#elif BAR···\n··#else···\n··#endif···", DisplayName = "Every directive of the group")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task NestedConditionalGroupInsideAPartStaysAsWrittenNextToAnOpeningOfAString(string group)
+    {
+        var gap = $"#if NEVER\n    string s = @\"\n{group}\n\";\n#endif";
+
+        await AssertFormatsAroundMembers(Source.Replace("⟨gap⟩", gap),
+                                         ExpectedSource.Replace("⟨gap⟩", gap));
+    }
+
+    /// <summary>
+    /// Verifies the other side: next to a regular string, every line of a conditional group nested in the uncompiled branch loses the
+    /// whitespace at its end inside the part and keeps its column
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
+    [TestMethod]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task NestedConditionalGroupInsideAPartLosesWhitespaceAtTheEndOfItsLinesNextToARegularString()
+    {
+        const string gap = """
+                           #if NEVER
+                               string s = "a";
+                             #if FOO···
+                             #elif BAR···
+                             #else···
+                             #endif···
+                           #endif
+                           """;
+
+        await AssertFormatsAroundMembers(Source.Replace("⟨gap⟩", gap),
+                                         ExpectedSource.Replace("⟨gap⟩", gap.Replace("···", string.Empty)));
+    }
+
+    /// <summary>
     /// Verifies that the opening of a string in front of the target keeps the directive lines inside the part
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test</returns>
