@@ -3231,6 +3231,141 @@ public class RH8202ValueTagMustNotBeUsedAnalyzerTests : BatchCodeFixTestsBase<RH
         await Verify(ConvertEndOfLine(source, endOfLine), ConvertEndOfLine(fixedSource, endOfLine));
     }
 
+    /// <summary>
+    /// Verifies that no code fix is offered for an empty value element whose closing <c>/></c> is not written, so the
+    /// text behind the tag is not removed with it
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task VerifyNoCodeFixForEmptyElementWithoutClosingToken()
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(CreateMethodWithComment("/// {|RH8202:<value / the file\n/// and the folder|}\n/// <remarks>Text</remarks>"));
+    }
+
+    /// <summary>
+    /// Verifies the specification example: no code fix is offered when the closing token of a tag is not written,
+    /// whether the parser ends the element in front of the next tag or at a later <c>></c>
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("RH8202-003")]
+    public async Task VerifySpecificationExampleWithholdsFixForElementWithRepairedTag()
+    {
+        const string source = """
+                              class C
+                              {
+                                  /// {|RH8202:<value / the file
+                                  /// and the folder|}
+                                  /// <remarks>Text</remarks>
+                                  void Run()
+                                  {
+                                  }
+
+                                  /// {|RH8202:<value>Text</value the file
+                                  /// where a >|} b
+                                  /// <remarks>Text</remarks>
+                                  void Stop()
+                                  {
+                                  }
+                              }
+                              """;
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(source);
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered when the parser had to repair the tag of an empty element, the start tag, or
+    /// the end tag, whether or not the fix would take text along
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// {|RH8202:<value>Text</value|}\n/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value / the file\n/// where a > b</value>|} end\n/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value / the file\n/// and the folder/>|} end\n/// <remarks>Text</remarks>")]
+    [DataRow("/// <summary>Runs</summary>\n/// {|RH8202:<value / the file|}")]
+    [DataRow("/** <summary>Runs</summary>\n * {|RH8202:<value>Text</value the file\n * and the folder|}\n * <remarks>Text</remarks>\n */")]
+    [DataRow("/// {|RH8202:<value id=1/>|}\n/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value>Text</value the file>|}\n/// <remarks>Text</remarks>")]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyNoCodeFixForElementWithRepairedTag(string comment)
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(CreateMethodWithComment(comment));
+    }
+
+    /// <summary>
+    /// Verifies that no code fix is offered for an element that has an end tag of its own but a repaired start tag when
+    /// it lies inside an element without an end tag, which has no code fix either
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("RH8202-004")]
+    public async Task VerifyNoCodeFixForClosedElementWithRepairedTagInsideUnclosedOne()
+    {
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed("class C\n{\n    /// {|RH8202:<value>Outer {|RH8202:<value id=1>Inner</value>|}\n|}    void Run()\n    {\n    }\n}");
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered when the parser reads the tags of the element without a repair, also when the
+    /// closing token stands on the next line, a quoted attribute value holds angle brackets, or a tag inside the element
+    /// is not closed
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fix</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// {|RH8202:<value\n/// />|}\n/// <remarks>Text</remarks>", "/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value id=\"1\"/>|}\n/// <remarks>Text</remarks>", "/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value id=\"a<b>c\">Text</value\n/// >|}\n/// <remarks>Text</remarks>", "/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value>Text <c / the file</value>|}\n/// <remarks>Text</remarks>", "/// <remarks>Text</remarks>")]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("RH8202-003")]
+    public async Task VerifyCodeFixForTagsReadWithoutRepair(string comment, string fixedComment)
+    {
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await VerifyCodeFixWithEndOfLine(CreateMethodWithComment(comment), CreateMethodWithComment(fixedComment), endOfLine);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that the fixes, one after another and as Fix All, remove the elements with complete tags next to and
+    /// around one whose tag is not closed; one that stands on its own stays with its text, and one inside a removed
+    /// element goes with it
+    /// </summary>
+    /// <param name="comment">Documentation comment that holds the marked element</param>
+    /// <param name="fixedComment">Documentation comment after the fixes, with every element that stays reported marked</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("/// {|RH8202:<value>First</value>|}\n/// {|RH8202:<value / the file\n/// and the folder|}\n/// {|RH8202:<value/>|}\n/// <remarks>Text</remarks>", "/// {|RH8202:<value / the file\n/// and the folder|}\n/// <remarks>Text</remarks>")]
+    [DataRow("/// {|RH8202:<value>Outer {|RH8202:<value / the file|}</value>|}\n/// {|RH8202:<value / the folder|}\n/// <remarks>Text</remarks>", "/// {|RH8202:<value / the folder|}\n/// <remarks>Text</remarks>")]
+    [Requirement("SHARED-DOC-029")]
+    [Requirement("SHARED-DOC-018")]
+    public async Task VerifyFixAllLeavesElementWithRepairedTagUnchanged(string comment, string fixedComment)
+    {
+        var source = CreateMethodWithComment(comment);
+        var fixedSource = CreateMethodWithComment(fixedComment);
+
+        foreach (var endOfLine in new[] { "\n", "\r\n" })
+        {
+            await Verify(ConvertEndOfLine(source, endOfLine),
+                         ConvertEndOfLine(fixedSource, endOfLine),
+                         static test =>
+                                {
+                                    // The diagnostics whose fix is withheld stay and are marked in the expected source
+                                    test.FixedState.MarkupHandling = MarkupMode.Allow;
+                                    test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                                });
+        }
+
+        await VerifyNoCodeFixIsOfferedWhereDocumentationIsParsed(fixedSource);
+    }
+
     #endregion // Tests
 
     #region Methods
