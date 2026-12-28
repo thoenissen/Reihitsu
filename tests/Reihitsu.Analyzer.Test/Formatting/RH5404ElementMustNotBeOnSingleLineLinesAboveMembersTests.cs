@@ -6,6 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Test.Base;
+using Reihitsu.Analyzer.Test.Shared;
 
 namespace Reihitsu.Analyzer.Test.Formatting;
 
@@ -1922,6 +1923,436 @@ public class RH5404ElementMustNotBeOnSingleLineLinesAboveMembersTests : BatchCod
                                    """;
 
         await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the method moves to the left, and the directive lines in its uncompiled branch, which are text of
+    /// a string in another build, stay as written, the region lines in their column too
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAMemberThatAreTextOfAStringInAnotherBuild(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int _a;
+                                            void M()
+                                            {
+                              #if NEVER
+                                                var s = @"
+                                        #region   Na me···
+                                        #nullable enable···
+                                        #endregion
+                                        ";
+                              #endif
+                                                M();
+                                            }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+                                       void M()
+                                       {
+                                   #if NEVER
+                                                     var s = @"
+                                             #region   Na me···
+                                             #nullable enable···
+                                             #endregion
+                                             ";
+                                   #endif
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the region lines move with the method, and
+    /// the <c>#nullable</c> line loses the whitespace at its end
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixLaysOutDirectiveLinesOfAnUncompiledBranchOfAMemberNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int _a;
+                                            void M()
+                                            {
+                              #if NEVER
+                                                var s = "a";
+                                        #region   Na me···
+                                        #nullable enable···
+                                        #endregion
+                              #endif
+                                                M();
+                                            }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+                                       void M()
+                                       {
+                                   #if NEVER
+                                                     var s = "a";
+                                   #region   Na me···
+                                             #nullable enable
+                                   #endregion
+                                   #endif
+                                           M();
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the opening of a string in front of the type the fix lays out keeps the line of the
+    /// <c>#pragma</c> in that type as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsADirectiveLineWithTheOpeningOfAStringInFrontOfTheType(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #endif
+                              }
+
+                              class {|RH5404:D|} { int _a;
+                              #if NEVER
+                              #pragma warning disable X···
+                              #endif
+                                  int _b;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"C:\temp";
+                                   #endif
+                                   }
+
+                                   class D
+                                   {
+                                       int _a;
+                                   #if NEVER
+                                   #pragma warning disable X···
+                                   #endif
+                                       int _b;
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that directive lines of an uncompiled branch above a member the fix moves stay as written, the region lines in
+    /// their column too, where the disabled text holds an <c>@"</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesAboveAMemberNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int _a;
+                              #if NEVER
+                                            string _s = @"C:\temp";
+                                            #region   A···
+                                            #pragma warning disable X···
+                                            #endregion
+                              #endif
+                                            void M()
+                                            {
+                                            }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+                                   #if NEVER
+                                                 string _s = @"C:\temp";
+                                                 #region   A···
+                                                 #pragma warning disable X···
+                                                 #endregion
+                                   #endif
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side: a regular string is no opening, so the region lines above the member move with it, and the
+    /// <c>#pragma</c> line loses the whitespace at its end
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixLaysOutDirectiveLinesOfAnUncompiledBranchAboveAMemberNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int _a;
+                              #if NEVER
+                                            string _s = "C";
+                                            #region   A···
+                                            #pragma warning disable X···
+                                            #endregion
+                              #endif
+                                            void M()
+                                            {
+                                            }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+                                   #if NEVER
+                                                 string _s = "C";
+                                       #region   A···
+                                                 #pragma warning disable X
+                                       #endregion
+                                   #endif
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that tabs on a region line above a member, one of them in front of the <c>#</c>, neither withhold the fix nor
+    /// change, where the disabled text holds an <c>@"</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("FMT-PIPE-044")]
+    [Requirement("SHARED-FIX-013")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task TabsOnADirectiveLineAboveAMemberNextToAnOpeningOfAStringDoNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class {|RH5404:C|} { int _a;
+                              #if NEVER
+                                            string _s = @"C:\temp";
+                                       →    #region→A→
+                                            #pragma warning disable X···
+                                            #endregion
+                              #endif
+                                            void M()
+                                            {
+                                            }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       int _a;
+                                   #if NEVER
+                                                 string _s = @"C:\temp";
+                                            →    #region→A→
+                                                 #pragma warning disable X···
+                                                 #endregion
+                                   #endif
+                                       void M()
+                                       {
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the lines of the inactive directives between two statements of a member it moves as written
+    /// where the formatter would remove one of the blank lines next to them
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAMethodBodyBelowTooManyBlankLinesNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class {|RH5404:C|} { int _a;
+                                          void M()
+                                          {
+                                              M();
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                              M();
+                                          }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C
+                                     {
+                                         int _a;
+                                         void M()
+                                         {
+                                             M();
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                             M();
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix leaves the lines of the inactive directives above a member it moves as written where the formatter
+    /// would put the documentation comment above that member, which stands behind another comment, on a line of its own
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-037")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task FixKeepsDirectiveLinesOfAMemberBelowADocumentationCommentNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class {|RH5404:C|} { int _a;
+                                {{KeptDirectiveLines.InsideAString}}
+                                          /* c */ /// <summary>x</summary>
+                                          void M()
+                                          {
+                                          }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C
+                                     {
+                                         int _a;
+                                     {{KeptDirectiveLines.InsideAString}}
+                                         /* c */ /// <summary>x</summary>
+                                         void M()
+                                         {
+                                         }
+                                     }
+                                     """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that one Fix All over two types leaves the lines of the inactive directives inside the members of both as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("FMT-PIPE-035")]
+    [Requirement("FMT-PIPE-044")]
+    [Requirement("FMT-PIPE-037")]
+    public async Task FixAllKeepsDirectiveLinesOfSeveralTypesNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = $$"""
+                                class {|RH5404:C|} { int _a;
+                                          void M()
+                                          {
+                                              M();
+
+
+                                {{KeptDirectiveLines.InsideAString}}
+
+
+                                              M();
+                                          }
+                                }
+
+                                class {|RH5404:D|} { int _a;
+                                {{KeptDirectiveLines.InsideAString}}
+                                          /* c */ /// <summary>x</summary>
+                                          void M()
+                                          {
+                                          }
+                                }
+                                """;
+        const string fixedSource = $$"""
+                                     class C
+                                     {
+                                         int _a;
+                                         void M()
+                                         {
+                                             M();
+
+
+                                     {{KeptDirectiveLines.InsideAString}}
+
+
+                                             M();
+                                         }
+                                     }
+
+                                     class D
+                                     {
+                                         int _a;
+                                     {{KeptDirectiveLines.InsideAString}}
+                                         /* c */ /// <summary>x</summary>
+                                         void M()
+                                         {
+                                         }
+                                     }
+                                     """;
+
+        await VerifyFixAllInOneIterationWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
     }
 
     #endregion // Tests

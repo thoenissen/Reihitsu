@@ -15,7 +15,8 @@ namespace Reihitsu.Formatter.Pipeline.TabReplacement;
 /// the code, between the tokens of a directive, and in the text of a <c>#region</c> or <c>#endregion</c> with four spaces,
 /// before any other phase runs, so no later phase receives a tab there and every phase counts each character of that
 /// whitespace as one column. The whitespace in front of the <c>///</c> of every line of a documentation comment is whitespace
-/// of the code. The text of comments and documentation comments, literals, disabled text, and any other directive keep their tabs
+/// of the code. The text of comments and documentation comments, literals, disabled text, and any other directive keep their tabs,
+/// and so does the line of an inactive directive where <see cref="FormattingContext.KeepsInactiveDirectives"/> keeps it (FMT-PIPE-044)
 /// </summary>
 internal sealed class TabReplacementPhase : IFormattingPhase
 {
@@ -29,18 +30,21 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     /// no parent (FMT-PIPE-023), so whether the phase returns its input or a copy is not visible to the phases after it
     /// </summary>
     /// <param name="root">The root syntax node to process</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <param name="cancellationToken">Cancellation token</param>
-    /// <returns>The syntax node without tabs in the whitespace of the code, between directive tokens, and in the text of region directives</returns>
-    public static SyntaxNode Execute(SyntaxNode root, CancellationToken cancellationToken)
+    /// <returns>The syntax node without tabs in the whitespace of the code, between directive tokens, and in the text of region directives, apart from the lines that stay as written</returns>
+    public static SyntaxNode Execute(SyntaxNode root, bool keepsInactiveDirectives, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var replaced = root.DescendantTokens().Any(HasWhitespaceTab)
+        var replaced = root.DescendantTokens().Any(token => HasWhitespaceTab(token, keepsInactiveDirectives))
                            ? TokenRewriter.RewriteTokens(root,
-                                                         token => HasWhitespaceTab(token) ? ReplaceTabsAroundToken(token, cancellationToken) : token)
+                                                         token => HasWhitespaceTab(token, keepsInactiveDirectives)
+                                                                      ? ReplaceTabsAroundToken(token, keepsInactiveDirectives, cancellationToken)
+                                                                      : token)
                            : root;
 
-        return ReplaceDirectiveTriviaTabs(replaced, cancellationToken);
+        return ReplaceDirectiveTriviaTabs(replaced, keepsInactiveDirectives, cancellationToken);
     }
 
     /// <summary>
@@ -49,8 +53,9 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     /// kinds, so this only ever touches indentation and the gaps around tokens
     /// </summary>
     /// <param name="triviaList">The trivia list to process</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <returns>The trivia list with tab characters in whitespace replaced by spaces</returns>
-    private static SyntaxTriviaList ReplaceWhitespaceTabs(SyntaxTriviaList triviaList)
+    private static SyntaxTriviaList ReplaceWhitespaceTabs(SyntaxTriviaList triviaList, bool keepsInactiveDirectives)
     {
         if (triviaList.Count == 0)
         {
@@ -60,9 +65,11 @@ internal sealed class TabReplacementPhase : IFormattingPhase
         var result = new List<SyntaxTrivia>(triviaList.Count);
         var changed = false;
 
-        foreach (var triviaItem in triviaList)
+        for (var triviaIndex = 0; triviaIndex < triviaList.Count; triviaIndex++)
         {
-            if (triviaItem.IsKind(SyntaxKind.WhitespaceTrivia) && triviaItem.ToFullString().Contains('\t'))
+            var triviaItem = triviaList[triviaIndex];
+
+            if (HasReplacedWhitespaceTab(triviaList, triviaIndex, keepsInactiveDirectives))
             {
                 result.Add(SyntaxFactory.Whitespace(ReplaceTabs(triviaItem.ToFullString())));
                 changed = true;
@@ -81,6 +88,22 @@ internal sealed class TabReplacementPhase : IFormattingPhase
         return changed
                    ? SyntaxFactory.TriviaList(result)
                    : triviaList;
+    }
+
+    /// <summary>
+    /// Determines whether a trivia of a list is whitespace with a tab the phase replaces: any whitespace but that in front of an
+    /// inactive directive whose line stays as written
+    /// </summary>
+    /// <param name="triviaList">The trivia list</param>
+    /// <param name="triviaIndex">The index of the trivia in the list</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
+    /// <returns><see langword="true"/> if the trivia is whitespace with such a tab; otherwise, <see langword="false"/></returns>
+    private static bool HasReplacedWhitespaceTab(SyntaxTriviaList triviaList, int triviaIndex, bool keepsInactiveDirectives)
+    {
+        return triviaList[triviaIndex].IsKind(SyntaxKind.WhitespaceTrivia)
+               && triviaList[triviaIndex].ToFullString().Contains('\t')
+               && (keepsInactiveDirectives == false
+                   || SyntaxTriviaUtilities.StandsOnInactiveDirectiveLine(triviaList, triviaIndex) == false);
     }
 
     /// <summary>
@@ -132,56 +155,69 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     }
 
     /// <summary>
-    /// Determines whether the whitespace in front of or behind a token (<see cref="ReplaceWhitespaceTabs"/>) holds a tab
+    /// Determines whether the whitespace in front of or behind a token (<see cref="ReplaceWhitespaceTabs"/>) holds a tab the phase replaces
     /// </summary>
     /// <param name="token">The token</param>
-    /// <returns><see langword="true"/> if the whitespace around the token holds a tab; otherwise, <see langword="false"/></returns>
-    private static bool HasWhitespaceTab(SyntaxToken token)
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
+    /// <returns><see langword="true"/> if the whitespace around the token holds such a tab; otherwise, <see langword="false"/></returns>
+    private static bool HasWhitespaceTab(SyntaxToken token, bool keepsInactiveDirectives)
     {
-        return ContainsWhitespaceTab(token.LeadingTrivia)
-               || ContainsWhitespaceTab(token.TrailingTrivia);
+        return ContainsWhitespaceTab(token.LeadingTrivia, keepsInactiveDirectives)
+               || ContainsWhitespaceTab(token.TrailingTrivia, keepsInactiveDirectives);
     }
 
     /// <summary>
-    /// Determines whether a whitespace trivia of the list, or the marker of a documentation comment's line, holds a tab
+    /// Determines whether a whitespace trivia of the list (<see cref="HasReplacedWhitespaceTab"/>), or the marker of a
+    /// documentation comment's line, holds a tab the phase replaces
     /// </summary>
     /// <param name="triviaList">The trivia list to inspect</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <returns><see langword="true"/> if the list holds such a tab; otherwise, <see langword="false"/></returns>
-    private static bool ContainsWhitespaceTab(SyntaxTriviaList triviaList)
+    private static bool ContainsWhitespaceTab(SyntaxTriviaList triviaList, bool keepsInactiveDirectives)
     {
-        return triviaList.Any(static trivia => (trivia.IsKind(SyntaxKind.WhitespaceTrivia)
-                                                && trivia.ToFullString().Contains('\t'))
-                                               || HasMarkerTab(trivia));
+        for (var triviaIndex = 0; triviaIndex < triviaList.Count; triviaIndex++)
+        {
+            if (HasReplacedWhitespaceTab(triviaList, triviaIndex, keepsInactiveDirectives)
+                || HasMarkerTab(triviaList[triviaIndex]))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>
     /// Replaces the tabs in the whitespace in front of and behind a token (<see cref="ReplaceWhitespaceTabs"/>)
     /// </summary>
     /// <param name="token">The token</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The token with tab-free whitespace</returns>
-    private static SyntaxToken ReplaceTabsAroundToken(SyntaxToken token, CancellationToken cancellationToken)
+    private static SyntaxToken ReplaceTabsAroundToken(SyntaxToken token, bool keepsInactiveDirectives, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        return token.WithLeadingTrivia(ReplaceWhitespaceTabs(token.LeadingTrivia))
-                    .WithTrailingTrivia(ReplaceWhitespaceTabs(token.TrailingTrivia));
+        return token.WithLeadingTrivia(ReplaceWhitespaceTabs(token.LeadingTrivia, keepsInactiveDirectives))
+                    .WithTrailingTrivia(ReplaceWhitespaceTabs(token.TrailingTrivia, keepsInactiveDirectives));
     }
 
     /// <summary>
     /// Replaces the tabs in the layout of the preprocessor directives (<see cref="SyntaxTriviaUtilities.GetDirectiveLayoutTrivia"/>)
     /// with spaces. Directive trivia is structured, so the token-level pass above never visits the trivia inside it; this
-    /// rebuilds each directive that holds such a tab
+    /// rebuilds each directive that holds such a tab, unless it is an inactive one whose line stays as written
     /// </summary>
     /// <param name="root">The syntax node to process</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The syntax node with the tabs in the layout of its directives replaced by spaces</returns>
-    private static SyntaxNode ReplaceDirectiveTriviaTabs(SyntaxNode root, CancellationToken cancellationToken)
+    private static SyntaxNode ReplaceDirectiveTriviaTabs(SyntaxNode root, bool keepsInactiveDirectives, CancellationToken cancellationToken)
     {
         var directiveTrivia = root.DescendantTrivia()
-                                  .Where(static trivia => trivia.HasStructure
-                                                          && trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                          && GetLayoutTriviaWithTab(directive).Any())
+                                  .Where(trivia => trivia.HasStructure
+                                                   && trivia.GetStructure() is DirectiveTriviaSyntax directive
+                                                   && (keepsInactiveDirectives == false || directive.IsActive)
+                                                   && GetLayoutTriviaWithTab(directive).Any())
                                   .ToArray();
 
         if (directiveTrivia.Length == 0)
@@ -242,12 +278,9 @@ internal sealed class TabReplacementPhase : IFormattingPhase
     #region IFormattingPhase
 
     /// <inheritdoc/>
-    /// <remarks>
-    /// The <paramref name="context"/> is part of the uniform phase contract and is not used by this phase
-    /// </remarks>
     public SyntaxNode Execute(SyntaxNode root, FormattingContext context, CancellationToken cancellationToken)
     {
-        return Execute(root, cancellationToken);
+        return Execute(root, context.KeepsInactiveDirectives(root), cancellationToken);
     }
 
     #endregion // IFormattingPhase

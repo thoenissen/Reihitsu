@@ -5,6 +5,7 @@ using System.Text;
 
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 namespace Reihitsu.Core;
@@ -39,11 +40,14 @@ public static class LineEndingUtilities
     /// carried by none of the three
     /// </summary>
     /// <param name="node">The syntax node to inspect</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written (<see cref="KeepsDisabledText"/> for the whole document), so that the trivia that end them are left out (FMT-PIPE-044)</param>
     /// <returns>The end-of-line trivia of the node, in document order</returns>
-    public static IEnumerable<SyntaxTrivia> GetLineBreakTrivia(SyntaxNode node)
+    public static IEnumerable<SyntaxTrivia> GetLineBreakTrivia(SyntaxNode node, bool keepsInactiveDirectives)
     {
         return node.DescendantTrivia(descendIntoTrivia: true)
-                   .Where(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia));
+                   .Where(trivia => trivia.IsKind(SyntaxKind.EndOfLineTrivia)
+                                    && (keepsInactiveDirectives == false
+                                        || trivia.Token.Parent is not DirectiveTriviaSyntax { IsActive: false }));
     }
 
     /// <summary>
@@ -102,12 +106,13 @@ public static class LineEndingUtilities
     }
 
     /// <summary>
-    /// Determines whether the line ends of all disabled text of a node have to stay as written, because some of it holds the
-    /// opening of a string literal that can span lines (FMT-PIPE-043). The characters decide, wherever in the disabled text
-    /// they stand
+    /// Determines whether the line ends of all disabled text of a node (FMT-PIPE-043) and the lines of all its inactive
+    /// directives (FMT-PIPE-044) have to stay as written, because some of the disabled text holds the opening of a string
+    /// literal that can span lines. The characters decide, wherever in the disabled text they stand. This is the one search
+    /// for the opening; it reads the whole node, so a caller that asks for many lines asks once
     /// </summary>
     /// <param name="node">The syntax node to inspect</param>
-    /// <returns><see langword="true"/> if the disabled text of the node stays as written; otherwise, <see langword="false"/></returns>
+    /// <returns><see langword="true"/> if the disabled text and the inactive directives of the node stay as written; otherwise, <see langword="false"/></returns>
     public static bool KeepsDisabledText(SyntaxNode node)
     {
         return node.ContainsDirectives
@@ -120,7 +125,8 @@ public static class LineEndingUtilities
     /// <summary>
     /// Detects the predominant end-of-line sequence in the syntax node, counting the line breaks of
     /// <see cref="GetLineBreakTrivia"/>, <see cref="GetLineBreakTokens"/>, and <see cref="GetLineBreaksInText"/>, which are
-    /// all line breaks that formatting a whole document can change (FMT-PIPE-007): a carriage return followed by a line feed
+    /// all line breaks that formatting a whole document can change (FMT-PIPE-007), so those that end inactive directives do not
+    /// count where <see cref="KeepsDisabledText"/> keeps their lines (FMT-PIPE-044): a carriage return followed by a line feed
     /// counts for "\r\n", every single-character terminator for "\n", and a tie goes to "\r\n".
     /// Falls back to <see cref="Environment.NewLine"/> if the node carries no such line break
     /// </summary>
@@ -131,7 +137,7 @@ public static class LineEndingUtilities
         var carriageReturnLineFeedCount = 0;
         var lineFeedCount = 0;
 
-        foreach (var trivia in GetLineBreakTrivia(node))
+        foreach (var trivia in GetLineBreakTrivia(node, KeepsDisabledText(node)))
         {
             // End-of-line trivia is either "\r\n" (length 2) or a single-character terminator (length 1),
             // two counters are enough to determine the predominant sequence without materializing strings.
@@ -182,15 +188,16 @@ public static class LineEndingUtilities
     /// <summary>
     /// Rewrites every line break of a node that differs from the given line ending to that line ending: documentation XML
     /// newline tokens (<see cref="GetLineBreakTokens"/>) first, then end-of-line trivia (<see cref="GetLineBreakTrivia"/>),
-    /// including the trivia that ends a directive. Line breaks inside literals, other comments, and disabled text are not
+    /// including the trivia that ends a directive, unless it is an inactive one whose line is kept. Line breaks inside literals, other comments, and disabled text are not
     /// trivia or tokens of these kinds and keep their characters; the formatter's line-ending phase rewrites those of
     /// <see cref="GetTriviaWithLineBreaksInText"/> itself. The method applies no other check, so it rewrites every
     /// node it is given. Without a line break to rewrite, the input node itself is returned
     /// </summary>
     /// <param name="node">The syntax node to normalize</param>
     /// <param name="endOfLine">The line ending every line break should have (<see cref="DetectEndOfLine"/>)</param>
+    /// <param name="keepsInactiveDirectives">Whether the document of the node keeps the lines of its inactive directives as written (FMT-PIPE-044)</param>
     /// <returns>The node with every line break rewritten to <paramref name="endOfLine"/>, or <paramref name="node"/> itself when none differs</returns>
-    public static SyntaxNode NormalizeLineEndings(SyntaxNode node, string endOfLine)
+    public static SyntaxNode NormalizeLineEndings(SyntaxNode node, string endOfLine, bool keepsInactiveDirectives)
     {
         var documentationEndOfLinesToReplace = GetLineBreakTokens(node).Where(token => token.Text != endOfLine)
                                                                        .ToArray();
@@ -201,8 +208,8 @@ public static class LineEndingUtilities
                                                                                                                                endOfLine,
                                                                                                                                original.ValueText,
                                                                                                                                original.TrailingTrivia)));
-        var endOfLinesToReplace = GetLineBreakTrivia(normalizedNode).Where(trivia => trivia.ToString() != endOfLine)
-                                                                    .ToArray();
+        var endOfLinesToReplace = GetLineBreakTrivia(normalizedNode, keepsInactiveDirectives).Where(trivia => trivia.ToString() != endOfLine)
+                                                                                             .ToArray();
 
         if (endOfLinesToReplace.Length == 0)
         {

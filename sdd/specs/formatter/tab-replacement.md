@@ -5,7 +5,7 @@
 | ID prefix | FMT-TAB |
 | Status | Active |
 | Code owners | `TabReplacementPhase` |
-| Uses | FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-019, FMT-RAW-007, FMT-RAW-010, FMT-REGION-002, FMT-REGION-004, FMT-REGION-007, FMT-REGION-008, FMT-INDENT-008, RH5601-001, RH5601-002 |
+| Uses | FMT-CLEAN-011, FMT-CLEAN-012, FMT-CLEAN-013, FMT-DOC-003, FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-019, FMT-PIPE-044, FMT-RAW-007, FMT-RAW-010, FMT-REGION-002, FMT-REGION-004, FMT-REGION-007, FMT-REGION-008, FMT-INDENT-008, RH5601-001, RH5601-002 |
 
 This spec covers `TabReplacementPhase`, the TabReplacement sub-phase that the preparation phase runs first (FMT-PIPE-001): the replacement of every tab in the whitespace of the code, between the tokens of a directive, and in the text of a `#region` or `#endregion` with four spaces, before any other phase runs, and the text in which tabs are kept.
 
@@ -19,7 +19,7 @@ This spec covers `TabReplacementPhase`, the TabReplacement sub-phase that the pr
 
 ### FMT-TAB-001 — Tabs in whitespace become four spaces each
 
-The formatter MUST replace every tab character in the whitespace trivia of the code with four spaces. The replacement MUST NOT depend on the column the tab starts in. The whitespace of the code is the whitespace trivia that a token outside every documentation comment and directive carries in front of or behind it, wherever it stands: in front of a line's first token, between two tokens, in front of a comment, at the end of a line, and in the code of an interpolation hole. The whitespace in front of the `///` of every line of a `///` comment, a later line as well as the first, is whitespace of the code too, wherever the comment stands and whether or not it documents a declaration. Behind that marker, and everywhere inside a `/** */` comment, the whitespace is the comment's and keeps its tabs (FMT-TAB-003); the whitespace between the tokens of a directive follows FMT-TAB-002.
+The formatter MUST replace every tab character in the whitespace trivia of the code with four spaces. The replacement MUST NOT depend on the column the tab starts in. The whitespace of the code is the whitespace trivia that a token outside every documentation comment and directive carries in front of or behind it, wherever it stands: in front of a line's first token, between two tokens, in front of a comment, at the end of a line, and in the code of an interpolation hole. The whitespace in front of the `///` of every line of a `///` comment, a later line as well as the first, is whitespace of the code too, wherever the comment stands and whether or not it documents a declaration. Behind that marker, and everywhere inside a `/** */` comment, the whitespace is the comment's and keeps its tabs (FMT-TAB-003); the whitespace between the tokens of a directive follows FMT-TAB-002. The whitespace in front of a directive that FMT-PIPE-044 keeps as written keeps its tabs.
 
 Why: The formatter's indentation unit is four spaces, and a tab renders at a width that depends on the reader's editor. All layout is computed in spaces, so the replacement runs before any phase measures a column; no phase has to count a tab's width (FMT-PIPE-019). A fixed width keeps the result independent of tab-stop settings. Every line of a `///` comment starts with a marker of its own, so the whitespace in front of it is the line's indentation, on a later line as on the first. Where such a comment starts behind code and documents nothing, its later lines keep their columns (FMT-DOC-003), so no later phase would write that whitespace, and RH5601 would report a tab left in it. The maintainer decided that the formatter writes four spaces there.
 
@@ -83,11 +83,11 @@ class C
 
 ### FMT-TAB-002 — Tabs inside directives become four spaces each
 
-The formatter MUST replace every tab in the whitespace between the tokens of a preprocessor directive, in front of the text that follows them, and behind the last of them with four spaces, by the same rule as FMT-TAB-001. In a `#region` or an `#endregion`, it MUST replace every tab in the text behind the keyword in the same way: in the description of a `#region`, and in the text of an `#endregion`, whether or not its `#region` has a description, and whether or not a `//` or a quote stands in that text, and at the end of that text as well. This holds also in a branch the build does not compile, for every line that the compiler reads there as a `#region` or an `#endregion`, also when the build that compiles the branch reads the line as part of a string.
+The formatter MUST replace every tab in the whitespace between the tokens of a preprocessor directive, in front of the text that follows them, and behind the last of them with four spaces, by the same rule as FMT-TAB-001. In a `#region` or an `#endregion`, it MUST replace every tab in the text behind the keyword in the same way: in the description of a `#region`, and in the text of an `#endregion`, whether or not its `#region` has a description, and whether or not a `//` or a quote stands in that text, and at the end of that text as well. This holds also in a branch the build does not compile, for every line that the compiler reads there as a `#region` or an `#endregion`. A directive in such a branch, a region directive or any other, keeps every tab of its line where FMT-PIPE-044 keeps the line as written, because a string can run over it in the build that compiles the branch.
 
 In any other directive, a tab that the compiler does not read as whitespace in front of or behind one of the directive's tokens is part of a text the directive carries, and this replacement MUST NOT change it (RH5601-002). As explanation, these texts are the text of a comment behind the directive; the message of `#error` or `#warning`; a quoted string; text the compiler skips because it does not know it, such as the text of a pragma the compiler does not know, the whitespace between its words included; and the text behind `#:` or `#!`, from its first character that is not whitespace. A tab directly behind `#:` or `#!` is replaced. A tab at the end of such a text is not replaced either; it is whitespace at the end of the directive's line, which the cleanup phase removes (FMT-CLEAN-011).
 
-Why: The tokens of a directive live in structured trivia, which the token-level replacement does not reach, so the directive interior gets its own pass. A region's name is only a heading in the source, which neither the program nor the compiler's output holds, so a tab in it is replaced like one between two tokens, and formatted code raises no RH5601 for it (RH5601-001). The text of any other directive is the author's (FMT-PIPE-002): the compiler prints the message of a `#warning` and uses the file name of a `#line`, and the text behind `#:` and `#!` configures how the program is built and started. The maintainer decided this, also for a region line that is part of a string in another build, although the replacement changes the value of that string there.
+Why: The tokens of a directive live in structured trivia, which the token-level replacement does not reach, so the directive interior gets its own pass. A region's name is only a heading in the source, which neither the program nor the compiler's output holds, so a tab in it is replaced like one between two tokens, and formatted code raises no RH5601 for it (RH5601-001). The text of any other directive is the author's (FMT-PIPE-002): the compiler prints the message of a `#warning` and uses the file name of a `#line`, and the text behind `#:` and `#!` configures how the program is built and started. The maintainer decided this. A line that can be part of a string in another build is the exception: there, the replacement would change the value of that string, so the maintainer decided that the formatter leaves it alone (FMT-PIPE-044).
 
 Example — not shown as an input block because the input contains tabs: `#define`, a tab, `DEBUG` and `#pragma warning`, a tab, `disable CS1591` become
 
@@ -223,7 +223,7 @@ class C
 }
 ```
 
-Example — region lines in a branch the build does not compile that are part of a string where the branch is compiled; their tabs are replaced like those of every other region line:
+Example — region lines in a branch the build does not compile that are part of a string where the branch is compiled; the `@"` in the disabled text keeps them as written (FMT-PIPE-044):
 
 ```csharp
 class C
@@ -239,15 +239,29 @@ text
 }
 ```
 
+is left unchanged. With the regular string `"a"` in place of the verbatim one, the disabled text holds no opening, and the tabs are replaced:
+
 ```csharp
 class C
 {
 #if NEVER
-    string _s = @"
+    string _s = "a";
+#region Na→me
+text
+#endregion // Na→me
+#endif
+    int _a;
+}
+```
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = "a";
 #region Na    me
 text
 #endregion // Na    me
-";
 #endif
     int _a;
 }

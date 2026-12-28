@@ -5,9 +5,9 @@
 | ID prefix | FMT-EOL |
 | Status | Active |
 | Code owners | `LineEndingNormalizationPhase` |
-| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-043 |
+| Uses | FMT-PIPE-001, FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-043, FMT-PIPE-044 |
 
-This spec covers `LineEndingNormalizationPhase`, the LineEndings sub-phase that the preparation phase runs after TabReplacement and before every other phase (FMT-PIPE-001): it rewrites every line break that is not the file's detected line ending (FMT-PIPE-007) — in code, in directives, in comments, and in disabled text — and leaves the line breaks inside literals alone.
+This spec covers `LineEndingNormalizationPhase`, the LineEndings sub-phase that the preparation phase runs after TabReplacement and before every other phase (FMT-PIPE-001): it rewrites every line break that is not the file's detected line ending (FMT-PIPE-007) — in code, in directives, in comments, and in disabled text — and leaves the line breaks inside literals alone, as well as those that can lie inside a literal of another build (FMT-PIPE-043, FMT-PIPE-044).
 
 ## Non-goals
 
@@ -61,9 +61,9 @@ The same holds when the terminator after `int x;` is U+0085, U+2028, or U+2029 (
 
 ### FMT-EOL-002 — Line breaks that end directives are normalized
 
-The formatter MUST apply FMT-EOL-001 to the line break that ends a preprocessor directive.
+The formatter MUST apply FMT-EOL-001 to the line break that ends a preprocessor directive, active or in a branch the build does not compile, apart from the directive lines FMT-PIPE-044 keeps as written.
 
-Why: A directive's line break lives inside the directive's structured trivia, not between tokens, but it is a line of the file like any other.
+Why: A directive's line break lives inside the directive's structured trivia, not between tokens, but it is a line of the file like any other. In a line that can be text of a string in another build, it can be part of the string's value (FMT-EOL-004).
 
 Example:
 
@@ -86,6 +86,22 @@ class C
     int y;
 }
 ```
+
+Example — the `@"` in the disabled text keeps the line break of the `#pragma` line (FMT-PIPE-044):
+
+```csharp
+class C
+{
+#if NEVER
+    string _s = @"
+#pragma warning disable X␍
+";
+#endif
+    int _a;
+}
+```
+
+is left unchanged.
 
 ### FMT-EOL-003 — Line breaks inside documentation comments are normalized
 

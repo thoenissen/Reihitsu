@@ -119,7 +119,7 @@ public class RH3005UseReadableConditionsCodeFixProvider : ReihitsuCodeFixProvide
         {
             var line = text.Lines[lineNumber];
 
-            if (SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, operand.Span.End) != true)
+            if (SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, operand.Span.End, keepsInactiveDirectives: false) != true)
             {
                 continue;
             }

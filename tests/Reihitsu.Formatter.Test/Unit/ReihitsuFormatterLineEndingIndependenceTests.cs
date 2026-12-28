@@ -133,8 +133,8 @@ public class ReihitsuFormatterLineEndingIndependenceTests
 
     /// <summary>
     /// Verifies that a file saved with a lone <c>\r</c> after every line, with a lone <c>\r</c> or a U+2028 kept inside a
-    /// verbatim string, a multi-line raw string, or disabled text that holds the opening of a string that can span lines, gets the
-    /// result of its copy saved with <c>\n</c> in which that kept line break is unchanged
+    /// verbatim string, a multi-line raw string, disabled text that holds the opening of a string that can span lines, or at the end
+    /// of a directive line next to such text, gets the result of its copy saved with <c>\n</c> in which that kept line break is unchanged
     /// </summary>
     /// <param name="template">The file, where <c>¶</c> marks a rewritten line break, <c>¤</c> a kept one, and <c>§</c> a kept one that the file writes as a lone <c>\r</c></param>
     /// <param name="keptTerminator">The terminator of the kept line break</param>
@@ -142,12 +142,15 @@ public class ReihitsuFormatterLineEndingIndependenceTests
     [TestMethod]
     [Requirement("FMT-PIPE-020")]
     [Requirement("FMT-PIPE-043")]
+    [Requirement("FMT-PIPE-044")]
     [DataRow("class C¶{¶    private string _s = @\"a¤b\";¶}¶", "\r")]
     [DataRow("class C¶{¶    private string _s = @\"a¤b\";¶}¶", "\u2028")]
     [DataRow("class C¶{¶    private string _r = \"\"\"§                        a¤                        b§                        \"\"\";¶}¶", "\r")]
     [DataRow("class C¶{¶    private string _r = \"\"\"§                        a¤                        b§                        \"\"\";¶}¶", "\u2028")]
     [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        s = @\"a¤b\";§#endif¶        Foo();¶    }¶}¶", "\r")]
     [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        s = @\"a¤b\";§#endif¶        Foo();¶    }¶}¶", "\u2028")]
+    [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        s = @\"b\";§#pragma warning disable a¤#endif¶        Foo();¶    }¶}¶", "\r")]
+    [DataRow("class C¶{¶    void M()¶    {¶        // c¶#if false¶        s = @\"b\";§#pragma warning disable a¤#endif¶        Foo();¶    }¶}¶", "\u2028")]
     public async Task KeptLineBreaksInsideLiteralsAndKeptDisabledTextAreTheSameInTheCopy(string template, string keptTerminator)
     {
         var kept = template.Replace(KeptLineBreakPlaceholder, keptTerminator)

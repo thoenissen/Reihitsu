@@ -19,7 +19,8 @@ namespace Reihitsu.Formatter.Pipeline.RegionFormatting.Utilities;
 /// Unlike the layout steps around it, this one deliberately reaches directives inside a branch the
 /// compiler skipped. RH7301 reports an <c>#endregion</c> there that does not repeat its description, so refusing
 /// to name it would leave a diagnostic the formatter declines to fix. The layout steps have no such counterpart — the
-/// blank-line rules stay silent inside disabled code — which is why they skip it instead
+/// blank-line rules stay silent inside disabled code — which is why they skip it instead. Where the line can be text of a
+/// string in another build, this step skips it too, and RH7301 offers no fix there (FMT-PIPE-044, RH7301-006)
 /// </remarks>
 internal static class RegionNamingRewriter
 {
@@ -30,12 +31,14 @@ internal static class RegionNamingRewriter
     /// keyword (FMT-REGION-002, FMT-REGION-004, FMT-REGION-007): a described <c>#region</c> as <c>#region</c>, one
     /// space, and the trimmed description as written (FMT-REGION-007, FMT-REGION-008) with its <c>#endregion</c> comment
     /// (FMT-REGION-002); an undescribed <c>#region</c> as the bare keyword, and its <c>#endregion</c> as the bare keyword
-    /// or the keyword, one space, and its trimmed text (FMT-REGION-004)
+    /// or the keyword, one space, and its trimmed text (FMT-REGION-004). A pair in an uncompiled branch stays as written when
+    /// the lines of inactive directives are kept (FMT-PIPE-044)
     /// </summary>
     /// <param name="root">The syntax root</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The updated root</returns>
-    public static SyntaxNode Rewrite(SyntaxNode root, CancellationToken cancellationToken)
+    public static SyntaxNode Rewrite(SyntaxNode root, bool keepsInactiveDirectives, CancellationToken cancellationToken)
     {
         var replacements = new Dictionary<SyntaxTrivia, SyntaxTrivia>();
 
@@ -52,6 +55,12 @@ internal static class RegionNamingRewriter
         foreach (var (region, endRegion) in pairs)
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            // Both directives of a pair stand in the same branch
+            if (keepsInactiveDirectives && SyntaxTriviaUtilities.IsInactiveDirective(region))
+            {
+                continue;
+            }
 
             var regionDirective = WithoutWhitespaceAfterNumberSign((RegionDirectiveTriviaSyntax)region.GetStructure());
             var endRegionDirective = WithoutWhitespaceAfterNumberSign((EndRegionDirectiveTriviaSyntax)endRegion.GetStructure());

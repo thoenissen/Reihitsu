@@ -268,24 +268,53 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
     }
 
     /// <summary>
-    /// Verifies the spec example: the formatter writes four spaces for a tab in a region line of a branch the build does not
-    /// compile, also where the line is part of a string in the build that compiles the branch, and clears the diagnostics
+    /// Verifies the spec example: the formatter keeps a tab in a region line that is part of a string in the build that compiles
+    /// the branch, and the tab is not reported
     /// </summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
-    [Requirement("RH5601-001")]
+    [Requirement("RH5601-005")]
+    [Requirement("FMT-PIPE-044")]
     [Requirement("FMT-TAB-002")]
-    public async Task VerifyFormatterFixesTabsInRegionLinesThatArePartOfAStringInAnotherBuild()
+    public async Task VerifyFormatterKeepsTabsInRegionLinesThatArePartOfAStringInAnotherBuild()
     {
         const string testData = """
                                 class C
                                 {
                                 #if NEVER
                                     string _s = @"
+                                #region Na→me
+                                text
+                                #endregion // Na→me
+                                ";
+                                #endif
+                                    int _a;
+                                }
+                                """;
+
+        await VerifyFormatter(ExpandWhitespaceMarkers(testData));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the formatter writes four spaces for a tab
+    /// in a region line of the uncompiled branch and clears the diagnostics
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-005")]
+    [Requirement("FMT-PIPE-044")]
+    [Requirement("FMT-TAB-002")]
+    public async Task VerifyFormatterFixesTabsInRegionLinesOfAnUncompiledBranchBelowARegularString()
+    {
+        const string testData = """
+                                class C
+                                {
+                                #if NEVER
+                                    string _s = "a";
                                 #region Na{|RH5601:→|}me
                                 text
                                 #endregion // Na{|RH5601:→|}me
-                                ";
                                 #endif
                                     int _a;
                                 }
@@ -294,11 +323,10 @@ public class RH5601UseTabsCorrectlyFormatterTests : FormatterTestsBase<RH5601Use
                                  class C
                                  {
                                  #if NEVER
-                                     string _s = @"
+                                     string _s = "a";
                                  #region Na    me
                                  text
                                  #endregion // Na    me
-                                 ";
                                  #endif
                                      int _a;
                                  }

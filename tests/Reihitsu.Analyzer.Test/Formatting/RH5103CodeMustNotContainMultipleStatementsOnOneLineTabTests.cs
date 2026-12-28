@@ -613,6 +613,56 @@ public class RH5103CodeMustNotContainMultipleStatementsOnOneLineTabTests : Batch
                      });
     }
 
+    /// <summary>
+    /// Verifies the spec example: RH5601 does not report the tabs in the region lines that are text of a string in another build,
+    /// so the fix is offered, and the tabs stay
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5601-005")]
+    [Requirement("SHARED-FIX-015")]
+    public async Task SpecExampleATabInARegionNameInsideAStringOfAnotherBuildDoesNotWithholdTheFix(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #region A→B
+                              #endregion // A→B
+                              ";
+                              #endif
+
+                                  void M(int a, int b)
+                                  {
+                                      a++; {|RH5103:b++;|}
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"
+                                   #region A→B
+                                   #endregion // A→B
+                                   ";
+                                   #endif
+
+                                       void M(int a, int b)
+                                       {
+                                           a++;
+                                           b++;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

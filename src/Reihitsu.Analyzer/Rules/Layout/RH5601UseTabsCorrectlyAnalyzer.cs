@@ -46,7 +46,9 @@ public class RH5601UseTabsCorrectlyAnalyzer : DiagnosticAnalyzerBase
         var root = context.Tree.GetRoot(context.CancellationToken);
         var sourceText = context.Tree.GetText(context.CancellationToken);
 
-        foreach (var position in FormattingTextAnalysisUtilities.GetReportedTabs(root, sourceText, root.FullSpan))
+        var keepsInactiveDirectives = new Lazy<bool>(() => LineEndingUtilities.KeepsDisabledText(root));
+
+        foreach (var position in FormattingTextAnalysisUtilities.GetReportedTabs(root, sourceText, root.FullSpan, keepsInactiveDirectives))
         {
             context.ReportDiagnostic(CreateDiagnostic(Location.Create(context.Tree, new TextSpan(position, 1))));
         }

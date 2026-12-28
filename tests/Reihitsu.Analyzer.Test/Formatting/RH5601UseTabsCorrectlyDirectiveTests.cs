@@ -286,6 +286,146 @@ public class RH5601UseTabsCorrectlyDirectiveTests : BatchCodeFixTestsBase<RH5601
                      });
     }
 
+    /// <summary>
+    /// Verifies the spec example: no tab on the directive lines is reported, whether it stands in front of the <c>#</c>, between
+    /// two words, in the name of a region, or at the end, because the disabled text holds an <c>@"</c>
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5601-005")]
+    public async Task TabsOnDirectiveLinesInsideAStringOfAnotherBuildAreNotReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"
+                              #region Na→me
+                              →#nullable→enable
+                              #endregion // Na→me→
+                              ";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the tab in the name of the region is
+    /// reported and replaced
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-005")]
+    public async Task TabInARegionNameOfAnUncompiledBranchBelowARegularStringIsReported(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "a";
+                                  #region Na{|RH5601:→|}me
+                                  #endregion
+                              #endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "a";
+                                       #region Na    me
+                                       #endregion
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the spec example: the tab on the <c>#if</c> that opens the branch is reported, and its fix leaves the tab on the
+    /// line of the region in the branch as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("RH5601-001")]
+    [Requirement("RH5601-005")]
+    [Requirement("SHARED-FIX-003")]
+    public async Task TabOnTheDirectiveThatOpensTheUncompiledBranchIsReportedNextToAKeptLine(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if{|RH5601:→|}NEVER
+                                  string _s = @"a";
+                                  #region Na→me
+                                  #endregion
+                              #endif
+                                  int _a;
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if    NEVER
+                                       string _s = @"a";
+                                       #region Na→me
+                                       #endregion
+                                   #endif
+                                       int _a;
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine), ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that the opening of a string in another conditional group silences the tabs on the line of every directive of an
+    /// uncompiled branch
+    /// </summary>
+    /// <param name="directives">The directive lines of the branch, where <c>→</c> marks a tab</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("→#region→Na→me→\n→#endregion→//→Na→me→")]
+    [DataRow("→#pragma→warning→disable→X→")]
+    [DataRow("→#nullable→enable→")]
+    [DataRow("→#define→FOO→")]
+    [DataRow("→#if→FOO→\n→#elif→BAR→\n→#else→\n→#endif→")]
+    [Requirement("RH5601-005")]
+    public async Task TabsOnEveryDirectiveOfAnUncompiledBranchAreNotReportedWithAnOpeningInAnotherBranch(string directives)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  int _b;
+                              ⟨directives⟩
+                              #endif
+                              #if OTHER
+                                  string _s = @"C:\temp";
+                              #endif
+                                  int _a;
+                              }
+                              """;
+
+        await Verify(ExpandWhitespaceMarkers(source.Replace("\r\n", "\n").Replace("⟨directives⟩", directives)));
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

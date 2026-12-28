@@ -160,6 +160,40 @@ public class RH5604CodeMustNotContainMixedLineEndingsFormatterTests : FormatterT
     }
 
     /// <summary>
+    /// Verifies that the formatter and the rule agree on a file in which only the directive lines in a string of another build end
+    /// in another line break: nothing is reported, and nothing is changed
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5604-007")]
+    [Requirement("FMT-EOL-002")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task VerifyFormatterKeepsTheLineBreaksOfDirectiveLinesInsideAStringOfAnotherBuild()
+    {
+        const string testData = """
+                                class C
+                                {
+                                #if NEVER
+                                    string _s = @"¶
+                                #pragma warning disable X¶
+                                #pragma warning restore X¶
+                                #nullable enable¶
+                                #nullable disable¶
+                                #region A¶
+                                #endregion // A¶
+                                ";
+                                #endif
+                                    int _a;
+                                }
+                                """;
+
+        var otherEndOfLine = Environment.NewLine == "\n" ? "\r\n" : "\n";
+
+        await VerifyFormatter(testData.ReplaceLineEndings()
+                                      .Replace($"¶{Environment.NewLine}", otherEndOfLine));
+    }
+
+    /// <summary>
     /// Formats the given input and asserts that it matches the expected output on both the first and a
     /// second formatting pass
     /// </summary>

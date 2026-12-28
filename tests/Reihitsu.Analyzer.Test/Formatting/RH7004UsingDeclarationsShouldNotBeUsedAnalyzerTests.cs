@@ -3471,6 +3471,192 @@ public class RH7004UsingDeclarationsShouldNotBeUsedAnalyzerTests : BatchCodeFixT
         await VerifyCodeFixInEveryDocumentationMode(testCode, fixedCode);
     }
 
+    /// <summary>
+    /// Verifies the spec example: the region lines in the wrapped statements keep their column, because the disabled text of the
+    /// file holds an <c>@"</c>, while the code around them moves
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    [Requirement("FMT-PIPE-044")]
+    public async Task RegionLinesOfAnUncompiledBranchKeepTheirColumnNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              using System.IO;
+
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"C:\temp";
+                              #endif
+
+                                  void M()
+                                  {
+                                      {|RH7004:using|} var s = new MemoryStream();
+                              #if NEVER
+                                      #region   Later
+                                      #endregion
+                              #endif
+                                      s.Flush();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"C:\temp";
+                                   #endif
+
+                                       void M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                   #if NEVER
+                                           #region   Later
+                                           #endregion
+                                   #endif
+                                               s.Flush();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies the other side of the spec example: a regular string is no opening, so the region lines move with the wrapped
+    /// statements
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n")]
+    [DataRow("\r\n")]
+    [Requirement("SHARED-FIX-007")]
+    public async Task RegionLinesOfAnUncompiledBranchMoveNextToARegularString(string endOfLine)
+    {
+        const string source = """
+                              using System.IO;
+
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = "C";
+                              #endif
+
+                                  void M()
+                                  {
+                                      {|RH7004:using|} var s = new MemoryStream();
+                              #if NEVER
+                                      #region   Later
+                                      #endregion
+                              #endif
+                                      s.Flush();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   using System.IO;
+
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = "C";
+                                   #endif
+
+                                       void M()
+                                       {
+                                           using (var s = new MemoryStream())
+                                           {
+                                   #if NEVER
+                                               #region   Later
+                                               #endregion
+                                   #endif
+                                               s.Flush();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(source, fixedSource, endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the line breaks of directive lines in a string of another build, although they are the more frequent ones, are
+    /// not the line ending of the document: the lines the fix moves already end in the detected one, so the fix is offered
+    /// </summary>
+    /// <param name="endOfLine">Line break of the lines without a marker</param>
+    /// <param name="markedEndOfLine">Line break of the lines that end in <c>¶</c></param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", "\r\n")]
+    [DataRow("\r\n", "\n")]
+    [Requirement("FMT-PIPE-007")]
+    [Requirement("SHARED-FIX-008")]
+    public async Task LineBreaksOfDirectiveLinesInsideAStringOfAnotherBuildDoNotWithholdTheFix(string endOfLine, string markedEndOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                              #if NEVER
+                                  string _s = @"¶
+                              #pragma warning disable X¶
+                              #pragma warning restore X¶
+                              #nullable enable¶
+                              #nullable disable¶
+                              #region A¶
+                              #endregion // A¶
+                              #region B¶
+                              #endregion // B¶
+                              #region C¶
+                              #endregion // C¶
+                              ";
+                              #endif
+                                  void M()
+                                  {
+                                      {|RH7004:using|} var s = new System.IO.MemoryStream();
+                                      s.Flush();
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                   #if NEVER
+                                       string _s = @"¶
+                                   #pragma warning disable X¶
+                                   #pragma warning restore X¶
+                                   #nullable enable¶
+                                   #nullable disable¶
+                                   #region A¶
+                                   #endregion // A¶
+                                   #region B¶
+                                   #endregion // B¶
+                                   #region C¶
+                                   #endregion // C¶
+                                   ";
+                                   #endif
+                                       void M()
+                                       {
+                                           using (var s = new System.IO.MemoryStream())
+                                           {
+                                               s.Flush();
+                                           }
+                                       }
+                                   }
+                                   """;
+
+        await VerifyExactCodeFix(WriteMarkedEndOfLines(source, endOfLine, markedEndOfLine),
+                                 WriteMarkedEndOfLines(fixedSource, endOfLine, markedEndOfLine));
+    }
+
     #endregion // Tests
 
     #region Methods

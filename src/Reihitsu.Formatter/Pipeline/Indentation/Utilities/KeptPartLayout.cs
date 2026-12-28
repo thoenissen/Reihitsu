@@ -22,8 +22,8 @@ namespace Reihitsu.Formatter.Pipeline.Indentation.Utilities;
 /// them, moves with the literal's opening quotes (the raw string's own alignment is replaced by that move,
 /// <see cref="GetKeptColumnReader"/>); outside every raw string literal, a line that starts in a hole of another
 /// interpolated string keeps its column. A line of a comment moves with the token in front of which it stands; a comment
-/// line in column 0, the line of a directive other than <c>#region</c> and <c>#endregion</c>, and a line of disabled text
-/// keep their column, as moved code keeps them (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), also inside a raw
+/// line in column 0, the line of a directive other than <c>#region</c> and <c>#endregion</c>, the line of an inactive
+/// <c>#region</c> or <c>#endregion</c> that stays as written (FMT-PIPE-044), and a line of disabled text keep their column, as moved code keeps them (<see cref="SyntaxIndentationUtilities.KeepsItsColumn"/>), also inside a raw
 /// string literal. A line that keeps its column keeps the whitespace in front of it as written and does not move with a raw
 /// string literal around it (<see cref="LayoutModel.SetKeepingWhitespace"/>), and a line inside another string literal or a
 /// comment that spans lines starts no line the phase places, so it keeps its column as well. The lines above a part that
@@ -370,7 +370,11 @@ internal static class KeptPartLayout
 
             if (keepsColumn
                 || trivia.IsKind(SyntaxKind.DisabledTextTrivia)
-                || SyntaxIndentationUtilities.KeepsItsColumn(placement.Root, placement.Text, placement.Text.Lines[lineNumber], partEnd))
+                || SyntaxIndentationUtilities.KeepsItsColumn(placement.Root,
+                                                             placement.Text,
+                                                             placement.Text.Lines[lineNumber],
+                                                             partEnd,
+                                                             placement.KeepsInactiveDirectives))
             {
                 placement.Model.SetKeepingWhitespace(lineNumber, new TokenLayout(writtenColumn, Source, token));
             }

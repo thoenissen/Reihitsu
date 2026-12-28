@@ -39,7 +39,9 @@ public class RH5604CodeMustNotContainMixedLineEndingsCodeFixProvider : ReihitsuC
             return document;
         }
 
-        var normalizedRoot = LineEndingUtilities.NormalizeLineEndings(root, LineEndingUtilities.DetectEndOfLine(root));
+        var normalizedRoot = LineEndingUtilities.NormalizeLineEndings(root,
+                                                                      LineEndingUtilities.DetectEndOfLine(root),
+                                                                      LineEndingUtilities.KeepsDisabledText(root));
 
         return normalizedRoot == root
                    ? document

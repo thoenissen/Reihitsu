@@ -351,7 +351,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             var position = SkipIndentation(text, Math.Max(line.Start, contentStart), line.End);
 
             if (position < Math.Min(line.End, contentEnd)
-                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd) == true)
+                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd, keepsInactiveDirectives: false) == true)
             {
                 return position;
             }
@@ -380,7 +380,7 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
             var textStart = SkipIndentation(text, line.Start, Math.Min(line.End, contentEnd));
 
             if (textStart < Math.Min(line.End, contentEnd)
-                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd) == true)
+                && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, line, contentEnd, keepsInactiveDirectives: false) == true)
             {
                 columns.Add(GetColumn(text, textStart));
             }
@@ -498,7 +498,11 @@ public class RH3004UseLambdaSyntaxCodeFixProvider : ReihitsuCodeFixProviderBase
         if (block.Statements.Count > 0
             && text.Lines.GetLineFromPosition(block.Statements[0].SpanStart) is var statementLine
             && statementLine.Start > block.OpenBraceToken.SpanStart
-            && SyntaxIndentationUtilities.MovesWithWrappedCode(root, text, statementLine, block.CloseBraceToken.SpanStart) != true)
+            && SyntaxIndentationUtilities.MovesWithWrappedCode(root,
+                                                               text,
+                                                               statementLine,
+                                                               block.CloseBraceToken.SpanStart,
+                                                               keepsInactiveDirectives: false) != true)
         {
             return true;
         }

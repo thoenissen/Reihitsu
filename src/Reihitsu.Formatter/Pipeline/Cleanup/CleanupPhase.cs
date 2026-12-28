@@ -27,13 +27,17 @@ internal sealed class CleanupPhase : IFormattingPhase
     /// </summary>
     /// <param name="token">The token of the input tree, whose neighbours decide how the end of the text is cleaned</param>
     /// <param name="cleansDisabledText">Whether disabled text loses the whitespace at the end of its lines (FMT-PIPE-043)</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written (FMT-PIPE-044)</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>The cleaned token</returns>
-    private static SyntaxToken CleanToken(SyntaxToken token, bool cleansDisabledText, CancellationToken cancellationToken)
+    private static SyntaxToken CleanToken(SyntaxToken token,
+                                          bool cleansDisabledText,
+                                          bool keepsInactiveDirectives,
+                                          CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var leading = CleanLeadingTrivia(CleanTextLineEnds(token.LeadingTrivia, cleansDisabledText), token);
+        var leading = CleanLeadingTrivia(CleanTextLineEnds(token.LeadingTrivia, cleansDisabledText), token, keepsInactiveDirectives);
         var trailing = CleanTrailingTrivia(CleanTextLineEnds(token.TrailingTrivia, cleansDisabledText), token);
 
         return token.WithLeadingTrivia(leading)
@@ -73,12 +77,13 @@ internal sealed class CleanupPhase : IFormattingPhase
     /// </summary>
     /// <param name="leading">The leading trivia list to clean</param>
     /// <param name="original">The original token</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <returns>The cleaned leading trivia list</returns>
-    private static SyntaxTriviaList CleanLeadingTrivia(SyntaxTriviaList leading, SyntaxToken original)
+    private static SyntaxTriviaList CleanLeadingTrivia(SyntaxTriviaList leading, SyntaxToken original, bool keepsInactiveDirectives)
     {
         var startsText = original.FullSpan.Start == 0;
 
-        leading = CleanDirectiveLineEnds(CleanWhitespaceBeforeEndOfLine(leading, startsText));
+        leading = CleanDirectiveLineEnds(CleanWhitespaceBeforeEndOfLine(leading, startsText), keepsInactiveDirectives);
 
         if (original.IsKind(SyntaxKind.EndOfFileToken))
         {
@@ -90,25 +95,27 @@ internal sealed class CleanupPhase : IFormattingPhase
 
     /// <summary>
     /// Removes the whitespace at the end of every directive's line in a trivia list, except for <c>#region</c> and
-    /// <c>#endregion</c>, whose line end is the region phase's
+    /// <c>#endregion</c>, whose line end is the region phase's, and for an inactive directive whose line stays as written
     /// </summary>
     /// <param name="triviaList">The trivia list to clean</param>
+    /// <param name="keepsInactiveDirectives">Whether the lines of inactive directives stay as written</param>
     /// <returns>The trivia list without whitespace at the end of its directive lines</returns>
-    private static SyntaxTriviaList CleanDirectiveLineEnds(SyntaxTriviaList triviaList)
+    private static SyntaxTriviaList CleanDirectiveLineEnds(SyntaxTriviaList triviaList, bool keepsInactiveDirectives)
     {
         if (triviaList.Any(static trivia => trivia.IsDirective) == false)
         {
             return triviaList;
         }
 
-        return SyntaxFactory.TriviaList(triviaList.Select(static trivia => trivia.GetStructure() is DirectiveTriviaSyntax directive
-                                                                           && directive is not
-                                                                                        (
-                                                                                            RegionDirectiveTriviaSyntax
-                                                                                            or EndRegionDirectiveTriviaSyntax
-                                                                                        )
-                                                                               ? RemoveWhitespaceAtLineEnd(trivia, directive)
-                                                                               : trivia));
+        return SyntaxFactory.TriviaList(triviaList.Select(trivia => trivia.GetStructure() is DirectiveTriviaSyntax directive
+                                                                    && directive is not
+                                                                                 (
+                                                                                     RegionDirectiveTriviaSyntax
+                                                                                     or EndRegionDirectiveTriviaSyntax
+                                                                                 )
+                                                                    && (keepsInactiveDirectives == false || directive.IsActive)
+                                                                        ? RemoveWhitespaceAtLineEnd(trivia, directive)
+                                                                        : trivia));
     }
 
     /// <summary>
@@ -418,10 +425,11 @@ internal sealed class CleanupPhase : IFormattingPhase
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        var keepsInactiveDirectives = context.KeepsInactiveDirectives(root);
         var cleansDisabledText = context.NormalizesDisabledText
-                                 && LineEndingUtilities.KeepsDisabledText(root) == false;
+                                 && keepsInactiveDirectives == false;
 
-        return TokenRewriter.RewriteTokens(root, token => CleanToken(token, cleansDisabledText, cancellationToken));
+        return TokenRewriter.RewriteTokens(root, token => CleanToken(token, cleansDisabledText, keepsInactiveDirectives, cancellationToken));
     }
 
     #endregion // IFormattingPhase
