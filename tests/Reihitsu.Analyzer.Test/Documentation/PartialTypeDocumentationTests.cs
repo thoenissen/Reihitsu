@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -25,6 +26,28 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                                                         <markup><para/></markup>
                                                     </doc>
                                                     """;
+
+    /// <summary>
+    /// The included file of the descriptions in another casing
+    /// </summary>
+    private const string DocumentationInOtherCasing = """
+                                                      <doc>
+                                                          <casing>
+                                                              <PARAM name="a">Text</PARAM>
+                                                              <PARAM name="values">Text</PARAM>
+                                                              <TYPEPARAM name="T">Text</TYPEPARAM>
+                                                          </casing>
+                                                      </doc>
+                                                      """;
+
+    /// <summary>
+    /// The included file of a summary without text that is brought in as a whole
+    /// </summary>
+    private const string SummaryWithoutText = """
+                                              <doc>
+                                                  <markup><summary><para/></summary></markup>
+                                              </doc>
+                                              """;
 
     #endregion // Constants
 
@@ -75,6 +98,35 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                                                                              ],
                                                                              ["RH8031", "<include file='docs.xml' path='doc/empty/*'/>"]
                                                                          ];
+
+    /// <summary>
+    /// The rules that ask for the description of a parameter or type parameter, and the rule for the summary of a property or indexer,
+    /// each with comments it reports: a plain one, and ones that hide the finding behind another casing or an XML comment
+    /// </summary>
+    private static IEnumerable<object[]> ReportedMemberComments => [
+                                                                       ["RH8101", "<summary>Text</summary>"],
+                                                                       ["RH8101", "<PARAM name=\"a\">Text</PARAM>"],
+                                                                       ["RH8101", "<include file='docs.xml' path='doc/casing/*'/>"],
+                                                                       ["RH8108", "<summary>Text</summary>"],
+                                                                       ["RH8108", "<TYPEPARAM name=\"T\">Text</TYPEPARAM>"],
+                                                                       ["RH8108", "<include file='docs.xml' path='doc/casing/*'/>"],
+                                                                       ["RH8306", "<summary>Gets value</summary>"],
+                                                                       ["RH8306", "<summary>Ge<!-- c -->ts value</summary>"]
+                                                                   ];
+
+    /// <summary>
+    /// The comments of <see cref="ReportedMemberComments"/>, and those of the two rules that ask an extension declaration for the
+    /// description of its parameter and type parameters
+    /// </summary>
+    private static IEnumerable<object[]> ReportedExtensionComments => [
+                                                                          .. ReportedMemberComments,
+                                                                          ["RH8032", "<summary>Text</summary>"],
+                                                                          ["RH8032", "<PARAM name=\"values\">Text</PARAM>"],
+                                                                          ["RH8032", "<include file='docs.xml' path='doc/casing/*'/>"],
+                                                                          ["RH8033", "<summary>Text</summary>"],
+                                                                          ["RH8033", "<TYPEPARAM name=\"T\">Text</TYPEPARAM>"],
+                                                                          ["RH8033", "<include file='docs.xml' path='doc/casing/*'/>"]
+                                                                      ];
 
     #endregion // Properties
 
@@ -231,6 +283,31 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                      public int {{methodName}}<T>(int a) => a;
                  }
                  """;
+    }
+
+    /// <summary>
+    /// Marks a comment as reported when the rule reports the comment itself, not a name in the declaration below it
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule</param>
+    /// <param name="comment">Content of the documentation comment</param>
+    /// <returns>The comment of a property or indexer</returns>
+    private static string GetPropertyComment(string diagnosticId, string comment)
+    {
+        return diagnosticId == "RH8306" ? $"{{|RH8306:{comment}|}}" : comment;
+    }
+
+    /// <summary>
+    /// Removes the marks of all diagnostics, for the copy of a source that stands in a part with the GeneratedCode attribute
+    /// </summary>
+    /// <param name="source">Source with marked diagnostics</param>
+    /// <returns>The source without marks</returns>
+    private static string RemoveMarks(string source)
+    {
+        return Regex.Replace(source,
+                             @"\{\|RH\d{4}:(?<text>[^|]*)\|\}",
+                             "${text}",
+                             RegexOptions.None,
+                             Regex.InfiniteMatchTimeout);
     }
 
     #endregion // Methods
@@ -2190,14 +2267,15 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
     }
 
     /// <summary>
-    /// Verifies that no rule that asks for text reports an element of a type, a member, a nested type, or an extension declaration in
-    /// the parts that carry the GeneratedCode attribute, when each declaration has every element without text at once
+    /// Verifies that no rule that asks for text, or for the parameter of an extension declaration, reports a type, a member, a nested type,
+    /// or an extension declaration in the parts that carry the GeneratedCode attribute, when each has every element without text at once
     /// </summary>
     /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
     /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
     [TestMethod]
     [DataRow("RH8030")]
     [DataRow("RH8031")]
+    [DataRow("RH8032")]
     [DataRow("RH8104")]
     [DataRow("RH8106")]
     [DataRow("RH8111")]
@@ -2247,6 +2325,506 @@ public class PartialTypeDocumentationTests : DocumentationRulesTestsBase
                          source,
                          configure: static test => test.SolutionTransforms.Add(CreateIncludedDocumentationTransform("empty.xml",
                                                                                                                     "<doc><summary></summary></doc>")));
+    }
+
+    /// <summary>
+    /// Verifies that nothing is reported on a member or a nested type inside a part that carries the GeneratedCode attribute, while the
+    /// same code in a hand-written part next to one that carries it is reported
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comment">Comment of the declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ReportedMemberComments))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("RH8101-001")]
+    [Requirement("RH8108-001")]
+    [Requirement("RH8306-001")]
+    public async Task VerifyMembersInsidePartWithGeneratedCodeAttributeAreNotReported(string diagnosticId, string comment)
+    {
+        var propertyComment = GetPropertyComment(diagnosticId, comment);
+
+        var members = $$"""
+                        /// {{comment}}
+                        public C(int {|RH8101:a|}) { }
+
+                        /// {{comment}}
+                        public void Method<{|RH8108:T|}>(int {|RH8101:a|}) { }
+
+                        /// {{propertyComment}}
+                        public int Property { get; set; }
+
+                        /// {{propertyComment}}
+                        public int this[int {|RH8101:a|}] => 0;
+
+                        /// {{comment}}
+                        public static C operator +(C {|RH8101:a|}, C {|RH8101:b|}) => null;
+
+                        /// {{comment}}
+                        public static implicit operator int(C {|RH8101:a|}) => 0;
+
+                        /// {{comment}}
+                        public delegate void Handler<{|RH8108:T|}>(int {|RH8101:a|});
+
+                        /// {{comment}}
+                        public class Nested<{|RH8108:T|}>(int {|RH8101:a|})
+                        {
+                            /// {{comment}}
+                            public record struct Inner<{|RH8108:T1|}>(int {|RH8101:a|})
+                            {
+                                /// {{comment}}
+                                public void Method<{|RH8108:T2|}>(int {|RH8101:a|}) { }
+
+                                /// {{propertyComment}}
+                                public int Property => 0;
+                            }
+                        }
+
+                        /// {{comment}}
+                        public interface INested<{|RH8108:T|}>
+                        {
+                            /// {{comment}}
+                            void Method<{|RH8108:T1|}>(int {|RH8101:a|});
+
+                            /// {{propertyComment}}
+                            int Property { get; }
+                        }
+
+                        /// {{comment}}
+                        public partial class Parts<{|RH8108:T|}>(int {|RH8101:a|}) { }
+
+                        /// {{comment}}
+                        public partial class Parts<T> { }
+                        """;
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       namespace InMarkedPart
+                       {
+                           public partial class C { }
+
+                           [GeneratedCode("Generator", "1.0")]
+                           public partial class C
+                           {
+                               {{RemoveMarks(members)}}
+                           }
+                       }
+
+                       namespace InHandWrittenPart
+                       {
+                           public partial class C
+                           {
+                               {{members}}
+                           }
+
+                           [GeneratedCode("Generator", "1.0")]
+                           public partial class C { }
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationInOtherCasing);
+    }
+
+    /// <summary>
+    /// Verifies that the parameters of a primary constructor and the type parameters are not reported on the part that carries the
+    /// GeneratedCode attribute, whichever part is written first and also when a hand-written part is malformed, while those on the
+    /// hand-written part are
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comment">Comment of the declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8101", "<summary>Text</summary>")]
+    [DataRow("RH8101", "<PARAM name=\"a\">Text</PARAM>")]
+    [DataRow("RH8108", "<summary>Text</summary>")]
+    [DataRow("RH8108", "<TYPEPARAM name=\"T\">Text</TYPEPARAM>")]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    [Requirement("RH8101-001")]
+    public async Task VerifyParametersOnPartWithGeneratedCodeAttributeAreNotReported(string diagnosticId, string comment)
+    {
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       /// {{comment}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class InFront<T>(int a, int b, int c) { }
+
+                       /// <summary>Text</summary>
+                       public partial class InFront<{|RH8108:T|}> { }
+
+                       /// <summary>Text</summary>
+                       public partial struct Behind<{|RH8108:T|}> { }
+
+                       /// {{comment}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial struct Behind<T>(int a) { }
+
+                       public partial record WithoutComment<T> { }
+
+                       /// {{comment}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial record WithoutComment<T>(int a) { }
+
+                       /// {{comment}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial record struct Malformed<T>(int a) { }
+
+                       /// <remarks>a & b</remarks>
+                       public partial record struct Malformed<{|RH8108:T|}> { }
+
+                       /// {{comment}}
+                       public partial class HandWritten<{|RH8108:T|}>(int {|RH8101:a|}, int {|RH8101:b|}) { }
+
+                       /// {{comment}}
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class HandWritten<T> { }
+                       """;
+
+        await VerifyRule(diagnosticId, source);
+    }
+
+    /// <summary>
+    /// Verifies that a part of a nested type and its members are not reported when the part lies in a part of the outer type that carries
+    /// the GeneratedCode attribute, or carries it itself in a hand-written part, while the hand-written part next to it is
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comment">Comment of the declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ReportedMemberComments))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("SHARED-DOC-026")]
+    [Requirement("RH8101-001")]
+    [Requirement("RH8108-001")]
+    [Requirement("RH8306-001")]
+    public async Task VerifyPartOfNestedTypeIsReportedOnlyInHandWrittenPart(string diagnosticId, string comment)
+    {
+        var propertyComment = GetPropertyComment(diagnosticId, comment);
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public partial class MarkedOuterPart
+                       {
+                           /// {{comment}}
+                           public partial class Nested<{|RH8108:T|}>
+                           {
+                               /// {{comment}}
+                               public void HandWritten<{|RH8108:T1|}>(int {|RH8101:a|}) { }
+
+                               /// {{propertyComment}}
+                               public int HandWrittenProperty => 0;
+                           }
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class MarkedOuterPart
+                       {
+                           /// {{comment}}
+                           public partial class Nested<T>(int a)
+                           {
+                               /// {{comment}}
+                               public void Method<T1>(int a) { }
+
+                               /// {{comment}}
+                               public int Property => 0;
+                           }
+                       }
+
+                       public partial class MarkedNestedPart
+                       {
+                           /// {{comment}}
+                           [GeneratedCode("Generator", "1.0")]
+                           public partial class Nested<T>(int a)
+                           {
+                               /// {{comment}}
+                               public void Method<T1>(int a) { }
+
+                               /// {{comment}}
+                               public int Property => 0;
+                           }
+
+                           /// {{comment}}
+                           public partial class Nested<{|RH8108:T|}>
+                           {
+                               /// {{comment}}
+                               public void HandWritten<{|RH8108:T1|}>(int {|RH8101:a|}) { }
+
+                               /// {{propertyComment}}
+                               public int HandWrittenProperty => 0;
+                           }
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationInOtherCasing);
+    }
+
+    /// <summary>
+    /// Verifies that of a partial member whose parts stand in a hand-written part and in one that carries the GeneratedCode attribute,
+    /// only the part in the hand-written one is reported, whether it is the defining or the implementing part
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comment">Comment of the declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ReportedMemberComments))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("RH8101-001")]
+    [Requirement("RH8108-001")]
+    [Requirement("RH8306-001")]
+    public async Task VerifyPartOfPartialMemberIsReportedOnlyInHandWrittenPart(string diagnosticId, string comment)
+    {
+        var propertyComment = GetPropertyComment(diagnosticId, comment);
+
+        var definingParts = $$"""
+                              /// {{comment}}
+                              public partial void Method<{|RH8108:T|}>(int {|RH8101:a|});
+
+                              /// {{propertyComment}}
+                              public partial int Property { get; }
+
+                              /// {{propertyComment}}
+                              public partial int this[int {|RH8101:a|}] { get; }
+                              """;
+
+        var implementingParts = $$"""
+                                  /// {{comment}}
+                                  public partial void Method<{|RH8108:T|}>(int {|RH8101:a|}) { }
+
+                                  /// {{propertyComment}}
+                                  public partial int Property => 0;
+
+                                  /// {{propertyComment}}
+                                  public partial int this[int {|RH8101:a|}] => 0;
+                                  """;
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public partial class ImplementedInMarkedPart
+                       {
+                           {{definingParts}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class ImplementedInMarkedPart
+                       {
+                           {{RemoveMarks(implementingParts)}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public partial class DefinedInMarkedPart
+                       {
+                           {{RemoveMarks(definingParts)}}
+                       }
+
+                       public partial class DefinedInMarkedPart
+                       {
+                           {{implementingParts}}
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationInOtherCasing);
+    }
+
+    /// <summary>
+    /// Verifies that nothing is reported on an extension declaration, or on its members, inside a part that carries the GeneratedCode
+    /// attribute, while the same code in a hand-written part is, also when both parts hold the declaration
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comment">Comment of the declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DynamicData(nameof(ReportedExtensionComments))]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("RH8032-001")]
+    [Requirement("RH8033-001")]
+    [Requirement("RH8101-001")]
+    [Requirement("RH8108-001")]
+    [Requirement("RH8306-001")]
+    public async Task VerifyExtensionInsidePartWithGeneratedCodeAttributeIsNotReported(string diagnosticId, string comment)
+    {
+        var propertyComment = GetPropertyComment(diagnosticId, comment);
+
+        var extension = $$"""
+                          /// {{comment}}
+                          extension<{|RH8033:T|}>(T[] {|RH8032:values|})
+                          {
+                              /// {{comment}}
+                              public int Method<{|RH8108:T1|}>(int {|RH8101:a|}) => 0;
+
+                              /// {{propertyComment}}
+                              public int Property => 0;
+                          }
+                          """;
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public static partial class InMarkedPart { }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InMarkedPart
+                       {
+                           {{RemoveMarks(extension)}}
+                       }
+
+                       public static partial class InHandWrittenPart
+                       {
+                           {{extension}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InHandWrittenPart { }
+
+                       public static partial class InBothParts
+                       {
+                           {{extension}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InBothParts
+                       {
+                           /// {{comment}}
+                           extension<T>(T[] values)
+                           {
+                               /// {{comment}}
+                               public int OtherMethod<T1>(int a) => 0;
+
+                               /// {{comment}}
+                               public int OtherProperty => 0;
+                           }
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: DocumentationInOtherCasing);
+    }
+
+    /// <summary>
+    /// Verifies that the keyword of an extension declaration without a summary is not reported inside a part that carries the GeneratedCode
+    /// attribute, while the same declaration in a hand-written part is, also when both parts hold it
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <param name="comment">Comment of the declarations</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031", "// No documentation")]
+    [DataRow("RH8031", "/// <remarks>Remarks</remarks>")]
+    [DataRow("RH8031", "/// <remarks>a & b</remarks>")]
+    [DataRow("RH8031", "/// <Include file='docs.xml' path='doc/markup/*'/>")]
+    [Requirement("SHARED-DIAG-001")]
+    [Requirement("RH8031-001")]
+    [Requirement("RH8031-003")]
+    public async Task VerifyExtensionWithoutSummaryInsidePartWithGeneratedCodeAttributeIsNotReported(string diagnosticId, string comment)
+    {
+        var extension = $$"""
+                          {{comment}}
+                          {|RH8031:extension|}(string value) { }
+                          """;
+
+        var source = $$"""
+                       using System.CodeDom.Compiler;
+
+                       public static partial class InMarkedPart { }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InMarkedPart
+                       {
+                           {{RemoveMarks(extension)}}
+                       }
+
+                       public static partial class InHandWrittenPart
+                       {
+                           {{extension}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InHandWrittenPart { }
+
+                       public static partial class InBothParts
+                       {
+                           {{extension}}
+                       }
+
+                       [GeneratedCode("Generator", "1.0")]
+                       public static partial class InBothParts
+                       {
+                           {{RemoveMarks(extension)}}
+                       }
+                       """;
+
+        await VerifyRule(diagnosticId, source, documentation: SummaryWithoutText);
+    }
+
+    /// <summary>
+    /// Verifies that no rule reports a parameter, an extension declaration, or the summary of a property in the parts that carry the
+    /// GeneratedCode attribute, when one type holds all of them
+    /// </summary>
+    /// <param name="diagnosticId">Diagnostic ID of the rule that is verified</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("RH8031")]
+    [DataRow("RH8032")]
+    [DataRow("RH8033")]
+    [DataRow("RH8101")]
+    [DataRow("RH8108")]
+    [DataRow("RH8306")]
+    [Requirement("SHARED-DIAG-001")]
+    public async Task VerifyParametersAndExtensionsInPartsWithGeneratedCodeAttributeAreNotReported(string diagnosticId)
+    {
+        const string source = """
+                              using System.CodeDom.Compiler;
+
+                              /// <summary>Service</summary>
+                              public partial class Service { }
+
+                              /// <remarks>Remarks</remarks>
+                              [GeneratedCode("Generator", "1.0")]
+                              public partial class Service(int size)
+                              {
+                                  /// <summary>Runs</summary>
+                                  /// <PARAM name="value">Value</PARAM>
+                                  public void Casing(int value) { }
+
+                                  /// <summary>Runs</summary>
+                                  /// <TYPEPARAM name="T">Element</TYPEPARAM>
+                                  public void Generic<T>() { }
+
+                                  /// <summary>Runs</summary>
+                                  public void Missing<T>(int value) { }
+
+                                  /// <summary>Ge<!-- c -->ts value</summary>
+                                  public int Joined => 0;
+
+                                  /// <summary>Gets the size</summary>
+                                  public int Size => 0;
+                              }
+
+                              /// <summary>Extensions</summary>
+                              public static partial class Extensions { }
+
+                              [GeneratedCode("Generator", "1.0")]
+                              public static partial class Extensions
+                              {
+                                  /// <summary>Arrays</summary>
+                                  /// <TypeParam name="T">Element</TypeParam>
+                                  /// <Param name="values">Values</Param>
+                                  extension<T>(T[] values) { }
+
+                                  /// <summary>Lists</summary>
+                                  extension<T>(System.Collections.Generic.List<T> values) { }
+
+                                  /// <Include file='docs.xml' path='doc/markup/*'/>
+                                  /// <param name="value">Value</param>
+                                  extension(string value) { }
+
+                                  extension(long value) { }
+                              }
+                              """;
+
+        await VerifyRule(diagnosticId, source, documentation: SummaryWithoutText);
     }
 
     #endregion // Tests
