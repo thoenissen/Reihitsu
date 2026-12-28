@@ -109,3 +109,5 @@ Tests of items 1 and 2 done (839139e, 29bc6cd, `19-test-implementer.md`; 27 red)
 Items 1 and 2 repaired (9893431, `20-implementer.md`; the run is +681/-145 production lines). For the note: one build of that role failed on a compile error. Decided: the three guards of the faster path that no test pins (`20-implementer.md`, *Disputed tests or scope*) get tests in this round. Next step: test implementer (`21-test-implementer.md`), cleaner (`22-cleaner.md`), spec checker (`23-spec-checker.md`), auditor on the repair (`24-auditor.md`).
 
 Guards 1 and 2 are pinned (91deb5d, ccb3e1f, `21-test-implementer.md`). Row 17 decides guard 3: the same test implementer continues with its tests, then the implementer (`22-implementer.md`), cleaner (`23-cleaner.md`), spec checker (`24-spec-checker.md`), auditor on the repair (`25-auditor.md`).
+
+Tests of row 17 done (b667207, db4f24a; 8 red). Next step: implementer (`22-implementer.md`). Members and nested types inside a marked part were not examined; the implementer states what the rules do there.
