@@ -185,3 +185,5 @@ Row 20 done (4a28ded, `34-test-implementer.md`): tests moved to `MarkedPartDocum
 Cleaner clean (2d80517, `35-cleaner.md`). Spec checker running (`36-spec-checker.md`); then the auditor (`37-auditor.md`).
 
 Spec check done (d6e5e91, `36-spec-checker.md`): one finding, change doc only (row 21, `37-spec-author.md` running). `origin/main` moved to fd2a029 (RH8310, RH0001) with a conflict in `DocumentationAnalysisUtilities.cs`. Next step: implementer merges `origin/main` (`38-implementer.md`), cleaner (`39-cleaner.md`), auditor on the repair since 3a54937 and the merge (`40-auditor.md`).
+
+Change doc of row 21 written (a785c46, `37-spec-author.md`); its example is not run, the auditor runs it on `main` and the branch. Implementer merges `origin/main` fd2a029 (`38-implementer.md`).
