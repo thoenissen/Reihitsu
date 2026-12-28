@@ -15,7 +15,7 @@
 - **Explicit interface implementations.** RH8030 checks a summary that is written on one. It still needs none.
 - **`__arglist`.** RH8101 does not report it.
 - **RH8306.** XML comments and processing instructions are left out of the text the rule judges, instead of counting as a gap.
-- **Generated parts.** In a part of a partial type marked `[GeneratedCode]`, on the part itself and on everything inside it, RH8030, RH8031, RH8104, RH8106, and RH8111 no longer report an element without text. This is a correction: SHARED-DIAG-001 already forbids these reports.
+- **Generated parts.** In a part of a partial type marked `[GeneratedCode]`, on the part itself and on everything inside it, the ten rules this change touches report nothing: RH8030, RH8031, RH8032, RH8033, RH8101, RH8104, RH8106, RH8108, RH8111, and RH8306. That holds for what this change newly reports and for what these rules reported there before. This is a correction: SHARED-DIAG-001 already forbids these reports.
 
 Nothing changes for these neighbours:
 
@@ -480,9 +480,11 @@ public static class Service
 |---|---|---|
 | RH8101 on `__arglist` | reported | not reported |
 
-### 7. An element without text in a part marked `[GeneratedCode]`
+### 7. A part marked `[GeneratedCode]`
 
-A correction: the unchanged requirement SHARED-DIAG-001 already demands this output. `empty.xml` is the file of entry 3.
+A correction: the unchanged requirement SHARED-DIAG-001 already demands this output. `empty.xml` is the file of entry 3, and `docs.xml` that of entry 2.
+
+Elements without text:
 
 ```csharp
 using System.CodeDom.Compiler;
@@ -530,8 +532,73 @@ public static partial class Extensions
 | RH8106 on `<returns>` of `Count` | reported | not reported |
 | RH8031 on `<summary>` of the extension block of `string` | reported | not reported |
 | RH8031 on `extension` of the extension block of `int` | reported | not reported |
+| RH8032 on `value` of both extension blocks, which no `<param>` element describes | reported | not reported |
 
-What entries 2, 3, and 5 newly report is not reported in a marked part either. The same elements on a hand-written part next to a marked one are reported as on any other declaration.
+Parameters, extension declarations, and the summary of a property:
+
+```csharp
+using System.CodeDom.Compiler;
+
+/// <summary>Service</summary>
+public partial class Service { }
+
+/// <remarks>Remarks</remarks>
+[GeneratedCode("Generator", "1.0")]
+public partial class Service(int size)
+{
+    /// <summary>Runs</summary>
+    /// <PARAM name="value">Value</PARAM>
+    public void Casing(int value) { }
+
+    /// <summary>Runs</summary>
+    /// <TYPEPARAM name="T">Element</TYPEPARAM>
+    public void Generic<T>() { }
+
+    /// <summary>Runs</summary>
+    public void Missing<T>(int value) { }
+
+    /// <summary>Ge<!-- c -->ts value</summary>
+    public int Joined => 0;
+
+    /// <summary>Gets the size</summary>
+    public int Size => 0;
+}
+
+/// <summary>Extensions</summary>
+public static partial class Extensions { }
+
+[GeneratedCode("Generator", "1.0")]
+public static partial class Extensions
+{
+    /// <summary>Arrays</summary>
+    /// <TypeParam name="T">Element</TypeParam>
+    /// <Param name="values">Values</Param>
+    extension<T>(T[] values) { }
+
+    /// <summary>Lists</summary>
+    extension<T>(System.Collections.Generic.List<T> values) { }
+
+    /// <Include file='docs.xml' path='doc/markup/*'/>
+    /// <param name="value">Value</param>
+    extension(string value) { }
+
+    extension(long value) { }
+}
+```
+
+| Diagnostic in the marked parts | Before | After |
+|---|---|---|
+| RH8101 on `value` of `Casing` and RH8108 on `T` of `Generic`, as in entry 1 | not reported | not reported |
+| RH8101 on `size` of `Service` and on `value` of `Missing` | reported | not reported |
+| RH8108 on `T` of `Missing` | reported | not reported |
+| RH8306 on the summary of `Joined`, as in entry 4 | not reported | not reported |
+| RH8306 on the summary of `Size` | reported | not reported |
+| RH8033 on `T` and RH8032 on `values` of the extension block of `T[]`, as in entry 1 | not reported | not reported |
+| RH8033 on `T` and RH8032 on `values` of the extension block of `List<T>` | reported | not reported |
+| RH8031 on `extension` of the extension block of `string`, as in entry 2 | not reported | not reported |
+| RH8031 on `extension` of the extension block of `long`, which has no documentation | reported | not reported |
+
+What entries 1 to 5 newly report is not reported in a marked part either. The same code on a hand-written part next to a marked one is reported as on any other declaration.
 
 ## Decisions
 
@@ -575,9 +642,9 @@ Decided by the maintainer: such an implementation needs no documentation, but a 
 
 Decided by the maintainer for RH8101: no `<param>` element can name it.
 
-### An element without text in a part marked `[GeneratedCode]` is not reported
+### The rules this change touches report nothing in a part marked `[GeneratedCode]`
 
-This follows from SHARED-DIAG-001, which forbids every report in code marked with the attribute, and from SHARED-DOC-026, which names a marked part of a partial type as generated code; neither changes. The compiler hides reports in a marked type or member, but not in a marked part of a type with several parts, so the rules reported the elements there. The one check for text now leaves out everything in such a part, for the five rules that use it: RH8030, RH8031, RH8104, RH8106, and RH8111.
+This follows from SHARED-DIAG-001, which forbids every report in code marked with the attribute, and from SHARED-DOC-026, which names a marked part of a partial type as generated code; neither changes. The compiler hides reports in a marked type or member, but not in a marked part of a type with several parts, so the rules reported there. Each of the ten rules this change touches now reports nothing in such a part, on the same condition. Other rules are outside this change.
 
 ## Alternatives considered
 
@@ -589,4 +656,4 @@ This follows from SHARED-DIAG-001, which forbids every report in code marked wit
 - **Count `<SEE>` and `<Include>` as text because the compiler or the editor accepts them** — rejected by the maintainer: every other documentation tag counts in lower case only.
 - **Judge RH8306 on the text as the reader sees it** — rejected by the maintainer: it adds reports for rare spellings only.
 - **Count white space inside a `<see>` element as nothing** — rejected: the editor then shows the blank and not the name.
-- **Leave only the new reports out of a marked part, and keep those for written empty elements** — rejected: it needs a second condition to tell them apart, and keeps reports that SHARED-DIAG-001 forbids.
+- **Leave only the new reports out of a marked part, and keep those the rules made there before** — rejected: it needs a second condition to tell them apart, and keeps reports that SHARED-DIAG-001 forbids.
