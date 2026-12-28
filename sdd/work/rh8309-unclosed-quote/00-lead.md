@@ -24,4 +24,4 @@ _None._
 
 ## State
 
-Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Implementer (04) tests pass. Next: cleaner, spec checker, auditor, validator.
+Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Implementer (04) tests pass. Cleaner (05) clean, Release build green. Next: spec checker, auditor, validator.
