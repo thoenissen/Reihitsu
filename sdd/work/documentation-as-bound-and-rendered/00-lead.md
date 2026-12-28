@@ -116,3 +116,5 @@ Tests of row 17 done (b667207, db4f24a; 8 red). Next step: implementer (`22-impl
 Row 17 implemented (f61d00e, 10803a4, `22-implementer.md`; the run is +734/-155 production lines). Next step, in parallel: test implementer for members, nested types, and extension declarations inside a marked part, and for RH8031 and RH8106 there (`23-test-implementer.md`); spec author for the change doc entry of rows 17 and 18 (`24-spec-author.md`, no build). Then cleaner (`25-cleaner.md`), spec checker (`26-spec-checker.md`), auditor on the repair since 3a54937 (`27-auditor.md`).
 
 Change doc entry 7 written (f87ff79, `24-spec-author.md`), its example neither compiled nor run; the running test implementer pins it and checks its *Before* on `main` (`23-test-implementer.md`).
+
+Tests inside marked parts done (f239aaf, 78fee67, `23-test-implementer.md`); entry 7 of the change doc confirmed on `main` and on the branch. Next step: cleaner (`25-cleaner.md`), spec checker (`26-spec-checker.md`), auditor on the repair since 3a54937 (`27-auditor.md`).
