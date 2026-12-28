@@ -129,7 +129,9 @@ internal static class DocumentationCommentCodeFixUtilities
                    && IsRepairedTag(element.EndTag) == false;
         }
 
-        return IsRepairedTag(node) == false;
+        // An element without an end tag that ends the comment has the span of its start tag, which is then the innermost node
+        return node is not XmlElementStartTagSyntax
+               && IsRepairedTag(node) == false;
     }
 
     /// <summary>
