@@ -11,6 +11,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
+using Reihitsu.Analyzer.CodeFixes.Rules.Layout;
 using Reihitsu.Analyzer.CodeFixes.Rules.Organization;
 using Reihitsu.Analyzer.Rules.Layout;
 using Reihitsu.Analyzer.Rules.Organization;
@@ -42,6 +43,11 @@ public class KeptDirectiveLineCostTests
     /// The number of pairs of region directives in the base input of the formatter and of the code fix
     /// </summary>
     private const int BaseRegionCount = 200;
+
+    /// <summary>
+    /// The number of reported tabs in the base input of the RH5601 fix
+    /// </summary>
+    private const int BaseTabCount = 250;
 
     #endregion // Constants
 
@@ -179,6 +185,37 @@ public class KeptDirectiveLineCostTests
         }
     }
 
+    /// <summary>
+    /// Verifies that registering the RH5601 fix for many tabs, each behind an uncompiled branch with a directive that stays as written, takes
+    /// time in proportion to their number, as a Fix All registers it for each of them
+    /// </summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("RH5601-005")]
+    public async Task FixForManyTabsBehindKeptDirectiveLinesIsRegisteredInLinearTime()
+    {
+        foreach (var endOfLine in LinearCostVerifier.LineEndings)
+        {
+            using (var workspace = new AdhocWorkspace())
+            {
+                var baseInput = await CreateTabInputAsync(workspace, BaseTabCount, endOfLine).ConfigureAwait(false);
+                var largeInput = await CreateTabInputAsync(workspace,
+                                                           BaseTabCount * LinearCostVerifier.GrowthFactor,
+                                                           endOfLine).ConfigureAwait(false);
+                var endingName = LinearCostVerifier.GetLineEndingName(endOfLine);
+
+                await LinearCostVerifier.AssertGrowsLinearlyAsync(TestContext,
+                                                                  endingName,
+                                                                  $"Registering the fix for {BaseTabCount} and {BaseTabCount * LinearCostVerifier.GrowthFactor} tabs under {endingName} line endings must take time in proportion to their number",
+                                                                  "run",
+                                                                  _limits,
+                                                                  () => RegisterTabFixesAsync(baseInput),
+                                                                  () => RegisterTabFixesAsync(largeInput))
+                                        .ConfigureAwait(false);
+            }
+        }
+    }
+
     #endregion // Tests
 
     #region Methods
@@ -302,6 +339,60 @@ public class KeptDirectiveLineCostTests
                            ?? throw new InvalidOperationException("Failed to resolve the changed document.");
 
         return (await document.GetTextAsync().ConfigureAwait(false)).ToString();
+    }
+
+    /// <summary>
+    /// Creates a document with fields that are indented by a tab, each behind an uncompiled branch with a directive, and behind them an
+    /// uncompiled branch with the opening of a string that can span lines, and a diagnostic for every tab
+    /// </summary>
+    /// <param name="workspace">The workspace that holds the document</param>
+    /// <param name="count">The number of tabs</param>
+    /// <param name="endOfLine">The line ending</param>
+    /// <returns>The document and its diagnostics</returns>
+    private static async Task<(Document Document, IReadOnlyList<Diagnostic> Diagnostics)> CreateTabInputAsync(AdhocWorkspace workspace,
+                                                                                                              int count,
+                                                                                                              string endOfLine)
+    {
+        var members = AnalysisCostVerifier.Repeat("#if NEVER\n#pragma warning disable X\n#endif\n\tint _a;\n", count);
+        var source = $"class C\n{{\n{members}#if NEVER\n    string _s = @\"a\";\n#endif\n}}".Replace("\n", endOfLine);
+        var document = workspace.AddProject("Tabs", LanguageNames.CSharp).AddDocument("Test.cs", SourceText.From(source));
+        var root = await document.GetSyntaxRootAsync().ConfigureAwait(false)
+                       ?? throw new InvalidOperationException("Failed to parse test document.");
+        var descriptor = new DiagnosticDescriptor(RH5601UseTabsCorrectlyAnalyzer.DiagnosticId,
+                                                  "Title",
+                                                  "Message",
+                                                  "Category",
+                                                  DiagnosticSeverity.Warning,
+                                                  true);
+        var diagnostics = new List<Diagnostic>();
+
+        for (var position = source.IndexOf('\t'); position >= 0; position = source.IndexOf('\t', position + 1))
+        {
+            diagnostics.Add(Diagnostic.Create(descriptor, Location.Create(root.SyntaxTree, new TextSpan(position, 1))));
+        }
+
+        Assert.HasCount(count, diagnostics);
+
+        return (document, diagnostics);
+    }
+
+    /// <summary>
+    /// Registers the RH5601 fix for every diagnostic of the input, one after another, and verifies that it is offered for each
+    /// </summary>
+    /// <param name="input">The document and its diagnostics</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    private static async Task RegisterTabFixesAsync((Document Document, IReadOnlyList<Diagnostic> Diagnostics) input)
+    {
+        var codeFixProvider = new RH5601UseTabsCorrectlyCodeFixProvider();
+        var actionCount = 0;
+
+        foreach (var diagnostic in input.Diagnostics)
+        {
+            await codeFixProvider.RegisterCodeFixesAsync(new CodeFixContext(input.Document, diagnostic, (_, _) => actionCount++, default))
+                                 .ConfigureAwait(false);
+        }
+
+        Assert.AreEqual(input.Diagnostics.Count, actionCount, "The fix must be offered for every tab.");
     }
 
     /// <summary>

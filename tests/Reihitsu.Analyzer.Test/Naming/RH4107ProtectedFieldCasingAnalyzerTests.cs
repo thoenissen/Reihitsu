@@ -772,6 +772,136 @@ public class RH4107ProtectedFieldCasingAnalyzerTests : BatchCodeFixTestsBase<RH4
                      });
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where the new name alone would refer to the parameter there, so the renamer qualifies the
+    /// reference and lays out the directive lines above it, which can be text of a string in another build
+    /// </summary>
+    /// <param name="lines">Lines inside the string of the uncompiled branch</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("··#pragma warning disable X", "\n", DisplayName = "Pragma, LF")]
+    [DataRow("··#pragma warning disable X", "\r\n", DisplayName = "Pragma, CRLF")]
+    [DataRow("→#region→A···\n#endregion", "\n", DisplayName = "Region with tabs, LF")]
+    [DataRow("→#region→A···\n#endregion", "\r\n", DisplayName = "Region with tabs, CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedWhenAQualifiedReferenceStandsBelowADirectiveLineNextToAnOpeningOfAString(string lines, string endOfLine)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           protected int {|RH4107:Value|};
+
+                           void Use(int _value)
+                           {
+                       #if NEVER
+                           var s = @"
+                       {{lines}}
+                       ";
+                       #endif
+                               Value = 1;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies that Fix All skips two fields that would get the same name when the rename of one of them would change a directive
+    /// line that can be text of a string in another build, whichever of the two that is, although a single fix of the other one is
+    /// offered
+    /// </summary>
+    /// <param name="usedName">Name of the member that is used below the directive line</param>
+    /// <param name="firstName">Name of the first member behind the single fixes, with markup where it is still reported</param>
+    /// <param name="secondName">Name of the second member behind the single fixes, with markup where it is still reported</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [Requirement("SHARED-CASING-010")]
+    [Requirement("SHARED-FIX-018")]
+    [DataRow("Total", "{|RH4107:Total|}", "_total", DisplayName = "First member used below the directive line")]
+    [DataRow("total", "_total", "{|RH4107:total|}", DisplayName = "Second member used below the directive line")]
+    public async Task FixAllSkipsAGroupWhoseMemberIsUsedBelowADirectiveLineNextToAnOpeningOfAString(string usedName,
+                                                                                                    string firstName,
+                                                                                                    string secondName)
+    {
+        var source = $$"""
+                       public class C
+                       {
+                           protected int {|RH4107:Total|};
+
+                           protected int {|RH4107:total|};
+
+                           protected int {|RH4107:Limit|};
+
+                           void Use(int _total)
+                           {
+                       #if NEVER
+                           var s = @"
+                       ··#pragma warning disable X
+                       ";
+                       #endif
+                               {{usedName}} = 1;
+                           }
+                       }
+                       """;
+        var fixedSource = $$"""
+                            public class C
+                            {
+                                protected int {{firstName}};
+
+                                protected int {{secondName}};
+
+                                protected int _limit;
+
+                                void Use(int _total)
+                                {
+                            #if NEVER
+                                var s = @"
+                            ··#pragma warning disable X
+                            ";
+                            #endif
+                                    {{usedName}} = 1;
+                                }
+                            }
+                            """;
+        var batchFixedSource = $$"""
+                                 public class C
+                                 {
+                                     protected int {|RH4107:Total|};
+
+                                     protected int {|RH4107:total|};
+
+                                     protected int _limit;
+
+                                     void Use(int _total)
+                                     {
+                                 #if NEVER
+                                     var s = @"
+                                 ··#pragma warning disable X
+                                 ";
+                                 #endif
+                                         {{usedName}} = 1;
+                                     }
+                                 }
+                                 """;
+
+        await Verify(ExpandWhitespaceMarkers(source),
+                     ExpandWhitespaceMarkers(fixedSource),
+                     test =>
+                     {
+                         test.BatchFixedCode = ExpandWhitespaceMarkers(batchFixedSource);
+
+                         // The diagnostics that keep no fix are marked in the expected sources
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 2;
+
+                         // The skipped group keeps the Fix All loop running for a second pass that changes nothing
+                         test.NumberOfFixAllIterations = -2;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase

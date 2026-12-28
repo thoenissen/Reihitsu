@@ -1786,6 +1786,244 @@ public class RH2001PrivateAutoPropertiesShouldNotBeUsedAnalyzerTests : BatchCode
                      });
     }
 
+    /// <summary>
+    /// Verifies that no fix is offered where the new name alone would refer to the parameter there, so the renamer qualifies the
+    /// reference and lays out the directive lines above it, which can be text of a string in another build
+    /// </summary>
+    /// <param name="lines">Lines inside the string of the uncompiled branch</param>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("··#pragma warning disable X", "\n", DisplayName = "Pragma, LF")]
+    [DataRow("··#pragma warning disable X", "\r\n", DisplayName = "Pragma, CRLF")]
+    [DataRow("→#region→A···\n#endregion", "\n", DisplayName = "Region with tabs, LF")]
+    [DataRow("→#region→A···\n#endregion", "\r\n", DisplayName = "Region with tabs, CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedWhenAQualifiedReferenceStandsBelowADirectiveLineNextToAnOpeningOfAString(string lines, string endOfLine)
+    {
+        var source = $$"""
+                       class C
+                       {
+                           private int {|RH2001:Value|} { get; set; }
+
+                           void Use(int _value)
+                           {
+                       #if NEVER
+                           var s = @"
+                       {{lines}}
+                       ";
+                       #endif
+                               Value = 1;
+                           }
+                       }
+                       """;
+
+        await VerifyNoCodeFixIsOffered(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine));
+    }
+
+    /// <summary>
+    /// Verifies the other side: without a parameter of the new name, the renamer only replaces the name, so the fix is offered and
+    /// leaves the directive line above the reference as written
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixKeepsADirectiveLineAboveARenamedReferenceNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int {|RH2001:Value|} { get; set; }
+
+                                  void Use()
+                                  {
+                              #if NEVER
+                                  var s = @"
+                              ··#pragma warning disable X
+                              ";
+                              #endif
+                                      Value = 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _value;
+
+                                       void Use()
+                                       {
+                                   #if NEVER
+                                       var s = @"
+                                   ··#pragma warning disable X
+                                   ";
+                                   #endif
+                                           _value = 1;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that the fix is offered where it writes the property on fewer lines, so the directive line below it stands on
+    /// another line of the document but is unchanged
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixKeepsADirectiveLineBelowAPropertyItWritesOnFewerLinesNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int {|RH2001:Value|}
+                                  {
+                                      get;
+                                      set;
+                                  }
+
+                                  void Use()
+                                  {
+                              #if NEVER
+                                  var s = @"
+                              ··#pragma warning disable X
+                              ";
+                              #endif
+                                      Value = 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _value;
+
+                                       void Use()
+                                       {
+                                   #if NEVER
+                                       var s = @"
+                                   ··#pragma warning disable X
+                                   ";
+                                   #endif
+                                           _value = 1;
+                                       }
+                                   }
+                                   """;
+
+        await VerifyCodeFixWithEndOfLine(ExpandWhitespaceMarkers(source), ExpandWhitespaceMarkers(fixedSource), endOfLine);
+    }
+
+    /// <summary>
+    /// Verifies that no fix is offered where the directive line the rename changes stands in another document that holds a part of
+    /// the type
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task NoFixIsOfferedWhenTheQualifiedReferenceStandsBelowADirectiveLineOfAnotherDocumentNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              internal partial class C
+                              {
+                                  private int {|RH2001:Value|} { get; set; }
+                              }
+                              """;
+        const string otherSource = """
+                                   internal partial class C
+                                   {
+                                       void Use(int _value)
+                                       {
+                                   #if NEVER
+                                       var s = @"
+                                   ··#pragma warning disable X
+                                   ";
+                                   #endif
+                                           Value = 1;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine),
+                     ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine),
+                     test =>
+                     {
+                         test.TestState.Sources.Add(("/0/Test1.cs", ConvertEndOfLine(ExpandWhitespaceMarkers(otherSource), endOfLine)));
+                         test.FixedState.Sources.Add(("/0/Test1.cs", ConvertEndOfLine(ExpandWhitespaceMarkers(otherSource), endOfLine)));
+                     });
+    }
+
+    /// <summary>
+    /// Verifies that a Fix All at every scope corrects the property whose rename changes no directive line and leaves the other one
+    /// reported
+    /// </summary>
+    /// <param name="endOfLine">Line break of the document</param>
+    /// <returns>A <see cref="Task"/> representing the asynchronous operation</returns>
+    [TestMethod]
+    [DataRow("\n", DisplayName = "LF")]
+    [DataRow("\r\n", DisplayName = "CRLF")]
+    [Requirement("SHARED-FIX-018")]
+    public async Task FixAllCorrectsTheOtherPropertyAndKeepsTheOneWhoseRenameChangesADirectiveLineNextToAnOpeningOfAString(string endOfLine)
+    {
+        const string source = """
+                              class C
+                              {
+                                  private int {|RH2001:Count|} { get; set; }
+
+                                  private int {|RH2001:Value|} { get; set; }
+
+                                  void Use(int _value)
+                                  {
+                              #if NEVER
+                                  var s = @"
+                              ··#pragma warning disable X
+                              ";
+                              #endif
+                                      Value = 1;
+                                  }
+                              }
+                              """;
+        const string fixedSource = """
+                                   class C
+                                   {
+                                       private int _count;
+
+                                       private int {|RH2001:Value|} { get; set; }
+
+                                       void Use(int _value)
+                                       {
+                                   #if NEVER
+                                       var s = @"
+                                   ··#pragma warning disable X
+                                   ";
+                                   #endif
+                                           Value = 1;
+                                       }
+                                   }
+                                   """;
+
+        await Verify(ConvertEndOfLine(ExpandWhitespaceMarkers(source), endOfLine),
+                     ConvertEndOfLine(ExpandWhitespaceMarkers(fixedSource), endOfLine),
+                     test =>
+                     {
+                         // The diagnostic that keeps no fix is marked in the expected source
+                         test.FixedState.MarkupHandling = MarkupMode.Allow;
+                         test.BatchFixedState.MarkupHandling = MarkupMode.Allow;
+                         test.NumberOfIncrementalIterations = 1;
+                         test.NumberOfFixAllIterations = -2;
+                     });
+    }
+
     #endregion // Tests
 
     #region BatchCodeFixTestsBase
