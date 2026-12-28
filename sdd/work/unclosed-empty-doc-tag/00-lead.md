@@ -39,11 +39,14 @@ None.
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
 |---|---|---|---|---|---|---|
+| 1 | Spec author | Withhold also where the unclosed tag takes no text along (`<T /` with nothing behind it), wider than the issue's wording? | Yes; the missing closing token alone decides | A refusal by its cause; a cheap check | Withholding a fix for a rare input class (`sdd/policy.md`, *Code-fix coverage*) | d997b3c |
+| 2 | Spec author | Take in the missing `>` of an end tag (`<T>text</T the file`), which the issue does not name? | Yes | Same cause, same loss, same three fixes, same guard | As above; SHARED-FIX-003 demands it | d997b3c |
+| 3 | Spec author | Change doc? | No; a clarification | The code is brought back to SHARED-FIX-003 | No intended behavior changes | d997b3c |
 
 ## Follow-up candidates
 
-None.
+- RH8309 fix joins a declaration to a comment when an attribute quote is not closed (`01-spec-author.md`) — `issue`: damages user code (result does not compile).
 
 ## State
 
-Next: spec author.
+Done: spec author (d997b3c). Next: skeptic.
