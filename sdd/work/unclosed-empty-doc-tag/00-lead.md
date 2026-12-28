@@ -55,4 +55,4 @@ None.
 
 ## State
 
-Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). spec amendment (3b244cf). test implementer (f9bc7c3, reproduced). implementer (5422062, tests pass). adjacent fix (tests 7732041, code eb58b0b, tests pass). cleaner (cefbd09, build green), spec checker (1 finding), repair round 1 (6da6374). Next: spec re-check and audit, then validator.
+Done: spec author (d997b3c). skeptic (bb27254, proceed with 1a). spec amendment (3b244cf). test implementer (f9bc7c3, reproduced). implementer (5422062, tests pass). adjacent fix (tests 7732041, code eb58b0b, tests pass). cleaner (cefbd09, build green), spec checker (1 finding), repair round 1 (6da6374). spec re-check (consistent), audit pass (audited SHA 2e48239). Next: validator and issue manager, then publish.
