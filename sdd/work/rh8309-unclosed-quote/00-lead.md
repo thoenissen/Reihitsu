@@ -26,4 +26,4 @@ _None._
 
 ## State
 
-Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Implementer (04) tests pass. Cleaner (05) clean, Release build green. Spec checker (06): two wording findings, repair round 1 repaired (07 spec author, 08 cleaner). Spec checker (09) consistent. Auditor (10, audited 470e7ab): one high finding, repair round 2 open. Spec author (11) done. Next: test implementer (12), then as decision 5, then validator.
+Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Implementer (04) tests pass. Cleaner (05) clean, Release build green. Spec checker (06): two wording findings, repair round 1 repaired (07 spec author, 08 cleaner). Spec checker (09) consistent. Auditor (10, audited 470e7ab): one high finding, repair round 2 open. Spec author (11) done. Test implementer (12) reproduced. Next: implementer (13), then as decision 5, then validator.
