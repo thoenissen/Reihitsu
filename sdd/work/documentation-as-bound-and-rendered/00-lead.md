@@ -125,3 +125,5 @@ Cleaned (ca0ac26, `25-cleaner.md`). Next step: spec checker (`26-spec-checker.md
 Spec check done (0b84865, `26-spec-checker.md`): one finding, decided in row 19. Next step, in parallel: tests (`27-test-implementer.md`) and change doc (`28-spec-author.md`, no build); then implementer (`29-implementer.md`), cleaner (`30-cleaner.md`), spec checker (`31-spec-checker.md`), auditor on the repair since 3a54937 (`32-auditor.md`).
 
 Change doc written (2a5a2cb, `28-spec-author.md`), its second example of entry 7 not run; the running test implementer takes that example and the RH8031 keyword cases too.
+
+Tests of row 19 done (00db214, 131437f, `27-test-implementer.md`; 51 red; entry 7 confirmed on `main`). Batch 4 asked, not answered yet: a partial type nested in a part marked `[GeneratedCode]` — does the nested part count as generated? A (recommended): yes, so its documentation does not count and the report stands on the hand-written part, for RH8001 to RH8010, RH8108, and malformed XML. B: as on `main`. Next step after the answer: spec author (A only), tests, implementer (`29-`...), cleaner, spec checker, auditor.
