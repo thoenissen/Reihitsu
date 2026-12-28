@@ -47,6 +47,10 @@ Batch 2, answered by the maintainer with "as recommended": option A for all thre
 2. RH8030, RH8031, RH8104, RH8106, RH8111: `<a>` with an address counts as text like `<see>` (question 2 of `03-skeptic.md`); `<a href="..."> </a>`, `<a/>`, and `<img src="..."/>` do not.
 3. The same rules: `<see>`, `<seealso>`, `<paramref>`, `<typeparamref>`, `<inheritdoc>`, `<include>`, and `<a>` stand for text only when written in lower case. `<summary><SEE cref="A"/></summary>` and `<summary><Include file='docs.xml' path='doc/words/*'/></summary>` are reported by RH8030, besides RH8205.
 
+Batch 3, answered by the maintainer with "as recommended": option A.
+
+1. RH8030, RH8031, RH8104, RH8106, RH8111: `<paramref>` and `<typeparamref>` with a `cref` that names nothing (`cref=""`, `cref="T:"`) are no text and are reported, although the tooltip shows `!:` or `T:`, because these name nothing. `<paramref cref="T:System.String"/>` and `<paramref name="value"/>` stay unreported. The lists of rules and tags are complete.
+
 ## Decisions taken
 
 | # | Stage | Question | Decision | Why | Why nothing visible is in question | Commit |
@@ -84,6 +88,4 @@ Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12.
 
 Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Rows 13 and 15 implemented (a7dd052, `13-implementer.md`; +560/-141 production lines in the run). For the note: leave out that role's two temporary runs in `timing.log`. Cleaned again (4fc2a54, `14-cleaner.md`). Second spec check done (695d889, `15-spec-checker.md`): one finding.
 
-Batch 3 asked, not answered yet: `<paramref>` and `<typeparamref>` with a `cref` that names nothing (`cref=""`, `cref="T:"`). The branch reports them; the tooltip formatter gives `!:` and `T:` (run by the lead; `<see>`, `<seealso>`, and `<a>` give an empty text). A (recommended): reported. B: text, not reported.
-
-Next step: with A, spec author corrects the `Why:` of SHARED-DOC-010 and adds the row and decision to the change doc; with B, also test implementer, implementer, and cleaner. Then the auditor.
+Batch 3 answered (A); nothing is open. Next step: spec author corrects the `Why:` of SHARED-DOC-010 and the change doc (`16-spec-author.md`), then the auditor (`17-auditor.md`). The auditor reads that text change, so no third spec check runs before it.
