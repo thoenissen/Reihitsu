@@ -35,31 +35,68 @@ public class RH8204DoNotUsePlaceholderElementsCodeFixProvider : ReihitsuCodeFixP
     {
         var root = await document.GetSyntaxRootAsync(cancellationToken).ConfigureAwait(false);
         var text = await document.GetTextAsync(cancellationToken).ConfigureAwait(false);
-        var replacementText = ExtractInnerContent(root, text, diagnosticSpan);
+        var replacementText = text.ToString(GetContentSpan(root, diagnosticSpan));
 
         return document.WithText(text.Replace(diagnosticSpan, replacementText));
     }
 
     /// <summary>
-    /// Extracts the inner content of a placeholder element as it is written, unwrapping the placeholder tags
+    /// Gets the span of the content of a placeholder element, which is what the fix keeps of the element
     /// </summary>
     /// <param name="root">Syntax root</param>
-    /// <param name="text">Source text</param>
     /// <param name="diagnosticSpan">Span of the placeholder element</param>
-    /// <returns>The inner content with the placeholder tags removed</returns>
+    /// <returns>The span between the tags, or an empty span if the element has no content</returns>
     /// <remarks>
     /// The analyzer reports the span of an <see cref="XmlElementSyntax"/> or an <see cref="XmlEmptyElementSyntax"/>, so
-    /// the node found for that span is the element itself. The content of an element is taken from the source text
+    /// the node found for that span is the element itself. The content of an element is everything in the source text
     /// between the end of the start tag and the start of the end tag, so its references, markup, white space and line
     /// endings stay exactly as the author wrote them; an empty element has no content
     /// </remarks>
-    private static string ExtractInnerContent(SyntaxNode root, SourceText text, TextSpan diagnosticSpan)
+    private static TextSpan GetContentSpan(SyntaxNode root, TextSpan diagnosticSpan)
     {
         var node = root?.FindNode(diagnosticSpan, findInsideTrivia: true, getInnermostNodeForTie: true);
 
         return node is XmlElementSyntax element
-                   ? text.ToString(TextSpan.FromBounds(element.StartTag.Span.End, element.EndTag.Span.Start))
-                   : string.Empty;
+                   ? TextSpan.FromBounds(element.StartTag.Span.End, element.EndTag.Span.Start)
+                   : new TextSpan(diagnosticSpan.Start, 0);
+    }
+
+    /// <summary>
+    /// Determines whether removing the tags of a placeholder element joins two characters that are each a slash or an
+    /// asterisk (RH8204-004)
+    /// </summary>
+    /// <param name="root">Syntax root</param>
+    /// <param name="text">Source text</param>
+    /// <param name="diagnosticSpan">Span of the placeholder element</param>
+    /// <returns><see langword="true"/> if two such characters are joined</returns>
+    /// <remarks>
+    /// Joined characters can end the documentation comment or make it an ordinary one. Which pairs are harmless is not
+    /// decided here, because that would mean predicting how the compiler reads the remaining text
+    /// </remarks>
+    private static bool JoinsSlashesOrAsterisks(SyntaxNode root, SourceText text, TextSpan diagnosticSpan)
+    {
+        var contentSpan = GetContentSpan(root, diagnosticSpan);
+
+        if (contentSpan.IsEmpty)
+        {
+            return IsSlashOrAsterisk(text, diagnosticSpan.Start - 1)
+                   && IsSlashOrAsterisk(text, diagnosticSpan.End);
+        }
+
+        return (IsSlashOrAsterisk(text, diagnosticSpan.Start - 1) && IsSlashOrAsterisk(text, contentSpan.Start))
+               || (IsSlashOrAsterisk(text, contentSpan.End - 1) && IsSlashOrAsterisk(text, diagnosticSpan.End));
+    }
+
+    /// <summary>
+    /// Determines whether the character at the specified position is a slash or an asterisk
+    /// </summary>
+    /// <param name="text">Source text</param>
+    /// <param name="position">Position of the character, which may be the end of the text</param>
+    /// <returns><see langword="true"/> if a slash or an asterisk stands at the position</returns>
+    private static bool IsSlashOrAsterisk(SourceText text, int position)
+    {
+        return position < text.Length
+               && text[position] is '/' or '*';
     }
 
     #endregion // Methods
@@ -89,9 +126,12 @@ public class RH8204DoNotUsePlaceholderElementsCodeFixProvider : ReihitsuCodeFixP
             return;
         }
 
+        var text = await context.Document.GetTextAsync(context.CancellationToken).ConfigureAwait(false);
+
         foreach (var diagnostic in context.Diagnostics)
         {
-            if (DocumentationCommentCodeFixUtilities.CanRewriteElement(root, diagnostic.Location.SourceSpan) == false)
+            if (DocumentationCommentCodeFixUtilities.CanRewriteElement(root, diagnostic.Location.SourceSpan) == false
+                || JoinsSlashesOrAsterisks(root, text, diagnostic.Location.SourceSpan))
             {
                 continue;
             }
