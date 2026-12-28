@@ -25,7 +25,7 @@ A throwaway clone outside the repository, one build, with a switch in `KeptParts
 | `#endif` | `#endif`; every directive of the group |
 | all three | the four cases next to an opening |
 
-The two failures without the `#elif` arm were read: the only difference is the three spaces lost at the end of the `#elif` line, as finding 4 describes. The messages of the other runs were not read. Each case asserts LF first, so a removed arm stops it there; that CRLF fails too was not shown separately.
+Every failure was read: the lines whose arm is removed lose the three spaces at their end, as finding 4 describes. Each case asserts LF first, so a removed arm stops it there; that CRLF fails too was not shown separately.
 
 ## Not covered, and why
 
