@@ -17,6 +17,7 @@ _None._
 | 1 | Start | Spec author before the skeptic? | Skeptic first; the spec author runs only for a clarification the premise check calls for | The bug-fix lane runs the spec author only for a clarification, and whether one is needed depends on the class the skeptic establishes | Order of roles only | – |
 | 2 | Skeptic | Do the specs need a change? | A clarification: a requirement of its own in RH8309.md next to RH8309-005 to -007, stated by the cause, with a pointer from RH8309-004; no change doc | RH8309-004 as written demands a sort of a `/** */` comment that cannot be done, and the withheld class is recorded in the rule's spec | SHARED-FIX-003 is unchanged and already forbids the results; the class is rare | – |
 | 3 | Skeptic | Withhold for every comment that holds an element with an open quote, or only when that element would move? | Only when the element would move | The issue asks that fixes that work today stay offered, RH8309-004 demands them, and the check stays cheap | Those outputs stay as on `main` | – |
+| 4 | Spec checker | Who repairs the two wording findings (06)? | Repair round 1: finding 1 to a fresh spec author, finding 2 (a code comment) to a fresh cleaner; then the spec checker again | Both earlier agents are large with a cold cache; `lead.md` section 7 routes code comments to the cleaner | Text only | – |
 
 ## Follow-up candidates
 
@@ -24,4 +25,4 @@ _None._
 
 ## State
 
-Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Implementer (04) tests pass. Cleaner (05) clean, Release build green. Next: spec checker, auditor, validator.
+Skeptic (01) and spec author (02, RH8309-010 added) done; no output question. Test implementer (03) reproduced. Implementer (04) tests pass. Cleaner (05) clean, Release build green. Spec checker (06): two wording findings, repair round 1 open (07 spec author, 08 cleaner). Next: spec checker (09), auditor, validator.
