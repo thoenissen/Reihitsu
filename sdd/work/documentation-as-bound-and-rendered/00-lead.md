@@ -197,3 +197,5 @@ Cleaner after the merge clean (31cb299, `39-cleaner.md`). No output question ope
 Audit 2 done (01c1e4c, `40-auditor.md`, head fb3e8e4): findings #4 (medium, tests), #5 and #6 (low, text); previous findings closed. Repair round 2, in parallel: `41-test-implementer.md` and `42-spec-author.md` (no build); then cleaner (`43-cleaner.md`), auditor on the repair since fb3e8e4 (`44-auditor.md`), validator.
 
 Repair round 2 written (2d73d16 `42-spec-author.md`; 7c7b8ee, cc359e8 `41-test-implementer.md`). Next step: cleaner (`43-cleaner.md`), spec checker (`44-spec-checker.md`), auditor on the repair since fb3e8e4 (`45-auditor.md`), validator (`46-validator.md`). For the PR: a summary whose `<include>` keeps a `*` can be reported now (entry 2, output not specified).
+
+Cleaner clean (40ebb63), spec check consistent (67c2005, `44-spec-checker.md`). Auditor on the repair since fb3e8e4 running (`45-auditor.md`), then the validator (`46-validator.md`).
