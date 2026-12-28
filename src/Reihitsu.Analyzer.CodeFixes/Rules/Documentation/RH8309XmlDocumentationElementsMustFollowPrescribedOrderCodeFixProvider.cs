@@ -122,6 +122,44 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     }
 
     /// <summary>
+    /// Sorts the blocks of a documentation comment into the canonical order
+    /// </summary>
+    /// <param name="blocks">Blocks in source order (<see cref="GetBlocks"/>)</param>
+    /// <returns>The blocks in the order the fix writes them</returns>
+    private static List<(int Rank, TextSpan Span)> SortBlocks(List<(int Rank, TextSpan Span)> blocks)
+    {
+        // OrderBy is stable, so blocks sharing a rank (such as several <param> tags) keep their original relative order
+        return blocks.OrderBy(static block => block.Rank)
+                     .ToList();
+    }
+
+    /// <summary>
+    /// Determines whether sorting the elements would move an attribute value that runs to the end of the comment
+    /// (RH8309-010). The parser reads a text value with an opening quote and without a closing one that far, so its element
+    /// is the last one of the comment and moves when the last block does. The value takes in the line break that ends a
+    /// <c>///</c> comment, and every element put behind it would become part of it. An unclosed <c>name</c> or
+    /// <c>cref</c> value is no text value and ends on its own line
+    /// </summary>
+    /// <param name="documentationComment">Documentation comment with at least one block (<see cref="GetBlocks"/>)</param>
+    /// <returns><see langword="true"/> if the last element has such a value and the fix would move it</returns>
+    private static bool WouldMoveUnclosedAttributeValue(DocumentationCommentTriviaSyntax documentationComment)
+    {
+        if (documentationComment.Content.LastOrDefault() is not XmlEmptyElementSyntax lastElement
+            || lastElement.Attributes.LastOrDefault() is not XmlTextAttributeSyntax
+                                                      {
+                                                          StartQuoteToken.IsMissing: false,
+                                                          EndQuoteToken.IsMissing: true
+                                                      })
+        {
+            return false;
+        }
+
+        var blocks = GetBlocks(documentationComment);
+
+        return blocks[blocks.Count - 1].Span != SortBlocks(blocks)[blocks.Count - 1].Span;
+    }
+
+    /// <summary>
     /// Builds the text changes which sort the top-level XML documentation elements into their canonical order. The text of
     /// each block (<see cref="GetBlocks"/>), an element with the custom elements behind it, moves as written into the slot
     /// of the block it replaces, so every element keeps its own lines, and the white space, line breaks, and comment
@@ -133,11 +171,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     private static List<TextChange> CreateReorderChanges(DocumentationCommentTriviaSyntax documentationComment, SourceText sourceText)
     {
         var blocks = GetBlocks(documentationComment);
-
-        // OrderBy is stable, so blocks sharing a rank (such as several <param> tags) keep their original relative order
-        var orderedBlocks = blocks.OrderBy(static block => block.Rank)
-                                  .ToList();
-
+        var orderedBlocks = SortBlocks(blocks);
         var changes = new List<TextChange>(blocks.Count);
 
         for (var index = 0; index < blocks.Count; index++)
@@ -214,7 +248,8 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
 
             if (documentationComment == null
                 || DocumentationCommentUtilities.IsWrittenBehindSource(documentationComment.ParentTrivia, sourceText)
-                || CanReorderElements(documentationComment) == false)
+                || CanReorderElements(documentationComment) == false
+                || WouldMoveUnclosedAttributeValue(documentationComment))
             {
                 continue;
             }
