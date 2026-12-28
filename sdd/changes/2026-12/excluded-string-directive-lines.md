@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12 |
-| Affected requirements | FMT-PIPE-044, RH5601-005, RH5602-005, RH5604-007, RH7301-006, SHARED-FIX-018 (added), FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-028, FMT-PIPE-035, FMT-PIPE-037, FMT-TAB-001, FMT-TAB-002, FMT-EOL-002, FMT-CLEAN-011, FMT-REGION-006, FMT-INDENT-010, FMT-INDENT-011, RH5601-001, RH5602-001, RH5604-001, RH5604-005, SHARED-FIX-003, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-015; wording only: FMT-PIPE-003, FMT-PIPE-033, FMT-PIPE-043 |
+| Affected requirements | FMT-PIPE-044, RH5601-005, RH5602-005, RH5604-007, RH7301-006, SHARED-FIX-018 (added), FMT-PIPE-002, FMT-PIPE-007, FMT-PIPE-019, FMT-PIPE-020, FMT-PIPE-024, FMT-PIPE-028, FMT-PIPE-035, FMT-PIPE-037, FMT-TAB-001, FMT-TAB-002, FMT-EOL-002, FMT-CLEAN-011, FMT-REGION-006, FMT-INDENT-010, FMT-INDENT-011, RH5601-001, RH5602-001, RH5604-001, RH5604-005, SHARED-FIX-003, SHARED-FIX-007, SHARED-FIX-008, SHARED-FIX-013, SHARED-FIX-015; wording only: FMT-PIPE-003, FMT-PIPE-033, FMT-PIPE-043 |
 | Depends on | [Tabs in a region's name are replaced, and tabs in the text of other directives are left alone](region-name-tabs.md), [The end of a line in a comment and in disabled text is not content](comment-line-ends.md) |
 
 ## What
@@ -709,7 +709,7 @@ A change to such a line can change the value of a string in another build, which
 
 ### The opening is searched in the whole document, also for a code fix
 
-A string can open in front of the code a fix formats, so looking only at that code would miss it. `/*` is no opening, as in FMT-PIPE-043: a changed comment does not change what the other build compiles to.
+A string can open in front of the code a fix formats, so looking only at that code would miss it. The formatter's phases see only that code, so the entry points a code fix calls give them the answer as one more fact (FMT-PIPE-024). `/*` is no opening, as in FMT-PIPE-043: a changed comment does not change what the other build compiles to.
 
 ## Alternatives considered
 
