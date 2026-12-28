@@ -88,4 +88,4 @@ Spec check done (9e3a405, `10-spec-checker.md`): one finding, decided in row 12.
 
 Rows 12 to 15 are in the specs (4637310, `11-spec-author.md`). Tests written (527e7f1, `12-test-implementer.md`; 20 red, all rows 13 and 15). Rows 13 and 15 implemented (a7dd052, `13-implementer.md`; +560/-141 production lines in the run). For the note: leave out that role's two temporary runs in `timing.log`. Cleaned again (4fc2a54, `14-cleaner.md`). Second spec check done (695d889, `15-spec-checker.md`): one finding.
 
-Batch 3 answered (A); nothing is open. Next step: spec author corrects the `Why:` of SHARED-DOC-010 and the change doc (`16-spec-author.md`), then the auditor (`17-auditor.md`). The auditor reads that text change, so no third spec check runs before it.
+Batch 3 answered (A); nothing is open. The specs carry the answer (fb1cc58, `16-spec-author.md`; leave its one run in a clone of `main` out of the note). Next step: auditor, full audit (`17-auditor.md`); it also reads the text change of fb1cc58, for which no third spec check ran. Then the validator and publishing.
