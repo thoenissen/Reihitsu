@@ -8,7 +8,7 @@
 
 ## State
 
-- Last step finished: cleaner (06, no change, Release build without warnings). Next: spec checker (07).
+- Last step finished: spec checker (07, consistent). Next: full audit (08), base 3f38825.
 - Audited SHA: none. Open worklist: none.
 
 ## Maintainer answers
