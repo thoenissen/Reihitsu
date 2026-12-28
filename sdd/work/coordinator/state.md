@@ -14,18 +14,18 @@ Previous release: TRIVIA-FREE: 1832 / 2008 passed (91.2 %) (src 981/1050, Scruff
 
 ## Plan
 
-Open issues (7): #1449, #1092, #1712, #2516, #2520, #2521, #2522. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519).
+Open issues (3): #1092, #2520, #2521. Merged since start: #1450 (PR #2512), #1355 (PR #2513), #1585 (PR #2510), #1341 (PR #2509), #1444 (PR #2508), #1091 (PR #2511), #1083 (PR #2517), #2514 (PR #2518), #2515 (PR #2519), #2522 (PR #2525), #2516 (PR #2526), #1712 (PR #2523, new rule RH8310), #1449 (PR #2524).
 
 Runs in progress: none.
 
-Start-now set (given 2026-12-27 (h)): `/squad #1449`, `/squad #1712`, `/squad #2516`, `/squad #2522`.
+Start-now set (given 2026-12-28 (j)): `/squad #2520`, `/squad #2521`.
 
 After-merge list:
-- after #1449 merges → `/squad #1092` (`element-documentation.md`, `DocumentationAnalysisUtilities.MatchesAccessibilityGroup`, `SplitElementDocumentationAnalyzerBase`)
-- after #1449 and #1712 merge → `/squad #2520`. The RH8107/RH8202 withhold check of SHARED-DOC-028, which #2520 extends to RH8204, lives in `shared/element-documentation.md` (#1449's spec) and `DocumentationCommentCodeFixUtilities.cs` (#1712's fix goes through its `FormatDocumentationElementInDocumentAsync`).
-- after #2522 merges → `/squad #2521` (region formatting phase, `formatter/region-formatting.md`)
+- after #2520 merges → `/squad #1092`. Both use `shared/element-documentation.md`: #1092 changes SHARED-DOC-002, and #2520 extends the SHARED-DOC-028 withhold check. #2520 goes first as the smaller run and a critical bug.
 
 ## Status
+
+Status 2026-12-28 (j): batch — merges since (h): #2525 (#2522), #2526 (#2516), #2523 (#1712), #2524 (#1449); start-now set given: #2520, #2521; #1092 held behind #2520 (`element-documentation.md`).
 
 Status 2026-12-27 (i): the maintainer clarified that releases are not mixed: no 1.12.0 run starts while 1.11.0 is active; the 1.12.0 note on #1712 was removed from Plan.
 
@@ -47,4 +47,4 @@ Status 2026-12-27 (a): started 1.11.0; merged `origin/main` (09564af0) into `coo
 
 ## Next
 
-The maintainer starts `/squad #1449`, `/squad #1712`, `/squad #2516`, `/squad #2522`; after merges, `/coordinator batch`.
+The maintainer starts `/squad #2520`, `/squad #2521`; after merges, `/coordinator batch`.
