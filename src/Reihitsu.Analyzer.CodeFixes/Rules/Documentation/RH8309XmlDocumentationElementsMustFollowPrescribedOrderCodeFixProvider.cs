@@ -137,9 +137,11 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
     /// Determines whether sorting the elements would move an attribute value that runs to the end of the comment
     /// (RH8309-010). The parser reads a text value with an opening quote and without a closing one that far, so its element
     /// is the last one of the comment and moves when the last block does. The value takes in the line break that ends a
-    /// <c>///</c> comment, and every element put behind it would become part of it. A <c>cref</c> value read as a
-    /// reference and a <c>name</c> value read as a name, as that of <c>&lt;param&gt;</c>, are no text values and end on
-    /// their own line; a <c>cref</c> value that starts with a prefix, such as <c>T:</c>, is text
+    /// <c>///</c> comment, and every element put behind it would become part of it. A typographic quote opens a value too,
+    /// but never closes one; the parser keeps it as skipped text of a missing quote token, so the full span of that
+    /// token tells it from a value with no quote in front of it. A <c>cref</c> value read as a reference and a <c>name</c>
+    /// value read as a name, as that of <c>&lt;param&gt;</c>, are no text values and end on their own line; a <c>cref</c>
+    /// value that starts with a prefix, such as <c>T:</c>, behind a <c>"</c> or <c>'</c> is text
     /// </summary>
     /// <param name="documentationComment">Documentation comment with at least one block (<see cref="GetBlocks"/>)</param>
     /// <returns><see langword="true"/> if the last element has such a value and the fix would move it</returns>
@@ -148,7 +150,7 @@ public class RH8309XmlDocumentationElementsMustFollowPrescribedOrderCodeFixProvi
         if (documentationComment.Content.LastOrDefault() is not XmlEmptyElementSyntax lastElement
             || lastElement.Attributes.LastOrDefault() is not XmlTextAttributeSyntax
                                                       {
-                                                          StartQuoteToken.IsMissing: false,
+                                                          StartQuoteToken.FullSpan.IsEmpty: false,
                                                           EndQuoteToken.IsMissing: true
                                                       })
         {
